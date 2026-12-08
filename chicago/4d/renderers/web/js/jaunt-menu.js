@@ -6,6 +6,7 @@ import { formatEstimate } from './travel-estimate.js';
 import { GROUPS, groupIcon, groupOf, groupSlot, icon } from './menu-icons.js';
 import { TIME_NAMES } from './time-of-day.js';
 import { readingChoice, levelOfGrade, gradeOfLevel, levelLabel, LEVEL_IDS, WRITTEN } from './reading-level.js';
+import { rovingTabs } from './card-a11y.js';
 import { t as str } from './strings/index.js';
 import './strings/settings.js';
 
@@ -33,6 +34,16 @@ export const ageLabel = (band) => (AGE_BANDS[band] ? `Ages ${AGE_BANDS[band]}` :
 /** T-3623: the grade filter's last pill picks the 18+ tellings (audience adults), which no grade pill lists. */
 export const ADULTS = '18+';
 const isAdults = (row) => row?.audience === 'adults';
+/** T-4051 (the owner, 2026-12-07: "they can see the most robust telling with M for mature
+ *  items"): the mark a full telling carries on its card, its first page and its age tab. */
+export const MATURE = 'Adult';
+export const MATURE_TITLE = 'Adult: told in full, the violence of the history shown';
+export function matureTag(row, node) {
+  const tag = node('span', MATURE, 'jaunt-adults');
+  tag.title = [MATURE_TITLE, row?.content_warning && row.content_warning !== 'Told in full, for adults.' ? row.content_warning : ''].filter(Boolean).join('. ');
+  tag.setAttribute('aria-label', 'Adult telling');
+  return tag;
+}
 const gradeOf = (row) => (isAdults(row) ? '' : row.grade_band);
 function placeOrder(a, b) {
   const kind = (r) => { const i = GROUPS.indexOf(groupOf(r)); return i < 0 ? GROUPS.length : i; };
@@ -75,7 +86,7 @@ export function filterJaunts(rows, query = '', group = '', grade = '', listen = 
   const byId = new Map(rows.map(row => [row.id, row]));
   return rows.filter(row => (!group || groupOf(row) === group) && (!grade || (grade === ADULTS ? isAdults(row) : gradeOf(row) === grade))
     && want.every((l) => hears(row, l.id)) && words.every(word =>
-    `${row.title} ${row.premise} ${row.category} ${groupOf(row)} ${row.primary_family} ${isAdults(row) ? ADULTS : `${gradeLabel(row.grade_band)} ${ageLabel(row.grade_band)}`} ${LISTENS.filter((l) => hears(row, l.id)).map((l) => l.tag).join(' ')}`.toLocaleLowerCase().includes(word)))
+    `${row.title} ${row.premise} ${row.category} ${groupOf(row)} ${row.primary_family} ${isAdults(row) ? `${ADULTS} ${MATURE} mature` : `${gradeLabel(row.grade_band)} ${ageLabel(row.grade_band)}`} ${LISTENS.filter((l) => hears(row, l.id)).map((l) => l.tag).join(' ')}`.toLocaleLowerCase().includes(word)))
     .sort((a, b) => jauntOrder(a, b, row => byId.get(row.version_of)));
 }
 
@@ -85,11 +96,17 @@ export function filterJaunts(rows, query = '', group = '', grade = '', listen = 
  * picked the list showed each one up to four times. The list keeps ONE telling of each
  * jaunt per band picked: the one for that band where there is one, else the jaunt itself
  * (no band picked: the jaunt itself). T-3645 (owner, 2026-11-17: "i can add multiple levels
- * to see and then you would see all jaunts"): `grade` may be several bands, and each jaunt
- * is then listed in each of their tellings. Order is kept; a search or a group filter runs first.
+ * to see and then you would see all jaunts"): `grade` may be several bands. The teen playtest
+ * (2026-12-05) found every jaunt then listed twice in near-identical words, so each jaunt is
+ * still listed ONCE: in the telling for the highest band picked that it has (the owner: "every
+ * card gets level tabs, highest level default"), its other tellings a tab away inside the card
+ * (`tellingsOf`). `ok(row)` (the Listen picks) prefers, among the picked bands, a telling it
+ * accepts. Order is kept; a search or a group filter runs first. T-4051: with no band picked,
+ * the full (M) telling where there is one, else the jaunt itself.
  */
-export function oneTellingEach(rows, grade = '') {
-  const want = (Array.isArray(grade) ? grade : [grade]).filter(Boolean);
+const bandRank = (band) => (band === ADULTS ? GRADE_BANDS.length : GRADE_BANDS.indexOf(band));
+export function oneTellingEach(rows, grade = '', ok = () => true) {
+  const want = (Array.isArray(grade) ? grade : [grade]).filter(Boolean).sort((a, b) => bandRank(b) - bandRank(a));
   const groups = new Map();
   for (const row of rows) {
     const key = row.version_of || row.id;
@@ -99,10 +116,35 @@ export function oneTellingEach(rows, grade = '') {
   const keep = new Set();
   for (const tellings of groups.values()) {
     const base = tellings.find((r) => !r.version_of) || tellings[0];
-    if (!want.length) { keep.add(base); continue; }
-    for (const g of want) keep.add((g === ADULTS ? tellings.find(isAdults) : tellings.find((r) => gradeOf(r) === g)) || base);
+    // T-4051 (the owner, 2026-12-07): with no age picked, the default telling is the full one,
+    // marked Adult, where the jaunt has one (`rows` holds it only while the reader may see it).
+    if (!want.length) { const full = tellings.find(isAdults); keep.add([full, base].filter(Boolean).find(ok) || full || base); continue; }
+    const picks = want.map((g) => (g === ADULTS ? tellings.find(isAdults) : tellings.find((r) => gradeOf(r) === g)) || base);
+    keep.add(picks.find(ok) || picks[0]);
   }
   return rows.filter((row) => keep.has(row));
+}
+/** Every telling of `row`'s jaunt among `rows`, youngest band first and its 18+ telling last:
+ *  the age tabs inside its card. */
+export function tellingsOf(rows, row) {
+  const key = row?.version_of || row?.id;
+  return rows.filter((r) => (r.version_of || r.id) === key)
+    .sort((a, b) => isAdults(a) - isAdults(b) || GRADE_BANDS.indexOf(a.grade_band) - GRADE_BANDS.indexOf(b.grade_band) || String(a.id).localeCompare(String(b.id)));
+}
+/** The age a telling is read at, as its tab says it: 18+ for an adults telling. */
+const ageOfTelling = (row) => (isAdults(row) ? WRITTEN : levelOfGrade(row?.grade_band));
+/**
+ * The teen playtest (2026-12-05): "22 jaunts and no start here". The leading one or two jaunts of
+ * an unfiltered list carry a Start here mark, chosen from the order the list already has: those
+ * with a `menu_rank` (the owner's own ranking), else the featured ones the order puts first. No
+ * popularity is invented; a jaunt neither ranked nor featured is never marked.
+ */
+export const START_HERE = 2;
+export function startHere(rows, baseOf = () => null) {
+  const lead = (r) => (r.version_of && baseOf(r)) || r;
+  const ranked = rows.filter((r) => Number.isInteger(lead(r).menu_rank));
+  const pool = ranked.length ? ranked : rows.filter((r) => lead(r).featured === true);
+  return new Set(pool.slice(0, START_HERE).map((r) => r.id));
 }
 /**
  * T-3735 (the owner, 2026-11-23: narration "should always match the age band of the story you
@@ -113,7 +155,8 @@ export function oneTellingEach(rows, grade = '') {
  */
 export function listTellings(rows, { query = '', group = '', bands = [], listen = [] } = {}) {
   const want = LISTENS.filter((l) => listen.includes(l.id));
-  return oneTellingEach(filterJaunts(rows, query, group), bands).filter((row) => want.every((l) => hears(row, l.id)));
+  const heard = (row) => want.every((l) => hears(row, l.id));
+  return oneTellingEach(filterJaunts(rows, query, group), bands, heard).filter(heard);
 }
 /** T-3629: the grade band a visitor picked, kept on this device. Since T-3645 the reading
  *  ages (reading-level.js, `chicago4d.reading.ages`) hold the choice; this key is read once. */
@@ -129,11 +172,12 @@ export const bandOfAge = (age) => (age === WRITTEN ? ADULTS : gradeOfLevel(age))
 export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor = () => null, kept = () => false, preferredMode = () => null, modeNote = () => '', choice = readingChoice(), allowed = () => true }) {
   const scroll = root.closest('.welcome-region') || root;
   const modes = new Map(), estimates = new Map(), open = new Set();
+  const told = new Map(); // a jaunt (its first telling's id) → the telling picked on its card's age tabs
   let query = '', family = '', offset = 0, savedScroll = 0, focusKey = null;
   const listen = new Set(); // T-3711: the Listen row's picks (narrated, music)
   // T-3645: the ages are the reader's (Settings › Display › Reading age); this row is a view of them.
   const picked = () => choice.get().map(bandOfAge).filter(Boolean);
-  choice.subscribe(() => { if (list?.isConnected !== false && grades) { offset = 0; windowRows(); } });
+  choice.subscribe(() => { told.clear(); if (list?.isConnected !== false && grades) { offset = 0; windowRows(); } });
   let rows = [], list, search, pills, grades, listens, clear, previous, more;
   const seen = () => rows.filter((row) => allowed(row));
   const node = (tag, text = '', cls = '') => {
@@ -145,9 +189,43 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
   function remember(id, action, section) {
     savedScroll = scroll.scrollTop; focusKey = { id, action, section };
   }
-  function card(row, section) {
+  /**
+   * Inside an opened card, a tab for each age the jaunt is told at (the owner: "every card gets
+   * level tabs, highest level default"). A tab swaps the card to that telling, open, so Start
+   * starts it; the pick holds until the reader's ages change. Under a class's cap only the ages
+   * it allows are offered. One telling: no tabs.
+   */
+  function ageTabs(row, section) {
+    const capped = typeof choice.cap === 'function' && choice.cap() && typeof choice.allows === 'function';
+    const all = tellingsOf(seen(), row).filter((r) => ageOfTelling(r) && (!capped || choice.allows(ageOfTelling(r))));
+    if (all.length < 2) return null;
+    const strip = node('div', '', 'reading-tabs jaunt-tellings'); strip.setAttribute('role', 'tablist');
+    strip.setAttribute('aria-label', 'Ages this jaunt is told for');
+    strip.append(node('span', 'Age', 'reading-tabs-label'));
+    const mine = new Set(choice.get());
+    for (const other of all) {
+      const age = ageOfTelling(other), on = other.id === row.id;
+      const tab = button(isAdults(other) ? MATURE : levelLabel(age), () => {
+        if (on) return;
+        told.set(row.version_of || row.id, other.id);
+        open.delete(row.id); open.add(other.id);
+        windowRows();
+        const swapped = [...list.children].find((c) => c.dataset?.jaunt === other.id);
+        swapped?.querySelector('.jaunt-tellings')?.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+      }, 'reading-tab');
+      tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
+      tab.setAttribute('aria-label', isAdults(other) ? 'Adult telling, told in full' : age === WRITTEN ? 'Adult' : `Ages ${levelLabel(age)}`);
+      tab.title = [tab.getAttribute('aria-label'), mine.has(age) ? 'your reading age' : ''].filter(Boolean).join(' · ');
+      if (mine.has(age)) tab.classList.add('reading-tab-yours');
+      tab.dataset.readingAge = age; tab.dataset.telling = other.id; tab.dataset.section = section;
+      strip.append(tab);
+    }
+    return strip;
+  }
+  function card(row, section, { lead = false } = {}) {
     const group = groupOf(row), slot = groupSlot(group), available = row.availability === 'available';
     const el = node('article', '', `jaunt-card jaunt-type-${slot}`); el.dataset.jaunt = row.id; el.dataset.section = section;
+    if (lead) { el.classList.add('jaunt-lead'); el.dataset.startHere = 'true'; }
     el.setAttribute('role', 'listitem'); // T-3671: one item of the list of jaunts
     const badge = node('span', '', 'jaunt-type'); badge.append(icon(groupIcon(group), 20));
     badge.title = group;
@@ -161,30 +239,37 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     }
     const body = node('div', '', 'jaunt-row-body'), head = node('div', '', 'jaunt-head');
     const title = node('h3', row.title); title.id = `jaunt-title-${section}-${row.id}`;
-    if (row.featured) title.append(node('span', '★', 'jaunt-star'));
+    // T-4051: the full (M) telling listed by default carries its jaunt's star.
+    if (row.featured || (isAdults(row) && rows.find((r) => r.id === row.version_of)?.featured)) title.append(node('span', '★', 'jaunt-star'));
+    // The teen playtest (2026-12-05): a Start here mark on the one or two jaunts the list leads with.
+    if (lead) head.append(node('p', 'Start here', 'jaunt-start-here'));
     head.append(title);
     const length = node('span', '', 'jaunt-length'); length.dataset.jauntLength = row.id;
+    // The teen playtest (2026-12-05: "Too many chips; kid wants title + 1 line + length"): the
+    // closed card says its title, one line and its minutes, with its age small beside its grade
+    // (the owner, 2026-11-17: "add age band to each card next to grade level"). Group, stops,
+    // what it gives the ear, its light, its keepsake and its picture credit open with the card.
     const meta = node('p', '', 'jaunt-tags');
-    meta.append(node('span', group, 'jaunt-family'), node('span', `${row.stop_count} stops`), length);
-    // T-3590: the school grades its words are written for.
+    meta.append(length);
     // The owner, 2026-11-15: an adults jaunt says so, and what it shows, before it is started.
-    if (row.audience === 'adults') { const tag = node('span', '18+', 'jaunt-adults'); tag.title = row.content_warning || '18+: the fighting is shown'; meta.append(tag); }
+    if (row.audience === 'adults') meta.append(matureTag(row, node));
+    // T-3590: the school grades its words are written for.
     const grades = gradeLabel(gradeOf(row));
     if (grades) { const tag = node('span', grades, 'jaunt-grade'); tag.title = `Written for US school ${grades.toLowerCase()}`; meta.append(tag); }
     const ages = ageLabel(gradeOf(row));
     if (ages) { const tag = node('span', ages, 'jaunt-grade jaunt-age'); tag.title = `Written for readers ${ages.toLowerCase()}`; meta.append(tag); }
+    const more = node('p', '', 'jaunt-tags jaunt-more-tags');
+    more.append(node('span', group, 'jaunt-family'), node('span', `${row.stop_count} stops`));
     // T-3711: read aloud, and music of its own, where the jaunt has them.
     for (const l of LISTENS) if (hears(row, l.id)) {
       const tag = node('span', '', `jaunt-hear jaunt-hear-${l.id}`); tag.title = l.card; tag.dataset.hear = l.id;
-      tag.append(icon(l.icon, 12), node('span', l.tag)); meta.append(tag);
+      tag.append(icon(l.icon, 12), node('span', l.tag)); more.append(tag);
     }
     const light = ambienceLabel(row.ambience);
-    if (light) { const tag = node('span', light, 'jaunt-light'); tag.title = 'The jaunt sets this time of day and season, and gives yours back at the end'; meta.append(tag); }
+    if (light) { const tag = node('span', light, 'jaunt-light'); tag.title = 'The jaunt sets this time of day and season, and gives yours back at the end'; more.append(tag); }
     // T-2631: the keepsake, once earned, on the outing's own card.
-    if (kept(row)) meta.append(node('span', 'Keepsake earned', 'jaunt-kept'));
+    if (kept(row)) { const tag = node('span', 'Keepsake earned', 'jaunt-kept'); tag.title = 'You finished this jaunt: its keepsake is in your daybook'; more.append(tag); }
     body.append(head, node('p', row.premise, 'jaunt-premise'), meta);
-    // The owner, 2026-11-16: no warning text on the card; its 18+ tag says it (and names it on hover).
-    if (plate?.src) { const credit = node('p', `Picture: ${plate.credit}`, 'jaunt-credit'); credit.title = plate.full; body.append(credit); }
     const actions = node('div', '', 'jaunt-actions');
     const details = node('div', '', 'jaunt-details'); details.id = `jaunt-more-${section}-${row.id}`;
     const toggle = button('', () => {
@@ -230,7 +315,12 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
       mode.append(b);
     }
     price();
-    details.append(node('p', row.premise, 'jaunt-premise-full'), node('p', `${row.category} · ${group}`, 'jaunt-meta'));
+    if (row.category && row.category !== group) more.append(node('span', row.category));
+    const tabs = ageTabs(row, section);
+    if (tabs) details.append(tabs);
+    details.append(node('p', row.premise, 'jaunt-premise-full'), more);
+    // The owner, 2026-11-16: no warning text on the card; its 18+ tag says it (and names it on hover).
+    if (plate?.src) { const credit = node('p', `Picture: ${plate.credit}`, 'jaunt-credit'); credit.title = plate.full; details.append(credit); }
     if (!available) {
       for (const b of mode.children) b.disabled = true;
       meta.append(node('span', 'Held', 'jaunt-held'));
@@ -266,9 +356,14 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     // T-2944/T-3584: ranked first, then by group, featured first within each (jauntOrder); no second sort here.
     // T-3629: one telling of each jaunt, the picked grade's where it has one.
     // T-3735: the Listen picks judge the telling for the reader's ages, not one in its place.
-    const matches = listTellings(seen(), { query, group: family, bands: picked(), listen: [...listen] });
+    // The teen playtest: a telling picked on a card's age tabs stands in for the one listed.
+    const all = seen(), byId = new Map(all.map((row) => [row.id, row]));
+    const matches = listTellings(all, { query, group: family, bands: picked(), listen: [...listen] })
+      .map((row) => byId.get(told.get(row.version_of || row.id)) ?? row);
     offset = Math.min(offset, Math.max(0, Math.floor((matches.length - 1) / WINDOW_SIZE) * WINDOW_SIZE));
-    list.replaceChildren(...matches.slice(offset, offset + WINDOW_SIZE).map(row => card(row, 'all')));
+    // Start here marks the list as it first stands: no search, group or Listen pick, first page.
+    const lead = !query.trim() && !family && !listen.size ? startHere(matches, (row) => byId.get(row.version_of)) : new Set();
+    list.replaceChildren(...matches.slice(offset, offset + WINDOW_SIZE).map(row => card(row, 'all', { lead: lead.has(row.id) })));
     if (!matches.length) list.append(node('p', seen().length ? 'No matching outings.' : 'No jaunts are available yet. You can explore on your own.', 'jaunt-empty'));
     list.querySelector('.jaunt-empty')?.setAttribute('role', 'listitem');
     previous.hidden = offset === 0; more.hidden = offset + WINDOW_SIZE >= matches.length;
@@ -318,11 +413,12 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
       // T-3645: several ages may be picked; Any lets them all go.
       const pill = button('', () => { if (age) choice.toggle(age); else choice.clear(); }, 'jaunt-pill jaunt-grade-pill');
       const band = age ? bandOfAge(age) : '';
-      const label = age === WRITTEN ? 'Ages 18 and over' : age ? ageLabel(band) : 'Any age';
+      const label = age === WRITTEN ? 'Adult' : age ? ageLabel(band) : 'Any age';
       pill.append(node('span', age ? levelLabel(age) : 'Any'));
       pill.setAttribute('aria-label', label);
-      pill.title = age === WRITTEN ? (adults ? 'Each jaunt in its 18+ telling, where it has one' : 'Each jaunt as first told')
-        : age ? `Each jaunt as told for ${ageLabel(band).toLowerCase()} (${gradeLabel(band).toLowerCase()})` : 'Each jaunt as first told';
+      pill.title = age === WRITTEN ? (adults ? 'Each jaunt in its full telling, marked Adult, where it has one' : 'Each jaunt as first told')
+        : age ? `Each jaunt as told for ${ageLabel(band).toLowerCase()} (${gradeLabel(band).toLowerCase()})`
+          : adults ? 'Each jaunt in its full telling, marked Adult, where it has one' : 'Each jaunt as first told';
       pill.dataset.grade = band; pill.dataset.age = age; grades.append(pill);
     }
     grades.hidden = bands.length < 2;
@@ -350,6 +446,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     // beside the list rather than inside the filter block; the group and age rows scroll away.
     const filters = node('div', '', 'jaunt-filters'); filters.append(pills, grades, listens);
     list = node('div', '', 'jaunt-list'); list.setAttribute('aria-label', 'All jaunts'); list.setAttribute('role', 'list');
+    rovingTabs(list); // the arrows along a card's age tabs
     previous = button('Earlier outings', () => { offset -= WINDOW_SIZE; windowRows({ focus: true }); });
     more = button('More outings', () => { offset += WINDOW_SIZE; windowRows({ focus: true }); });
     const nav = node('nav', '', 'jaunt-window-nav'); nav.setAttribute('aria-label', 'Browse outings'); nav.append(previous, more);

@@ -1,0 +1,45 @@
+{
+  "structure_id": "park_row_1871",
+  "view": "carbutt_133",
+  "glb": "assets/gltf/park_row_1871__row_1866_1871.glb",
+  "glb_sha256": "395a4ec403027b8b6fe973df85f764f7e037fd6505e5d598b480f990bbf2b101",
+  "camera_sha256": "7fdf430ba95427cbe76e3056f50a776a409f551e064fb71cd467045cf36886eb",
+  "photo_sha256": "e4b00065739456aaeedfc89b89c2664027db5b65ed568992f1cd541f8eda5a99",
+  "side_by_side": "docs/RESEARCH/photo-match/park_row_1871/carbutt_133-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The row's five houses in the photograph's order and places through the solved camera: the brick villa, the white stone double house, the round-bowed house, the pale four-storey house and the brown stone terrace to the lake end, their fronts, corners, cornice lines and the iron fence before the front yards register on the photograph within about 20 px.",
+      "status": "fixed"
+    },
+    {
+      "what": "The villa first stood 2.5 m too wide with its veranda wing too far east, and its side windows 1.5 m too far back; the main block is now 11.8 m with the arched veranda wing beside it, and the side's windows stand where the photograph shows them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The bowed house's round bow was 1.2 m too wide and 2.4 m too far east, and the stone house's belvedere and the villa's cupola too big; resized and moved to the photograph.",
+      "status": "fixed"
+    },
+    {
+      "what": "The villa's cupola and the belvedere, the two brick chimneys, the bay window with its balcony, the veranda's columns and balcony, the stone house's oriels, paired top-storey windows and brick west wall, the stoops: present where the photograph shows them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The brown stone terrace is drawn in the kit's darkest stone (weathered limestone), greyer than brown stone; the photograph is monochrome and the brown is the letterpress's word. The villa's brick is red, which the photograph cannot show (the CI plate draws it dark brick).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Ornament: the cupolas' and bow's carved crowns and finials, the window hoods' scrolls, the veranda's arches (built as square-headed bays on columns), the oriels' carved brackets are plainer than the photograph's; under a foot at its distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The stone house's small domed lantern east of its belvedere is not built.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The trees and shrubs in the front yards, the board fence along the villa's side yard, the foreground's board fences and stone horse block (across Michigan Avenue), the road's surface: not part of the row's structure.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

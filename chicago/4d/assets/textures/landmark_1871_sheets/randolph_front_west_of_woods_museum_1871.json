@@ -1,0 +1,58 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/randolph_front_west_of_woods_museum_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "randolph_front_west_of_woods_museum_1871.jpg",
+ "px": [
+  2048,
+  1024
+ ],
+ "boards": {
+  "bakers": [
+   0.002197,
+   0.004395,
+   0.306885,
+   0.318848
+  ],
+  "bindery": [
+   0.19751,
+   0.327637,
+   0.273682,
+   0.36377
+  ],
+  "childs": [
+   0.311279,
+   0.004395,
+   0.394775,
+   0.078613
+  ],
+  "childs_engraver": [
+   0.657471,
+   0.004395,
+   0.715088,
+   0.04248
+  ],
+  "cleveland": [
+   0.719482,
+   0.004395,
+   0.803467,
+   0.04248
+  ],
+  "hitt": [
+   0.513916,
+   0.004395,
+   0.653076,
+   0.075684
+  ],
+  "railway": [
+   0.002197,
+   0.327637,
+   0.193115,
+   0.365723
+  ],
+  "thomas": [
+   0.39917,
+   0.004395,
+   0.509521,
+   0.078613
+  ]
+ }
+}

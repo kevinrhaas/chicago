@@ -1,0 +1,45 @@
+{
+  "structure_id": "new_england_congregational_church_1871",
+  "view": "lovejoy_foster_22",
+  "glb": "assets/gltf/new_england_congregational_church_1871__church_1867_1871.glb",
+  "glb_sha256": "dc03b28220e6c4b42e67e928d92e4ef938080de3cdfe65346a345f95a43b0717",
+  "camera_sha256": "99fa33c9fbf8c701654a13447d6d2ff2c120a451b27898a7de8a1c1f25a5d44d",
+  "photo_sha256": "16b3e96d5324ad1301e98525c99497860556b35221074c1688d3281bd16e2587",
+  "side_by_side": "docs/RESEARCH/photo-match/new_england_congregational_church_1871/lovejoy_foster_22-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The great gable to Dearborn Street rising to its cross at 24 m, with the tall pointed arch on its middle round the doorway and the rose window, stands where the stereograph draws it through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The low side wall to White Street, 8.4 m to the eave, with its buttresses and narrow pointed windows, and the steep slate roof with its small gabled lights, stand where the stereograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The transept's gable to White Street with its rose window and pointed doorway, its apex at 20.7 m, and the small gabled light on its roof stand where the stereograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "In the stereograph the arch is sunk into a thick front, which sets the rose window about 1.5 m back and so a little left of where the model draws it; the model builds the arch as a frame standing forward of the gable. The rose's tracery, the doorway's gabled hood and carving, and the stepped offsets of the buttresses are left out, and the side's windows are drawn as pairs where the stereograph groups some in threes.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The stereograph is a brown-toned photograph; the walls are built in rough pale stone and the roof in the kit's slate.",
+      "status": "not shown"
+    },
+    {
+      "what": "The south side, the south transept and the chancel are not in the stereograph and are built to match the north (reconstructed).",
+      "status": "not shown"
+    },
+    {
+      "what": "The fence, the young trees, the lamp and the houses beside the church belong to the street and the neighbouring lots, not to this record.",
+      "status": "not shown"
+    },
+    {
+      "what": "The card is printed in the publisher's 1874 series; Andreas prints an engraving of the same view as the 1867 church, so it is taken as the 1871 form (see the record's research note).",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -432,6 +432,20 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
   }
 
   /** The year's period figure in the saddle (an anonymous stand-in), posed by rider-pose.js. */
+  /**
+   * A horse seen `d` metres from the eye: its level of detail, and its rider's place in the town's
+   * hair budget (human-hair-dynamics.js HairBudget), which admits the nearest heads in range. A
+   * rider made here is not one of the people layer's walkers, whose own frame says how near they
+   * are and that they are drawn; without this its strand hair (the cut's strands, whiskers) was
+   * grown switched off and never admitted (Kevin, 2026-12-07: the visitor's moustache not seen).
+   * A borrowed rider (a stage's own figure) is the layer's, and its own frame says it.
+   */
+  function seen(b, d) {
+    b.lods.update(d);
+    const a = b.rider && !b.rider.borrowed ? b.rider.actor : null;
+    if (a) { a.distance = d; a.inRange = true; }
+  }
+
   async function seatRider(h, { asset = config.rider.assets[sceneId], id = `rider:${h.row.id}`, why = config.rider.why, own = false } = {}) {
     const layer = humans();
     const b = h.built;
@@ -715,7 +729,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         } else if (b.gait.moving > 0) { b.gait.advance(0, 0, dt); }
         if (cameraPosition) {
           const at = b.root.getWorldPosition(new THREE.Vector3());
-          b.lods.update(h === riding ? 0 : at.distanceTo(cameraPosition));
+          seen(b, h === riding ? 0 : at.distanceTo(cameraPosition));
         }
       }
       ride.updateRiders(dt, cameraPosition, v, tier);
@@ -781,7 +795,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         b.gait.advance(Math.hypot(step, lateral), Math.max(r.speed, Math.abs(lateral) / Math.max(dt, 1e-3)), dt);
         place(r, dt);
         poseRider(r);
-        if (cameraPosition) b.lods.update(b.root.getWorldPosition(new THREE.Vector3()).distanceTo(cameraPosition));
+        if (cameraPosition) seen(b, b.root.getWorldPosition(new THREE.Vector3()).distanceTo(cameraPosition));
       }
     },
 
@@ -876,7 +890,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
           b.gait.advance(step, speed, dt);
           place(h, dt);
           poseRider(h);
-          if (eye) b.lods.update(b.root.getWorldPosition(new THREE.Vector3()).distanceTo(eye));
+          if (eye) seen(b, b.root.getWorldPosition(new THREE.Vector3()).distanceTo(eye));
         },
         /** Up into the saddle: the stage's own figure, at its level (loaded if it is not yet). */
         async seat(actor, { asset = null, lod = coarse ? 2 : config.rider.lod } = {}) {
@@ -930,6 +944,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     h.thing = {
       id: `saddle-horse:${h.row.id}`, name: h.row.name, kind: 'horse', states: ['here', 'riding'], state: 'here',
       at: [h.pose.e, h.pose.n], reach: R.mount_reach_m, rideName: h.row.short_name ?? h.row.name,
+      outline: () => h.built?.root ?? null, // T-4034: the use-outline draws the saddled horse
       actions: {
         here: [{
           id: 'mount', label: 'Mount', said: () => `Riding ${h.row.short_name ?? h.row.name}`,

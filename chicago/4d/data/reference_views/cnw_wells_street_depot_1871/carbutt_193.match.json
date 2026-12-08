@@ -1,0 +1,37 @@
+{
+  "structure_id": "cnw_wells_street_depot_1871",
+  "view": "carbutt_193",
+  "glb": "assets/gltf/cnw_wells_street_depot_1871__depot_1865_1871.glb",
+  "glb_sha256": "78567020073c677ae0a2cdcf46f886e183861840f6c8414030ebfd26426ec4cc",
+  "camera_sha256": "1b10617ecd06912bf12cb052d5142989c988e0e80feb16ad4e0b1133f20d8cd6",
+  "photo_sha256": "2aebdb80223921759a4c58ce617909e314c37d9d946b4f2a1c16f61745765836",
+  "side_by_side": "docs/RESEARCH/photo-match/cnw_wells_street_depot_1871/carbutt_193-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The head house: three storeys, its six-bay long side and three-bay Wells Street end with the paired windows over the arched door, quoins, belts, bracketed cornice, pediments and the lettered band over them, placed and sized as the picture shows (4.3 px rms on its corners).",
+      "status": "fixed"
+    },
+    {
+      "what": "The belvedere: raised and enlarged to the picture, with its round-arched openings and cornice; the picture's stands a little taller and its arches are open, the build's are glazed.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The long low shed: the picture shows it running off west from the head house's south-west corner; by the plan No. 195 fixes, the shed's front stands further south-west. The two pictures' camera fits disagree about where the head house stood against the shed (AGENTS.md rule 11's stopping rule; liberty L-1871-cnw-depot-3944).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The band's letters along the long side are unreadable at the copy's size and are lettered with the railway's name.",
+      "status": "not shown"
+    },
+    {
+      "what": "Colour of the brick and trim: the picture is monochrome.",
+      "status": "not shown"
+    },
+    {
+      "what": "The hacks, omnibuses, people and the building at the right edge are other layers of the scene or out of this structure.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

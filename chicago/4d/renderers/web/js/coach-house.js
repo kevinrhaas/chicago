@@ -582,6 +582,7 @@ export function createCoachHouse({ registry, buildings, footprints = [], decks =
     // `glessner_house:stable`, its step 0.7 m out): Interact from the street opens these doors,
     // where the knock, nearer, took every press (the north door is the house's knock).
     at: atDS(0.8, dims.mid), spots: [atDS(dims.leavesBack - 0.6, dims.mid)], reach: COACH_REACH_M, plan,
+    outline: () => pivots, // T-4034: the use-outline draws both leaves
     actions: {
       closed: [{ id: 'open', label: 'Open the coach-house doors', to: 'open',
         refuse: () => (man.swing > 0 ? refusal('man') : null),
@@ -599,7 +600,7 @@ export function createCoachHouse({ registry, buildings, footprints = [], decks =
     // Offered only while the big leaves are shut: open, they are the way in.
     get at() { return leaves.swing <= 0 && leaves.target === 0 ? manAt : null; },
     get spots() { return leaves.swing <= 0 && leaves.target === 0 ? [manInside] : []; },
-    reach: COACH_REACH_M, plan: mplan,
+    reach: COACH_REACH_M, plan: mplan, outline: () => (manPivot ? [manPivot] : []), // T-4034
     actions: {
       closed: [{ id: 'open', label: 'Open door', to: 'open',
         refuse: () => (leaves.swing > 0 ? 'The coach-house doors stand open' : null),

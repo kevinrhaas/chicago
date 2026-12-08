@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-3866: kitchen rows and field crops share the town's gust. Flexibility is a
 // visual reconstruction: a low bend fixed at the soil, plus leaf-tip motion.
-import { GUST, GUST_GLSL, WIND_FRAME_GLSL, uGustClock } from './wind-gust.js';
+import { GUST, GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
 
 // The shared clock wraps after GUST.period. Whole cycles make position and
 // velocity continuous at that seam; the former .85/1.63/4.7 rad/s oscillators
@@ -38,6 +38,7 @@ export function patchGardenWind(material, { leaves = false, flutter = { value: 1
   material.onBeforeCompile = (shader, renderer) => {
     prior?.call(material, shader, renderer);
     shader.uniforms.uGustClock = uGustClock;
+    shader.uniforms.uTownWind = uTownWind; // T-4035: the weather's wind
     if (leaves) shader.uniforms.uGardenFlutter = flutter;
     shader.vertexShader = /* glsl */`
 attribute float aGardenWind;

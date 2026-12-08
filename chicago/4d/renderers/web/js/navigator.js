@@ -94,6 +94,9 @@ export function createNavigator({
   target = null,
   where = null,
   pose = () => ({ e: 0, n: 0, bearingDeg: 0 }),
+  // The teen playtest (2026-12-05): "facing north-west · 10:30 am" while the chip said 9:15.
+  // The hour Home says is the chip's own clock, '9:15 am'; '' falls back to the scene's hour.
+  clock: clockNow = () => '',
   jaunt = () => null,
   move = () => ({}),
   confidence = () => false,
@@ -356,7 +359,7 @@ export function createNavigator({
     const at = where?.at?.(p.e, p.n, p.bearingDeg) ?? null;
     const here = at?.address ?? at?.place;
     put(out.where, here ? here.charAt(0).toUpperCase() + here.slice(1) : str('nav.where.off'));
-    put(out.whereDetail, [facingWords(p.bearingDeg), clock].filter(Boolean).join(' · '));
+    put(out.whereDetail, [facingWords(p.bearingDeg), clockNow() || clock].filter(Boolean).join(' · '));
     if (target) paintFront(target.current(FRONT_M));
     const j = jaunt();
     const stops = j?.jaunt?.stops?.length ?? 0;

@@ -1,0 +1,86 @@
+{
+  "structure_id": "centenary_methodist_church_1871",
+  "view": "jevne_almini_p168",
+  "glb": "assets/gltf/centenary_methodist_church_1871__church_1867_1871.glb",
+  "glb_sha256": "bf3689079181ccbfca559fba05ad3014a96bb28c96b1d4d54cce55b34972c016",
+  "camera_sha256": "467f5538333c4d1d35ec6a25d6f73db22c5637d16e0acb0ff17ef1c3c8501364",
+  "photo_sha256": "2202d22c4e5ed95a6678b6fd9da9a402e315053e665dda32696d16bcd880f1bc",
+  "rendered_members": [
+    {
+      "structure_id": "centenary_methodist_church_1871",
+      "glb": "assets/gltf/centenary_methodist_church_1871__church_1867_1871.glb",
+      "placement": {
+        "local_e": -1219.119,
+        "local_n": -650.062,
+        "rotation_deg": 359.4,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "church_1867_1871"
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "bf3689079181ccbfca559fba05ad3014a96bb28c96b1d4d54cce55b34972c016"
+    },
+    {
+      "structure_id": "second_baptist_church_1871",
+      "glb": "assets/gltf/second_baptist_church_1871__church_1864_1871.glb",
+      "placement": {
+        "local_e": -1213.725,
+        "local_n": -703.546,
+        "rotation_deg": 359.4,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "church_1864_1871"
+      },
+      "position": [
+        4.833631341884215,
+        0,
+        53.53755224186812
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "67ec4b228955e8b9c7f72cd0ccc5c39c9908666118ffaf9787220f07f46fd852"
+    }
+  ],
+  "group_sha256": "c2adeae0f57e89a0fab1b8f4ce16a03bf46bd88921e46004a47fde079b17f908",
+  "side_by_side": "docs/RESEARCH/photo-match/centenary_methodist_church_1871/jevne_almini_p168-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front, 76 ft between its corner turrets, the gable's apex (33.4 m through the solved camera) and the turrets' spirelets stand where the lithograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The front's elements: octagonal corner turrets on square bases, the gable's buttresses rising into pinnacles, the triple pointed entrance over the steps, the great pointed window, the side bays' two windows and small gables with round lights, the crosses, and the board CENTENARY M. E. CH. beside the left door.",
+      "status": "fixed"
+    },
+    {
+      "what": "The west side: buttresses and a tall pointed window in each bay under one steep roof, its eaves about 20 m; the plate draws it in a steeper perspective than the front's own, so its far end and roof line fall a few metres off through any one camera.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The great window's tracery and the gable's round light are plain glass; the gable's light is a round one where the plate draws a small trefoil, a little larger.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The left turret hides part of the lettered board from this eye; the lithographer draws it whole.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the plate is tinted, not coloured. The front is the letterpress's Athens marble; the walls behind it are taken as cream brick, which the plate's shaded buff side allows but does not prove.",
+      "status": "not shown"
+    },
+    {
+      "what": "The Second Baptist Church across Monroe Street at the right edge, the frame houses to the east and the trees are separate records or not built; the review render shows the church alone (also_render needs the compiled 1871 sidecars).",
+      "status": "not shown"
+    },
+    {
+      "what": "Second Baptist Church, across Monroe Street at Morgan, now drawn in the render (also_render); the plate's right edge shows a dark tall front there, the render its red brick tower base at the frame's edge. Its own match is its own plate's.",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

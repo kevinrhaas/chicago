@@ -1,0 +1,253 @@
+{
+ "id": "tempest_hose_house_1871",
+ "name": "Tempest Hose House, Clinton and Washington Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "engine_house",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Tempest Hose No. 1 (Leo Meyers, foreman). No. 49 West Washington Street, corner of Clinton."
+ },
+ "built": {
+  "value": 1859,
+  "confidence": "inferred",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "In use there by 1859: City and County Record, 'Fire Alarm and Police Telegraph', the stations by number (printed pp. 34-35; djvu.txt lines 2355-2700): No. 276."
+ },
+ "research_note": "TEMPEST HOSE HOUSE, CLINTON AND WASHINGTON STREETS, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Tempest Hose No. 1 (Leo Meyers, foreman). No. 49 West Washington Street, corner of Clinton. Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); City and County Record, 'Fire Alarm and Police Telegraph', the stations by number (printed pp. 34-35; djvu.txt lines 2355-2700): No. 276; vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+ "phases": [
+  {
+   "id": "engine_house_1871",
+   "documented_range": {
+    "from": "1859-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing by 1859 (inferred) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 446783.6,
+    "utm_n": 4637022.9,
+    "rotation_deg": 359.06,
+    "symbolic_location": "Corner of Clinton and West Washington Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "No. 49 West Washington Street (the directory); the alarm list's box No. 276, 'Tempest Hose House, Clinton and Washington streets'; Andreas: Hose No. 1 organised in 1859 'on the corner of Clinton and Washington streets'. Which corner is reconstructed. Its middle stands at local E -289.1 N -372.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Washington Street, derived from the street control; this house fronts the building line of the 1871 scene's Washington Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 8 m here, a measurement about the plat and the georeference rather than a house in the road. The only escape (7.7 m north) would set it back from the walk it fronts and then lap Clinton Street. Refused rather than repaired (T-3955).",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -3.3,
+      -8.0
+     ],
+     [
+      3.3,
+      -8.0
+     ],
+     [
+      3.3,
+      8.0
+     ],
+     [
+      -3.3,
+      8.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "6.6 m across the front by 16.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the hose house",
+        "box": [
+         -3.3,
+         -8.0,
+         3.3,
+         8.0
+        ],
+        "storeys": [
+         4.6,
+         3.8
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.3,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.45,
+         "brackets": 0.45
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "parapet": 0.6,
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.3
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 2.9,
+            "h": 3.9,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 0.95,
+            "h": 2.1,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.7,
+              4.8999999999999995
+             ]
+            }
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 3,
+           "margin": 2.5
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 0.85,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 0.85,
+            "h": 2.0,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 3,
+           "margin": 2.5
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 0.85,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 0.85,
+            "h": 2.0,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": "blank"
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "the bell tower over the front",
+        "at": [
+         0.0,
+         -6.2
+        ],
+        "z0": 8.999999999999998,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 2.2,
+          "h": 1.6,
+          "cornice": true,
+          "cornice_proj": 0.15
+         },
+         {
+          "w": 2.2,
+          "h": 2.8,
+          "openings": {
+           "kind": "round",
+           "w": 0.9,
+           "h": 1.9,
+           "sill": 0.5,
+           "hood": "none",
+           "count": 1
+          },
+          "cornice": true,
+          "cornice_proj": 0.3
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.4,
+         "covering": "tin"
+        },
+        "finial": 0.7
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a engine house at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    }
+   }
+  }
+ ]
+}

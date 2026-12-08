@@ -2,7 +2,7 @@
  * test_launch_page.mjs — the launch page at /4d/ (T-3798).
  *
  *   node tools/test_launch_page.mjs            the System check's words (portal/launch-check.js) for every
- *                                              kind of computer, and the page itself: four year tiles that
+ *                                              kind of computer, and the page itself: year tiles that
  *                                              are real links, each with its own Play here and cloud way in
  *                                              (T-3849), their stills on disk and small, the tools (music,
  *                                              settings, account), the classic console linked (check.sh
@@ -35,7 +35,10 @@ const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = path.join(APP, 'renderers/web');
 const PORTAL = path.join(WEB, 'portal');
 const STILL_CAP_KB = 90;
-const YEARS = ['1835', '1904', '1812', '1871'];
+// Teen playtest, 2026-12-05: in year order (the old 1835, 1904, 1812, 1871 read as a jumble).
+const YEARS = ['1812', '1835', '1871', '1904'];
+const PREVIEW_YEARS = ['1893', '1933'].filter((year) => fs.existsSync(path.join(APP, 'data/scenes', `${year}.json`)));
+const ALL_YEARS = [...YEARS, ...PREVIEW_YEARS];
 const fail = (m) => { console.error(`FAIL launch page: ${m}`); process.exit(1); };
 const check = (ok, m) => { if (!ok) fail(m); };
 
@@ -137,14 +140,15 @@ console.log('PASS cloud play asks first: Play here notes for every verdict, the 
 
 // ---- The page ----------------------------------------------------------------------------
 const html = fs.readFileSync(path.join(PORTAL, 'index.html'), 'utf8');
-const tiles = [...html.matchAll(/<div class="year-tile" data-year="(\d{4})"[^>]*><a class="tile-face" href="(\d{4})\/">([^]*?)<\/a>(<div class="tile-depart"[^]*?<\/div>)<\/div>/g)].map(([all, year, href, body, depart]) => [all, href, year, body, depart]);
-check(tiles.length === 4, `expected 4 year tiles, found ${tiles.length}`);
-check(tiles.map((t) => t[2]).join() === YEARS.join(), `tiles are ${tiles.map((t) => t[2]).join()}, not ${YEARS.join()}`);
+const tiles = [...html.matchAll(/<div class="year-tile" data-year="(\d{4})"[^>]*>\s*<a class="tile-face" href="(\d{4})\/">([^]*?)<\/a>\s*(<div class="tile-depart"[^]*?<\/div>)\s*<\/div>/g)].map(([all, year, href, body, depart]) => [all, href, year, body, depart]);
+check(tiles.length === ALL_YEARS.length, `expected ${ALL_YEARS.length} year tiles, found ${tiles.length}`);
+check(tiles.map((t) => t[2]).join() === ALL_YEARS.join(), `tiles are ${tiles.map((t) => t[2]).join()}, expected ${ALL_YEARS.join()}`);
 for (const [, href, year, body, depart] of tiles) {
   check(href === year, `${year}'s tile links to ${href}/`);
   // T-3849: the year comes first, and its two ways in are on the tile itself.
   check(depart.includes(`<a class="depart depart-here" href="${year}/">`) && /<b>Play here<\/b><small>On your computer[^<]*<\/small>/.test(depart), `${year}'s tile has no Play here saying it runs on this computer`);
-  check(/<button type="button" class="depart depart-cloud" data-mode="join">/.test(depart), `${year}'s tile has no cloud way in`);
+  const cloud = /<button type="button" class="depart depart-cloud" data-mode="join">/.test(depart);
+  check(cloud === YEARS.includes(year), `${year}'s tile has the wrong cloud availability`);
   check(body.includes(`walk/portal/stills/${year}-800.webp`), `${year}'s tile has no still`);
   for (const f of [`${year}.webp`, `${year}-800.webp`]) {
     const p = path.join(PORTAL, 'stills', f);
@@ -153,8 +157,18 @@ for (const [, href, year, body, depart] of tiles) {
     check(kb <= STILL_CAP_KB, `stills/${f} is ${kb.toFixed(0)} KB, over the ${STILL_CAP_KB} KB cap`);
   }
 }
-for (const f of fs.readdirSync(path.join(PORTAL, 'stills'))) check(f === 'SOURCES.md' || /^(1835|1904|1812|1871)(-800)?\.webp$/.test(f), `stills/${f} is shipped but no tile uses it`);
+const usedStills = new Set(ALL_YEARS.flatMap((year) => [`${year}.webp`, `${year}-800.webp`]));
+for (const f of fs.readdirSync(path.join(PORTAL, 'stills'))) check(f === 'SOURCES.md' || usedStills.has(f), `stills/${f} is shipped but no tile uses it`);
 check(!/year-tile is-selected/.test(html) && /<body[^>]*data-selected=""/.test(html), 'a tile starts selected; the page opens on Chicago 4D with no year chosen');
+// Teen playtest, 2026-12-05 ("CALIBRATING" made me think 1904 was broken): plain status words a
+// teenager reads right, still in the page's terse machine voice; each tile keeps its badge.
+check(!/LOCK NOMINAL|CALIBRATING|STANDING BY|LOCK CONFIRMED/.test(html + fs.readFileSync(path.join(PORTAL, 'launch.js'), 'utf8')), 'a control-room status word is back on the launch page');
+for (const [tile, , year, body] of tiles) {
+  const m = body.match(/<span class="tile-marker( nominal)?"><i aria-hidden="true"><\/i>([A-Z ]+)<\/span>/);
+  const status = PREVIEW_YEARS.includes(year) ? 'IN DEVELOPMENT' : 'OPEN';
+  const position = String(ALL_YEARS.indexOf(year) + 1).padStart(2, '0');
+  check(m?.[2] === status && tile.includes(`data-index="${position}"`) && tile.includes(`data-state="${status}"`), `${year}'s tile has the wrong status badge or position`);
+}
 check(!/id="play"|id="play-cloud"/.test(html), 'a separate Play or cloud button is back above the years; the tiles carry them (T-3849)');
 for (const id of ['music-toggle', 'settings-open', 'account-open', 'admin-open', 'check', 'check-meter', 'verdict-title', 'hero-verdict', 'settings', 'account', 'admin', 'launching', 's-skins', 'set-detail', 'set-lang', 'set-music', 'admin-body',
   'cloud-ask', 'cloud-ask-title', 'cloud-ask-status', 'cloud-ask-text', 'cloud-ask-sub', 'cloud-ask-device', 'cloud-ask-here', 'cloud-ask-go']) {
@@ -198,7 +212,24 @@ check(js.includes('location.hash') && /choose\(asked, \{ now: true \}\)/.test(js
   if (pages.length) check(toLauncher >= 4, `only ${toLauncher} site links reach a year through the launch page`);
   console.log(`PASS public site: ${pages.length} pages, ${toLauncher} year links all go through the launch page (#<year>), none straight into a year`);
 }
-console.log(`PASS launch page: ${tiles.length} year tiles with stills and their own Play here and cloud ways in, tools, check, dialogs, classic console linked`);
+// Owner, 2026-12-06 (teen playtest): a first look before any sign-in — the public site's reel,
+// fetched only when asked, from the film list the site already serves.
+{
+  check(/id="watch-open"[^>]*hidden/.test(html) && html.includes('id="watch"') && html.includes('src="walk/portal/guest-film.js"'),
+    'the launch page offers the guest film (button hidden until the film is known, its dialog, guest-film.js)');
+  check(/<video id="watch-video"[^>]*preload="none"/.test(html), 'the guest film is fetched only when asked (preload="none")');
+  const gf = fs.readFileSync(path.join(PORTAL, 'guest-film.js'), 'utf8');
+  check(!/sign-in\.js|signInGate/.test(gf), 'the guest film never touches the sign-in');
+  const { filmSrc } = await import(pathToFileURL(path.join(PORTAL, 'guest-film.js')).href).catch(() => ({}));
+  if (filmSrc) {
+    const films = { base: 'https://media.example/site/films/', localBase: '/site-films/', files: { reel: 'reel.abc.mp4' } };
+    check(filmSrc(films, 'reel', 'chicago.polecat.live', 'https:') === 'https://media.example/site/films/reel.abc.mp4', 'the reel comes from the media host');
+    check(filmSrc(films, 'reel', 'localhost', 'http:') === '/site-films/reel.abc.mp4', 'and from /site-films/ locally');
+    check(filmSrc({ files: {} }) === null && filmSrc(null) === null, 'no film list, no button');
+  }
+  console.log('PASS launch page: a 1-minute guest film before any sign-in, fetched only when asked');
+}
+console.log(`PASS launch page: ${tiles.length} year tiles with stills, launch actions, status, tools, check, dialogs and a classic console link`);
 
 // ---- In a browser ------------------------------------------------------------------------
 if (process.argv.includes('--browser')) {
@@ -245,31 +276,55 @@ if (process.argv.includes('--browser')) {
         check(read.chip === read.verdict, `${name}: the hero chip says "${read.chip}", the check says "${read.verdict}"`);
       }
       check(read.sideways <= 1, `${name}: the page scrolls sideways by ${read.sideways}px`);
-      check(read.tilesShown === 4, `${name}: ${read.tilesShown} tiles shown`);
+      check(read.tilesShown === ALL_YEARS.length, `${name}: ${read.tilesShown} tiles shown`);
+      const sizes = await page.locator('.year-tile').evaluateAll((tiles) => tiles.map((tile) => {
+        const { left, width, height } = tile.getBoundingClientRect();
+        return { year: tile.dataset.year, left, width, height };
+      }));
+      const columns = new Set(sizes.map(({ left }) => Math.round(left))).size;
+      const widths = sizes.map(({ width }) => width);
+      const heights = sizes.map(({ height }) => height);
+      check(columns === (phone ? 2 : 4) && Math.max(...widths) - Math.min(...widths) <= 1
+        && Math.max(...heights) - Math.min(...heights) <= 1, `${name}: year tiles do not share the expected grid (${JSON.stringify(sizes)})`);
+      console.log(`${name} year grid: ${columns} columns, ${sizes.length} tiles at ${sizes[0].width} × ${sizes[0].height} px`);
       // No year is chosen at first, and no tile shows its ways in.
       const hero = () => page.evaluate(() => ({ year: document.getElementById('hero-year').textContent,
         state: document.getElementById('hero-state').textContent,
         selected: document.querySelectorAll('.year-tile.is-selected').length,
         open: [...document.querySelectorAll('.year-tile')].filter((t) => getComputedStyle(t.querySelector('.tile-depart')).visibility === 'visible').map((t) => t.dataset.year).join() }));
-      assert.deepEqual(await hero(), { year: 'Chicago 4D', state: 'STANDING BY', selected: 0, open: '' }, `${name}: the page opens on no year`);
+      assert.deepEqual(await hero(), { year: 'Chicago 4D', state: 'PICK A YEAR', selected: 0, open: '' }, `${name}: the page opens on no year`);
       const railAt = () => page.evaluate(() => [...document.querySelectorAll('.year-tile')].map((t) => { const r = t.getBoundingClientRect(); return `${Math.round(r.top + scrollY)}:${Math.round(r.height)}`; }).join());
       const railBox = await railAt();
       // The top of a tile's face: its ways in rise in its lower part.
       const face = (year) => page.locator(`.year-tile[data-year="${year}"] .tile-face`);
       const press = (year) => (phone ? face(year).tap({ position: { x: 30, y: 20 } }) : face(year).click({ position: { x: 30, y: 20 } }));
       if (!phone) {
-        // A resting mouse fades only the backdrop and opens that tile's ways in; the words stay.
+        // A resting mouse fades only the backdrop; the words stay, and (teen playtest, 2026-12-05)
+        // no way in rises under it: Play here under the pointer made one computer's first click
+        // launch while another's only chose the year.
         await page.locator('.year-tile[data-year="1812"]').hover();
         await page.waitForTimeout(500);
         check((await hero()).year === 'Chicago 4D', `${name}: hovering a tile changed the hero's words`);
-        check((await hero()).open === '1812', `${name}: hovering 1812 opened "${(await hero()).open}"`);
+        check((await hero()).open === '', `${name}: hovering 1812 opened "${(await hero()).open}"`);
         check(await page.evaluate(() => document.querySelector('.backdrop-still.is-on')?.getAttribute('src')?.endsWith('/1812.webp')), `${name}: hovering 1812 did not fade its still in`);
+        // The first click anywhere on a tile only chooses it, even low on the tile where Play here
+        // will rise, after the mouse has rested there.
+        const low = page.locator('.year-tile[data-year="1871"] .tile-face');
+        const lowBox = await low.boundingBox();
+        await page.mouse.move(lowBox.x + lowBox.width / 2, lowBox.y + lowBox.height - 24);
+        await page.waitForTimeout(500);
+        await page.mouse.down();
+        await page.mouse.up();
+        await page.waitForTimeout(400);
+        check(page.url() === base && (await hero()).selected === 1 && (await hero()).open === '1871', `${name}: a first click low on 1871 did not just choose it (${page.url()}, ${JSON.stringify(await hero())})`);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
       }
       // First click (or tap) selects and opens the year's ways in; nothing moves, nothing launches.
       await press('1835');
       await page.waitForTimeout(600);
       if (!phone) { await page.mouse.move(640, 120); await page.waitForTimeout(300); }
-      assert.deepEqual(await hero(), { year: '1835', state: 'LOCK NOMINAL', selected: 1, open: '1835' }, `${name}: selecting 1835`);
+      assert.deepEqual(await hero(), { year: '1835', state: 'OPEN', selected: 1, open: '1835' }, `${name}: selecting 1835`);
       check(page.url() === base, `${name}: the first ${phone ? 'tap' : 'click'} left the page`);
       check((await railAt()) === railBox, `${name}: choosing a year moved the tiles (${railBox} → ${await railAt()})`);
       const hereSays = await page.locator('.year-tile[data-year="1835"] .depart-here small').textContent();
@@ -323,9 +378,43 @@ if (process.argv.includes('--browser')) {
       if (phone) await page.locator('.year-tile[data-year="1835"] .depart-here').tap(); else await press('1835');
       await page.waitForURL(`${base}1835/`, { timeout: 10000 });
       check(!errors.length, `${name}: page errors: ${errors.join(' | ')}`);
-      console.log(`PASS launch page in the browser, ${name}: check ${read.phase.toLowerCase()} (${read.verdict}), select opens the year's ways in, then launch, settings, music, account`);
+      for (const year of PREVIEW_YEARS) {
+        await page.goto(base);
+        await press(year);
+        await page.waitForFunction((value) => document.body.dataset.selected === value, year);
+        assert.deepEqual(await hero(), { year, state: 'IN DEVELOPMENT', selected: 1, open: year }, `${name}: selecting ${year}`);
+        const card = page.locator(`.year-tile[data-year="${year}"]`);
+        const marker = await card.locator('.tile-marker').evaluate((element) => ({ text: element.textContent.trim(), opacity: getComputedStyle(element).opacity }));
+        assert.deepEqual(marker, { text: 'IN DEVELOPMENT', opacity: '1' }, `${name}: ${year} keeps its visible status when selected`);
+        check(await card.evaluate((tile) => getComputedStyle(tile).getPropertyValue('--depart-h').trim()) === '54px', `${name}: ${year} lost its single-action spacing`);
+        if (phone) await card.locator('.depart-here').tap();
+        else await card.locator('.depart-here').click();
+        await page.waitForURL(new URL(`${year}/`, base).href);
+        check((await page.locator('#arrived').textContent()) === year, `${name}: ${year} did not open its own door`);
+      }
+      console.log(`PASS launch page in the browser, ${name}: check ${read.phase.toLowerCase()} (${read.verdict}), launch actions, preview status and links, settings, music, account`);
       await ctx.close();
     }
+    // Teen playtest, 2026-12-05: on a phone (360 and 390 px) the header fits — Sign in was cut off
+    // at the right edge — and the four years fit in about one screen, not three.
+    for (const width of [360, 390]) {
+      const c = await browser.newContext({ viewport: { width, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+      const p = await c.newPage();
+      await p.goto(base);
+      await p.waitForTimeout(400);
+      const fit = await p.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const tiles = [...document.querySelectorAll('.year-tile:not([data-state="IN DEVELOPMENT"])')].map((t) => t.getBoundingClientRect());
+        return { account: Math.round(r('#account-open').right), brand: Math.round(r('.brand').right), tools: Math.round(r('.topbar-tools').left),
+          rail: Math.round(Math.max(...tiles.map((t) => t.bottom)) - Math.min(...tiles.map((t) => t.top))), wide: document.documentElement.scrollWidth - innerWidth,
+          bottom: Math.round(Math.max(...tiles.map((t) => t.bottom))) };
+      });
+      check(fit.account <= width && fit.brand <= fit.tools && fit.wide <= 1, `${width} px: the header does not fit (${JSON.stringify(fit)})`);
+      check(fit.rail <= 780 * 0.6, `${width} px: the four years take ${fit.rail} px, more than about half a screen`);
+      check(fit.bottom <= 780, `${width} px: the last year ends at ${fit.bottom} px, below the first screen (780)`);
+      await c.close();
+    }
+    console.log('PASS launch page in the browser, phone widths: the header fits at 360 and 390 px, and all four years show on the first screen');
     // T-3912: a site link (/4d/#1904) arrives with that year chosen and its ways in open, nothing
     // launched, and the hash gone from the address.
     for (const [name, viewport, phone] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 780 }, true]]) {
@@ -336,10 +425,11 @@ if (process.argv.includes('--browser')) {
       await page.goto(`${base}#1904`);
       await page.waitForTimeout(800);
       const got = await page.evaluate(() => ({ year: document.getElementById('hero-year').textContent,
+        state: document.getElementById('hero-state').textContent,
         selected: [...document.querySelectorAll('.year-tile.is-selected')].map((t) => t.dataset.year).join(),
         open: [...document.querySelectorAll('.year-tile')].filter((t) => getComputedStyle(t.querySelector('.tile-depart')).visibility === 'visible').map((t) => t.dataset.year).join(),
         still: document.querySelector('.backdrop-still.is-on')?.getAttribute('src') || '', veil: !document.getElementById('launching').hidden }));
-      check(got.year === '1904' && got.selected === '1904' && got.open === '1904' && !got.veil, `${name}: /4d/#1904 opened ${JSON.stringify(got)}`);
+      check(got.year === '1904' && got.state === 'OPEN' && got.selected === '1904' && got.open === '1904' && !got.veil, `${name}: /4d/#1904 opened ${JSON.stringify(got)}`);
       check(got.still.endsWith('/1904.webp'), `${name}: /4d/#1904 shows the still ${got.still}`);
       check(page.url() === base, `${name}: the address kept the year (${page.url()})`);
       await page.goto('about:blank');
@@ -360,16 +450,20 @@ if (process.argv.includes('--browser')) {
     }
     // A player with cloud play (sign-in and rights stood in for): every year offers Play from the cloud.
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    await ctx.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
-      export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, auth: {}, authMod: { signOut: async () => {} } }; }
-      export async function signInGate() { return {}; }` }));
+    const signedInFixture = `export const gateMode = () => 'on';
+      export const recordSignedInVisitor = async () => true;
+      export async function signedInUser() {
+        return { account: { uid: 't', email: 'player@example.com', name: 'Test player', method: 'google', idToken: async () => 'x' } };
+      }
+      export async function signInGate() { return {}; }`;
+    await ctx.route('**/walk/js/sign-in.js', r => r.fulfill({ contentType: 'text/javascript', body: signedInFixture }));
     await ctx.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(base);
     await page.waitForFunction(() => document.getElementById('account-open').classList.contains('is-in'), null, { timeout: 20000 });
-    const words = await page.evaluate(() => [...document.querySelectorAll('.depart-cloud')].map((b) => `${b.dataset.mode}:${b.querySelector('b').textContent}`));
+    const words = await page.evaluate(() => [...document.querySelectorAll('.year-tile .depart-cloud')].map((b) => `${b.dataset.mode}:${b.querySelector('b').textContent}`));
     check(words.length === 4 && words.every((w) => w === 'play:Play from the cloud'), `with cloud play the tiles say ${words.join(' | ')}`);
     // T-3884: Play from the cloud asks first; closing it starts nothing.
     await page.waitForFunction(() => document.getElementById('check').dataset.state === 'done', null, { timeout: 60000 });
@@ -387,7 +481,7 @@ if (process.argv.includes('--browser')) {
     sh = await sheet();
     check(!(await page.evaluate(() => document.getElementById('cloud-ask').open)) && !sh.veil && page.url() === base, 'closing the cloud sheet still started something');
     check(!errors.length, `cloud player: page errors: ${errors.join(' | ')}`);
-    console.log('PASS launch page in the browser, cloud player: every year offers Play from the cloud, and it asks first (the cost sheet, closing starts nothing)');
+    console.log('PASS launch page in the browser, cloud player: the four cloud buttons ask first and closing the cost sheet starts nothing');
     await ctx.close();
 
     // A good computer (its profile stood in): the sheet leads with Play here and asks once more.
@@ -403,9 +497,7 @@ if (process.argv.includes('--browser')) {
       if (!shots && label !== 'desktop-strong') continue;
       const c = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone, serviceWorkers: 'block', deviceScaleFactor: shots && !phone ? 2 : undefined });
       await c.addInitScript((l) => { try { localStorage.setItem('chicago.lang', l); } catch { /* */ } }, lang);
-      await c.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
-        export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, auth: {}, authMod: { signOut: async () => {} } }; }
-        export async function signInGate() { return {}; }` }));
+      await c.route('**/walk/js/sign-in.js', r => r.fulfill({ contentType: 'text/javascript', body: signedInFixture }));
       await c.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
       if (strongPc) await c.route('**/walk/js/device-profile.js', (r) => r.fulfill({ contentType: 'text/javascript', body: STRONG_PROFILE }));
       const p = await c.newPage();

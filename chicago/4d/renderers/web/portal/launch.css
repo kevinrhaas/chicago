@@ -144,14 +144,16 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 .depart-cloud[data-said] small{display:block}
 :is(.depart-cloud[data-mode="waiting"],.preview-strip[data-mode="waiting"] #preview-ask) b{text-decoration:none}
 .year-tile .depart-cloud:not([data-mode="play"]){width:100%}
-/* Open: the chosen tile, one holding keyboard focus, and the one under a mouse (.is-peek, set
-   for a mouse pointer only: some touch screens report :hover, and a first tap must never land on a
-   way in that rose under the finger). */
-:is(.year-tile.is-selected,.year-tile.is-peek,.year-tile:has(:focus-visible)) .tile-depart{opacity:1;visibility:visible;transform:none;transition:opacity .3s ease .05s,transform .35s var(--ease-machine),visibility 0s}
-:is(.year-tile.is-selected,.year-tile.is-peek,.year-tile:has(:focus-visible)) .tile-body{transform:translateY(calc(-1 * var(--depart-h, 104px)))}
-:is(.year-tile.is-selected,.year-tile.is-peek,.year-tile:has(:focus-visible)) .tile-marker{opacity:0}
-:is(.year-tile.is-selected,.year-tile.is-peek,.year-tile:has(:focus-visible)) .tile-plate::before{opacity:1}
-:is(.year-tile.is-selected,.year-tile.is-peek,.year-tile:has(:focus-visible)) .tile-plate img{transform:scale(1.04)}
+/* Open: the chosen tile and one holding keyboard focus. Not the one under a resting mouse (teen
+   playtest, 2026-12-05): Play here rose under the pointer, so one computer's first click launched
+   and another's only chose; now a first click chooses everywhere. */
+:is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-depart{opacity:1;visibility:visible;transform:none;transition:opacity .3s ease .05s,transform .35s var(--ease-machine),visibility 0s}
+:is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-body{transform:translateY(calc(-1 * var(--depart-h, 104px)))}
+:is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-marker{opacity:0}
+.year-tile[data-state="IN DEVELOPMENT"]{--depart-h:54px}
+.year-tile[data-state="IN DEVELOPMENT"] .tile-marker{opacity:1}
+:is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-plate::before{opacity:1}
+:is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-plate img{transform:scale(1.04)}
 @media (hover:hover){.year-tile:hover{transform:translateY(-3px);border-color:var(--ink-dim)}.year-tile.is-selected:hover{border-color:var(--accent)}}
 
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;padding:14px clamp(16px,4vw,56px) 18px;color:var(--ink-faint);font-size:11.5px;max-width:1520px;margin:0 auto;width:100%}
@@ -270,16 +272,34 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
   .check{align-self:stretch}
 }
 @media (max-width:520px){
-  .topbar{padding:12px 16px}
-  .tool{padding:0 11px;min-height:40px}
+  /* Teen playtest, 2026-12-05: at 375 px the tools ran off the right edge and Sign in was cut off.
+     The brand keeps its mark and 4D, the tools close up, and none of them can be pushed off. */
+  .topbar{padding:12px 12px;gap:8px}
+  .brand{gap:8px;min-width:0}
+  .brand>span{font-size:12px;letter-spacing:.14em}
+  .brand b{margin-left:6px;padding-left:7px}
+  .topbar-tools{gap:4px;flex:none}
+  .tool{padding:0 10px;min-height:40px;min-width:40px;justify-content:center}
   .tool .tool-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .stage{padding:3vh 16px 0}
-  .hero{--hy:clamp(76px,24vw,104px);--lede-lines:4}
+  .stage{padding:3vh 16px 0;gap:16px}
+  .hero{--hy:clamp(64px,19vw,86px);--lede-lines:4}
+  .hero-marker{margin-bottom:10px}
+  /* The state badge always takes its own line here, so choosing a year never moves the tiles. */
+  .hero-marker #hero-coord{flex-basis:100%}
   .hero-name{font-size:24px}
-  .hero-lede{font-size:15px}
+  .hero-lede{margin-top:10px;font-size:15px;line-height:1.55}
   .hero-note{display:none}
-  .year-rail{grid-template-columns:minmax(0,1fr);--tile-h:186px}
-  .tile-year{font-size:30px}
+  /* Teen playtest, 2026-12-05: four tall tiles were three screens of scrolling on a phone. Two by
+     two, a little shorter, all four fit in about one screen; a chosen tile still keeps its size. */
+  .year-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;--tile-h:158px}
+  .year-tile{--depart-h:88px}
+  .tile-body{padding:10px 11px}
+  .tile-year{font-size:28px}
+  .tile-name{font-size:12px}
+  .tile-depart{left:7px;right:7px;bottom:7px;gap:4px}
+  .depart-here{min-height:50px;padding:6px 10px;gap:8px}
+  .depart-here b{font-size:12px}
+  .depart small{font-size:10.5px}
   .foot{flex-direction:column}
   .years-count{display:none}
   .preview-strip{grid-template-columns:minmax(0,1fr)}
@@ -316,3 +336,15 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 .ask-acts .depart.is-lead small{color:color-mix(in srgb,var(--accent-ink) 72%,transparent)}
 .ask-acts .depart:disabled{opacity:.6;cursor:progress}
 .ask-device[hidden]{display:none}
+/* Owner, 2026-12-06 (teen playtest): a first look before any sign-in (guest-film.js). */
+.hero-watch{display:inline-grid;grid-template-columns:14px auto;align-items:center;gap:10px;margin-top:16px;padding:8px 14px;min-height:44px;border:1px solid var(--accent);border-radius:var(--r-control);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--ink);cursor:pointer;text-align:left}
+.hero-watch[hidden]{display:none}
+.hero-watch svg{color:var(--accent)}
+.hero-watch span{display:grid;gap:2px}
+.hero-watch b{font:600 11.5px/1.15 var(--font-mono);letter-spacing:.13em;text-transform:uppercase}
+.hero-watch small{font:400 11.5px/1.25 var(--font-body);color:var(--ink-dim)}
+.hero-watch:hover{filter:brightness(1.12)}
+.watch video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:calc(var(--r-control) - 2px)}
+.watch-note{margin:0;font-size:14px;line-height:1.5;color:var(--ink-dim)}
+.watch-years{width:auto;justify-self:start;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.watch-years small{color:color-mix(in srgb,var(--accent-ink) 72%,transparent)}

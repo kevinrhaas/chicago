@@ -351,6 +351,15 @@ button.nav-tile:focus-visible { outline: 2px solid var(--accent); outline-offset
 /* T-3021: Guide's tour key, outlined: Inspect keeps the device's one signal-red key. */
 .nav-key.nav-tour-key { border-color: var(--accent); background: transparent; color: var(--accent); box-shadow: none; }
 .nav-key.nav-tour-key:hover { background: var(--wash, color-mix(in srgb, var(--accent) 16%, transparent)); }
+/* The teen playtest: Home's one-time offer of the character creator (#nav-maker). */
+.nav-maker[hidden] { display: none; }
+.nav-maker { border-color: color-mix(in srgb, var(--accent) 45%, var(--edge)); }
+.nav-maker-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }
+.nav-maker-keys .nav-key { margin-top: 0; }
+.nav-maker-later { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink-dim);
+  font: 500 13px var(--font-body, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nav-maker-later:hover { color: var(--ink); }
+.nav-maker-later:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---- desktop: the left panel and its rail ------------------------------------ */
 @media (min-width: 621px) {
@@ -573,6 +582,12 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
 .set-tabs { grid-area: nav; display: flex; flex-wrap: nowrap; gap: 0; margin: 0; padding: 4px 8px 0;
   border-bottom: 1px solid var(--edge); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .set-tabs::-webkit-scrollbar { display: none; }
+/* The teen playtest (2026-12-05): with Expert's nine tabs the row ran off the right edge with
+   no sign there was more (its scrollbar is hidden). So the tabs lay out as even columns that
+   take a second row when they do not fit, every tab in sight at once; one row where they do. */
+.set-tabs:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  overflow: visible; row-gap: 2px; }
+.set-tabs .set-tab[hidden], html:not([data-researcher-mode]) .set-tabs .set-tab[data-expert] { display: none; }
 .set-tabs[hidden] { display: none; }
 .set-tab { position: relative; flex: 1 0 auto; min-width: 38px; min-height: 48px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 3px; padding: 4px 3px 3px; border: 0; border-bottom: 2px solid transparent;
@@ -598,6 +613,56 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
 .panel-body[data-panel="settings"] .settings-group:not([hidden]) ~ .settings-group:not([hidden]) {
   margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--edge); }
 .navigator .panel-head { padding-left: 16px; }
+/* T-4048 (Kevin, 2026-12-07: "add a search for the settings ... its hard to find one"): the
+   search box leads the Settings card and stays in reach while it scrolls (js/settings-search.js).
+   While a search is on, every tab's groups that hold a match show at once under their tab's
+   name, only the matching rows in them; the words found are marked by ::highlight. */
+.set-search { position: sticky; top: 0; z-index: 2; margin: -14px -18px 12px; padding: 12px 18px 8px;
+  background: var(--panel-solid, var(--panel)); border-bottom: 1px solid var(--edge); }
+/* On a phone the docked half of the Navigator leaves Settings a strip of about 80 px to scroll
+   in; a sticky search box would take most of it and sit over the very row a visitor (or a
+   jump) scrolls to. There it scrolls away with the card, and is back at the top. */
+@media (max-width: 620px) { .set-search { position: static; } }
+/* Edge to edge in the card's own padding, which is narrower on a phone (drawer.css): never past it. */
+@media (max-width: 560px) { .set-search { margin: -12px -14px 12px; padding: 12px 14px 8px; } }
+.set-search-wrap { position: relative; display: block; color: var(--ink-dim); }
+.set-search-wrap > svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.set-search input[type="search"] { width: 100%; min-height: 40px; padding: 8px 10px 8px 32px; border: 1px solid var(--edge);
+  border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink);
+  font: inherit; font-size: 14px; outline: none; transition: border-color .12s, background .12s; }
+.set-search input[type="search"]:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.set-search input[type="search"]:focus { border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+html[data-input="gamepad"] .set-search input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.set-search input[type="search"]::placeholder { color: var(--ink-dim); opacity: .8; }
+/* A phone zooms the page into a box whose text is under 16 px: it never does here. */
+.set-search.is-touch input[type="search"] { min-height: 44px; font-size: 16px; }
+@media (pointer: coarse) { .set-search input[type="search"] { min-height: 44px; font-size: 16px; } }
+.set-search-status { margin: 6px 2px 0; }
+.set-search-status:empty { display: none; }
+.set-search-expert { display: flex; align-items: center; gap: 10px; margin: 6px 2px 0; }
+.set-search-expert[hidden] { display: none; }
+.set-search-expert .legend-note { flex: 1 1 auto; margin: 0; }
+.set-search-expert .setting-button { flex: none; }
+.panel-body[data-panel="settings"][data-searching] .settings-group { display: none !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group.set-hit-group { display: block !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group .set-miss { display: none !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group.set-hit-group ~ .settings-group.set-hit-group {
+  margin-top: 18px !important; padding-top: 14px !important; border-top: 1px solid var(--edge) !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group[data-set-tab-name]::before {
+  content: attr(data-set-tab-name); display: block; margin: 0 0 2px; color: var(--accent, currentColor);
+  font: 600 0.6875rem/1.2 var(--font-body, inherit); letter-spacing: .06em; text-transform: uppercase; }
+::highlight(settings-search) { background-color: color-mix(in srgb, var(--accent, #e0b54a) 38%, transparent); color: inherit; }
+/* A row a search jumped to flashes once in its own tab. */
+.panel-body[data-panel="settings"] .set-flash { animation: set-flash 1.6s ease-out 1; border-radius: 8px; }
+@keyframes set-flash {
+  0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #e0b54a) 70%, transparent);
+    background: color-mix(in srgb, var(--accent, #e0b54a) 14%, transparent); }
+  100% { box-shadow: 0 0 0 3px transparent; background: transparent; }
+}
+html[data-motion="reduce"] .panel-body[data-panel="settings"] .set-flash { animation: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #e0b54a) 70%, transparent); }
 /* On a laptop the card and the Navigator stand on opposite edges: the card stays put. */
 @media (min-width: 621px) {
   #hud.panel-open ~ #popup { transform: none; visibility: visible; pointer-events: auto; transition: none; }
@@ -607,6 +672,12 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
    on a wide screen it stands clear of the open Navigator. Interim, until Jaunts moves into
    the device (E4). */
 html[data-jaunt-active] .navigator:not([data-detent="dock"]):not([data-detent="rail"]) { z-index: 25; }
+/* On a narrow screen the collapsed outing bar shares the sheet's footprint.
+   Keep the open Inspect card and its citations reachable while other apps leave the outing's Return control in front. */
+@media (max-width: 900px) {
+  html[data-jaunt-active][data-jaunt-collapsed]:not(:has(#jaunt-panel.jaunt-detail))
+    .navigator:not([data-detent="dock"]):not([data-detent="rail"]):has(#nav-app-inspect:not([hidden])) { z-index: 33; }
+}
 @media (min-width: 901px) {
   html[data-jaunt-active][data-navigator="open"] .jaunt-panel,
   html[data-jaunt-active][data-navigator="open"] .jaunt-context-card { left: 424px; }
@@ -747,6 +818,11 @@ html[data-jaunt-active] .navigator:not([data-detent="dock"]):not([data-detent="r
   background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px);
 }
 .nav-map-canvas { display: block; border-radius: 4px; cursor: crosshair; touch-action: manipulation; }
+.nav-map-businesses:not([hidden]) { display: grid; gap: .5rem; }
+.nav-map-businesses input, .nav-map-businesses select {
+  width: 100%; min-width: 0; min-height: 44px; font: inherit;
+  background: var(--paper); color: var(--ink);
+}
 .nav-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .nav-map-toggle {
   min-height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--r-control, 4px);

@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_benjamin_e_gallup",
+  "scene": "1871",
+  "name": "Benjamin E. Gallup — directory record",
+  "persons": [
+    {
+      "id": "person_1871_benjamin_e_gallup",
+      "name": "Benjamin E. Gallup",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Benjamin E. Gallup is independently identified as a member of the Gallup & Peabody partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown.",
+      "occupation": {
+        "value": "real estate and loan agent",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "gallup_peabody_104_state",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1885_v2"
+          ],
+          "note": "Benjamin E. Gallup is independently identified as a member of the Gallup & Peabody partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "1871 alphabetical entry: OCR 86274–86275. Firm: OCR 86285, 104 State.",
+      "claim": "Connects the named individual to Gallup & Peabody in the 1871 directory issue."
+    },
+    {
+      "source_id": "andreas_1885_v2",
+      "locator": "F. B. Peabody & Co., OCR 116984–116992 and 117012–117021. The firm comprised Gallup and Peabody from 1866 to dissolution in 1875.",
+      "claim": "Independently corroborates the identity and partnership."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}

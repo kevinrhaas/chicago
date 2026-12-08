@@ -1,0 +1,25 @@
+{
+  "id": "chicago_strangers_guide_1866_parks",
+  "type": "book",
+  "citation": "A Strangers' Guide to the City of Chicago (Chicago, February 1866), 'The Parks'; transcribed on Chicagology, \"Chicago's Early Parks\" (prefire261).",
+  "author": "anonymous compiler",
+  "date": "1866-02",
+  "describes_date": "1866",
+  "repository": "Chicagology (transcription)",
+  "url": "https://chicagology.com/prefire/prefire261/",
+  "locator": "Dearborn Park ('an oblong piece of ground extending from Randolph street to Washington ... inclosed by an iron railing'), Union Park (sixteen acres, a pentagon of Lake, Reuben, Warren, Bryan place and Southwestern avenue, 'a beautiful pond in the centre'), Jefferson Park (Monroe, Throop, Adams, Loomis; 'more than five acres'), Vernon Park ('about 300 feet wide by 600 feet long ... just west of Rucker street, and interrupts the continuity of Polk street'), Washington Park (Clark to Dearborn north of Chestnut, two and a half acres, 'a number of shade trees of tolerable size') and Lincoln Park (about 60 acres north of the City Cemetery).",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3985) in Chicagology's transcription; the printed guide was not seen.",
+  "what_it_supplies": [
+    "each park's bounds by its streets, its size and its state in 1866",
+    "Dearborn Park's iron railing and replanting after the Sanitary Fair of 1865",
+    "Vernon Park's 300 by 600 feet across Polk Street"
+  ],
+  "what_it_does_not_supply": [
+    "any park's plan: its walks, drives or the trees' places",
+    "the parks' state in 1871"
+  ]
+}

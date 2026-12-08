@@ -193,11 +193,12 @@ export function deviceLook(THREE, alphaDeg, betaDeg, gammaDeg, screenDeg = 0) {
  * @param {HTMLElement} [o.surface] the view, for the line-up drag
  * @param {string} [o.search]  location.search, for ?window-at=
  * @param {Function} [o.walkSpeed] () => the walker's walk pace, m/s, for the glide
+ * @param {boolean} [o.atCurrentPosition] use relative motion sensors in an indoor scan
  * @param {Function} [o.now]   () => ms, the fixes' clock
  */
 export function createWindowMode({ THREE, walker, intent, backends, fallback, datum, inBounds, say,
   onChange = () => {}, surface = null, search = '', win = globalThis.window, nav = globalThis.navigator,
-  walkSpeed = () => 4.47, now = () => Date.now() }) {
+  walkSpeed = () => 4.47, now = () => Date.now(), atCurrentPosition = false }) {
   let on = false;
   let watchId = null;
   let look = null;               // { yaw, pitch } wanted, from the sensors
@@ -212,7 +213,8 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
   let lastFix = null;
   let outsideSaid = false;
   let drag = null;
-  const pinned = windowAt(search);
+  let relative = null;
+  const pinned = atCurrentPosition ? null : windowAt(search);
   // T-3674: who else hears every fix (the on-site tour), and may ask to hold the visitor.
   const fixWatchers = new Set();
 
@@ -224,6 +226,14 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     if (event.type === 'deviceorientationabsolute') sawAbsolute = true;
     else if (sawAbsolute && !Number.isFinite(Number(event.webkitCompassHeading))) return;
     const alpha = Number.isFinite(event.alpha) ? event.alpha : 0;
+    const screen = Number(win?.screen?.orientation?.angle ?? win?.orientation ?? 0) || 0;
+    if (atCurrentPosition) {
+      const sensor = deviceLook(THREE, alpha, event.beta, event.gamma, screen);
+      relative ??= { sensor, yaw: walker.state.yaw, pitch: walker.state.pitch };
+      look = { yaw: relative.yaw + sensor.yaw - relative.sensor.yaw - offsetDeg * DEG,
+        pitch: relative.pitch + sensor.pitch - relative.sensor.pitch };
+      return;
+    }
     const mag = magneticHeading(event);
     if (mag !== null) {
       const lat = lastFix?.lat ?? datum?.origin_lat ?? 41.88;
@@ -233,11 +243,11 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
       // Smoothed on the circle, so a compass's jitter does not shake the view.
       alphaOffset = alphaOffset === null ? want : alphaOffset + 0.1 * degDiff(want, alphaOffset);
     }
-    const screen = Number(win?.screen?.orientation?.angle ?? win?.orientation ?? 0) || 0;
     look = deviceLook(THREE, alpha + (alphaOffset ?? 0) - offsetDeg, event.beta, event.gamma, screen);
   }
 
   function place(fix) {
+    if (atCurrentPosition) return false;
     lastFix = fix;
     const at = toLocal(fix.lat, fix.lon, datum);
     // A watcher that answers true holds the visitor where they are: the on-site tour does
@@ -291,7 +301,10 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     // With the sensors reading, a drag lines their view up; with none (motion access
     // refused, or a device without them), the drag is the turn itself, the same way round
     // (T-3674: the on-site tour has to work without motion access).
-    if (look) offsetDeg += deg;
+    if (look) {
+      offsetDeg += deg;
+      if (atCurrentPosition) look.yaw -= deg * DEG;
+    }
     else dragYaw = (dragYaw ?? walker.state.yaw) - deg * DEG;
     drag.x = e.clientX;
   };
@@ -351,6 +364,7 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     if (watchId !== null) nav?.geolocation?.clearWatch?.(watchId);
     watchId = null;
     look = null;
+    relative = null;
     dragYaw = null;
     drag = null;
     gliding = false;
@@ -377,6 +391,13 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     recenter() {
       if (!on) return false;
       offsetDeg = 0;
+      if (atCurrentPosition) {
+        look = null;
+        relative = null;
+        dragYaw = null;
+        say('Window recentered here');
+        return true;
+      }
       alphaOffset = null;
       if (est) setDown();
       const acc = lastFix ? Math.round(lastFix.accuracy || 0) : null;
@@ -401,7 +422,7 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
 
     /** Whether this device can be a window: motion sensors, and a location or ?window-at=. */
     supported() {
-      return !!win && 'DeviceOrientationEvent' in win && (!!nav?.geolocation || !!pinned);
+      return !!win && 'DeviceOrientationEvent' in win && (atCurrentPosition || !!nav?.geolocation || !!pinned);
     },
 
     /**
@@ -419,6 +440,7 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
         motion = answer === 'granted';
       } else motion = true;
       on = true;
+      if (atCurrentPosition) offsetDeg = 0;
       dragYaw = null;
       alphaOffset = null;
       sawAbsolute = false;
@@ -438,7 +460,9 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
       backends.activate(backend);
       onChange(true);
       if (!motion) say('Window: no motion access · drag sideways to turn the view');
-      if (pinned) place({ ...pinned, accuracy: 0 });
+      if (atCurrentPosition) {
+        if (motion) say('Window: turn your device to look around');
+      } else if (pinned) place({ ...pinned, accuracy: 0 });
       else {
         say('Window: finding where you are…');
         watchId = nav.geolocation.watchPosition(

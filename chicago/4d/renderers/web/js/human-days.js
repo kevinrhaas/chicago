@@ -159,6 +159,12 @@ export const LEAVE_S = 4;
 /** How many Ask for <name> a door offers at once. */
 export const ASK_PAGE = 6;
 const HEAD_M = 1.6;
+/** Milliseconds of new days begun in one frame (Bill's PC, 2026-12-07): the Battle of Fort
+ * Dearborn jaunt turns the date, every person's day begins again at once and each one's walk is
+ * planned on the route grid inside that frame: 3.2 s of a 6.8 s stand-still on a UHD 630 (its
+ * worst frame 6.1 s, 4.4 s with this). Past this budget the rest begin on the frames after, a few
+ * frames late, as no one sees. */
+const ENTER_BUDGET_MS = 12;
 /** T-3554: two in a chat face each other to within this many degrees. */
 export const FACE = Object.freeze({ slack_deg: 20 });
 /** T-3504: a talk's ring: neighbours GAP_M apart, never nearer the middle than MIN_R_M; a knot
@@ -180,6 +186,9 @@ export const GATHER = Object.freeze({ every_s: [75, 150], for_s: [24, 52], join_
 export const OWN = Object.freeze({ out_m: [1.8, 3.4], off_m: [1.2, 2.6], spots: 2, tries: 6 });
 /** T-3505: a child's play between gatherings: three places this far about where they stood. */
 export const PLAY = Object.freeze({ off_m: [2.5, 6], spots: 2 });
+/** T-3553 (owner, 2026-12-07: "she can walk around and inspect the house"): someone looking things
+ *  over walks the grounds between three places this far about their own, stopping at each a while. */
+export const GROUNDS = Object.freeze({ off_m: [3, 7], spots: 3, at_s: [8, 16] });
 /** T-3524: a passage (a door drawn people open, up its stair): it starts to open this far ahead
  *  of them; they wait at it at most open_wait_s; it shuts once they are shut_past_m beyond it;
  *  a follower starts up follow_s after the last one; one waits for a way in use at most busy_s;
@@ -206,6 +215,9 @@ export const OUTING = Object.freeze({ for_s: 420, followed_s: 45, own_min_m: 40 
 /** T-3553: within `m` of the visitor, the crowd's hand-over may build `extra` past `crowdNear`. */
 export const CROWD_CLOSE = Object.freeze({ m: 18, extra: 4 });
 export const JAUNT_LOCALS = Object.freeze({ r_m: 70, min_full: 3, min_light: 2, door_m: 65, by_door_m: 25, errand_m: 12, out_s: 240, every_s: 2, coming_s: 20 });
+// T-3553: how far before a house its household's people count as out at its door, for a talk that
+// would call one more of them out (`householdOut`, main.js: 1904's three, as their days take turns).
+export const HOUSEHOLD_OUT_M = 18;
 /**
  * T-3520: children (the owner, 2026-11-08, of the 1812 fort yard: "the kids should not be all
  * over the place", "occasionally there are kids together playing" but not "such a centerpiece";
@@ -286,6 +298,33 @@ export function expandInside(inside) {
   }
   return inside;
 }
+/** T-4023: the pace a walk to work is timed at (m/s), a little under a walker's, so it ends in its span. */
+export const WALK_TO_WORK_M_S = 1.1;
+
+/**
+ * T-4023 (the coordinator, 2026-12-06: "the walk to work ... draw the walk at the right hours"): a span
+ * the routine marks `commute` ('to' work or 'home') is walked along the walks where the town found a
+ * short way (`entry.walkTo`, town-1871.js): out of the home's door and along the streets to the
+ * workplace's door, or back, at the span's end (to work) or its start (home), the rest of it indoors at
+ * home. Without a way it stays the walk off the scene it was (`away`: in at one door, out at the other).
+ */
+function commuteSpans(out, sp, entry, place, end) {
+  const way = entry.walkTo;
+  const { commute, ...plain } = out;
+  const from = place(sp.commute === 'to' ? 'front' : 'work'), to = end(sp.commute === 'to' ? 'work' : 'front');
+  if (!Array.isArray(way) || !from || !to || !entry.points?.work) return [plain];
+  const len = Math.max(20, Number(entry.commute_m) || 400);
+  const dur = Math.min((out.to - out.from) * 0.9, Math.round((len / WALK_TO_WORK_M_S / 3600 + 0.03) * 100) / 100);
+  const legs = way.map((q) => ({ local_e: q[0], local_n: q[1] }));
+  const walk = { indoors: false, activity: 'walk', at: from, to_point: to, via: sp.commute === 'to' ? legs : legs.reverse(), once: true,
+    doing: sp.doing, commute: sp.commute };
+  const home = { indoors: true, where: entry.home, doing: sp.commute === 'to' ? 'at home, ready for work' : 'home from work' };
+  const cut = Math.round((sp.commute === 'to' ? out.to - dur : out.from + dur) * 100) / 100;
+  return sp.commute === 'to'
+    ? [{ ...home, from: out.from, to: cut }, { ...walk, from: cut, to: out.to }]
+    : [{ ...walk, from: out.from, to: cut }, { ...home, from: cut, to: out.to }];
+}
+
 function dayOfTemplate(variants, entry) {
   if (!Array.isArray(variants)) return null;
   const pts = entry.points ?? {};
@@ -293,8 +332,9 @@ function dayOfTemplate(variants, entry) {
   const t = (h) => (h <= 0 || h >= 24 ? h : Math.round((h + shift) * 100) / 100);
   const place = (key) => { const q = pts[key]; return q ? { local_e: q[0], local_n: q[1], heading_deg: q[2] ?? 0 } : null; };
   const end = (key) => { const q = pts[key]; return q ? { local_e: q[0], local_n: q[1] } : null; };
-  return variants.map((v) => ({ ...(v.dates ? { dates: v.dates } : {}), spans: v.spans.map((sp) => {
+  return variants.map((v) => ({ ...(v.dates ? { dates: v.dates } : {}), spans: v.spans.flatMap((sp) => {
     const out = { ...sp, from: t(sp.from), to: t(sp.to) };
+    if (sp.commute) return commuteSpans(out, sp, entry, place, end);
     if (sp.indoors) {
       if (!sp.away) out.where = sp.where === 'work' ? (entry.work ?? entry.home) : entry.home;
       return out;
@@ -333,7 +373,9 @@ export function templateSpanAt(variants, entry, date, hour) {
   const spans = v.spans ?? [];
   if (!spans.length) return null;
   const sp = h == null ? spans[0] : spans.find((x) => inSpan(h, { from: t(x.from), to: t(x.to) })) ?? spans[spans.length - 1];
-  return dayOfTemplate([{ spans: [sp] }], entry)[0].spans[0];
+  const got = dayOfTemplate([{ spans: [sp] }], entry)[0].spans;
+  // T-4023: a walk to work is played as two spans (at home, then the walk): the one at this hour.
+  return got.length > 1 && h != null ? (got.find((x) => inSpan(h, x)) ?? got[got.length - 1]) : got[0];
 }
 
 /** The span of `day` at `hour` (0-24); the first span when the hour is unknown. */
@@ -429,6 +471,32 @@ export function clearWayOf(footprints = [], { margin_m = 0.5, barriers = null } 
     }
     return true;
   };
+}
+
+/**
+ * T-3553 (the owner, 2026-12-04: people "walking through objects or walls"): where a body
+ * standing at {e, n} would be in a building, the nearest place `margin_m` off every footprint
+ * (and that `ok` allows), out to `reach_m`, a ring every `step_m`; null where it already stands
+ * clear (or nowhere near is). A talk's ring, a share of one job's place or a household stood
+ * about its door were laid about a middle with no one asking what was built there: 1835's
+ * soldiers stood half inside their barracks. Footprints as clearWayOf takes them.
+ */
+export function standOutOf(footprints = [], { margin_m = 0.3, reach_m = 5, step_m = 0.2, bearings = 24, ok = () => true } = {}) {
+  const tight = clearWayOf(footprints, { margin_m });
+  const fn = (q) => {
+    if (!q || !Number.isFinite(q.e) || !Number.isFinite(q.n) || tight(q, q)) return null;
+    for (let r = step_m; r <= reach_m + 1e-9; r += step_m) {
+      for (let i = 0; i < bearings; i++) {
+        const b = (i * 2 * Math.PI) / bearings;
+        const c = { e: q.e + r * Math.sin(b), n: q.n + r * Math.cos(b) };
+        if (tight(c, c) && ok(c)) return c;
+      }
+    }
+    return null;
+  };
+  /** Whether a body stands clear at {e, n}. */
+  fn.clear = (q) => tight(q, q) && ok(q);
+  return fn;
 }
 
 const toward = (p, deg, r) => ({ e: p.e + r * Math.sin((deg * Math.PI) / 180), n: p.n + r * Math.cos((deg * Math.PI) / 180) });
@@ -528,7 +596,7 @@ export function planDay(people, date, { clear = () => true, standClear = null } 
       // Alone: at a job about the place, two spots a little off it (clear of buildings).
       const span = first.span, rand = seededRandom(`potter:${first.key}:${span.from}`);
       const job = jobAbout(atOf(span), Number.isFinite(span.at.heading_deg) ? span.at.heading_deg : 0, rand, clear);
-      Object.assign(play(span), { activity: 'work', spots: job.spots.map((q) => local(q)) });
+      Object.assign(play(span), { activity: 'work', spots: job.spots.map((q) => local(q)), potter: true });
     }
   }
   // Every knot, written or a company: its people in a ring about its place, unless they already
@@ -656,7 +724,7 @@ export function planDay(people, date, { clear = () => true, standClear = null } 
     if (!s.knot || (knots.get(s.knot)?.size ?? 0) < 2 || (!centres.has(s.knot) && !spots?.has(x.key))) {
       const job = jobAbout(at, face0, rand, clear);
       const p = play(x.span);
-      p.activity = 'work'; p.spots = job.spots.map((q) => local(q)); delete p.knot;
+      p.activity = 'work'; p.spots = job.spots.map((q) => local(q)); p.potter = true; delete p.knot;
       continue;
     }
     if (spots) {
@@ -665,7 +733,7 @@ export function planDay(people, date, { clear = () => true, standClear = null } 
       const job = jobAbout(own0, face0, rand, clear, { off: child ? PLAY.off_m : POTTER.off_m, n: child ? PLAY.spots : POTTER.spots });
       const own = { from: s.from, to: s.to, indoors: false, doing: s.doing, at: local(job.anchor, job.face) };
       if (child && job.spots.length) Object.assign(own, { activity: 'walk', to_point: local(job.spots.at(-1)) });
-      else Object.assign(own, { activity: 'work', spots: job.spots.map((q) => local(q)) });
+      else Object.assign(own, { activity: 'work', spots: job.spots.map((q) => local(q)), potter: true });
       const p = play(x.span), r = spots.get(x.key);
       p.at = local(r, r.heading_deg);
       p.round = { knot: s.knot, own };
@@ -682,7 +750,7 @@ export function planDay(people, date, { clear = () => true, standClear = null } 
     if (child && job.spots.length) {
       Object.assign(own, { activity: 'walk', to_point: local(job.spots.at(-1)) });
       if (job.spots.length > 1 && clear(job.spots[0], job.spots[1])) own.via = [local(job.spots[0])];
-    } else Object.assign(own, { activity: 'work', spots: job.spots.map((q) => local(q)) });
+    } else Object.assign(own, { activity: 'work', spots: job.spots.map((q) => local(q)), potter: true });
     play(x.span).round = { knot: s.knot, own };
   }
   if (standClear) standClearOfStairs(outs, out, play, standClear);
@@ -765,12 +833,19 @@ export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
 export function createHumanDays({ humans, three = null, hour = () => null, date = () => null, doors = null,
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
-  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null } = {}) {
+  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity } = {}) {
   // T-3553: the kinds of work and how a span's words name them (human-tasks.js), handed in by
   // main.js so this module still imports nothing; without them nobody is given a task.
   const TASKS = tasks?.TASKS ?? {};
   const taskFor = tasks?.taskFor ?? (() => null), idleTask = tasks?.idleTask ?? (() => null);
   const taskNow = tasks?.taskNow ?? ((k) => k), taskUnfit = tasks?.taskUnfit ?? (() => null);
+  // T-3553: work on hard ground (a broom, a scrubbing brush) is done only where its span says.
+  const keepsPlace = tasks?.keepsPlace ?? (() => false);
+  // T-3553 (owner, 2026-12-07): weeding and hoeing are done at a bed (human-tasks.js bedFinder, handed
+  // in as `bedNear` by main.js from the scene's gardens and yards); with no bed near, a walk about the
+  // grounds looking things over. `lookAt(p)`: the bearing to the nearest house wall, or null.
+  const needsBed = tasks?.needsBed ?? (() => false), bedNear = tasks?.bedNear ?? null, lookAt = tasks?.lookAt ?? (() => null);
+  const BED_REACH = tasks?.BED_REACH_M ?? 14;
   const Vec = three?.Vector3;
   let people = [];
   const workSourcePeople = new Map();
@@ -1251,9 +1326,14 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     // T-3553 (owner, 2026-11-29: "they should actually do what they need"): what the span's words
     // name is done (human-tasks.js), and someone standing at a span that names only a place and an
     // hour is at its ordinary work; humans.js plays it while they are `working` at their place.
-    const spanTask = taskOf(p, span, act);
+    let spanTask = taskOf(p, span, act);
     // The hour and the season choose among them: nobody weeds after dark or in January (owner,
     // 2026-11-29); the job keeps the span's kind and syncTasks re-fits it as the light goes.
+    // T-3553 (owner, 2026-12-07): weeding or hoeing with no bed near is the span's other work, where
+    // its words name one ("milking, the hens and the garden": the milking), else the walk below.
+    const atBed = act === 'work' && !!bedNear && needsBed(span.doing, spanTask);
+    const bed = atBed ? bedNear(pt(span.at), { reach: BED_REACH, kind: spanTask, clear: (q) => clear(q, q) }) : null;
+    if (atBed && !bed) spanTask = tasks?.besideGarden?.(span.doing, p.taskWho) ?? 'inspect';
     const task = spanTask && taskNow(spanTask, { ...p.taskWho, hour: hour() });
     // A haul (a box, the wood, the water) goes between places even where the span only names one
     // (human-tasks.js `haul`, owner 2026-11-29: "carrying it between places").
@@ -1263,12 +1343,37 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       p.job = { kind: 'work', spots: [pt(span.at)], at: 0, until: Infinity, moving: false, face: span.at.heading_deg, task: spanTask };
       return;
     }
+    if (act === 'work' && (spanTask === 'inspect' || bed)) {
+      // T-3553 (owner, 2026-12-07, of Frances Glessner weeding the middle of her court's lawn: "if you
+      // have people gardening they should garden. she can walk around and inspect the house"): weeding
+      // and hoeing are done along the edge of the nearest bed, turned into it (or in it, a plot written
+      // on its own ground); anyone looking things over walks about the grounds, stopping to look the
+      // house over.
+      if (bed) {
+        // Straight to the first of them (`at` -1: not yet at any), then along the edge.
+        p.job = { kind: 'work', spots: bed.spots, at: -1, until: clock, moving: false,
+          face: bed.face ?? span.at.heading_deg, task: spanTask, bed: bed.id };
+      } else {
+        const at = pt(span.at), face0 = span.at.heading_deg ?? 0;
+        const spots = [at, ...jobAbout(at, face0, p.rand, clear, { off: GROUNDS.off_m, n: GROUNDS.spots }).spots];
+        const faces = spots.map((q, i) => lookAt(q) ?? (i ? bearing(q.e - at.e, q.n - at.n) : face0));
+        p.job = { kind: 'work', spots, faces, round: true, at: 0, until: clock + between(p, WORK.first_s), moving: false,
+          face: faces[0], task: 'inspect', pause: GROUNDS.at_s };
+      }
+      return;
+    }
     if (act === 'work') {
       // Work done sitting, kneeling or at a block, a mortar or a kettle stays at the one place.
       const still = !!task && (!!TASKS[task]?.props || STILL_TASKS.has(task));
-      const nearby = !span.spots && !still
+      // Work on hard ground (sweeping, scrubbing: human-tasks.js TASK_GROUND) keeps to the places
+      // its span writes, which the records lay on paving, and never goes to places a day invents
+      // about them (planDay's `potter` spots, jobAbout here): those fall on the lawn beside the
+      // walk as often as on it (the owner, 2026-12-04: "lots of maids sweeping the lawn").
+      const keeps = keepsPlace(spanTask) || keepsPlace(task);
+      const own = keeps && span.potter ? null : span.spots;
+      const nearby = !own && !still && !keeps
         ? jobAbout(pt(span.at), span.at.heading_deg ?? 0, p.rand, clear).spots : [];
-      const spots = [pt(span.at), ...(span.spots && !still ? span.spots.map(pt) : nearby)];
+      const spots = [pt(span.at), ...(own && !still ? own.map(pt) : nearby)];
       p.job = { kind: 'work', spots, at: 0, until: clock + between(p, WORK.first_s), moving: false,
         face: span.at.heading_deg, task: spanTask };
     } else if (act === 'walk' && span.to_point) {
@@ -1316,10 +1421,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     if (j.kind === 'work') {
       // Back to the first place between each of the others, as a man at a woodpile or a bench goes.
       next = j.at === 0 ? 1 + Math.floor(p.rand() * Math.max(1, j.spots.length - 1)) : 0;
+      // T-3553: a walk about the grounds goes round its places in turn; a bed's work along its edge.
+      if (j.round) next = (j.at + 1) % j.spots.length;
+      else if (j.bed) next = Math.min(j.spots.length - 1, Math.max(0, j.at + (p.rand() < 0.5 ? -1 : 1)));
       if (j.spots.length < 2) next = 0;
-      face = j.face;
+      face = j.faces?.[next] ?? j.face;
       const to = j.spots[next];
-      go(p, to, face, () => { j.at = next; j.moving = false; j.until = clock + between(p, WORK.at_s); p.actor.setState?.('working'); });
+      go(p, to, face, () => { j.at = next; j.moving = false; j.until = clock + between(p, j.pause ?? WORK.at_s); p.actor.setState?.('working'); });
     } else {
       // Along the route a point at a time; a pause only at its ends. Walked once, they stop at
       // its end, turned the way they came in.
@@ -1349,11 +1457,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   function enter(p, written) {
     const asked = written;   // what the hour gave (the loop compares it), whatever is played
     if ((p.actor.instance?.scene === '1904' || p.entry) && (written.activity === 'talk' || (p.entry?.supervised && !written.indoors && !written.away)) && !p.social) {
-      if (startSocial(p, written).ok) return;
+      const r = startSocial(p, written);
+      if (r.ok) return;
       // No available companion: return to household duties rather than wait alone; except
       // someone the crowd has just handed over (T-3555), who stays where the visitor saw them
-      // standing rather than turn in at once as the visitor comes up.
-      if (!p.fromCrowd || written.indoors || written.away) { restAfterTalk(p); return; }
+      // standing rather than turn in at once as the visitor comes up, and (T-3553) one whose
+      // household has as many out before its door as take a turn at once: it is their turn out.
+      if (!r.full && (!p.fromCrowd || written.indoors || written.away)) { restAfterTalk(p); return; }
       written = { ...written, activity: 'stand' };
     }
     const a = p.actor;
@@ -1390,6 +1500,23 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     enter(p, span);
   }
 
+  /** T-3553: how many of the household of `where` are out of doors within HOUSEHOLD_OUT_M of
+   *  `at`: those built and out, and those whose hour has them out there (drawn by the crowd or
+   *  not yet), each once. */
+  function householdOutAt(where, at) {
+    const out = new Set();
+    for (const q of people) {
+      if (q.actor.disposed || q.actor.indoors || home(q) !== where) continue;
+      if (dist(q.actor, at) <= HOUSEHOLD_OUT_M) out.add(keyOf(q));
+    }
+    for (const x of insideOnly) {
+      if (x.home !== where || out.has(x.person) || !onDate(date(), x.presence)) continue;
+      const s = spanAt(dayOn(x, date(), x.person), hour());
+      if (s && !s.indoors && !s.away && s.at && dist(pt(s.at), at) <= HOUSEHOLD_OUT_M) out.add(x.person);
+    }
+    return out.size;
+  }
+
   /** A shared break owns both paths until both arrive, chat, and resume their days. */
   function startSocial(p, span, visitorRequested = false, { walk = null } = {}) {
     const where = home(p);
@@ -1409,7 +1536,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     // knot at this hour is the one to talk with, wherever on the grounds they stand (the
     // Glessners' evening walk is the two of them, not whoever happens to be nearest).
     const mate = q => !!span.knot && currentOf(q)?.knot === span.knot && currentOf(q)?.activity === 'talk' && home(q) === where;
+    // T-3553 (the owner, 2026-12-04, 1912 Prairie: "sometimes it gets excessively crowded"): a talk
+    // at its hour calls nobody more of the household out of its door while `householdOut` of it
+    // are out before it already (their days take turns: tools/prairie_people.py OUT_AT_ONCE); the
+    // talker talks with one out with them, or keeps to their place.
+    const full = !visitorRequested && !!where && householdOutAt(where, anchor) >= householdOut;
     const candidates = people.filter((q) => q !== p && where && compatible(q) && (!adult || !q.child)
+      && !(full && q.actor.indoors && !mate(q))
       && (mate(q) || (q.actor.indoors ? ((q.inside ?? home(q)) === where
         || (q.actor.instance?.scene === '1812' && distanceOf(q) < 30)) : distanceOf(q) < 18))
       && !unavailable(q) && !q.attending && !q.social && !q.called && !q.passing && !q.override
@@ -1419,7 +1552,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       || (supervised ? p.entry.caregivers.indexOf(keyOf(a)) - p.entry.caregivers.indexOf(keyOf(b)) : 0)
       || distanceOf(a) - distanceOf(b));
     let q = candidates[0];
-    if (!q && spawn && (!p.autonomousUntil || spawned.length < 3)) {
+    if (!q && spawn && !full && (!p.autonomousUntil || spawned.length < 3)) {
       const entry = insideOnly.filter(x => x.person !== keyOf(p) && x.home === where && (!adult || !CHILD_RE.test(x.asset_id ?? ''))
         && (!supervised || p.entry.caregivers?.includes(x.person))
         && (!x.supervised || x.caregivers?.includes(keyOf(p)))
@@ -1431,7 +1564,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const door = entry && doorThings.find(t => t.door.id === entry.door);
       if (door) q = summon(entry, door.door);
     }
-    if (!q) return { ok: false, why: supervised ? 'A household adult is not free just now' : 'Nobody is free to chat just now' };
+    if (!q) return { ok: false, full, why: supervised ? 'A household adult is not free just now' : 'Nobody is free to chat just now' };
     const at0 = q.actor.indoors ? anchor : { e: q.actor.e, n: q.actor.n };
     // T-3554: neither of the two stands in a stair (house-barriers.js clearOf).
     const at = standClear?.(at0) ?? at0;
@@ -2204,12 +2337,26 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         if (entry.points) {
           let close = false;
           for (const q of Object.values(entry.points)) if (Math.abs(q[0] - v.e) < within + 40 && Math.abs(q[1] - v.n) < within + 40) { close = true; break; }
+          // T-4023: and the corners of their way to work, which the crowd draws them along.
+          if (!close && entry.walkTo) for (const q of entry.walkTo) if (Math.abs(q[0] - v.e) < within + 40 && Math.abs(q[1] - v.n) < within + 40) { close = true; break; }
           if (!close) continue;
         }
         if (!onDate(today, entry.presence)) continue;
-        const span = entry.routine && routines ? templateSpanAt(routines[entry.routine], entry, today, now)
+        let span = entry.routine && routines ? templateSpanAt(routines[entry.routine], entry, today, now)
           : spanAt(dayOn(entry, today, entry.person), now);
         if (!span || span.indoors || span.away || !span.at || restedIn(entry.person, span)) continue;
+        // T-4023: one walking a way of several legs (to work along the streets) is drawn afar on the
+        // leg of it nearest the visitor, to and fro along that street, never straight across the blocks.
+        if (span.via?.length && span.to_point) {
+          const way = [span.at, ...span.via, span.to_point];
+          let k = 0, best = Infinity;
+          for (let i = 0; i < way.length - 1; i += 1) {
+            const m = Math.hypot((way[i].local_e + way[i + 1].local_e) / 2 - v.e, (way[i].local_n + way[i + 1].local_n) / 2 - v.n);
+            if (m < best) { best = m; k = i; }
+          }
+          span = { ...span, at: { ...way[k], heading_deg: bearing(way[k + 1].local_e - way[k].local_e, way[k + 1].local_n - way[k].local_n) },
+            to_point: way[k + 1], via: [] };
+        }
         const at = { e: span.at.local_e, n: span.at.local_n, heading_deg: span.at.heading_deg ?? 0 };
         const d = Math.hypot(at.e - v.e, at.n - v.n);
         if (d > within || !allows(entry.person, at)) continue;
@@ -2413,6 +2560,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const h = hour();
       const today = date();
       frame++;
+      const enterUntil = performance.now() + ENTER_BUDGET_MS;
+      let entered = 0;
       byKnot = new Map();
       for (const p of people) {
         const k = p.round?.knot;
@@ -2476,7 +2625,10 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           } else span = p.override.span;
         }
         if (!span) continue;
-        if (span !== p.span) enter(p, span);
+        if (span !== p.span) {
+          if (entered > 0 && performance.now() > enterUntil) continue;   // begins next frame
+          enter(p, span); entered++;
+        }
         else if (p.round) stepRound(p);
         else if (p.mode === 'out') stepJob(p);
       }

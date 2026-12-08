@@ -18,7 +18,10 @@
  *   items    privies, sheds, woodpiles, coops, cow sheds, pig pens, pumps, barrels, clothes
  *            lines, wagons, drays, buggies, carriages, handcarts, bushes, benches: each kind a
  *            small procedural model built here, drawn instanced near the eye; past NEAR it is
- *            its bounding box in its colour, one draw for every kind.
+ *            its bounding box in its colour, one draw for every kind. T-4007 adds the homes and glass
+ *            behind the fronts: rear cottages, shanties (also on the Sands, in rows of their own),
+ *            summer kitchens, florists' greenhouses and conservatories (120-180 triangles each near,
+ *            a 12-triangle box beyond).
  *   grounds  the alley's dirt lane, the walk to the door (planks or stone flags), the kitchen
  *            garden's dug rows, worn earth by the back door, the hens' run, flower beds: flat
  *            instanced quads on the ground, each texture repeated at its own size.
@@ -38,6 +41,7 @@
  * Every piece is reconstructed: docs/LIBERTIES.md L-1871-lots-3895.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patchSeason } from './season.js';
 import { packGardenWind, patchGardenWind } from './garden-wind.js';
@@ -55,7 +59,7 @@ const BURN_GONE_MIN = 25;     // minutes after the fire reaches a lot that its w
 const F = { picket_white: 1, picket_raw: 2, post_rail: 3, board_low: 4, board_tall: 5, board_tall_white: 6, iron: 7, hedge: 8, lath: 9 };
 const K = { privy: 1, woodshed: 2, coalshed: 3, woodpile: 4, coop: 5, cowshed: 6, pigpen: 7, pump: 8, rain_barrel: 9,
   clothes_line: 10, wagon: 11, dray: 12, buggy: 13, carriage: 14, handcart: 15, shrub: 16, ash_box: 17, hitching_post: 18,
-  barrels: 19, bench: 20 };
+  barrels: 19, bench: 20, rear_cottage: 21, shanty: 22, summer_kitchen: 23, greenhouse: 24, conservatory: 25 };
 const G = { alley: 1, walk_plank: 2, walk_flag: 3, garden: 4, worn: 5, run: 6, flower_bed: 7 };
 
 // Fence runs: the pattern they wear, height, the pattern's tile length, colour (over grey).
@@ -95,6 +99,10 @@ const FAR_BOX = {
   [K.shrub]: [1.3, 1.6, 1.3, [.3, .4, .24]], [K.ash_box]: [.9, .7, .6, [.4, .36, .32]],
   [K.hitching_post]: [.2, 1.1, .2, [.2, .2, .2]], [K.barrels]: [1.6, 1.0, 1.2, [.48, .38, .27]],
   [K.bench]: [1.5, .9, .5, [.5, .42, .32]], [K.clothes_line]: [.12, 2.2, .12, [.55, .48, .4]],
+  // T-4007: the homes behind the fronts and the glass houses (their far form a box, as the rest).
+  [K.rear_cottage]: [7.3, 4.4, 5.5, [.6, .52, .42]], [K.shanty]: [4.9, 2.4, 3.7, [.44, .37, .3]],
+  [K.summer_kitchen]: [3.0, 2.9, 3.2, [.6, .5, .4]], [K.greenhouse]: [3.8, 2.3, 12.0, [.74, .8, .8]],
+  [K.conservatory]: [3.4, 3.4, 6.0, [.82, .86, .86]],
 };
 const WOODEN_ITEM = (k) => k !== K.hitching_post;   // all wood but the iron hitching post
 
@@ -109,7 +117,7 @@ function canvas(w, h) {
 let seed = 1;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 function tex(c, { repeat = true, srgb = true } = {}) {
-  const t = new THREE.CanvasTexture(c);
+  const t = paintedOnce(new THREE.CanvasTexture(c));
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -327,17 +335,20 @@ const COL = {
   door: [.38, .3, .22], iron: [.14, .14, .15], wheel: [.48, .22, .14], wheelY: [.7, .55, .2],
   black: [.1, .1, .1], body: [.3, .36, .42], log: [.55, .42, .28], logEnd: [.62, .42, .2], bark: [.13, .085, .05], shaft: [.2, .14, .09], hay: [.72, .64, .4],
   green: [.25, .34, .2], stone: [.62, .6, .56], seat: [.2, .14, .1],
+  brick: [.56, .32, .24], glass: [.62, .72, .74], sash: [.92, .92, .9], pane: [.16, .18, .2], soot: [.12, .11, .1],
 };
 
 class Parts {
   constructor() { this.list = []; }
-  box(x, y, z, sx, sy, sz, col, { rx = 0, ry = 0, rz = 0 } = {}) {
+  box(x, y, z, sx, sy, sz, col, { rx = 0, ry = 0, rz = 0, flat = false } = {}) {
     const g = new THREE.BoxGeometry(sx, sy, sz);
-    // Wood UVs in metres, so the boards keep their width on every face.
+    // Wood UVs in metres, so the boards keep their width on every face; glass and brick (`flat`)
+    // sample one pale texel of the wood picture, so they take their own colour unmarked.
     const uv = g.attributes.uv, dims = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
     for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) {
       const i = f * 4 + k;
-      uv.setXY(i, uv.getX(i) * dims[f][0], uv.getY(i) * dims[f][1]);
+      if (flat) uv.setXY(i, .09, .5);
+      else uv.setXY(i, uv.getX(i) * dims[f][0], uv.getY(i) * dims[f][1]);
     }
     g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)));
     g.translate(x, y, z);
@@ -487,6 +498,49 @@ function itemModels() {
   p.box(.55, .25, -.25, .55, .5, .5, COL.board); m[K.barrels] = p.geometry();
   p = new Parts(); p.box(0, .45, 0, 1.4, .05, .35, COL.white).box(0, .75, .17, 1.4, .3, .04, COL.white)
     .box(-.6, .22, 0, .05, .45, .3, COL.white).box(.6, .22, 0, .05, .45, .3, COL.white); m[K.bench] = p.geometry();
+  // T-4007. Rear cottage: a storey-and-a-half frame house, its ridge along the back fence, the door
+  // and two windows on the side toward the yard (-z), a brick chimney on the ridge.
+  p = new Parts();
+  { const w = 7.3, d = 5.5, h = 3.0, rise = 2.0, slope = Math.atan2(rise, d / 2), half = Math.hypot(d / 2, rise) + .15;
+    p.box(0, h / 2, 0, w, h, d, COL.board);
+    p.box(0, h + rise / 2, -d / 4, w + .3, .06, half, COL.roof, { rx: slope });
+    p.box(0, h + rise / 2, d / 4, w + .3, .06, half, COL.roof, { rx: -slope });
+    for (const x of [-w / 2 + .03, w / 2 - .03]) for (let k = 0; k < 3; k++) p.box(x, h + rise * (k + .5) / 3, 0, .06, rise / 3, d * (1 - (k + .5) / 3), COL.board);
+    p.box(-1.2, 1.0, -d / 2 - .02, .85, 2.0, .04, COL.door);
+    for (const x of [.6, 2.4]) p.box(x, 1.55, -d / 2 - .02, .75, 1.1, .04, COL.pane);
+    p.box(1.6, h + rise + .35, 0, .5, .9, .5, COL.brick, { flat: true }); }
+  m[K.rear_cottage] = p.geometry();
+  // Shanty: rough boards under a shed roof, a door, one small window, a stovepipe through the roof.
+  p = new Parts(); shed(p, 4.9, 3.7, 2.45, 1.95, COL.boardDark);
+  p.box(1.3, 1.45, -1.87, .55, .5, .03, COL.pane);
+  p.cyl(-1.4, 2.55, .6, .08, 1.1, COL.soot, { seg: 6 });
+  m[K.shanty] = p.geometry();
+  // Summer kitchen: a small gabled frame kitchen, a door, a brick chimney at its back gable.
+  p = new Parts(); gabled(p, 3.0, 3.2, 2.2, 1.1, COL.board);
+  p.box(0, .95, -1.62, .8, 1.9, .03, COL.door); p.box(.8, 3.3, 1.2, .45, 1.3, .45, COL.brick, { flat: true });
+  m[K.summer_kitchen] = p.geometry();
+  // Greenhouse: sashes on a low brick wall, a glass roof, a brick stove end.
+  p = new Parts();
+  { const w = 3.8, d = 12, wall = .6, h = 1.7, rise = 1.0, slope = Math.atan2(rise, w / 2), half = Math.hypot(w / 2, rise) + .06;
+    p.box(0, wall / 2, 0, w, wall, d, COL.brick, { flat: true });
+    p.box(0, wall + (h - wall) / 2, 0, w - .1, h - wall, d - .1, COL.glass, { flat: true });
+    p.box(-w / 4, h + rise / 2, 0, half, .04, d, COL.glass, { rz: slope, flat: true });
+    p.box(w / 4, h + rise / 2, 0, half, .04, d, COL.glass, { rz: -slope, flat: true });
+    for (let k = 0; k <= 6; k++) p.box(0, h + .02, -d / 2 + k * d / 6, w + .02, .06, .06, COL.sash, { flat: true });
+    p.box(0, h + rise, 0, .1, .1, d + .05, COL.sash, { flat: true });
+    p.box(0, 1.2, d / 2 - .5, w, 2.4, 1.0, COL.brick, { flat: true }); }
+  m[K.greenhouse] = p.geometry();
+  // Conservatory: a glass house in white sashes on a stone base, its roof hipped to a ridge.
+  p = new Parts();
+  { const w = 3.4, d = 6.0, h = 2.7, rise = 1.0, slope = Math.atan2(rise, w / 2), half = Math.hypot(w / 2, rise) + .06;
+    p.box(0, .25, 0, w, .5, d, COL.stone, { flat: true });
+    p.box(0, .5 + (h - .5) / 2, 0, w - .06, h - .5, d - .06, COL.glass, { flat: true });
+    for (const x of [-w / 2, w / 2]) for (const z of [-d / 2, d / 2]) p.box(x * .98, h / 2, z * .99, .08, h, .08, COL.sash, { flat: true });
+    p.box(0, h, 0, w + .04, .08, d + .04, COL.sash, { flat: true });
+    p.box(-w / 4, h + rise / 2, 0, half, .04, d - .4, COL.glass, { rz: slope, flat: true });
+    p.box(w / 4, h + rise / 2, 0, half, .04, d - .4, COL.glass, { rz: -slope, flat: true });
+    p.box(0, h + rise, 0, .1, .1, d - .4, COL.sash, { flat: true }); }
+  m[K.conservatory] = p.geometry();
   return m;
 }
 
@@ -648,7 +702,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       cellOf(p[0], p[1]).g.push(idx);
     }
   }
-  const FA = Float64Array.from(fences), IA = Float64Array.from(items), GA = Float64Array.from(grounds);
+  // T-4009: float32, as the instance matrices they are written into are (a metre's position is
+  // kept to the millimetre across the city); float64 kept 25 MB of a phone's page for nothing.
+  const FA = Float32Array.from(fences), IA = Float32Array.from(items), GA = Float32Array.from(grounds);
+  // And the lots document itself goes once it is laid out: every row's fences, items and grounds
+  // are in the arrays above, and nothing reads a row again (the lot's card is the layer's own).
+  const lotsCard = doc.card ?? null;
+  doc = null;
   stats.lots = lotE.length; stats.fences = FA.length / FEN; stats.items = IA.length / ITM; stats.grounds = GA.length / GRD;
   const cellList = [...cells.values()];
 
@@ -908,16 +968,16 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       camE.e = e; camE.n = n;
       deal(e, n);
     },
-    /** The lot nearest a point: its data row, for QA and a card. */
+    /** The lot nearest a point, for QA: its index in the document, its centre and how far. */
     lotNear(e, n, within = 30) {
       let best = null, bd = within;
       for (let i = 0; i < lotE.length; i++) {
         const d = Math.hypot(lotE[i] - e, lotN[i] - n);
         if (d < bd) { bd = d; best = i; }
       }
-      return best === null ? null : { row: doc.lots[best], distance_m: bd };
+      return best === null ? null : { lot: best, e: lotE[best], n: lotN[best], distance_m: bd };
     },
-    card: doc.card ?? null,
+    card: lotsCard,
   };
   return layer;
 }

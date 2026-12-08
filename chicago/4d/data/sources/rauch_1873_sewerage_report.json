@@ -1,0 +1,25 @@
+{
+  "id": "rauch_1873_sewerage_report",
+  "type": "book",
+  "citation": "John H. Rauch, A Report to the Board of Health of the City of Chicago, on the Necessity of an Extension of the Sewerage of the City. Chicago: Board of Health, 1873.",
+  "author": "John Henry Rauch, for the Chicago Board of Health",
+  "date": "1873",
+  "describes_date": "the city's drainage and sewerage, 1856-1873, with mortality by ward",
+  "repository": "Internet Archive (identifier reporttoboardofh00chic)",
+  "url": "https://archive.org/details/reporttoboardofh00chic",
+  "locator": "'The area needing sewerage': 'there are 14,678 acres in the territory east of Western avenue, within the city limits. Of these, only 4,372 acres are drained, and about 4,000 more need sewerage at this time'; on the Eighteenth Ward after the fire, houses 'on lots on Hawthorne avenue and Elm street, 2 and 3 deep on the same lot'.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A municipal report published in the United States in 1873; public domain by age. Only its figures and statements are used.",
+  "asset_use": "inventory",
+  "verified": true,
+  "access_notes": "Full text read on 2026-12-04 (T-4007) from the Internet Archive's OCR; the quoted passages were checked in that text.",
+  "what_it_supplies": [
+    "How little of the city was sewered two years after the fire: 4,372 of 14,678 acres east of Western Avenue drained, so that a privy vault behind the house was the rule on most lots",
+    "That houses stood two and three deep on a lot in the poorer wards (the Eighteenth, after the fire)"
+  ],
+  "what_it_does_not_supply": [
+    "A count of privies, water closets or rear houses on any street in October 1871"
+  ],
+  "note": "T-4007: the privy share of the 1871 house lots (tools/lay_1871_lots.py) and the reading of rear houses in tools/count_1871_housing.py."
+}

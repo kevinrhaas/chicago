@@ -6,7 +6,15 @@ const P = {
   chat: '<path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/>',
   enter: '<path d="M13 3h7v18h-7M3 12h12M10 7l5 5-5 5"/>',
   garden: '<path d="M12 21V11M12 15C5 15 3 11 3 6c6 0 9 3 9 9M12 11c0-5 3-8 9-8 0 5-3 8-9 8"/>',
+  // T-3978 (Kevin 2026-12-04: the anvil on "Outdoor tasks" was "hard to understand"): a pail,
+  // the plain sign of a chore about the yard, for a person's task with no sharper icon.
+  chore: '<path d="M4.5 10h15l-1.8 10.5H6.3z"/><path d="M7.5 10c0-6.5 9-6.5 9 0"/><path d="M5.3 14.5h13.4"/>',
   food: '<path d="M3 12h18a9 9 0 0 1-18 0zM8 21h8M8 8V3M12 8V3M16 8V3"/>',
+  // Kevin 2026-12-07 ("what is that icon supposed to be": the Walk boot read as a lab flask on a
+  // person's Run an errand, Take a walk and Show courtyard): his picks of three options each.
+  errand: '<path d="M3 10.5h18l-2.2 10H5.2z"/><path d="M7.5 10.5l3.5-7M16.5 10.5l-3.5-7"/><path d="M9 13.5v4M12 13.5v4M15 13.5v4"/>',
+  stroll: '<path d="M8 3.5c1.6 0 2.4 1.8 2.4 4S9.6 11 8 11 5.6 9.7 5.6 7.5 6.4 3.5 8 3.5z"/><circle cx="8" cy="13.6" r="1.5"/><path d="M16 9.5c1.6 0 2.4 1.8 2.4 4s-.8 3.5-2.4 3.5-2.4-1.3-2.4-3.5.8-4 2.4-4z"/><circle cx="16" cy="19.6" r="1.5"/>',
+  'court-gates': '<path d="M3.5 21V4M20.5 21V4"/><path d="M3.5 5.5l5.5 2.5v10.5l-5.5 1.5"/><path d="M20.5 5.5L15 8v10.5l5.5 1.5"/><path d="M1.5 21h21"/>',
   // jaunt families (catalog `primary_family`)
   'Wayfinding': '<circle cx="12" cy="12" r="8.5"/><path d="M12 5.5l2.4 6.5-2.4 6.5-2.4-6.5z"/><path d="M12 2v1.5M12 20.5V22M2 12h1.5M20.5 12H22"/>',
   'Provisions': '<path d="M7.5 3.5h9c1.6 2.8 1.6 14.2 0 17h-9c-1.6-2.8-1.6-14.2 0-17z"/><path d="M6.4 8.5h11.2M6.4 15.5h11.2"/>',
@@ -45,6 +53,15 @@ const P = {
   wall: '<path d="M3 5.5h18v13H3z"/><path d="M3 9.8h18M3 14.2h18M9 5.5v4.3M15 5.5v4.3M6 9.8v4.4M12 9.8v4.4M18 9.8v4.4M9 14.2v4.3M15 14.2v4.3"/>',
   corner: '<path d="M2.5 9h6.5V2.5M15 2.5V9h6.5M2.5 15h6.5v6.5M15 21.5V15h6.5"/>',
   view: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  // T-3993: Go to's places drawn by layers (Kevin 2026-12-04: tunnel entrances, docks, the
+  // train station): a bowstring span, a depot's shed, a tunnel's mouth, a park's tree, a mill's
+  // stack, a pier's light.
+  bridge: '<path d="M2.5 15.5h19"/><path d="M4.5 15.5c2-5.5 13-5.5 15 0"/><path d="M8 15.5v-3.6M12 15.5v-4.6M16 15.5v-3.6"/><path d="M2.5 20.5c2.3-1.5 4.7-1.5 7 0s4.7 1.5 7 0 3.5-1 5 0"/>',
+  train: '<path d="M2.5 11L12 4.5l9.5 6.5"/><path d="M4.5 9.7v10.8M19.5 9.7v10.8"/><path d="M8 20.5v-6.5h8v6.5"/><path d="M2.5 20.5h19M9.5 17h5"/>',
+  tunnel: '<path d="M2.5 20.5h19"/><path d="M3.5 20.5V12a8.5 8.5 0 0 1 17 0v8.5"/><path d="M8 20.5v-8a4 4 0 0 1 8 0v8"/><path d="M12 20.5v-2.5"/>',
+  park: '<path d="M12 20.5v-6"/><path d="M12 14.5c-4.5 0-7-2.5-7-5.5S8 3.5 12 3.5s7 3 7 6-2.5 5-7 5z"/><path d="M2.5 20.5h19"/>',
+  works: '<path d="M2.5 20.5h19"/><path d="M3.5 20.5V12l5 3v-3l5 3v-3l5 3v5.5"/><path d="M17 15V3.5h2.5V15"/>',
+  pier: '<path d="M9.5 20.5l1-12h3l1 12"/><path d="M9.5 8.5h5M10.5 8.5V6l1.5-2.5L13.5 6v2.5"/><path d="M2.5 20.5h19M5 17.5h3.5M15.5 17.5H19"/>',
   // the arrival's three choices
   jaunts: '<circle cx="5.5" cy="18.5" r="2"/><path d="M7.5 18.5h4.5a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.5"/><path d="M16.5 10V2.5l4 1.8-4 1.8"/>',
   start: '<path d="M12 21.5s-6.5-6.4-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11.5-6.5 11.5z"/><circle cx="12" cy="10" r="2.4"/>',

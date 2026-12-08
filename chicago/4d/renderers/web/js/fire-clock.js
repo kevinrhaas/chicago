@@ -40,7 +40,20 @@ export const CLOCK_TO = FIRE_END;
 
 /** The speeds, fire seconds to the real second. Real time first: the owner's "in real time". */
 export const RATES = Object.freeze([1, 10, 60, 300, 900]);
-export const DEFAULT_RATE = 1;
+/**
+ * The speed free roam opens at: a minute a second, so the fire burns through the city in about
+ * 26 minutes, not 26 hours (the 2026-12-05 playtest: at real time the barn and its street hardly
+ * change while a visitor watches). Real time stays one step away; a jaunt runs its own clock.
+ */
+export const DEFAULT_RATE = 60;
+/**
+ * When the barn is drawn catching: the fire's own clock starts at nine (FIRE_START), and the barn
+ * is pinned ablaze then (data/fire/1871.json structures.oleary_barn_1871.burning_by, T-3751), so
+ * its frame rise (model.frame.rise_min, 5) begins at 8:55, inside Andreas's "At 8:45 the
+ * incipient blaze began". The clock's "The barn catches in N minutes" counts to this, so the
+ * words and the flames agree. tools/test_fire_clock.mjs holds it to the data.
+ */
+export const BARN_CATCH = '1871-10-08T20:55';
 
 /**
  * The moments: the Great Fire jaunt's twelve stops at their hours, each at its anchor (the view
@@ -55,8 +68,10 @@ export const MOMENTS = Object.freeze([
   { id: 'crosbys', at: '1871-10-09T02:20', anchor: 'fire_crosbys' },
   { id: 'north-side', at: '1871-10-09T02:30', anchor: 'fire_state_kinzie' },
   { id: 'water-works', at: '1871-10-09T03:20', anchor: 'fire_water_works' },
+  { id: 'the-sands', at: '1871-10-09T07:00', anchor: 'fire_the_sands' },
   { id: 'tribune', at: '1871-10-09T07:30', anchor: 'fire_tribune' },
   { id: 'state-street', at: '1871-10-09T08:00', anchor: 'fire_field_leiter' },
+  { id: 'harrison-street', at: '1871-10-09T10:00', anchor: 'fire_harrison_wabash' },
   { id: 'ogden-house', at: '1871-10-09T12:00', anchor: 'fire_ogden_house' },
   { id: 'old-cemetery', at: '1871-10-09T18:30', anchor: 'fire_old_cemetery' },
 ]);
@@ -150,12 +165,23 @@ export function createEdgeFinder({ rows = [], catchAt = () => null } = {}) {
   };
   return {
     get size() { return pts.length; },
-    edge(v, minute, ahead = EDGE_AHEAD_MIN) {
+    /**
+     * `fireAt(e, n)`, where given, is the burning building to face from the place ({ e, n }, the
+     * drawn fire's: city-fire.js nearestAlightAt), or null: the 2026-12-05 playtest landed facing a
+     * dark factory, the catch map's fall pointing off the hull at the barn's first minutes. With
+     * nothing alight in reach, the way the catch falls.
+     */
+    edge(v, minute, ahead = EDGE_AHEAD_MIN, { fireAt = null } = {}) {
       if (!v || !Number.isFinite(minute)) return null;
       const got = pick(v, minute, ahead, true) ?? pick(v, minute, ahead, false);
       if (!got) return null;
       const { p, d } = got;
-      return { e: p.e, n: p.n, yaw_deg: facing(p), minutes: Math.round(p.m - minute), d: Math.round(d) };
+      let yaw = null;
+      if (typeof fireAt === 'function') {
+        const f = fireAt(p.e, p.n);
+        if (f && Number.isFinite(f.e) && Number.isFinite(f.n) && Math.hypot(f.e - p.e, f.n - p.n) > 1) yaw = Math.round(deg(f.e - p.e, f.n - p.n)) % 360;
+      }
+      return { e: p.e, n: p.n, yaw_deg: yaw ?? facing(p), minutes: Math.round(p.m - minute), d: Math.round(d), faces: yaw === null ? 'catch' : 'flames' };
     },
   };
 }
@@ -175,7 +201,7 @@ export const CLOSE_M = 150;
 export const BURNT_NEAR_M = 250;
 export function standing(state, minute, { alightM = null, goodsM = null, burntM = null } = {}) {
   if (!Number.isFinite(minute)) return { kind: 'safe' };
-  if (minute < minutesOf(FIRE_START)) return { kind: 'before', minutes: Math.max(1, Math.round(minutesOf(FIRE_START) - minute)) };
+  if (minute < minutesOf(BARN_CATCH)) return { kind: 'before', minutes: Math.max(1, Math.round(minutesOf(BARN_CATCH) - minute)) };
   if (minute >= minutesOf(FIRE_END)) return { kind: 'out' };
   const phase = state?.phase ?? 'none';
   // The owner, 2026-11-28 (in a yard by the barn at 9:27, told he was in the fire with only a glow

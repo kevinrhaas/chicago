@@ -85,6 +85,9 @@ const NARROW_MAX_PX = 560;
  */
 const SUPER = 2;
 
+/** T-4031: Guide me's line on both maps: the HUD's amber, apart from the grey streets. */
+const GUIDE_LINE = '#f4b54f';
+
 /** Seen only where a window runs past the field — the letterbox case. */
 const OUTSIDE = '#3b3a30';
 
@@ -199,6 +202,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   // T-3898 (the owner, 2026-11-29: "where all the horse car lines are and what they were called and
   // colors"): the 1871 transit network, handed in when the horse railways have loaded (setTransit).
   let transit = null;
+  // T-4031: Guide me's way ahead, [[e, n], …] from the visitor to the place, or null.
+  let guide = null;
 
   const bounds = floorPlan ? {
     eMin: floorPlan.east,
@@ -242,6 +247,16 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   const modernLayer = document.createElement('canvas');
   const ml = modernLayer.getContext('2d');
   let modernPainted = false;
+  // The teen playtest (2026-12-05): "the whole-field view shows a modern full street grid, so
+  // 1835 looks like a huge city", and "N Wacker Dr" on the 1835 map. Today's streets stay a
+  // navigation aid (T-2741): the place plate's TODAY line still names today's street and
+  // number in every year. On the MAPS, a year drawn with streets of its own (1835's plat,
+  // 1871's context city) or with none yet (1812) shows only its own, and today's lines and
+  // names come back in Expert mode. 1904 has no period street layer of its own, so its maps
+  // keep today's lines as before.
+  const periodMaps = String(year) !== '1904';
+  const expertMode = () => !!document.documentElement?.hasAttribute?.('data-researcher-mode');
+  const todayOnMaps = () => streetVisible && !!modern && (!periodMaps || expertMode());
 
   /** World metres -> background pixels. The background IS the whole field. */
   function point(e, n) {
@@ -404,6 +419,22 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   const OUTLINE_STROKE = 'rgba(42, 34, 22, .72)';
   // T-3391: boxes, so a crisp window strokes only the streets and footprints in it.
   const streetBoxes = (streets?.records ?? []).map((s) => (s.path?.length ? boxOf(s.path) : null));
+  /** The period streets as label pieces ({ name, pts: [e, n, …], box }), named as in their year. */
+  const periodSegments = (streets?.records ?? []).map((s, i) => {
+    const name = s.name_1835 ?? s.name ?? null;
+    return name && s.path?.length >= 2 && streetBoxes[i] ? { name, pts: s.path.flat(), box: streetBoxes[i] } : null;
+  }).filter(Boolean);
+  /** …and cut into pieces of about 110 m, so close up a street running past the window still
+   *  has a piece whose middle is inside it to carry its name. */
+  const periodPieces = periodSegments.map((s) => {
+    const pts = [s.pts[0], s.pts[1]];
+    for (let i = 2; i + 1 < s.pts.length; i += 2) {
+      const [ae, an, be, bn] = [s.pts[i - 2], s.pts[i - 1], s.pts[i], s.pts[i + 1]];
+      const cuts = Math.max(1, Math.round(Math.hypot(be - ae, bn - an) / 110));
+      for (let c = 1; c <= cuts; c++) pts.push(ae + ((be - ae) * c) / cuts, an + ((bn - an) * c) / cuts);
+    }
+    return { ...s, pts };
+  });
   const outlineBoxes = outlines.map(boxOf);
 
   /** The period streets' centrelines through `toPx` (and, given a `view`, only those in it). */
@@ -599,9 +630,9 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   }
 
   /** One label per named street, on its longest piece in the window (T-2741; T-3896 the period's too). */
-  function labelSegments(dest, view, w, h, segments, fill, halo, fills = null) {
+  function labelSegments(dest, view, w, h, segments, fill, halo, fills = null, { minK = 0.5, max = Infinity } = {}) {
     const k = w / (view.eMax - view.eMin);
-    if (k < 0.5 || !segments?.length) return;
+    if (k < minK || !segments?.length) return;
     const toPx = (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k];
     const best = new Map();
     for (const s of segments) {
@@ -622,9 +653,12 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     dest.textAlign = 'center';
     dest.textBaseline = 'middle';
     dest.lineJoin = 'round';
-    for (const [name, b] of best) {
+    let placed = 0;
+    for (const [name, b] of [...best].sort((x, y) => y[1].len - x[1].len)) {
+      if (placed >= max) break;
       const label = name;
       if (b.len < dest.measureText(label).width + 8) continue;
+      placed += 1;
       let ang = b.ang;
       if (ang > Math.PI / 2) ang -= Math.PI;
       if (ang < -Math.PI / 2) ang += Math.PI;
@@ -643,7 +677,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
 
   /** The modern layer's part under a window, when the street names are showing. */
   function blitModern(dest, view, dx, dy, dw, dh) {
-    if (!streetVisible || !modern) return;
+    if (!todayOnMaps()) return;
     if (!modernPainted) paintModernLayer();
     const eMin = Math.max(view.eMin, bounds.eMin);
     const eMax = Math.min(view.eMax, bounds.eMax);
@@ -740,6 +774,46 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     dest.restore();
   }
 
+  /**
+   * T-4031: Guide me's way ahead, stroked over a map: a dark halo under the accent line, a
+   * ringed dot at its end. `toPx(e, n)` -> [x, y] in the context being painted; `k` is its
+   * pixels per metre, which only thickens the line a little when the map is close up.
+   */
+  function strokeGuide(dest, toPx, k = 0) {
+    if (!guide || guide.length < 2) return;
+    const w = Math.min(3.2, Math.max(1.8, 1.6 + k));
+    dest.save();
+    dest.lineJoin = 'round';
+    dest.lineCap = 'round';
+    dest.beginPath();
+    guide.forEach(([e, n], i) => { const [x, y] = toPx(e, n); if (i === 0) dest.moveTo(x, y); else dest.lineTo(x, y); });
+    dest.strokeStyle = 'rgba(23, 20, 12, .85)';
+    dest.lineWidth = w + 2.2;
+    dest.stroke();
+    dest.strokeStyle = GUIDE_LINE;
+    dest.lineWidth = w;
+    dest.stroke();
+    const [ex, ey] = toPx(...guide[guide.length - 1]);
+    dest.beginPath();
+    dest.arc(ex, ey, 4, 0, Math.PI * 2);
+    dest.fillStyle = GUIDE_LINE;
+    dest.fill();
+    dest.lineWidth = 1.4;
+    dest.strokeStyle = '#17140c';
+    dest.stroke();
+    dest.restore();
+  }
+
+  /** T-4031: Guide me's way ahead for both maps; null clears it. Repaints at once. */
+  function setGuide(points) {
+    const next = Array.isArray(points) && points.length >= 2 ? points.map(([e, n]) => [e, n]) : null;
+    if (!next && !guide) return;
+    guide = next;
+    lastPaint = { e: Infinity, n: Infinity, bearingDeg: Infinity };
+    paintMap();
+    if (fullOpen) paintFull();
+  }
+
   function paintMap() {
     if (!ctx || !canvas || !mapVisible || overview?.hasAttribute('hidden')) return;
     const dpr = canvas.width / insetW;
@@ -749,6 +823,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     const view = viewport();
     blit(ctx, view, 0, 0, insetW, insetH);
     blitModern(ctx, view, 0, 0, insetW, insetH);
+    strokeGuide(ctx, (e, n) => [(e - view.eMin) / metresPerPixel, (view.nMax - n) / metresPerPixel]);
     marker(ctx,
       (player.e - view.eMin) / metresPerPixel,
       (view.nMax - player.n) / metresPerPixel);
@@ -798,6 +873,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       Math.max(2, (Math.min(view.nMax, bounds.nMax) - Math.max(view.nMin, bounds.nMin)) * ky));
     fullCtx.restore();
 
+    strokeGuide(fullCtx, (e, n) => [(e - bounds.eMin) * kx, (bounds.nMax - n) * ky]);
     marker(fullCtx, (player.e - bounds.eMin) * kx, (bounds.nMax - player.n) * ky);
     if (fullFoot) {
       fullFoot.textContent = `${formatDistance(fieldE, units)} east to west, `
@@ -964,6 +1040,14 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
 
   window.addEventListener('resize', resize);
   resize();
+  // Expert mode brings today's lines back onto the maps (todayOnMaps), so a switch repaints them.
+  if (periodMaps && typeof MutationObserver === 'function' && document.documentElement) {
+    new MutationObserver(() => {
+      lastPaint = { e: Infinity, n: Infinity, bearingDeg: Infinity };
+      paintMap();
+      if (fullOpen) paintFull();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-researcher-mode'] });
+  }
 
   return {
     bounds,
@@ -1000,7 +1084,13 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
         blit(dest, view, 0, 0, w, h);
       }
       if (streetVisible) labelSegments(dest, view, w, h, contextRoads, CONTEXT_LABEL, 'rgba(36, 26, 14, .88)');
-      if (streetVisible && modern) {
+      // The period's own street names: close up every one that fits, and on the whole field a
+      // few of the longest, so the map says where things are (the teen playtest: "no labels").
+      if (streetVisible && periodSegments.length) {
+        labelSegments(dest, view, w, h, k < 0.5 ? periodSegments : periodPieces, CONTEXT_LABEL, 'rgba(36, 26, 14, .88)', null,
+          k < 0.5 ? { minK: 0, max: 5 } : undefined);
+      }
+      if (todayOnMaps()) {
         strokeModern(dest, (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k], 1.2, view);
         labelModern(dest, view, w, h);
       }
@@ -1011,6 +1101,10 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       if (streetVisible) drawTransitKey(dest, w, h);
     },
     drawMarker(dest, x, y) { marker(dest, x, y); },
+    setGuide,
+    /** T-4031: stroke Guide me's way over a map the caller paints (the Map app). */
+    drawGuide(dest, toPx, k = 0) { strokeGuide(dest, toPx, k); },
+    get guide() { return guide ? guide.map(([e, n]) => [e, n]) : null; },
     setCompassVisible,
     setMapVisible,
     setStreetVisible,

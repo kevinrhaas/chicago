@@ -1,0 +1,28 @@
+{
+  "id": "jevne_almini_1866_marine_bank_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Marine Bank Building', with its page of letterpress. Chicago Lithographing Co., 152 & 154 Clark St.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866-1867",
+  "describes_date": "1866",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 204 (the plate) and page 205 (the letterpress), read as the Commons 1920 px page images; a scan of the University of Michigan copy (HathiTrust mdp.69015000002622), which is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate: the Marine Bank Building at the corner of LaSalle and Lake Streets seen from the south-west, its LaSalle Street side (eight bays, the band over its arched ground storey lettered CHICAGO MARINE & FIRE INSURANCE CO.) and its Lake Street front (four bays of paired arched windows, the arched door in a columned frame lettered MARINE BANK), four storeys over a basement of shop windows under a deep bracketed cornice; to its left up LaSalle Street a brown four-storey block with an arched pediment; to its right a five-storey white front and Lake Street's fronts and awnings running east; on the plate's left edge Link's iron building, lettered HAYES' REAL ESTATE ROOMS, NEW JERSEY MUT. LIFE INSURANCE CO., W. F. COOLBAUGH & CO. BANKERS and NOTE COMPANY. The letterpress: 'Corner of La Salle and Lake Streets ... The view is taken from the south-west, looking east. On the extreme left is a portion of Link's iron building in which Coolbaugh's Union National Bank has its offices ... The central building is that of the Marine Bank, constructed of Illinois marble. It is at the north-east corner of LaSalle and Lake Streets, and was one of the first of the large business houses built of that stone. In 1858-9, the grade of Lake Street having been raised, the entire block of buildings, of which this Marine Bank building was one, extending from LaSalle Street east to Clark Street, were raised from their foundations nearly six feet ... The buildings were all of brick or stone, four and five stories high'.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Pages 204 and 205 fetched at 1920 x 1484 px (sha256 4a0b6739... and f5291322...), the picture cropped to 1448 x 1048 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_marine_bank.jpg; a camera is solved on it in data/reference_views/marine_bank_building_1871/.",
+  "note": "A lithograph: read for elements, their count, order and lettering, and through its solved camera for sizes. Its letterpress settles the corner: the north-east corner of LaSalle and Lake Streets, which the plate draws (the bank's long side on LaSalle Street, its front on the north side of Lake Street, Link's building on the north-west corner across LaSalle Street, where Andreas also puts Coolbaugh's bank). Edwards' 1871 directory's list of buildings prints 'Lake, se. cor. LaSalle'; its own listings (the Marine Company of Chicago at 156 Lake, the Mechanics' National Bank at 154 Lake, Scammon, McCagg & Fuller at 154-156 Lake) are even numbers, which on the 1871 numbering are the north side of Lake Street, so the directory's 'se.' is taken as a misprint.",
+  "what_it_supplies": [
+    "the bank's corner, its Lake Street front and LaSalle Street side, bays, storeys, door and cornice",
+    "the lettering on its band and door",
+    "its stone (letterpress: Illinois marble) and that it stood by 1858-1859 (letterpress)",
+    "Link's iron building on the north-west corner and the neighbouring fronts, drawn"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions (it is a drawing; sizes come through its solved camera)",
+    "the building's north and east walls and its depth beyond the drawn side",
+    "the signs as they stood in October 1871"
+  ]
+}

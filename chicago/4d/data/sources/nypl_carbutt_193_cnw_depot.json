@@ -1,0 +1,27 @@
+{
+  "id": "nypl_carbutt_193_cnw_depot",
+  "type": "photograph",
+  "citation": "John Carbutt, '193.—Depot of the Chicago and N. W. R. R.', stereograph, Views of Chicago series (Chicago: J. Carbutt, c. 1866-1871). New York Public Library, Robert N. Dennis collection of stereoscopic views, MFY Dennis Coll 90-F176, image G90F176_016F (record 653469, catalogue b11707453).",
+  "author": "John Carbutt (1832-1905), photographer",
+  "date": "c. 1866-1871 (the library catalogues the card 1865?-1925?; the depot it shows burned on 9 October 1871, and the railway's name on its parapet dates it after the Galena road's merger into the Chicago & North-Western in 1864)",
+  "describes_date": "1864-1871: the Wells Street passenger depot's head house before the fire",
+  "repository": "New York Public Library, Miriam and Ira D. Wallach Division of Art, Prints and Photographs, Photography Collection (item 510d47e0-5caa-a3d9-e040-e00a18064a99). The card's left half is committed at data/sources/assets/landmarks_1871_t3944/carbutt_193_cnw_depot_left.jpg.",
+  "url": "https://digitalcollections.nypl.org/items/510d47e0-5caa-a3d9-e040-e00a18064a99",
+  "locator": "The card's left half: the depot's three-storey brick head house from the south-east, its long south side at left (six round-arched windows a storey) and its three-bay Wells Street end at right, an arched door in that end's middle bay; low pediments over both fronts with the railway's name lettered along the band under them ('GALENA DIVISION' and 'CHICAGO & NORTH WESTERN RAILWAY' are legible on the end); an open square belvedere with round arches on the roof; the long low train shed running off to the left behind its arched end; hacks and omnibuses at the door; the depot's throat tracks crossing the foreground.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "The New York Public Library: 'The New York Public Library believes that this item is in the public domain under the laws of the United States.' A photograph published before 1872. Commons carries the same scan (File:Depot of the Chicago and N.W.R.R. (North Western Railroad depot), by Carbutt, John, 1832-1905.png, oldid 1201309396) under PD-US / PD-scan.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-01 (T-3944) from the library's own image server (images.nypl.org, id G90F176_016F, size w: 759 x 395 px, sha256 a212586538e20d51b739bd72cdd4c0e8a19933b8abe261ff784111140837e7e9), kept with the Commons metadata in chicago-evidence evidence/1871-perfect-2026-12-01/T-3944-cnw-depot/. Commons' 2737 px PNG was refused to this machine (HTTP 429, then its robot policy), so only the library's 759 px copy was read; its left half (x 0-380) is committed as a JPEG: sha256 2aebdb80223921759a4c58ce617909e314c37d9d946b4f2a1c16f61745765836.",
+  "note": "The one photograph found of the head house of the North-Western's Wells Street depot. William Stennett's 1905 history (quoted, not read, in the Illinois Railway Museum's captions) says the Galena road's depot of 1852-1853 between North Water and Wells Streets was a two-storey brick building that took a third storey when Wells Street was raised; the photograph shows three storeys, consistent with that. Monochrome; at this size the letters of the long side's band cannot be read.",
+  "what_it_supplies": [
+    "the head house's storeys, bays and round-arched windows, its pediments and belvedere, and the lettering on its Wells Street front",
+    "that the train shed ran off long and low beside it, with an arched end"
+  ],
+  "what_it_does_not_supply": [
+    "measured sizes",
+    "the north and west sides",
+    "colour"
+  ]
+}

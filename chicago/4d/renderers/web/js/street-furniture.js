@@ -31,9 +31,9 @@
  * 1871 (T-3686, T-3805). The pre-fire city's lamps, telegraph poles (Lake Street's of eight
  * crossarms, as the late-1860s stereoview shows them, every arm strung) and hitching posts,
  * and round the jaunt stops its street dress: the fire-alarm telegraph boxes at the stations
- * Edwards' 1871 directory lists, the hydrants, the barbers' poles and a tobacconist's figure
- * at the directory's corners, the wholesale houses' cases, barrels, crates and sacks on the
- * walks, coal-hole plates and cellar doors in them, carriage blocks at the kerb, and the
+ * Edwards' 1871 directory lists, the hydrants, the barbers' poles at the directory's corners
+ * (its tobacconists' figures were withdrawn, 2026-12-06: no picture read shows one), the
+ * wholesale houses' cases, barrels, crates and sacks on the walks, coal-hole plates and cellar doors in them, carriage blocks at the kerb, and the
  * fire-alarm wires from the Court House cupola to the roofs round the square. Each dress
  * kind is one painted (vertex-coloured) geometry drawn instanced, near only (DRESS_NEAR_M),
  * in one shared material; a crate or barrel takes its own tint per instance.
@@ -53,6 +53,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { inertStreetFurniture } from './inert-layers.js';
 import { onDaylight } from './time-of-day.js';
 import { glowTexture, windowGlowFor } from './night-lights.js';
@@ -70,7 +71,7 @@ const REDEAL_M = 3;
 const HYDRANT_FAR_M = { full: 160, balanced: 130, light: 90 };
 const KINDS = ['gas_lamp', 'fire_hydrant', 'utility_pole', 'hitching_post',
   // T-3805: the 1871 street dress round the jaunt stops (data/street_furniture/1871.json).
-  'fire_alarm_box', 'barber_pole', 'cigar_figure', 'packing_case', 'crate', 'barrel', 'sack', 'coal_hole_plate',
+  'fire_alarm_box', 'barber_pole', 'packing_case', 'crate', 'barrel', 'sack', 'coal_hole_plate',
   'cellar_door', 'carriage_block'];
 // 'telegraph': the 1871 business streets' poles of five crossarms (data/street_furniture/1871.json);
 // 'telegraph_trunk': Lake Street's of eight, as the late-1860s stereoview shows them (T-3805).
@@ -439,8 +440,7 @@ const C = {
   pine: [0.74, 0.61, 0.43], pineDark: [0.55, 0.44, 0.3], oak: [0.52, 0.37, 0.23], iron: [0.17, 0.17, 0.16],
   burlap: [0.66, 0.59, 0.45], stone: [0.78, 0.75, 0.68], plank: [0.42, 0.34, 0.25], alarmRed: [0.56, 0.1, 0.07],
   post: [0.2, 0.23, 0.19], cream: [0.9, 0.88, 0.8], gilt: [0.78, 0.62, 0.26], red: [0.66, 0.1, 0.09],
-  white: [0.93, 0.92, 0.88], blue: [0.14, 0.2, 0.5], flesh: [0.84, 0.66, 0.52], tartan: [0.5, 0.11, 0.1],
-  jacket: [0.13, 0.22, 0.17], bonnet: [0.08, 0.08, 0.13], plinth: [0.3, 0.24, 0.18],
+  white: [0.93, 0.92, 0.88], blue: [0.14, 0.2, 0.5],
 };
 
 /** A goods packing case: nailed pine, battened at the ends; 0.9 along the front, 0.6 deep, 0.6 high. */
@@ -557,34 +557,6 @@ function barberPoleGeometry(m) {
   ]);
 }
 
-/** A tobacconist's carved Highlander taking snuff, on his pedestal (L-1871-street-dress-3805). */
-function cigarFigureGeometry() {
-  const b = 0.4;   // the pedestal's height
-  const limb = (a, z, len, r, rgb, rot = 0) => {
-    const g = new THREE.CylinderGeometry(r, r * 0.9, len, 6); g.translate(0, -len / 2, 0); g.rotateX(rot); g.translate(a, z, 0); return paint(g, rgb);
-  };
-  const head = new THREE.SphereGeometry(0.105, 10, 8); head.translate(0, b + 1.43, 0);
-  // The right arm raised to the face with the pinch of snuff, the left holding the mull at the waist.
-  const upper = new THREE.CylinderGeometry(0.05, 0.045, 0.3, 6); upper.translate(0, -0.15, 0); upper.rotateZ(0.5); upper.rotateX(-0.9); upper.translate(0.19, b + 1.28, 0);
-  const fore = new THREE.CylinderGeometry(0.042, 0.038, 0.28, 6); fore.translate(0, 0.14, 0); fore.rotateZ(0.5); fore.translate(0.2, b + 1.07, -0.2);
-  return mergePainted([
-    box3(0.5, b, 0.5, 0, b / 2, 0, C.plinth),
-    box3(0.54, 0.05, 0.54, 0, b + 0.025, 0, C.gilt),
-    limb(-0.07, b + 0.55, 0.52, 0.055, C.red), limb(0.07, b + 0.55, 0.52, 0.055, C.red),   // the hose
-    box3(0.1, 0.06, 0.16, -0.07, b + 0.03, -0.03, [0.12, 0.1, 0.08]), box3(0.1, 0.06, 0.16, 0.07, b + 0.03, -0.03, [0.12, 0.1, 0.08]),
-    cyl(0.17, 0.23, 0.34, 10, 0, b + 0.72, 0, C.tartan),                                      // the kilt
-    box3(0.1, 0.12, 0.03, 0, b + 0.78, -0.21, C.white),                                        // the sporran
-    cyl(0.17, 0.16, 0.5, 10, 0, b + 1.12, 0, C.jacket),                                        // the doublet
-    box3(0.08, 0.5, 0.36, -0.1, b + 1.1, 0, C.tartan),                                          // the plaid over the shoulder
-    limb(-0.2, b + 1.33, 0.5, 0.048, C.jacket),
-    paint(upper, C.jacket), paint(fore, C.jacket),
-    box3(0.08, 0.05, 0.1, -0.2, b + 0.84, -0.05, C.gilt),                                      // the snuff mull
-    paint(head, C.flesh),
-    cyl(0.12, 0.11, 0.07, 10, 0, b + 1.53, 0, C.bonnet),                                       // the bonnet
-    box3(0.03, 0.18, 0.02, 0.07, b + 1.62, 0.04, C.white),                                     // its feather
-  ]);
-}
-
 /** Where a T-3805 kind is drawn, and how close: near-only, these are small. */
 const DRESS_NEAR_M = { full: 95, balanced: 75, light: 45 };
 // The plates and cellar doors lie flat in the walk: past 60 m, or on a phone's light tier,
@@ -594,10 +566,10 @@ const FLUSH_DRESS = new Set(['coal_hole_plate', 'cellar_door']);
 const DRESS_KINDS = {
   packing_case: packingCaseGeometry, crate: crateGeometry, barrel: barrelGeometry, sack: sackGeometry,
   coal_hole_plate: coalPlateGeometry, cellar_door: cellarDoorGeometry, carriage_block: carriageBlockGeometry,
-  fire_alarm_box: fireBoxGeometry, barber_pole: barberPoleGeometry, cigar_figure: cigarFigureGeometry,
+  fire_alarm_box: fireBoxGeometry, barber_pole: barberPoleGeometry,
 };
 const DRESS_PICK = { packing_case: [0.45, 0.6], crate: [0.4, 0.5], barrel: [0.32, 0.86], sack: [0.42, 0.35], coal_hole_plate: [0.2, 0.05],
-  cellar_door: [0.75, 0.05], carriage_block: [0.45, 0.42], fire_alarm_box: [0.22, 1.95], barber_pole: [0.14, 2.35], cigar_figure: [0.3, 2.0] };
+  cellar_door: [0.75, 0.05], carriage_block: [0.45, 0.42], fire_alarm_box: [0.22, 1.95], barber_pole: [0.14, 2.35] };
 // A crate's or barrel's own tint, so a pile is not one colour (a hash of its id).
 const TINTED = new Set(['packing_case', 'crate', 'barrel', 'sack']);
 function tintOf(id, out) {
@@ -909,7 +881,7 @@ export async function createStreetFurniture({
     const band = signBandGeometry(model, doc.signs.sign?.model_m ?? {});
     band.setAttribute('aCells', new THREE.InstancedBufferAttribute(new Float32Array(signed.length * 2), 2));
     band.setAttribute('_confidence', new THREE.InstancedBufferAttribute(new Float32Array(signed.length), 1));
-    signTex = new THREE.CanvasTexture(atlas.canvas);
+    signTex = paintedOnce(new THREE.CanvasTexture(atlas.canvas));
     signTex.colorSpace = THREE.SRGBColorSpace;
     signTex.anisotropy = 4;
     signMat = new THREE.MeshStandardMaterial({
@@ -1208,6 +1180,8 @@ export async function createStreetFurniture({
   };
   /* ---- by night (T-3334): the lanterns lit, a halo in each, a pool under it -- */
   const lampsPlaced = placed.filter((p) => isLamp(p.it));
+  /** T-4030: every gas lamp's place and light, for the light on the people (figure-light.js). */
+  out.lamps = lampsPlaced.map((p) => ({ x: p.x, z: p.z, colour: [1.0, 0.8, 0.5] }));
   const lanternMid = ((model.lantern_m?.foot ?? 2.45) + (model.lantern_m?.top ?? 2.77)) / 2;
   const GAS = new THREE.Color().setRGB(1.0, 0.8, 0.5, THREE.LinearSRGBColorSpace);
   const DAY_OPACITY = mats.glass.opacity;

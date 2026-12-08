@@ -1,0 +1,541 @@
+/**
+ * build_goto_places.mjs — the places Go to lists that no structure record carries (T-3993).
+ *
+ * Kevin, 2026-12-04: "I want to make sure that we have all of the notable stops in the go to
+ * list, like the [tunnel] entrances, and other general ones like the docks north of the River,
+ * the train station, etc".
+ *
+ * Go to (destinations.js) lists the scene's viewpoints, corners, structure records, people,
+ * firms and photo views. 1812, 1835 and 1904 draw their notable places as structure records, so
+ * they are listed already; 1871 draws most of its city through LAYERS — the skyline landmarks,
+ * the railway's depots, the river tunnels and the Lake Tunnel, the swing bridges, the quays the
+ * hulls lie at, the lumber slips, the parks — and none of those was a row. This tool reads those
+ * layers and writes one row per place, with the spot Go to sets the visitor down on:
+ *
+ *   data/goto/<scene>.json   { places: [{ id, label, title, sub, glyph, e, n, yaw_deg,
+ *                              pitch_deg, of: [e, n], from }] }
+ *
+ * A STAND IS NEVER IN A BUILDING OR THE WATER (Kevin 2026-11-13, "Find/Follow never lands
+ * inside a house"). Every stand is on dry modelled ground (or on a deck: a quay, a bridge),
+ * inside the scene's box, and at least CLEAR_M outside every footprint the town draws there:
+ * the structure records (navigation.js outlines), the 1871 city's generated lots and its named
+ * street walls, the landmark footprints, and the tunnels' walls above the street. Where the
+ * place fronts a street the stand is on the nearest sidewalk, facing it; else the nearest free
+ * ring point round it.
+ *
+ *   node tools/build_goto_places.mjs            write data/goto/<scene>.json for every scene
+ *   node tools/build_goto_places.mjs --check    re-derive and compare; refuse a bad stand
+ *   … --scene 1871                              one scene
+ */
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { loadHeightfield, sceneOutlines, inPolygon } from './measure_anchors.mjs';
+import { createTunnelWalk, frameOf } from '../renderers/web/js/tunnels-1871-walk.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** Metres a stand keeps from any wall. */
+export const CLEAR_M = 1.2;
+/** How far from a place a sidewalk stand may be before the ring search is tried too. */
+const WALK_REACH_M = 160;
+const EYE_M = 1.7;
+const r2 = (x) => Math.round(x * 100) / 100;
+const r1 = (x) => Math.round(x * 10) / 10;
+const DEG = 180 / Math.PI;
+const bearing = (from, to) => (((Math.atan2(to[0] - from[0], to[1] - from[1]) * DEG) % 360) + 360) % 360;
+const CARD = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const cardinal = (deg) => CARD[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+const CARD4 = ['north', 'east', 'south', 'west'];
+const cardinal4 = (deg) => CARD4[Math.round((((deg % 360) + 360) % 360) / 90) % 4];
+
+const readJson = async (rel) => JSON.parse(await readFile(path.join(ROOT, rel), 'utf8'));
+const readMaybe = async (rel) => (existsSync(path.join(ROOT, rel)) ? readJson(rel) : null);
+
+// ---- geometry ---------------------------------------------------------------------------
+function closestOnSeg(p, a, b) {
+  const de = b[0] - a[0], dn = b[1] - a[1], L2 = de * de + dn * dn;
+  const t = L2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * de + (p[1] - a[1]) * dn) / L2)) : 0;
+  return [a[0] + de * t, a[1] + dn * t];
+}
+const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+function polyEdgeDist(p, poly) {
+  let m = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) m = Math.min(m, dist(p, closestOnSeg(p, poly[j], poly[i])));
+  return m;
+}
+/** Distance from p to the place: 0 inside its outline, else to its edge (or its centre). */
+const placeDist = (p, place) => (place.poly ? (inPolygon(p, place.poly) ? 0 : polyEdgeDist(p, place.poly)) : dist(p, place.at));
+function centroid(poly) {
+  let e = 0, n = 0;
+  for (const [x, y] of poly) { e += x; n += y; }
+  return [e / poly.length, n / poly.length];
+}
+/** The 1871 city's lot rectangle (city-context.js placement). */
+function rect1871(e, n, w, d, bearingDeg) {
+  const rad = -bearingDeg * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+  return [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, z]) => [e + c * x + s * z, n + s * x - c * z]);
+}
+/** The 1904 context's rectangle (context.js corners). */
+function rect1904(e, n, w, d, bearingDeg) {
+  const t = bearingDeg * Math.PI / 180, u = [Math.sin(t), Math.cos(t)], v = [u[1], -u[0]];
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [e + v[0] * a * w / 2 + u[0] * b * d / 2, n + v[1] * a * w / 2 + u[1] * b * d / 2]);
+}
+
+/** A grid of obstacle polygons and wall segments, for "is this spot clear". */
+function obstacleIndex(cell = 40) {
+  const grid = new Map();
+  const key = (i, j) => `${i},${j}`;
+  const add = (o) => {
+    const xs = o.poly.map((p) => p[0]), ys = o.poly.map((p) => p[1]);
+    o.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    for (let i = Math.floor((o.box[0] - CLEAR_M) / cell); i <= Math.floor((o.box[2] + CLEAR_M) / cell); i++) {
+      for (let j = Math.floor((o.box[1] - CLEAR_M) / cell); j <= Math.floor((o.box[3] + CLEAR_M) / cell); j++) {
+        const k = key(i, j);
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push(o);
+      }
+    }
+  };
+  /** The first obstacle within CLEAR_M of p (a wall segment counts its own half-width), or null. */
+  const hit = (p, clear = CLEAR_M) => {
+    for (const o of grid.get(key(Math.floor(p[0] / cell), Math.floor(p[1] / cell))) ?? []) {
+      if (p[0] < o.box[0] - clear - (o.half ?? 0) || p[0] > o.box[2] + clear + (o.half ?? 0)
+        || p[1] < o.box[1] - clear - (o.half ?? 0) || p[1] > o.box[3] + clear + (o.half ?? 0)) continue;
+      if (o.seg) { if (dist(p, closestOnSeg(p, o.poly[0], o.poly[1])) < o.half + clear) return o; continue; }
+      if (inPolygon(p, o.poly) || polyEdgeDist(p, o.poly) < clear) return o;
+    }
+    return null;
+  };
+  /** Whether p is inside any obstacle but `own` (a sightline's test: no clearance). */
+  const inOther = (p, own) => {
+    for (const o of grid.get(key(Math.floor(p[0] / cell), Math.floor(p[1] / cell))) ?? []) {
+      if (o.id === own || p[0] < o.box[0] - (o.half ?? 0) || p[0] > o.box[2] + (o.half ?? 0) || p[1] < o.box[1] - (o.half ?? 0) || p[1] > o.box[3] + (o.half ?? 0)) continue;
+      if (o.seg ? dist(p, closestOnSeg(p, o.poly[0], o.poly[1])) < o.half : inPolygon(p, o.poly)) return true;
+    }
+    return false;
+  };
+  return { add, hit, inOther, addSeg: (a, b, half, id) => add({ id, poly: [a, b], seg: true, half }) };
+}
+
+/** Sidewalk centrelines near a point, as [a, b] pairs. */
+function lineIndex(lines, cell = 100) {
+  const grid = new Map();
+  for (const ln of lines) {
+    const [a, b] = ln;
+    const i0 = Math.floor(Math.min(a[0], b[0]) / cell), i1 = Math.floor(Math.max(a[0], b[0]) / cell);
+    const j0 = Math.floor(Math.min(a[1], b[1]) / cell), j1 = Math.floor(Math.max(a[1], b[1]) / cell);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const k = `${i},${j}`;
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(ln);
+    }
+  }
+  return (p, reach) => {
+    const out = new Set();
+    for (let i = Math.floor((p[0] - reach) / cell); i <= Math.floor((p[0] + reach) / cell); i++) {
+      for (let j = Math.floor((p[1] - reach) / cell); j <= Math.floor((p[1] + reach) / cell); j++) {
+        for (const ln of grid.get(`${i},${j}`) ?? []) out.add(ln);
+      }
+    }
+    return [...out];
+  };
+}
+
+// ---- the scene's ground ------------------------------------------------------------------
+async function sceneGround(scene) {
+  const sceneFile = await readJson(`data/scenes/${scene}.json`);
+  const hf = await loadHeightfield(sceneFile.terrain_epoch, sceneFile.terrain_apron ?? null);
+  const water = hf.meta.water_surface_m ?? 0;
+  const obstacles = obstacleIndex();
+  const outlines = await sceneOutlines(scene);
+  const decks = [];
+  const registry = new Set();
+  for (const o of outlines) {
+    registry.add(o.id);
+    if (Number.isFinite(o.walk_surface_m) || o.deck_surface) { decks.push(o.poly); continue; }
+    if (o.ground) continue;
+    obstacles.add({ id: o.id, poly: o.poly });
+  }
+  const titles = new Map();
+  for (const id of registry) {
+    try {
+      const s = await readJson(`data/sidecars/${scene}/${id}.json`);
+      titles.set(id, String(s.title ?? s.attributes?.title?.value ?? ''));
+    } catch { /* an outline without a readable record is still an obstacle */ }
+  }
+  return { sceneFile, hf, water, obstacles, decks, registry, titles };
+}
+
+/** Whether a visitor may be set down at p: in the box, on dry ground or a deck, clear of walls. */
+function makeFree(ground) {
+  const { hf, water, obstacles, decks } = ground;
+  const onDeck = (p) => decks.some((d) => inPolygon(p, d));
+  const why = (p) => {
+    if (!hf.contains(p[0], p[1])) return 'outside the box';
+    if (!(hf.sample(p[0], p[1]) > water + 0.15) && !onDeck(p)) return 'in the water';
+    const o = obstacles.hit(p);
+    return o ? `in or against ${o.id}` : null;
+  };
+  return { why, ok: (p) => why(p) === null };
+}
+
+/** Whether the lines from p to the footprint's nearest wall and to its centre reach it through
+ *  nothing else. */
+function seesWhole(p, place, obstacles) {
+  let near = null;
+  for (let i = 0; i < place.poly.length; i++) {
+    const c = closestOnSeg(p, place.poly[i], place.poly[(i + 1) % place.poly.length]);
+    if (!near || dist(p, c) < dist(p, near)) near = c;
+  }
+  return clearTo(p, near, place, obstacles) && clearTo(p, place.at, place, obstacles);
+}
+function clearTo(p, to, place, obstacles) {
+  const L = dist(p, to), steps = Math.max(1, Math.ceil(L / 1.5));
+  for (let k = 1; k < steps; k++) {
+    const q = [p[0] + (to[0] - p[0]) * k / steps, p[1] + (to[1] - p[1]) * k / steps];
+    if (inPolygon(q, place.poly)) return true;
+    if (obstacles.inOther(q, place.own)) return false;
+  }
+  return true;
+}
+
+/** The best stand for a place: the nearest clear sidewalk point, else the nearest clear ring point.
+ *  A building (`view`) is stood back from: across its street, far enough to see its front whole,
+ *  with nothing between (Go to's arrival at the Michigan Southern depot was a walk along its wall,
+ *  2026-12-04); where no such point is clear, the nearest. */
+function standFor(place, { free, walksNear, obstacles }) {
+  if (place.view && place.poly && obstacles) {
+    const back = standFor({ ...place, view: false, minDist: place.view, sees: (p) => seesWhole(p, place, obstacles) }, { free, walksNear });
+    if (back) return back;
+  }
+  let best = null;
+  const consider = (p, how) => {
+    if (place.inside === false && place.poly && inPolygon(p, place.poly)) return;
+    if (!free.ok(p)) return;
+    const d = placeDist(p, place);
+    if (d < (place.minDist ?? 0)) return;
+    if (place.sees && !place.sees(p)) return;
+    if (!best || d < best.d - 1e-6) best = { p, d, how };
+  };
+  const centre = place.at;
+  if (walksNear) {
+    const reach = (place.reach ?? 0) + WALK_REACH_M;
+    for (const [a, b] of walksNear(centre, reach)) {
+      const L = dist(a, b), steps = Math.max(1, Math.ceil(L / 2));
+      for (let k = 0; k <= steps; k++) consider([a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps], 'walk');
+    }
+  }
+  if (!best || best.d > 25) {
+    const r0 = place.poly ? Math.max(...place.poly.map((q) => dist(q, centre))) : 0;
+    for (let r = Math.max(2, r0 * 0.3); r <= r0 + 120; r += 2) {
+      const steps = Math.max(24, Math.ceil(2 * Math.PI * r / 3));
+      for (let k = 0; k < steps; k++) {
+        const a = 2 * Math.PI * k / steps;
+        consider([centre[0] + r * Math.sin(a), centre[1] + r * Math.cos(a)], 'ring');
+      }
+      if (best && best.how === 'ring') break;
+    }
+  }
+  return best;
+}
+
+/** How far back from a footprint to stand to see it: two-thirds of its reach, 8 m to the 16 m
+ *  of a 66 ft street's far walk. */
+const viewBack = (poly, at) => Math.max(8, Math.min(16, Math.max(...poly.map((q) => dist(q, at))) * 0.66));
+
+function row(place, stand) {
+  const look = place.look ?? place.at;
+  const yaw = place.yaw ?? bearing(stand, look);
+  const far = Math.max(1, dist(stand, look));
+  const pitch = place.pitch ?? Math.max(-10, Math.min(12, Math.atan2((place.top ?? 0) * 0.5 - EYE_M, far) * DEG));
+  return {
+    id: place.id, label: place.label, ...(place.title && place.title !== place.label ? { title: place.title } : {}),
+    sub: place.sub, glyph: place.glyph, e: r2(stand[0]), n: r2(stand[1]), yaw_deg: r1(yaw), pitch_deg: r1(Math.max(0, pitch)),
+    of: [r2(place.at[0]), r2(place.at[1])], from: place.from,
+  };
+}
+
+// ---- 1871 --------------------------------------------------------------------------------
+const LANDMARK_KEEP_MASSING = new Set(['douglas_tomb_1871', 'canal_entrance_bridgeport_1871']);
+/** The landmarks the skyline draws that are one place among many ("A lumber yard"), parts of
+ *  another (the Union Depot's shed, the breakwater's south line) or fences: not rows. */
+const LANDMARK_SKIP = /^(?:lake_park_fence_|ic_yard_|ic_depot_|michigan_row_back_yards|union_depot_train_shed|breakwater_south|michigan_central_freight_2|fort_wayne_freight_house_south)/;
+function landmarkWords(l) {
+  const id = l.id, name = l.name;
+  if (/depot/.test(id) && !/freight/.test(id)) return ['Railway station', 'train'];
+  if (l.kind === 'shed' || /freight/.test(id)) return ['Railway freight house', 'train'];
+  if (l.kind === 'tower_building' && /depot/.test(id)) return ['Railway station', 'train'];
+  if (l.kind === 'church') return ['Church', 'church'];
+  if (l.kind === 'pier') return ['Harbour pier', 'pier'];
+  if (l.kind === 'pens') return ['Stock yards', 'stable'];
+  if (l.kind === 'gasworks') return ['Gas works', 'works'];
+  if (l.kind === 'yard') return ['Lumber yard', 'wharf'];
+  if (l.kind === 'works' || /mill/i.test(name)) return ['Works', 'works'];
+  if (id === 'douglas_tomb_1871') return ['Monument', 'view'];
+  if (id === 'canal_entrance_bridgeport_1871') return ['Canal', 'wharf'];
+  return ['Landmark', 'street'];
+}
+
+async function places1871(ground) {
+  const out = [];
+  const ctx = await readJson('data/context/1871.json');
+  const plan = await readJson('data/context/1871/plan.json');
+  const walls = await readMaybe('data/context/1871/street_walls.json');
+  const lms = (await readJson('data/landmarks/1871.json')).landmarks;
+  const tunnels = await readJson('data/tunnels/1871.json');
+  const vessels = (await readJson('data/boats/vessels_1871.json')).vessels;
+  const railway = await readJson('data/railway/1871.json');
+  const tw = createTunnelWalk(tunnels);
+
+  // Obstacles: every lot the city draws, the named street walls, the landmarks' footprints, and
+  // the tunnels' walls that stand above the street (the cuts' sides, the pump house).
+  for (const b of ctx.buildings) ground.obstacles.add({ id: b.id, poly: rect1871(b.e, b.n, b.width_m, b.depth_m, b.bearing_deg ?? 0) });
+  for (const f of walls?.fill ?? []) ground.obstacles.add({ id: f[0], poly: rect1871(f[1], f[2], f[3], f[4], f[6] ?? 0) });
+  for (const l of lms) if (Array.isArray(l.pts) && l.pts.length >= 3 && l.kind !== 'pier') ground.obstacles.add({ id: l.id, poly: l.pts });
+  for (const s of tw.segs) if (s.y1 > tunnels.street_y + 0.3) ground.obstacles.addSeg(s.a, s.b, s.half, 'tunnel_wall');
+  for (const d of ctx.walk_decks) ground.decks.push(d.pts);
+  const free = makeFree(ground);
+  const walks = ctx.walk_surfaces.filter((w) => w.kind === 'walk').map((w) => [w.a, w.b]);
+  const walksNear = lineIndex(walks);
+  const junctions = ctx.junctions;
+  const corner = (p) => {
+    let best = null;
+    const short = (s) => String(s).replace(/ and bridge approaches$/, '').replace(/^(?:North|South|West) (?=\w+ Street$)/, '');
+    for (const [e, n, a, b] of junctions) {
+      if (!a || !b || short(a) === short(b)) continue;
+      const d = Math.hypot(e - p[0], n - p[1]);
+      if (!best || d < best.d) best = { d, a, b };
+    }
+    if (!best || best.d > 220) return null;
+    return `${short(best.a)} and ${short(best.b)}`;
+  };
+  const put = (place) => {
+    const stand = place.stand && free.ok(place.stand) ? { p: place.stand, how: 'given' } : standFor(place, { free, walksNear, obstacles: ground.obstacles });
+    if (!stand) throw new Error(`${place.id}: no clear, dry stand within reach`);
+    const near = place.near === false ? null : corner(stand.p);
+    out.push(row({ ...place, sub: [place.sub, near].filter(Boolean).join(' · ') }, stand.p));
+  };
+  const registryNames = new Set([...ground.titles.values()].map((t) => t.toLowerCase()));
+
+  // The river tunnels: an entrance at each end of each, standing on the street at the top of the
+  // cut and looking down it; Washington Street's foot passage, at each stair's door.
+  for (const r of tw.rivers) {
+    const t = r.t;
+    for (const [end, s, look] of [['a', 0, 1], ['b', r.L, -1]]) {
+      const top = r.f.world(s, 0), dir = [r.f.ue * look, r.f.un * look];
+      const stand = [top[0] - dir[0] * 9, top[1] - dir[1] * 9];
+      const way = cardinal(bearing(r.f.world(r.L / 2, 0), top));
+      put({ id: `${t.id}:${way.replace(/-/g, '_')}_entrance`, label: `${t.name}, ${way} entrance`, sub: 'Tunnel entrance', glyph: 'tunnel',
+        at: top, look: r.f.world(s + look * 40, 0), stand, pitch: 4, from: `tunnels:${t.id}` });
+    }
+  }
+  for (const pass of tw.passages) {
+    for (const st of pass.stairs) {
+      const out1 = [pass.r.f.we * pass.side, pass.r.f.wn * pass.side];
+      const stand = [st.at[0] + out1[0] * (st.R + 1.6), st.at[1] + out1[1] * (st.R + 1.6)];
+      put({ id: `${pass.r.t.id}:foot_passage_${st.end}`, label: `${pass.r.t.name}, foot passage stair at ${st.street ?? 'the street'}`,
+        title: `The stair down to ${pass.r.t.name}'s foot passage, at ${st.street ?? 'the street'}`,
+        sub: 'Tunnel entrance', glyph: 'tunnel', at: st.at, stand, pitch: 0, near: false, from: `tunnels:${pass.r.t.id}` });
+    }
+  }
+  // The Lake Tunnel's shore shaft: its cage goes down to the bore and the ride out to the crib.
+  const lt = tunnels.lake_tunnel;
+  {
+    const sh = tw.shaftOf('shore'), sf = frameOf(sh.at, lt.u);
+    // At the curb's gate (on the frame's left, tunnels-1871.js), inside the shaft's reach
+    // (tunnels-1871-walk.js shaftNear, 3 m) and between the headframe's posts, facing the shaft.
+    let stand = null;
+    for (const [s, x] of [[0, 2.8], [-2.8, 0], [2.8, 0], [0, -2.8]]) {
+      const p = sf.world(s, x);
+      if (!stand && free.ok(p)) stand = p;
+    }
+    put({ id: `${lt.id}:shore_shaft`, label: 'Lake Tunnel shaft, to the crib', title: 'The Lake Tunnel\'s shore shaft, where the cage goes down to the ride out to the crib',
+      sub: 'Tunnel entrance', glyph: 'tunnel', at: sh.at, stand, pitch: 0, from: `tunnels:${lt.id}` });
+    // The crib itself is not a row: it stands two miles out, past the ground the router walks, and
+    // the visitor reaches it the way its keepers did, down this shaft and out on the tunnel's railway.
+  }
+
+  // The depots (the railway's stations) and every named landmark the skyline draws.
+  const stationOf = new Map();
+  for (const s of railway.stations) for (const id of s.structure_ids) stationOf.set(id, s);
+  const seenStation = new Set();
+  for (const l of lms) {
+    if (ground.registry.has(l.id) || LANDMARK_SKIP.test(l.id)) continue;
+    // Past the scene's modelled ground (the stock yards, the Hough House): drawn on the
+    // skyline, with nowhere to stand.
+    if (!ground.hf.contains(l.e, l.n)) continue;
+    if (l.kind === 'massing' && !LANDMARK_KEEP_MASSING.has(l.id)) continue;
+    if (/^A /.test(l.name) || /^lumber_district_yard_/.test(l.id)) continue;
+    const st = stationOf.get(l.id);
+    if (st) { if (seenStation.has(st.id)) continue; seenStation.add(st.id); }
+    if (registryNames.has(String(l.name).toLowerCase())) continue;
+    const [sub, glyph] = landmarkWords(l);
+    const poly = Array.isArray(l.pts) && l.pts.length >= 3 ? l.pts : null;
+    put({ id: `landmark:${l.id}`, label: st?.name ?? l.name, title: st ? `${st.name} (${st.company})` : null, sub, glyph, at: [l.e, l.n], poly,
+      reach: poly ? Math.max(...poly.map((q) => dist(q, [l.e, l.n]))) : 0, top: l.kind === 'church' ? l.top : Math.min(l.top ?? 0, 20),
+      inside: false, own: l.id, view: poly ? viewBack(poly, [l.e, l.n]) : 0, from: `landmarks:${l.id}` });
+  }
+  // The lumber district: its yards as one place, by the slips Mitchell names.
+  const yards = lms.filter((l) => /^lumber_district_yard_/.test(l.id));
+  if (yards.length) {
+    const c = centroid(yards.map((l) => [l.e, l.n]));
+    put({ id: 'landmark:lumber_district_1871', label: 'The lumber district', sub: 'Lumber yards', glyph: 'wharf', at: c, near: true, from: 'landmarks:lumber_district_yard_*' });
+  }
+  for (const s of plan.slips ?? []) {
+    const [head, next] = s.points;
+    const back = [head[0] - next[0], head[1] - next[1]], L = Math.hypot(...back) || 1;
+    put({ id: `slip:${s.id}`, label: s.name, sub: 'Lumber slip', glyph: 'wharf', at: head, look: s.points[Math.min(1, s.points.length - 1)],
+      stand: [head[0] + back[0] / L * 8, head[1] + back[1] / L * 8], pitch: 0, from: `plan:slips:${s.id}` });
+  }
+
+  // The swing bridges: from the street at one end, looking across.
+  for (const b of ctx.bridges) {
+    const deck = ctx.walk_decks.find((d) => d.id === b.id);
+    if (!deck?.axis_endpoints) continue;
+    const [p, q] = deck.axis_endpoints;
+    let done = false;
+    for (const [from, to] of [[p, q], [q, p]]) {
+      const u = [from[0] - to[0], from[1] - to[1]], L = Math.hypot(...u) || 1;
+      const stand = [from[0] + u[0] / L * 7, from[1] + u[1] / L * 7];
+      if (!free.ok(stand)) continue;
+      const river = { main_stem: 'the main river', north_branch: 'the North Branch', south_branch: 'the South Branch',
+        west_fork_south_branch: 'the West Fork', north_branch_canal: 'the North Branch Canal' }[(plan.bridges.find((x) => x.id === b.id) ?? {}).river_id] ?? 'the river';
+      put({ id: `bridge:${b.id}`, label: b.name, sub: `Swing bridge over ${river}`, glyph: 'bridge', at: b.center, look: b.center, stand, pitch: 0, near: false, from: `context:bridges:${b.id}` });
+      done = true;
+      break;
+    }
+    if (!done) put({ id: `bridge:${b.id}`, label: b.name, sub: 'Swing bridge', glyph: 'bridge', at: b.center, from: `context:bridges:${b.id}` });
+  }
+
+  // The docks: on each bank of each reach, the quay with the most hulls lying at it, standing on
+  // the quay by its land edge and looking out at them. The main river's north bank is the docks
+  // north of the river Kevin named.
+  const quays = new Map(ctx.walk_decks.filter((d) => d.kind === 'quay').map((d) => [d.id, d]));
+  const groups = new Map();
+  for (const v of vessels) {
+    if (v.state !== 'moored' || !v.quay || !quays.has(v.quay)) continue;
+    const side = /_left_/.test(v.quay) ? 'left' : 'right';
+    const k = `${v.reach}:${side}`;
+    if (!groups.has(k)) groups.set(k, new Map());
+    const g = groups.get(k);
+    if (!g.has(v.quay)) g.set(v.quay, []);
+    g.get(v.quay).push(v);
+  }
+  const REACH = { main_stem: 'the main river', north_branch: 'the North Branch', south_branch: 'the South Branch', south_fork: 'the South Fork',
+    north_branch_canal: 'the North Branch Canal', west_fork_south_branch: 'the West Fork' };
+  for (const [k, g] of [...groups].sort()) {
+    const [reach] = k.split(':');
+    // The quay in the middle of the bank's moored hulls: on the main river's north bank, the
+    // North Water Street wharves between Clark and Rush, where most of its hulls lie.
+    const all = [...g.values()].flat();
+    const mid = [all.map((v) => v.e).sort((x, y) => x - y)[all.length >> 1], all.map((v) => v.n).sort((x, y) => x - y)[all.length >> 1]];
+    const [qid, hulls] = [...g].sort((x, y) => dist([x[1][0].e, x[1][0].n], mid) - dist([y[1][0].e, y[1][0].n], mid) || x[0].localeCompare(y[0]))[0];
+    const q = quays.get(qid);
+    const land = q.land_edge ? centroid(q.land_edge) : centroid(q.pts);
+    const c = centroid(q.pts);
+    const toRiver = [c[0] - land[0], c[1] - land[1]], L = Math.hypot(...toRiver) || 1;
+    const hull = [hulls[0].e, hulls[0].n];
+    const side = cardinal4(bearing(hull, hulls[0].bank ?? land));
+    const label = reach === 'main_stem' && side === 'north' ? 'Docks north of the river'
+      : reach === 'main_stem' && side === 'south' ? 'Docks south of the river'
+        : `Docks on ${REACH[reach] ?? reach.replace(/_/g, ' ')}, ${side} bank`;
+    put({ id: `docks:${k.replace(':', '_')}`, label, sub: `Docks · ${all.length} hulls moored`,
+      glyph: 'wharf', at: hull, look: hull, stand: [land[0] + toRiver[0] / L * 2.5, land[1] + toRiver[1] / L * 2.5], pitch: 0, from: `quays:${qid}` });
+  }
+
+  // The parks: from the sidewalk at their edge, looking in.
+  const parks = [...(plan.parks ?? []).filter((p) => !/cemetery/.test(p.id) && Array.isArray(p.polygon)).map((p) => ({ id: p.id, name: p.name.replace(/ \(historical West Side park\)/, ''), polygon: p.polygon })),
+    ...(ctx.unbuilt_ground ?? []).map((p) => ({ id: p.id, name: p.name.split(',')[0], polygon: p.polygon }))];
+  for (const p of parks) {
+    if (registryNames.has(p.name.toLowerCase())) continue;
+    const c = centroid(p.polygon);
+    put({ id: `park:${p.id}`, label: p.name, sub: 'Park', glyph: 'park', at: c, poly: p.polygon, inside: false, minDist: 0, pitch: 0,
+      reach: Math.max(...p.polygon.map((q) => dist(q, c))), from: `park:${p.id}` });
+  }
+  return out;
+}
+
+// ---- 1904 --------------------------------------------------------------------------------
+async function places1904(ground) {
+  const out = [];
+  const ctx = await readJson('data/context/1904.json');
+  const F = Object.fromEntries(ctx.fields.buildings.map((k, i) => [k, i]));
+  for (const b of ctx.buildings) ground.obstacles.add({ id: 'context1904', poly: rect1904(b[F.e], b[F.n], b[F.width_m], b[F.depth_m], b[F.bearing_deg]) });
+  const lms = (await readJson('data/landmarks/1904.json')).landmarks;
+  for (const l of lms) if (Array.isArray(l.pts)) ground.obstacles.add({ id: l.id, poly: l.pts });
+  const free = makeFree(ground);
+  const SF = Object.fromEntries(ctx.fields.streets.map((k, i) => [k, i]));
+  const walksNear = lineIndex(ctx.streets.map((s) => [[s[SF.e0], s[SF.n0]], [s[SF.e1], s[SF.n1]]]));
+  const registryNames = new Set([...ground.titles.values()].map((t) => t.toLowerCase()));
+  for (const l of lms) {
+    if (!ground.hf.contains(l.e, l.n) || ground.registry.has(l.id) || registryNames.has(String(l.name).toLowerCase())) continue;
+    const [sub, glyph] = landmarkWords(l);
+    const poly = Array.isArray(l.pts) && l.pts.length >= 3 ? l.pts : null;
+    const place = { id: `landmark:${l.id}`, label: l.name, sub, glyph, at: [l.e, l.n], poly, inside: false, top: l.top,
+      own: l.id, view: poly ? viewBack(poly, [l.e, l.n]) : 0,
+      reach: poly ? Math.max(...poly.map((q) => dist(q, [l.e, l.n]))) : 0, from: `landmarks:${l.id}` };
+    const stand = standFor(place, { free, walksNear, obstacles: ground.obstacles });
+    if (!stand) throw new Error(`${l.id}: no clear, dry stand within reach`);
+    out.push(row(place, stand.p));
+  }
+  return out;
+}
+
+// ---- the file ----------------------------------------------------------------------------
+const INPUTS = {
+  1812: ['data/scenes/1812.json'],
+  1835: ['data/scenes/1835.json'],
+  1871: ['data/scenes/1871.json', 'data/context/1871.json', 'data/context/1871/plan.json', 'data/context/1871/street_walls.json',
+    'data/landmarks/1871.json', 'data/tunnels/1871.json', 'data/boats/vessels_1871.json', 'data/railway/1871.json',
+    'renderers/web/js/tunnels-1871-walk.js'],
+  1904: ['data/scenes/1904.json', 'data/context/1904.json', 'data/landmarks/1904.json'],
+};
+
+export async function derive(scene) {
+  const ground = await sceneGround(scene);
+  const places = scene === '1871' ? await places1871(ground) : scene === '1904' ? await places1904(ground) : [];
+  // A stand the rules refuse is a bug in this tool, never a row.
+  const free = makeFree(ground);
+  const bad = places.map((p) => [p.id, free.why([p.e, p.n])]).filter(([, w]) => w);
+  const ids = new Set();
+  for (const p of places) { if (ids.has(p.id)) bad.push([p.id, 'listed twice']); ids.add(p.id); }
+  const inputs = {};
+  const sceneInputs = INPUTS[scene] ?? [`data/scenes/${scene}.json`];
+  for (const rel of [...sceneInputs, 'tools/build_goto_places.mjs']) {
+    inputs[rel] = createHash('sha256').update(await readFile(path.join(ROOT, rel))).digest('hex').slice(0, 16);
+  }
+  const doc = {
+    _doc: 'GENERATED by tools/build_goto_places.mjs (T-3993) — do not hand-edit. Go to\'s places that no structure record carries: each row is where Go to sets the visitor down (e, n, facing yaw_deg), on dry ground or a deck and clear of every footprint, looking at `of`.',
+    ticket: 'T-3993', scene, inputs_sha256: inputs, count: places.length, places,
+  };
+  return { doc, bad };
+}
+
+const stable = (doc) => JSON.stringify(doc);
+async function main() {
+  const args = process.argv.slice(2);
+  const check = args.includes('--check');
+  const only = args.includes('--scene') ? [args[args.indexOf('--scene') + 1]]
+    : (await readdir(path.join(ROOT, 'data/scenes'))).filter(name => name.endsWith('.json'))
+      .sort().map(name => name.slice(0, -5));
+  let failed = false;
+  for (const scene of only) {
+    const { doc, bad } = await derive(scene);
+    for (const [id, why] of bad) { console.error(`goto places ${scene}: ${id}: stand ${why}`); failed = true; }
+    const rel = `data/goto/${scene}.json`;
+    const text = `${stable(doc)}\n`;
+    if (check) {
+      const was = existsSync(path.join(ROOT, rel)) ? await readFile(path.join(ROOT, rel), 'utf8') : null;
+      if (was !== text) { console.error(`goto places ${scene}: ${rel} is stale — run node tools/build_goto_places.mjs`); failed = true; }
+      else console.log(`goto places ${scene}: ${doc.count} places, current`);
+    } else {
+      await mkdir(path.join(ROOT, 'data/goto'), { recursive: true });
+      await writeFile(path.join(ROOT, rel), text);
+      console.log(`goto places ${scene}: wrote ${doc.count} places`);
+    }
+  }
+  if (failed) process.exit(1);
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

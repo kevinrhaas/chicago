@@ -581,17 +581,18 @@ export function createRouter({
     const surf = fast ?? (terrain?.surfaceHeight ? (e, n) => terrain.surfaceHeight(e, n) : () => 0);
     stats.sampler = fast ? 'field' : 'api';
 
-    // Water classification: by SHORE_Y from the sampled height, verified against
+    // Water classification from the epoch's shoreline height, verified against
     // the terrain's own isWater() on every 61st node; on any disagreement every
     // node is asked through the API instead.
-    let waterOf = (e, n, h) => h < SHORE_Y;
+    const shoreY = terrain?.shoreY ?? SHORE_Y;
+    let waterOf = (e, n, h) => h < shoreY;
     stats.shoreMismatch = false;
     if (terrain?.isWater) {
       const NC = cols + 1, NR = rows + 1;
       let mismatch = false;
       for (let k = 0; k < NC * NR && !mismatch; k += 61) {
         const e = e0 + (k % NC) * cell, n = n0 + ((k / NC) | 0) * cell;
-        if (terrain.isWater(e, n) !== (surf(e, n) < SHORE_Y)) mismatch = true;
+        if (terrain.isWater(e, n) !== (surf(e, n) < shoreY)) mismatch = true;
       }
       if (mismatch) { stats.shoreMismatch = true; waterOf = (e, n) => terrain.isWater(e, n); }
     }
@@ -1423,12 +1424,20 @@ export function createRouter({
           || (onFoot && (direct.length - 1) * cell <= DIRECT_STRAIGHT_RATIO * straight + cell))) cells = direct;
       }
       if (!cells) {
-        const middle = search(enter.at(-1), leave.at(-1), {
+        let middle = search(enter.at(-1), leave.at(-1), {
           allowed: onStreet,
           cost: k => mode === 'walk'
             ? (grid.cls[k] === CLS_WALK || grid.cls[k] === CLS_CROSSING ? 0.35 : grid.cls[k] === CLS_TRACK ? 8 : 1)
             : 0.35,
         });
+        // The teen playtest, 2026-12-05 ("I picked Horse and flew 169 ft up"): where the drawn
+        // carriageways do not join (no cart bridge drawn across a branch), a ride keeps to the
+        // ground the walker's way, at its own pace, rather than being sent up into the air.
+        if (!middle && mode !== 'walk') {
+          middle = search(enter.at(-1), leave.at(-1), { allowed: k => !!(grid.network[k] & 3),
+            cost: k => (grid.network[k] & 1 ? 0.35 : 1) });
+          if (middle) stats.rideOnFoot = (stats.rideOnFoot ?? 0) + 1;
+        }
         if (!middle) return lost();
         cells = [...enter, ...middle.slice(1), ...leave.reverse().slice(1)];
       }
@@ -1779,6 +1788,8 @@ export function createRouter({
     blockedAt,
     classAt,
     heightAt,
+    /** Nothing drawn between two points but the footprint `id` (jaunt-start.js: a stop's subject in view). */
+    clearView,
     invalidate,
     /** T-3405 harness aid: the line a route takes through a gateway span, or null. */
     gateLine,

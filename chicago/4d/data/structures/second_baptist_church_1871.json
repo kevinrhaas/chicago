@@ -1,0 +1,592 @@
+{
+ "id": "second_baptist_church_1871",
+ "name": "Second Baptist Church, Morgan and Monroe Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_second_baptist_plate",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Second Baptist Church, Rev. E. J. Goodspeed, pastor (the letterpress; the 1871 directory: 'Second Baptist Church. Monroe, cor. Morgan')."
+ },
+ "built": {
+  "value": 1864,
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_second_baptist_plate"
+  ],
+  "note": "The First Baptist Church's building at La Salle and Washington Streets, taken down in 1864 'every portion marked' and re-erected here 'preserving its original shape, dimensions and arrangements'; the lecture room first occupied 30 October 1864, the church dedicated in January 1865 (the letterpress)."
+ },
+ "research_note": "SECOND BAPTIST CHURCH, built by T-3955 for the 1871 scene to the plate 'Second Baptist Church' in Jevne & Almini's Chicago Illustrated (1866-1867) and Sheahan's letterpress to it: 'located at the south-west corner of South Morgan and Monroe Streets', the view 'taken from the corner of Sangamon and Monroe Streets, looking west', 'of red brick, with stone trimmings, and in size measures 64 by 103 feet', 'the basement story, all of which is over ground'. The 1871 directory still lists it at Monroe corner Morgan. The front faces east to Morgan Street and the long side runs along Monroe Street, as the plate draws them. It supersedes the massing block second_baptist_1871 in data/landmarks/research.json, which stood it on the north-east corner with its front to the south.",
+ "phases": [
+  {
+   "id": "church_1864_1871",
+   "documented_range": {
+    "from": "1864-10-30",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_second_baptist_plate",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Re-erected 1864 (lecture room occupied 30 October 1864); drawn 1866; listed in the 1871 directory; west of the burned district, it stood after the fire. The range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 445858.975,
+    "utm_n": 4636692.254,
+    "rotation_deg": 359.4,
+    "symbolic_location": "South-west corner of South Morgan and West Monroe Streets, its front to Morgan Street.",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_second_baptist_plate",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "The footprint's origin is the church's south-west corner; its north-east corner stands at local E -1182.54 N -683.71, 2.0 m back of Morgan Street's west building line and 1.0 m back of Monroe Street's south line as the 1871 scene draws them (Monroe Street the 1870 plan's arterial, 24 m and 3 m walks; Morgan Street the scene's grid line there, 12 m and 2.3 m walks). The corner is the letterpress's and the directory's; the setbacks are the plate's fenced strips, reconstructed. The plate's camera, solved, stands 68 m east of the front in Monroe Street's line, short of Sangamon Street where the letterpress says the view was taken.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the corner the letterpress names on the 1871 scene's street lines; no traced footprint of the church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      31.39,
+      0
+     ],
+     [
+      31.39,
+      19.51
+     ],
+     [
+      0,
+      19.51
+     ]
+    ],
+    "confidence": "attested",
+    "sources": [
+     "jevne_almini_1866_second_baptist_plate"
+    ],
+    "note": "64 by 103 ft (19.51 by 31.39 m), the letterpress's dimensions; the pavilion's 0.4 m break forward is the plate's."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "confidence": "inferred",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "The fire crossed the West Division only between the river and Jefferson Street, from De Koven Street north to Van Buren Street (Andreas vol. 2, pp. 717-718); Morgan and Monroe Streets lay about a kilometre to the west, and the church stood after it (inferred)."
+      },
+      "blocks": [
+       {
+        "name": "the church: its basement storey over ground and the audience room above",
+        "box": [
+         0.0,
+         0.0,
+         31.39,
+         19.51
+        ],
+        "storeys": [
+         4.6,
+         9.4,
+         2.0
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_second_baptist_plate"
+        ],
+        "water_table": 0.45,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.9,
+         "brackets": 1.0
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "note": "Red brick with stone trimmings, 64 by 103 ft (the letterpress); the front to Morgan Street with broad corner pilasters, a tall pair of round-headed lights under a pediment hood in each side bay over a door in the basement storey, a heavy cornice; the side to Monroe Street in pilastered bays, as the plate draws them. The side's windows are not legible in the plate's shade and are reconstructed; the south and west sides no picture shows.",
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            3.2,
+            16.310000000000002
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 1.6,
+            "h": 3.0,
+            "sill": 0.0,
+            "hood": "cornice"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 8.1,
+            "sill": 0.3,
+            "hood": "pediment"
+           },
+           null
+          ],
+          "pilasters": [
+           {
+            "s": 0.8,
+            "w": 1.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 18.71,
+            "w": 1.6,
+            "proj": 0.25,
+            "joints": false
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 7,
+           "margin": 2.24
+          },
+          "confidence": "inferred",
+          "pilasters": [
+           {
+            "s": 0.6,
+            "w": 1.2,
+            "proj": 0.2,
+            "joints": false
+           },
+           {
+            "s": 4.48,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 8.97,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 13.45,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 17.94,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 22.42,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 26.91,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 30.79,
+            "w": 1.2,
+            "proj": 0.2,
+            "joints": false
+           }
+          ],
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.3,
+            "h": 2.0,
+            "sill": 1.5,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.6,
+            "h": 7.4,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           null
+          ],
+          "note": "The church's north side as the plate draws it beside the front: the bay count read off the plate, its sizes through the camera solved on it."
+         },
+         "S": {
+          "bays": {
+           "n": 7,
+           "margin": 2.24
+          },
+          "confidence": "reconstructed",
+          "pilasters": [
+           {
+            "s": 0.6,
+            "w": 1.2,
+            "proj": 0.2,
+            "joints": false
+           },
+           {
+            "s": 4.48,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 8.97,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 13.45,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 17.94,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 22.42,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 26.91,
+            "w": 0.9,
+            "proj": 0.18,
+            "joints": false
+           },
+           {
+            "s": 30.79,
+            "w": 1.2,
+            "proj": 0.2,
+            "joints": false
+           }
+          ],
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.3,
+            "h": 2.0,
+            "sill": 1.5,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.6,
+            "h": 7.4,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           null
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 3,
+           "margin": 4.0
+          },
+          "confidence": "reconstructed",
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.3,
+            "h": 2.0,
+            "sill": 1.5,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.6,
+            "h": 7.4,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           null
+          ]
+         }
+        }
+       },
+       {
+        "name": "the front's central pavilion: the arched door and the triple window over it",
+        "box": [
+         31.39,
+         5.155000000000001,
+         31.79,
+         14.355
+        ],
+        "storeys": [
+         7.8,
+         6.2,
+         2.0
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_second_baptist_plate"
+        ],
+        "water_table": 0.45,
+        "belts": [
+         2
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.9,
+         "brackets": 1.0
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "note": "The central bay breaks forward between its two pilasters under the pediment: the round-arched door in its columned frame, and three round-headed lights under a pediment hood above, as the plate draws them.",
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            4.6
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 2.7,
+            "h": 6.4,
+            "sill": 0.45,
+            "hood": "cornice"
+           },
+           {
+            "kind": "round",
+            "w": 0.95,
+            "h": 5.0,
+            "sill": 0.2,
+            "hood": "none",
+            "bays": {
+             "at": [
+              3.45,
+              4.6,
+              5.75
+             ]
+            }
+           },
+           null
+          ],
+          "pilasters": [
+           {
+            "s": 0.5,
+            "w": 1.0,
+            "proj": 0.2,
+            "joints": false
+           },
+           {
+            "s": 8.7,
+            "w": 1.0,
+            "proj": 0.2,
+            "joints": false
+           }
+          ]
+         },
+         "W": "none",
+         "N": "blank",
+         "S": "blank"
+        }
+       },
+       {
+        "name": "the attic over the cornice",
+        "box": [
+         0.0,
+         0.0,
+         31.39,
+         19.51
+        ],
+        "z0": 16.0,
+        "storeys": [
+         1.3
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_second_baptist_plate"
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "note": "The low attic wall round the roof over the cornice, as the plate draws it; its raised pedestals over the pilasters are not built.",
+        "faces": {
+         "N": "blank",
+         "S": "blank",
+         "E": "blank",
+         "W": "blank"
+        }
+       }
+      ],
+      "pediments": [
+       {
+        "block": 1,
+        "face": "E",
+        "s": 4.6,
+        "w": 9.6,
+        "h": 1.8,
+        "depth": 0.5,
+        "material": "stone_trim",
+        "covering": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_second_baptist_plate"
+        ]
+       },
+       {
+        "block": 1,
+        "face": "E",
+        "s": 4.6,
+        "w": 4.0,
+        "h": 0.9,
+        "z": 13.3,
+        "depth": 0.3,
+        "material": "stone_trim",
+        "covering": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_second_baptist_plate"
+        ],
+        "note": "The pediment hood over the three lights, as the plate draws it."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the tower and belfry",
+        "at": [
+         26.89,
+         9.755
+        ],
+        "z0": 16.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 5.3,
+          "h": 6.9,
+          "cornice_proj": 0.35
+         },
+         {
+          "w": 4.6,
+          "h": 7.0,
+          "openings": {
+           "kind": "round",
+           "w": 1.3,
+           "h": 4.2,
+           "sill": 1.6,
+           "louvre": true
+          },
+          "cornice_proj": 0.3
+         },
+         {
+          "w": 4.0,
+          "h": 2.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_second_baptist_plate"
+        ],
+        "note": "The square tower rising behind the pediment: a panelled base stage, the belfry with a round-arched opening on each face, a short stage over it, as the plate draws them; heights through the plate's camera (belfry cornice 30.2 m). The base's scrolled corners and the belfry's corner pilasters are not built."
+       },
+       {
+        "name": "the spire",
+        "at": [
+         26.89,
+         9.755
+        ],
+        "z0": 32.9,
+        "plan": "octagon",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 3.2,
+          "h": 0.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 13.3,
+         "covering": "slate"
+        },
+        "finial": 1.3,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_second_baptist_plate"
+        ],
+        "note": "The tall octagonal spire and its vane, its tip 46.6 m up through the plate's camera; the small gabled lights at its foot are not built."
+       }
+      ],
+      "steps": [
+       {
+        "block": 1,
+        "face": "E",
+        "s0": 2.9,
+        "s1": 6.3,
+        "n": 3,
+        "rise": 0.15,
+        "tread": 0.32,
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "Second Baptist Church read off the plate 'Second Baptist Church' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/second_baptist_church_1871/) and Sheahan's letterpress: its corner, its size, its brick and stone. Reconstructed: the south and west sides, the side windows, the depth of the front yard. The plate draws it pale; it is built in the red brick the letterpress names. Not built here: the picket fence round the lot, and the West Side reservoir across Morgan Street, which the plate draws on the left.",
+      "sources": [
+       "jevne_almini_1866_second_baptist_plate",
+       "jevne_almini_1866_chicago_illustrated"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_second_baptist_plate",
+      "jevne_almini_1866_chicago_illustrated"
+     ],
+     "note": "Built to the plate and its letterpress; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

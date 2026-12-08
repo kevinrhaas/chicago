@@ -48,20 +48,28 @@ mkdirSync(OUT, { recursive: true });
 
 // Each stand names a context building and how to look at its lot.
 const STANDS = [
-  { name: 'west-side-street', building: 'context1871_24_51_1_09', kind: 'street' },
-  { name: 'west-side-yards', building: 'context1871_24_51_1_09', kind: 'yard' },
-  { name: 'north-side-street', building: 'context1871_core_0051_012_s_02', kind: 'street' },
-  { name: 'north-side-air', building: 'context1871_core_0051_012_s_02', kind: 'air' },
+  { name: 'west-side-street', building: 'context1871_24_51_1_18', kind: 'street' },
+  { name: 'west-side-yards', building: 'context1871_24_51_1_18', kind: 'yard' },
+  { name: 'north-side-street', building: 'context1871_core_0051_012_s_04', kind: 'street' },
+  { name: 'north-side-air', building: 'context1871_core_0051_012_s_04', kind: 'air' },
   { name: 'south-side-street', building: 'context1871_core_0159_002_n_04', kind: 'street' },
-  { name: 'south-side-yards', building: 'context1871_core_0064_018_n_02', kind: 'yard' },
-  { name: 'bridgeport-street', building: 'context1871_31_32_0_10', kind: 'street' },
-  { name: 'bridgeport-air', building: 'context1871_31_32_0_10', kind: 'air' },
-  { name: 'milwaukee-ave-yards', building: 'context1871_core_0220_000_n_02', kind: 'yard' },
+  { name: 'south-side-yards', building: 'context1871_core_0064_018_n_04', kind: 'yard' },
+  { name: 'bridgeport-street', building: 'context1871_31_32_0_17', kind: 'street' },
+  { name: 'bridgeport-air', building: 'context1871_31_32_0_17', kind: 'air' },
+  { name: 'milwaukee-ave-yards', building: 'context1871_core_0220_000_n_04', kind: 'yard' },
   // From the alley: the back yards as the next lot over sees them.
-  { name: 'west-side-back', building: 'context1871_23_52_0_02', kind: 'back' },
-  { name: 'north-side-back', building: 'context1871_core_0249_008_s_04', kind: 'back' },
-  { name: 'south-side-back', building: 'context1871_core_0193_010_n_06', kind: 'back' },
-  { name: 'bridgeport-back', building: 'context1871_31_32_0_08', kind: 'back' },
+  { name: 'west-side-back', building: 'context1871_23_52_0_05', kind: 'back' },
+  { name: 'north-side-back', building: 'context1871_core_0249_008_s_07', kind: 'back' },
+  { name: 'south-side-back', building: 'context1871_core_0193_010_n_08', kind: 'back' },
+  { name: 'bridgeport-back', building: 'context1871_31_32_0_17', kind: 'back' },
+  // T-4007: a rear cottage, a summer kitchen, shanties among the West Division's houses and on the
+  // Sands (a point on the beach, no building), a conservatory on a South Side mansion lot.
+  { name: 'west-side-rear-cottage', building: 'context1871_curve_0014_r_336', kind: 'back' },
+  { name: 'west-side-rear-cottage-yard', building: 'context1871_curve_0014_r_336', kind: 'yard' },
+  { name: 'west-side-summer-kitchen', building: 'context1871_curve_0012_r_350', kind: 'yard' },
+  { name: 'west-division-shanties', building: 'context1871_core_0176_035_s_r09', kind: 'yard' },
+  { name: 'sands-shanties', at: { e: 1436, n: 792, bearing_deg: 270, depth_m: 4, width_m: 5, yard_m: 2 }, kind: 'yard' },
+  { name: 'south-side-conservatory', building: 'context1871_core_0097_012_n_04', kind: 'yard' },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
 const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;
@@ -70,7 +78,7 @@ const city = JSON.parse(readFileSync(path.join(ROOT, '4d/data/context/1871.json'
 const byId = new Map(city.buildings.map((b) => [b.id, b]));
 const R = Math.PI / 180;
 function pose(stand) {
-  const b = byId.get(stand.building);
+  const b = stand.at ?? byId.get(stand.building);
   if (!b) throw new Error(`no building ${stand.building}`);
   const f = [Math.sin(b.bearing_deg * R), Math.cos(b.bearing_deg * R)];   // the way it faces
   const s = [f[1], -f[0]];                                                // its right hand

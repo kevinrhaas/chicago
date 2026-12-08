@@ -1,0 +1,1066 @@
+{
+ "id": "st_pauls_universalist_church_1871",
+ "name": "St. Paul's Universalist Church, Wabash Avenue and Van Buren Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_universalist_church_plate",
+   "andreas_1885_v2"
+  ],
+  "note": "St. Paul's Church, the First Universalist Society's (Sheahan's letterpress; Andreas vol. 2, the Universalist Church)."
+ },
+ "built": {
+  "value": 1857,
+  "confidence": "inferred",
+  "sources": [
+   "jevne_almini_1866_universalist_church_plate"
+  ],
+  "note": "Standing by 1858 (Andreas vol. 3: the University's first classes met in it in September 1858); 1857, its dedication as read in Sheahan's letterpress, is taken for the building's year."
+ },
+ "research_note": "ST. PAUL'S UNIVERSALIST CHURCH, built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 and Sheahan's letterpress: Gothic, of rock-faced stone, 70 by 108 ft, with a central tower and wooden spire of 175 ft and a turret each side of its front. Burned in the fire, 'reduced to a heap of ruins'.",
+ "phases": [
+  {
+   "id": "church_1857_1871",
+   "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_universalist_church_plate",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing when the lithograph was drawn (1866); burned on 9 October 1871 (Andreas vol. 2). The range opens at the picture."
+   },
+   "position": {
+    "utm_e": 448006.33,
+    "utm_n": 4636315.6,
+    "rotation_deg": 0.0,
+    "symbolic_location": "North-west corner of Wabash Avenue and Van Buren Street (Sheahan: 'south-west'; see the note)",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_universalist_church_plate",
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "THE TEXTS DISAGREE ON THE CORNER. Sheahan's letterpress says 'the south-west corner of Wabash Avenue and Van Buren street'. The 1871 directory gives the church at 'Wabash av. nw. cor. Van Buren'; Andreas (vol. 2) has the Society buy, in May 1866, 'a lot on the corner of Wabash Avenue and Van Buren Street, adjoining the church-lot on the north', for the pastor's house, which the directory puts at 267 Wabash Avenue, an odd number and so on the avenue's west side north of Van Buren; and the plate draws the side along the cross street at the front's left hand, which, on a front facing east, is its south side. Three against one: the church is set on the north-west corner, its front on Wabash Avenue's west building line and its side on Van Buren Street's north building line, both from the 1871 plan. A massing block in data/landmarks/research.json had it on the south-east corner fronting west.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (data/context/1871.json, traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      32.92,
+      0
+     ],
+     [
+      32.92,
+      21.34
+     ],
+     [
+      0,
+      21.34
+     ]
+    ],
+    "confidence": "attested",
+    "sources": [
+     "jevne_almini_1866_universalist_church_plate"
+    ],
+    "note": "70 ft front by 108 ft deep including the tower's, turrets' and buttresses' projections, as the letterpress gives it."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "fire": {
+       "fate": "burned",
+       "left": "nothing",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Burned in the fire: 'on the 9th of October, 1871 ... the building, which had so long been the pride of the Society, was reduced to a heap of ruins', a loss of about $75,000 (Andreas vol. 2, the Universalist Church). Andreas prints an engraving titled 'St. Paul's Church and ruins', not examined here; nothing is left standing in the post-fire state."
+      },
+      "blocks": [
+       {
+        "name": "the church",
+        "box": [
+         0.0,
+         0.0,
+         31.42,
+         21.34
+        ],
+        "storeys": [
+         5.0,
+         7.699999999999999
+        ],
+        "wall": "limestone",
+        "water_table": 0.6,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 8.5,
+         "eave": 0.4,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.477,
+            7.43,
+            12.383,
+            17.337,
+            22.29,
+            27.243
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.2,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.6,
+            "h": 6.2,
+            "sill": 0.6,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.45,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 4.953,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 9.907,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 14.86,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 19.813,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 24.767,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            28.943,
+            23.99,
+            19.037,
+            14.083,
+            9.13,
+            4.177
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.2,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.6,
+            "h": 6.2,
+            "sill": 0.6,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 30.97,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 26.467,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 21.513,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 16.56,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 11.607,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 6.653,
+            "w": 0.8,
+            "proj": 0.6,
+            "joints": false
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": {
+          "bays": {
+           "at": [
+            5.135,
+            16.205
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_pointed",
+            "w": 1.5,
+            "h": 3.8,
+            "sill": 0.0,
+            "hood": "crown"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.5,
+            "h": 5.4,
+            "sill": 0.8,
+            "hood": "crown"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            7.0,
+            14.34
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.2,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.6,
+            "h": 6.2,
+            "sill": 0.6,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The church's body: its side to Van Buren Street of six bays between buttresses, a pointed lower window under each tall pointed window (the auditorium was on the second floor), and its front to Wabash Avenue either side of the tower, each section a pointed door under a canopied pointed window, as the plate draws them. Eaves 12.7 m through the plate's camera. The north side and the rear are not drawn; built as the south side and plain."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the tower",
+        "at": [
+         29.720000000000002,
+         10.67
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 6.4,
+          "h": 5.4,
+          "openings": [
+           {
+            "kind": "door_pointed",
+            "w": 2.2,
+            "h": 4.6,
+            "sill": 0.0,
+            "faces": [
+             3
+            ]
+           }
+          ],
+          "cornice": false
+         },
+         {
+          "w": 6.4,
+          "h": 14.6,
+          "openings": [
+           {
+            "kind": "pointed",
+            "w": 2.6,
+            "h": 9.6,
+            "sill": 1.2,
+            "faces": [
+             3
+            ]
+           }
+          ],
+          "cornice_proj": 0.3
+         },
+         {
+          "w": 5.9,
+          "h": 8.6,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.75,
+           "h": 4.6,
+           "sill": 2.2,
+           "count": 3,
+           "louvre": true
+          },
+          "cornice_proj": 0.4
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The central tower standing out of the front: the main door, the great canopied window over it, and the belfry of three lancets a side, its cornice 29.6 m up, as the plate draws it."
+       },
+       {
+        "name": "the spire",
+        "at": [
+         29.720000000000002,
+         10.67
+        ],
+        "z0": 29.6,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 4.4,
+          "h": 0.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 21.8,
+         "covering": "slate"
+        },
+        "finial": 1.5,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The tall crocketed spire (of wood, the letterpress says), its tip 53.5 m up: the letterpress gives tower and spire 175 ft (53.3 m), the plate's camera 54.2 m."
+       },
+       {
+        "name": "a tower pinnacle",
+        "at": [
+         27.07,
+         8.02
+        ],
+        "z0": 29.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.7,
+          "h": 2.2,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.2,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The four pinnacles at the tower's corners round the spire's foot, as the plate draws them."
+       },
+       {
+        "name": "a tower pinnacle",
+        "at": [
+         27.07,
+         13.32
+        ],
+        "z0": 29.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.7,
+          "h": 2.2,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.2,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The four pinnacles at the tower's corners round the spire's foot, as the plate draws them."
+       },
+       {
+        "name": "a tower pinnacle",
+        "at": [
+         32.37,
+         8.02
+        ],
+        "z0": 29.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.7,
+          "h": 2.2,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.2,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The four pinnacles at the tower's corners round the spire's foot, as the plate draws them."
+       },
+       {
+        "name": "a tower pinnacle",
+        "at": [
+         32.37,
+         13.32
+        ],
+        "z0": 29.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.7,
+          "h": 2.2,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.2,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The four pinnacles at the tower's corners round the spire's foot, as the plate draws them."
+       },
+       {
+        "name": "the south turret",
+        "at": [
+         31.12,
+         1.4
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 2.8,
+          "h": 7.5,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.8,
+           "h": 3.0,
+           "sill": 3.0
+          },
+          "cornice": false
+         },
+         {
+          "w": 2.8,
+          "h": 10.8,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.8,
+           "h": 3.4,
+           "sill": 4.2
+          },
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.4,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "A turret at the front's corner (one on the north and one on the south side of the front, the letterpress says), pointed lights in two tiers and gableted at its head, as the plate draws it."
+       },
+       {
+        "name": "a turret pinnacle",
+        "at": [
+         29.97,
+         0.25
+        ],
+        "z0": 18.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The cluster of pinnacles at the turret's head, to 22 m as the plate's camera reads them."
+       },
+       {
+        "name": "a turret pinnacle",
+        "at": [
+         29.97,
+         2.55
+        ],
+        "z0": 18.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The cluster of pinnacles at the turret's head, to 22 m as the plate's camera reads them."
+       },
+       {
+        "name": "a turret pinnacle",
+        "at": [
+         32.27,
+         0.25
+        ],
+        "z0": 18.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The cluster of pinnacles at the turret's head, to 22 m as the plate's camera reads them."
+       },
+       {
+        "name": "a turret pinnacle",
+        "at": [
+         32.27,
+         2.55
+        ],
+        "z0": 18.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The cluster of pinnacles at the turret's head, to 22 m as the plate's camera reads them."
+       },
+       {
+        "name": "the north turret",
+        "at": [
+         31.12,
+         19.94
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 2.8,
+          "h": 7.5,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.8,
+           "h": 3.0,
+           "sill": 3.0
+          },
+          "cornice": false
+         },
+         {
+          "w": 2.8,
+          "h": 10.8,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.8,
+           "h": 3.4,
+           "sill": 4.2
+          },
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.4,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "A turret at the front's corner (one on the north and one on the south side of the front, the letterpress says), pointed lights in two tiers and gableted at its head, as the plate draws it."
+       },
+       {
+        "name": "a turret pinnacle",
+        "at": [
+         29.97,
+         18.79
+        ],
+        "z0": 18.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The cluster of pinnacles at the turret's head, to 22 m as the plate's camera reads them."
+       },
+       {
+        "name": "a turret pinnacle",
+        "at": [
+         29.97,
+         21.09
+        ],
+        "z0": 18.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The cluster of pinnacles at the turret's head, to 22 m as the plate's camera reads them."
+       },
+       {
+        "name": "a turret pinnacle",
+        "at": [
+         32.27,
+         18.79
+        ],
+        "z0": 18.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The cluster of pinnacles at the turret's head, to 22 m as the plate's camera reads them."
+       },
+       {
+        "name": "a turret pinnacle",
+        "at": [
+         32.27,
+         21.09
+        ],
+        "z0": 18.6,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The cluster of pinnacles at the turret's head, to 22 m as the plate's camera reads them."
+       },
+       {
+        "name": "a side buttress pinnacle",
+        "at": [
+         4.953,
+         -0.3
+        ],
+        "z0": 12.1,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.4,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The buttresses along Van Buren Street rising a little past the eaves into pinnacles, as the plate draws them."
+       },
+       {
+        "name": "a side buttress pinnacle",
+        "at": [
+         9.907,
+         -0.3
+        ],
+        "z0": 12.1,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.4,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The buttresses along Van Buren Street rising a little past the eaves into pinnacles, as the plate draws them."
+       },
+       {
+        "name": "a side buttress pinnacle",
+        "at": [
+         14.86,
+         -0.3
+        ],
+        "z0": 12.1,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.4,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The buttresses along Van Buren Street rising a little past the eaves into pinnacles, as the plate draws them."
+       },
+       {
+        "name": "a side buttress pinnacle",
+        "at": [
+         19.813,
+         -0.3
+        ],
+        "z0": 12.1,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.4,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The buttresses along Van Buren Street rising a little past the eaves into pinnacles, as the plate draws them."
+       },
+       {
+        "name": "a side buttress pinnacle",
+        "at": [
+         24.767,
+         -0.3
+        ],
+        "z0": 12.1,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.4,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The buttresses along Van Buren Street rising a little past the eaves into pinnacles, as the plate draws them."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         0.4,
+         10.67
+        ],
+        "w": 0.7,
+        "d": 0.7,
+        "z0": 17.0,
+        "h": 5.4,
+        "material": "brick_wall",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ]
+       },
+       {
+        "at": [
+         8.0,
+         7.67
+        ],
+        "w": 0.6,
+        "d": 0.6,
+        "z0": 16.0,
+        "h": 4.6,
+        "material": "brick_wall",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ]
+       },
+       {
+        "at": [
+         16.0,
+         7.67
+        ],
+        "w": 0.6,
+        "d": 0.6,
+        "z0": 16.0,
+        "h": 4.6,
+        "material": "brick_wall",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ]
+       }
+      ],
+      "pediments": [
+       {
+        "block": 0,
+        "face": "E",
+        "s": 5.135,
+        "w": 3.2,
+        "h": 2.6,
+        "z": 12.5,
+        "depth": 0.4,
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The gablet over each front section's window, as the plate draws it."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "s": 16.205,
+        "w": 3.2,
+        "h": 2.6,
+        "z": 12.5,
+        "depth": 0.4,
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_universalist_church_plate"
+        ],
+        "note": "The gablet over each front section's window, as the plate draws it."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 3.9349999999999996,
+        "s1": 6.335,
+        "n": 3,
+        "confidence": "reconstructed"
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 15.004999999999999,
+        "s1": 17.404999999999998,
+        "n": 3,
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "Built T-3955 to Jevne & Almini's plate of 1866 (page 76) and Sheahan's letterpress (pages 77-78): Gothic, lancet-headed windows and doors, rock-faced stone walls with spire and pinnacles of wood, a central tower and spire of 175 ft, a turret on each side of the front.",
+      "sources": [
+       "jevne_almini_1866_universalist_church_plate",
+       "jevne_almini_1866_chicago_illustrated"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_universalist_church_plate",
+      "jevne_almini_1866_chicago_illustrated"
+     ],
+     "note": "The composition is read from the plate (elements, their count and order) and through its solved camera for heights, checked against the letterpress's measurements; see each element's note."
+    }
+   }
+  }
+ ]
+}

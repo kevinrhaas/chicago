@@ -1,0 +1,298 @@
+{
+  "id": "deaconess_hospital_1871",
+  "name": "Protestant Deaconess' Hospital, North Dearborn Street",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "hospital",
+    "confidence": "attested",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Rev. W. A. Passavant, director; Dr. George Schloetzer, physician. No. 141 North Dearborn Street."
+  },
+  "built": {
+    "value": 1868,
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "No date of building is read; 1868 is reconstructed, bounded by the company's or station's first listing at the place."
+  },
+  "research_note": "PROTESTANT DEACONESS' HOSPITAL, NORTH DEARBORN STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Rev. W. A. Passavant, director; Dr. George Schloetzer, physician. No. 141 North Dearborn Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539); the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'Dearborn Avenue' (p. 33): old 141 = new 641. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+  "phases": [
+    {
+      "id": "hospital_1871",
+      "documented_range": {
+        "from": "1868-01-01",
+        "to": "1871-10-09",
+        "confidence": "inferred",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ],
+        "note": "Standing by 1868 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+      },
+      "position": {
+        "utm_e": 447782.062,
+        "utm_n": 4638151.138,
+        "rotation_deg": 89.29,
+        "symbolic_location": "East side of North Dearborn Street between Ontario and Erie Streets.",
+        "confidence": "inferred",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ],
+        "note": "No. 141 North Dearborn Street (the directory; Andreas: established there in 1868 and 'remained at this location until the fire'). The 1909 table (Dearborn Avenue) gives old 141 as new 641, east (odd) side. Its middle stands at local E 709.4 N 755.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            -4.75,
+            -9.0
+          ],
+          [
+            4.75,
+            -9.0
+          ],
+          [
+            4.75,
+            9.0
+          ],
+          [
+            -4.75,
+            9.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ],
+        "note": "9.5 m across the front by 18.0 m deep: the period's type for its use, reconstructed."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "blocks": [
+              {
+                "name": "the house",
+                "box": [
+                  -4.75,
+                  -9.0,
+                  4.75,
+                  9.0
+                ],
+                "storeys": [
+                  4.0,
+                  3.8,
+                  3.5
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "water_table": 0.4,
+                "belts": [
+                  1
+                ],
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 0.6,
+                  "brackets": 0.6
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 3,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.6,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          1
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_round",
+                        "w": 1.7,
+                        "h": 3.3,
+                        "sill": 0.0,
+                        "hood": "arch"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.6,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.6,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 3,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.6,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  }
+                },
+                "parapet": 0.5
+              }
+            ],
+            "steps": [
+              {
+                "block": 0,
+                "face": "S",
+                "s0": 3.85,
+                "s1": 5.65,
+                "n": 6,
+                "rise": 0.167,
+                "tread": 0.217
+              }
+            ],
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+            },
+            "note": "No picture of this building is read: its form is the period's type for a hospital at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+            "sources": [
+              "edwards_chicago_directory_1871",
+              "andreas_1885_v2"
+            ]
+          },
+          "confidence": "reconstructed",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1885_v2"
+          ],
+          "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+        }
+      }
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+    "confidence": "inferred",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE MARGIN IS 139 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "E2NE of section 09, T39N R14E",
+    "entries": [
+      "ls0056"
+    ],
+    "date_purchased": "1830-09-29",
+    "type_of_sale": "canal land sale",
+    "margin_m": 138.7,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

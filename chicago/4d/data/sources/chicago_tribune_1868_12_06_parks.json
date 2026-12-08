@@ -1,0 +1,26 @@
+{
+  "id": "chicago_tribune_1868_12_06_parks",
+  "type": "newspaper",
+  "citation": "\"Our Parks.\" Chicago Tribune, 6 December 1868; transcribed on Chicagology, \"Chicago's Early Parks\" (prefire261).",
+  "author": "Chicago Tribune",
+  "date": "1868-12-06",
+  "describes_date": "1868",
+  "repository": "Chicagology (transcription)",
+  "url": "https://chicagology.com/prefire/prefire261/",
+  "locator": "Lincoln Park (sixty acres, ground broken about three years before), Union Park ('the carriage drives and walks have been finished; the miniature lake filled with water and sloped; two iron and two rustic bridges erected ... a number of seats supplied, and the ground seeded anew'), Jefferson Park ('simply a breathing space, with no improvements of consequence'; an iron fence proposed), Vernon Park ('another vacant piece of public property'), Dearborn Park ('An iron fence surrounds the park, which is admirably adapted for cutting cross lots'), Ellis Park, Washington Park ('no improvements beyond a fence, a few trees and foot walks. The latter have been laid with concrete during the past season').",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3985) in Chicagology's transcription; the original page was not seen.",
+  "what_it_supplies": [
+    "each city park's state at the end of 1868",
+    "Union Park's drives, walks, pond, bridges and seats",
+    "Washington Square's fence, trees and concrete walks",
+    "Dearborn Park's iron fence, cut across"
+  ],
+  "what_it_does_not_supply": [
+    "any park's plan",
+    "work done between 1869 and October 1871"
+  ]
+}

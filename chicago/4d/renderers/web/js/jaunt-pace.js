@@ -17,9 +17,21 @@ import { clipSeconds } from './narration.js';
 
 /** Seconds a voiced opening may hold the flight (the longest voiced one is about 74 s). */
 export const OPENING_MAX_S = 90;
+/** The owner, 2026-12-07: "the jaunt ... used to fly above so i know you move from where you are
+ *  to the start of the jaunt ... you skip that and jump there, so can you even if you are close
+ *  make sure you fly up and around". A jaunt started in the world always rises to the look over
+ *  the town behind its first stand and comes down onto it, however near the visitor already is:
+ *  for its opening voice's length where that is known at take-off, else at least this long. */
+export const OPENING_PLAIN_S = 10;
+/** A voice still reading the opening keeps the flight in the air until this long before it ends. */
+export const OPENING_LAND_EARLY_S = 1;
 /** The closing flight: at most this long, and about half the ending's voice, so the eye has
  *  settled on the view before the last words. Unvoiced, it is the plain glide's length. */
 export const CLOSING_FLIGHT = Object.freeze({ min_s: 6, max_s: 20, share: 0.5 });
+/** The look over the town on a long opening flight: how far back behind the first stand and how
+ *  high (a share of the way back, never past up_max_m, about 180 ft: under it the edge of the
+ *  drawn world stays below the haze line; the teen playtest, 2026-12-05). */
+export const OPENING_VIEW = Object.freeze({ back_per_s: 2.5, back_min_m: 90, back_max_m: 200, up_share: 0.35, up_max_m: 55 });
 /** Where the closing view stands: this far behind the stand the jaunt began at, this high
  *  above the ground, looking steeply down onto it: over 1904 Prairie Avenue's parkway elms,
  *  which hide a house from any lower view (measured in the app, 2026-11-16: from 30 m up and
@@ -50,6 +62,26 @@ export function openingFlightSeconds(voiced) {
   return Number.isFinite(voiced) && voiced > 10 ? clamp(voiced - 1, 10, OPENING_MAX_S) : null;
 }
 
+/** How long the flight to the first stop takes when the visitor starts in the world: the voice's
+ *  (openingFlightSeconds), else OPENING_PLAIN_S. Never null: it always flies up and around. */
+export function openingFlightFromWorld(voiced) {
+  return openingFlightSeconds(voiced) ?? OPENING_PLAIN_S;
+}
+
+/**
+ * The owner, 2026-12-07: the opening is read while flying, however late its voice began (the
+ * narration index still loading at take-off, the clip buffering). `glide` = { t, d } (seconds
+ * flown, of the flight's whole); `voice` = { t, d } of the opening voice playing now, or null.
+ * Returns the flight's new whole length when it would land before the voice is nearly done
+ * (OPENING_LAND_EARLY_S before its end), within OPENING_MAX_S of flight; else null (no change).
+ */
+export function openingStretch(glide, voice) {
+  if (!glide || !voice || !Number.isFinite(glide.t) || !Number.isFinite(glide.d) || !Number.isFinite(voice.t) || !Number.isFinite(voice.d)) return null;
+  const left = voice.d - voice.t - OPENING_LAND_EARLY_S;
+  const want = Math.min(glide.t + left, OPENING_MAX_S);
+  return want > glide.d + 0.25 ? want : null;
+}
+
 /** The closing flight's seconds for an ending whose voice lasts `voiced` (null: not heard). */
 export function closingFlightSeconds(voiced) {
   return Number.isFinite(voiced) && voiced > 0
@@ -62,7 +94,10 @@ export function closingFlightSeconds(voiced) {
  * { e, n, altitude, yaw, pitch } (walker yaw, radians); the farther the voice, the higher.
  */
 export function openingOverlook(to, seconds) {
-  const back = clamp(seconds * 4, 120, 320), up = back * 0.45;
+  // The teen playtest, 2026-12-05: from 469 ft up on 1812's opening flight "the edge of the
+  // world is a flat grey slab". The look over the town stays under OPENING_VIEW.up_max_m.
+  const back = clamp(seconds * OPENING_VIEW.back_per_s, OPENING_VIEW.back_min_m, OPENING_VIEW.back_max_m);
+  const up = Math.min(back * OPENING_VIEW.up_share, OPENING_VIEW.up_max_m);
   const e = to.e + Math.sin(to.yaw) * back, n = to.n - Math.cos(to.yaw) * back;
   return { e, n, altitude: up, yaw: to.yaw, pitch: -Math.atan2(up, back + 20) };
 }

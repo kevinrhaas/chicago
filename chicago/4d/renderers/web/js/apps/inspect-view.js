@@ -31,8 +31,6 @@
  * with a way into the People app; a scene whose sidecar lists nobody here (1904) lists the
  * people directory's residents of this building instead (T-2702).
  */
-import { renderNearby } from '../nearby-menu.js';
-import { controller } from '../controls/controller-profile.js';
 import { cardOpening } from '../popup.js';
 import { displayName } from '../display-name.js';
 import { fallbackSummary, sentenceCount } from '../fallback-summary.js';
@@ -304,6 +302,24 @@ function render(root, ctx) {
     }
     sec.append(ul);
     page.append(sec);
+  }
+
+  if (record?.businessPeople) {
+    for (const attribute of Object.values(record.sidecar.attributes ?? {})) {
+      if (attribute.note) page.append(el(doc, 'p', 'nav-sub', attribute.note));
+    }
+    for (const citation of record.sidecar.citations ?? []) {
+      if (!citation.url) continue;
+      const source = el(doc, 'a', 'nav-key', citation.citation);
+      source.href = citation.url; source.target = '_blank'; source.rel = 'noopener noreferrer';
+      page.append(source);
+    }
+    for (const p of record.businessPeople) {
+      const b = el(doc, 'button', 'nav-key', p.name + ' · ' + p.role);
+      b.type = 'button';
+      b.addEventListener('click', () => ctx.actions?.openPerson?.(p.id));
+      page.append(b);
+    }
   }
 
   // 7. Notable facts, swipeable.
@@ -681,7 +697,9 @@ function onClick(e) {
   const st = root._insp ?? {};
   if (e.target.closest('[data-walkup-close]')) { st.ctx?.actions?.dismissWalkUp?.(); return; }
   if (e.target.closest('[data-insp-back]')) {
-    if (!st.ctx?.nearby?.back?.()) void st.ctx?.navigator?.back?.();
+    // T-3978: a card opened from the Nearby menu goes back to it, on the right.
+    if (st.ctx?.nearby?.reading) st.ctx.nearby.back();
+    else void st.ctx?.navigator?.back?.();
     return;
   }
   const card = e.target.closest('[data-person-card]');
@@ -712,12 +730,6 @@ function onClick(e) {
 async function refresh(root, ctx) {
   const update = (root._inspectVersion ?? 0) + 1;
   root._inspectVersion = update;
-  if (ctx.nearby?.view) {
-    root._insp = null; root.dataset.structure = '';
-    renderNearby(root, ctx.nearby, () => controller.device
-      ? controller.label(0) + ' Select · ' + controller.label(1) + ' Back' : '');
-    return;
-  }
   const id = ctx.selected ?? ctx.target?.id ?? null;
   // Hold this building while Inspect is open, and on a phone close the card, which would
   // otherwise cover the device (T-2639).

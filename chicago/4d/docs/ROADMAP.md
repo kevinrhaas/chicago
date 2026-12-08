@@ -1,3 +1,7 @@
+## T-4015 — West Side streets from the 1870 map (5 December 2026)
+
+Done: Halsted to Western, Division to Twenty-second, drawn and named from the 1870 map. Next in the same stream: T-4016 (South Side below Twenty-second, Bridgeport and the Southwest) and T-4017 (Northwest, west of the North Branch). Not done here: the map's vanished streets with no line of today (Eleventh, Snider, Hope, Kendall, Nixon, Plumb, Spruce), and the lettering of 139 drawn segments.
+
 ## Windows renderer stability (2 December 2026)
 
 Exercise all four year entry points on low-memory graphics profiles. The focused browser regression covers the first paced draw after a shadow-target resize. Published-scene smoke covers the larger startup and detail changes.
@@ -17,6 +21,10 @@ Resolve the last east-alley draft at 2013 Prairie against the July 1904 target.
 The National Register nomination dates the coach house to 1910, so the scene
 uses the dated exclusion and a reconstructed rear yard.
 
+## T-3830 — Firemen at the Great Fire (4 December 2026)
+
+Done: the Little Giant at work at the O'Leary barn (jaunt and free roam), engines and hose carriages passing on fire-night streets, engines drafting at bridge ends after the Water Works fell, the stop scenes restored in free roam, and (owner's ask, 4 December) Forquer Street drawn on the 1871 plan with Chicago No. 5 at its plug in free roam at 9:35. Not done: the idle engines at Harrison Street; Ewing Street west of Desplaines and Ellsworth Street are not drawn.
+
 ## T-3965 - Visitor records in People (2 December 2026)
 
 Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.
@@ -25,6 +33,14 @@ Keep the visitor list and year entries available while Cloud Play loads. Include
 ## T-3966 — Sign out from your profile (2 December 2026)
 
 Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
+
+## T-4006 — Public Places editing and export (4 December 2026)
+
+Keep four scene views in the Places Navigator. Offer furnishing presets and the shared catalog inside Restored. A local GLB export should reproduce the visitor’s displayed arrangement, shell and finishes with attribution. The cleanup plan remains available for replay. Additional formats and private-import worker export require separate verification. The public editor has no Firebase deployment dependency.
+
+## T-4003 — Private Places import
+
+Exercise the bounded CPU service with real accounts and persistent private storage before enabling a hosted trial. Follow the fixture with a rights-cleared full-size archive to measure practical limits. Confirm semantic objects visually, apply reviewed edits to a derivative, then verify cleaned-model export and source credits in each supported format.
 
 ## T-3970 — Places and MatterPak (2 December 2026)
 
@@ -7119,3 +7135,23 @@ published desktop/mobile validation are recorded on the PR and T-3961 before the
 
 Restore the south flank and wing’s masonry bands at the existing floor levels and check them against the solved street photograph. The remaining photo-match work is to grade the south side yard and seat the pickets on that grade.
 
+
+
+## T-4011 — Indoor walking pace
+
+Verify the Places-only Walk speed control across room entry, analog movement and the desktop and touch Navigator. Track release in T-4011.
+
+T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.
+
+## 1933 Century of Progress terrain
+
+T-4039 archived the five April Sanborn scans by checksum and registered the shorelines in the common Chicago datum. T-4028 uses those traces to build and test a terrain preview with an explicit lake level, reconstructed grades and a dry start. Follow with the compact Roosevelt, 23rd, 31st and 39th Street context using the 1929 USGS survey and 1933 approach evidence. [Registration notes](RESEARCH/century_progress_1933_registration.md)
+
+
+## T-4028 — 1933 streets and buildings after the terrain preview
+
+Extend the route layer along Leif Eriksen Drive, the mainland approaches and Oakwood Boulevard. Reuse the earlier Prairie Avenue streets and buildings where period sources support their 1933 form. Resolve grades at the rail crossings and fair bridges with period profiles before drawing their decks. Use period soundings and finished grades to refine the banks and underwater surface. [Oakwood evidence](RESEARCH/century_progress_1933_oakwood.md)
+
+### 1933 Burnham Park street context (T-4042)
+
+The first route layer traces the western approaches, mainland fair drive and Oakwood approaches on T-4028's ground with the shared renderer from T-4041. The grade-separated routes remain in the archive pending period crossing profiles. [Context research and reconstruction notes](RESEARCH/century_progress_1933_context.md)

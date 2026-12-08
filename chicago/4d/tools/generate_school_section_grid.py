@@ -760,10 +760,11 @@ def reservation_records(blocks, sale, sold):
                 what_may_stand_here=dict(
                     rule=("A structure record may stand on reserved ground when its own committed "
                           "evidence puts it there. Everything else is refused \u2014 in particular, no "
-                          "roof of the 665-roof programme's anonymous infill. Nothing stands here "
-                          "today: this ground is a mile outside the modelled town and carries no "
-                          "committed footprint at all."),
-                    permitted=[]),
+                          "roof of the 665-roof programme's anonymous infill. "
+                          + (PERMITTED_RULE if blk["id"] in PERMITTED else
+                             "Nothing stands here today: this ground is a mile outside the modelled "
+                             "town and carries no committed footprint at all.")),
+                    permitted=PERMITTED.get(blk["id"], [])),
                 sale_test=dict(result=result, note=verdict,
                                tested_against="data/research/land_sales/entries.json, "
                                               "section 16 T39N R14E, the October 1833 school-section sale"),
@@ -771,6 +772,18 @@ def reservation_records(blocks, sale, sold):
                       "reserved FOR is not on the sheet and is not supplied here. %s" % verdict),
             ))
     return out
+
+
+# Named structures a reservation permits, each on its own committed evidence (T-3955). The
+# 1835 scene has none; the 1871 Scammon School stands on the north-west reservation.
+PERMITTED = {
+    "blk_school_section_1": [dict(
+        structure_id="scammon_school_1871",
+        why="The Scammon School of 1846 (T-3955). Andreas (vol. 2, 'The Schools') has it built 'on land belonging to the School Fund on Madison Street, east of Halsted', which is this block of the school section; the 1871 directory lists it on Madison at Halsted. The record's position note carries both quotations. What the 1833 reservation was for is still not supplied here.")],
+}
+PERMITTED_RULE = ("In 1835 nothing stands here: this ground is a mile outside the modelled town. "
+                  "The one committed footprint on it is the 1871 Scammon School, permitted below "
+                  "on its own evidence (T-3955).")
 
 
 def _scal(x):

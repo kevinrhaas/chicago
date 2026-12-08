@@ -60,15 +60,26 @@ function diagram(doc, p) {
   }
   return shape;
 }
+/**
+ * The teen playtest (2026-12-05): at phone size the on-screen controller panel covered a
+ * good part of the town, with no controller in hand. On a touch screen or a phone-width
+ * window it stays off until a controller is actually connected; Settings' "Show controller
+ * on screen" still decides once one is. A laptop's or desktop's own window is unchanged.
+ */
+export const PHONE_PAD_QUERY = '(pointer: coarse), (max-width: 620px)';
+export function controllerHelpShown(p, small = false) {
+  return !!p?.prefs?.help && (!small || !!p.device);
+}
 export function mountControllerHud(doc, p = controller) {
   const host = doc.getElementById('controller-help');
   const prompts = [...doc.querySelectorAll('[data-pad-prompt]')];
+  const smallQuery = doc.defaultView?.matchMedia?.(PHONE_PAD_QUERY) ?? null;
   function paint() {
     for (const el of prompts) {
       el.hidden = !p.device; el.textContent = p.label(Number(el.dataset.padPrompt));
     }
     if (!host) return;
-    host.hidden = !p.prefs.help;
+    host.hidden = !controllerHelpShown(p, !!smallQuery?.matches);
     if (host.hidden) return;
     const rows = controlRows(p, p.menu);
     const legend = element(doc, 'dl');
@@ -77,5 +88,6 @@ export function mountControllerHud(doc, p = controller) {
     head.append(diagram(doc, p), element(doc, 'strong', p.menu ? 'Menu controls' : 'Walk controls'));
     host.replaceChildren(head, legend);
   }
+  smallQuery?.addEventListener?.('change', paint);
   paint(); return p.listen(paint);
 }

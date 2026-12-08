@@ -136,10 +136,21 @@ export const hostIds = stop => (Array.isArray(stop?.hosts) ? stop.hosts : []).ma
 /** T-3525: who a jaunt keeps in the scene now: the stop's people, and on the way from a stop
  *  its hosts too, so the one who sent the visitor on does not vanish behind them. */
 export function keptPeople(s) {
-  const here = stopPeople(currentStop(s));
-  if (!['travelling', 'paused'].includes(s?.phase)) return here;
+  const here = [...stopPeople(currentStop(s)), ...hostsAhead(s).flatMap(hostIds)];
+  if (!['travelling', 'paused'].includes(s?.phase)) return [...new Set(here)];
   const from = s.jaunt?.stops.find(stop => stop.id === s.fromStopId);
   return [...new Set([...here, ...hostIds(from)])];
+}
+/** The owner, 2026-12-07: "none of the jaunts should make you wait for the person to show, the
+ *  people should be positioned near the default stop for the jaunt and they should be in view
+ *  when you land". How many stops ahead on the route have their hosts already out at their marks. */
+export const HOSTS_AHEAD = 3;
+/** The next HOSTS_AHEAD stops on this outing's route that have hosts, nearest first. */
+export function hostsAhead(s, count = HOSTS_AHEAD) {
+  if (!s?.jaunt?.stops || !Array.isArray(s.visited) || !s.visited.length) return [];
+  const byId = new Map(s.jaunt.stops.map(x => [x.id, x]));
+  return routeStops(s).stops.filter(x => x.index > s.stopIndex).slice(0, count)
+    .map(x => byId.get(x.id)).filter(stop => hostIds(stop).length);
 }
 /** T-3553: the people a stop's stage plays (jaunt-stage.js); their everyday figures stay held. */
 export const stagedIds = stop => (Array.isArray(stop?.stage?.cast) ? stop.stage.cast : []).map(c => c?.person).filter(id => typeof id === 'string' && id);
@@ -401,6 +412,12 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
   // spring, a night walk in the fall): its hour stands at every stop without one of its
   // own, its season for the whole outing, and both are given back when it ends.
   hour = null, season = null,
+  // T-3863 (the owner, 2026-12-05: "i left the great fire and then it says i am at before the
+  // fire and the date is not right"): when the visitor leaves an outing (End, its last card,
+  // Look around) `handoff({ jaunt, stop })` may take over the hour and season it held, and
+  // returns true when it has; they are then not given back here. A jaunt parked at the menu,
+  // or a new one started, gives them back as ever. Optional.
+  handoff = null,
   // T-3495: the everyday people. `crowd.hold(ids, { locals })` keeps only the people named (a
   // stop's `stopPeople`), and at a `localsStop` (T-3553) the town's people about its stand too,
   // and holds everyone else out of the scene; `crowd.restore()` gives them all
@@ -421,7 +438,11 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
   // as its opening is read. `closing.begin(state, callbacks)` flies the eye to the jaunt's
   // last view while its ending shows (and is read); with it, finishing the last stop opens a
   // closing scene, and Outing complete comes after (`finish`). Both optional.
-  voiceover = null, closing = null }) {
+  voiceover = null, closing = null,
+  // The teen playtest, 2026-12-05 ("After Finish: stuck 144 ft in the air"): when an outing
+  // completes, `settle({ jaunt, stop })` sets the visitor down on the ground at its last stop
+  // (the closing scene leaves them hovering over its last look). Optional.
+  settle = null }) {
   const sessionKey = scene === '1835' ? SESSION_KEY : `${SESSION_KEY}.${scene}`;
   let state = emptyState(), serial = 0, request, detailRequest, destroyed = false, previousMode;
   let storage = suppliedStorage;
@@ -458,6 +479,16 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
     if (!season || !seasonHeld) return;
     seasonHeld = '';
     queueSeason(() => season.restore());
+  };
+  // The outing is over: the page may carry its light on (a jaunt left while the 1871 city
+  // burns stays on the fire night, in that roam); otherwise it is given back.
+  const leaveLight = from => {
+    let kept = false;
+    if (handoff && from?.jaunt && (hourSet || seasonHeld)) {
+      try { kept = !!handoff({ jaunt: from.jaunt, stop: currentStop(from) }); } catch { kept = false; }
+    }
+    if (!kept) { restoreLight(); return; }
+    hourSet = false; hourHeld = ''; seasonHeld = '';
   };
   const applyHour = stop => {
     const ambience = state.jaunt?.ambience, wanted = stopSeason(state.jaunt, stop);
@@ -505,13 +536,14 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
     if (!state.jaunt || state.phase === 'outcome') { releaseHosts(); return; }
     if (state.phase === 'menu' || state.phase === 'closing') return; // pause keeps the existing host at their mark for Resume; the closing keeps the last
     const stop = currentStop(state), arrived = state.phase === 'atStop' || (state.phase === 'detail' && state.detailPhase === 'atStop');
-    const key = `${state.session}:${stop?.id ?? ''}:${arrived ? 'here' : 'coming'}`;
+    const ahead = hostsAhead(state);
+    const key = `${state.session}:${stop?.id ?? ''}:${arrived ? 'here' : 'coming'}:${ahead.map(x => x.id).join(',')}`;
     const cut = hostCut; hostCut = false;
     if (hostsKey === key && !cut) return;
     hostsKey = key;
     let waiting = false;
     try {
-      waiting = !!hosts.sync(stop ?? null, { arrived, retain: keptPeople(state), cut,
+      waiting = !!hosts.sync(stop ?? null, { arrived, retain: keptPeople(state), cut, ahead,
         onReady: () => {
           if (hostsKey !== key || !state.hostWaiting) return;
           state = { ...state, hostWaiting: false }; render(state);
@@ -584,7 +616,12 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
     } else if (state.phase === 'paused') {
       cancel(); restore();
     } else if (['menu', 'outcome'].includes(state.phase)) {
-      cancel(); dismissDetail(); restore(); restoreLight(); showMenu({ state, returnId: state.jaunt?.id ?? old.jaunt?.id });
+      cancel(); dismissDetail(); restore();
+      if (state.phase === 'outcome' && old.phase !== 'outcome' && settle) {
+        try { settle({ jaunt: state.jaunt, stop: currentStop(state) }); } catch { /* the outing still ends */ }
+      }
+      if (state.phase === 'menu' && state.jaunt) restoreLight(); else leaveLight(old);
+      showMenu({ state, returnId: state.jaunt?.id ?? old.jaunt?.id });
     }
     persist();
     return true;
@@ -647,7 +684,7 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
       render(state); return false;
     }
   }
-  const explore = () => { ++serial; request?.abort(); state = emptyState(); clearSaved(); cancel(); dismissDetail(); restore(); restoreLight(); restoreCrowd(); releaseHosts(); releaseStage(); render(state); };
+  const explore = () => { ++serial; request?.abort(); const from = state; state = emptyState(); clearSaved(); cancel(); dismissDetail(); restore(); leaveLight(from); restoreCrowd(); releaseHosts(); releaseStage(); render(state); };
   return { start, get state() { return state; }, next: () => dispatch({ type: 'NEXT', closing: !!closing }), prev: () => dispatch({ type: 'PREV' }),
     finish: () => dispatch({ type: 'FINISH' }), skip: () => dispatch({ type: 'SKIP' }),
     choose: id => dispatch({ type: 'CHOOSE', id }), retry: () => dispatch({ type: 'RETRY' }),

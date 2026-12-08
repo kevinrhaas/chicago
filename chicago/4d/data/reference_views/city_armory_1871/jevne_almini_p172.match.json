@@ -1,0 +1,37 @@
+{
+  "structure_id": "city_armory_1871",
+  "view": "jevne_almini_p172",
+  "glb": "assets/gltf/city_armory_1871__armory_1857_1871.glb",
+  "glb_sha256": "14cf92abcb4badc84245bafa3e8b77a68edeccab4973931eafd0c47569dcc95e",
+  "camera_sha256": "17b44564edc19f9b67b2f20b524aad8f7d50e586c0d557c5ddb2708bab4b235b",
+  "photo_sha256": "77fd22017f8ddf7a17fa3298a0984d33ff5b8dffc67fcd1953566c00d25db838",
+  "side_by_side": "docs/RESEARCH/photo-match/city_armory_1871/jevne_almini_p172-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The three-storey stone block, five bays on Franklin Street and six along Adams Street, stands where the lithograph draws it: both front corners, the cornice and the side's far end within a few pixels through the solved camera (front 26.6 m, side 26.3 m, cornice 18.1 m).",
+      "status": "fixed"
+    },
+    {
+      "what": "Pilaster strips with a pinnacle on each, the corbelled cornice, the parapet and the low gable over the middle bay; the middle bay's paired round windows and the small arched doors either side of it in the ground storey; doors in the two end arches.",
+      "status": "fixed"
+    },
+    {
+      "what": "The stone's colour: pale cream as the tinted plate draws it; the colour itself is reconstructed.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Arch heads are plain bands where the plate draws heavy rusticated voussoirs, the parapet is solid where the plate pierces it with small openings, and the third storey's middle window is a two-light arch where the plate draws three lights under tracery; each under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The flag flies in the app as cloth (flags.js) and is not drawn by this review render.",
+      "status": "not shown"
+    },
+    {
+      "what": "The gas works' long house across Adams Street, the frame houses and the street's figures are not part of this structure and are not rendered here.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

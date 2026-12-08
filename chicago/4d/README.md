@@ -57,42 +57,194 @@ Published at `site/4d/` (walk app at `walk/?year=1835`).
 
 ## MatterPak Places
 
-Scan a MatterPak before making cleanup decisions:
+### Prepare a new scan
+
+From `chicago/4d`, run the preparation script on the MatterPak ZIP. It needs
+Python with Pillow, Blender, and Node. Use a fresh output location for each review.
 
 ```bash
-python3 tools/places/scan_matterpak.py Wine_Store_MatterPak.zip \
-  --output wine-store-scan.json
+python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
+  --output /tmp/places-first-scan --slug next-place --title 'Next Place'
 ```
 
-The report binds the archive SHA-256 and records every source OBJ group's name,
-face range, bounds, materials and stable evidence hash. MatterPak groups are capture
-chunks, not objects: a review or import wizard must use that evidence to propose and
-confirm semantic items such as chairs, displays or captured people. Approved splits,
-removals, repairs, moves, texture treatment and walking clearances belong in the
-versioned package cleanup recipe so a re-import can reproduce them.
+The package at `/tmp/places-first-scan/next-place` contains the walkable
+scan, its manifest and `scan-report.json`. The report pins the archive SHA-256
+and records each OBJ group's face range, bounds, materials and evidence hash.
+Review those groups and the view in the browser before assigning object
+identities. Physical objects can cross several captured groups. Use the
+surveyed bounds to choose what to separate, repair, replace or remove.
 
-Run a reviewed cleanup as part of the same headless import:
+Author the scan-specific recipe with the archive hash, reviewed object IDs,
+face selection regions, and texture crops. For separate rooms, give each recipe
+fragment the same `version: 1` and `sourceSha256`. The preparation command
+combines `--recipe` and repeatable `--fragment` inputs in order. Later fragments
+can replace an existing ID or retire it with `dropArchetypes`, `dropObjects`,
+`dropSurfaces` or `dropSurfaceGroups`.
 
 ```bash
-python3 tools/places/import_matterpak.py Wine_Store_MatterPak.zip \
-  --output /tmp/wine-store-reviewed --slug wine-store --title 'Wine Store' \
-  --spawn 1.1 -1.7 270 --recipe places/packages/wine-store/cleanup-recipe.json \
-  --ktx-quality 128 --meshopt --split-desktop
+python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
+  --output /tmp/places-review --slug next-place --title 'Next Place' \
+  --recipe next-place-cleanup.json --fragment next-place-front-room.json
 ```
 
-The recipe's regions select faces in scan-local east, north and height in metres.
-An edit can split and keep those faces, move them, smooth them within a measured
-limit, remove them or replace them with models textured from the original atlas.
-Keep and repair operations preserve the source UVs. Replacement surfaces name a
-source material, texture rectangle and projection plane. An optional catalog
-entry follows the separated object into both browser models.
+The recipe selects faces in local east, north and height in metres. Keep and
+repair edits preserve the source UVs. Share part definitions in `archetypes`
+and give each instance its own placement, name and description. A texture
+references an original atlas material and a projection plane. Use a
+`min`/`max` UV rectangle or four `corners` for a skewed crop and `swapAxes`
+for a transposed crop.
 
-Imports check the archive hash, reject overlapping or empty selections, and
-regenerate the collision grid from the edited geometry. Named route stops must
-be reachable from the entry through clear floor cells. A build that misses a
-stop fails before publication. Leave the build private while reviewing it and
-enter the source permission through the existing publishing flow.
+Use `surfaces` to cover exposed floors or walls with crops from intact scan
+areas. Repeat and feather patches to blend them into the scan. Name related
+patches in `surfaceGroups` to adjust a finish together. With
+`navigation.dynamicObjects` enabled, the importer bakes walkable shell cells
+and per-object collision cells. A bake fails if a required walkthrough stop
+can no longer be reached from the entry.
 
-An import wizard can run these two commands in a background worker. The browser
-can show the scan and collect review decisions. Blender, mesh compression and
-texture encoding run in the worker and return the preview and saved recipe.
+After the object cuts, run the fragment report on the reviewed recipe to see
+isolated geometry exposed in the shell. Check the photographed piece and its
+location before adding a removal region to a new fragment. The report
+provides an exact proposed region only when it can replay that selection
+against the source mesh.
+
+```bash
+python3 tools/places/scan_matterpak.py Next_Place_MatterPak.zip \
+  --fragments --recipe /tmp/places-review/next-place/cleanup-recipe.json \
+  --output /tmp/next-place-shell-review.json
+```
+
+### Review and bake an arrangement
+
+Open **Edit place** in the Navigator of the published review. Compare the
+original scan, the tidied draft, and a view with the prepared objects cleared.
+Click a tagged model or find it by name. Keep its scanned form, refine it, or
+remove it. Drag, rotate, snap, and undo with the inspector open. Walk the layout
+to check the modeled furniture and the required stops. Use **Saved
+arrangements** for drafts in this browser and **Export plan** for a portable
+copy. The scan checksum, recipe checksum, and patch and object IDs keep plans
+associated with the source review.
+
+Replay walks through the cleanup room by room and applies the finishes.
+Pass an exported plan to the same preparation script with the exact recipe
+and fragments used for review. The script runs Blender, regenerates the floor
+grid, validates the package, and saves the inputs beside it.
+
+```bash
+python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
+  --output /tmp/places-approved --slug next-place --title 'Next Place' \
+  --recipe next-place-cleanup.json --fragment next-place-front-room.json \
+  --plan places-cleanup-choices.json
+```
+
+### Save a cleared room for refurnishing
+
+Use **Empty the room** to remove the editable objects in one step and keep
+the floor and wall finishes. Undo brings the previous arrangement back.
+You can name and export this draft for a permanent bake.
+
+Open **Furniture** to browse the prepared catalog by category or search by
+name. **Add to room** restores a piece as its refined, photographed model
+at its saved position. **Edit placement** opens the move and rotation
+controls. The walking check updates as you furnish the room, and the same
+arrangement can be saved in the browser or exported for baking.
+
+Open **Shared library** to place a café table, club armchair, round stool,
+open shelving unit, or floor lamp in any prepared Place with editable walking
+surfaces. Each piece can be dragged, rotated, duplicated, hidden, or removed.
+Turn on **Snap to grid** for drag alignment, and use **Walk this layout** to
+try the route with furniture in place. Saved and exported plans include the
+instance positions and the source and cleanup checksums.
+
+Pass an exported plan to `prepare_place.py --plan` to bake those instances.
+The tool reads `places/furniture/catalog.json` and its sibling GLBs by default.
+Use `--furniture-catalog` with an alternate catalog. To build or verify
+the shared catalog from its approved photos, run:
+
+```bash
+python3 tools/places/build_furniture.py Wine_Store_MatterPak.zip --check
+```
+
+Omit `--check` to regenerate the GLBs and manifest. `--recipe` and
+`--output` accept another reviewed set of pieces and destination.
+
+Use `--empty` with a reviewed recipe to prepare a room shell without opening
+the viewer. Add `--plan` to keep the plan's surface choices. The command clears
+shared furniture placements, records the removal plan, and preserves the
+reviewed wall, floor and route data.
+With `--keep-blend`, the result includes an editable Blender scene where you can
+link or import furniture with the original photographs already in place.
+
+```bash
+python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
+  --output /tmp/places-cleared --slug next-place --title 'Next Place' \
+  --recipe /tmp/places-review/next-place/cleanup-recipe.json \
+  --plan places-cleanup-choices.json --empty --keep-blend
+```
+
+Publish the package as a private preview while reviewing it. Record the source
+permission before public sharing. The preparation script runs without web
+credentials and can run as a background import job. The finished package and
+its saved inputs can be handed to the existing Places publisher.
+
+For a committed review split into parts, `cleanupReview.delivery` can be
+`repository`. The editor loads those parts from the published Git revision
+on demand.
+
+### Compare the Wine Store lounge
+
+The installed Wine Store recipe includes the reviewed lounge and shell
+repairs. Run preparation against the approved source archive.
+
+```bash
+python3 tools/places/prepare_place.py Wine_Store_MatterPak.zip \
+  --output /tmp/places-lounge --slug wine-store --title 'Wine Store' \
+  --recipe places/packages/wine-store/cleanup-recipe.json \
+  --spawn 1.1 -1.7 270 --mobile-texture-size 440 \
+  --source-url https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip \
+  --license 'Chicago 4D project owner approved public sharing of this sample.' \
+  --ktx-quality 128 --meshopt --split-desktop --repository-assets
+```
+
+Publish a local preview of the resulting package. With Playwright's Chromium
+installed, capture matched views from the loopback site. Supply another camera
+JSON file and Places URL to use the same tool for another scan.
+
+```bash
+node tools/places/compare_place.mjs \
+  --url http://127.0.0.1:8000/4d/places/wine-store/ \
+  --views places/recipes/wine-store-lounge-views.json \
+  --output /tmp/wine-store-comparison --viewport both --refurnished \
+  --package places/packages/wine-store
+```
+
+Open the output's `index.html` for the matched views. `captures.json` records the
+place checksums and measured camera poses for every frame. `--refurnished`
+captures the raw scan, restored room, empty shell, and reference furniture layout.
+Run without that flag to compare the raw scan, editing draft, and empty shell.
+`--package` supplies the matching local models when previewing an unpublished
+Git revision.
+
+### Prepare the Aon Lobby
+
+The Aon Lobby recipe separates two photographed tables and three lounge
+chairs and checks four walking stops. Its refurnished view reuses the same
+café table and armchairs as the Wine Store.
+
+```bash
+python3 tools/places/prepare_place.py matterpak_UoqjwziqrZs-aon-1.zip \
+  --output /tmp/places-aon --slug aon-lobby --title 'Aon Lobby' \
+  --recipe places/packages/aon-lobby/cleanup-recipe.json \
+  --spawn 3.5 -23.5 315 --mobile-texture-size 512 \
+  --credit 'Matterport Aon Lobby (Pro3 sample)' \
+  --source-url 'https://my.matterport.com/show/?m=UoqjwziqrZs' \
+  --license 'Chicago 4D project owner approved sharing this exact uploaded Matterport sample.' \
+  --ktx-quality 128 --meshopt --split-desktop --repository-assets
+```
+
+With `--repository-assets`, the publisher serves the approved models from the
+exact Git revision. The viewer verifies each model's bytes and SHA-256. This
+keeps both full-resolution scans within the site publication budget.
+
+Use `places/recipes/aon-lobby-views.json` with the same comparison command to
+capture the lobby's four views. If a download wraps the MatterPak inside an
+outer archive, pass the inner ZIP containing the mesh, material file and photos.

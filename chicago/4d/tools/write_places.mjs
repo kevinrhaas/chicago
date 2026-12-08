@@ -4,13 +4,17 @@ import {
   appendFileSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { placeRecord, validSlug } from '../renderers/web/js/places.js';
+import { readFurnitureCatalog, readFurnishedPlan } from '../renderers/web/js/places-furniture-data.js';
 import { door } from './write_entry_pages.mjs';
 
 const renderer = fileURLToPath(new URL('../renderers/web/', import.meta.url));
 const defaultImports = fileURLToPath(new URL('../places/packages/', import.meta.url));
+const defaultFurniture = fileURLToPath(new URL('../places/furniture/', import.meta.url));
+const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (filename) => readFileSync(filename, 'utf8');
 const escape = (text) => String(text).replace(/[&<>"']/g,
   (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -28,7 +32,7 @@ function packages(root, privatePreview) {
     }).filter(Boolean).sort((a, b) => a.record.title.localeCompare(b.record.title));
 }
 
-function placePage(walk, record, walkBase, files, back) {
+function placePage(walk, record, walkBase, files, back, { modelBase, reviewBase, library, furnishedPlan }) {
   const name = escape(record.title);
   const module = './js/main.js';
   if (!walk.includes('src="' + module + '"')) throw new Error('Shared walkthrough module is missing');
@@ -36,7 +40,11 @@ function placePage(walk, record, walkBase, files, back) {
     .replace('<html ', '<html data-places="viewer" ')
     .replace(/<title>.*?<\/title>/, '<title>' + name + ' · Chicago 4D Places</title>')
     .replace('</head>', '<link rel="stylesheet" href="./css/places.css">\n'
-      + '<meta name="c4d-place" content="' + files + 'place.json" data-slug="' + record.slug + '">\n</head>')
+      + '<meta name="c4d-place" content="' + files + 'place.json" data-slug="' + record.slug + '"'
+      + (modelBase ? ' data-model-base="' + escape(modelBase) + '"' : '')
+      + (reviewBase ? ' data-review-base="' + escape(reviewBase) + '"' : '')
+      + (library ? ' data-furniture-catalog="../places/_furniture/catalog.json"' : '')
+      + (furnishedPlan ? ' data-furnished-plan="furnished-plan.json"' : '') + '>\n</head>')
     .replace('src="' + module + '"', 'src="./js/places-viewer.js"')
     .replace(' data-str="arrival.title.0">Preparing your arrival</h1>', '>' + name + '</h1>')
     .replace(' data-str="arrival.eyebrow">4D Chicago · Arrival</p>', '>Chicago 4D · Places</p>')
@@ -44,6 +52,8 @@ function placePage(walk, record, walkBase, files, back) {
     .replace(/(<div class="nav-choices"[^>]*>)[\s\S]*?<\/div>/, '$1'
       + '<button class="nav-choice" type="button" id="place-reset"><strong>Return to entry</strong></button>'
       + '<a class="nav-choice" id="place-all" href="' + back + '"><strong>All places</strong></a></div>')
+    .replace(/(<label class="field" id="move-speed-field">[\s\S]*?<\/label>)/, '$1'
+      + '<button type="button" class="set-action" id="place-speed-reset">Reset Walk speed to 1.2 m/s</button>')
     .replace('</body>', `<dialog id="place-exit" class="recall-card" aria-labelledby="place-exit-title" aria-describedby="place-exit-body">
       <h2 class="recall-title" id="place-exit-title">Leave this place?</h2>
       <p class="recall-body" id="place-exit-body"></p>
@@ -58,9 +68,11 @@ function placePage(walk, record, walkBase, files, back) {
       + '<dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>walk</dd>'
       + '<dt><kbd>Shift</kbd></dt><dd>run</dd><dt>mouse</dt><dd>look around</dd>'
       + '<dt><kbd>M</kbd></dt><dd>floor map</dd><dt><kbd>N</kbd></dt><dd>Navigator</dd>'
-      + '<dt><kbd>G</kbd></dt><dd>return to entry</dd><dt><kbd>Esc</kbd></dt><dd>release the cursor</dd></dl>')
+      + '<dt><kbd>G</kbd></dt><dd>find objects</dd><dt><kbd>E</kbd> or click</dt><dd>inspect an object</dd>'
+      + '<dt><kbd>Esc</kbd></dt><dd>release the cursor</dd></dl>')
     .replace(/(<dl class="keys" id="keys-touch"[^>]*>)[\s\S]*?<\/dl>/, '$1'
       + '<dt>left stick</dt><dd>walk</dd><dt>drag the view</dt><dd>look around</dd>'
+      + '<dt>tap an object</dt><dd>inspect it</dd><dt>Go To</dt><dd>find objects</dd>'
       + '<dt>tap the map</dt><dd>floor map</dd></dl>');
   return door(html, walkBase);
 }
@@ -79,7 +91,7 @@ function catalogPage(source, base, items, links, preview) {
     .replace(/<title>.*?<\/title>/, '<title>Places · Chicago 4D</title>')
     .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="Explore scanned interiors on foot in Chicago 4D.">')
     .replace(/<script>\/\* T-3798:[\s\S]*?<\/script>/, '')
-    .replace('<a class="tool" href="places/"><span>Places</span></a>',
+    .replace('<a class="tool" href="places/" hidden><span>Places</span></a>',
       '<a class="tool" href="./"><span>Years</span></a>')
     .replace(/<link rel="preload" as="image"[^>]*>/, '')
     .replace('</head>', '<link rel="stylesheet" href="walk/css/places.css">\n'
@@ -92,7 +104,11 @@ function catalogPage(source, base, items, links, preview) {
     .replace(/(<p class="hero-lede" id="hero-lede">).*?<\/p>/, '$1Explore real rooms captured in 3D.</p>')
     .replace(/<p class="hero-note">.*?<\/p>/, '')
     .replace(/(<h2 id="years-title">).*?<\/h2>/, '$1Places to explore</h2>')
-    .replace(/<span class="years-count"[^>]*>.*?<\/span>/, '')
+    .replace(/<span class="years-count"[^>]*>.*?<\/span>/, '<button type="button" class="tool" id="import-open">Join the import waitlist</button><span id="import-invitation" role="status"></span>')
+    .replace('</body>', read(path.join(renderer, 'portal/places-import.html')) + '</body>')
+    .replace('<script type="module"', '<script type="importmap">' + JSON.stringify({ imports: {
+      three: './walk/vendor/three-0.185.1/three.module.js', 'three/addons/': './walk/vendor/three-0.185.1/addons/',
+    } }) + '</script>\n<script type="module"')
     .replace(/<div class="year-rail" id="year-rail"[^>]*>[\s\S]*?(?=    <!-- Early access)/,
       '<div class="year-rail place-rail" id="year-rail">' + (cards.join('\n')
         || '<p class="place-empty">No scans are available yet.</p>') + '</div>\n')
@@ -105,37 +121,96 @@ function catalogPage(source, base, items, links, preview) {
   return door(html, base);
 }
 
-function copyDesktop(src, dest, record) {
-  const target = path.join(dest, record.model);
-  const parts = record.desktopParts;
+const partName = (model, i) => model + '.part-' + String(i).padStart(2, '0');
+
+function copyModel(src, dest, model, parts, integrity) {
+  const target = dest && path.join(dest, model);
   if (!parts) {
-    copyFileSync(path.join(src, record.model), target);
+    const source = path.join(src, model);
+    if (integrity) {
+      const data = readFileSync(source);
+      if (data.length !== integrity.bytes || createHash('sha256').update(data).digest('hex') !== integrity.sha256) {
+        throw new Error('GLB fails verification for ' + model);
+      }
+    }
+    if (target) copyFileSync(source, target);
     return;
   }
   const { count, bytes, sha256 } = parts;
   if (!Number.isInteger(count) || count < 2 || count > 100 || !Number.isSafeInteger(bytes)
       || bytes < 1 || !/^[a-f0-9]{64}$/.test(sha256)) {
-    throw new Error('Invalid desktop GLB parts for ' + record.slug);
+    throw new Error('Invalid GLB parts for ' + model);
   }
   const hash = createHash('sha256');
   let length = 0;
   for (let i = 0; i < count; i++) {
-    const name = record.model + '.part-' + String(i).padStart(2, '0');
+    const name = partName(model, i);
     const data = readFileSync(path.join(src, name));
     length += data.length;
     hash.update(data);
-    appendFileSync(target, data);
+    if (target) appendFileSync(target, data);
   }
-  if (length !== bytes || hash.digest('hex') !== sha256) throw new Error('Desktop GLB parts fail verification for ' + record.slug);
+  if (length !== bytes || hash.digest('hex') !== sha256) throw new Error('GLB parts fail verification for ' + model);
 }
 
-export function writePlaces(site, { imports = defaultImports, privatePreview = false } = {}) {
+function repositoryModelBase(src, models) {
+  const relative = path.relative(repository, src);
+  if (!relative.startsWith('chicago/4d/places/packages/')) throw new Error('Repository models require a tracked Places package');
+  const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repository, encoding: 'utf8' }).trim();
+  const files = [...new Set(models.flatMap(({ model, parts }) => parts
+    ? Array.from({ length: parts.count }, (_, i) => partName(model, i)) : [model]))]
+    .map((file) => path.posix.join(relative, file));
+  const tracked = execFileSync('git', ['ls-tree', '-rz', '--name-only', revision, '--', ...files], { cwd: repository, encoding: 'utf8' })
+    .split('\0').filter(Boolean);
+  if (tracked.length !== files.length) throw new Error('Repository models must be committed first');
+  execFileSync('git', ['diff', '--quiet', revision, '--', ...files], { cwd: repository });
+  for (const { model, parts, integrity } of models) copyModel(src, null, model, parts, integrity);
+  return `https://raw.githubusercontent.com/kevinrhaas/chicago/${revision}/${relative}/`;
+}
+
+function readLibrary(directory) {
+  const catalog = path.join(directory, 'catalog.json');
+  if (!existsSync(catalog)) return null;
+  const pieces = readFurnitureCatalog(JSON.parse(read(catalog)));
+  for (const piece of pieces) {
+    const filename = path.join(directory, piece.model);
+    if (!lstatSync(filename).isFile()) throw new Error('Invalid Places furniture file ' + piece.model);
+    const data = readFileSync(filename);
+    if (data.length !== piece.bytes || data.subarray(0, 4).toString() !== 'glTF'
+        || data.readUInt32LE(4) !== 2 || data.readUInt32LE(8) !== data.length
+        || createHash('sha256').update(data).digest('hex') !== piece.sha256) {
+      throw new Error('Places furniture model fails verification for ' + piece.id);
+    }
+  }
+  return { directory, pieces };
+}
+
+export function writePlaces(site, { imports = defaultImports, privatePreview = false, furniture = defaultFurniture } = {}) {
   const walk = read(path.join(site, 'walk/index.html'));
   const catalog = read(path.join(renderer, 'portal/index.html'));
   const items = packages(imports, privatePreview);
+  const library = items.length ? readLibrary(furniture) : null;
   // Check all inputs before replacing either generated route tree.
-  for (const { src, record } of items) {
-    for (const name of record.desktopParts ? [record.mobileModel] : [record.model, record.mobileModel]) {
+  for (const item of items) {
+    const { src, record } = item;
+    const review = record.cleanupReview;
+    if (record.assetDelivery === 'repository') {
+      const models = [{ model: record.model, parts: record.desktopParts }, { model: record.mobileModel }];
+      if (review) models.push({ model: review.model, parts: review.parts });
+      item.modelBase = repositoryModelBase(src, models.map((asset) => ({
+        ...asset, integrity: record.modelIntegrity[asset.model],
+      })));
+      if (review) item.reviewBase = item.modelBase;
+    } else if (review?.delivery === 'repository') {
+      item.reviewBase = repositoryModelBase(src, [review]);
+    }
+    const models = record.desktopParts ? [record.mobileModel] : [record.model, record.mobileModel];
+    if (review && !review.parts) models.push(review.model);
+    item.furnishedPlan = existsSync(path.join(src, 'furnished-plan.json'));
+    if (item.furnishedPlan) {
+      readFurnishedPlan(JSON.parse(read(path.join(src, 'furnished-plan.json'))), record, library?.pieces ?? []);
+    }
+    for (const name of models) {
       if (!existsSync(path.join(src, name))) throw new Error('Missing ' + name + ' for ' + record.slug);
     }
   }
@@ -168,16 +243,30 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
       const page = catalogPage(catalog, relativeSite, items, ownLinks, privatePreview)
         .replaceAll('src="' + ownLinks, 'src="' + assetLinks);
       writeFileSync(path.join(staged, 'index.html'), page);
-      for (const { src, record, thumb } of items) {
+      if (nested && library) {
+        const dest = path.join(staged, '_furniture');
+        mkdirSync(dest);
+        for (const name of new Set(['catalog.json', ...library.pieces.flatMap(piece => piece.thumbnail && existsSync(path.join(library.directory, piece.thumbnail))
+          ? [piece.model, piece.thumbnail] : [piece.model])])) {
+          copyFileSync(path.join(library.directory, name), path.join(dest, name));
+        }
+      }
+      for (const { src, record, thumb, modelBase, reviewBase, furnishedPlan } of items) {
         const dest = path.join(staged, record.slug);
         mkdirSync(dest, { recursive: true });
         const files = '../places/' + record.slug + '/';
         const back = (nested ? '../' : '../../') + 'places/';
-        const html = placePage(walk, record, '../' + relativeSite + 'walk/', files, back);
+        const html = placePage(walk, record, '../' + relativeSite + 'walk/', files, back,
+          { modelBase, reviewBase, library, furnishedPlan });
         writeFileSync(path.join(dest, 'index.html'), html);
         if (nested) {
-          copyDesktop(src, dest, record);
-          for (const name of new Set(['place.json', record.mobileModel, ...(thumb ? ['thumbnail.webp'] : [])])) {
+          if (!modelBase) copyModel(src, dest, record.model, record.desktopParts);
+          if (record.cleanupReview && !reviewBase) copyModel(src, dest, record.cleanupReview.model, record.cleanupReview.parts);
+          const assets = ['place.json'];
+          if (!modelBase) assets.push(record.mobileModel);
+          if (thumb) assets.push('thumbnail.webp');
+          if (furnishedPlan) assets.push('furnished-plan.json');
+          for (const name of new Set(assets)) {
             copyFileSync(path.join(src, name), path.join(dest, name));
           }
         }

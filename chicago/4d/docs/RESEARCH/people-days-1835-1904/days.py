@@ -132,7 +132,7 @@ HOUSE = "glessner_house"
 DAYS["1904"].update({
     "hi_glessner_john_j_1904": (HOUSE, [
         IN(0, 7, HOUSE, "sleeping and dressing"),
-        OUT(7, 8, "inspect the courtyard garden"),
+        OUT(7, 8, "walk the court and look over the house"),
         IN(8, 9, HOUSE, "breakfast and correspondence"),
         AWAY(9, 16, "at the office; its location is not staged"),
         OUT(16, 17.5, "inspect the house and grounds"),
@@ -142,11 +142,11 @@ DAYS["1904"].update({
     ]),
     "hi_glessner_frances_m_1904": (HOUSE, [
         IN(0, 8, HOUSE, "sleeping, dressing and breakfast"),
-        OUT(8, 9.5, "look over the garden with the household"),
+        OUT(8, 9.5, "walk the court and look over the house"),
         IN(9.5, 11, HOUSE, "household accounts and correspondence"),
         OUT(11, 12, "discuss household provisions in the court", "glessner_court"),
         IN(12, 15.5, HOUSE, "luncheon, reading and calls"),
-        OUT(15.5, 17, "tend the courtyard flowers"),
+        OUT(15.5, 17, "walk the court and look over the house"),
         IN(17, 19, HOUSE, "prepare for dinner and dine"),
         OUT(19, 20, "talk with the household on the evening walk", "glessner_evening"),
         IN(20, 24, HOUSE, "music, reading and sleep"),
@@ -196,8 +196,11 @@ def day_of(rec: dict, spans: list) -> list:
                     span.update(activity="walk", via=deepcopy(route[:-1]), to_point=deepcopy(route[-1]))
                 else:
                     span["at"] = {"local_e": 1364, "local_n": -3234, "heading_deg": 210}
-            if "garden" in span["doing"] or "flowers" in span["doing"]:
-                span["doing"] = {"winter": "check the sheltered court and dormant plants", "spring": "tend the spring garden", "summer": "tend and inspect the courtyard flowers", "autumn": "inspect the garden and clear fallen leaves"}[season]
+            # T-3553 (owner, 2026-12-07, of Frances weeding the open lawn: "she can walk around and inspect
+            # the house"): no record has the Glessners gardening the Chicago court (her garden and bees
+            # were at The Rocks); they walk the court and look the house over (L-gardening-at-beds-3553).
+            if "look over the house" in span["doing"]:
+                span["doing"] = {"winter": "walk the sheltered court and look over the house", "spring": "walk the court and look over the house", "summer": "walk the court and look over the house and its ivy", "autumn": "walk the court and look over the house"}[season]
             # Chores have a working pose; the coachman's watch is a deliberate stationary post.
             if span.get("activity") == "stand" and "charles_nelson" not in rec["id"]:
                 span["activity"] = "work"

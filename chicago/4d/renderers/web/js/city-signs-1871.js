@@ -33,6 +33,8 @@
  *     Nothing is shipped but the period faces the 1835 signs already use.
  */
 import * as THREE from 'three';
+import { awningForm } from './city-fronts.js';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 
 const FACES = {
   roman: { family: '"Old Standard TT", Georgia, "Times New Roman", serif', weight: 700, scaleX: 1, track: 0.06 },
@@ -306,6 +308,30 @@ export function matchFronts(doc, fronts) {
   return unplaced.length;
 }
 
+/**
+ * Kevin 2026-12-07: the named blocks of block_names.json (tools/build_1871_block_names.py), each on
+ * the front of its face that stands at its place: the corner its entry names, its number's share of
+ * the face, the photograph's place, or (a block only "between" the face's ends) any front about the
+ * middle. A front takes one block; a named building's front keeps its own lettering. Writes fr.block;
+ * returns how many are placed.
+ */
+export function matchBlocks(blocks, fronts) {
+  const order = { corner: 0, number: 0, photograph: 0, between: 1 };
+  let placed = 0;
+  for (const b of [...blocks].sort((p, q) => (order[p.placed_by] ?? 1) - (order[q.placed_by] ?? 1))) {
+    const slack = b.placed_by === 'between' ? 0.25 : 0.04;
+    let best = null, bd = Infinity;
+    for (const fr of fronts) {
+      if (fr.face?.id !== b.face || fr.block || fr.r.wall?.building || fr.storeys < 2) continue;
+      const d = b.along < fr.t0 ? fr.t0 - b.along : b.along > fr.t1 ? b.along - fr.t1 : 0;
+      const tie = best && d === bd && Math.abs(b.along - fr.t) < Math.abs(b.along - best.t);
+      if (d <= slack && (d < bd || tie)) { best = fr; bd = d; }
+    }
+    if (best) { best.block = b; placed++; }
+  }
+  return placed;
+}
+
 /** A board as long as its lettering wants, never longer than the front (the painters' boards ran
  * to the words, and the atlas holds no blank board). */
 function fitBoard(full, hM, ls, pad = 0.6) {
@@ -328,7 +354,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
     // A board is as long as its lettering wants, never longer than the front: the
     // painters' boards ran to the words, and the atlas holds no blank board.
     const fit = fitBoard;
-    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper'].includes(kind) ? fit(wM, hM, spec.lines) : wM, hM, ...spec });
+    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper', 'block'].includes(kind) ? fit(wM, hM, spec.lines) : wM, hM, ...spec });
     const lines = name ? [{ text: name, face, size: 1 }, ...(trade ? [{ text: trade, face: 'trade', size: 0.5 }] : [])]
       : [{ text: trade, face, size: 1 }];
     const number = fr.firm ? fr.firm.numbers.join(' & ') : null;
@@ -372,6 +398,20 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
         ...(fr.upper.trade ? [{ text: tradeWords(fr.upper.trade), face: 'trade', size: 0.55 }] : [])],
         board: BOARDS[[4, 5, 6, 0][pick(4, 'upb')]], framed: true });
       census.upstairs++;
+    }
+    // Kevin 2026-12-07: a named block's name painted across its front between the first and second
+    // upper storeys, as SPEED'S BLOCK in the photograph of Dearborn Street (in the upstairs office's
+    // place); on a front of two storeys, along its cornice frieze.
+    if (fr.block) {
+      const text = fr.block.lettering;
+      const bare = /brick/i.test(String(fr.r.t?.material ?? '')) ? BARE[1] : BARE[2];
+      if (fr.storeys >= 3 && fr.upperH > 0.3) {
+        for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'upper') signs.splice(i, 1);
+        add('block', Math.min(fr.w - 0.6, 14), Math.min(0.95, fr.upperH + 0.2), { lines: [{ text, face: 'roman', size: 1 }], bare, landmark: true });
+      } else {
+        for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'frieze') signs.splice(i, 1);
+        add('frieze', fr.w - 0.6, 0.46, { lines: [{ text, face: 'roman', size: 1 }], bare, landmark: true });
+      }
     }
     // T-3804: a named building's own name along its cornice frieze, once on each street it
     // fronts (street_walls.json `lettering`), in place of a firm's frieze lettering.
@@ -581,7 +621,7 @@ export async function paintSigns(plans, cellOf, detail, problems = []) {
     it.s.uv = [(it.x + 0.5) / tier.w, 1 - (it.y + 0.5) / tier.h, (it.x + it.w - 0.5) / tier.w, 1 - (it.y + it.h - 0.5) / tier.h];
   }
   const textures = pages.map(canvas => {
-    const t = new THREE.CanvasTexture(canvas);
+    const t = paintedOnce(new THREE.CanvasTexture(canvas));
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
     t.needsUpdate = true;
@@ -631,11 +671,25 @@ function pack(order, cells, tier, density) {
 // density, one draw a cell: lettering a passer-by sees from the street, not the stops' detail.
 
 /** The far boards' one page and texel density by tier (the packer lowers the density to fit). */
+// T-4025: Full and Balanced letter the shop streets beyond the business district too (Clark and
+// State north of the river, the river streets, the West Side's), so their page is twice as wide.
 const FAR_TIER = {
-  full: { pages: 1, w: 2048, h: 2048, density: 72, secondaries: true },
-  balanced: { pages: 1, w: 2048, h: 2048, density: 56, secondaries: true },
+  full: { pages: 1, w: 4096, h: 2048, density: 72, secondaries: true },
+  balanced: { pages: 1, w: 4096, h: 2048, density: 56, secondaries: true },
   light: { pages: 1, w: 2048, h: 1024, density: 44, secondaries: true },
 };
+/** T-4025: the districts whose shop fronts carry far boards, by tier (the phone keeps downtown's). */
+export const FAR_DISTRICTS = {
+  full: ['central_business', 'mixed_neighborhood', 'river_industry'],
+  balanced: ['central_business', 'mixed_neighborhood', 'river_industry'],
+  light: ['central_business'],
+};
+/** T-4025: the canvas awnings let down over the far shop fronts' walks, painted into the far page's
+ * last rows: plain duck and striped ticking, as Carbutt's Lake and Clark Street views show them
+ * (colours reconstructed, L-1871-city-weathering-4025). Each [ground, stripe or null]. */
+const AWNINGS = [['#d9cfb4', null], ['#c9bc98', null], ['#ece6d6', '#8c2b22'], ['#ece6d6', '#2c3f5c'],
+  ['#e3dcc8', '#3d5a3a'], ['#c7b58f', '#6b4a2e']];
+const AWNING_STRIP = 64;
 /** The board's depth and where it hangs: as the rings' fascia, from just under the storefront's head. */
 export const FAR_FASCIA_M = 0.61;
 /** How far a cell's boards are drawn from the eye, and the cell side, metres. */
@@ -655,8 +709,19 @@ export function planFasciae(fronts) {
       board: BOARDS[pick(BOARDS.length, 'board')], framed: true };
     if (fr.firm) census.firms++; else census.trades++;
     census.signs++;
+    const signs = [sign];
+    // T-4025: a tall front's bare party wall carries its own advertisement (farWallAds), as the
+    // rings' do: the firm and its trade where the directory places one here, else the trade alone
+    if (fr.wallAd) {
+      const trade = fr.firm ? tradeWords(fr.firm.trade) : fr.tradeOnly;
+      signs.push({ kind: 'wall', wM: fr.wallAd.wM, hM: fr.wallAd.hM, board: WALLS[pick(WALLS.length, 'wall')], wall: true, ad: fr.wallAd,
+        lines: fr.firm ? [{ text: fr.firm.name.toUpperCase(), face: ['egyptian', 'roman', 'fat', 'condensed'][pick(4, 'wallface')], size: 1 },
+          ...(trade ? [{ text: trade, face: 'trade', size: 0.62 }] : [])]
+          : [{ text: trade, face: ['egyptian', 'roman', 'fat', 'condensed'][pick(4, 'wallface')], size: 1 }] });
+      census.wallAds = (census.wallAds ?? 0) + 1;
+    }
     plans.set(fr.r.id, { firm: fr.firm ?? null, upper: null, trade: fr.firm ? tradeWords(fr.firm.trade) : fr.tradeOnly,
-      face: fr.face?.id ?? null, signs: [sign], focus: false, near: null, far: true });
+      face: fr.face?.id ?? null, signs, focus: false, near: null, far: true });
   }
   return { plans, census };
 }
@@ -673,14 +738,27 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
   }
   const order = [...cells.keys()].sort();
   let density = tier.density, placed = null;
+  // T-4025: the awnings' swatches take the page's last rows
+  const packTier = { ...tier, h: tier.h - AWNING_STRIP };
   for (let tries = 0; tries < 14 && !placed; tries++) {
-    placed = pack(order, cells, tier, density);
+    placed = pack(order, cells, packTier, density);
     if (!placed) density *= 0.88;
   }
   if (!placed) { problems.push('1871 far signs: the boards did not fit the atlas'); return { textures: [], pages: 0, density: 0, bytes: 0 }; }
   const canvas = document.createElement('canvas');
   canvas.width = tier.w; canvas.height = tier.h;
   const ctx = canvas.getContext('2d');
+  const awnings = [];
+  AWNINGS.forEach(([ground, stripe], k) => {
+    const x = 4 + k * 132, y = tier.h - AWNING_STRIP + 4, w = 124, h = AWNING_STRIP - 8;
+    ctx.fillStyle = ground; ctx.fillRect(x, y, w, h);
+    if (stripe) { ctx.fillStyle = stripe; for (let q = 0; q < w; q += 20) ctx.fillRect(x + q, y, 10, h); }
+    // a season's weather on the duck: darker toward the valance, faint stains
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, 'rgba(40,30,20,0)'); g.addColorStop(1, 'rgba(40,30,20,0.22)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    awnings.push([(x + 2) / tier.w, 1 - (y + 2) / tier.h, (x + w - 2) / tier.w, 1 - (y + h - 2) / tier.h]);
+  });
   let n = 0;
   for (const it of placed.items) {
     paintSign(ctx, it.s, it.x, it.y, it.w, it.h);
@@ -689,11 +767,11 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
     // Give the page back to the frame now and then: a phone paints a thousand and more boards.
     if (++n % 250 === 0) await new Promise((r) => setTimeout(r, 0));
   }
-  const t = new THREE.CanvasTexture(canvas);
+  const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;
-  return { textures: [t], pages: 1, density: Math.round(density), bytes: tier.w * tier.h * 4 * 4 / 3 };
+  return { textures: [t], pages: 1, density: Math.round(density), bytes: tier.w * tier.h * 4 * 4 / 3, awnings };
 }
 
 /**
@@ -701,7 +779,7 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
  * foot just under the storefront's head. `frames` are farShopFrames' (city-fronts.js).
  * Returns { cells: [{ e, n, mesh }], meshes, setBurnt(test) }.
  */
-export function buildFasciae(frames, plans, material) {
+export function buildFasciae(frames, plans, material, awnings = null) {
   const byCell = new Map();
   for (const fr of frames) {
     const plan = plans.get(fr.r.id);
@@ -712,9 +790,13 @@ export function buildFasciae(frames, plans, material) {
   }
   const cells = [], meshes = [];
   for (const [key, list] of byCell) {
-    const p = new Float32Array(list.length * 12), nrm = new Float32Array(list.length * 12);
-    const uv = new Float32Array(list.length * 8), idx = [];
-    const boards = [];
+    // T-4025: a board is one quad; a shop's awning two more (its slope and its valance), after the boards
+    const shades = awnings?.length ? list.filter(({ fr }) => fr.awning) : [];
+    const ads = list.map(({ fr }) => ({ fr, s: plans.get(fr.r.id)?.signs?.find(x => x.kind === 'wall' && x.uv) })).filter(x => x.s);
+    const quads = list.length + shades.length * 2 + ads.length;
+    const p = new Float32Array(quads * 12), nrm = new Float32Array(quads * 12);
+    const uv = new Float32Array(quads * 8), idx = [];
+    const boards = [], shadeRanges = [];
     let ce = 0, cn = 0;
     list.forEach(({ fr, s }, i) => {
       const r = fr.r, c = r.cos, sn = r.sin, w = r.w, d = r.d;
@@ -744,19 +826,66 @@ export function buildFasciae(frames, plans, material) {
       boards.push({ e: fr.centre[0], n: fr.centre[1], row:r, kind:'fascia', v0: i * 4, v1:i * 4 + 3, burnt: false });
       ce += fr.centre[0]; cn += fr.centre[1];
     });
+    // T-4025: the awning: canvas from just under the storefront's head, its width the storefront's
+    // less the piers; let down deep and steep with a deep valance, to the rings' fronts' own form
+    // (city-fronts.js awningForm, Kevin's photograph of Dearborn Street north from Madison, 2026-12-07).
+    shades.forEach(({ fr }, k) => {
+      const r = fr.r, c = r.cos, sn = r.sin, w = r.w, d = r.d;
+      const oe = r.e + c * w / 2 - sn * d / 2, on = r.n + sn * w / 2 + c * d / 2;
+      const A = [-c, -sn], N = [-sn, c];
+      const P = (a, y, o) => [oe + A[0] * a + N[0] * o, r.base + y, -(on + A[1] * a + N[1] * o)];
+      const h0 = hash(`${r.id}:awning`), f = awningForm(fr.gf, h0, fr.kerbM);
+      // plain duck on three in four, as the photograph's; ticking on the rest
+      const sw = h0 % 4 ? awnings[(h0 >>> 4) % 2] : awnings[2 + (h0 >>> 4) % (awnings.length - 2)];
+      // one shop's awning over two of the front's bays (Kevin, 2026-12-07: not the whole front's width)
+      const bays = Math.max(1, fr.bays ?? 1), bw = w / bays, k0 = bays > 2 ? (h0 >>> 3) % (bays - 1) : 0;
+      const a0 = Math.max(0.35, k0 * bw + (k0 ? 0.3 : 0)), a1 = Math.min(w - 0.35, (k0 + 2) * bw - (k0 + 2 < bays ? 0.3 : 0));
+      const top = f.top, oIn = 0.3, out = f.out, low = f.low;
+      const slope = [P(a0, top, oIn), P(a1, top, oIn), P(a1, low, out), P(a0, low, out)];
+      const valance = [P(a0, low - f.valance, out), P(a1, low - f.valance, out), P(a1, low, out), P(a0, low, out)];
+      const rise = top - low, run = out - oIn, L = Math.hypot(rise, run);
+      const slopeN = [N[0] * rise / L, run / L, -N[1] * rise / L];
+      [[slope, slopeN], [valance, [N[0], 0, -N[1]]]].forEach(([pts, nv], q) => {
+        const j = list.length + k * 2 + q;
+        // one swatch across the width (its stripes run down the slope); the swatch is the atlas's, it does not repeat
+        const uvs = [[sw[0], sw[3]], [sw[2], sw[3]], [sw[2], sw[1]], [sw[0], sw[1]]];
+        pts.forEach((pt, m) => { p.set(pt, (j * 4 + m) * 3); nrm.set(nv, (j * 4 + m) * 3); uv.set(uvs[m], (j * 4 + m) * 2); });
+        const b = j * 4;
+        idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 2, b + 1, b, b + 3, b + 2);
+      });
+      shadeRanges.push({ e: fr.centre[0], n: fr.centre[1], row: r, kind: 'awning', v0: (list.length + k * 2) * 4, v1: (list.length + k * 2) * 4 + 7, burnt: false });
+    });
+    // T-4025: the party walls' advertisements, a hand's breadth off the side wall, high above the neighbour
+    ads.forEach(({ fr, s }, k) => {
+      const r = fr.r, c = r.cos, sn = r.sin, ad = s.ad, j = list.length + shades.length * 2 + k;
+      const x = ad.sx * (r.w / 2 + 0.03), side = [ad.sx * c, ad.sx * sn];
+      const at = (along, y) => { const z = -r.d / 2 + along; return [r.e + c * x + sn * z, r.base + y, -(r.n + sn * x - c * z)]; };
+      // seen from outside the side wall, `along` runs front to back on the +x side and back to front on the -x side
+      const a0 = ad.ac - ad.wM / 2, a1 = ad.ac + ad.wM / 2, y0 = ad.top - ad.hM, y1 = ad.top;
+      const [L, R] = ad.sx > 0 ? [a1, a0] : [a0, a1];
+      const pts = [at(L, y0), at(R, y0), at(R, y1), at(L, y1)];
+      const uvs = [[s.uv[0], s.uv[3]], [s.uv[2], s.uv[3]], [s.uv[2], s.uv[1]], [s.uv[0], s.uv[1]]];
+      pts.forEach((pt, m) => { p.set(pt, (j * 4 + m) * 3); nrm.set([side[0], 0, -side[1]], (j * 4 + m) * 3); uv.set(uvs[m], (j * 4 + m) * 2); });
+      const b = j * 4;
+      const ux = pts[1][0] - pts[0][0], uz = pts[1][2] - pts[0][2], vy = pts[2][1] - pts[0][1];
+      // the quad's facing (u x v) against the side's outward normal
+      if ((-uz * vy) * side[0] + (ux * vy) * -side[1] >= 0) idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+      else idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
+      boards.push({ e: fr.centre[0], n: fr.centre[1], row: r, kind: 'wall', v0: b, v1: b + 3, burnt: false });
+    });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(list.length * 4).fill(1), 1));
+    g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(quads * 4).fill(1), 1));
     g.setIndex(idx);
     g.computeBoundingSphere(); g.computeBoundingBox();
     const mesh = new THREE.Mesh(g, material);
     mesh.name = `context:1871:far-signs:${key}`;
     mesh.receiveShadow = true; mesh.castShadow = false;
-    mesh.userData = { layer: 'signs', confidence: 'reconstructed', triangles: list.length * 2, boards: list.length, signRanges:boards };
+    mesh.userData = { layer: 'signs', confidence: 'reconstructed', triangles: idx.length / 3, boards: list.length, awnings: shades.length, signRanges:boards };
     meshes.push(mesh);
-    cells.push({ key, e: ce / list.length, n: cn / list.length, mesh, boards, rest: p.slice() });
+    cells.push({ key, e: ce / list.length, n: cn / list.length, mesh, boards, shades: shadeRanges, rest: p.slice() });
   }
   /** T-3885: a board the fire has been through is gone (`test(e, n)`; null: every board up). */
   const setBurnt = (test) => {
@@ -764,12 +893,12 @@ export function buildFasciae(frames, plans, material) {
     for (const cell of cells) {
       const pos = cell.mesh.geometry.attributes.position;
       let changed = false;
-      for (const b of cell.boards) {
+      for (const b of [...cell.boards, ...cell.shades]) {
         const now = !!(test && test(b.e, b.n));
-        if (now) gone++;
+        if (now && b.kind !== 'awning') gone++;
         if (now === b.burnt) continue;
         b.burnt = now; changed = true;
-        for (let k = 0; k < 4; k++) {
+        for (let k = 0; k <= b.v1 - b.v0; k++) {
           const from = now ? b.v0 * 3 : (b.v0 + k) * 3;
           pos.array[(b.v0 + k) * 3] = cell.rest[from];
           pos.array[(b.v0 + k) * 3 + 1] = cell.rest[from + 1];

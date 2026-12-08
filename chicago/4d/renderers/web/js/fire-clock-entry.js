@@ -2,7 +2,7 @@
  * fire-clock-entry.js — the Map app's "The Great Fire" entry in 1871 (T-3816).
  *
  * A closed section under the map: what the fire clock is, Start at the barn (the fire about to
- * catch, at real time) and Open the fire clock here (where the visitor stands, at the fire time
+ * catch, at a minute a second: fire-clock.js DEFAULT_RATE) and Open the fire clock here (where the visitor stands, at the fire time
  * in force or the barn's). Each hands over to the page (`ctx.actions.fireRoam`), which puts the
  * clock bar over the town (fire-clock-view.js).
  */

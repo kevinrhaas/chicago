@@ -15,8 +15,10 @@ export function sourceURL(value) {
   catch { return null; }
 }
 
+/** The band a telling's questions are asked at: the band its words measure. T-4051 (the owner,
+ *  2026-12-07): the full (M) tellings are the default and read at 11-13, so they are asked at
+ *  their measured band too, not at 18+. */
 export function checkBand(jaunt) {
-  if (jaunt?.audience === 'adults') return '18+';
   return CHECK_BANDS.includes(jaunt?.grade_band) ? jaunt.grade_band : jaunt?.grade_band === 'K-2' ? '3-5' : '18+';
 }
 

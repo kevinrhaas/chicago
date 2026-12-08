@@ -1,0 +1,37 @@
+# Jackson Park and Midway terrain readings · 1893
+
+The working date is July 1, 1893. The extents are 2470 to 5990 m east and −12650 to −10400 m north in the 4D Chicago datum. The grid can be sampled at 2.5 m. This spans the 56th Street fair edge, the Midway from Cottage Grove to Stony Island, the fair’s southern edge near 67th Street, and adjacent Hyde Park and Woodlawn blocks shown on the Raymond sheet.
+
+## Map registration
+
+The Union News/Rand McNally 1:7,000 sheet is the main water source. The original JPEG is 5949 × 4338, SHA-256 `64cd826b2e1725576a88a58ed36ed3fb8d7c824f78cc568a5c7b426ea90ef227`. The Raymond & Whitcomb map is marked corrected to April 1, 1893, with approximate scale 1:8,450. Its reading frame is the University of Chicago Zoomify level 4 stitched raster, 3795 × 2616, with SHA-256 `2da19db6d044c6b75e5714161a4fdb845d084d4543b502aec4603d05308f525f` over row-major decoded RGB. Pixels use top-left origins. [Union News sheet](https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg), [Raymond & Whitcomb sheet](https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html).
+
+Both maps use their own least-squares affine fit into EPSG:26916. The destination readings use the City of Chicago street-centerline dataset under the MIT license. Independently withheld streets and the Palace of Fine Arts central axis are listed in `registration-controls.json`. The Palace check uses a single midpoint of the surviving building’s north and south central porticos. The current building has undergone reconstruction. © OpenStreetMap contributors, ODbL, for the modern Palace footprint used to measure that check. [City street data at the pinned revision](https://github.com/Chicago/osd-street-center-line/blob/818b3a0d0659cc14e595fa2cd865d39f3eb63d50/data/Transportation.geojson), [modern Palace footprint](https://www.openstreetmap.org/way/24826230), [historic identification of the Palace](https://www.lib.uchicago.edu/e/scrc/findingaids/view.php?eadid=ICU.SPCL.EXPO1893).
+
+| Sheet | Fit controls | Fit RMS | Independent checkpoints | Largest checkpoint residual | Axis scale difference |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Union News | 11 | 7.31 m | 6 | 7.97 m | 0.85% |
+| Raymond & Whitcomb | 24 | 6.21 m | 8 | 14.09 m | 0.89% |
+
+The two registered sheets place four independently read coastal features 10.7 to 42.6 m apart. These sample nearby bends and abutments whose cartography differs. The 2.5 m grid is a sampling choice. Coastal position remains uncertain at the scale of several grid cells and locally several tens of metres. The reconstructed far-south transition blends the two mapped shorelines over about 112 m in their shared coverage, then follows Raymond to the model edge.
+
+## Terrain and water
+
+The Department of Works’ Drawing 489 corroborates the dry Midway, Lake Michigan bank, North Inlet, shore at the Peristyle Water Gate, North Pond, Grand Basin, South Pond, and Wooded Island. William Henry Jackson’s fair-season photo and the official guide confirm the water entrance under the Peristyle. The drawn piers and bridge decks stay separate from terrain. Water continues under the mapped spans in the mask, with the covered bank lines and widths graded as inferred. The South Canal is a dead end by the Obelisk. The north and south northwest exhibit pond reaches appear on the Union News and official sheets. [Chicago Park District Records, Drawing 489](https://www.chipublib.org/blogs/post/happy-birthday-frederick-law-olmsted/), [Water Gate photograph](https://commons.wikimedia.org/wiki/File:Water_Gate_and_Peristyle,_from_Grand_Basin,_William_Henry_Jackson,_1893.jpg), [official guide, printed description of the Peristyle](https://upload.wikimedia.org/wikipedia/commons/1/12/Official_guide_to_the_World%27s_Columbian_exposition_%28IA_officialguidetow00flin%29.pdf#page=172).
+
+The mask clips Lake Michigan at the stated working extent. Inside the extent, its complement is land. Wooded Island and the large block between the Lagoon and the lake appear as land exclusions in the connected water polygon. The preview opens on the dry west bank of the Grand Basin at 4800.00 m east and −11901.89 m north. The west fair entrance near Stony Island remains a stop. Fixed wet and dry samples in `field-notes.json` cover that entrance, the Midway, island, four named bodies, canals, Water Gate and open lake. Informal small ornamental features, piers, bridge decks, and station grade separation need their own readings before they are built.
+
+## Working heights
+
+For a July lake stage, the NOAA Milwaukee gage observation is 580.09 ft IGLD85. NOAA VDatum gives 176.977 m NAVD88 at a representative Jackson Park position, about +0.193 m relative to the project’s working 580 ft reference. This is a regional lake-stage proxy. Contemporary chief engineer Adolph Gottlieb gives the open graded grounds as 6 ft above Chicago City Datum and the recent lake level as approximately 1 ft above that datum. A general open-ground height of 1.524 m above the scenario lake surface follows the 5 ft difference. Applying it to the Midway and neighborhood is a reconstruction choice. Terraces, shoreline drive, shoreline structure, canal beds and local flood levels require separate spot evidence. The Olmsted finding aid lists Jackson Park finished-grade drawing 00274-004 and the topographic sheet 00274-068. [Gottlieb, January 1892, PDF page 13](https://usmodernist.org/AMAR/AMAR-1892-0130.pdf#page=13), [NOAA Milwaukee gage table](https://www.in.gov/dA/b505bee038/10HistoricalWaterLevelTable1860-1969MilwaukeeGageIGLD1985.pdf?language_id=1), [NOAA VDatum calculation](https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=-87.574&s_y=41.789&s_z=176.811432&s_v_frame=IGLD85&t_v_frame=NAVD88), [Olmsted archive index](https://olmsted.org/olmsted-trail/jobs/worlds-columbian-exposition/).
+
+## Reproduce
+
+The builder reads T-4029’s `source-pixels.json`, the current project datum, the supplemental terrain pixels and the named control observations. Install NumPy, PyProj and Shapely in a Python environment. When the builder is stored under `docs/RESEARCH/worlds-fairs/1893/terrain/`, run from `chicago/4d`:
+
+```sh
+python docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py \
+  --water-output data/terrain/epochs/e1893_jackson_park/water_mask.geojson --check
+```
+
+Omit `--check` to regenerate. The water-mask and route GeoJSON coordinate arrays use project-local east and north metres. The separate `--context` read of `route-pixels.json` generates the Midway polygon plus 27 period routes. Road and rail readings are approximate centerlines; street widths, crossing elevations and footway rights of access require their own evidence. Missing connections, including the university grounds interruption on 58th Street, remain unstated.

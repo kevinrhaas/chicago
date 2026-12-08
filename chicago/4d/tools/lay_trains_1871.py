@@ -204,6 +204,23 @@ def dist_to_pl(p, pts):
 
 # ---- the track -------------------------------------------------------------------------------
 
+def structure_station(sid):
+    """A depot built as its own structure: its placed footprint from the 1871 sidecar, in the landmarks' shape."""
+    p = ROOT / "data" / "sidecars" / "1871" / f"{sid}.json"
+    if not p.exists():
+        return None
+    sc = json.loads(p.read_text())
+    pl = sc.get("placement") or {}
+    poly = (sc.get("footprint") or {}).get("polygon") or []
+    th = math.radians(pl.get("rotation_deg", 0))
+    c, s = math.cos(th), math.sin(th)
+    e0, n0 = pl.get("local_e", 0), pl.get("local_n", 0)
+    pts = [[round(e0 + u * c + v * s, 2), round(n0 - u * s + v * c, 2)] for u, v in poly]
+    if not pts:
+        return None
+    return {"e": round(math.fsum(p[0] for p in pts) / len(pts), 2), "n": round(math.fsum(p[1] for p in pts) / len(pts), 2), "pts": pts}
+
+
 def landmark(landmarks, lid):
     for x in landmarks["landmarks"]:
         if x["id"] == lid:
@@ -610,15 +627,24 @@ def standing_cars(spec, G, running, stock, line_roads=None, platforms=()):
             continue
         c = cumul(pts)
         near_depot = any(dist_to_pl(pts[len(pts) // 2], r) < 260 for r in running["sheds"])
+        # T-4005: a line may fill its yard tracks fuller than the rest (the Illinois Central's, which
+        # Davis and Flint draw with nearly every track full of standing cars), on a draw of its own
+        # so the other yards' cars stay where they stood
+        by = st.get("by_line", {}).get(t.get("line"))
+        rnd_was = rnd
+        if by:
+            rnd = random.Random(f"{by.get('seed', 4005)}:{k}")
+        fill = by.get("fill", st["fill"]) if by else st["fill"]
+        between = by.get("between_m", [15, 65]) if by else [15, 65]
         s = 3.0 + rnd.random() * 10
         while s < L - 10:
-            if rnd.random() > st["fill"]:
+            if rnd.random() > fill:
                 s += 12 + rnd.random() * 40
                 continue
             # a string of cars
             own = line_roads.get(t.get("line"))
             road = by_id[rnd.choice(own)] if own and rnd.random() < 0.7 else rnd.choice(roads)
-            n = rnd.randint(3, 9)
+            n = rnd.randint(*(by.get("cars", [3, 9]) if by else [3, 9]))
             for _ in range(n):
                 if near_depot and rnd.random() < st["coach_share"] * 2:
                     kind = rnd.choice(["coach", "coach", "baggage"])
@@ -629,7 +655,8 @@ def standing_cars(spec, G, running, stock, line_roads=None, platforms=()):
                     break
                 put(k, pts, ys, c, s + ln / 2, ln, kind, road["id"])
                 s += ln + st["gap_m"]
-            s += 15 + rnd.random() * 50
+            s += between[0] + rnd.random() * (between[1] - between[0])
+        rnd = rnd_was
     return cars
 
 
@@ -769,7 +796,8 @@ def build():
     lm_by = {x["id"]: x for x in landmarks["landmarks"]}
     out_stations = []
     for st in spec["stations"]:
-        lm = lm_by.get(st["landmark"])
+        # T-3944: a depot built as its own structure (its research massing withdrawn) is placed by its sidecar
+        lm = (structure_station(st["structure"]) if st.get("structure") else None) or lm_by.get(st["landmark"])
         if lm:
             out_stations.append({"id": st["id"], "name": st["name"], "landmark": st["landmark"], "e": lm["e"], "n": lm["n"],
                                  "pts": lm.get("pts")})

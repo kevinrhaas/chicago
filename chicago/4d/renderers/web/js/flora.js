@@ -48,7 +48,7 @@
 
 import * as THREE from 'three';
 import { onDaylight } from './time-of-day.js';
-import { GUST_GLSL, WIND_SCENE, uGustClock } from './wind-gust.js';
+import { GUST_GLSL, uGustClock, uTownWind, townWindScene } from './wind-gust.js';
 import { seasonUniforms } from './season.js';
 // The shrub archetype's LAYOUT, in a module that imports nothing, so
 // `tools/measure_spray_grain.mjs` can measure the grain without a browser and
@@ -1330,7 +1330,8 @@ export async function createFlora({
 
   const uniforms = {
     uChiTime: { value: 0 },
-    uChiWind: { value: new THREE.Vector2(WIND_SCENE[0], WIND_SCENE[2]) },
+    // T-4035: the weather's wind direction (wind-gust.js setTownWind), one object for all.
+    uChiWind: { value: townWindScene },
     uChiSway: { value: TUNE.wind.sway },
     uChiWaveK: { value: (Math.PI * 2) / TUNE.wind.waveM },
     // World space, pointing AT the sun. Filled from the scene's own light on
@@ -8643,6 +8644,7 @@ function plantMaterial({ uniforms, billboard = false, membrane = 1.0, gpuNear = 
       uChiWaveK: uniforms.uChiWaveK,
       // T-3586: the shared gust rhythm (wind-gust.js), the trees' and the wind sound's.
       uGustClock,
+      uTownWind, // T-4035: the weather's wind
     });
     Object.assign(shader.uniforms, {
       uChiSun: uniforms.uChiSun,

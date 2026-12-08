@@ -1,0 +1,29 @@
+{
+  "id": "jevne_almini_1866_north_presbyterian_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'North Presbyterian Church', drawn by Louis Kurz. Chicago Lithographing Co.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Louis Kurz, artist; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866",
+  "describes_date": "1866",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 88 (the plate) and page 89 (its letterpress), read as the Commons 1920 px page images (the scan is the University of Michigan copy digitised by HathiTrust, mdp.69015000002622). The Newberry Library's copy of the same plate (VAULT Case folio F548.42 .J4; CARLI digital collection nby_chicago, item 1759) is catalogued 'Part 6, June 1866; corner of Cass and Indiana streets'. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "url": "https://commons.wikimedia.org/wiki/File:Chicago_Illustrated_by_Sheahan,_Jevne_%26_Almini,_1866-67.pdf",
+  "locator": "The whole plate: the church from the north-west across Cass Street. Its tower at the corner of Cass and Indiana Streets, with a round-arched door, tall round-headed windows, a belfry of paired round-headed openings under a cornice with corner pinnacles, and a tall octagonal spire; the gabled front with a great round-headed window over a round-arched door with a wheel window in its head, between pinnacled buttresses, and an aisle bay either side; a square stair turret with a pointed cap at the front's south corner; the nave running back along Indiana Street with tall round-headed windows; a lower gabled block behind it; the houses of Cass Street to the south and Indiana Street to the east. Its letterpress (page 89): 'located at the corner of Cass and Indiana streets... built of red brick with stone trimmings'; generally known as McCormick's Church; the main tower on the corner 24 feet square at the base and 104 feet high, the octagonal spire 90 feet, total 194 feet; the turret at the opposite corner 16 feet square and 100 feet high; an open timber roof, the nave 46 feet wide; the audience room 71 feet wide, 90 feet long, 52 feet high in the centre and 30 at the sides, seating 1,100; a lecture room 42 by 60 feet in the basement; side walls 43 feet high, sidewalk to the roof's ridge 80 feet; Romanesque; W. W. Boyington architect and superintendent.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Page 88 fetched at 1920 x 1484 px (sha256 49a0c1d0...), the picture cropped to 1462 x 1045 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_north_presbyterian.jpg; a camera is solved on it in data/reference_views/north_presbyterian_church_1871/. The letterpress (page 89) fetched at 1920 x 1484 px (sha256 51b4228c...) and read; not committed. The Newberry catalogue entry was read on Wikimedia Commons (File:North Presbyterian Church (NBY 1759).jpg).",
+  "note": "A lithograph and its letterpress. The plate is read for elements, their count, order and form, and through its solved camera for proportions; the letterpress's figures give the size: the plate's proportions scaled by 1.18 meet them within about 5% (front 85 ft, ridge 83 ft against 80, tower 101 ft against 104, turret 95 ft against 100, side walls 45 ft against 43). The plate draws the spire shorter (about 49 m at that scale against the letterpress's 194 ft) and the side along Indiana Street short (the 90 ft audience room does not fit it).",
+  "what_it_supplies": [
+    "the tower, belfry and spire at the corner, the turret, the gabled front, its great window, doors, buttresses and pinnacles, the nave's windows along Indiana Street and the lower gabled block behind (the plate)",
+    "the heights of the tower, spire, turret, side walls and ridge, the tower's and turret's squares and the audience room's size (the letterpress)",
+    "the material: red brick with stone trimmings (the letterpress)",
+    "the architect, W. W. Boyington (the letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "the south side and the back",
+    "the building date",
+    "the church as it stood in October 1871 (it is drawn and described in 1866)"
+  ]
+}

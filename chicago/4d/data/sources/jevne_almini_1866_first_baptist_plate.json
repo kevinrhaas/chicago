@@ -1,0 +1,27 @@
+{
+ "id": "jevne_almini_1866_first_baptist_plate",
+ "type": "illustration",
+ "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate '1st Baptist Church', with its letterpress. Chicago Lithographing Co.",
+ "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+ "date": "1866",
+ "describes_date": "1866",
+ "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 200 (the plate) and pages 201-202 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+ "locator": "The whole plate (printed turned on the page; the crop is turned upright): the church's front to the avenue seen from across it, the tall main tower with its belfry and stone spire at the left, the central gable with a great traceried window over the pointed door, the minor tower with its clustered pinnacles, a lower aisle front at the right and the slated roof behind; a three-storey Italianate house beside it on the right, trees and fenced tree boxes on the left.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book (the University of Michigan copy, HathiTrust mdp.69015000002622).",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-3955). Page 200 fetched at 1920 x 1484 px (sha256 8255dcf5...), the picture cropped to 1037 x 1400 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_first_baptist.jpg; a camera is solved on it in data/reference_views/.",
+ "note": "A lithograph: read for elements, their count, order and shape, and through its solved camera for heights. Sheahan's letterpress: 'This very imposing edifice is situated on Wabash Avenue, immediately south of Hubbard Court. It is built of stone ... It has a front of ninety feet on Wabash Avenue, and is one hundred and twenty feet deep. The lecture room and Sunday School rooms are in a two-story building in the rear of the church. ... The main tower is two hundred and twenty-five feet high, and is entirely of stone. The minor tower is one hundred and four feet high. The corner stone was laid in 1865, and in 1866 the church was completed and occupied. ... W. W. Boyington, Esq., of Chicago, was the architect.'",
+ "what_it_supplies": [
+  "the front, its two towers, gable, windows and door",
+  "the neighbouring house on its north",
+  "its front, depth and towers' heights (letterpress)"
+ ],
+ "what_it_does_not_supply": [
+  "measured proportions (it is a drawing)",
+  "the rear, the far side and the colours",
+  "the building as it stood in October 1871, five years on"
+ ]
+}

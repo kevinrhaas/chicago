@@ -139,6 +139,10 @@ export const GOODS = Object.freeze({
   bolt_blue: { mode: 'shoulder', hold: SHOULDER_R, make(g) {
     gp(g, 'box', 'cloth2', [0.34, 0.16, 1.05], [0, 0.05, -0.2], [0.18, 0, 0]);
   } },
+  // T-3830: boards torn off the sidewalk and fences for the No. 5's fire (Andreas II, p. 711).
+  boards: { mode: 'shoulder', hold: SHOULDER_R, make(g) {
+    for (const [x, y] of [[-0.05, 0.03], [0.06, 0.05], [0, 0.08]]) gp(g, 'box', 'wood', [0.15, 0.025, 1.7], [x, y, -0.25], [0.16, 0, 0]);
+  } },
   featherbed: { mode: 'back', hold: null, make(g) {
     gp(g, 'cyl', 'ticking', [0.42, 0.95, 0.42], [0, 0.12, -0.22], [0, 0, Math.PI / 2]);
     for (const x of [-0.3, 0, 0.3]) gp(g, 'cyl', 'stripe', [0.43, 0.04, 0.43], [x, 0.12, -0.22], [0, 0, Math.PI / 2]);
@@ -205,6 +209,26 @@ const STILL = Object.freeze({
     }
     gp(g, 'cyl', 'dark', [0.98, 0.02, 0.98], [0, 0.4, 0]);
   },
+  // T-3830: the fire department's night (Andreas II, pp. 710-711). A fire plug of the Water
+  // Works' cast-iron post kind, its cap off where an engine has taken it; the boards the No. 5's
+  // men "tore off the sidewalk and fences" for its fire when its coal gave out, and the coal.
+  // Their make is reconstructed (L-1871-firemen-3830).
+  hydrant: (g) => {
+    gp(g, 'cyl', 'iron', [0.24, 0.7, 0.24], [0, 0.35, 0]);
+    gp(g, 'cyl', 'iron', [0.34, 0.06, 0.34], [0, 0.03, 0]);
+    gp(g, 'ball', 'iron', [0.26, 0.16, 0.26], [0, 0.71, 0]);
+    gp(g, 'cyl', 'iron', [0.11, 0.16, 0.11], [0, 0.5, 0.15], [Math.PI / 2, 0, 0]);   // the nozzle the suction takes
+    gp(g, 'cyl', 'brass', [0.13, 0.04, 0.13], [0, 0.5, 0.23], [Math.PI / 2, 0, 0]);
+  },
+  fence_boards: (g) => {
+    const lie = [[0, 0.02, 0, 0.1], [0.12, 0.05, 0.1, -0.25], [-0.1, 0.08, -0.05, 0.4], [0.05, 0.11, 0.05, 1.3], [-0.04, 0.14, 0.12, -0.9]];
+    for (const [x, y, z, a] of lie) gp(g, 'box', 'wood', [0.16, 0.025, 1.6], [x, y, z], [0, a, 0]);
+    gp(g, 'box', 'oak', [0.1, 0.025, 0.9], [0.4, 0.02, -0.5], [0, 0.6, 0.1]);
+  },
+  coal: (g) => {
+    gp(g, 'ball', 'dark', [0.7, 0.22, 0.55], [0, 0.06, 0]);
+    gp(g, 'ball', 'dark', [0.4, 0.16, 0.36], [0.3, 0.08, 0.15]);
+  },
   /** A load of a store's dry goods on a wagon bed (bolts and cases), its origin on the bed's top. */
   load_dry_goods: (g) => {
     gp(g, 'box', 'wood', [0.8, 0.45, 0.6], [0, 0.225, 0.75]);
@@ -212,6 +236,12 @@ const STILL = Object.freeze({
     const rolls = ['cloth1', 'cloth2', 'cloth3', 'linen', 'cloth2', 'cloth1'];
     rolls.forEach((k, i) => gp(g, 'box', k, [0.32, 0.15, 1.0], [(i % 3 - 1) * 0.3, 0.08 + Math.floor(i / 3) * 0.16, -0.45]));
     gp(g, 'box', 'cloth3', [0.32, 0.15, 1.0], [0.15, 0.4, -0.4]);
+  },
+  /** T-3917: a powder wagon's load: kegs of gunpowder on the bed, two tiers (Andreas II p. 739:
+   *  "several hundred pounds of powder" in "a square box-wagon"). */
+  load_powder: (g) => {
+    for (let i = 0; i < 6; i++) keg(g, [((i % 3) - 1) * 0.34, 0.2, i < 3 ? 0.45 : -0.05], [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 2; i++) keg(g, [(i - 0.5) * 0.34, 0.52, 0.2], [Math.PI / 2, 0, 0]);
   },
   /** A family's goods on a wagon bed: trunks, a bureau, a mattress, bundles, a chair on top. */
   load_household: (g) => {

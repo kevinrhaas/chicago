@@ -210,8 +210,16 @@ class Plan:
 
     def on_carriageway(self, pts):
         """The carriageway a footprint reaches onto, if any (its edges walked every 2 m)."""
+        if not self.segs:
+            return None
+        samples = edge_points(pts)
+        eastings, northings = zip(*samples)
+        west, east, south, north = min(eastings), max(eastings), min(northings), max(northings)
         for a, b, ns, hw, cw in self.segs:
-            for p in edge_points(pts):
+            if (axis_clear(west, east, a[0], b[0], cw)
+                    or axis_clear(south, north, a[1], b[1], cw)):
+                continue
+            for p in samples:
                 if seg_dist(p, a, b) < cw:
                     return a, b
         return None
@@ -237,6 +245,17 @@ def interp(known, x):
         return a[1] if a == b else a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
     k = lo[-1] if lo else hi[0]
     return k[1] + (x - k[0]) * 2.012
+
+
+def axis_clear(lo, hi, a, b, width):
+    """Can every sampled coordinate be ruled out on this axis alone?
+
+    Match seg_dist's rounded (p - a) - t * (b - a). With t in [0, 1], the
+    product lies between 0 and the rounded delta. Comparing to b + width
+    instead can lose a first hit through cancellation at a long segment's end.
+    """
+    delta = b - a
+    return (lo - a) - max(0, delta) > width or (hi - a) - min(0, delta) < -width
 
 
 def seg_dist(p, a, b):
@@ -761,15 +780,40 @@ def building_parts(f):
     for (dx, dz, ww, dd, hh) in f["blocks"]:
         parts.append(["box", dx, dz, 0, ww, hh, dd, f.get("mat", "brick")])
         parts.append(["gable", dx, dz, hh, ww, min(f.get("rise", 4.0), ww * 0.22), dd, f.get("roof_mat", "roof_dark")])
-        windows(parts, ww, dd, 1.4, 1.2, max(3, round(dd / 5)))
+        # Each block's windows on its own walls (Kevin, 2026-12-06, the Adams Mills: "a building with
+        # hovering windows"): laid about the origin, a rear block's and a front block's both fell
+        # on the middle of the mill, the top row over the lower roof.
+        wp = []
+        windows(wp, ww, dd, 1.4, 1.2, max(3, round(dd / 5)))
         for k in range(1, int(hh // 3.6)):
-            windows(parts, ww, dd, 1.4, 1.2 + k * 3.6, max(3, round(dd / 5)))
+            windows(wp, ww, dd, 1.4, 1.2 + k * 3.6, max(3, round(dd / 5)))
+        parts += [[q[0], q[1] + dx, q[2] + dz] + q[3:] for q in wp]
     for (dx, dz, h, r) in f.get("stacks", []):
         parts.append(["cylinder", dx, dz, 0, r, h, r, "brick_dark"])
     if f.get("dome"):
         dm = f["dome"]
         parts.append(["pyramid", dm.get("at", [0, 0])[0], dm.get("at", [0, 0])[1], dm["y0"], dm["w"], dm["h"], dm["d"], dm.get("mat", "glass_dark")])
     return finish(parts)
+
+
+WALLED_KINDS = ("building", "tower_building", "church")
+
+
+def hovering_windows(kind, parts):
+    """The dark openings of a walled landmark that lie on no wall: past every box's top or ends
+    (Kevin, 2026-12-06, the Adams Mills' "hovering windows"). A pier's lantern, a lamp, a glass
+    house, a tomb's door are glass of their own, so only the walled kinds are held to it."""
+    if kind not in WALLED_KINDS:
+        return []
+    walls = [w for w in parts if w[0] == "box" and w[7] != "glass_dark"]
+    out = []
+    for g in parts:
+        if g[0] != "box" or g[7] != "glass_dark":
+            continue
+        if not any(abs(g[1] - w[1]) <= w[4] / 2 + 0.3 and abs(g[2] - w[2]) <= w[6] / 2 + 0.3
+                   and w[3] <= g[3] + 0.01 and w[3] + w[5] >= g[3] + g[5] - 0.01 for w in walls):
+            out.append(g)
+    return out
 
 
 def parts_for(L):
@@ -910,6 +954,33 @@ def place_1871(L, plan, problems):
             "top": round(top, 2), "pts": pts, "parts": parts, "placed_by": basis, "_anchor": anchor}
 
 
+# Kevin 2026-12-06 (Metropolitan Hall from Couch Place: "this does not look right it is a big
+# block prevent those kinds of things from happening"): every landmark's walls are opened at load
+# by renderers/web/js/landmark-openings.js, in the period's common pattern for its kind. Which
+# pattern is read here from its kind and the words that name it; reconstructed
+# (L-landmark-openings). `shops` is a block with shop fronts in its ground storey.
+WALL_CLASS_WORDS = [
+    ("icehouse", r"ice house"),
+    ("church", r"church|chapel|cathedral|synagogue|temple|congregation|meeting house|convent|bethel|tabernacle|mission"),
+    ("house", r"parsonage|sexton|house in its grounds|rectory|tomb"),
+    ("elevator", r"grain elevator"),
+    ("shed", r"shed|round house|platform|stand\b|stores|coal stage|water tank|cordwood|fence|railing|back yards|shanty|tool house"),
+    ("shops", r"hotel|public hall|concert hall|society hall|workingmen|museum"),
+    ("block", r"hall|theatre|college|seminary|warehouse"),
+    ("works", r"mill|works|foundry|factory|brewery|tannery|distillery|rectifying|malt|packing|slaughter|shops|cooperage|yard"),
+]
+WALL_CLASS_KIND = {"church": "church", "elevator": "elevator", "works": "works", "gasworks": "works", "shed": "shed",
+                   "pens": "shed", "pier": "shed", "yard": "works", "tower_building": "block", "building": "block"}
+
+
+def wall_class(L):
+    words = (L.get("kind_words") or "").lower()
+    for cls, pat in WALL_CLASS_WORDS:
+        if words and re.search(pat, words):
+            return cls
+    return WALL_CLASS_KIND.get(L["kind"], "block")
+
+
 DRESS_SIDES = {"+x", "-x", "+z", "-z"}
 DRESS_TOKEN = re.compile(r"^(?:-|o|c|d|df|s|w[23]?|f[23]?)$")
 DRESS_YARD = {"barrel", "crate", "packing_case", "pole"}
@@ -1011,8 +1082,16 @@ class Grid1904:
         return near_ns(), near_ew()
 
     def on_carriageway(self, pts):
+        if not self.lines:
+            return None
+        samples = edge_points(pts)
+        eastings, northings = zip(*samples)
+        west, east, south, north = min(eastings), max(eastings), min(northings), max(northings)
         for a, b, name in self.lines:
-            for p in edge_points(pts):
+            if (axis_clear(west, east, a[0], b[0], self.half)
+                    or axis_clear(south, north, a[1], b[1], self.half)):
+                continue
+            for p in samples:
                 if seg_dist(p, a, b) < self.half:
                     return name
         return None
@@ -1665,6 +1744,8 @@ def build(check=False):
             p = place_1871(L, plan, problems)
             if p is None:
                 continue
+            for g in hovering_windows(L["kind"], p["parts"]):
+                problems.append(f"{L['id']} ({year}): a window at x {g[1]}, z {g[2]}, y {g[3]} is on no wall")
             if year == "1871":
                 if "river" not in L["at"] and "local" not in L["at"]:
                     settle(p, plan.on_carriageway)
@@ -1714,7 +1795,9 @@ def build(check=False):
             says = (f"{L.get('kind_words') or KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
                     + (L.get("form_note", "") + " " if L.get("form_note") else "")
                     + (L["dress"].get("says", "") if L.get("dress")
-                       else "Drawn as a few plain masses at the period's common heights, not a model of it."))
+                       else ("Built to its picture: " + L["form"]["facade"]["says"] if L["form"].get("facade", {}).get("says")
+                             else "Drawn as a few plain masses at the period's common heights, not a model of it; "
+                                  "its windows, doors and trim are the period's common pattern for its kind.")))
             p.pop("_anchor", None)
             row = {"id": L["id"], "name": name, "kind": L["kind"], **p,
                    "grade": L["grade"], "position_grade": L["position_grade"], "form_grade": L["form_grade"],
@@ -1730,6 +1813,12 @@ def build(check=False):
             if L.get("dress"):
                 problems.extend(check_dress(L["id"], L["dress"]))
                 row["dress"] = L["dress"]
+            else:
+                row["wall_class"] = wall_class(L)
+                if L["form"].get("facade"):      # a front read from a picture of it
+                    row["facade"] = L["form"]["facade"]
+                if L["form"].get("blank_faces"):   # a party wall, with its reason
+                    row["blank_faces"] = L["form"]["blank_faces"]
             rows.append(row)
             placed[L["id"]] = (row, L["form"])
         grounds, tracks = build_grounds(R, year, plan, rail04, None if year == "1871" else g04.box, src_ids, problems, placed)

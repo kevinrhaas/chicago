@@ -31,12 +31,22 @@ const KEYS = {
   KeyS: 'back', ArrowDown: 'back',
   KeyA: 'left', ArrowLeft: 'left',
   KeyD: 'right', ArrowRight: 'right',
+  // The teen playtest (2026-12-05): "the keyboard has no turn keys: arrows strafe, so
+  // without a mouse you can't look around". Q and E were taken (down while flying, inspect),
+  // so Z turns left and X turns right: the keys under A and S, by position (`code`), so an
+  // AZERTY or QWERTZ keyboard has them in the same place.
+  KeyZ: 'turnLeft', KeyX: 'turnRight',
 };
+
+/** Radians a second a turn key turns at look sensitivity 1: a quarter turn in about a second. */
+export const KEY_TURN_RAD_PER_S = 1.6;
 
 /** Pixels a press may wander before it is a drag (look) rather than a click. */
 export const DRAG_SLOP_PX = 4;
-/** Radians of turn per pixel of drag at sensitivity 1: the mouse's own under lock. */
-export const DRAG_RAD_PER_PX = 0.002;
+/** Radians of turn per pixel of drag at sensitivity 1. The mouse's own under lock is 0.002;
+ * the drag is a fifth slower (the teen playtest: aiming at a person overshot), and Settings ›
+ * Look › Mouse sensitivity still scales it. */
+export const DRAG_RAD_PER_PX = 0.0016;
 
 export function createPointerLockBackend({ intent, domElement, onLockChange, onDragLook, holding = () => false, inspecting = () => false, lookSpeed = () => 1, dragLook = false }) {
   // PointerLockControls connects its document listeners in the constructor, so
@@ -55,6 +65,7 @@ export function createPointerLockBackend({ intent, domElement, onLockChange, onD
   let prevYaw = 0;
   let prevPitch = 0;
   let enabled = false;
+  let lastUpdate = null;
 
   /**
    * Click inspects, in both modes.
@@ -160,9 +171,12 @@ export function createPointerLockBackend({ intent, domElement, onLockChange, onD
     /** Did the press that ended with this click drag the view (then it is not a click)? */
     get dragged() { return lastDragged; },
 
-    lock() {
-      if (dragLook) return;
-      try { controls.lock(); } catch { /* a denied lock is not an error worth a page error */ }
+    async lock() {
+      if (dragLook || domElement.isConnected === false) return;
+      // Three listens for lock changes, but its lock() drops the browser's promise.
+      // The document can lose focus or be replaced before the request settles.
+      try { await domElement.requestPointerLock({ unadjustedMovement: false }); }
+      catch { /* Stay unlocked. The next eligible canvas click can try again. */ }
     },
     unlock() { controls.unlock(); },
 
@@ -215,6 +229,12 @@ export function createPointerLockBackend({ intent, domElement, onLockChange, onD
       intent.strafe = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
       intent.rise = (held.has('up') ? 1 : 0) - (held.has('down') ? 1 : 0);
       intent.sprint = held.has('sprint');
+      // Z and X turn, at a steady rate whatever the frame rate (+ is left).
+      const t = globalThis.performance?.now?.() ?? Date.now();
+      const dt = lastUpdate === null ? 0 : Math.min(0.1, Math.max(0, (t - lastUpdate) / 1000));
+      lastUpdate = t;
+      const turn = (held.has('turnLeft') ? 1 : 0) - (held.has('turnRight') ? 1 : 0);
+      if (turn) intent.yawDelta += turn * KEY_TURN_RAD_PER_S * lookScale(lookSpeed) * dt;
 
       // Read every frame, so a move of the slider takes at once.
       controls.pointerSpeed = lookScale(lookSpeed);

@@ -1,0 +1,572 @@
+{
+ "id": "fort_wayne_freight_depot_south_1871",
+ "name": "The Fort Wayne freight depot, Monroe Street to Adams Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "freight_shed",
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_chicago_illustrated",
+   "andreas_1885_v2"
+  ],
+  "note": "The Pittsburgh, Fort Wayne & Chicago Railway's freight depot (Sheahan's letterpress to the plate; Andreas)."
+ },
+ "built": {
+  "value": 1862,
+  "confidence": "inferred",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Andreas (vol. 2, p. 148): 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'; when it reached Adams Street is not given."
+ },
+ "research_note": "THE FORT WAYNE FREIGHT DEPOT (south length), built by T-3955 for the 1871 scene to the plate 'Pittsb. Ft. Wayne & Chicago R.R. Freight Dep.' in Jevne & Almini's Chicago Illustrated (1866-1867, page 176 of the Commons scan). Sheahan's letterpress (page 177, 'The River South of Madison Street'): 'On the West is to be seen the mammoth freight depot building of the Pittsburg, Fort Wayne and Chicago Railway Company. This depot occupies the river side to the extent of two blocks, and is on the eastern side of the site of the projected Union railway depot'; on the east side of the river the Chicago Gas Company's coal yard and lumber yards. The plate looks north-west from a lumber pier on the east bank: the depot's northern length on the left, its pale river front with arched doors under a broad roof, schooners at its quay. Placed where the research massing fort_wayne_freight_house_south_1871 stood (on the plan's west-bank quays, 4.5 m back, Madison to Monroe and Monroe to Adams), which it supersedes.",
+ "phases": [
+  {
+   "id": "freight_depot_1862_1871",
+   "documented_range": {
+    "from": "1862-12-31",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "jevne_almini_1866_fort_wayne_freight_depot_plate"
+    ],
+    "note": "Built out from Madison Street to Adams Street from the fall of 1862 (Andreas; the day is reconstructed); drawn in 1866; stands past the scene's date, when it went is not established."
+   },
+   "position": {
+    "utm_e": 447021.75,
+    "utm_n": 4636588.16,
+    "rotation_deg": 351.42,
+    "symbolic_location": "On the South Branch's west bank from Monroe Street to Adams Street, its long front on the river.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "jevne_almini_1866_chicago_illustrated",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "The footprint's origin is the house's south-east corner, on the river side, local E -50.95 N -807.64: the corner of the research massing fort_wayne_freight_house_south_1871 (data/landmarks/research.json), which set the house 4.5 m back from the 1871 plan's west-bank quay line between the streets Andreas names, along the bank's bearing (171.42 degrees). Andreas and the letterpress give the bank and the streets; the plate the house's side on the river.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's quay line between the streets the texts name; no traced footprint of the freight house is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -20.0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      120.3
+     ],
+     [
+      -20.0,
+      120.3
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "120.3 m along the river by 20.0 m, the research massing's: the bank between the streets, less the quay; the width (between the quay and the tracks behind) is not measured."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "tint": {
+       "marble_wall": [
+        0.93,
+        0.91,
+        0.85
+       ]
+      },
+      "fire": {
+       "fate": "survived",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Saved on the Saturday night before the great fire by pulling down the outstanding sheds (Andreas vol. 2, pp. 705-706, The Burning of Chicago); the fire of 9 October burned the National elevator south of the Adams Street bridge but did not take the West Side north of it. That the house stood through it is inferred."
+      },
+      "blocks": [
+       {
+        "name": "the freight house: one long low house of pale walls under a broad roof, arched doors in a row along the river",
+        "box": [
+         -20.0,
+         0.0,
+         0.0,
+         60.15
+        ],
+        "storeys": [
+         4.5
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "water_table": 0.5,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 4.7,
+         "ridge": "y",
+         "eave": 1.3,
+         "covering": "slate"
+        },
+        "note": "The depot's southern length, out of the plate's frame to the left: built like the northern length the plate draws, Andreas having the one freight house run from Madison Street along the river bank to Adams Street.",
+        "faces": {
+         "E": {
+          "bays": {
+           "n": 8,
+           "margin": 5.92
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 1.8,
+            "h": 3.6,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 8,
+           "margin": 5.92
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 1.8,
+            "h": 3.6,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "N": "none",
+         "S": {
+          "bays": {
+           "at": [
+            10.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 3.4,
+            "h": 3.9,
+            "sill": 0.0
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        }
+       },
+       {
+        "name": "the freight house: one long low house of pale walls under a broad roof, arched doors in a row along the river",
+        "box": [
+         -20.0,
+         60.15,
+         0.0,
+         120.3
+        ],
+        "storeys": [
+         4.5
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "water_table": 0.5,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 4.7,
+         "ridge": "y",
+         "eave": 1.3,
+         "covering": "slate"
+        },
+        "note": "The depot's southern length, out of the plate's frame to the left: built like the northern length the plate draws, Andreas having the one freight house run from Madison Street along the river bank to Adams Street.",
+        "faces": {
+         "E": {
+          "bays": {
+           "n": 8,
+           "margin": 5.92
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 1.8,
+            "h": 3.6,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 8,
+           "margin": 5.92
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 1.8,
+            "h": 3.6,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "N": {
+          "bays": {
+           "at": [
+            10.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 3.4,
+            "h": 3.9,
+            "sill": 0.0
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "S": "none"
+        }
+       }
+      ],
+      "face_boxes": [
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         9.37,
+         16.27,
+         23.17,
+         30.07,
+         36.97,
+         43.87,
+         50.77
+        ],
+        "w": 0.22,
+        "z0": 3.4,
+        "z1": 4.45,
+        "d0": 0.0,
+        "d1": 1.0,
+        "material": "wood_trim",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a bracket under the eaves"
+       },
+       {
+        "block": 1,
+        "face": "E",
+        "at": [
+         9.37,
+         16.27,
+         23.17,
+         30.07,
+         36.97,
+         43.87,
+         50.77
+        ],
+        "w": 0.22,
+        "z0": 3.4,
+        "z1": 4.45,
+        "d0": 0.0,
+        "d1": 1.0,
+        "material": "wood_trim",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a bracket under the eaves"
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -2.6,
+         9.37
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         16.27
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         23.17
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         30.07
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         36.97
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         43.87
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         50.77
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         69.52
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         76.42
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         83.32
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         90.22
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         97.12
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         104.02
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       },
+       {
+        "at": [
+         -2.6,
+         110.92
+        ],
+        "z0": 5.47,
+        "h": 0.6,
+        "w": 1.3,
+        "d": 2.2,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_fort_wayne_freight_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "note": "a skylight on the roof's river slope"
+       }
+      ],
+      "note": "The Fort Wayne freight depot's southern length, Monroe to Adams Street, which the plate leaves out of its frame; the walls' pale colour is the plate's, their material (built as pale stone) and the slate are reconstructed, and the track side, the gable ends and the platforms are reconstructed.",
+      "sources": [
+       "jevne_almini_1866_fort_wayne_freight_depot_plate",
+       "jevne_almini_1866_chicago_illustrated",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "jevne_almini_1866_fort_wayne_freight_depot_plate",
+      "jevne_almini_1866_chicago_illustrated",
+      "andreas_1885_v2"
+     ],
+     "note": "Built to the plate and its letterpress; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

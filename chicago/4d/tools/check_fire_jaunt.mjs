@@ -27,6 +27,9 @@
  *   caught    alight or burnt, whichever: caught at least `min` minutes before the hour
  *   standing  not reached by the end of the reading, or spared
  * A goods entry reads its heaps: `burnt` (every heap charred), `some_burning` (some alight).
+ * T-3917: a `context` entry reads a building of the 1871 town (data/context/1871.json) as a frame
+ * house; a `blast` entry reads the fire map's blasts, `blown` (blown up before the hour) or `blows`
+ * (blown up while the stop is read). `near` puts the stand within `within_m` of a street's line.
  *
  *   node tools/check_fire_jaunt.mjs              gate: every stop of every telling
  *   node tools/check_fire_jaunt.mjs --report     each stop's reading, passing or not
@@ -54,8 +57,12 @@ export const EXPECT = {
   crosbys: { street: 'Washington Street', see: [{ structure: 'crosbys_opera_house_1871', state: 'burning', words: '"Now the roof catches."' }] },
   'north-side': { street: 'State Street', see: [{ structure: 'wrights_stable_1871', state: 'catches', words: '"Wright\'s stable on this corner is burning"' }] },
   'water-works': { see: [{ structure: 'chicago_pumping_station_1871', state: 'burning', words: '"In an instant, the roof was aflame."' }, { structure: 'chicago_water_tower_1871', state: 'standing', words: '"The tower will stand"' }] },
+  // T-3917: Judge Tree's grounds by the lake; nothing on the fire map is named, the piles alight are the stage's own.
+  'the-sands': { near: 'Erie Street', within_m: 20, see: [] },
   tribune: { corner: ['Dearborn Street', 'Madison Street'], within_m: 45, see: [{ structure: 'tribune_building_1871', state: 'burning', words: '"The Tribune goes"' }] },
   'state-street': { corner: ['State Street', 'Washington Street'], within_m: 20, see: [{ structure: 'field_leiter_1871', state: 'burning', words: '"The fire comes at it ... it soon yielded."' }, { structure: 'palmer_house_1871', state: 'caught', min: 30, words: '"the Palmer House is already a ruin"' }, { structure: 'crosbys_opera_house_1871', state: 'burnt', words: 'Crosby\'s, burnt at 2:20, across the way' }] },
+  // T-3917: the three houses on Harrison Street's north side (data/fire/1871.json blasts), the church beyond standing.
+  'harrison-street': { near: 'Harrison Street', within_m: 12, see: [{ blast: 'context1871_core_0088_000_n_03', state: 'blown', words: '"was laid flat by two charges of powder"' }, { blast: 'context1871_core_0088_001_n_01', state: 'blown', words: '"the double brick beside it \"met the same fate\""' }, { context: 'context1871_core_0088_000_n_06', state: 'burning', words: '"Now the small frame house ... is alight"' }, { blast: 'context1871_core_0088_000_n_06', state: 'blows', words: '"the kegs are set against it"' }, { structure: 'wabash_avenue_methodist_church_1871', state: 'standing', words: 'the church the frame house stands by' }] },
   'ogden-house': { see: [{ structure: 'ogden_house_1871', state: 'standing', words: '"it is standing"' }, { goods: 'washington_square_goods', state: 'burnt', words: '"burned the accumulated furniture of fifty families"' }, { structure: 'washington_square_1871', state: 'burnt', words: '"until the fire came through"' }, { structure: 'st_michaels_church_1871', state: 'standing', words: '"the fire is nearing St. Michael\'s"' }] },
   'old-cemetery': { see: [{ goods: 'old_cemetery_goods', state: 'some_burning', words: '"many have watched them burn up before their eyes"' }, { structure: 'old_city_cemetery_1871', state: 'standing', words: 'the cemetery the families shelter in' }] },
 };
@@ -151,6 +158,12 @@ export function check({ fire, scene, ctx, jaunts, expect = EXPECT }) {
       rows.push({ stop: s.id, what: `stands at ${ex.corner.join(' and ')}`, ok, reading: `${Number.isFinite(d) ? d.toFixed(1) : 'no such corner'} m (≤ ${ex.within_m})` });
       if (!ok) fails.push(`${s.id}: the words put you at ${ex.corner.join(' and ')}, but the stand is ${Number.isFinite(d) ? `${d.toFixed(1)} m` : 'nowhere near'} from that corner of the plan`);
     }
+    if (ex.near) {
+      const d = Math.min(Infinity, ...streetsNamed(ctx, ex.near).map((r) => segDist(at, r.a, r.b)));
+      const ok = d <= ex.within_m;
+      rows.push({ stop: s.id, what: `stands by ${ex.near}`, ok, reading: `${Number.isFinite(d) ? d.toFixed(1) : 'no such street'} m (≤ ${ex.within_m})` });
+      if (!ok) fails.push(`${s.id}: the words put you at ${ex.near}, but the stand is ${Number.isFinite(d) ? `${d.toFixed(1)} m` : 'nowhere near'} from it`);
+    }
     if (ex.street) {
       const ok = onStreet(ctx, ex.street, at);
       rows.push({ stop: s.id, what: `stands on ${ex.street}`, ok, reading: ok ? 'on it' : 'off it' });
@@ -158,7 +171,11 @@ export function check({ fire, scene, ctx, jaunts, expect = EXPECT }) {
     }
     for (const w of ex.see) {
       let ok, reading;
-      if (w.goods) {
+      if (w.blast) {
+        const tb = map.blastAt?.(w.blast);
+        ok = Number.isFinite(tb) && (w.state === 'blown' ? tb <= t0 : tb > t0 && tb <= t0 + READ);
+        reading = Number.isFinite(tb) ? `blown up ${Math.round(tb - t0)} min from the hour` : 'never blown up';
+      } else if (w.goods) {
         const times = heapTimes(fire, map, w.goods);
         if (!times?.length) { fails.push(`${s.id}: goods ${w.goods} are not in the fire map`); continue; }
         const g = fire.goods.find((x) => x.id === w.goods), appear = minutesOf(g.appear) ?? -Infinity;
@@ -168,7 +185,12 @@ export function check({ fire, scene, ctx, jaunts, expect = EXPECT }) {
         reading = `${times.length} heaps on the ground ${appear <= t0 ? 'by then' : 'NOT YET'}: ${burning} alight, ${charred} charred`;
       } else {
         let tc, kind = w.kind ?? 'masonry';
-        if (w.structure) {
+        if (w.context) {
+          const b = ctx.buildings.find((x) => x.id === w.context);
+          if (!b) { fails.push(`${s.id}: ${w.context} is not in the 1871 town`); continue; }
+          tc = map.catchAt(b.e, b.n, w.context);
+          kind = 'frame';
+        } else if (w.structure) {
           if (map.fateOf(w.structure) === 'survives') tc = null;
           else {
             const c = centreOf(w.structure);
@@ -185,7 +207,7 @@ export function check({ fire, scene, ctx, jaunts, expect = EXPECT }) {
         const st = stateOf(kind, tc, t0 + RIDE, map.model, map.rain);
         reading = tc === null || !Number.isFinite(tc) ? 'never burns' : `catches ${Math.round(tc - t0)} min from the hour; heat ${st.heat.toFixed(2)} char ${st.char.toFixed(2)}`;
       }
-      const what = `${w.structure ?? w.control ?? w.goods} ${w.state}`;
+      const what = `${w.structure ?? w.context ?? w.blast ?? w.control ?? w.goods} ${w.state}`;
       rows.push({ stop: s.id, what, ok, reading });
       if (!ok) fails.push(`${s.id} (${s.date} ${s.hour}): ${w.words} — but ${what.replace(/ \w+$/, '')} is not ${w.state} (${reading})`);
     }

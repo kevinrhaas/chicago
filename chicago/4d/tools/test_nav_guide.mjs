@@ -82,7 +82,9 @@ unmount(phone);
 assert.equal(listener, null, 'unmount lets go of the controls switch');
 
 const laptop = doc.createElement('div');
-mount(laptop, ctxFor('pointerlock', false));
+const detailsReady = mount(laptop, ctxFor('pointerlock', false));
+assert.equal(find(laptop, e => e.id === 'guide-glossary').length, 1, 'the glossary is available with controls');
+assert.equal(find(laptop, e => e.id === 'guide-teachers').length, 0, 'controls precede the lazy teacher sections');
 dl = sheetOf(laptop);
 assert.equal(dl.dataset.scheme, 'keyboard', 'a laptop shows the keyboard controls');
 const kbds = find(dl, (e) => e.tagName === 'KBD').map((k) => k.textContent);
@@ -107,6 +109,12 @@ listener('pointerlock');
 assert.equal(sheetOf(laptop).dataset.scheme, 'touch', 'a picked sheet stays picked');
 shown(laptop, ctxFor('pointerlock', false));
 assert.equal(sheetOf(laptop).dataset.scheme, 'touch', '…when Guide opens again too');
+const chosenRadio = segButtons(laptop).find(b => b.dataset.scheme === 'touch');
+await detailsReady;
+assert.equal(segButtons(laptop).find(b => b.dataset.scheme === 'touch'), chosenRadio,
+  'a focused, chosen radio survives the arrival of the rest of Guide');
+assert.equal(sheetOf(laptop).dataset.scheme, 'touch');
+assert.equal(phone.children.length, 0, 'a late detail load cannot repopulate an unmounted Guide');
 unmount(laptop);
 // A fresh mount starts from the controls again.
 const again = doc.createElement('div');

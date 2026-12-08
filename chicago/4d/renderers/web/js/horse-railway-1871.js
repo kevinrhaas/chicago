@@ -47,6 +47,7 @@
  *   warped one (arches, bends and twists, seeded by the piece) stands in it.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -58,6 +59,8 @@ import { STREET_DECAL_ORDER, DECAL_OFFSET } from './street-surfaces-1871.js';
 import { footprintOfPose } from './team-drive.js';
 import { overlaps } from './transport-crossings.js';
 import { createFireMap, minutesOf } from './fire-map.js';
+import { weather, spokedWheelGeometry } from './weathering.js';
+import { lightMaterial } from './figure-light.js';
 
 export const CELL_M = 256;
 const TRACK_ORDER = STREET_DECAL_ORDER.crossings + 0.05;
@@ -81,6 +84,8 @@ export const CREW_NEAR_M = 25;
 const handOf = actor => { try { return actor?.actions?.gripFrame?.('l')?.pos ?? null; } catch { return null; } };
 const DEG = Math.PI / 180;
 const yawOf = (de, dn) => Math.atan2(de, -dn);   // model forward is +z (horseYaw's convention)
+/** "STATE ST. — 22D ST." as words: "State St. – 22d St." */
+const titleWords = (s) => s.toLowerCase().replace(/(^|[\s(—–&-])([a-z])/g, (m, a, c) => a + c.toUpperCase()).replace(/ — /g, ' – ');
 const smooth01 = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 // ---- the run -------------------------------------------------------------------------------
@@ -471,8 +476,9 @@ export function teamRoundPath(ahead, r = 1.15) {
 
 // ---- the car -------------------------------------------------------------------------------
 
-/** The car's shape (x across, y up from the rail, z forward), in the company's colours. */
-export function carGeometry(car, livery, gauge_m = 1.435) {
+/** The car's shape (x across, y up from the rail, z forward), in the company's colours. `wheels: false`
+ *  leaves the wheelsets out for a running car, which turns its own (carWheelsetGeometry). */
+export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}) {
   const parts = [];
   const C = k => new THREE.Color(k);
   const body = C(livery.body), panel = C(livery.panel), trim = C(livery.trim), glass = C('#1a1e21'),
@@ -495,10 +501,9 @@ export function carGeometry(car, livery, gauge_m = 1.435) {
   };
   const Lb = car.body_m, P = car.platform_m, W = car.width_m, hw = W / 2;
   const r = car.wheel_d_m / 2, wb = car.wheelbase_m / 2, gx = gauge_m / 2;
-  // running gear
+  // running gear: the axle boxes; the wheelsets (wheels: true) for a still picture
   for (const z of [-wb, wb]) {
-    for (const x of [-gx, gx]) { cyl(r, .07, x, r, z, iron, 'x', 16); cyl(r * .3, .1, x, r, z, trim, 'x', 8); }
-    cyl(.045, gauge_m + .1, 0, r, z, iron, 'x', 6);
+    if (wheels) { const g = carWheelsetGeometry(car, livery, gauge_m); g.deleteAttribute('_confidence'); g.translate(0, r, z); parts.push(g); }
     for (const x of [-gx - .1, gx + .1]) box(.1, .22, .34, x, r + .08, z, iron);
   }
   box(W - .16, .14, Lb + .1, 0, .71, 0, trim);                       // sills and floor
@@ -579,6 +584,33 @@ export function carGeometry(car, livery, gauge_m = 1.435) {
   return merged;
 }
 
+/**
+ * One of the car's two wheelsets on its own, its axle on x through the origin, so a running car
+ * turns them as it goes (Kevin, 2026-12-06: "the chicago city railway the wheels dont rotate"):
+ * the two spoked wheels (the owner, 2026-12-04), their hubs in the company's trim, and the axle.
+ */
+export function carWheelsetGeometry(car, livery, gauge_m = 1.435) {
+  const parts = [], r = car.wheel_d_m / 2, gx = gauge_m / 2;
+  const iron = new THREE.Color('#262422'), trim = new THREE.Color(livery.trim);
+  const paint = (g, color) => {
+    if (g.index) { const ng = g.toNonIndexed(); g.copy(ng); }
+    if (!g.getAttribute('uv')) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
+    const n = g.getAttribute('position').count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a[i * 3] = color.r; a[i * 3 + 1] = color.g; a[i * 3 + 2] = color.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g);
+  };
+  for (const x of [-gx, gx]) {
+    paint(spokedWheelGeometry(r, .07, { spokes: 8, seg: 14, hubSides: 6 }).translate(x, 0, 0), iron);
+    paint(new THREE.CylinderGeometry(r * .2, r * .2, .1, 8).rotateZ(Math.PI / 2).translate(x, 0, 0), trim);
+  }
+  paint(new THREE.CylinderGeometry(.045, .045, gauge_m + .1, 6).rotateZ(Math.PI / 2), iron);
+  const merged = mergeGeometries(parts, false);
+  for (const g of parts) g.dispose();
+  merged.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(merged.getAttribute('position').count).fill(1), 1));
+  merged.computeBoundingSphere();
+  return merged;
+}
+
 /** The car's lettering: the company on each letter board, the route on each dash. */
 export function letteringGeometry(car) {
   const Lb = car.body_m, P = car.platform_m, hw = car.width_m / 2;
@@ -603,7 +635,7 @@ export function letteringGeometry(car) {
  * back; five windows a side over a panel; a low arched roof with a baggage rail; the driver's box seat
  * at the front of the roof with its footboard and dash before it.
  */
-export function omnibusGeometry(bus, livery) {
+export function omnibusGeometry(bus, livery, { wheels = true } = {}) {
   const parts = [];
   const C = k => new THREE.Color(k);
   const body = C(livery.body), panel = C(livery.panel), trim = C(livery.trim), glass = C('#1a1e21'),
@@ -636,7 +668,8 @@ export function omnibusGeometry(bus, livery) {
   const L = bus.body_m, W = bus.width_m, hw = W / 2, y0 = bus.floor_m, yE = bus.eaves_m, yR = bus.roof_m;
   const [df, dr] = bus.wheel_d_m, zf = bus.wheelbase_m / 2 - .05, zr = -bus.wheelbase_m / 2 - .05, tx = bus.track_m / 2;
   // running gear: the axles, the wheels (the front pair under the body's front, the hind pair outside it)
-  for (const x of [-tx, tx]) { wheel(dr, x, zr); wheel(df, x * .82, zf); }
+  // T-3978: drawn here only for a still picture; a running omnibus turns its own (omnibusWheelGeometry)
+  if (wheels) for (const x of [-tx, tx]) { wheel(dr, x, zr); wheel(df, x * .82, zf); }
   cyl(.04, bus.track_m + .1, 0, dr / 2, zr, iron, 'x', 6);
   cyl(.04, bus.track_m * .82 + .1, 0, df / 2, zf, iron, 'x', 6);
   box(.9, .08, .5, 0, df / 2 + .12, zf, wood);                                     // the fore carriage
@@ -696,6 +729,38 @@ export function omnibusGeometry(bus, livery) {
   return merged;
 }
 
+/**
+ * T-3978 (Kevin, 2026-12-03: "the wheels do not rotate on that"): one of the omnibus's wheels on
+ * its own, its axle on x through the origin, so each can be turned as the omnibus goes: the iron
+ * tyre, the hub and twelve spokes, as omnibusGeometry draws them. Its places: omnibusWheelPlaces.
+ */
+export function omnibusWheelGeometry(d, livery) {
+  const parts = [], r = d / 2;
+  const iron = new THREE.Color('#262422'), wheelC = new THREE.Color(livery.panel);
+  const paint = (g, color) => {
+    if (g.index) { const ng = g.toNonIndexed(); g.copy(ng); }
+    const n = g.getAttribute('position').count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a[i * 3] = color.r; a[i * 3 + 1] = color.g; a[i * 3 + 2] = color.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g);
+  };
+  const tyre = new THREE.TorusGeometry(r - .03, .035, 6, 22); tyre.rotateY(Math.PI / 2); paint(tyre, iron);
+  const hub = new THREE.CylinderGeometry(r * .18, r * .18, .14, 10); hub.rotateZ(Math.PI / 2); paint(hub, wheelC);
+  for (let k = 0; k < 12; k++) {
+    const g = new THREE.BoxGeometry(.035, r - .08, .03);
+    g.translate(0, (r - .08) / 2, 0); g.rotateX(k * Math.PI / 6); paint(g, wheelC);
+  }
+  const merged = mergeGeometries(parts, false);
+  for (const g of parts) g.dispose();
+  merged.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(merged.getAttribute('position').count).fill(1), 1));
+  merged.computeBoundingSphere();
+  return merged;
+}
+/** Where the omnibus's four wheels turn: { x, z, r, d } in its frame (omnibusGeometry's running gear). */
+export function omnibusWheelPlaces(bus) {
+  const [df, dr] = bus.wheel_d_m, zf = bus.wheelbase_m / 2 - .05, zr = -bus.wheelbase_m / 2 - .05, tx = bus.track_m / 2;
+  return [-tx, tx].flatMap(x => [{ x, z: zr, d: dr, r: dr / 2 }, { x: x * .82, z: zf, d: df, r: df / 2 }]);
+}
+
 /** T-3898: the omnibus's lettering: the line's name on each letter board, its run on each lower panel. */
 export function omnibusLetteringGeometry(bus) {
   const L = bus.body_m, hw = bus.width_m / 2;
@@ -731,7 +796,7 @@ function letteringTexture(company, service, px, doc = globalThis.document) {
   c.strokeRect(px * .01, h * .04, px * .98, h * .42);
   c.font = `bold ${Math.round(h * .27)}px Georgia, 'Times New Roman', serif`;
   c.fillText(service.board, px / 2, h * .76, px * .9);
-  const t = new THREE.CanvasTexture(canvas);
+  const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
@@ -879,18 +944,19 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   const bodyMat = companyId => {
     if (!bodyMats.has(companyId)) {
       const m = new THREE.MeshStandardMaterial({ name: `horse-car:${companyId}`, vertexColors: true, roughness: .62 });
-      confidence?.patch?.(m); bodyMats.set(companyId, m);
+      weather(m, 'street');                // street dust and mud, faded and chipped paint, rust (weathering.js)
+      confidence?.patch?.(m); lightMaterial(m); bodyMats.set(companyId, m);  // T-4030: the night's light on the car
     }
     return bodyMats.get(companyId);
   };
   // each company's paint: the shape is painted grey; the company's colours are vertex colours of its own copy
-  const paintedGeom = new Map();
+  const paintedGeom = new Map(), busWheelGeom = new Map(), carWheelGeom = new Map();
   // T-3898: Parmelee's omnibuses (the file's `omnibus`) run beside the companies' cars
   const bus = doc.omnibus ?? null;
   const companyOf = service => (service.vehicle === 'omnibus' ? bus.proprietor : doc.companies[service.operator]);
   const geomFor = companyId => {
     if (paintedGeom.has(companyId)) return paintedGeom.get(companyId);
-    const g = bus && companyId === bus.operator ? omnibusGeometry(bus, bus.proprietor.livery) : carGeometry(car, doc.companies[companyId].livery, doc.gauge_m);
+    const g = bus && companyId === bus.operator ? omnibusGeometry(bus, bus.proprietor.livery, { wheels: false }) : carGeometry(car, doc.companies[companyId].livery, doc.gauge_m, { wheels: false });
     paintedGeom.set(companyId, g);
     return g;
   };
@@ -899,7 +965,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     if (!letterMats.has(service.id)) {
       const tex = letteringTexture(companyOf(service), service, detail() === 'light' || coarse ? 256 : 512);
       const m = new THREE.MeshStandardMaterial({ name: `horse-car-lettering:${service.id}`, map: tex, roughness: .6 });
-      confidence?.patch?.(m); letterMats.set(service.id, m);
+      confidence?.patch?.(m); lightMaterial(m); letterMats.set(service.id, m);
     }
     return letterMats.get(service.id);
   };
@@ -907,12 +973,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   const strapGeom = new THREE.BoxGeometry(1, 1, 1);
   strapGeom.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(strapGeom.getAttribute('position').count).fill(1), 1));
   const strapMat = new THREE.MeshStandardMaterial({ name: 'horse-car-harness', color: '#2a1d14', roughness: .7 });
-  confidence?.patch?.(strapMat);
+  confidence?.patch?.(strapMat); lightMaterial(strapMat);
   const collarGeom = new THREE.TorusGeometry(.3, .065, 8, 18);
   collarGeom.scale(.78, 1.12, 1);
   collarGeom.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(collarGeom.getAttribute('position').count).fill(1), 1));
   const collarMat = new THREE.MeshStandardMaterial({ name: 'horse-car-collar', color: '#3a2618', roughness: .55 });
-  confidence?.patch?.(collarMat);
+  confidence?.patch?.(collarMat); lightMaterial(collarMat);
 
   const lines = (doc.services ?? []).map(service => {
     const path = pathOf(service.loop, true);
@@ -1052,9 +1118,27 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const shadows = detail() === 'full' && !coarse;
     body.castShadow = shadows; body.receiveShadow = true;
     root.add(body, letters);
+    // T-3978: the omnibus's wheels, each its own mesh so it turns as the omnibus goes (placeBuilt)
+    const wheels = [];
+    if (line.omnibus) for (const w of omnibusWheelPlaces(bus)) {
+      const key = w.d.toFixed(3);
+      if (!busWheelGeom.has(key)) busWheelGeom.set(key, omnibusWheelGeometry(w.d, bus.proprietor.livery));
+      const m = new THREE.Mesh(busWheelGeom.get(key), bodyMat(service.operator));
+      m.position.set(w.x, w.r, w.z); m.castShadow = shadows; m.receiveShadow = true;
+      root.add(m); wheels.push({ mesh: m, r: w.r });
+    }
+    // the car's two wheelsets, each its own mesh so it turns as the car goes, which way it goes (placeBuilt)
+    if (!line.omnibus) {
+      if (!carWheelGeom.has(service.operator)) carWheelGeom.set(service.operator, carWheelsetGeometry(car, doc.companies[service.operator].livery, doc.gauge_m));
+      for (const z of [-car.wheelbase_m / 2, car.wheelbase_m / 2]) {
+        const m = new THREE.Mesh(carWheelGeom.get(service.operator), bodyMat(service.operator));
+        m.position.set(0, car.wheel_d_m / 2, z); m.castShadow = shadows; m.receiveShadow = true;
+        root.add(m); wheels.push({ mesh: m, r: car.wheel_d_m / 2 });
+      }
+    }
     const straps = new THREE.InstancedMesh(strapGeom, strapMat, STRAPS);
     straps.frustumCulled = false; straps.count = 0;
-    const out = { root, body, letters, straps, horses: [], leases: [], driver: null, conductor: null, coats: [] };
+    const out = { root, body, letters, straps, horses: [], leases: [], driver: null, conductor: null, coats: [], wheels, roll: 0 };
     group.add(root, straps);
     try {
       const T = await getTools();
@@ -1198,8 +1282,11 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     b.root.updateMatrixWorld(true);
     const dist = cameraPosition ? Math.hypot(cameraPosition.x - pose.e, cameraPosition.z + pose.n) : 0;
     let step = c.lastS == null ? 0 : Math.abs(pose.s - c.lastS);
-    if (line.omnibus && step > 50) step = 0;   // round the loop's start
+    if (step > 50) step = 0;   // round the loop's start (and a jump of the clock)
     c.lastS = pose.s;
+    // T-3978: the omnibus's wheels roll the way it goes, each by its own size; a horse car's the way
+    // it goes too, forwards on its +z end's leg and back on the other (`front`: it never turns)
+    if (b.wheels?.length) { b.roll += step * (pose.front ?? 1); for (const w of b.wheels) w.mesh.rotation.x = (b.roll / w.r) % (2 * Math.PI); }
     // the horses: on the track ahead of the car (or, at a stub, walked round to its other end)
     const fwd = { e: Math.sin(pose.yaw), n: -Math.cos(pose.yaw) };
     const leftOf = { e: -fwd.n, n: fwd.e };   // left of the facing
@@ -1437,6 +1524,52 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         warped: cells.reduce((a, x) => a + (x.warped?.visible ? Math.max(0, x.shown) : 0), 0),
         lines: lines.map(l => ({ id: l.service.id, single: l.single, cars: l.cars.length, period_s: Math.round(l.table.period) })), built };
     },
+    /**
+     * T-3978: the built cars and omnibuses a visitor near (e, n) could step onto (transit-ride.js):
+     * { id, kind, word, name, e, n, yaw, length, width, speed }.
+     */
+    boardable(e, n, r = 40) {
+      const out = [];
+      if (!running) return out;
+      for (const line of lines) for (const c of line.cars) {
+        const p = c.pose;
+        if (!c.built || !p || Math.hypot(p.e - e, p.n - n) > r) continue;
+        const bus_ = !!line.omnibus, vc = line.car ?? car;
+        const board = String(line.service.board ?? line.service.name ?? line.service.id);
+        out.push({ id: `horse-car:${c.id}`, kind: bus_ ? 'omnibus' : 'horsecar', word: bus_ ? 'omnibus' : 'horse car',
+          name: `${bus_ ? 'Omnibus' : 'Horse car'} · ${titleWords(board)}`, e: p.e, n: p.n, yaw: p.bodyYaw,
+          y: c.built.root.position.y, height: bus_ ? vc.roof_m : car.roof_m,
+          length: bus_ ? vc.body_m + .9 : car.body_m + 2 * car.platform_m, width: bus_ ? vc.track_m : car.width_m, speed: p.speed ?? 0 });
+      }
+      return out;
+    },
+    /**
+     * T-3978: where a visitor riding car `id` stands this frame: a horse car's back platform beside
+     * the conductor, the omnibus's box beside its driver. { e, n, y (their feet), heading, speed,
+     * halfWidth, seated } or null when the car is no longer drawn (out of service, out of reach).
+     */
+    seat(id) {
+      for (const line of lines) for (const c of line.cars) {
+        if (`horse-car:${c.id}` !== id) continue;
+        const b = c.built, p = c.pose;
+        if (!b || !p || !running) return null;
+        const bus_ = !!line.omnibus, vc = line.car ?? car;
+        const local = bus_ ? new THREE.Vector3(.3, vc.box_m - .25, vc.body_m / 2 - .42)
+          : new THREE.Vector3(.35 * p.front, .72, -p.front * (car.body_m / 2 + car.platform_m * .5));
+        const at = local.applyMatrix4(b.root.matrixWorld);
+        const de = Math.sin(p.yaw), dn = -Math.cos(p.yaw);
+        const heading = ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
+        return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_ };
+      }
+      return null;
+    },
+    /** Every car's place now ({ id, omnibus, built, e, n, speed }): for a stand or a test. */
+    places() {
+      const out = [];
+      for (const line of lines) for (const c of line.cars) if (c.pose) out.push({ id: c.id, omnibus: !!line.omnibus, built: !!c.built,
+        e: c.pose.e, n: c.pose.n, speed: c.pose.speed ?? 0 });
+      return out;
+    },
     /** The cars of a line nearest (e, n): for a stand or a test. */
     nearest(e, n) {
       let best = null;
@@ -1453,6 +1586,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       for (const cell of cells) { cell.mesh.geometry.dispose(); cell.bed?.geometry.dispose(); cell.warped?.geometry.dispose(); }
       trackMat.dispose(); pathMat.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose(); busLettering?.dispose();
       for (const g of paintedGeom.values()) g.dispose();
+      for (const g of busWheelGeom.values()) g.dispose();
+      for (const g of carWheelGeom.values()) g.dispose();
       for (const m of bodyMats.values()) m.dispose();
       for (const m of letterMats.values()) { m.map?.dispose(); m.dispose(); }
       tools?.then(T => { T.tack?.asset?.scene.traverse(n => { if (n.isMesh) { n.geometry.dispose(); n.material.dispose?.(); } }); }, () => {});

@@ -11,8 +11,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { createJaunts, stopPeople, hostIds, keptPeople, canNext } from '../renderers/web/js/jaunts.js';
-import { createJauntHosts, markOf } from '../renderers/web/js/jaunt-hosts.js';
+import { createJaunts, stopPeople, hostIds, keptPeople, canNext, hostsAhead, HOSTS_AHEAD } from '../renderers/web/js/jaunts.js';
+import { createJauntHosts, markOf, HOST_WAIT_MAX_S } from '../renderers/web/js/jaunt-hosts.js';
 import { createHumanDays } from '../renderers/web/js/human-days.js';
 
 const fixture = id => JSON.parse(fs.readFileSync(new URL(`../data/jaunts/_fixtures/fixture-${id}.json`, import.meta.url)));
@@ -496,6 +496,11 @@ console.log('PASS dayless handback survives unavailable/rejected/throwing routes
   ].join('\n')} })`, { Math, Number,
     PATH_TURN_DEG_S: Number(source.match(/export const PATH_TURN_DEG_S = ([0-9.]+);/)[1]),
     PATH_STAND_TURN_DEG: Number(source.match(/const PATH_STAND_TURN_DEG = ([0-9.]+);/)[1]),
+    // T-3553: a drawn figure's turn a frame is capped (turnLimit), and a walk ended on the ground stands on it.
+    GROUND_EPS_M: Number(source.match(/export const GROUND_EPS_M = ([0-9.]+);/)[1]),
+    turnLimit: vm.runInNewContext(`(${method('function turnLimit(actor, dt)', '\n}\n')}\n})`, {
+      PATH_TURN_DEG_S: Number(source.match(/export const PATH_TURN_DEG_S = ([0-9.]+);/)[1]),
+      TURN_FRAME_MAX_DEG: Number(source.match(/export const TURN_FRAME_MAX_DEG = ([0-9.]+);/)[1]), Math }),
     // The walk's own path helpers (Kevin 2026-11-29, no doubling back on a stoop), from the same source.
     ...vm.runInNewContext(`${source.match(/export const PATH_BACKTRACK_M[^\n]*\n/)[0].replace('export ', '')}
       ${method('export function smoothPathPoints', '\n}\n').replace('export ', '')}\n}
@@ -531,17 +536,45 @@ console.log('PASS dayless handback survives unavailable/rejected/throwing routes
     } else {
       assert.equal(firstArrival.waiting, true, 'first arrival render waits instead of presenting the absent guide\'s narration');
       assert(firstArrival.distance > 68);
-      for (let i = 0; i < 1300; i++) { if (charles.path) charles.followPath(.05); days.update(.05); hosts.update(.05); clock += .05; }
-      assert.equal(c.state.hostWaiting, true, 'the real guide is still approaching after 65 seconds on this synthetic detour');
-      assert.equal(readyAt, null);
-      while (charles.path && clock < 120) { charles.followPath(.05); days.update(.05); hosts.update(.05); clock += .05; }
-      assert.equal(c.state.hostWaiting, false, 'the actual path arrival releases narration');
-      assert(readyAt > 79 && readyAt < 80, `actual approach time ${readyAt}`);
+      // The owner, 2026-12-07 ("none of the jaunts should make you wait for the person to show"):
+      // a stop waits HOST_WAIT_MAX_S at most; the guide still on the way walks the rest (no pop).
+      const far = Math.hypot(charles.e - mark.e, charles.n - mark.n);
+      for (let i = 0; i < Math.ceil(HOST_WAIT_MAX_S / .05) + 2; i++) { if (charles.path) charles.followPath(.05); days.update(.05); hosts.update(.05); clock += .05; }
+      assert.equal(c.state.hostWaiting, false, 'the stop begins once the backstop has passed');
+      assert(readyAt !== null && readyAt <= HOST_WAIT_MAX_S + .1, `the stop began at ${readyAt} s`);
+      const left = Math.hypot(charles.e - mark.e, charles.n - mark.n);
+      assert(left > 0 && left < far, 'the guide is still walking up, not put at the mark');
       assert.equal(canNext(c.state), true, 'the visitor may continue rather than being trapped waiting');
     }
     c.end();
   }
 }
-console.log('PASS real-path visible-host narration waits for arrival; hidden handoff is ready in its first render');
+console.log('PASS a visible guide on the way holds a stop at most HOST_WAIT_MAX_S, still walking up; hidden handoff is ready in its first render');
+
+// ---- the owner, 2026-12-07: the hosts of the stops ahead are already out at their marks ----
+{
+  const s0 = { id: 'a', next: 'b', hosts: [{ person: 'john', local_e: 1, local_n: 2 }] };
+  const s1 = { id: 'b', next: 'c', hosts: [{ person: 'frances', local_e: 3, local_n: 4 }] };
+  const s2 = { id: 'c', next: 'd', hosts: [{ person: 'mattie', local_e: 5, local_n: 6 }] };
+  const s3 = { id: 'd', next: 'e', hosts: [{ person: 'kate', local_e: 7, local_n: 8 }] };
+  const s4 = { id: 'e', hosts: [{ person: 'august', local_e: 9, local_n: 9 }] };
+  const j = { stops: [s0, s1, s2, s3, s4] };
+  const at0 = { jaunt: j, visited: [{ id: 'a' }], stopIndex: 0, phase: 'atStop' };
+  assert.deepEqual(hostsAhead(at0).map(x => x.id), ['b', 'c', 'd'].slice(0, HOSTS_AHEAD), 'the next stops with hosts, nearest first');
+  assert.ok(keptPeople(at0).includes('frances'), 'a host ahead is kept in the scene (the crowd hold does not hide her)');
+  const fr = figure('frances'), jo = figure('john');
+  const humans = { get: id => ({ frances: fr, john: jo })[id] ?? null };
+  const h = createJauntHosts({ humans, router: planned, visitor: () => ({ e: 0, n: 10 }) });
+  h.sync(s0.hosts, { stand: { e: 0, n: 10 }, arrived: true, ahead: [{ hosts: s1.hosts, stand: { e: 3, n: 10 } }] });
+  assert.ok(fr.path, 'the next stop’s host sets out for her mark while the visitor is at this one');
+  assert.deepEqual(h.waiting, ['john'], 'only the stop at hand is waited for');
+  fr.arrive();
+  assert.equal(fr.heading, 0, 'she stands turned to her own stop’s stand');
+  const g = figure.greets;
+  h.sync(s1.hosts, { stand: { e: 3, n: 10 }, arrived: true });
+  assert.deepEqual(h.waiting, [], 'arriving, she is already there: no wait');
+  assert.equal(figure.greets, g + 1, 'and greets the visitor');
+}
+console.log('PASS the hosts of the stops ahead set out early and stand ready; only the stop at hand is waited for');
 
 console.log('JAUNT HOSTS PASS');

@@ -1,0 +1,319 @@
+{
+  "id": "rescue_hook_ladder_1871",
+  "name": "Rescue Hook and Ladder House, Chicago Avenue",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "engine_house",
+    "confidence": "attested",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Rescue Hook and Ladder No. 3 (John H. Green, foreman). No. 38 Chicago Avenue (Andreas: No. 36)."
+  },
+  "built": {
+    "value": 1871,
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "In use there by 1871: the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'West Chicago Av.' (p. 23): old 36 E = new 511."
+  },
+  "research_note": "RESCUE HOOK AND LADDER HOUSE, CHICAGO AVENUE, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Rescue Hook and Ladder No. 3 (John H. Green, foreman). No. 38 Chicago Avenue (Andreas: No. 36). Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'West Chicago Av.' (p. 23): old 36 E = new 511; vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+  "phases": [
+    {
+      "id": "engine_house_1871",
+      "documented_range": {
+        "from": "1871-01-01",
+        "to": "1871-10-09",
+        "confidence": "inferred",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ],
+        "note": "Standing by 1871 (inferred) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+      },
+      "position": {
+        "utm_e": 446876.594,
+        "utm_n": 4638458.208,
+        "rotation_deg": 180.0,
+        "symbolic_location": "South side of Chicago Avenue near Larrabee Street.",
+        "confidence": "inferred",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ],
+        "note": "No. 38 Chicago Avenue (the directory); Andreas: organised 24 January 1871 'at No. 36 Chicago Avenue'. The 1909 table gives old 36 as new 511 West, south side. Its middle stands at local E -196.1 N 1062.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            -4.5,
+            -13.0
+          ],
+          [
+            4.5,
+            -13.0
+          ],
+          [
+            4.5,
+            13.0
+          ],
+          [
+            -4.5,
+            13.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ],
+        "note": "9.0 m across the front by 26.0 m deep: the period's type for its use, reconstructed."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "blocks": [
+              {
+                "name": "the truck house: the long ladder truck's floor and the company's rooms over it",
+                "box": [
+                  -4.5,
+                  -13.0,
+                  4.5,
+                  13.0
+                ],
+                "storeys": [
+                  5.2,
+                  4.3
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "water_table": 0.35,
+                "belts": [
+                  1
+                ],
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 0.55,
+                  "brackets": 0.55
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "parapet": 0.8,
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "at": [
+                        4.5
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_round",
+                        "w": 3.4,
+                        "h": 4.3,
+                        "sill": 0.0,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.0,
+                        "h": 2.3,
+                        "sill": 0.9,
+                        "hood": "cornice",
+                        "bays": {
+                          "at": [
+                            1.7,
+                            4.5,
+                            7.3
+                          ]
+                        }
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 0.35,
+                        "w": 0.7,
+                        "proj": 0.12
+                      },
+                      {
+                        "s": 8.65,
+                        "w": 0.7,
+                        "proj": 0.12
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 2.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 0.9,
+                        "h": 1.9,
+                        "sill": 1.6,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 0.9,
+                        "h": 2.1,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 2.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 0.9,
+                        "h": 1.9,
+                        "sill": 1.6,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 0.9,
+                        "h": 2.1,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "at": [
+                        4.5
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.6,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 0.9,
+                        "h": 2.1,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "towers": [
+              {
+                "name": "the bell tower over the front",
+                "at": [
+                  0.0,
+                  -10.8
+                ],
+                "z0": 10.3,
+                "plan": "square",
+                "wall": "brick_red",
+                "stages": [
+                  {
+                    "w": 2.6,
+                    "h": 1.6,
+                    "cornice": true,
+                    "cornice_proj": 0.15
+                  },
+                  {
+                    "w": 2.6,
+                    "h": 2.8,
+                    "openings": {
+                      "kind": "round",
+                      "w": 0.9,
+                      "h": 1.9,
+                      "sill": 0.5,
+                      "hood": "none",
+                      "count": 1
+                    },
+                    "cornice": true,
+                    "cornice_proj": 0.3
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.4,
+                  "covering": "tin"
+                },
+                "finial": 0.7
+              }
+            ],
+            "chimneys": [
+              {
+                "at": [
+                  3.6,
+                  11.0
+                ],
+                "z0": 9.5,
+                "h": 2.2,
+                "w": 0.7,
+                "d": 0.9,
+                "material": "brick_wall",
+                "cap": true,
+                "cap_material": "stone_trim"
+              }
+            ],
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+            },
+            "note": "No picture of this building is read: its form is the period's type for a engine house at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+            "sources": [
+              "edwards_chicago_directory_1871",
+              "andreas_1885_v2"
+            ]
+          },
+          "confidence": "reconstructed",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1885_v2"
+          ],
+          "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+        }
+      }
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by James Kinzie, 28 September 1830",
+    "confidence": "reconstructed",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE MARGIN IS ONLY 30 m, which is inside the working horizontal uncertainty of the georeference (about 20 m) doubled, so the grade drops a tier: the tract is right if the constructed line is, and nothing here proves the line to better than that. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "E2NW of section 09, T39N R14E",
+    "entries": [
+      "ls0053"
+    ],
+    "date_purchased": "1830-09-28",
+    "type_of_sale": "canal land sale",
+    "margin_m": 30.1,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

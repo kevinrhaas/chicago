@@ -1,0 +1,1033 @@
+{
+ "id": "holy_family_church_1871",
+ "name": "Church of the Holy Family (Jesuit), Twelfth and May Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "'HOLY FAMILY- 12th, cor. May. Res. 433 W. 12th. Very Rev. Arnold Damen, S. J., superior' (Edwards's 1871 directory, Catholic churches)."
+ },
+ "built": {
+  "value": 1860,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Corner-stone blessed 25 August 1857, dedicated 15 August 1860 (Andreas vol. 2, p. 403)."
+ },
+ "research_note": "THE CHURCH OF THE HOLY FAMILY, built by T-4005 for the 1871 scene: the Jesuits' church on Twelfth Street at May Street, its corner-stone blessed 25 August 1857 and dedicated 15 August 1860 (Andreas vol. 2, p. 403), a church 'of plain Gothic style' seating two thousand (p. 402). Transepts were added in 1862 and the nave lengthened to 180 feet with a new front in 1866; the tall tower, 236 feet, came only in 1874 (Wikipedia; the parish's architectural notes), so the 1871 church stands here without it. Andreas's engraving (p. 401) draws it after the tower was built. It replaces the landmark massing holy_family_twelfth_may in 1871. The church before its tower is drawn in the lithograph 'Jesuite Church' published by Jevne & Almini (loc_jevne_almini_jesuite_church_plate, found by T-4024): its front then stood between two square corner towers. The church is built to it through a solved camera (T-4024).",
+ "phases": [
+  {
+   "id": "church_1866_1871",
+   "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871",
+     "holy_family_parish_architectural_notes"
+    ],
+    "note": "Dedicated 15 August 1860 (Andreas vol. 2, p. 403); its nave lengthened to the south with a new front in 1866 (the parish's architectural notes), which is the state built here; listed at '12th, cor. May' in Edwards's 1871 directory. Its tower followed in 1874. The scene's phase ends with the fire, which it survived."
+   },
+   "build_note": "Built T-4005 (2026-12-04): replaces the landmark massing holy_family_twelfth_may in 1871 (kept for 1904); read off the Andreas engraving without its 1874 tower (no camera solved). Rebuilt T-4024 (2026-12-06) to the lithograph 'Jesuite Church' (loc_jevne_almini_jesuite_church_plate) through its solved camera (data/reference_views/holy_family_church_1871/): the twin-towered front it had before 1874.",
+   "history": "Father Arnold Damen's Jesuit church, begun in 1857 on open prairie, became one of the largest congregations in the city. The fire of October 1871 started about a mile to its east and burned away from it.",
+   "position": {
+    "utm_e": 445654.67,
+    "utm_n": 4635210.84,
+    "rotation_deg": 359.06,
+    "symbolic_location": "North side of Twelfth Street at the north-east corner of May Street.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'HOLY FAMILY- 12th, cor. May' (Edwards 1871); 'on Twelfth Street, between May Street and Blue Island Avenue' (Andreas vol. 2, p. 403). Its front 0.5 m inside Twelfth Street's north building line on the 1871 plan (20 m with 2.5 m walks); its west transept on May Street's east building line, May Street taken at 1132 west on the address grid between the plan's Halsted and Ashland lines (as tools/build_landmarks.py does) with a 66-ft street's half-width, the plan not drawing it. The footprint's origin is local E -1418.03 N -2184.96.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 scene's street lines and the address grid at the corner the directory names; no traced footprint of the church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      8.36,
+      0.0
+     ],
+     [
+      34.26,
+      0.0
+     ],
+     [
+      34.26,
+      38.4
+     ],
+     [
+      42.62,
+      38.4
+     ],
+     [
+      42.62,
+      50.4
+     ],
+     [
+      34.26,
+      50.4
+     ],
+     [
+      34.26,
+      54.9
+     ],
+     [
+      8.36,
+      54.9
+     ],
+     [
+      8.36,
+      50.4
+     ],
+     [
+      0.0,
+      50.4
+     ],
+     [
+      0.0,
+      38.4
+     ],
+     [
+      8.36,
+      38.4
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "loc_jevne_almini_jesuite_church_plate",
+     "wikipedia_holy_family_church_chicago"
+    ],
+    "note": "85 feet (25.9 m) wide and, after 1866, 180 feet (54.9 m) long (Wikipedia, 'Holy Family Catholic Church (Chicago)'); the transepts 42.6 m across as the lithograph's solved camera reads them (Wikipedia gives 125 ft, 38.1 m; L-1871-picture-hunt-T-4024), the west transept's end kept on May Street's building line; the transepts' 12 m depth and their place toward the chancel are reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district: the fire crossed the West Division only south of Van Buren Street and east of Jefferson Street (Andreas vol. 2, pp. 717-718), and this building stood after it."
+      },
+      "blocks": [
+       {
+        "name": "the west tower of the front",
+        "box": [
+         8.36,
+         0.0,
+         16.26,
+         7.9
+        ],
+        "storeys": [
+         1.5,
+         11.5,
+         9.0,
+         7.5
+        ],
+        "wall": "brick_red",
+        "water_table": 0.6,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 2.0,
+         "eave": 0.3,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "levels": [
+           1.5,
+           11.5,
+           9.0,
+           7.5
+          ],
+          "bays": {
+           "at": [
+            3.95
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 4.6,
+            "sill": 3.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.4,
+            "h": 6.8,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.5,
+            "h": 1.3,
+            "sill": 4.6,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.0,
+              3.3,
+              4.6,
+              5.9
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.35,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           },
+           {
+            "s": 7.55,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           }
+          ]
+         },
+         "E": {
+          "levels": [
+           1.5,
+           11.5,
+           9.0,
+           7.5
+          ],
+          "bays": {
+           "at": [
+            3.95
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 4.6,
+            "sill": 3.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.4,
+            "h": 6.8,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.5,
+            "h": 1.3,
+            "sill": 4.6,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.0,
+              3.3,
+              4.6,
+              5.9
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.35,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           },
+           {
+            "s": 7.55,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           }
+          ]
+         },
+         "W": {
+          "levels": [
+           1.5,
+           11.5,
+           9.0,
+           7.5
+          ],
+          "bays": {
+           "at": [
+            3.95
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 4.6,
+            "sill": 3.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.4,
+            "h": 6.8,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.5,
+            "h": 1.3,
+            "sill": 4.6,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.0,
+              3.3,
+              4.6,
+              5.9
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.35,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           },
+           {
+            "s": 7.55,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           }
+          ]
+         },
+         "N": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "One of the two square towers either side of the front as the lithograph draws them before the tower of 1874: a lancet in the lower stage, a tall louvred belfry lancet, a small arcade under the cornice, gabled pinnacles at the corners and a low cap; their height is read through the solved camera."
+       },
+       {
+        "name": "the east tower of the front",
+        "box": [
+         26.36,
+         0.0,
+         34.26,
+         7.9
+        ],
+        "storeys": [
+         1.5,
+         11.5,
+         9.0,
+         7.5
+        ],
+        "wall": "brick_red",
+        "water_table": 0.6,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 2.0,
+         "eave": 0.3,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "levels": [
+           1.5,
+           11.5,
+           9.0,
+           7.5
+          ],
+          "bays": {
+           "at": [
+            3.95
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 4.6,
+            "sill": 3.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.4,
+            "h": 6.8,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.5,
+            "h": 1.3,
+            "sill": 4.6,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.0,
+              3.3,
+              4.6,
+              5.9
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.35,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           },
+           {
+            "s": 7.55,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           }
+          ]
+         },
+         "E": {
+          "levels": [
+           1.5,
+           11.5,
+           9.0,
+           7.5
+          ],
+          "bays": {
+           "at": [
+            3.95
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 4.6,
+            "sill": 3.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.4,
+            "h": 6.8,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.5,
+            "h": 1.3,
+            "sill": 4.6,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.0,
+              3.3,
+              4.6,
+              5.9
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.35,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           },
+           {
+            "s": 7.55,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           }
+          ]
+         },
+         "W": {
+          "levels": [
+           1.5,
+           11.5,
+           9.0,
+           7.5
+          ],
+          "bays": {
+           "at": [
+            3.95
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 4.6,
+            "sill": 3.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.4,
+            "h": 6.8,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.5,
+            "h": 1.3,
+            "sill": 4.6,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.0,
+              3.3,
+              4.6,
+              5.9
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.35,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           },
+           {
+            "s": 7.55,
+            "w": 0.7,
+            "proj": 0.35,
+            "joints": false
+           }
+          ]
+         },
+         "N": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "One of the two square towers either side of the front as the lithograph draws them before the tower of 1874: a lancet in the lower stage, a tall louvred belfry lancet, a small arcade under the cornice, gabled pinnacles at the corners and a low cap; their height is read through the solved camera."
+       },
+       {
+        "name": "the nave's gabled front between the towers",
+        "box": [
+         16.26,
+         0.0,
+         26.36,
+         1.5
+        ],
+        "storeys": [
+         1.5,
+         8.0,
+         8.0
+        ],
+        "wall": "brick_red",
+        "water_table": 0.6,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.2,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 10.0,
+         "eave": 0.3,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "levels": [
+           1.5,
+           5.4,
+           7.8,
+           2.8
+          ],
+          "bays": {
+           "at": [
+            5.05
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "door_pointed",
+            "w": 2.0,
+            "h": 4.6,
+            "sill": 0.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.3,
+              5.05,
+              7.8
+             ]
+            }
+           },
+           {
+            "kind": "pointed",
+            "w": 3.4,
+            "h": 7.0,
+            "sill": 0.5,
+            "hood": "arch"
+           },
+           {
+            "kind": "oculus",
+            "w": 2.2,
+            "h": 2.2,
+            "sill": 0.3,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": "blank",
+         "W": "blank",
+         "N": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "The nave's front between the towers as the lithograph draws it: the three-arched porch, the great pointed window over it and the round light in the gable, the gable rising to a pinnacle and cross."
+       },
+       {
+        "name": "the nave and aisles under one roof",
+        "box": [
+         8.36,
+         7.9,
+         34.26,
+         54.9
+        ],
+        "storeys": [
+         1.5,
+         12.7
+        ],
+        "wall": "brick_red",
+        "water_table": 0.6,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 9.5,
+         "eave": 0.3,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            3.8,
+            11.4,
+            19.0,
+            26.6,
+            44.8
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.8,
+            "sill": 0.35,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.0,
+            "h": 7.6,
+            "sill": 2.2,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 7.6,
+            "w": 0.8,
+            "proj": 0.5,
+            "joints": false
+           },
+           {
+            "s": 15.2,
+            "w": 0.8,
+            "proj": 0.5,
+            "joints": false
+           },
+           {
+            "s": 22.8,
+            "w": 0.8,
+            "proj": 0.5,
+            "joints": false
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            3.8,
+            11.4,
+            19.0,
+            26.6,
+            44.8
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.8,
+            "sill": 0.35,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.0,
+            "h": 7.6,
+            "sill": 2.2,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 7.6,
+            "w": 0.8,
+            "proj": 0.5,
+            "joints": false
+           },
+           {
+            "s": 15.2,
+            "w": 0.8,
+            "proj": 0.5,
+            "joints": false
+           },
+           {
+            "s": 22.8,
+            "w": 0.8,
+            "proj": 0.5,
+            "joints": false
+           }
+          ]
+         },
+         "S": "blank",
+         "N": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "The church's body under one long roof, its side of pointed windows between buttresses as the lithograph draws the east side; the west side is built as the east (reconstructed), the eave height read through the solved camera."
+       },
+       {
+        "name": "the transepts",
+        "box": [
+         0.0,
+         38.4,
+         42.62,
+         50.4
+        ],
+        "storeys": [
+         1.5,
+         8.6,
+         8.6
+        ],
+        "wall": "brick_red",
+        "water_table": 0.6,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.4,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 13.7,
+         "eave": 0.3,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "levels": [
+           1.5,
+           17.2
+          ],
+          "bays": {
+           "at": [
+            6.0
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 4.2,
+            "h": 10.5,
+            "sill": 2.6,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.4,
+            "w": 0.8,
+            "proj": 0.5,
+            "joints": false
+           },
+           {
+            "s": 11.6,
+            "w": 0.8,
+            "proj": 0.5,
+            "joints": false
+           }
+          ]
+         },
+         "W": {
+          "levels": [
+           1.5,
+           17.2
+          ],
+          "bays": {
+           "at": [
+            6.0
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 4.2,
+            "h": 10.5,
+            "sill": 2.6,
+            "hood": "arch"
+           }
+          ]
+         },
+         "S": "blank",
+         "N": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate",
+         "wikipedia_holy_family_church_chicago"
+        ],
+        "note": "The transepts added in 1862, taller than the body, each end with a great pointed window between buttresses as the lithograph draws the east one. Their span, 42.6 m across, is read through the solved camera; Wikipedia gives 125 ft (38.1 m), which the lithograph's camera fit does not hold (L-1871-picture-hunt-T-4024)."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the pinnacle and cross on the gable",
+        "at": [
+         21.31,
+         0.75
+        ],
+        "z0": 27.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.9,
+          "h": 3.6,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "finial": 1.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "The tall pinnacle with its cross on the gable's apex, as the lithograph draws it."
+       }
+      ],
+      "note": "The church of 1860, lengthened to the south with a new front in 1866 and widened by transepts in 1862, as it stood before its tower: the front read off the engraving 'Church of the Holy Family' in Andreas vol. 2, p. 401 (drawn after the tower of 1874 was built) with that tower left out and the east aisle's front built as the west one's. Its sizes are the parish's and Wikipedia's (85 feet wide, 180 long, 125 across the transepts); its heights are read off the engraving against the 85-foot front. Reconstructed: the east front, the transepts' place, the side windows and the brick's colour.",
+      "sources": [
+       "andreas_1885_v2_west_division_plates",
+       "andreas_1885_v2",
+       "wikipedia_holy_family_church_chicago",
+       "holy_family_parish_architectural_notes"
+      ],
+      "finials": [
+       {
+        "at": [
+         8.36,
+         0,
+         29.5
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "A gabled corner pinnacle on the tower's top, as the lithograph draws them."
+       },
+       {
+        "at": [
+         16.26,
+         0,
+         29.5
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "A gabled corner pinnacle on the tower's top, as the lithograph draws them."
+       },
+       {
+        "at": [
+         8.36,
+         7.9,
+         29.5
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "A gabled corner pinnacle on the tower's top, as the lithograph draws them."
+       },
+       {
+        "at": [
+         16.26,
+         7.9,
+         29.5
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "A gabled corner pinnacle on the tower's top, as the lithograph draws them."
+       },
+       {
+        "at": [
+         26.36,
+         0,
+         29.5
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "A gabled corner pinnacle on the tower's top, as the lithograph draws them."
+       },
+       {
+        "at": [
+         34.26,
+         0,
+         29.5
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "A gabled corner pinnacle on the tower's top, as the lithograph draws them."
+       },
+       {
+        "at": [
+         26.36,
+         7.9,
+         29.5
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "A gabled corner pinnacle on the tower's top, as the lithograph draws them."
+       },
+       {
+        "at": [
+         34.26,
+         7.9,
+         29.5
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "loc_jevne_almini_jesuite_church_plate"
+        ],
+        "note": "A gabled corner pinnacle on the tower's top, as the lithograph draws them."
+       }
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2",
+      "andreas_1885_v2_west_division_plates",
+      "holy_family_parish_architectural_notes",
+      "loc_jevne_almini_jesuite_church_plate",
+      "wikipedia_holy_family_church_chicago"
+     ],
+     "note": "The 1871 church read off the lithograph 'Jesuite Church' (Jevne & Almini), which shows it before its tower of 1874, through its solved camera; see the research note."
+    }
+   }
+  }
+ ]
+}

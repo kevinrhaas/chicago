@@ -752,16 +752,46 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # the shared rows.
 # 1215 -> 1214 on 2026-12-02 (T-1938): the Reid coach house draft is excluded from the
 # 1904 scene because the National Register nomination dates it to 1910.
+# 1214 -> 1215 on 2026-12-04 (T-3944): the North-Western's Wells Street depot from Carbutt's
+# photographs, a structure on the 1871 landmark archetype, restaling on none of the shared rows.
+# 1215 -> 1219 on 2026-12-04 (T-3955): Wood's Museum, the fronts either side of it and the
+# Matteson House from the Chicago Illustrated plate, four structures on the same archetype.
+# 1219 -> 1239 on 2026-12-04 (T-3955): twenty more 1871 buildings from the Chicago
+# Illustrated plates and the stereographs (churches, freight depots, the Marine Bank, Park Row),
+# on the same archetype.
+# 1239 -> 1240 on 2026-12-04 (T-3996): the Michigan Southern and Rock Island passenger depot
+# from its Chicago Illustrated plate, in its block between Jackson and Van Buren streets,
+# on the same archetype.
+# 1240 -> 1279 on 2026-12-04 (T-3955): the 1871 city's engine, hook-and-ladder and hose houses,
+# police stations, the City Bridewell and its hospitals, thirty-nine structures on the same
+# archetype, restaling on none of the shared rows.
+# 1279 -> 1283 on 2026-12-04 (T-4005, south division): St. Mary's, First Presbyterian, the
+# Methodist Church Block and the Honore Block, four South Division buildings of the bird's-eye
+# views on the same archetype.
+# 1283 -> 1289 on 2026-12-04 (T-4005, west division): First Congregational, Holy Family and
+# St. Ignatius College, St. Patrick's, Union Park Congregational and the People's Gas works,
+# six West Division buildings of the bird's-eye views on the same archetype.
+# 1289 -> 1293 on 2026-12-04 (T-4005, north division): the Cathedral of the Holy Name,
+# the New England Church, St. Joseph's and Lill & Diversey's brewery, four North Division
+# buildings of the bird's-eye views on the same archetype.
+# 1293 -> 1383 on 2026-12-04 (T-3955): the 1871 city's public and parish schools, asylums and
+# homes, North Market Hall and its named livery stables, ninety structures on the same archetype,
+# restaling on none of the shared rows.
+# 1383 -> 1385 (T-4027). Jackson Park adds a ground and water mesh. The fair
+# recipe tracks its emitter, the vector helpers, and the shared Mesh methods.
+# 1385 -> 1387 (T-4028). Burnham Park adds two assets through the same recipe.
+# Each adds one to the fair emitter, terrain vector and shared mesh reaches.
 STATED = {
-    "assets": 1214,
+    "assets": 1387,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
         "generators/common/phases.py": 0,
         "generators/emit.py": 814,
         "generators/build.py": 0,
-        "generators/terrain_gen.py": 6,
-        "generators/city_1871_emit.py": 2,
+        "generators/terrain_gen.py": 10,
+        "generators/city_1871_emit.py": 6,
+        "generators/fair_terrain_emit.py": 4,
         "generators/archetypes/pier_crib.py": 3,
     },
     "layers_drawn_at_load": 10,
@@ -825,7 +855,7 @@ def load(path: Path):
 def restale_reach() -> tuple[dict, int, list]:
     """Per candidate edit site, how many committed assets its bytes are hashed into.
 
-    The reach is not read off the files — it is read off the two hashing recipes,
+    The reach is not read off the files — it is read off the hashing recipes,
     which is the only reading that cannot go stale behind them:
 
       * `mesh_inputs._code_shas(archetype)` names what a STRUCTURE asset's hash
@@ -835,6 +865,8 @@ def restale_reach() -> tuple[dict, int, list]:
       * The independent `city_1871_emit.inputs_sha()` recipe hashes its own
         module as code, plus the plan and datum as data. Its terrain must not
         be attributed to the legacy terrain recipe merely because it is ground.
+      * The fair branch of `terrain_inputs.terrain_inputs_doc()` hashes the fair
+        emitter, the terrain vector helpers, and the 1871 Mesh methods and palette.
 
     So a site's reach is the count of assets whose recipe names it.
     """
@@ -864,6 +896,8 @@ def restale_reach() -> tuple[dict, int, list]:
                 continue
         elif entry.get("generator") == "generators/city_1871_emit.py":
             names = ("city_1871_emit.py",)
+        elif entry.get("generator") == "generators/fair_terrain_emit.py":
+            names = ("fair_terrain_emit.py", "terrain_gen.py", "city_1871_emit.py")
         elif entry.get("terrain_epoch"):
             names = terrain_inputs._code_shas()           # noqa: SLF001
         else:

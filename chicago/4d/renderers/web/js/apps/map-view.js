@@ -21,6 +21,7 @@ import { mountFireClockEntry } from '../fire-clock-entry.js';
 import { metFound, placeIndex, sceneTitle } from '../met-found.js';
 import { metFoundRow } from '../met-found-view.js';
 import { t } from '../strings/index.js';
+import '../strings/guide-me.js';
 
 export const GRADES = Object.freeze(['attested', 'inferred', 'reconstructed']);
 const GRADE_LABEL = Object.freeze({ attested: 'Attested', inferred: 'Inferred', reconstructed: 'Reconstructed' });
@@ -180,9 +181,15 @@ export function mount(el, ctx = {}) {
   const psub = make('span', 'nav-sub');
   const go = make('button', 'nav-key nav-map-go', 'Go');
   go.type = 'button';
+  // T-4031: beside Go, Guide me: the visitor walks, and the way is drawn on both maps.
+  const guideKey = make('button', 'nav-key nav-map-guide', t('guideme.map.key'));
+  guideKey.type = 'button';
+  guideKey.hidden = typeof ctx.actions?.guideTo !== 'function';
   const pk = make('span', 'nav-k', 'On the map');
   pk.setAttribute('role', 'heading'); pk.setAttribute('aria-level', '3'); // T-3671 (WCAG 1.3.1)
-  preview.append(pk, pname, psub, go);
+  const keys = make('div', 'nav-map-keys');
+  keys.append(go, guideKey);
+  preview.append(pk, pname, psub, keys);
 
   const foot = make('p', 'nav-sub nav-map-foot');
   // The preview sits right under the map, so Go is in reach at HALF on a phone.
@@ -192,6 +199,64 @@ export function mount(el, ctx = {}) {
   // T-3816: the Great Fire in free roam, on a clock the visitor runs (1871 only).
   if (ctx.actions?.fireRoam?.available) mountFireClockEntry(el, ctx);
 
+  const businesses = api.destinations?.targets?.filter(row => row.directory) ?? [];
+  let businessOn = false, pins = [], matches = [], selectedFirm = null;
+  const businessToggle = make('button', 'nav-map-toggle', 'Business listings');
+  businessToggle.type = 'button';
+  businessToggle.setAttribute('aria-pressed', 'false');
+  const controls = make('div', 'nav-block nav-map-businesses');
+  controls.hidden = true;
+  const query = make('input', 'nav-map-filter');
+  query.type = 'search'; query.placeholder = 'Firm, trade or old address';
+  query.setAttribute('aria-label', 'Filter business listings');
+  const choices = make('select', 'nav-map-firms');
+  choices.setAttribute('aria-label', 'Choose a business listing');
+  const inspect = make('button', 'nav-key', 'Directory record');
+  inspect.type = 'button';
+  const visit = make('button', 'nav-key', 'Go to storefront');
+  visit.type = 'button';
+  const note = make('p', 'nav-sub');
+  note.setAttribute('aria-live', 'polite');
+  function selectFirm() {
+    selectedFirm = matches.find(r => r.id === choices.value);
+    inspect.disabled = !selectedFirm;
+    visit.textContent = selectedFirm?.directory?.research?.modeled_structure_id ? 'Go to modeled stable' : 'Go to storefront';
+    visit.disabled = !selectedFirm || !api.destinations.resolve(selectedFirm);
+    note.textContent = selectedFirm?.sub ?? (matches.length + ' listings');
+  }
+  function listFirms(rows) {
+    choices.replaceChildren();
+    const label = make('option', '', rows.length ? 'Choose a listing (' + rows.length + ')' : 'No matching listings');
+    label.value = '';
+    choices.append(label);
+    for (const row of rows) {
+      const option = make('option', '', row.label + ' · ' + row.directory.address);
+      option.value = row.id;
+      choices.append(option);
+    }
+    if (rows.length === 1) choices.value = rows[0].id;
+    selectFirm();
+  }
+  function filterFirms() {
+    matches = api.destinations.search(query.value, {kind:'business'}).filter(row => row.directory);
+    listFirms(matches);
+    paint();
+  }
+  if (businesses.length) {
+    controls.append(query, choices, inspect, visit, note);
+    bar.append(businessToggle);
+    el.append(controls);
+    businessToggle.addEventListener('click', () => {
+      businessOn = !businessOn;
+      businessToggle.setAttribute('aria-pressed', String(businessOn));
+      controls.hidden = !businessOn;
+      if (businessOn) filterFirms(); else paint();
+    });
+    query.addEventListener('input', filterFirms);
+    choices.addEventListener('change', selectFirm);
+    inspect.addEventListener('click', () => selectedFirm && ctx.actions?.inspectBusiness?.(selectedFirm.id));
+    visit.addEventListener('click', () => selectedFirm && ctx.actions?.goToBusiness?.(selectedFirm.id));
+  }
   let legendOn = false;
   try { legendOn = win.localStorage?.getItem(LEGEND_KEY) === '1'; } catch { /* a convenience */ }
   let zoom = 'near';
@@ -288,6 +353,26 @@ export function mount(el, ctx = {}) {
       }
       g.restore();
     }
+    if (businessOn) {
+      const cells = new Map();
+      for (const row of matches) {
+        if (!Number.isFinite(row.mapE) || !Number.isFinite(row.mapN)) continue;
+        const [x, y] = toPx(row.mapE, row.mapN);
+        if (x < 0 || y < 0 || x > fit.w || y > fit.h) continue;
+        const key = Math.floor(x / 24) + ',' + Math.floor(y / 24);
+        if (!cells.has(key)) cells.set(key, { x, y, rows: [] });
+        cells.get(key).rows.push(row);
+      }
+      pins = [...cells.values()];
+      g.save();
+      for (const pin of pins) {
+        g.beginPath(); g.arc(pin.x, pin.y, 9, 0, Math.PI * 2);
+        g.fillStyle = '#173e44'; g.fill(); g.strokeStyle = '#fff'; g.stroke();
+        g.fillStyle = '#fff'; g.font = '11px sans-serif'; g.textAlign = 'center';
+        g.fillText(String(pin.rows.length), pin.x, pin.y + 4);
+      }
+      g.restore();
+    }
     // The active Jaunt: a dotted line through its stops, the one you are heading for ringed.
     const route = ctx.actions?.jauntRoute?.() ?? null;
     if (route?.stops?.length) {
@@ -303,6 +388,8 @@ export function mount(el, ctx = {}) {
     // A ride under way: dashed, from where you are to where it ends.
     const ride = ctx.actions?.travelRoute?.() ?? null;
     if (ride?.length) line(g, [[p.e, p.n], ...ride], [5, 4], '#f4b54f', 1.6);
+    // T-4031: Guide me's way ahead, the same line the round map draws.
+    if (ctx.actions?.guideRoute?.()?.length) navigation.drawGuide?.(g, toPx, fit.k);
     if (selected) { g.save(); ring(selected); g.lineWidth = 2.4; g.strokeStyle = '#f4b54f'; g.stroke(); g.restore(); }
     const [mx, my] = toPx(p.e, p.n);
     navigation.drawMarker(g, mx, my);
@@ -320,12 +407,17 @@ export function mount(el, ctx = {}) {
     pname.textContent = name;
     psub.textContent = [GRADE_LABEL[r.grade], `${formatDistance(Math.hypot(ce - p.e, cn - p.n), units())} away`].filter(Boolean).join(' · ');
     go.setAttribute('aria-label', `Go to ${name}`);
+    guideKey.setAttribute('aria-label', t('guideme.map.label', { place: name }));
     preview.hidden = false;
   }
 
   canvas.addEventListener('click', (ev) => {
     if (!view || !fit.k) return;
     const b = canvas.getBoundingClientRect();
+    if (businessOn) {
+      const hit = pins.find(pin => Math.hypot(pin.x - (ev.clientX - b.left), pin.y - (ev.clientY - b.top)) <= 13);
+      if (hit) { listFirms(hit.rows); choices.focus(); return; }
+    }
     const e = view.eMin + (ev.clientX - b.left) / fit.k, n = view.nMax - (ev.clientY - b.top) / fit.k;
     showPreview(hitBuilding(nav()?.outlines, e, n, Math.max(4, 12 / fit.k)));
     paint();
@@ -335,6 +427,13 @@ export function mount(el, ctx = {}) {
     const ok = ctx.actions?.goTo?.(selected.id);
     // On a phone the device steps down so the ride (or the arrival) is in view.
     if (ok !== false && ['half', 'full'].includes(ctx.navigator?.detent)) ctx.navigator?.dock?.();
+  });
+  guideKey.addEventListener('click', () => {
+    if (!selected) return;
+    const ok = ctx.actions?.guideTo?.(selected.id);
+    // The way is drawn here and on the round map; on a phone the device steps down to show it.
+    if (ok !== false && ['half', 'full'].includes(ctx.navigator?.detent)) ctx.navigator?.dock?.();
+    last = null; paint();
   });
   legendBtn.addEventListener('click', () => {
     legendOn = !legendOn;
@@ -351,7 +450,8 @@ export function mount(el, ctx = {}) {
     const p = nav()?.player;
     const route = ctx.actions?.jauntRoute?.();
     const ride = ctx.actions?.travelRoute?.();
-    const key = p ? `${p.e.toFixed(1)},${p.n.toFixed(1)},${Math.round(p.bearingDeg)},${route?.at ?? ''},${route?.stops?.length ?? 0},${ride?.length ?? 0},${fit.w}x${fit.h},${foundSeen}` : '';
+    const way = ctx.actions?.guideRoute?.() ?? [];
+    const key = p ? `${p.e.toFixed(1)},${p.n.toFixed(1)},${Math.round(p.bearingDeg)},${route?.at ?? ''},${route?.stops?.length ?? 0},${ride?.length ?? 0},${way.length}:${way.at(-1)?.join(',') ?? ''},${fit.w}x${fit.h},${foundSeen}` : '';
     if (key === last) return;
     if (paint()) last = key;
   }

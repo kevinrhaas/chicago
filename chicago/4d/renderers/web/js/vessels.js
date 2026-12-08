@@ -145,12 +145,13 @@ function cardRecordFor(v, ctx) {
  * @param {object} o
  *   dataBase · sceneId · terrain · confidence · problems · detail · coarse · humans (the people
  *   layer, for crews) · getPeople () => Promise<{people}> · hour () => number|null · season () =>
- *   'summer'|'spring'|'fall'|'winter' · pilot () => the boat pilot (boat-pilot.js), once made
+ *   'summer'|'spring'|'fall'|'winter' · pilot () => the boat pilot (boat-pilot.js), once made ·
+ *   city () => the context city (1871: its quays and swing bridges) · people () => { humans, hands, decks }
  */
 export async function createVessels({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', coarse = false,
   humans = null, getPeople = null, hour = () => null, season = () => 'summer', pilot = () => null,
-  date = () => null, fire = () => null,
+  date = () => null, fire = () => null, city = () => null, people = () => null,
 } = {}) {
   const group = new THREE.Group();
   group.name = 'vessels';
@@ -173,7 +174,7 @@ export async function createVessels({
   // T-3877: the 1871 port's crowd of hulls is a fleet, drawn as instances (fleet.js).
   if (doc.kind === 'fleet') {
     const { createFleet } = await import('./fleet.js');
-    return createFleet({ doc, terrain, confidence, problems, detail, coarse, hour, season, fire }, out);
+    return createFleet({ doc, terrain, confidence, problems, detail, coarse, hour, season, fire, city, people, pilot }, out);
   }
   out.nav = doc.navigation ?? null;
   const route = doc.routes?.harbour_loop ?? null;
@@ -313,6 +314,7 @@ export async function createVessels({
       id: `vessel:${rec.id}`,
       name: rec.name ?? rec.title ?? rec.rig_words,
       kind: 'boat',
+      outline: () => v.model?.group ?? null, // T-4034
       states: ['here', 'aboard'],
       state: 'here',
       at: [v.pose.e, v.pose.n],

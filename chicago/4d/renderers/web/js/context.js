@@ -176,16 +176,16 @@ function pyramidGeometry() {
 
 /** The faded streets as one ribbon mesh: each segment cut into pieces that each take the
  *  ground's height at their ends, so a street follows the ground and the skirt beyond it. */
-function streetGeometry(streets, at, width, ground) {
+function streetGeometry(streets, at, width, ground, { pieceM = STREET_PIECE_M, liftM = STREET_LIFT_M } = {}) {
   const p = []; const conf = [];
   const half = width / 2;
-  const push = (e, n) => { p.push(wx(e), ground(e, n) + STREET_LIFT_M, wz(n)); conf.push(1); };
+  const push = (e, n) => { p.push(wx(e), ground(e, n) + liftM, wz(n)); conf.push(1); };
   for (const st of streets) {
     const e0 = st[at.e0]; const n0 = st[at.n0]; const e1 = st[at.e1]; const n1 = st[at.n1];
     const L = Math.hypot(e1 - e0, n1 - n0);
     if (!(L > 0)) continue;
     const ue = (e1 - e0) / L; const un = (n1 - n0) / L;
-    const k = Math.max(1, Math.ceil(L / STREET_PIECE_M));
+    const k = Math.max(1, Math.ceil(L / pieceM));
     for (let i = 0; i < k; i++) {
       const a = (L * i) / k; const b = (L * (i + 1)) / k;
       const ea = e0 + ue * a; const na = n0 + un * a; const eb = e0 + ue * b; const nb = n0 + un * b;
@@ -200,6 +200,112 @@ function streetGeometry(streets, at, width, ground) {
   g.setAttribute('_confidence', new THREE.Float32BufferAttribute(conf, 1));
   g.computeVertexNormals();
   return g;
+}
+
+function addFairMassing(out, ground, confidence, meshes) {
+  const massing = out.doc.background_massing;
+  if (!massing?.masses?.length) return;
+  const geo = boxGeometry(true, false);
+  const material = new THREE.MeshStandardMaterial({ color: fadeHex(massing.color), vertexColors: true, roughness: 1 });
+  confidence?.patch(material);
+  const mesh = new THREE.InstancedMesh(geo, material, massing.masses.length);
+  mesh.name = 'context:fair:background-massing';
+  mesh.receiveShadow = true;
+  const matrix = new THREE.Matrix4();
+  const pos = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  const orientation = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  const footprints = massing.masses.map((m, i) => {
+    const pts = corners(m.e, m.n, m.w, m.d, m.bearing_deg);
+    const bottom = Math.min(...pts.map(([e, n]) => ground(e, n))) - 0.04;
+    pos.set(wx(m.e), bottom, wz(m.n));
+    size.set(m.w, m.height_m, m.d);
+    orientation.setFromAxisAngle(up, -m.bearing_deg * Math.PI / 180);
+    mesh.setMatrixAt(i, matrix.compose(pos, orientation, size));
+    return { id: `${massing.id}:${i + 1}`, pts, top: bottom + m.height_m };
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  out.group.add(mesh);
+  meshes.push(mesh);
+  out.census.buildings = massing.masses.length;
+  out.census.triangles += geo.getAttribute('position').count / 3 * massing.masses.length;
+  const outlines = footprints.map((f) => f.pts);
+  const bounds = indexFootprints(footprints);
+  const around = (e0, e1, n0, n1) => footprints.filter((_, i) => {
+    const box = bounds[i];
+    return box.e1 >= e0 && box.e0 <= e1 && box.n1 >= n0 && box.n0 <= n1;
+  });
+  // Walking, route planning and the map all use the plans that were just drawn.
+  out.mapFootprints = () => outlines;
+  out.footprintsNear = (e, n) => around(e - 32, e + 32, n - 32, n + 32);
+  out.routeFeatures = ({ e0, e1, n0, n1 }) => ({ footprints: around(e0, e1, n0, n1) });
+
+  const raycaster = new THREE.Raycaster();
+  out.pickAt = (ndc, camera) => {
+    if (!camera) return null;
+    raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
+    const hit = raycaster.intersectObject(mesh, false)[0];
+    if (!hit) return null;
+    const sidecar = {
+      name: massing.label, grade: { value: massing.confidence }, change_note: massing.note,
+      placement: { position_confidence: 'inferred', position_sources: massing.source_ids },
+      research_note: massing.note,
+    };
+    return { id: massing.id, record: { id: massing.id, sidecar }, point: hit.point.clone(), distance: hit.distance };
+  };
+}
+
+/** A small dated network uses the same ribbons as the Prairie Avenue context.
+ *  The source compiler clips the full band widths to the epoch's dry ground. */
+function fairNeighborhood(out, terrain, confidence) {
+  const { doc, group, census } = out;
+  const at = Object.fromEntries(doc.fields.map((key, index) => [key, index]));
+  const ground = (e, n) => terrain.surfaceHeight(e, n);
+  const streets = [];
+  const railLines = [];
+  const railKey = new Map();
+  const meshes = [];
+  let streetLength = 0;
+  for (const batch of doc.batches) {
+    const geo = streetGeometry(batch.rows, at, batch.width_m, ground, { pieceM: 12.5, liftM: batch.lift_m });
+    const material = new THREE.MeshStandardMaterial({
+      color: batch.color, roughness: 1, metalness: 0,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    });
+    confidence?.patch(material);
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.name = `context:fair:${batch.id}`;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    meshes.push(mesh);
+    census.triangles += geo.getAttribute('position').count / 3;
+    const colour = batch.map_color ?? batch.color;
+    for (const row of batch.rows) {
+      const a = [row[at.e0], row[at.n0]];
+      const b = [row[at.e1], row[at.n1]];
+      const name = row[at.name];
+      if (batch.map_street) {
+        streets.push({ a, b, width_m: batch.width_m, name });
+        streetLength += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      } else {
+        const dash = batch.map_dash ?? null;
+        railLines.push({ name, colour, weight: 1, dash, pts: [a, b] });
+        railKey.set(name, { label: name, colour, dash });
+      }
+    }
+  }
+  addFairMassing(out, ground, confidence, meshes);
+  census.meshes = meshes.length;
+  census.street_km = Math.round(streetLength / 100) / 10;
+  out.streetRows = () => streets;
+  out.streetLines = () => streets.map(({ a: [e0, n0], b: [e1, n1], name }) => ({ e0, n0, e1, n1, name }));
+  out.transitMap = () => ({ lines: railLines, key: [...railKey.values()] });
+  out.dispose = () => {
+    for (const mesh of meshes) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose?.(); }
+  };
+  return out;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -448,11 +554,12 @@ function touchesStructure(fps, e, n, w, d, bearing, grow = 1.0) {
  * @param {Array}  [o.footprints] placed structures' plan footprints ({pts}) to give way to
  * @param {object} [o.confidence] the confidence view
  * @param {string} [o.detail]     full | balanced | light: light draws a nearer ring and fewer trees
+ * @param {boolean} [o.splitNearTiles] split the 1871 Light near batches into smaller frustum groups
  * @param {string[]} [o.problems]
  */
 export async function createContext({
   dataBase, sceneId, terrain, footprints = [], confidence = null, detail = 'full', problems = [],
-  trackLaid = false,
+  trackLaid = false, splitNearTiles = true,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertContext();
@@ -466,16 +573,26 @@ export async function createContext({
     return out;
   }
   out.doc = doc;
+  if (doc.kind === 'fair_neighborhood') return fairNeighborhood(out, terrain, confidence);
   // T-3859: the skyline's landmarks (churches, elevators, works and their stacks), drawn
   // before the stand-ins, which give way to each one drawn as to a placed structure.
+  const isCity1871 = doc.kind === 'city_context_1871';
+  const quayAccess = isCity1871 ? Promise.all([
+    import('./quay-access-1871.js'),
+    getJSON(new URL('context/1871/quay_access.json', dataBase)),
+  ]).then(([{ applyQuayAccess }, overlay]) => applyQuayAccess(doc, overlay, terrain)).catch(error => {
+    problems.push(`1871 quay access: ${error.message}`);
+    return null;
+  }) : null;
   const marks = await loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems,
-    fireTier: doc.kind === 'city_context_1871',
+    fireTier: isCity1871,
     // T-3951: the grounds lie under the city's streets, never over them
     streetTopY: Number.isFinite(+doc.surface_heights_m?.road) ? +doc.surface_heights_m.road : null });
   if (marks) footprints = footprints.concat(marks.footprints, marks.clears ?? []);
-  if (doc.kind === 'city_context_1871') {
-    const { createCityContext } = await import('./city-context.js');
-    return withLandmarks(await createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems, trackLaid }), marks);
+  if (isCity1871) {
+    const [{ createCityContext }, access] = await Promise.all([import('./city-context.js'), quayAccess]);
+    return withLandmarks(await createCityContext({ doc: access?.doc ?? doc, quayRoutes: access?.corrections,
+      dataBase, terrain, footprints, confidence, detail, problems, trackLaid, splitNearTiles }), marks);
   }
   const F = doc.fields?.buildings ?? [];
   const at = Object.fromEntries(F.map((k, i) => [k, i]));
@@ -769,6 +886,13 @@ function withLandmarks(out, marks) {
   out.group.add(marks.group);
   out.census = { ...(out.census ?? {}), landmarks: marks.census };
   out.landmarks = marks;
+  // T-4001: the landmarks' ground keeps its own reach by tier (landmarks.js GROUND_REACH_M)
+  if (typeof marks.update === 'function') {
+    const update = out.update;
+    out.update = (dt, camera) => { update?.(dt, camera); marks.update(camera); };
+    const setDetail = out.setDetail;
+    out.setDetail = (level) => { setDetail?.(level); marks.setDetail?.(level); };
+  }
   const skyline = out.skyline;
   out.skyline = () => [...(skyline?.() ?? []), ...marks.skyline()];
   const pick = out.pickAt;

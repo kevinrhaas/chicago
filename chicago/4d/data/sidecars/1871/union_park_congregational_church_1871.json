@@ -1,0 +1,997 @@
+{
+  "id": "union_park_congregational_church_1871",
+  "phase": "church_1871",
+  "name": "Union Park Congregational Church, Ashland Avenue and Washington Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/union_park_congregational_church_1871__church_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "newberry_clark_union_park_congregational_prefire"
+    ]
+  },
+  "documented_range": {
+    "from": "1869-08-07",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "nrhp_union_park_congregational_church"
+    ],
+    "note": "Its corner-stone laid 7 August 1869 and dedicated 12 November 1871 (Andreas vol. 2, p. 431): building through the scene's date, standing near finished at it (reconstructed). The scene's phase ends with the fire, which it survived."
+  },
+  "change_note": "",
+  "history": "The society's frame church burned in February 1869, and it resolved to build 'one of the finest in the city' on the same ground. After the Great Fire, relief offices were set up here for the burnt-out.",
+  "placement": {
+    "local_e": -2442.24,
+    "local_n": -463.33,
+    "rotation_deg": 359.54,
+    "position_confidence": "attested",
+    "position_sources": [
+      "nrhp_union_park_congregational_church",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'Located on the southwest corner of Ashland and Washington Boulevard at 60 North Ashland Avenue', its front facing Ashland Avenue and Union Park (the nomination); 'Washington, cor. Ashland av.' (Edwards 1871). Its front 1 m inside Ashland Avenue's west building line on the 1871 plan (the plan's 26 m avenue line) and its north side 1 m inside Washington Street's south building line. The footprint's origin is local E -2442.24 N -463.33.",
+    "symbolic_location": "South-west corner of Ashland Avenue and West Washington Street, its front to Ashland Avenue.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        6.87
+      ],
+      [
+        13,
+        6.87
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        25,
+        0
+      ],
+      [
+        25,
+        6.87
+      ],
+      [
+        35.7,
+        6.87
+      ],
+      [
+        35.7,
+        10.84
+      ],
+      [
+        36.6,
+        10.84
+      ],
+      [
+        36.6,
+        14.84
+      ],
+      [
+        35.7,
+        14.84
+      ],
+      [
+        35.7,
+        24.75
+      ],
+      [
+        25,
+        24.75
+      ],
+      [
+        25,
+        27.4
+      ],
+      [
+        13,
+        27.4
+      ],
+      [
+        13,
+        24.75
+      ],
+      [
+        0,
+        24.75
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "newberry_clark_union_park_congregational_prefire",
+      "nrhp_union_park_congregational_church"
+    ],
+    "note": "'About 90 feet wide and 117 feet long' (the nomination), with its front to Ashland Avenue: 35.7 m deep and 27.4 m across the cross-gables. Clark's photograph, through its solved camera, gives the front's gable 11.9 m across and the tower 5.9 m square on its north corner, with the cross-gables standing out past both. The cross-gables' 12 m width and the strip north of the gable behind the tower are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "nrhp_union_park_congregational_church",
+            "andreas_1885_v2"
+          ],
+          "note": "Outside the burnt district: the fire crossed the West Division only south of Van Buren Street and east of Jefferson Street (Andreas vol. 2, pp. 717-718), and this building stood after it. The church stands today."
+        },
+        "blocks": [
+          {
+            "name": "the church, its gable to Ashland Avenue",
+            "box": [
+              0.0,
+              6.87,
+              35.7,
+              18.81
+            ],
+            "storeys": [
+              2.4,
+              14.799999999999999
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 7.8,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "E": {
+                "levels": [
+                  2.4,
+                  5.6,
+                  9.2
+                ],
+                "bays": {
+                  "at": [
+                    5.97
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "bays": {
+                      "at": [
+                        2.6,
+                        5.97,
+                        9.34
+                      ]
+                    },
+                    "kind": "segment",
+                    "w": 1.4,
+                    "h": 2.6,
+                    "sill": 1.4,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 4.2,
+                    "h": 7.6,
+                    "sill": 1.5,
+                    "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_pointed",
+                    "w": 3.0,
+                    "h": 4.6,
+                    "sill": 0.2,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": "none",
+              "S": {
+                "bays": {
+                  "at": [
+                    4.0,
+                    8.5,
+                    27.2,
+                    31.7
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 1.2,
+                    "sill": 0.6,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.6,
+                    "h": 6.5,
+                    "sill": 3.0,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "W": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The front to Ashland Avenue as Clark's photograph draws it through its solved camera: the high gable, 12 m across, rising to its cross at 25 m, with a small round window under the apex and the great pointed window over the entrance; faced with rusticated stone over a stone water table (the nomination). The doorway and the segmental-arched windows either side, hidden in the photograph behind the park's music stand, are the nomination's; the sides are reconstructed."
+          },
+          {
+            "name": "the cross-gables to Washington Street and the south",
+            "box": [
+              13.0,
+              0.0,
+              25.0,
+              27.4
+            ],
+            "storeys": [
+              2.4,
+              12.0
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 7.5,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    6.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "bays": {
+                      "at": [
+                        2.0,
+                        4.0,
+                        6.0,
+                        8.0,
+                        10.0
+                      ]
+                    },
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 1.2,
+                    "sill": 0.6,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 5.0,
+                    "h": 8.0,
+                    "sill": 2.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    6.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 5.0,
+                    "h": 8.0,
+                    "sill": 2.0,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": "blank",
+              "W": "blank"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The lower cross-gables facing north and south; the north one to Washington Street with a great window like the front's and five segmental-arched openings under the water table (the nomination). Clark's photograph shows the north one's end standing out past the tower; their 12 m depth is reconstructed."
+          },
+          {
+            "name": "the entrance gable",
+            "box": [
+              35.7,
+              10.84,
+              36.6,
+              14.84
+            ],
+            "storeys": [
+              2.4,
+              6.4
+            ],
+            "wall": "limestone",
+            "roof": {
+              "kind": "gable",
+              "h": 2.2,
+              "eave": 0.15,
+              "covering": "stone_trim",
+              "ridge": "x"
+            },
+            "faces": {
+              "E": "blank",
+              "N": "blank",
+              "S": "blank",
+              "W": "none"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "'The gabled composition of the main entrance protrudes about three feet from the wall and is capped with a finial.'"
+          },
+          {
+            "name": "the north aisle behind the tower",
+            "box": [
+              0.0,
+              18.81,
+              29.76,
+              24.75
+            ],
+            "storeys": [
+              2.4,
+              9.6
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.0,
+              "eave": 0.35,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    4.0,
+                    8.5,
+                    27.2
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 1.2,
+                    "sill": 0.6,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.4,
+                    "h": 4.8,
+                    "sill": 2.4,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": "none",
+              "E": "blank",
+              "W": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The strip of the church north of the front's gable and behind the tower, between the nave and the north cross-gable; no picture shows it, so its height and roof are reconstructed."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the north-east tower",
+            "at": [
+              32.73,
+              21.78
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 5.94,
+                "h": 13.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 1.2,
+                  "h": 4.8,
+                  "sill": 7.5
+                },
+                "cornice_proj": 0.15
+              },
+              {
+                "w": 5.94,
+                "h": 6.5,
+                "openings": {
+                  "kind": "oculus",
+                  "w": 1.6,
+                  "h": 1.6,
+                  "sill": 2.6
+                },
+                "cornice_proj": 0.15
+              },
+              {
+                "w": 5.94,
+                "h": 6.4,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.8,
+                  "h": 3.6,
+                  "sill": 1.5,
+                  "count": 2,
+                  "louvre": true
+                },
+                "cornice_proj": 0.6
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The tower on the front's north corner as Clark's photograph draws it through its solved camera: 5.9 m square and 26 m to the flared eave of its spire, a tall pointed window low, a rose window on the next stage and two tall louvred lancets on the top one (the nomination's 'rose window on each side' and 'two Gothic-arched louver windows'). Its base is hidden by trees."
+          },
+          {
+            "name": "the great spire",
+            "at": [
+              32.73,
+              21.78
+            ],
+            "z0": 26.5,
+            "plan": "octagon",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 5.4,
+                "h": 0.4,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 28.5,
+              "covering": "slate"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The tall spire over the tower, its cross at 57 m (about 187 feet) where the photograph draws it; the nomination's 'over 200 feet'. Its six sides are built as eight.",
+            "finial": 1.5
+          },
+          {
+            "name": "a gabled lucarne at the spire's foot",
+            "at": [
+              35.03,
+              21.78
+            ],
+            "z0": 26.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.4,
+                "h": 4.4,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.6,
+                  "h": 2.6,
+                  "sill": 1.0,
+                  "louvre": true
+                },
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.2,
+              "covering": "slate"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The tall gabled lucarnes round the spire's foot, as the photograph draws the one to Ashland Avenue (the others are built as it)."
+          },
+          {
+            "name": "a gabled lucarne at the spire's foot",
+            "at": [
+              30.43,
+              21.78
+            ],
+            "z0": 26.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.4,
+                "h": 4.4,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.6,
+                  "h": 2.6,
+                  "sill": 1.0,
+                  "louvre": true
+                },
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.2,
+              "covering": "slate"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The tall gabled lucarnes round the spire's foot, as the photograph draws the one to Ashland Avenue (the others are built as it)."
+          },
+          {
+            "name": "a gabled lucarne at the spire's foot",
+            "at": [
+              32.73,
+              24.08
+            ],
+            "z0": 26.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.4,
+                "h": 4.4,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.6,
+                  "h": 2.6,
+                  "sill": 1.0,
+                  "louvre": true
+                },
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.2,
+              "covering": "slate"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The tall gabled lucarnes round the spire's foot, as the photograph draws the one to Ashland Avenue (the others are built as it)."
+          },
+          {
+            "name": "a gabled lucarne at the spire's foot",
+            "at": [
+              32.73,
+              19.48
+            ],
+            "z0": 26.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.4,
+                "h": 4.4,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.6,
+                  "h": 2.6,
+                  "sill": 1.0,
+                  "louvre": true
+                },
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.2,
+              "covering": "slate"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The tall gabled lucarnes round the spire's foot, as the photograph draws the one to Ashland Avenue (the others are built as it)."
+          },
+          {
+            "name": "a pinnacle on the tower's corner",
+            "at": [
+              35.33,
+              24.38
+            ],
+            "z0": 25.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 6.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The pinnacles on the tower's corners about the spire's foot, as the photograph draws them."
+          },
+          {
+            "name": "a pinnacle on the tower's corner",
+            "at": [
+              35.33,
+              19.18
+            ],
+            "z0": 25.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 6.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The pinnacles on the tower's corners about the spire's foot, as the photograph draws them."
+          },
+          {
+            "name": "a pinnacle on the tower's corner",
+            "at": [
+              30.13,
+              24.38
+            ],
+            "z0": 25.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 6.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The pinnacles on the tower's corners about the spire's foot, as the photograph draws them."
+          },
+          {
+            "name": "a pinnacle on the tower's corner",
+            "at": [
+              30.13,
+              19.18
+            ],
+            "z0": 25.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 6.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The pinnacles on the tower's corners about the spire's foot, as the photograph draws them."
+          },
+          {
+            "name": "the smaller spire",
+            "at": [
+              35.2,
+              6.87
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 2.0,
+                "h": 21.6,
+                "cornice": false
+              },
+              {
+                "w": 2.2,
+                "h": 3.6,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.6,
+                  "h": 2.4,
+                  "sill": 0.5,
+                  "louvre": true
+                },
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 7.2,
+              "covering": "slate"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The slender spire at the front's south corner as the photograph draws it, its belfry of louvred pointed openings at 21-25 m and its finial at 33 m, a little above the gable's cross (the nomination: 'about the same height as the cross').",
+            "finial": 0.7
+          },
+          {
+            "name": "the cross on the gable",
+            "at": [
+              35.4,
+              12.84
+            ],
+            "z0": 25.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.45,
+                "h": 2.4,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 0.3,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The cross at the front gable's apex, as the photograph draws it."
+          }
+        ],
+        "steps": [
+          {
+            "block": 2,
+            "face": "E",
+            "s0": -0.5,
+            "s1": 4.5,
+            "n": 4,
+            "rise": 0.18,
+            "tread": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          }
+        ],
+        "note": "Built to C. R. Clark's photograph across Union Park (newberry_clark_union_park_congregational_prefire) through its solved camera (T-4024); the parts it hides are the National Register nomination's.",
+        "sources": [
+          "nrhp_union_park_congregational_church",
+          "andreas_1885_v2"
+        ],
+        "medallions": [
+          {
+            "at": [
+              35.7,
+              12.84
+            ],
+            "normal": [
+              1.0,
+              0.0
+            ],
+            "z": 20.7,
+            "r": 0.6,
+            "material": "stone_trim",
+            "face_material": "glass",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_union_park_congregational_prefire",
+              "nrhp_union_park_congregational_church"
+            ],
+            "note": "The small round window under the front gable's apex, as the photograph draws it."
+          }
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2",
+        "newberry_clark_union_park_congregational_prefire",
+        "nrhp_union_park_congregational_church"
+      ],
+      "note": "Built to C. R. Clark's photograph across Union Park (newberry_clark_union_park_congregational_prefire) through its solved camera (T-4024); the parts it hides are the National Register nomination's."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "'UNION PARK- Washington, cor. Ashland av.' among the Congregational churches of Edwards's 1871 directory; organized 22 May 1860 (Andreas vol. 2, pp. 430-431)."
+    },
+    "built": {
+      "value": 1871,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "nrhp_union_park_congregational_church"
+      ],
+      "note": "Corner-stone 7 August 1869, dedicated 12 November 1871 (Andreas vol. 2, p. 431); Gurdon P. Randall, architect (the nomination)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "newberry_clark_union_park_congregational_prefire",
+      "citation": "C. R. Clark, photograph, catalogued 'Chicago pre-fire: Mn. Park Congregational Church' (1860s). The Newberry Library, Midwest Manuscript Collection; CARLI nby_chicago 1661.",
+      "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/1661",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "the front's gable, its small spire and the tower with its spire, lucarnes and pinnacles",
+        "the cross-gables' ends standing out past the front"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "nrhp_union_park_congregational_church",
+      "citation": "'National Register of Historic Places Registration Form: Union Park Congregational Church and Carpenter Chapel, 60 North Ashland Avenue, Chicago, Cook County, Illinois' (text), from the Internet Archive collection 'National Register Nominations for Chicago'.",
+      "url": "https://archive.org/download/NationalRegisterNominationsForChicago/UnionParkCongregationalChurchAndCarpenterChapelNrNom_text.pdf",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "the church's corner, front, size (90 by 117 ft), stone, tower, spires, gables and windows",
+        "the date 1869-1871 and the architect"
+      ],
+      "what_it_does_not_supply": [
+        "the church's state on 8 October 1871, five weeks before its dedication",
+        "measured heights other than the spire's 'over 200 feet'"
+      ]
+    }
+  ],
+  "research_note": "UNION PARK CONGREGATIONAL CHURCH, built by T-4005 for the 1871 scene: Gurdon P. Randall's church on the south-west corner of Ashland Avenue and Washington Street, facing Union Park, begun in August 1869 after the old frame church burned and dedicated 12 November 1871, seating two thousand and costing about $125,000 (Andreas vol. 2, pp. 430-431, who calls its stone Lake Superior sandstone; the National Register nomination, rusticated Lemont limestone). It stands today as the First Baptist Congregational Church. It replaces the landmark massing union_park_congregational_1871, which stood across Washington Street. A photograph by C. R. Clark that the Newberry catalogues as 'Mn. Park Congregational Church' (newberry_clark_union_park_congregational_prefire, found by T-4024) shows it from Union Park, east across Ashland Avenue: the front's gable with its cross, the small spire at its south corner, and the tower on its north corner with the rose window, the paired louvred lancets and the tall spire with gabled lucarnes the nomination describes, the park's music stand in front. That it is this church is read from the title, the park and that match. T-4024 solved a camera on it and rebuilt the church to it (data/reference_views/union_park_congregational_church_1871/).",
+  "research_doc": "",
+  "review_required": false
+}

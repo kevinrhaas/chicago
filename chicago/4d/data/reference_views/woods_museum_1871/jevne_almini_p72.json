@@ -1,0 +1,28 @@
+{
+ "structure_id": "woods_museum_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_woods_museum_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_woods_museum.jpg",
+ "image_px": [
+  1510,
+  1065
+ ],
+ "principal_px": [
+  755.0,
+  805.64
+ ],
+ "focal_px": 1316.76,
+ "eye": [
+  -52.89,
+  -41.75,
+  3.15
+ ],
+ "yaw_deg": 63.01,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Col. Wood's Museum' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 72) to the picture and committed at 1510 x 1065 px. The letterpress says the view was taken from the north front of the Court House, across Randolph Street to the south-west of the museum, looking north-east: the front recedes to the right and the painted west wall faces the viewer. The front is taken at the letterpress's 'about seventy-five feet' (22.86 m), on the Randolph Street building line between 115 and 117 as painted on the west wall. A level camera with its principal point at the crop's centre column was solved by least squares on eight points: the front's two feet, its cornice at both ends, and the heads of the two lower storeys at both ends, with the three heights free. It returns the cornice 27.1 m, the store storey 6.2 m and the second storey's head 13.0 m; residuals are up to 9 px. UNCERTAINTY: high; a lithographer's view of a show-house front tends to stretch its height, and the 27 m cornice may be drawn taller than it stood.",
+ "also_render": [
+  "randolph_front_west_of_woods_museum_1871",
+  "randolph_fronts_east_of_woods_museum_1871",
+  "matteson_house_1871"
+ ]
+}

@@ -130,7 +130,14 @@
             "brackets": true,
             "attic_dormers": false,
             "stone": "stone",
-            "features": [],
+            "features": [
+              {
+                "kind": "street_boundary",
+                "style": "iron_on_curb",
+                "gate_at": "door",
+                "why": "T-2163 (the district grounds pass): the empty Forsyth house's lot closed on the street line by the district's commonest front, the iron spear fence on a stone curb (K11 spear_on_curb, photographed at 1600-1636 on the same block face), with a walk gateway between stone piers on its door's line. No picture of the 1635 front is known: every piece is RECONSTRUCTED (liberty L-prairie-draft-grounds-2163)."
+              }
+            ],
             "draft_label": {
               "pass": "T-2335",
               "refined_by": [

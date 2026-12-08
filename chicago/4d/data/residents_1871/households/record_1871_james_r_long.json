@@ -1,0 +1,45 @@
+{
+  "id": "record_1871_james_r_long",
+  "scene": "1871",
+  "name": "James R. Long — directory record",
+  "persons": [
+    {
+      "id": "person_1871_james_r_long",
+      "name": "James R. Long",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Both individual entries name James R. Long as proprietor of the Clarendon House. The classified entry credits J. R. Long & Co. No residence or additional partner is identified.",
+      "occupation": {
+        "value": "hotel proprietor",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "edwards_1871_c_272100",
+          "role": "proprietor",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871"
+          ],
+          "note": "Both individual entries name James R. Long as proprietor of the Clarendon House. The classified entry credits J. R. Long & Co. No residence or additional partner is identified. The year identifies the directory issue. Exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "Original printed pp. 200 and 559 (Clarendon House and Long entries), verified against Hotels p. 1030, 152 N. Clark.",
+      "claim": "Both individual entries name James R."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "unknown"
+}

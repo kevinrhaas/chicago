@@ -1,0 +1,37 @@
+{
+  "structure_id": "marine_bank_building_1871",
+  "view": "jevne_almini_p204",
+  "glb": "assets/gltf/marine_bank_building_1871__bank_1858_1871.glb",
+  "glb_sha256": "168c48f0f3fe764b6ac2546de4ec692e2e5e259e4a6e4f29cde8218ae7acc623",
+  "camera_sha256": "263d01df2d8809faa2f624274e392b9a90e8272989b2fe6f8876f6b253207dfb",
+  "photo_sha256": "d0af2a58f92f7d317b99bec119e073ffa628b664fd8cfb8d7e3d7bbcf0bfbb2f",
+  "side_by_side": "docs/RESEARCH/photo-match/marine_bank_building_1871/jevne_almini_p204-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The bank's mass where the plate draws it through the solved camera: the corner, the 14.1 m Lake Street front, the 22.2 m LaSalle Street side, the wall head and the deep bracketed cornice, within about 20 px of the plate's corner, ends and cornice.",
+      "status": "fixed"
+    },
+    {
+      "what": "The upper storeys' windows on Lake Street were single arches where the plate draws pairs; now two arched lights to each of the four bays. Eight single arched bays on LaSalle Street, as drawn.",
+      "status": "fixed"
+    },
+    {
+      "what": "The ground storey's arched windows, the basement's shop windows, the belt and lettered band over the ground storey ('CHICAGO MARINE & FIRE INSURANCE CO.' on LaSalle Street, 'MARINE BANK' on Lake Street) and the arched door in its columned frame lettered MARINE BANK.",
+      "status": "fixed"
+    },
+    {
+      "what": "The stone is buff in the render where the lithograph prints the lit front near white and the LaSalle side in shade; Illinois (Athens) marble is a pale buff stone, and the plate's tone is the lithographer's light, not a colour.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The windows' heavy moulded arched hoods and the pairs' shared hood are plain arch bands; the cornice's modillions are simpler; under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The neighbours the plate draws (Link's iron building across LaSalle Street, the brown four-storey block north on LaSalle Street, the five-storey white front east on Lake Street) are separate buildings, not built by this structure; the scene's generated fronts stand there. The small boards in the ground storey's piers are not legible and not built; the people, carts and awnings are passing.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

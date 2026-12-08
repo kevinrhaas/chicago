@@ -160,7 +160,7 @@ applyTextScale(document.documentElement, q.get('scale') || 1);
 window.nav = createNavigator({ root: document.getElementById('navigator'), scene: { id: '1835', target_date: '1835-07-01' }, apps: APPS,
   context: () => ({ actions: {}, scene: { id: '1835' } }) });
 nav.open?.(2);
-for (const id of ['btn-inspect', 'roam-tip']) { const e = document.getElementById(id); e.hidden = false; if (!e.textContent.trim()) e.textContent = 'Drag to look around. Tap a building to read about it.'; }
+for (const id of ['btn-interact', 'roam-tip']) { const e = document.getElementById(id); e.hidden = false; if (!e.textContent.trim()) e.textContent = 'Drag to look around. Tap a building to read about it.'; }
 const hint = document.getElementById('hint'); hint.textContent = 'Click to look around · WASD to walk'; hint.classList.add('on');
 document.getElementById('travel-banner').hidden = false;
 const nh = document.getElementById('nav-hint'); nh.hidden = false; nh.textContent = 'Saved to your notebook';
@@ -321,7 +321,7 @@ try {
         const px = await page.evaluate(() => Object.fromEntries([
           ['rail', '#nav-tab-home .nav-app-label'], ['head', '.nav-date'], ['screen', '#nav-home .panel-title, #nav-home strong, #nav-home p'],
           ['card', '#popup .pop-lead, #popup p'], ['jaunt', '#jaunt-panel .jaunt-body p'], ['tour', '#tour-bubble'], ['hint', '#nav-hint'], ['tip', '#roam-tip'],
-          ['chip', '#year-badge .badge-year'], ['quick', '#btn-inspect .chip-label'],
+          ['chip', '#year-badge .badge-year'], ['quick', '#btn-interact'],
         ].map(([k, sel]) => { const el = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible');
           return [k, el ? parseFloat(getComputedStyle(el).fontSize) * (el.currentCSSZoom || 1) : null]; })));
         for (const [k, v] of Object.entries(px)) if (v) ((sizes[`${width}:${k}`] ??= {})[scale] ??= v);

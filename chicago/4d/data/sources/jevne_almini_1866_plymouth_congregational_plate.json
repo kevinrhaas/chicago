@@ -1,0 +1,27 @@
+{
+ "id": "jevne_almini_1866_plymouth_congregational_plate",
+ "type": "illustration",
+ "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Plymouth Congregational Church', with its letterpress. Chicago Lithographing Co.",
+ "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+ "date": "1866",
+ "describes_date": "1866",
+ "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 120 (the plate) and page 121 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+ "locator": "The whole plate: the church on its corner seen from across the crossing to the north-west, its front with the central gable (a round window and a board lettered PLYMOUTH CONGREGATIONAL CHURCH under it, round-arched windows and the great arched door below), two tall buttress towers with spires flanking it, the lower aisle fronts with their doors at either hand and pinnacles at the corners; its long side of buttressed bays along the cross street at the left to a transept gable at the rear, chimneys on the roof; houses beyond.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book (the University of Michigan copy, HathiTrust mdp.69015000002622).",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-3955). Page 120 fetched at 1920 x 1484 px (sha256 9944f3b3...), the picture cropped to 1447 x 1016 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_plymouth_congregational.jpg; a camera is solved on it in data/reference_views/.",
+ "note": "A lithograph: read for elements, their count, order and shape, and through its solved camera for heights. Sheahan's letterpress: 'This stately edifice was not quite completed in its interior when this view was taken. It is located at the South-East corner of Eldridge Court and Wabash Avenue. The side and front upon the streets are of stone \"rock\" finish. The other walls are of brick. The style of architecture is the Norman and Romanesque blended. The building is 84 feet wide, with transepts, and 120 feet deep. The basement story is 13 feet high ... The main story is 36 feet high ... G. P. Randall, Esq., of Chicago, is the Architect.'",
+ "what_it_supplies": [
+  "the front, its towers, gable, windows, doors and lettered board",
+  "the side's bays along Eldridge Court and the transept",
+  "the width with transepts and the depth (letterpress)"
+ ],
+ "what_it_does_not_supply": [
+  "measured proportions (it is a drawing)",
+  "the rear, the far side and the colours",
+  "the building as it stood in October 1871, five years on"
+ ]
+}

@@ -28,6 +28,7 @@ const moduleURL = (source) => `data:text/javascript;base64,${Buffer.from(source)
 // Only the unused scene-loader dependency is stubbed; no geometry is copied.
 const source = await readFile(path.join(web, 'js/frontage.js'), 'utf8');
 const mod = await import(moduleURL(source
+  .replace("import { paintedOnce } from './canvas-release.js';", 'const paintedOnce = (t) => t; //') // T-4036: desktop's no-op
   .replace("from 'three'", `from '${threeURL}'`)
   .replace("from './published-assets.js'", `from '${pathToFileURL(path.join(web, 'js/published-assets.js')).href}'`)
   .replace("import { resolveBases } from './scene-loader.js';",

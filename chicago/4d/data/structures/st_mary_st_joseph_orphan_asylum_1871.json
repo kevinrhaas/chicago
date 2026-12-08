@@ -1,0 +1,394 @@
+{
+  "id": "st_mary_st_joseph_orphan_asylum_1871",
+  "name": "St. Mary and St. Joseph Orphan Asylum, Superior and State",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "asylum",
+    "confidence": "attested",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "The St. Mary and St. Joseph Orphan Asylum (the Sisters of Mercy). Superior Street, north-east corner of State."
+  },
+  "built": {
+    "value": 1865,
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "No date of building is read; 1865 is reconstructed, bounded by its listing at the place in the 1871 directory."
+  },
+  "research_note": "ST. MARY AND ST. JOSEPH ORPHAN ASYLUM, SUPERIOR AND STATE, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). The St. Mary and St. Joseph Orphan Asylum (the Sisters of Mercy). Superior Street, north-east corner of State. Read in: 'Hospitals and Asylums', 'Asylums' (front matter; djvu.txt lines 5726-5770). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+  "phases": [
+    {
+      "id": "asylum_1871",
+      "documented_range": {
+        "from": "1865-01-01",
+        "to": "1871-10-09",
+        "confidence": "inferred",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "Standing by 1865 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+      },
+      "position": {
+        "utm_e": 447911.572,
+        "utm_n": 4638435.998,
+        "rotation_deg": 89.33,
+        "symbolic_location": "North-east corner of Superior and North State Streets.",
+        "confidence": "reconstructed",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "'St. Mary and St. Joseph Orphan Asylum - Superior, ne. cor. State' (the directory). The Cathedral of the Holy Name stands on that corner itself (Andreas vol. 2, p. 753), so the asylum is set beside it on the same corner's ground, its front on State Street north of the church; its place on the block is reconstructed. Slid 28 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 838.9 N 1040.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Wolcott Street (North State Street by 1871), derived from the street control; this building fronts the building line of the 1871 scene's North State Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 3 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (14.5 m east) would set it back from the walk it fronts beside the cathedral, and would then lap the plat's Superior Street. Refused rather than repaired (T-3955).",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            -13.0,
+            -8.0
+          ],
+          [
+            13.0,
+            -8.0
+          ],
+          [
+            13.0,
+            8.0
+          ],
+          [
+            -13.0,
+            8.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "26.0 m across the front by 16.0 m deep: the period's type for its use, reconstructed."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "blocks": [
+              {
+                "name": "the asylum: day rooms below, dormitories over them",
+                "box": [
+                  -13.0,
+                  -8.0,
+                  13.0,
+                  8.0
+                ],
+                "storeys": [
+                  4.2,
+                  4.0,
+                  3.8
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "water_table": 0.45,
+                "belts": [
+                  1,
+                  2
+                ],
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 0.6,
+                  "brackets": 0.6
+                },
+                "roof": {
+                  "kind": "mansard",
+                  "h": 3.8,
+                  "covering": "slate",
+                  "dormers": {
+                    "S": {
+                      "kind": "arched",
+                      "w": 1.2,
+                      "h": 2.0,
+                      "body": "wood_trim",
+                      "at": [
+                        2.6,
+                        7.8,
+                        13.0,
+                        18.2,
+                        23.4
+                      ]
+                    },
+                    "N": {
+                      "kind": "arched",
+                      "w": 1.2,
+                      "h": 2.0,
+                      "body": "wood_trim",
+                      "at": [
+                        2.6,
+                        7.8,
+                        13.0,
+                        18.2,
+                        23.4
+                      ]
+                    }
+                  }
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 9,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 0.4,
+                        "w": 0.8,
+                        "proj": 0.12
+                      },
+                      {
+                        "s": 25.6,
+                        "w": 0.8,
+                        "proj": 0.12
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          4
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_round",
+                        "w": 1.9,
+                        "h": 3.4,
+                        "sill": 0.0,
+                        "hood": "arch"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 9,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "steps": [
+              {
+                "block": 0,
+                "face": "S",
+                "s0": 11.6,
+                "s1": 14.4,
+                "n": 6,
+                "rise": 0.167,
+                "tread": 0.233
+              }
+            ],
+            "towers": [
+              {
+                "name": "the bell cupola",
+                "at": [
+                  0.0,
+                  0.0
+                ],
+                "z0": 15.4,
+                "plan": "square",
+                "wall": "clapboard",
+                "stages": [
+                  {
+                    "w": 2.8,
+                    "h": 2.6,
+                    "cornice": true,
+                    "cornice_proj": 0.25,
+                    "openings": {
+                      "kind": "round",
+                      "w": 0.9,
+                      "h": 1.69,
+                      "sill": 0.4,
+                      "hood": "none",
+                      "count": 1
+                    }
+                  }
+                ],
+                "cap": {
+                  "kind": "dome",
+                  "h": 1.82,
+                  "covering": "tin"
+                },
+                "finial": 0.8
+              }
+            ],
+            "chimneys": [
+              {
+                "at": [
+                  -11.5,
+                  0.0
+                ],
+                "z0": 12.0,
+                "h": 4.6,
+                "w": 0.8,
+                "d": 0.8,
+                "material": "brick_wall",
+                "cap": true,
+                "cap_material": "stone_trim"
+              },
+              {
+                "at": [
+                  11.5,
+                  0.0
+                ],
+                "z0": 12.0,
+                "h": 4.6,
+                "w": 0.8,
+                "d": 0.8,
+                "material": "brick_wall",
+                "cap": true,
+                "cap_material": "stone_trim"
+              }
+            ],
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "edwards_chicago_directory_1871"
+              ],
+              "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+            },
+            "note": "No picture of this building is read: its form is the period's type for a asylum or home at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ]
+          },
+          "confidence": "reconstructed",
+          "sources": [
+            "edwards_chicago_directory_1871"
+          ],
+          "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+        }
+      }
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+    "confidence": "reconstructed",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE MARGIN IS ONLY 12 m, which is inside the working horizontal uncertainty of the georeference (about 20 m) doubled, so the grade drops a tier: the tract is right if the constructed line is, and nothing here proves the line to better than that. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "E2NE of section 09, T39N R14E",
+    "entries": [
+      "ls0056"
+    ],
+    "date_purchased": "1830-09-29",
+    "type_of_sale": "canal land sale",
+    "margin_m": 11.5,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

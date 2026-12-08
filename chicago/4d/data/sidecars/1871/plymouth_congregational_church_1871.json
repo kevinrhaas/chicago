@@ -1,0 +1,1134 @@
+{
+  "id": "plymouth_congregational_church_1871",
+  "phase": "church_1867_1871",
+  "name": "Plymouth Congregational Church, Wabash Avenue and Eldridge Court",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/plymouth_congregational_church_1871__church_1867_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "jevne_almini_1866_plymouth_congregational_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1867-10-13",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "andreas_1886_v3"
+    ],
+    "note": "Dedicated 13 October 1867 (Andreas vol. 2); standing after the fire and sold in 1872 (vol. 3). The plate of 1866 shows it nearly finished."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 998.49,
+    "local_n": -1832.55,
+    "rotation_deg": 0.0,
+    "position_confidence": "attested",
+    "position_sources": [
+      "jevne_almini_1866_plymouth_congregational_plate",
+      "andreas_1886_v3",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Sheahan: 'located at the South-East corner of Eldridge Court and Wabash Avenue'; Andreas vol. 3 the same corner. The plate agrees, drawing the side along the cross street at the front's left hand (the north side of a front facing west). Set with its front on Wabash Avenue's east building line and its north transept on Eldridge Court's south building line, both from the 1871 plan.",
+    "symbolic_location": "South-east corner of Wabash Avenue and Eldridge Court",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        36.58,
+        0
+      ],
+      [
+        36.58,
+        25.599999999999998
+      ],
+      [
+        0,
+        25.599999999999998
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "jevne_almini_1866_plymouth_congregational_plate"
+    ],
+    "note": "84 ft wide with the transepts and 120 ft deep, as the letterpress gives it; the body between the transepts 21.3 m (70 ft) wide."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "sheet": "plymouth_congregational_church_1871",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1886_v3"
+          ],
+          "note": "South of the burned district (the fire did not cross Wabash Avenue south of Congress Street, Andreas vol. 2); 'the elegant stone structure on the corner of Wabash Avenue and Eldridge Court, built by Plymouth Church and occupied but five years, was sold' in 1872 (Andreas vol. 3, Plymouth Congregational Church)."
+        },
+        "blocks": [
+          {
+            "name": "the church",
+            "box": [
+              0.0,
+              2.15,
+              26.0,
+              23.45
+            ],
+            "storeys": [
+              4.0,
+              8.7
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 12.0,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    21.8,
+                    17.95,
+                    14.1,
+                    10.25,
+                    6.4,
+                    2.55
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.2,
+                    "h": 5.4,
+                    "sill": 1.6,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 19.88,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 16.02,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.17,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 8.32,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.47,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.75,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    4.2,
+                    8.05,
+                    11.9,
+                    15.75,
+                    19.6,
+                    23.45
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.2,
+                    "h": 5.4,
+                    "sill": 1.6,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 6.12,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 9.98,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 13.83,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 17.68,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 21.53,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  },
+                  {
+                    "s": 2.25,
+                    "w": 0.8,
+                    "proj": 0.35,
+                    "joints": false
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    2.7,
+                    18.6
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 1.4,
+                    "h": 3.4,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 4.6,
+                    "sill": 3.6,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The church's body: its side to Eldridge Court of six buttressed bays, a small round-arched basement window under each tall round-arched window, and the aisles' fronts to Wabash Avenue either side of the towers, each a round-arched door under a round-arched window, as the plate draws them; its steep slated roof, the eaves 12.7 m and the gable's apex 24.7 m through the plate's camera. The letterpress gives the basement 13 ft and the main storey 36 ft. The south side is not drawn; built as the north one in brick ('the other walls are of brick')."
+          },
+          {
+            "name": "the front's middle",
+            "box": [
+              -0.4,
+              8.299999999999999,
+              0.0,
+              17.299999999999997
+            ],
+            "storeys": [
+              6.0,
+              10.0,
+              4.5
+            ],
+            "wall": "limestone",
+            "roof": {
+              "kind": "gable",
+              "h": 4.2,
+              "eave": 0.05,
+              "covering": "stone_trim",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.2,
+                    "h": 6.0,
+                    "sill": 3.0,
+                    "hood": "arch",
+                    "bays": {
+                      "at": [
+                        1.5,
+                        3.6,
+                        5.4,
+                        7.5
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "oculus",
+                    "w": 1.8,
+                    "h": 1.8,
+                    "sill": 1.4,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        4.5
+                      ]
+                    }
+                  }
+                ]
+              },
+              "S": "none",
+              "N": "none",
+              "E": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The front's middle between the towers, rising to the gable: four tall round-arched windows, the lettered board and the round window over them, as the plate draws them."
+          },
+          {
+            "name": "the porch",
+            "box": [
+              -1.5,
+              10.999999999999998,
+              -0.4,
+              14.6
+            ],
+            "storeys": [
+              6.6
+            ],
+            "wall": "limestone",
+            "roof": {
+              "kind": "gable",
+              "h": 1.9,
+              "eave": 0.1,
+              "covering": "stone_trim",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.4,
+                    "h": 5.6,
+                    "sill": 0.0,
+                    "hood": "arch",
+                    "depth": 0.9
+                  }
+                ]
+              },
+              "E": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The gabled porch of the great round-arched door, its gable 8.5 m up, as the plate draws it."
+          },
+          {
+            "name": "the transepts",
+            "box": [
+              26.0,
+              0.0,
+              36.58,
+              25.599999999999998
+            ],
+            "storeys": [
+              4.0,
+              8.7
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 10.5,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    3.3,
+                    5.29,
+                    7.28
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.9,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 6.5,
+                    "sill": 1.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    1.07,
+                    24.529999999999998
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 4.6,
+                    "sill": 2.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": "blank",
+              "E": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The transepts across the rear (84 ft wide with them, the letterpress), the north one's gable to Eldridge Court with three tall round-arched windows over three small ones, its apex 23.2 m through the plate's camera. The south transept and the rear are not drawn, and are built plain in brick."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the north tower",
+            "at": [
+              0.5,
+              18.5
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 2.4,
+                "h": 9.0,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 0.7,
+                    "h": 3.4,
+                    "sill": 5.4,
+                    "faces": [
+                      1
+                    ]
+                  }
+                ],
+                "cornice": false
+              },
+              {
+                "w": 2.4,
+                "h": 8.4,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 0.6,
+                    "h": 2.4,
+                    "sill": 2.4,
+                    "faces": [
+                      1
+                    ]
+                  }
+                ],
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "A buttress tower beside the front's middle, round-arched lights in its shaft, as the plate draws it."
+          },
+          {
+            "name": "the north tower's belfry and spire",
+            "at": [
+              0.5,
+              18.5
+            ],
+            "z0": 17.7,
+            "plan": "octagon",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 2.2,
+                "h": 3.6,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.45,
+                  "h": 2.4,
+                  "sill": 0.5,
+                  "louvre": true
+                },
+                "cornice_proj": 0.25
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 8.0,
+              "covering": "slate"
+            },
+            "finial": 1.2,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The gableted open stage and the slender spire, its tip 30.8 m with the finial (29.6 m through the plate's camera to the spire's tip)."
+          },
+          {
+            "name": "the south tower",
+            "at": [
+              0.5,
+              7.1
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 2.4,
+                "h": 9.0,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 0.7,
+                    "h": 3.4,
+                    "sill": 5.4,
+                    "faces": [
+                      1
+                    ]
+                  }
+                ],
+                "cornice": false
+              },
+              {
+                "w": 2.4,
+                "h": 8.4,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 0.6,
+                    "h": 2.4,
+                    "sill": 2.4,
+                    "faces": [
+                      1
+                    ]
+                  }
+                ],
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "A buttress tower beside the front's middle, round-arched lights in its shaft, as the plate draws it."
+          },
+          {
+            "name": "the south tower's belfry and spire",
+            "at": [
+              0.5,
+              7.1
+            ],
+            "z0": 17.7,
+            "plan": "octagon",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 2.2,
+                "h": 3.6,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.45,
+                  "h": 2.4,
+                  "sill": 0.5,
+                  "louvre": true
+                },
+                "cornice_proj": 0.25
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 8.0,
+              "covering": "slate"
+            },
+            "finial": 1.2,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The gableted open stage and the slender spire, its tip 30.8 m with the finial (29.6 m through the plate's camera to the spire's tip)."
+          },
+          {
+            "name": "the north-west corner pier",
+            "at": [
+              0.2,
+              22.7
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.6,
+                "h": 15.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.8,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The pier at the front's corner rising into a pinnacle to about 20 m, as the plate draws the north-west one; the south-west one is built to match."
+          },
+          {
+            "name": "the south-west corner pier",
+            "at": [
+              0.2,
+              2.9
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.6,
+                "h": 15.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.8,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The pier at the front's corner rising into a pinnacle to about 20 m, as the plate draws the north-west one; the south-west one is built to match."
+          },
+          {
+            "name": "a transept corner pinnacle",
+            "at": [
+              26.3,
+              25.8
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.9,
+                "h": 14.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The buttresses at the north transept's corners rising into pinnacles, as the plate draws them."
+          },
+          {
+            "name": "a transept corner pinnacle",
+            "at": [
+              36.28,
+              25.8
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.9,
+                "h": 14.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The buttresses at the north transept's corners rising into pinnacles, as the plate draws them."
+          }
+        ],
+        "face_boxes": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 0.0,
+            "s1": 3.45,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 4.95,
+            "s1": 7.3,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 8.8,
+            "s1": 11.15,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 12.65,
+            "s1": 15.0,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 16.5,
+            "s1": 18.85,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 20.35,
+            "s1": 22.7,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 24.2,
+            "s1": 26.0,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "block": 3,
+            "face": "S",
+            "s0": 0.0,
+            "s1": 10.579999999999998,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "block": 3,
+            "face": "E",
+            "s0": 0.0,
+            "s1": 25.599999999999998,
+            "z0": 0.6,
+            "z1": 12.7,
+            "d0": 0.0,
+            "d1": 0.03,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          }
+        ],
+        "lettered": [
+          {
+            "board": "name",
+            "block": 1,
+            "face": "W",
+            "s0": 3.0,
+            "s1": 6.0,
+            "z": [
+              16.2,
+              17.0
+            ],
+            "d": 0.06,
+            "back": "wood_white",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The board under the round window lettered PLYMOUTH / CONGREGATIONAL CHURCH, as the plate letters it (drawn arched; built straight)."
+          }
+        ],
+        "finials": [
+          {
+            "at": [
+              -0.2,
+              12.799999999999999,
+              24.7
+            ],
+            "h": 2.2,
+            "w": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "at": [
+              31.29,
+              25.7,
+              23.2
+            ],
+            "h": 1.8,
+            "w": 0.5,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              24.3,
+              19.25
+            ],
+            "w": 1.0,
+            "d": 1.0,
+            "z0": 16.0,
+            "h": 9.5,
+            "material": "stone_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "at": [
+              6.5,
+              12.799999999999999
+            ],
+            "w": 0.7,
+            "d": 0.7,
+            "z0": 23.5,
+            "h": 2.4,
+            "material": "stone_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          },
+          {
+            "at": [
+              19.5,
+              17.45
+            ],
+            "w": 0.6,
+            "d": 0.6,
+            "z0": 19.5,
+            "h": 4.3,
+            "material": "stone_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          }
+        ],
+        "pediments": [
+          {
+            "block": 2,
+            "face": "W",
+            "s": 1.8,
+            "w": 3.6,
+            "h": 1.9,
+            "z": 6.6,
+            "depth": 0.15,
+            "material": "stone_trim",
+            "covering": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ],
+            "note": "The porch's gable, its coping and crockets read as a trimmed gable, as the plate draws it."
+          }
+        ],
+        "steps": [
+          {
+            "block": 2,
+            "face": "W",
+            "s0": 0.2,
+            "s1": 3.4,
+            "n": 4,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_plymouth_congregational_plate"
+            ]
+          }
+        ],
+        "note": "Built T-3955 to Jevne & Almini's plate of 1866 (page 120) and Sheahan's letterpress (page 121): Norman and Romanesque, the side and front on the streets of rock-faced stone and the other walls of brick, 84 ft wide with the transepts and 120 ft deep; G. P. Randall, architect. The brick of the hidden walls is laid as a skin over the stone (face_boxes), round the reconstructed windows of the south side.",
+        "sources": [
+          "jevne_almini_1866_plymouth_congregational_plate",
+          "jevne_almini_1866_chicago_illustrated"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_plymouth_congregational_plate",
+        "jevne_almini_1866_chicago_illustrated"
+      ],
+      "note": "The composition is read from the plate (elements, their count and order) and through its solved camera for heights, checked against the letterpress's measurements; see each element's note."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_plymouth_congregational_plate",
+        "andreas_1885_v2"
+      ],
+      "note": "The Plymouth Congregational Church (Sheahan's letterpress; Andreas vol. 2, the Plymouth Congregational Church)."
+    },
+    "built": {
+      "value": 1867,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Andreas vol. 2: the corner-stone laid in July 1865, the lecture-room and parlours dedicated 15 April 1866, the main audience room completed about 1 October 1867 and dedicated on the 13th."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1886_v3",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 3, From the Fire of 1871 until 1885. Chicago: A. T. Andreas, 1886.",
+      "url": "https://archive.org/details/historyofchicago03andruoft",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the North Side horse-railway lines built after the fire, and their dates",
+        "the West Division Railway's fire losses (its tracks east of the river)"
+      ],
+      "what_it_does_not_supply": [
+        "the routes of 1871 themselves (vol. 2 and the 1871 directory give those)"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_chicago_illustrated",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan. Chicago: Jevne & Almini, 1866-1867. Lithographs by the Chicago Lithographing Co., 152 & 154 Clark Street.",
+      "url": "https://hdl.handle.net/2027/mdp.69015000002622",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Chamber of Commerce's place, size, height, architect, date and cost",
+        "its Washington Street front and LaSalle Street side, drawn"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the east and south walls"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_plymouth_congregational_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Plymouth Congregational Church', with its letterpress. Chicago Lithographing Co.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the front, its towers, gable, windows, doors and lettered board",
+        "the side's bays along Eldridge Court and the transept",
+        "the width with transepts and the depth (letterpress)"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the rear, the far side and the colours",
+        "the building as it stood in October 1871, five years on"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "PLYMOUTH CONGREGATIONAL CHURCH, built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 (drawn before its interior was finished) and Sheahan's letterpress: Norman and Romanesque, rock-faced stone to the streets and brick behind, 84 by 120 ft, with two spired towers flanking its gabled front. South of the fire, it survived and was sold in 1872.",
+  "research_doc": "",
+  "review_required": false
+}

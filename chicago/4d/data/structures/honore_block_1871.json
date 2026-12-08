@@ -1,0 +1,834 @@
+{
+  "id": "honore_block_1871",
+  "name": "The Honoré Block, Dearborn and Monroe Streets",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "office_building",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "A business block of offices over stores (Andreas vol. 2 counts the Honore among the blocks 'conspicuous for their size and architectural beauty')."
+  },
+  "built": {
+    "value": "by 1871",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Standing at the fire of 9 October 1871 (Andreas vol. 2, the fire); no text read gives the year it was built."
+  },
+  "research_note": "THE HONORÉ BLOCK: H. H. Honoré's six-storey stone business block at the corner of Dearborn and Monroe Streets, across from the Post Office, one of the blocks Andreas counts 'conspicuous for their size and architectural beauty'. It burned on the morning of 9 October, a large part of its front wall falling into the street. C. R. Clark also photographed the block before the fire (newberry_clark_honore_block_prefire, found by T-4024); the build follows Andreas's engraving and is not yet checked against the photograph.",
+  "phases": [
+    {
+      "id": "block_1871",
+      "documented_range": {
+        "from": "1871-01-01",
+        "to": "1871-10-09",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Standing at the fire (Andreas vol. 2); the year it was built is not read, so the phase opens with 1871."
+      },
+      "position": {
+        "utm_e": 447739.84,
+        "utm_n": 4636665.98,
+        "rotation_deg": 0.0,
+        "symbolic_location": "South-west corner of Dearborn and Monroe Streets, its long front on Dearborn Street",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1885_v2",
+          "andreas_1885_v2_south_division_plates",
+          "mitchell_1870_chicago_map"
+        ],
+        "note": "H. W. S. Cleveland's account in Andreas vol. 2 puts 'the Honore Block, and the Post-office, on the south-west and northwest corners of Dearborn' at Monroe Street, and the Honore Building 'directly opposite' the Shepard Building on Dearborn's east side between Monroe and Adams. Andreas also writes of 'Honore's two massive buildings', and elsewhere of the Honore 'on Dearborn, near Adams'; a second Honoré building nearer Adams is not built. The long front is put on Dearborn Street as the engraving, drawn from across the corner, has it to the left of the corner.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 scene's own street lines (data/context/1871.json, the city context traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this building is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            30.0,
+            0
+          ],
+          [
+            30.0,
+            45.797
+          ],
+          [
+            27.797,
+            48.0
+          ],
+          [
+            0,
+            48.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "note": "48 m on Dearborn Street by 30 m on Monroe Street with its corner cut 2.2 m each way, as the engraving draws it; the lengths are reconstructed (no text read gives the lot), the corner's cut read through the solved camera."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "inferred",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "'Looking west on Monroe Street from Wabash Avenue, I could see that the Honore Block, and the Post-office ... were in flames'; later 'the ruins of the Honore Building, opposite, a large portion of the front wall of which fell into the street at that moment' (Andreas vol. 2, the fire, quoting H. W. S. Cleveland)."
+            },
+            "blocks": [
+              {
+                "name": "the Dearborn Street front",
+                "box": [
+                  0.0,
+                  0.0,
+                  30.0,
+                  42.683
+                ],
+                "storeys": [
+                  4.0,
+                  3.3,
+                  3.2,
+                  3.1,
+                  3.4
+                ],
+                "wall": "limestone_pale",
+                "belts": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "water_table": 0.3,
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 1.0,
+                  "brackets": 0.7
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "E": {
+                    "bays": {
+                      "at": [
+                        1.35,
+                        2.85,
+                        5.5,
+                        7.0,
+                        9.65,
+                        11.15,
+                        13.8,
+                        15.3,
+                        17.95,
+                        19.45,
+                        22.1,
+                        23.6,
+                        26.25,
+                        27.75,
+                        30.4,
+                        31.9,
+                        34.55,
+                        36.05,
+                        38.7,
+                        40.2
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 1.15,
+                        "h": 3.2,
+                        "sill": 0.35,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.3,
+                        "sill": 0.6,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.2,
+                        "sill": 0.6,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.1,
+                        "sill": 0.6,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.0,
+                        "sill": 0.7,
+                        "hood": "arch"
+                      }
+                    ],
+                    "awnings": [
+                      8,
+                      9,
+                      14,
+                      15
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 41.53,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 37.38,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 33.23,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 29.07,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 24.93,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 20.77,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 16.62,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 12.48,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 8.32,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 4.18,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      },
+                      {
+                        "s": 0.2,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false
+                      }
+                    ]
+                  },
+                  "N": "none",
+                  "S": "blank",
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "The long front on Dearborn Street as the engraving draws it through its solved camera: shop fronts under four storeys of round-headed windows in pairs between pilasters, a string course at each floor and a deep bracketed cornice, eleven pairs from the corner to the street's end of the block. Its 48 m length is reconstructed (no text read gives the lot); the storeys and the bays' rhythm are read through the camera."
+              },
+              {
+                "name": "the Monroe Street front",
+                "box": [
+                  0.0,
+                  42.683,
+                  24.683,
+                  48.0
+                ],
+                "storeys": [
+                  4.0,
+                  3.3,
+                  3.2,
+                  3.1,
+                  3.4
+                ],
+                "wall": "limestone_pale",
+                "belts": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "water_table": 0.3,
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 1.0,
+                  "brackets": 0.7
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "N": {
+                    "bays": {
+                      "at": [
+                        2.33,
+                        3.83,
+                        6.48,
+                        7.98,
+                        10.63,
+                        12.13,
+                        14.78,
+                        16.28,
+                        18.93,
+                        20.43
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "round",
+                        "w": 1.2,
+                        "h": 3.2,
+                        "sill": 0.35,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.3,
+                        "sill": 0.6,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.2,
+                        "sill": 0.6,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.1,
+                        "sill": 0.6,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.0,
+                        "sill": 0.7,
+                        "hood": "arch"
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 1.0,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false,
+                        "material": "limestone_pale"
+                      },
+                      {
+                        "s": 5.16,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false,
+                        "material": "limestone_pale"
+                      },
+                      {
+                        "s": 9.3,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false,
+                        "material": "limestone_pale"
+                      },
+                      {
+                        "s": 13.45,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false,
+                        "material": "limestone_pale"
+                      },
+                      {
+                        "s": 17.61,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false,
+                        "material": "limestone_pale"
+                      },
+                      {
+                        "s": 21.75,
+                        "w": 0.7,
+                        "proj": 0.25,
+                        "joints": false,
+                        "material": "limestone_pale"
+                      }
+                    ]
+                  },
+                  "S": "none",
+                  "E": "none",
+                  "W": "blank"
+                },
+                "confidence": "inferred",
+                "note": "The Monroe Street side, drawn in the engraving as brick with stone piers and window heads: round-arched openings on the ground floor and pairs of round-headed windows above, as far as the pier 9 m from the corner where the picture's edge is. Beyond it the front is not shown and repeats that rhythm (reconstructed). Its wall is the same pale stone as the Dearborn front, as C. R. Clark's photograph of the 1860s shows (newberry_clark_honore_block_prefire; the engraving's hatching had read as brick; T-4024).",
+                "sources": [
+                  "newberry_clark_honore_block_prefire"
+                ]
+              }
+            ],
+            "pediments": [
+              {
+                "block": 1,
+                "face": "N",
+                "s": 1.13,
+                "w": 8.6,
+                "h": 1.9,
+                "z": 17.08,
+                "depth": 0.6,
+                "material": "stone_trim",
+                "covering": "tin_dark",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "The low pediment over the Monroe Street front between the corner and the pier where the picture ends, as the engraving draws it."
+              },
+              {
+                "block": 0,
+                "face": "E",
+                "s": 24.0,
+                "w": 6.6,
+                "h": 2.6,
+                "z": 17.08,
+                "depth": 0.6,
+                "kind": "scroll",
+                "material": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "The scrolled crest over the middle of the Dearborn Street front which carried a statue, as the engraving draws it."
+              }
+            ],
+            "flagpoles": [
+              {
+                "at": [
+                  28.4,
+                  47.0,
+                  19.25
+                ],
+                "h": 7.0,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              }
+            ],
+            "note": "Built to Andreas's engraving 'Honoré Building' (vol. 2, p. 564) through its solved camera (T-4024): five storeys, the long pale-stone front on Dearborn Street with its paired round-headed windows, the brick Monroe Street side, the cut corner rising to a clock, and the urns along the cornice. The statue on the middle crest is stood for by a finial.",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "andreas_1885_v2"
+            ],
+            "towers": [
+              {
+                "name": "the cut corner",
+                "at": [
+                  26.24,
+                  44.24
+                ],
+                "z0": 0.0,
+                "plan": "octagon",
+                "wall": "limestone_pale",
+                "stages": [
+                  {
+                    "w": 7.52,
+                    "h": 4.0,
+                    "openings": [
+                      {
+                        "kind": "door_round",
+                        "w": 1.8,
+                        "h": 3.4,
+                        "sill": 0.1,
+                        "faces": [
+                          0
+                        ]
+                      },
+                      {
+                        "kind": "store",
+                        "w": 1.0,
+                        "h": 3.2,
+                        "sill": 0.35,
+                        "faces": [
+                          7,
+                          1
+                        ],
+                        "count": 2
+                      }
+                    ],
+                    "cornice": false,
+                    "cornice_proj": 1.0
+                  },
+                  {
+                    "w": 7.52,
+                    "h": 3.3,
+                    "openings": [
+                      {
+                        "kind": "round",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.5,
+                        "hood": "arch",
+                        "faces": [
+                          0
+                        ]
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.9,
+                        "h": 2.3,
+                        "sill": 0.6,
+                        "hood": "arch",
+                        "faces": [
+                          7,
+                          1
+                        ],
+                        "count": 2
+                      }
+                    ],
+                    "cornice": false,
+                    "cornice_proj": 1.0
+                  },
+                  {
+                    "w": 7.52,
+                    "h": 3.2,
+                    "openings": [
+                      {
+                        "kind": "round",
+                        "w": 1.1,
+                        "h": 2.4,
+                        "sill": 0.5,
+                        "hood": "arch",
+                        "faces": [
+                          0
+                        ]
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.9,
+                        "h": 2.2,
+                        "sill": 0.6,
+                        "hood": "arch",
+                        "faces": [
+                          7,
+                          1
+                        ],
+                        "count": 2
+                      }
+                    ],
+                    "cornice": false,
+                    "cornice_proj": 1.0
+                  },
+                  {
+                    "w": 7.52,
+                    "h": 3.1,
+                    "openings": [
+                      {
+                        "kind": "round",
+                        "w": 1.1,
+                        "h": 2.3,
+                        "sill": 0.5,
+                        "hood": "arch",
+                        "faces": [
+                          0
+                        ]
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.9,
+                        "h": 2.1,
+                        "sill": 0.6,
+                        "hood": "arch",
+                        "faces": [
+                          7,
+                          1
+                        ],
+                        "count": 2
+                      }
+                    ],
+                    "cornice": false,
+                    "cornice_proj": 1.0
+                  },
+                  {
+                    "w": 7.52,
+                    "h": 3.4,
+                    "openings": [
+                      {
+                        "kind": "oculus",
+                        "w": 1.4,
+                        "h": 1.4,
+                        "sill": 1.0,
+                        "faces": [
+                          0
+                        ]
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.9,
+                        "h": 2.0,
+                        "sill": 0.7,
+                        "hood": "arch",
+                        "faces": [
+                          7,
+                          1
+                        ],
+                        "count": 2
+                      }
+                    ],
+                    "cornice": true,
+                    "cornice_proj": 1.0
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "The cut corner, as the engraving draws it: a bay on the diagonal with the entrance at its foot, a tall round-headed window in each storey over it and a round light in the top one."
+              }
+            ],
+            "finials": [
+              {
+                "at": [
+                  30.2,
+                  41.53,
+                  17.08
+                ],
+                "h": 1.3,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  30.2,
+                  37.38,
+                  17.08
+                ],
+                "h": 1.3,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  30.2,
+                  33.23,
+                  17.08
+                ],
+                "h": 1.3,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  30.2,
+                  29.07,
+                  17.08
+                ],
+                "h": 1.3,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  30.2,
+                  16.62,
+                  17.08
+                ],
+                "h": 1.3,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  30.2,
+                  12.48,
+                  17.08
+                ],
+                "h": 1.3,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  30.2,
+                  8.32,
+                  17.08
+                ],
+                "h": 1.3,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  30.2,
+                  4.18,
+                  17.08
+                ],
+                "h": 1.3,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  19.3,
+                  48.2,
+                  17.08
+                ],
+                "h": 1.4,
+                "w": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  30.25,
+                  45.3,
+                  18.33
+                ],
+                "h": 1.0,
+                "w": 0.5,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              },
+              {
+                "at": [
+                  27.3,
+                  48.25,
+                  18.33
+                ],
+                "h": 1.0,
+                "w": 0.5,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              }
+            ],
+            "aedicules": [
+              {
+                "line": [
+                  [
+                    30.0,
+                    45.8
+                  ],
+                  [
+                    27.8,
+                    48.0
+                  ]
+                ],
+                "z": 17.08,
+                "over": 0.2,
+                "parapet": 1.25,
+                "h": 0.5,
+                "depth": 1.4,
+                "finial": 0.0,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "The crest the cut corner rises to over the cornice, about 2.2 m high and as wide as the corner: a wall carrying the clock, its head and the urns at its shoulders as the engraving draws them, built as the archetype's pierced parapet with a low pediment over it (the engraving's head is curved)."
+              }
+            ],
+            "medallions": [
+              {
+                "at": [
+                  29.2,
+                  47.2
+                ],
+                "normal": [
+                  0.7071,
+                  0.7071
+                ],
+                "z": 17.8,
+                "r": 0.45,
+                "face_material": "clock",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "The clock on the corner's crest, as the engraving draws it."
+              }
+            ]
+          },
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1885_v2_south_division_plates"
+          ],
+          "note": "Read from the engraving; see each element's note."
+        }
+      },
+      "build_note": "Built T-4005 (2026-12-04) on the landmark_1871 archetype to Andreas's engraving (vol. 2, p. 564); rebuilt T-4024 (2026-12-06) to the same engraving through its solved camera (data/reference_views/honore_block_1871/)."
+    }
+  ]
+}

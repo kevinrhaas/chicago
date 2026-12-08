@@ -1,0 +1,1405 @@
+{
+ "id": "holy_name_cathedral_1871",
+ "name": "The Cathedral of the Holy Name, State and Superior Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "andreas_1884_v1",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The Church of the Holy Name, used as the cathedral of the diocese 'most of the time' from 1854 to the fire (Andreas vol. 2, p. 404); the 1871 directory lists it as the Cathedral of the Holy Name, N. State corner Superior."
+ },
+ "built": {
+  "value": 1854,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "andreas_1884_v1"
+  ],
+  "note": "Corner-stone laid 3 August 1853; completed in the fall of 1854 and mass first said in it on Christmas day 1854 (Andreas vol. 1, p. 297)."
+ },
+ "research_note": "THE CATHEDRAL OF THE HOLY NAME, built by T-4005 for the 1871 scene from the plate in Andreas vol. 2, p. 404, and Andreas vol. 1, p. 297: the large brick church Bishop Van de Velde began on the north-east corner of State and Superior Streets in 1853, eighty-four by one hundred and ninety feet, its steeple two hundred and forty-five feet high, of Milwaukee brick in the Gothic style with windows of stained glass, finished in the fall of 1854 at a cost of about $100,000. It served as the cathedral of the diocese until the fire. On the night of the fire a watcher on Dearborn Street saw 'the flames ... kindled in the spire of the Church of the Holy Name, on the northeast corner of Superior and State streets', and smoke pouring from the crevices of its slate roof (Andreas vol. 2, pp. 753-754). The loss to the parish was about $300,000. Theodore Davis's bird's-eye view of October 1871 and Ruger's of 1868 both draw its spire, the tallest on the North Side. It replaces the massing block data/landmarks/research.json held at this corner (holy_name_superior_state_1871). C. R. Clark photographed the cathedral before the fire (newberry_clark_holy_name_cathedral_prefire, found by T-4024), from State Street north-west of it: the square tower standing forward on the middle of the front, flat-topped before its spire, the north aisle's gabled front with its tall window and its stepped door, and the long north side of lancets between pinnacled buttresses. Andreas's engraving on p. 404 is drawn from the same photograph. T-4024 solved a camera on it and rebuilt the cathedral to it (data/reference_views/holy_name_cathedral_1871/): its walls stand 21 m to the eave and its tower 40 m, the spire above carried to Andreas's 245 feet.",
+ "phases": [
+  {
+   "id": "cathedral_church_1854_1871",
+   "documented_range": {
+    "from": "1854-12-25",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1884_v1",
+     "andreas_1885_v2"
+    ],
+    "note": "From the first mass, Christmas day 1854 (Andreas vol. 1, p. 297), to the fire of 9 October 1871 (Andreas vol. 2, p. 404)."
+   },
+   "position": {
+    "utm_e": 447904.1,
+    "utm_n": 4638395.4,
+    "rotation_deg": 359.33,
+    "symbolic_location": "North-east corner of State and Superior Streets, North Side, its front to State Street.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "On the north-east corner of State and Superior Streets (Andreas vol. 2, p. 753; the 1871 directory), its front on the east building line of State Street and its south side on the north building line of Superior Street. State Street is 16 m between its walks' outer edges on the 1871 plan, so its building line is set 13 m off the centreline; Superior Street's is 11 m, as the neighbouring North Side records set them (data/context/1871.json, junction State/Superior at local E 818.4 N 988.6). The footprint's origin, the front's south end, is local E 831.4 N 999.6. Ruger (1868) draws the tower at the church's west end, the front to State Street; the plate's view, from the north-west across State Street, shows that front and the north side. CORRIDOR (T-4005): TWO TRACINGS OF ONE STREET. The corridor is the plat's Wolcott Street (State Street north of the river), derived from the street control; the cathedral's front stands on the east building line of the 1871 plan's State Street (traced from Mitchell's 1870 map, the street the 1871 scene draws and a visitor walks), and the two disagree here by about twelve metres, a measurement about the plat and the georeference rather than a church in the road. The cathedral stood on the north-east corner of State and Superior Streets (Andreas; the directory). The only escape (14.2 m east) would set its front back from State Street and then lap Superior Street. Refused rather than repaired; argued here.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines at the corner the sources name; no traced footprint of the building is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      7.1
+     ],
+     [
+      7.1,
+      7.1
+     ],
+     [
+      7.1,
+      0
+     ],
+     [
+      57.91,
+      0
+     ],
+     [
+      57.91,
+      25.6
+     ],
+     [
+      7.1,
+      25.6
+     ],
+     [
+      7.1,
+      18.5
+     ],
+     [
+      0,
+      18.5
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1884_v1",
+     "andreas_1885_v2_north_division_plates",
+     "newberry_clark_holy_name_cathedral_prefire"
+    ],
+    "note": "The 84 by 190 feet are Andreas vol. 1, p. 297 (25.6 by 57.9 m). The tower's 11.4-m width and its 7.1-m stand forward of the aisles' fronts are read off C. R. Clark's photograph through its solved camera (T-4024), the tower set on the middle of the front."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2_north_division_plates",
+        "andreas_1885_v2"
+       ],
+       "note": "Burned on the morning of 9 October 1871, the fire seen 'kindled in the spire' (Andreas vol. 2, p. 753); the plate on p. 404 shows the tower and the walls standing in ruin."
+      },
+      "blocks": [
+       {
+        "storeys": [
+         7.2,
+         14.0
+        ],
+        "wall": "brick_cream",
+        "trim": "stone_trim",
+        "water_table": 0.7,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "name": "the north aisle, its own gable to State Street",
+        "box": [
+         7.1,
+         18.5,
+         57.91,
+         25.6
+        ],
+        "roof": {
+         "kind": "gable",
+         "h": 2.0,
+         "eave": 0.45,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 1
+          },
+          "storeys": [
+           {
+            "kind": "door_pointed",
+            "w": 1.6,
+            "h": 4.2,
+            "sill": 1.9,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.9,
+            "h": 12.6,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            4.41,
+            10.71,
+            17.01,
+            23.31,
+            29.51,
+            35.81,
+            42.11,
+            48.01
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 2.2,
+            "h": 10.9,
+            "sill": 1.4,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 45.21,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 38.94,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 32.67,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 26.4,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 20.13,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 13.86,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 7.59,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 1.31,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           }
+          ]
+         },
+         "E": "blank",
+         "S": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The north aisle as C. R. Clark's photograph draws it through its solved camera: a gable to State Street over a tall pointed window and a small pointed door up a flight of steps, its walls 21 m to the eave, the long side of tall lancets between buttresses with a pinnacle on each."
+       },
+       {
+        "storeys": [
+         7.2,
+         14.0
+        ],
+        "wall": "brick_cream",
+        "trim": "stone_trim",
+        "water_table": 0.7,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "name": "the south aisle, its own gable to State Street",
+        "box": [
+         7.1,
+         0.0,
+         57.91,
+         7.1
+        ],
+        "roof": {
+         "kind": "gable",
+         "h": 2.0,
+         "eave": 0.45,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 1
+          },
+          "storeys": [
+           {
+            "kind": "door_pointed",
+            "w": 1.6,
+            "h": 4.2,
+            "sill": 1.9,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 2.9,
+            "h": 12.6,
+            "sill": 1.2,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            2.8,
+            8.7,
+            15.0,
+            21.3,
+            27.5,
+            33.8,
+            40.1,
+            46.4
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 2.2,
+            "h": 10.9,
+            "sill": 1.4,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 5.6,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 11.87,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 18.14,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 24.41,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 30.68,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 36.95,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 43.22,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           },
+           {
+            "s": 49.5,
+            "w": 1.1,
+            "proj": 0.8,
+            "joints": false
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "blank",
+         "N": "none"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The south aisle, on Superior Street, built as the north one the photograph shows (the front's symmetry is inferred; the Superior Street side is reconstructed as the north side)."
+       },
+       {
+        "storeys": [
+         7.2,
+         14.0
+        ],
+        "wall": "brick_cream",
+        "trim": "stone_trim",
+        "water_table": 0.7,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "name": "the nave between the aisles, behind the tower",
+        "box": [
+         9.5,
+         7.1,
+         57.91,
+         18.5
+        ],
+        "roof": {
+         "kind": "gable",
+         "h": 4.0,
+         "eave": 0.45,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "W": "blank",
+         "E": {
+          "bays": {
+           "n": 1
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 4.0,
+            "h": 11.0,
+            "sill": 1.5,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "N": "none",
+         "S": "none"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The nave's roof behind the tower, which no picture shows; its pitch, low enough that the photograph sees none of it over the north side, and its east window are reconstructed."
+       },
+       {
+        "name": "the tower on the middle of the State Street front",
+        "box": [
+         0.0,
+         7.1,
+         9.5,
+         18.5
+        ],
+        "storeys": [
+         8.0,
+         14.0,
+         14.0,
+         4.2
+        ],
+        "wall": "brick_cream",
+        "trim": "stone_trim",
+        "water_table": 0.7,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.45,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 1
+          },
+          "storeys": [
+           {
+            "kind": "door_pointed",
+            "w": 3.2,
+            "h": 5.6,
+            "sill": 0.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "oculus",
+            "w": 2.4,
+            "h": 2.4,
+            "sill": 9.5,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 3.1,
+            "h": 11.7,
+            "sill": 2.1,
+            "hood": "arch"
+           },
+           null
+          ],
+          "pilasters": [
+           {
+            "s": 0.8,
+            "w": 1.6,
+            "proj": 1.2,
+            "joints": false
+           },
+           {
+            "s": 10.6,
+            "w": 1.6,
+            "proj": 1.2,
+            "joints": false
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 1
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.4,
+            "h": 6.0,
+            "sill": 3.0,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 3.1,
+            "h": 11.7,
+            "sill": 2.1,
+            "hood": "arch"
+           },
+           null
+          ],
+          "pilasters": [
+           {
+            "s": 0.8,
+            "w": 1.6,
+            "proj": 1.2,
+            "joints": false
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 1
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.4,
+            "h": 6.0,
+            "sill": 3.0,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 3.1,
+            "h": 11.7,
+            "sill": 2.1,
+            "hood": "arch"
+           },
+           null
+          ],
+          "pilasters": [
+           {
+            "s": 8.7,
+            "w": 1.6,
+            "proj": 1.2,
+            "joints": false
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": {
+          "bays": {
+           "n": 1
+          },
+          "storeys": [
+           null,
+           null,
+           {
+            "kind": "pointed",
+            "w": 3.1,
+            "h": 11.7,
+            "sill": 2.1,
+            "hood": "arch"
+           },
+           null
+          ],
+          "confidence": "reconstructed"
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The square tower standing forward of the aisles on the middle of the front, as the photograph draws it through its solved camera: the main doorway up its steps, a round window over it, the great louvred pointed opening of the belfry under a gable on each face, buttresses at the corners, its flat top at 40 m."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the spire, carried to the steeple's 245 feet",
+        "at": [
+         4.75,
+         12.8
+        ],
+        "z0": 40.2,
+        "plan": "octagon",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 9.0,
+          "h": 0.8,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 33.7,
+         "covering": "slate"
+        },
+        "finial": 0.6,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1884_v1",
+         "andreas_1885_v2",
+         "davis_harpers_1871_birds_eye_view",
+         "ruger_1868_chicago_panorama"
+        ],
+        "note": "Andreas gives the steeple's 245 feet, carried here from the tower's top at 40.2 m (the photograph's camera) as a spire 33.7 m high; Clark's photograph of the 1860s shows the tower before its spire, which Ruger's view of 1868 and Davis's of 1871 draw."
+       },
+       {
+        "at": [
+         0.4,
+         7.5
+        ],
+        "z0": 40.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 0.9,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.9,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A short pinnacle on the tower's corner, as the photograph draws them."
+       },
+       {
+        "at": [
+         0.4,
+         18.1
+        ],
+        "z0": 40.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 0.9,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.9,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A short pinnacle on the tower's corner, as the photograph draws them."
+       },
+       {
+        "at": [
+         9.1,
+         7.5
+        ],
+        "z0": 40.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 0.9,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.9,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A short pinnacle on the tower's corner, as the photograph draws them."
+       },
+       {
+        "at": [
+         9.1,
+         18.1
+        ],
+        "z0": 40.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 0.9,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.9,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A short pinnacle on the tower's corner, as the photograph draws them."
+       },
+       {
+        "at": [
+         12.7,
+         26.0
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the north side, as the photograph draws them."
+       },
+       {
+        "at": [
+         12.7,
+         -0.4
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the Superior Street side, built as the north side's."
+       },
+       {
+        "at": [
+         18.97,
+         26.0
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the north side, as the photograph draws them."
+       },
+       {
+        "at": [
+         18.97,
+         -0.4
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the Superior Street side, built as the north side's."
+       },
+       {
+        "at": [
+         25.24,
+         26.0
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the north side, as the photograph draws them."
+       },
+       {
+        "at": [
+         25.24,
+         -0.4
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the Superior Street side, built as the north side's."
+       },
+       {
+        "at": [
+         31.51,
+         26.0
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the north side, as the photograph draws them."
+       },
+       {
+        "at": [
+         31.51,
+         -0.4
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the Superior Street side, built as the north side's."
+       },
+       {
+        "at": [
+         37.78,
+         26.0
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the north side, as the photograph draws them."
+       },
+       {
+        "at": [
+         37.78,
+         -0.4
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the Superior Street side, built as the north side's."
+       },
+       {
+        "at": [
+         44.05,
+         26.0
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the north side, as the photograph draws them."
+       },
+       {
+        "at": [
+         44.05,
+         -0.4
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the Superior Street side, built as the north side's."
+       },
+       {
+        "at": [
+         50.32,
+         26.0
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the north side, as the photograph draws them."
+       },
+       {
+        "at": [
+         50.32,
+         -0.4
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the Superior Street side, built as the north side's."
+       },
+       {
+        "at": [
+         56.6,
+         26.0
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the north side, as the photograph draws them."
+       },
+       {
+        "at": [
+         56.6,
+         -0.4
+        ],
+        "z0": 21.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.0,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.1,
+         "covering": "stone_trim"
+        },
+        "finial": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "A pinnacle on a buttress of the Superior Street side, built as the north side's."
+       },
+       {
+        "at": [
+         7.6,
+         25.1
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.8,
+          "h": 21.8,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 7.6,
+         "covering": "stone_trim"
+        },
+        "finial": 0.6,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The octagonal turret on the aisle front's outer corner, rising to a tall pointed pinnacle, as the photograph draws the north one."
+       },
+       {
+        "at": [
+         7.6,
+         0.5
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 1.8,
+          "h": 21.8,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 7.6,
+         "covering": "stone_trim"
+        },
+        "finial": 0.6,
+        "confidence": "inferred",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The octagonal turret on the aisle front's outer corner, rising to a tall pointed pinnacle, as the photograph draws the north one."
+       }
+      ],
+      "steps": [
+       {
+        "block": 3,
+        "face": "W",
+        "s0": 2.6,
+        "s1": 8.8,
+        "n": 3,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The steps to the main doorway under the tower."
+       },
+       {
+        "block": 0,
+        "face": "W",
+        "s0": 2.5,
+        "s1": 4.6,
+        "n": 8,
+        "rise": 0.22,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The steps up to the north aisle's door, as the photograph draws them."
+       },
+       {
+        "block": 1,
+        "face": "W",
+        "s0": 2.5,
+        "s1": 4.6,
+        "n": 8,
+        "rise": 0.22,
+        "confidence": "inferred",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The south aisle's door steps, as the north one's."
+       }
+      ],
+      "note": "Built to C. R. Clark's photograph of the 1860s (newberry_clark_holy_name_cathedral_prefire) through its solved camera, on Andreas's 84 by 190 feet (T-4024); the spire is carried to Andreas's 245 feet as the bird's-eye views of 1868 and 1871 draw it.",
+      "sources": [
+       "andreas_1885_v2_north_division_plates",
+       "andreas_1884_v1",
+       "andreas_1885_v2",
+       "davis_harpers_1871_birds_eye_view",
+       "ruger_1868_chicago_panorama"
+      ],
+      "pediments": [
+       {
+        "block": 0,
+        "face": "W",
+        "s": 3.55,
+        "w": 7.1,
+        "h": 7.87,
+        "z": 21.279999999999998,
+        "material": "brick_cream",
+        "covering": "stone_trim",
+        "depth": 0.6,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The aisle's gable to State Street with a cross on its apex, as the photograph draws the north one; the aisle's roof behind it is low and hidden from the street (reconstructed)."
+       },
+       {
+        "block": 1,
+        "face": "W",
+        "s": 3.55,
+        "w": 7.1,
+        "h": 7.87,
+        "z": 21.279999999999998,
+        "material": "brick_cream",
+        "covering": "stone_trim",
+        "depth": 0.6,
+        "confidence": "inferred",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The aisle's gable to State Street with a cross on its apex, as the photograph draws the north one; the aisle's roof behind it is low and hidden from the street (reconstructed)."
+       },
+       {
+        "block": 3,
+        "face": "W",
+        "s": 5.7,
+        "w": 4.6,
+        "h": 3.8,
+        "z": 35.8,
+        "material": "brick_cream",
+        "covering": "stone_trim",
+        "depth": 0.4,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The gable over the belfry opening, as the photograph draws it."
+       },
+       {
+        "block": 3,
+        "face": "N",
+        "s": 4.75,
+        "w": 4.6,
+        "h": 3.8,
+        "z": 35.8,
+        "material": "brick_cream",
+        "covering": "stone_trim",
+        "depth": 0.4,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The gable over the belfry opening, as the photograph draws it."
+       },
+       {
+        "block": 3,
+        "face": "S",
+        "s": 4.75,
+        "w": 4.6,
+        "h": 3.8,
+        "z": 35.8,
+        "material": "brick_cream",
+        "covering": "stone_trim",
+        "depth": 0.4,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The gable over the belfry opening, as the photograph draws it."
+       },
+       {
+        "block": 3,
+        "face": "E",
+        "s": 5.7,
+        "w": 4.6,
+        "h": 3.8,
+        "z": 35.8,
+        "material": "brick_cream",
+        "covering": "stone_trim",
+        "depth": 0.4,
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_holy_name_cathedral_prefire"
+        ],
+        "note": "The gable over the belfry opening, as the photograph draws it."
+       }
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1884_v1",
+      "andreas_1885_v2",
+      "andreas_1885_v2_north_division_plates",
+      "newberry_clark_holy_name_cathedral_prefire"
+     ],
+     "note": "Built to C. R. Clark's photograph of the 1860s (newberry_clark_holy_name_cathedral_prefire) through its solved camera, on Andreas's 84 by 190 feet (T-4024); the spire is carried to Andreas's 245 feet as the bird's-eye views of 1868 and 1871 draw it."
+    }
+   },
+   "build_note": "Built T-4005 (2026-12-04) on the landmark_1871 archetype to Andreas's plate (vol. 2, p. 404). Rebuilt T-4024 (2026-12-06) to C. R. Clark's photograph (newberry_clark_holy_name_cathedral_prefire) through its solved camera (data/reference_views/holy_name_cathedral_1871/)."
+  }
+ ],
+ "land_owner": {
+  "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+  "confidence": "reconstructed",
+  "sources": [
+   "isa_public_domain_land_tract_sales"
+  ],
+  "note": "THE MARGIN IS ONLY 19 m, which is inside the working horizontal uncertainty of the georeference (about 20 m) doubled, so the grade drops a tier: the tract is right if the constructed line is, and nothing here proves the line to better than that. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+  "tract": "E2NE of section 09, T39N R14E",
+  "entries": [
+   "ls0056"
+  ],
+  "date_purchased": "1830-09-29",
+  "type_of_sale": "canal land sale",
+  "margin_m": 18.6,
+  "generated_by": "tools/resolve_land_tracts.py --build"
+ }
+}

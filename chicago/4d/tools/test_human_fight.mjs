@@ -30,7 +30,7 @@ globalThis.self ??= globalThis;
 const js = async (name) => (await fs.readFile(new URL(`renderers/web/js/${name}`, here), 'utf8')).replace("from 'three'", `from '${three}'`);
 const driverLife = data(await js('driver-life.js'));
 const garrison = data(await js('human-garrison.js'));
-const FM = await import(data((await js('human-fight.js')).replace("from './human-garrison.js'", `from '${garrison}'`)));
+const FM = await import(data((await js('human-fight.js')).replace("import { paintedOnce } from './canvas-release.js';", 'const paintedOnce = (t) => t; //').replace("from './human-garrison.js'", `from '${garrison}'`)));
 const { createHumanActions } = await import(data((await js('human-actions.js')).replace("from './driver-life.js'", `from '${driverLife}'`)));
 
 function geometryOnly(bytes) {
@@ -252,7 +252,7 @@ console.log('blood and wounds on the real figures: PASS');
   const reach = FM.fightTargets({ arm: 'torch', act: 'kindle', t: 1.0 });
   const ready = FM.fightTargets({ arm: 'torch' });
   assert(reach.r.at[2] > ready.r.at[2] + 0.2 && reach.r.at[1] < ready.r.at[1], 'the brand goes out and down to the wall, from carried high before the body');
-  const F = await import(data(await js('fort-fire.js')));
+  const F = await import(data((await js('fort-fire.js')).replace("import { paintedOnce } from './canvas-release.js';", 'const paintedOnce = (t) => t; //')));
   const batch = new THREE.BatchedMesh(10, 2000, 4000, new THREE.MeshStandardMaterial());
   const g1 = new THREE.BoxGeometry(6, 5, 4); g1.translate(0, 2.5, 0);
   const g2 = new THREE.BoxGeometry(3, 3, 3); g2.translate(0, 1.5, 0);

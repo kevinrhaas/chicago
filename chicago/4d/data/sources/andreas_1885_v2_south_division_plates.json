@@ -1,0 +1,28 @@
+{
+  "id": "andreas_1885_v2_south_division_plates",
+  "type": "illustration",
+  "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'First Presbyterian Church', p. 416; 'M. E. Church Block, cor. Clark and Washington Streets', p. 423; 'Honoré Building', p. 564.",
+  "author": "Unsigned engravers for A. T. Andreas (the p. 423 block signed by the Blomgren Bros.)",
+  "date": "1885",
+  "describes_date": "1860s-1871, the buildings before the fire",
+  "repository": "Internet Archive, item historyofchicago02andr (printed pages 416, 423 and 564). The engravings are committed at data/sources/assets/landmarks_1871_t4005_south/.",
+  "url": "https://archive.org/details/historyofchicago02andr",
+  "locator": "p. 416: the First Presbyterian Church from Wabash Avenue, the street running away at right under its trees, the church at left: the tall pinnacled tower at the front's near corner, a lower pinnacled tower at its far corner, the gabled nave running back behind, a two-storey frame house in front of it at the left. p. 423: the Methodist Church Block from the street corner, four storeys of channelled pale stone over shop fronts, round-headed windows in the two upper storeys, a bracketed cornice, the sign 'FIRST Methodist Episcopal CHURCH' between the second and third storeys of the right-hand front and an arched entrance under a pediment in it; Bryant & Stratton's building across the side street at left. p. 564: the Honoré Building from across the street corner, six storeys of pale stone, round-headed windows in pairs between pilasters, a chamfered corner bay rising to a pediment with a clock or medallion and a flagstaff, a pedimented pavilion with a statue at the far end of the long front at left, shop fronts on the ground floor.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-4005) from the Internet Archive's page images; each engraving cropped and committed: andreas_v2_p416_first_presbyterian.jpg 131989364ccc73379f22c4450796889783427d46ad0d6376d84f47e544d35be6; andreas_v2_p423_methodist_church_block.jpg 34cceb75f9f7ee8686f78c3a874fe4eb4dc250541d7a7ff7a14e8af7c2ec349e; andreas_v2_p564_honore_building.jpg 2ae79fc94205b0b6bcab2a5afd84318c9457db359d9d1e85768e12f6f17da8a1.",
+  "note": "Drawn for the 1885 history from earlier views. An engraving's perspective is drawn, not optical, so lengths and heights read through it are proportions, not measurements. The p. 416 picture shows the church with the two towers Andreas's text says were added in 1859-1868.",
+  "what_it_supplies": [
+    "each building's fronts, storeys, bays, towers, cornices and entrances as drawn",
+    "the fronts' proportions, as drawn"
+  ],
+  "what_it_does_not_supply": [
+    "measured sizes",
+    "the walls the draughtsman did not draw",
+    "colour",
+    "which corner of the street crossing the building stands on (read from the texts)"
+  ]
+}

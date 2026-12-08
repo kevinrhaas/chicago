@@ -1,0 +1,300 @@
+{
+ "id": "st_pauls_second_school_1871",
+ "name": "St. Paul's Second School, Larrabee Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "school",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "St. Paul's (German United Lutheran) second school. Larrabee Street near Clybourn Avenue."
+ },
+ "built": {
+  "value": 1868,
+  "confidence": "reconstructed",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "No date of building is read; 1868 is reconstructed, bounded by its listing at the place in the 1871 directory."
+ },
+ "research_note": "ST. PAUL'S SECOND SCHOOL, LARRABEE STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). St. Paul's (German United Lutheran) second school. Larrabee Street near Clybourn Avenue. Read in: 'Schools Independent of the Board of Education': the Catholic parochial schools, the German Lutheran schools and others (djvu.txt lines 5446-5560). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "school_1871",
+   "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1868 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+   },
+   "position": {
+    "utm_e": 446616.6,
+    "utm_n": 4640278.36,
+    "rotation_deg": 269.02,
+    "symbolic_location": "Larrabee Street near Clybourn Avenue.",
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "'S. Paul's Second School - Larrabee, near Clybourn av.' (the directory). Set on Larrabee (600 W) by the address grid where Clybourn Avenue crosses it (about 1680 N); side and place reconstructed. Its middle stands at local E -456.1 N 2882.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -5.5,
+      -8.0
+     ],
+     [
+      5.5,
+      -8.0
+     ],
+     [
+      5.5,
+      8.0
+     ],
+     [
+      -5.5,
+      8.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "11.0 m across the front by 16.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the parish school-house",
+        "box": [
+         -5.5,
+         -8.0,
+         5.5,
+         8.0
+        ],
+        "storeys": [
+         4.0,
+         3.8
+        ],
+        "wall": "clapboard",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.4,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.3,
+         "eave": 0.5,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 5,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.6,
+            "h": 2.8,
+            "sill": 0.3,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 2.0
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "tint": {
+       "clapboard": [
+        0.86,
+        0.84,
+        0.76
+       ]
+      },
+      "towers": [
+       {
+        "name": "the bell cupola",
+        "at": [
+         0.0,
+         -5.4
+        ],
+        "z0": 9.62,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 2.2,
+          "h": 2.6,
+          "cornice": true,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "round",
+           "w": 0.7,
+           "h": 1.69,
+           "sill": 0.4,
+           "hood": "none",
+           "count": 1
+          }
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 1.43,
+         "covering": "tin"
+        },
+        "finial": 0.8
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 4.4,
+        "s1": 6.6,
+        "n": 4,
+        "rise": 0.15,
+        "tread": 0.25
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         0.0,
+         5.5
+        ],
+        "z0": 9.45,
+        "h": 1.6,
+        "w": 0.6,
+        "d": 0.6,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "brick_wall"
+       }
+      ],
+      "fire": {
+       "fate": "burned",
+       "left": "nothing",
+       "sources": [
+        "edwards_chicago_directory_1871"
+       ],
+       "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}

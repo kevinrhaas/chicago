@@ -1,0 +1,614 @@
+{
+  "id": "peoples_gas_works_1871",
+  "phase": "gas_works_1868_1871",
+  "name": "The People's Gas Light and Coke Company's works, Centre Avenue",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/peoples_gas_works_1871__gas_works_1868_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "ruger_1868_chicago_panorama",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Built by the company after it bought the West Side's mains in 1862 (Andreas vol. 2); the range opens at Ruger's view of 1868, which draws the gasholder. Listed in Edwards's 1871 directory. The scene's phase ends with the fire, which it survived."
+  },
+  "change_note": "",
+  "history": "The People's Gas Light and Coke Company's works lit the West Side; by 1871 sixty miles of mains ran from them to street lamps and houses. They stood far out of the fire's way.",
+  "placement": {
+    "local_e": -1526.86,
+    "local_n": -4228.0,
+    "rotation_deg": 0.71,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "ruger_1868_chicago_panorama",
+      "davis_harpers_1871_birds_eye_view",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'Works Centre av. bet. Lumber and 22d' (Edwards 1871). Centre Avenue is the 1871 plan's 1200-west grid street (12 m with 2.3 m walks); the works stand 1 m inside its east building line, from the river's north bank (Lumber Street's line) northward, the gasholder by the river where Ruger and Davis draw it. Which side of Centre Avenue is not stated (reconstructed). The footprint's origin is local E -1526.86 N -4228.00.",
+    "symbolic_location": "East side of Centre Avenue between Lumber Street (the river bank) and Twenty-second Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        48.0,
+        0.0
+      ],
+      [
+        48.0,
+        120.0
+      ],
+      [
+        0.0,
+        120.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "The works' yard, 48 by 120 m, from the river bank to the office on Centre Avenue (reconstructed)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "reconstructed",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Far south-west of the fire; the People's Gas works still stood when Andreas wrote ('where they still remain', vol. 2, p. 702)."
+        },
+        "blocks": [
+          {
+            "name": "the retort house",
+            "box": [
+              0.0,
+              60.0,
+              16.0,
+              104.0
+            ],
+            "storeys": [
+              9.0
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.25,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 4.5,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.8,
+                    "h": 4.0,
+                    "sill": 2.6,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.8,
+                    "h": 4.0,
+                    "sill": 2.6,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    8.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 4.0,
+                    "h": 5.0,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    8.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 4.0,
+                    "h": 5.0,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "ruger_1868_chicago_panorama",
+              "davis_harpers_1871_birds_eye_view"
+            ],
+            "note": "A long brick retort house beside the gasholder, as the period's gas works were built and as the views draw low long buildings by it; its size and openings are reconstructed."
+          },
+          {
+            "name": "the retort house's ridge ventilator",
+            "box": [
+              6.8,
+              62.0,
+              9.2,
+              102.0
+            ],
+            "z0": 13.2,
+            "storeys": [
+              1.3
+            ],
+            "wall": "boards",
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 12,
+                  "margin": 1.5
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.6,
+                    "h": 0.8,
+                    "sill": 0.25,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 12,
+                  "margin": 1.5
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.6,
+                    "h": 0.8,
+                    "sill": 0.25,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "S": "blank"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 0.8,
+              "eave": 0.3,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "ruger_1868_chicago_panorama",
+              "davis_harpers_1871_birds_eye_view"
+            ],
+            "note": "The louvred ventilator along the retort house's ridge (reconstructed)."
+          },
+          {
+            "name": "the purifying house and coal shed",
+            "box": [
+              22.0,
+              66.0,
+              44.0,
+              96.0
+            ],
+            "storeys": [
+              6.5
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.2,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.5,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 6,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.4,
+                    "h": 2.6,
+                    "sill": 1.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 6,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.4,
+                    "h": 2.6,
+                    "sill": 1.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    11.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 3.6,
+                    "h": 4.0,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "ruger_1868_chicago_panorama",
+              "davis_harpers_1871_birds_eye_view"
+            ],
+            "note": "A second works building (reconstructed)."
+          },
+          {
+            "name": "the office",
+            "box": [
+              0.0,
+              108.0,
+              10.0,
+              118.0
+            ],
+            "storeys": [
+              3.6,
+              3.4
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.45,
+              "material": "stone_trim",
+              "brackets": 1.0
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 2.4,
+              "eave": 0.4,
+              "covering": "tin_dark"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.1,
+                    "h": 2.6,
+                    "sill": 0.0,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "blank",
+              "S": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2",
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "The works' office at its gate on Centre Avenue (reconstructed)."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the gasholder's tank",
+            "at": [
+              28.0,
+              26.0
+            ],
+            "z0": 0.0,
+            "plan": "round",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 34.0,
+                "h": 6.5,
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "note": "The round gasholder by the river, as Ruger (1868) and Davis (1871) both draw a great ring on the West Side's bank of the South Branch; its 34 m width is read off Davis's drawing against the river; the brick tank's height is reconstructed.",
+            "sources": [
+              "ruger_1868_chicago_panorama",
+              "davis_harpers_1871_birds_eye_view"
+            ]
+          },
+          {
+            "name": "the gasholder's bell",
+            "at": [
+              28.0,
+              26.0
+            ],
+            "z0": 6.8,
+            "plan": "round",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 33.0,
+                "h": 4.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 2.2,
+              "covering": "tin_dark"
+            },
+            "confidence": "reconstructed",
+            "note": "The iron bell standing up out of the tank, half full (reconstructed).",
+            "sources": [
+              "ruger_1868_chicago_panorama",
+              "davis_harpers_1871_birds_eye_view"
+            ]
+          },
+          {
+            "name": "the chimney",
+            "at": [
+              17.5,
+              82.0
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 2.6,
+                "h": 3.0,
+                "cornice_proj": 0.15
+              },
+              {
+                "w": 2.0,
+                "h": 27.0,
+                "cornice_proj": 0.25
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "note": "The works' tall chimney, as both views draw smoke rising from the gas works by the river.",
+            "sources": [
+              "ruger_1868_chicago_panorama",
+              "davis_harpers_1871_birds_eye_view"
+            ]
+          }
+        ],
+        "note": "The People's Gas Light and Coke Company's works, 'on West Twenty-second Street' (Andreas vol. 2, p. 702) and 'Centre av. bet. Lumber and 22d' (Edwards 1871), built to what Ruger's 1868 view and Davis's 1871 view draw there: a great round gasholder on the West Side's bank of the South Branch with smoking works by it. The gasholder's place and width are read off the views; every building's size, the retort house, purifier and office are reconstructed after the period's gas works.",
+        "sources": [
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871",
+          "ruger_1868_chicago_panorama",
+          "davis_harpers_1871_birds_eye_view"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "note": "The gasholder as the views draw it; the rest reconstructed. See the research note."
+    },
+    "function": {
+      "value": "factory",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "'People's Gas Light & Coke Co. A. M. Billings, pres. works Centre av. bet. Lumber and 22d' (Edwards's 1871 directory); the company 'built works on West Twenty-second Street, where they still remain' (Andreas vol. 2, p. 702)."
+    },
+    "built": {
+      "value": 1863,
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Built after the company bought the West Side's mains in 1862 (Andreas vol. 2, p. 702); the year is not given."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "davis_harpers_1871_birds_eye_view",
+      "citation": "Theodore R. Davis. Bird's-eye view of Chicago as it was before the Great Fire. Harper's Weekly, 1871, pp. 984-985. Library of Congress 74693213.",
+      "url": "https://www.loc.gov/item/74693213/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "The pre-fire city as one picture: the North Side and the West Side beyond the business district drawn as streets lined with dense trees, the business district without them.",
+        "A keyed list of 49 places the engraver judged landmarks."
+      ],
+      "what_it_does_not_supply": [
+        "Any single tree's place, kind or size; lot-by-lot buildings; measured heights.",
+        "A surveyed perspective: it is an artist's view drawn after the fire of the city before it."
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "ruger_1868_chicago_panorama",
+      "citation": "A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south side. Chicago Lithographing Co., 1868. Library of Congress 73693350.",
+      "url": "https://www.loc.gov/item/73693350/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Contemporary pictorial context: dense commercial buildings, low gabled dwellings, churches, warehouses, railway facilities and waterfront activity.",
+        "Central-city spatial relationships from Schiller Street to Twelfth Street."
+      ],
+      "what_it_does_not_supply": [
+        "Surveyed footprints, accurate heights, calibrated roof pitches or unchanged October 1871 appearance for individual properties.",
+        "Photographic color or an exhaustive citywide building inventory."
+      ]
+    }
+  ],
+  "research_note": "THE PEOPLE'S GAS LIGHT AND COKE COMPANY'S WORKS, built by T-4005 for the 1871 scene: the West Side's gas works, 'Centre av. bet. Lumber and 22d' (Edwards 1871), built after the company bought the West Side's mains from the Chicago Gas Light and Coke Company in 1862; by 1871 they fed sixty miles of mains (Andreas vol. 2, p. 702). Ruger's view of 1868 and Davis's of 1871 both draw a great round gasholder on the West Side's bank of the South Branch here. Not in the scene before.",
+  "research_doc": "",
+  "review_required": false
+}

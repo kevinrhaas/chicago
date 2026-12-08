@@ -8,9 +8,11 @@
   "scene": "1871",
   "target_date": "1871-10-08",
   "grade": {
-    "value": "inferred",
-    "why": "Known from maps or written records; no picture of it has been found.",
-    "pictures": []
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "newberry_kurz_1866_briggs_house_plate"
+    ]
   },
   "documented_range": {
     "from": "1853-01-01",
@@ -46,28 +48,28 @@
         0
       ],
       [
-        24.4,
+        26.0,
         0
       ],
       [
-        24.4,
-        48.8
+        26.0,
+        56.9
       ],
       [
         0,
-        48.8
+        56.9
       ]
     ],
     "confidence": "reconstructed",
     "sources": [
-      "harpers_weekly_1871_davis_birds_eye_view"
+      "newberry_kurz_1866_briggs_house_plate"
     ],
-    "note": "No size was found; 80 feet on Randolph by 160 on Fifth Avenue is this project's, a large hotel's lot."
+    "note": "26.0 m on Randolph Street by 56.9 m on Fifth Avenue. No text read gives the lot. Kurz's plate draws nine bays to Randolph Street and twenty-one to Fifth Avenue; its solved camera, scaled on the 80-ft Randolph front the earlier build took, reads the Randolph front at 26.0 m and the Fifth Avenue front at 56.9 m. Reconstructed (L-1871-picture-hunt-T-4024)."
   },
   "attributes": {
     "composition": {
       "value": {
-        "confidence": "reconstructed",
+        "confidence": "inferred",
         "fire": {
           "fate": "burned",
           "left": "walls",
@@ -79,73 +81,109 @@
         },
         "blocks": [
           {
-            "name": "the hotel",
-            "box": [
-              0,
-              0,
-              24.4,
-              48.8
-            ],
             "storeys": [
-              5.0,
-              4.2,
-              4.0,
-              3.8,
-              3.6
+              5.5,
+              8.0,
+              4.4,
+              4.7,
+              5.4
             ],
-            "wall": "brick_red",
+            "wall": "brick_cream",
             "belts": [
-              1
+              1,
+              2
             ],
             "water_table": 0.3,
             "cornice": {
               "kind": "bracketed",
-              "proj": 0.9,
-              "brackets": 0.7
+              "proj": 1.3,
+              "brackets": 0.9
             },
             "roof": {
               "kind": "flat",
               "covering": "tin"
             },
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "name": "the hotel",
+            "box": [
+              0.0,
+              0.0,
+              26.0,
+              37.9
+            ],
             "faces": {
               "S": {
                 "bays": {
-                  "n": 7,
-                  "margin": 2.2
+                  "at": [
+                    2.26,
+                    4.96,
+                    7.66,
+                    10.36,
+                    13.06,
+                    15.76,
+                    18.46,
+                    21.16,
+                    23.86
+                  ]
                 },
                 "storeys": [
                   {
-                    "kind": "round",
-                    "w": 2.0,
-                    "h": 3.6,
-                    "sill": 0.3,
-                    "hood": "none"
+                    "kind": "store",
+                    "w": 1.9,
+                    "h": 4.2,
+                    "sill": 0.25,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        2.26,
+                        4.96,
+                        7.66,
+                        10.36,
+                        14.0,
+                        18.4,
+                        21.1,
+                        23.8
+                      ]
+                    }
                   },
                   {
-                    "kind": "flat",
-                    "w": 1.1,
-                    "h": 2.5,
-                    "sill": 0.8,
-                    "hood": "pediment"
-                  },
-                  {
-                    "kind": "flat",
-                    "w": 1.1,
-                    "h": 2.4,
-                    "sill": 0.8,
-                    "hood": "cornice"
-                  },
-                  {
-                    "kind": "flat",
-                    "w": 1.1,
-                    "h": 2.3,
-                    "sill": 0.7,
-                    "hood": "cornice"
+                    "kind": "pair_round",
+                    "w": 2.8,
+                    "h": 5.3,
+                    "sill": 1.1,
+                    "hood": "arch",
+                    "bays": {
+                      "at": [
+                        3.6,
+                        9.1,
+                        12.55,
+                        14.9,
+                        17.3,
+                        22.4
+                      ]
+                    }
                   },
                   {
                     "kind": "flat",
                     "w": 1.0,
-                    "h": 2.1,
+                    "h": 3.2,
+                    "sill": 0.3,
+                    "hood": "pediment"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 3.0,
+                    "sill": 1.0,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.8,
                     "sill": 0.7,
                     "hood": "cornice"
                   }
@@ -153,76 +191,211 @@
                 "override": [
                   {
                     "bays": [
-                      3
+                      4
                     ],
                     "storeys": [
                       0
                     ],
                     "kind": "door_round",
-                    "w": 2.4,
-                    "h": 4.0,
-                    "sill": 0.0
+                    "w": 2.2,
+                    "h": 4.4,
+                    "sill": 0.1
+                  },
+                  {
+                    "bays": [
+                      2,
+                      3,
+                      4
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "round",
+                    "w": 1.5,
+                    "h": 5.0,
+                    "sill": 1.4
+                  },
+                  {
+                    "bays": [
+                      4
+                    ],
+                    "storeys": [
+                      2
+                    ],
+                    "kind": "round",
+                    "w": 1.3,
+                    "h": 3.6,
+                    "sill": 0.3,
+                    "hood": "arch"
                   }
+                ],
+                "awnings": [
+                  6,
+                  7
                 ]
               },
               "W": {
                 "bays": {
-                  "n": 13,
-                  "margin": 2.2
+                  "at": [
+                    3.82,
+                    6.16,
+                    8.5,
+                    10.84,
+                    13.18,
+                    15.52,
+                    17.86,
+                    20.2,
+                    22.54,
+                    24.88,
+                    27.22,
+                    29.56,
+                    31.9,
+                    34.24,
+                    36.58
+                  ]
                 },
                 "storeys": [
                   {
-                    "kind": "round",
-                    "w": 2.0,
-                    "h": 3.6,
-                    "sill": 0.3,
+                    "kind": "store",
+                    "w": 1.8,
+                    "h": 4.2,
+                    "sill": 0.25,
                     "hood": "none"
                   },
                   {
-                    "kind": "flat",
+                    "kind": "round",
                     "w": 1.1,
-                    "h": 2.5,
-                    "sill": 0.8,
+                    "h": 5.2,
+                    "sill": 1.2,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 3.2,
+                    "sill": 0.3,
                     "hood": "pediment"
                   },
                   {
                     "kind": "flat",
-                    "w": 1.1,
-                    "h": 2.4,
-                    "sill": 0.8,
+                    "w": 1.0,
+                    "h": 3.0,
+                    "sill": 1.0,
                     "hood": "cornice"
                   },
                   {
                     "kind": "flat",
-                    "w": 1.1,
-                    "h": 2.3,
+                    "w": 0.95,
+                    "h": 2.8,
                     "sill": 0.7,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": "none",
+              "E": "blank"
+            },
+            "note": "Five storeys of buff brick as Kurz's plate draws them through its solved camera: shop fronts and the hotel's door on Randolph Street, the tall parlour storey of great round-arched windows in pairs over iron balconies, then a storey of pedimented windows and two of corniced ones under a deep bracketed cornice; nine bays to Randolph Street and fifteen to Fifth Avenue. The sizes scale with the reconstructed Randolph front (see the footprint)."
+          },
+          {
+            "storeys": [
+              5.5,
+              8.0,
+              4.4,
+              4.7,
+              5.4
+            ],
+            "wall": "brick_cream",
+            "belts": [
+              1,
+              2
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.3,
+              "brackets": 0.9
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "name": "the north section on Fifth Avenue",
+            "box": [
+              0.0,
+              37.9,
+              26.0,
+              56.9
+            ],
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    3.6,
+                    6.6,
+                    9.6,
+                    12.6,
+                    15.6,
+                    18.6
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 1.8,
+                    "h": 4.2,
+                    "sill": 0.25,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 4.8,
+                    "sill": 1.3,
                     "hood": "cornice"
                   },
                   {
                     "kind": "flat",
                     "w": 1.0,
-                    "h": 2.1,
+                    "h": 3.2,
+                    "sill": 0.3,
+                    "hood": "pediment"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 3.0,
+                    "sill": 1.0,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.8,
                     "sill": 0.7,
                     "hood": "cornice"
                   }
                 ]
               },
+              "S": "none",
               "N": "blank",
               "E": "blank"
             },
-            "confidence": "reconstructed",
-            "note": "Five storeys, an arched ground storey under hooded windows, as Leslie's cut shows part of the front; the rest this project's."
+            "note": "The six bays at the north end of the Fifth Avenue front, which Kurz draws as one with the hotel but with a joint in the wall and plain square-headed parlour windows: built as its own block in the same storeys."
           }
         ],
         "towers": [
           {
             "name": "the dome",
             "at": [
-              12.2,
-              24.4
+              13.0,
+              26.0
             ],
-            "z0": 20.68,
+            "z0": 28.0,
             "plan": "octagon",
             "wall": "brick_red",
             "stages": [
@@ -250,25 +423,184 @@
             "sources": [
               "sheahan_upton_1871_great_conflagration"
             ],
-            "note": "'The dome in the Briggs House' (Sheahan and Upton); its size and place are this project's."
+            "note": "'The dome in the Briggs House' (Sheahan and Upton); its size and place are this project's. Kurz's plate does not show it: from the street corner it would stand behind the cornice."
+          },
+          {
+            "name": "the flagstaff",
+            "at": [
+              5.5,
+              2.5
+            ],
+            "z0": 28.0,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 0.4,
+                "h": 0.4,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "finial": 9.4,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "The flagstaff on the roof near the corner, as the plate draws it (the flag itself is not built)."
           }
         ],
-        "note": "Davis's key no. 48. Built to the texts and Leslie's partial view; size and form reconstructed."
+        "note": "Built to Louis Kurz's plate 'Briggs House' (Chicago Illustrated, July 1866) through its solved camera (T-4024); see the research note.",
+        "balconies": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 1.4,
+            "s1": 5.8,
+            "z": 5.5,
+            "depth": 0.8,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "The iron balconies under the parlour windows on Randolph Street, as the plate draws them."
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 6.6,
+            "s1": 19.0,
+            "z": 5.5,
+            "depth": 0.8,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "As above, the long balcony across the middle."
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 20.3,
+            "s1": 24.4,
+            "z": 5.5,
+            "depth": 0.8,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "As above."
+          }
+        ],
+        "porches": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 11.3,
+            "s1": 18.6,
+            "z0": 6.3,
+            "h": 6.4,
+            "depth": 0.9,
+            "columns": 4,
+            "column_r": 0.2,
+            "slab": 0.5,
+            "balcony": {
+              "kind": "iron"
+            },
+            "capitals": true,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "The columned bay over the hotel's door, round its three arched parlour windows, with a balcony on its top, as the plate draws it."
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 12.7,
+            "s1": 15.3,
+            "n": 4,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "The steps up to the hotel's door, as the plate draws them."
+          }
+        ],
+        "sheet": "briggs_house_1871",
+        "lettered": [
+          {
+            "board": "briggs",
+            "block": 0,
+            "face": "S",
+            "s0": 1.4,
+            "s1": 9.8,
+            "z": [
+              17.55,
+              18.55
+            ],
+            "d": 0.04,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "'BRIGGS' over the pedimented windows left of the middle one on Randolph Street: the hotel's name lettered on the wall as Kurz's plate draws it; the letters' face and colours are reconstructed (L-1871-picture-hunt-T-4024)."
+          },
+          {
+            "board": "house",
+            "block": 0,
+            "face": "S",
+            "s0": 15.6,
+            "s1": 23.0,
+            "z": [
+              17.55,
+              18.55
+            ],
+            "d": 0.04,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "'HOUSE' to the right of the middle window: the hotel's name lettered on the wall as Kurz's plate draws it; the letters' face and colours are reconstructed (L-1871-picture-hunt-T-4024)."
+          },
+          {
+            "board": "briggs_house",
+            "block": 0,
+            "face": "W",
+            "s0": 9.8,
+            "s1": 31.8,
+            "z": [
+              12.35,
+              13.35
+            ],
+            "d": 0.04,
+            "confidence": "attested",
+            "sources": [
+              "newberry_kurz_1866_briggs_house_plate"
+            ],
+            "note": "'BRIGGS HOUSE' over the parlour windows on Fifth Avenue: the hotel's name lettered on the wall as Kurz's plate draws it; the letters' face and colours are reconstructed (L-1871-picture-hunt-T-4024)."
+          }
+        ]
       },
-      "confidence": "reconstructed",
+      "confidence": "inferred",
       "sources": [
         "andreas_1885_v2_buildings",
-        "edwards_chicago_directory_1871"
+        "edwards_chicago_directory_1871",
+        "newberry_kurz_1866_briggs_house_plate"
       ],
-      "note": "Davis's key no. 48. Built to the texts and Leslie's partial view; size and form reconstructed."
+      "note": "Built to Louis Kurz's plate 'Briggs House' (Chicago Illustrated, July 1866) through its solved camera (T-4024); see the research note."
     },
     "wall_material": {
-      "value": "Brick",
-      "confidence": "reconstructed",
+      "value": "Buff brick",
+      "confidence": "attested",
       "sources": [
-        "loc_leslies_1871_wells_street_briggs_house"
+        "newberry_kurz_1866_briggs_house_plate"
       ],
-      "note": "Leslie's cut draws a plain front with stone window heads; no text read names the material. The K03 kit's red brick.",
+      "note": "Kurz's tinted plate draws the hotel buff with its brick coursing hatched, where the neighbours either side are left white or grey; the K03 kit's buff common brick.",
       "geometry": "simplified"
     },
     "function": {
@@ -324,35 +656,6 @@
       ]
     },
     {
-      "source_id": "harpers_weekly_1871_davis_birds_eye_view",
-      "citation": "Theodore R. Davis, 'Bird's-eye view of Chicago as it was before the Great Fire', Harper's Weekly, vol. 15 (1871), pp. 984-985, wood engraving with a numbered key. Library of Congress, Geography and Map Division, item 74693213.",
-      "url": "https://www.loc.gov/item/74693213/",
-      "archived_url": "",
-      "tier": 3,
-      "tier_label": "compiled secondary (Andreas)",
-      "what_it_supplies": [
-        "which named buildings stood downtown before the fire, numbered in its key",
-        "their rough places in the city"
-      ],
-      "what_it_does_not_supply": [
-        "any building's exact place, size or form"
-      ]
-    },
-    {
-      "source_id": "loc_leslies_1871_wells_street_briggs_house",
-      "citation": "'The Great fire at Chicago. Scene in Wells Street - the terrified populace in front of the Briggs House.' Wood engraving, Frank Leslie's Illustrated Newspaper, 28 October 1871. Library of Congress, Prints and Photographs Division, LC-USZ62-109590 (item 94501371).",
-      "url": "https://www.loc.gov/item/94501371/",
-      "archived_url": "",
-      "tier": 2,
-      "tier_label": "near-primary recollection",
-      "what_it_supplies": [
-        "what an engraver of 1871 drew Chicago's street crowd wearing: felt hats, sack coats, beards and side whiskers; women's long skirts, shawls and small hats"
-      ],
-      "what_it_does_not_supply": [
-        "a photograph's exactness; any named person; colour"
-      ]
-    },
-    {
       "source_id": "mitchell_1870_chicago_map",
       "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
       "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
@@ -369,6 +672,22 @@
       ]
     },
     {
+      "source_id": "newberry_kurz_1866_briggs_house_plate",
+      "citation": "Louis Kurz, 'Briggs House', lithograph in Chicago Illustrated, part 7 (Chicago: Jevne & Almini, July 1866). The Newberry Library, CARLI nby_chicago 1718.",
+      "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/1718",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "the hotel's two fronts: storeys, bays, windows, balconies, porch, dome and flagstaff",
+        "the name lettered on both fronts"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour"
+      ]
+    },
+    {
       "source_id": "sheahan_upton_1871_great_conflagration",
       "citation": "Sheahan, James W., and George P. Upton. The Great Conflagration. Chicago: Its Past, Present and Future. Philadelphia: Union Publishing Co., 1871.",
       "url": "https://archive.org/details/cu31924028806855",
@@ -378,14 +697,15 @@
       "what_it_supplies": [
         "the authors' count of the people made homeless by the fire of October 1871: 98,860",
         "the tunnels' passages and the lake tunnel's size and railway",
-        "the crowd through the LaSalle Street tunnel at two in the morning of 9 October, and the dark when the gas gave out"
+        "the crowd through the LaSalle Street tunnel at two in the morning of 9 October, and the dark when the gas gave out",
+        "the people of each ward in June 1870 and June 1871 (p. 50)"
       ],
       "what_it_does_not_supply": [
         "anything about the buildings of 1812 or 1835: the town those scenes show was gone long before 1871"
       ]
     }
   ],
-  "research_note": "THE BRIGGS HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 48): William Briggs's hotel of 1853 on Randolph Street at the corner of Fifth Avenue (Andreas vol. 2, p. 507; Edwards's 1871 directory), burned in the night of 8-9 October 1871; 'the dome in the Briggs House caught fire' (Sheahan and Upton). Leslie's cut of the crowd in Wells Street in front of it (28 October 1871) shows part of its front, five storeys with an arched ground storey; no picture of the whole was found, so its size is this project's. T-3953 (2026-12-01) looked again for a picture of it and found none of the whole building beyond Leslie's crowd scene already cited: the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed.",
+  "research_note": "THE BRIGGS HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 48): William Briggs's hotel of 1853 on Randolph Street at the corner of Fifth Avenue (Andreas vol. 2, p. 507; Edwards's 1871 directory), burned in the night of 8-9 October 1871; 'the dome in the Briggs House caught fire' (Sheahan and Upton). Leslie's cut of the crowd in Wells Street in front of it (28 October 1871) shows part of its front, five storeys with an arched ground storey; no picture of the whole was found, so its size is this project's. T-3953 (2026-12-01) looked again for a picture of it and found none of the whole building beyond Leslie's crowd scene already cited: the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed. Kurz drew the hotel for Chicago Illustrated in July 1866 (newberry_kurz_1866_briggs_house_plate, found by T-4024): the corner from across Randolph Street and Fifth Avenue, nine bays to Randolph and twenty-one to Fifth Avenue, five storeys of buff brick, its name lettered across both fronts. T-4024 solved a camera on it and rebuilt the hotel to it (data/reference_views/briggs_house_1871/).",
   "research_doc": "",
   "review_required": false
 }

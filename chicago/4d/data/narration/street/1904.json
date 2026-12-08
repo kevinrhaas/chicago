@@ -1,9 +1,11 @@
 {
   "version": 1,
   "scene": "1904",
-  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1904.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1904.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. Reconstructed speech, not quotation (L-street-talk-3812).",
   "liberty": "L-street-talk-3812",
   "voices": [
+    "boy",
+    "girl",
     "cook",
     "maid",
     "manservant",
@@ -930,6 +932,228 @@
       "season": "winter",
       "id": "cook-remark-dbe7bd",
       "text": "A good hot soup tonight. They'll all come in frozen."
+    },
+    {
+      "voice": "boy",
+      "kind": "greet",
+      "time": "morning",
+      "id": "boy-greet-edef7f",
+      "text": "Good morning! Have you seen our pony?"
+    },
+    {
+      "voice": "boy",
+      "kind": "greet",
+      "time": "afternoon",
+      "id": "boy-greet-0db5c5",
+      "text": "Hello! Are you lost? I know every house on the Avenue."
+    },
+    {
+      "voice": "boy",
+      "kind": "greet",
+      "time": "evening",
+      "id": "boy-greet-af10fc",
+      "text": "Good evening. I'm not supposed to be out, so don't tell."
+    },
+    {
+      "voice": "boy",
+      "kind": "greet",
+      "id": "boy-greet-6a2deb",
+      "text": "How do you do? That's what Mother says I'm to say."
+    },
+    {
+      "voice": "boy",
+      "kind": "greet",
+      "id": "boy-greet-4759ef",
+      "text": "Hello! Do you want to see a trick with a penny?"
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "time": "morning",
+      "id": "boy-remark-f99731",
+      "text": "Biscuit bit the coachman again. He says the pony has the devil in him."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "time": "afternoon",
+      "id": "boy-remark-149c5a",
+      "text": "The governess says I may go out when my sums are done. They're never done."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "id": "boy-remark-e39d43",
+      "text": "When I'm grown I'm going to drive an automobile, faster than any horse."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "id": "boy-remark-58e282",
+      "text": "The coachman let me hold the reins all the way down the alley."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "id": "boy-remark-587f08",
+      "text": "There's a bear at Lincoln Park that stands up and begs for peanuts."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "id": "boy-remark-69761f",
+      "text": "My letters lean over as if they were tired. That's what the master says."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "id": "boy-remark-8cb95b",
+      "text": "Dancing school again on Saturday. White gloves. I'd rather have the measles."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "id": "boy-remark-b060f9",
+      "text": "Cook gave me the ends of the cake. Don't tell my sister."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "season": "summer",
+      "id": "boy-remark-1e5de7",
+      "text": "Three more days to the Fourth. Father bought a whole box of firecrackers."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "season": "summer",
+      "id": "boy-remark-724346",
+      "text": "Nurse took us over the bridge to the lake. I skipped a stone four times."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "season": "winter",
+      "id": "boy-remark-364a7a",
+      "text": "The snow's deep enough for a fort. A real one, with walls."
+    },
+    {
+      "voice": "boy",
+      "kind": "remark",
+      "season": "fall",
+      "id": "boy-remark-8bc520",
+      "text": "The leaves are all in the gutter. Good for jumping in, if nobody sees."
+    },
+    {
+      "voice": "girl",
+      "kind": "greet",
+      "time": "morning",
+      "id": "girl-greet-9dc790",
+      "text": "Good morning! I'm going to dancing school."
+    },
+    {
+      "voice": "girl",
+      "kind": "greet",
+      "time": "afternoon",
+      "id": "girl-greet-8251e3",
+      "text": "Hello. Do you live on the Avenue? I've never seen you."
+    },
+    {
+      "voice": "girl",
+      "kind": "greet",
+      "time": "evening",
+      "id": "girl-greet-5da65f",
+      "text": "Good evening. Nurse says I'm to go straight in."
+    },
+    {
+      "voice": "girl",
+      "kind": "greet",
+      "id": "girl-greet-76b6a7",
+      "text": "How do you do? I can curtsy. Look."
+    },
+    {
+      "voice": "girl",
+      "kind": "greet",
+      "id": "girl-greet-033923",
+      "text": "Hello! We have a new baby. She's very small and very red."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "time": "morning",
+      "id": "girl-remark-328ab3",
+      "text": "Lessons at nine, in the schoolroom at the top of the house. Every single day."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "time": "afternoon",
+      "id": "girl-remark-dfe4f5",
+      "text": "Nurse says if I'm good we may go to see the ships on the lake."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "id": "girl-remark-7899be",
+      "text": "The lights come on when you turn the little brass key. Grandmother won't touch it."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "id": "girl-remark-05f9c0",
+      "text": "My cousin went to the Fair in St. Louis. She ate ice cream out of a waffle."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "id": "girl-remark-d6c770",
+      "text": "There's an Indian chief on the statue at Eighteenth Street, saving a lady."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "id": "girl-remark-3d37ba",
+      "text": "The circus had three rings at once. I didn't know where to look."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "id": "girl-remark-6b5a29",
+      "text": "I'm to wear my blue dress on Sunday, and not get a speck on it."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "id": "girl-remark-eb7643",
+      "text": "Everybody says the baby is beautiful. I don't think so at all."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "season": "summer",
+      "id": "girl-remark-1e159a",
+      "text": "We'll turn the ice cream freezer after church. It takes a whole hour."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "season": "summer",
+      "id": "girl-remark-b9a8ed",
+      "text": "It's too hot for stockings. Nurse says a lady always wears them."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "season": "winter",
+      "id": "girl-remark-14ee96",
+      "text": "My mittens are wet through, but I don't want to go in yet."
+    },
+    {
+      "voice": "girl",
+      "kind": "remark",
+      "season": "spring",
+      "id": "girl-remark-0cc9d8",
+      "text": "The lilacs are out in our yard. I'm going to pick some for Mother."
     },
     {
       "voice": "maid",
@@ -3072,6 +3296,390 @@
       "kind": "talk",
       "id": "gent-talk-6571da",
       "text": "Then hide it from me until dinner, or there'll be seven."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-fb3669",
+      "text": "Biscuit bit the coachman again this morning."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-7cc25b",
+      "text": "Poor coachman. Biscuit only bites the people he likes."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-3867b6",
+      "text": "The coachman likes me. He lets me hold the reins."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-89a10e",
+      "text": "That's because you're a boy. He never lets me."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-512d1f",
+      "text": "You can come with me tomorrow. I'll ask him."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-48908e",
+      "text": "Promise? Cross your heart?"
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-5457c2",
+      "text": "How many firecrackers did your father get?"
+    },
+    {
+      "voice": "boy2",
+      "kind": "talk",
+      "id": "boy2-talk-588263",
+      "text": "A whole box, and Roman candles, and pinwheels."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-58769b",
+      "text": "We have sparklers. You can hold them in your hand."
+    },
+    {
+      "voice": "boy2",
+      "kind": "talk",
+      "id": "boy2-talk-2ecefd",
+      "text": "Last year my brother lit one inside the stable. Father was furious."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-3fc875",
+      "text": "Did the horses run?"
+    },
+    {
+      "voice": "boy2",
+      "kind": "talk",
+      "id": "boy2-talk-140247",
+      "text": "Only the pony. He always runs."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-bb8b48",
+      "text": "Are you going to dancing school on Saturday?"
+    },
+    {
+      "voice": "girl2",
+      "kind": "talk",
+      "id": "girl2-talk-792bf8",
+      "text": "I have to. Mother says so."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-a1c707",
+      "text": "I hope I don't have to dance with the red-haired boy again."
+    },
+    {
+      "voice": "girl2",
+      "kind": "talk",
+      "id": "girl2-talk-3e2f3c",
+      "text": "He steps on everyone. He stepped on the master."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-83e995",
+      "text": "One, two, three. One, two, three. Point your toe."
+    },
+    {
+      "voice": "girl2",
+      "kind": "talk",
+      "id": "girl2-talk-c4d597",
+      "text": "Stop it, you'll make me laugh."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-65764d",
+      "text": "May we go over the bridge to the lake today?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-d901b7",
+      "text": "If you're good, and if you hold my hand at the tracks."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-fc3b5e",
+      "text": "I'll hold it the whole way. Can we throw stones?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-c1f3d7",
+      "text": "Little ones. And not at the ships."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-674eb8",
+      "text": "I never throw at the ships. That was my brother."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-1ab227",
+      "text": "May I sit up on the box with you?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-1f9a1a",
+      "text": "Only in the alley, and only if your mother doesn't see."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-daaf16",
+      "text": "And may I hold the reins?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-20a143",
+      "text": "Gently, now. She has a soft mouth, this one."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-2962c5",
+      "text": "She's going faster! Is she going faster?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-c767d2",
+      "text": "She's walking, young sir. Walking."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-7d201b",
+      "text": "Are there any cake ends today?"
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-da81f2",
+      "text": "There might be, for a boy who wipes his boots."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-29e162",
+      "text": "I wiped them. Look, both of them."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-47cfa5",
+      "text": "Then here's one, and say nothing to your sister."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-266524",
+      "text": "Can I have one for her too? She'll know."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-593104",
+      "text": "Go on, then. And out of my kitchen, both of you."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-a6b901",
+      "text": "Is it ice cream today? Is it?"
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-c78e11",
+      "text": "After church, if your brother turns the handle."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-5506b3",
+      "text": "I can turn it too. I'm strong."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-2922b3",
+      "text": "It takes an hour, and your arm will be sore."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-58c10a",
+      "text": "I don't mind. What kind is it?"
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-c6c6d9",
+      "text": "Peach, if the peaches are ripe. Now off you go."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-d8a956",
+      "text": "Mother, when will the baby do something?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-68d803",
+      "text": "She does a great deal. She sleeps, and she grows."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-52f668",
+      "text": "That's not doing anything."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-ed9a70",
+      "text": "You did nothing else either, when you were her size."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-742b9f",
+      "text": "I'm sure I was more interesting."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-83a362",
+      "text": "Much louder, certainly."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-d250ce",
+      "text": "Father, can we go to Lincoln Park again on Sunday?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-41b1b3",
+      "text": "To see that bear of yours?"
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-0a8d95",
+      "text": "He stands up and begs. I want to give him a whole bag of peanuts."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-c2fd96",
+      "text": "A bag, is it? And who will pay for it?"
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-03a343",
+      "text": "I've got a nickel. I've been saving it."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-b1cce0",
+      "text": "Keep your nickel. The peanuts are on me."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-9364d5",
+      "text": "Do you know what the statue at Eighteenth Street is?"
+    },
+    {
+      "voice": "girl2",
+      "kind": "talk",
+      "id": "girl2-talk-73c8a1",
+      "text": "An Indian chief saving a lady. Mr. Pullman put it there."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-269568",
+      "text": "My governess says there was a battle there, a long time ago."
+    },
+    {
+      "voice": "girl2",
+      "kind": "talk",
+      "id": "girl2-talk-65b1cb",
+      "text": "Before the houses? Before the street, even?"
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-e41d15",
+      "text": "When it was all sand and grass, right down to the lake."
+    },
+    {
+      "voice": "girl2",
+      "kind": "talk",
+      "id": "girl2-talk-9b36e6",
+      "text": "I don't like to walk past it after dark."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-7a2d49",
+      "text": "Did you see the elephants come down Michigan Avenue?"
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-e50098",
+      "text": "And the camels! One of them spat."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-ebea22",
+      "text": "There was a lion in a cage on wheels. He roared at me."
+    },
+    {
+      "voice": "girl",
+      "kind": "talk",
+      "id": "girl-talk-39dbed",
+      "text": "He yawned. I saw him. He only yawned."
+    },
+    {
+      "voice": "boy",
+      "kind": "talk",
+      "id": "boy-talk-8dd0c2",
+      "text": "It was a roar. A very quiet roar."
     }
   ],
   "conversations": [
@@ -5178,6 +5786,343 @@
           "line": "gent-talk-6571da"
         }
       ]
+    },
+    {
+      "id": "pony-and-reins",
+      "a": "boy",
+      "b": "girl",
+      "turns": [
+        {
+          "who": "a",
+          "line": "boy-talk-fb3669"
+        },
+        {
+          "who": "b",
+          "line": "girl-talk-7cc25b"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-3867b6"
+        },
+        {
+          "who": "b",
+          "line": "girl-talk-89a10e"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-512d1f"
+        },
+        {
+          "who": "b",
+          "line": "girl-talk-48908e"
+        }
+      ]
+    },
+    {
+      "id": "fourth-of-july",
+      "a": "boy",
+      "b": "boy",
+      "turns": [
+        {
+          "who": "a",
+          "line": "boy-talk-5457c2"
+        },
+        {
+          "who": "b",
+          "line": "boy2-talk-588263"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-58769b"
+        },
+        {
+          "who": "b",
+          "line": "boy2-talk-2ecefd"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-3fc875"
+        },
+        {
+          "who": "b",
+          "line": "boy2-talk-140247"
+        }
+      ],
+      "season": "summer"
+    },
+    {
+      "id": "dancing-school",
+      "a": "girl",
+      "b": "girl",
+      "turns": [
+        {
+          "who": "a",
+          "line": "girl-talk-bb8b48"
+        },
+        {
+          "who": "b",
+          "line": "girl2-talk-792bf8"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-a1c707"
+        },
+        {
+          "who": "b",
+          "line": "girl2-talk-3e2f3c"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-83e995"
+        },
+        {
+          "who": "b",
+          "line": "girl2-talk-c4d597"
+        }
+      ]
+    },
+    {
+      "id": "nurse-and-lake",
+      "a": "girl",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "girl-talk-65764d"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-d901b7"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-fc3b5e"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-c1f3d7"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-674eb8"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "coachman-box",
+      "a": "boy",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "boy-talk-1ab227"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-1f9a1a"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-daaf16"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-20a143"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-2962c5"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-c767d2"
+        }
+      ]
+    },
+    {
+      "id": "cake-ends",
+      "a": "boy",
+      "b": "cook",
+      "turns": [
+        {
+          "who": "a",
+          "line": "boy-talk-7d201b"
+        },
+        {
+          "who": "b",
+          "line": "cook-talk-da81f2"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-29e162"
+        },
+        {
+          "who": "b",
+          "line": "cook-talk-47cfa5"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-266524"
+        },
+        {
+          "who": "b",
+          "line": "cook-talk-593104"
+        }
+      ]
+    },
+    {
+      "id": "ice-cream-freezer",
+      "a": "girl",
+      "b": "cook",
+      "turns": [
+        {
+          "who": "a",
+          "line": "girl-talk-a6b901"
+        },
+        {
+          "who": "b",
+          "line": "cook-talk-c78e11"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-5506b3"
+        },
+        {
+          "who": "b",
+          "line": "cook-talk-2922b3"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-58c10a"
+        },
+        {
+          "who": "b",
+          "line": "cook-talk-c6c6d9"
+        }
+      ],
+      "season": "summer"
+    },
+    {
+      "id": "new-baby",
+      "a": "girl",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "girl-talk-d8a956"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-68d803"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-52f668"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-ed9a70"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-742b9f"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-83a362"
+        }
+      ]
+    },
+    {
+      "id": "zoo-sunday",
+      "a": "boy",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "boy-talk-d250ce"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-41b1b3"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-0a8d95"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-c2fd96"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-03a343"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-b1cce0"
+        }
+      ]
+    },
+    {
+      "id": "statue-story",
+      "a": "girl",
+      "b": "girl",
+      "turns": [
+        {
+          "who": "a",
+          "line": "girl-talk-9364d5"
+        },
+        {
+          "who": "b",
+          "line": "girl2-talk-73c8a1"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-269568"
+        },
+        {
+          "who": "b",
+          "line": "girl2-talk-65b1cb"
+        },
+        {
+          "who": "a",
+          "line": "girl-talk-e41d15"
+        },
+        {
+          "who": "b",
+          "line": "girl2-talk-9b36e6"
+        }
+      ]
+    },
+    {
+      "id": "circus-parade",
+      "a": "boy",
+      "b": "girl",
+      "turns": [
+        {
+          "who": "a",
+          "line": "boy-talk-7a2d49"
+        },
+        {
+          "who": "b",
+          "line": "girl-talk-e50098"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-ebea22"
+        },
+        {
+          "who": "b",
+          "line": "girl-talk-39dbed"
+        },
+        {
+          "who": "a",
+          "line": "boy-talk-8dd0c2"
+        }
+      ],
+      "season": "spring"
     }
   ],
   "people": {
@@ -5228,10 +6173,12 @@
     "pa1904_corwith_mrs_henry_c1900_lottie_wenzel": "maid/german/german",
     "pa1904_corwith_mrs_henry_c1900_minnie_anderson": "maid/swedish/swedish",
     "pa1904_corwith_mrs_henry_c1900_selma_peterson": "cook/swedish/swedish",
+    "pa1904_cunningham_elizabeth_s": "girl",
     "pa1904_cunningham_mrs_secor": "lady",
     "pa1904_cunningham_secor": "gent",
     "pa1904_cunningham_secor_c1900_fred_stump": "manservant/german/german",
     "pa1904_cunningham_secor_c1900_hulda_swanson": "maid/swedish/swedish",
+    "pa1904_cunningham_secor_jr": "boy",
     "pa1904_de_teresa_isabel": "lady",
     "pa1904_de_teresa_mrs_nicolas": "lady",
     "pa1904_dent_mrs_thomas": "lady/american/b",
@@ -5243,12 +6190,14 @@
     "pa1904_einstein_m": "gent/german",
     "pa1904_einstein_m_c1900_katy_bergin": "maid/irish/irish",
     "pa1904_einstein_mrs_m": "lady/german",
+    "pa1904_field_henry": "boy",
     "pa1904_field_marshall": "gent/american/b",
     "pa1904_field_marshall_c1900_john_dunford": "manservant/english/british",
     "pa1904_field_marshall_c1900_karolina_hall": "maid",
     "pa1904_field_marshall_c1900_maggie_fitzsimmons": "maid/irish/irish",
     "pa1904_field_marshall_c1900_sophia_peterson": "cook/swedish/swedish",
     "pa1904_field_marshall_c1900_thomas_benson": "manservant/irish/irish",
+    "pa1904_field_marshall_iii": "boy",
     "pa1904_field_marshall_jr": "gent",
     "pa1904_field_mrs_marshall_jr": "lady",
     "pa1904_field_mrs_stanley": "lady",
@@ -5261,6 +6210,8 @@
     "pa1904_free_mrs_w_c": "lady//b",
     "pa1904_free_w_c": "gent",
     "pa1904_glessner_alice_hamlin": "lady//b",
+    "pa1904_glessner_elizabeth": "girl",
+    "pa1904_glessner_frances": "girl",
     "pa1904_glessner_george_m": "gent//b",
     "pa1904_gorton_frank_s": "gent",
     "pa1904_gorton_mrs_frank_s": "lady",
@@ -5272,6 +6223,7 @@
     "pa1904_gregory_robert_b_c1900_ruth_gregory": "young_lady/american",
     "pa1904_grey_charles_g": "young_man",
     "pa1904_grey_daughter": "young_lady/american",
+    "pa1904_grey_elizabeth_w": "girl",
     "pa1904_grey_mrs_w_l": "lady/american",
     "pa1904_grey_w_l": "gent/american",
     "pa1904_grey_w_l_c1900_james_mason": "manservant/irish/irish",
@@ -5285,6 +6237,8 @@
     "pa1904_hamline_john_h_c1900_amelia_frick": "maid/american",
     "pa1904_hamline_john_h_c1900_bridget_o_brien": "maid/irish/irish",
     "pa1904_hamline_john_h_c1900_grace_delashmutt": "maid/american",
+    "pa1904_hamline_john_h_c1900_john_h_hamline": "boy/american",
+    "pa1904_hamline_john_h_c1900_josephine_hamline": "girl/american",
     "pa1904_hamline_john_h_c1900_kate_wagener": "maid/german/german",
     "pa1904_hamline_mrs_john_h": "lady/american/b",
     "pa1904_henderson_mrs_charles_m": "lady",
@@ -5320,7 +6274,9 @@
     "pa1904_keith_daughter": "young_lady/american",
     "pa1904_keith_edson_jr": "gent/american",
     "pa1904_keith_edson_jr_c1900_annie_allman": "maid/german/german",
+    "pa1904_keith_edson_jr_c1900_frederick_keith": "boy/american",
     "pa1904_keith_edson_jr_c1900_george_hauser": "manservant/scottish/british",
+    "pa1904_keith_edson_jr_c1900_katharine_keith": "girl/american",
     "pa1904_keith_edson_jr_c1900_katie_gerth": "maid/german/german",
     "pa1904_keith_edson_jr_c1900_tillie_nelson": "cook/swedish/swedish",
     "pa1904_keith_elbridge_g": "gent/american/b",
@@ -5355,14 +6311,17 @@
     "pa1904_lamb_benjamin_b": "gent/american/b",
     "pa1904_lee_blewett": "gent//b",
     "pa1904_lee_frances_glessner": "lady",
+    "pa1904_lee_john_glessner": "boy",
     "pa1904_longini_a": "gent/french/b",
     "pa1904_longini_a_c1900_jerome_b_longini": "young_man/american",
     "pa1904_longini_a_c1900_maggie_breen": "cook/irish/irish",
+    "pa1904_longini_a_c1900_marcel_longini": "boy/american",
     "pa1904_longini_daughter": "young_lady/american",
     "pa1904_longini_mrs_a": "lady/american/b",
     "pa1904_lowden_frank_orren": "gent/american/b",
     "pa1904_lowden_frank_orren_c1900_anna_peterson": "maid/swedish/swedish",
     "pa1904_lowden_frank_orren_c1900_clarence_clough": "manservant/american",
+    "pa1904_lowden_frank_orren_c1900_florence_lowden": "girl/american",
     "pa1904_lowden_frank_orren_c1900_hugh_fields": "manservant/scottish/british",
     "pa1904_lowden_frank_orren_c1900_jennie_walker": "cook/american",
     "pa1904_lowden_frank_orren_c1900_john_halloran": "manservant/irish/irish",
@@ -5371,6 +6330,7 @@
     "pa1904_lowden_frank_orren_c1900_leonie": "maid/french",
     "pa1904_lowden_frank_orren_c1900_may_proot": "cook",
     "pa1904_lowden_frank_orren_c1900_nora_ryan": "cook/irish/irish",
+    "pa1904_lowden_frank_orren_c1900_pullman_lowden": "boy/american",
     "pa1904_lowden_frank_orren_c1900_robert_grimmond": "manservant/english/british",
     "pa1904_lowden_frank_orren_c1900_sophie_olson": "cook/swedish/swedish",
     "pa1904_lowden_mrs_frank_orren": "lady/american/b",
@@ -5392,6 +6352,7 @@
     "pa1904_mcbirney_hugh_j": "gent/american",
     "pa1904_mcbirney_hugh_j_c1900_alice_mckelvey": "maid/american",
     "pa1904_mcbirney_hugh_j_c1900_annie_l_mcbirney": "young_lady/american",
+    "pa1904_mcbirney_hugh_j_c1900_isabelle_mcbirney": "girl/american",
     "pa1904_mcbirney_hugh_j_c1900_julia_orosz": "maid/american",
     "pa1904_mcbirney_hugh_j_c1900_mary_cainey": "cook/canadian",
     "pa1904_mcbirney_hugh_j_c1900_mary_gordon": "maid/canadian",
@@ -5403,6 +6364,8 @@
     "pa1904_mckinlock_mrs_george_a": "lady//b",
     "pa1904_mead_george_a": "gent/american/b",
     "pa1904_meeker_arthur": "gent",
+    "pa1904_meeker_grace": "girl",
+    "pa1904_meeker_katherine": "girl",
     "pa1904_meeker_mrs_arthur": "lady",
     "pa1904_meyer_abraham": "gent/american/b",
     "pa1904_meyer_albert": "gent/american",
@@ -5492,8 +6455,12 @@
     "pa1904_shortall_john_g": "gent/english",
     "pa1904_shortall_john_g_c1900_jessie_mckay": "cook/canadian",
     "pa1904_shortall_john_l": "gent/american",
+    "pa1904_shortall_john_l_c1900_catherine_shortall": "girl/american",
     "pa1904_shortall_john_l_c1900_ellen_downey": "maid/american",
     "pa1904_shortall_john_l_c1900_harriet_hamilton": "maid/canadian",
+    "pa1904_shortall_john_l_c1900_harrington_shortall": "boy/american",
+    "pa1904_shortall_john_l_c1900_helen_shortall": "girl/american",
+    "pa1904_shortall_john_l_c1900_margaret_shortall": "girl/american",
     "pa1904_shortall_mrs_john_l": "lady/american/b",
     "pa1904_smith_bruce_d": "young_man",
     "pa1904_smith_byron_l": "gent",
@@ -5515,6 +6482,7 @@
     "pa1904_stirling_william_r": "gent/scottish",
     "pa1904_stirling_william_r_c1900_alice_m_sterling": "young_lady/american",
     "pa1904_stirling_william_r_c1900_dorothy_sterling": "young_lady/american",
+    "pa1904_stirling_william_r_c1900_jean_w_sterling": "girl/american",
     "pa1904_stone_mrs_h_o": "lady/american",
     "pa1904_stone_mrs_h_o_c1900_alice_green": "cook/irish/irish",
     "pa1904_stone_mrs_h_o_c1900_margaret_hurley": "cook/american",
@@ -5526,9 +6494,12 @@
     "pa1904_tolman_samuel_a_c1900_wm_taylor": "manservant/english/british",
     "pa1904_walker_henry_h": "gent//b",
     "pa1904_walker_james_r": "gent/american/b",
+    "pa1904_walker_james_r_c1900_arthur_m_walker": "boy/american",
+    "pa1904_walker_james_r_c1900_dexter_walker": "boy",
     "pa1904_walker_james_r_c1900_elizabeth_martinson": "maid/irish/irish",
     "pa1904_walker_james_r_c1900_eva_durkee": "maid/swedish/swedish",
     "pa1904_walker_james_r_c1900_francis_rinand": "cook/american",
+    "pa1904_walker_james_r_c1900_james_m_walker": "boy/american",
     "pa1904_walker_james_r_c1900_james_robertson": "manservant/scottish/british",
     "pa1904_walker_james_r_c1900_john_clarke": "manservant/irish/irish",
     "pa1904_walker_james_r_c1900_mary_poberty": "cook/american",
@@ -5540,7 +6511,9 @@
     "pa1904_wood_casey_a": "gent",
     "pa1904_wood_mrs_casey_a": "lady",
     "pa1904_young_lawrence_a": "gent/american/b",
+    "pa1904_young_lawrence_a_c1900_alice_young": "girl/american",
     "pa1904_young_lawrence_a_c1900_elizabeth_mcgregor": "cook/scottish",
+    "pa1904_young_lawrence_a_c1900_henry_w_young": "boy/american",
     "pa1904_young_lawrence_a_c1900_katie_lyden": "maid/irish/irish",
     "pa1904_young_lawrence_a_c1900_lizzie_hale": "maid/english",
     "pa1904_young_lawrence_a_c1900_margaret_flaherty": "maid/american",
@@ -5557,5 +6530,14 @@
     "pa1904_glessner_john_j_c1900_charles_nelson",
     "pa1904_glessner_john_j_c1900_christine_nelson",
     "pa1904_glessner_john_j_c1900_mary_reynolds"
-  ]
+  ],
+  "own_greet": {
+    "glessner_frances_m": "lady",
+    "glessner_john_j": "gent",
+    "glessner_williamson_martha_l": "cook",
+    "pa1904_glessner_john_j_c1900_august_billings": "manservant/swedish",
+    "pa1904_glessner_john_j_c1900_charles_nelson": "manservant/swedish",
+    "pa1904_glessner_john_j_c1900_christine_nelson": "maid/swedish",
+    "pa1904_glessner_john_j_c1900_mary_reynolds": "maid/american"
+  }
 }

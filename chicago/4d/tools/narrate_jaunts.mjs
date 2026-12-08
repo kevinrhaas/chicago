@@ -4,6 +4,10 @@
  *
  *   node tools/narrate_jaunts.mjs --plan                 what would be voiced, and its characters
  *   node tools/narrate_jaunts.mjs --list-voices          the owner's ElevenLabs voices and their ids
+ *   node tools/narrate_jaunts.mjs --design-voices        design and save voices.json `designs` not yet in the account
+ *   node tools/narrate_jaunts.mjs --add-voices           take voices.json `library` voices into the account
+ *   node tools/narrate_jaunts.mjs --sample-voices --out DIR   voice data/narration/samples.json's lines in each
+ *                                                        of its directions into DIR, to hear before choosing
  *   node tools/narrate_jaunts.mjs --voice --out DIR      voice what changed into DIR/narration/
  *   node tools/narrate_jaunts.mjs --verify DIR           check DIR's upload on the public media host
  *   node tools/narrate_jaunts.mjs --quota                the account's ElevenLabs credits used, limit, reset
@@ -36,6 +40,7 @@ import { narrationScripts, textKey, clipKey, INDEX_PATH, NARRATOR, NARRATORS, DE
 import { streetKey, STREET_SPEAKER, sayKey, speakersOf } from '../renderers/web/js/street-talk.js';
 import { readTeller, suits } from '../renderers/web/js/tales.js';
 import { echoOf } from '../renderers/web/js/asks.js';
+import { speakNumbers, misreadNumbers } from './speak_numbers.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.elevenlabs.io';
@@ -144,6 +149,29 @@ export function streetVariants(config, voice) {
   return Object.keys(config?.voices ?? {}).filter((k) => k.startsWith(at)).map((k) => k.slice(at.length)).sort();
 }
 
+/**
+ * The owner, 2026-12-07 ("he says 1-800 prarire avenue and he would likely have said
+ * eighteen-hundred prarie avenue ... and he says 1 december, would he not have said december
+ * first?"): what is sent to the voice has its figures written as they are said
+ * (speak_numbers.mjs); the panel keeps the figures. `spoken_plain_sha256` is the performance
+ * before that, so plan() can tell a clip voiced from the figures (still up to date until
+ * voices.json `respeak_numbers` asks for them again) from one whose words changed.
+ */
+export function said(performed, words = SAY) {
+  const plain = pronounce(performed, words);
+  const spoken = speakNumbers(plain);
+  return { spoken, spoken_sha256: sha(spoken), spoken_plain_sha256: sha(plain) };
+}
+
+/** data/narration/say.json: names respelled for the voice (the owner, 2026-12-07: Ouilmette said
+ *  the French way). A respelled line's plain performance changes, so it is voiced again. */
+export const SAY = (() => { try { return read(path.join(ROOT, 'data/narration/say.json')).words ?? {}; } catch { return {}; } })();
+export function pronounce(text, words = SAY) {
+  let out = text;
+  for (const [name, as] of Object.entries(words)) out = out.replace(new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=s?\\b)`, 'g'), as);
+  return out;
+}
+
 /** Every script of the configured jaunts, with its words' key and its clip's index key. A
  *  narrator script is listed once for each narrator (`narrator` names which). */
 export async function scriptsFor(config, { root = ROOT, only = null } = {}) {
@@ -166,10 +194,10 @@ async function jauntScripts(config, entries, out, { root, only }) {
       // T-3755: a stop's closing line is one clip shared by every jaunt that says it, so it is
       // always read from its plain words: a jaunt's own performance of it would re-voice it per jaunt.
       const directed = script.part === 'onward' || script.part === 'invite' ? null : direction[`${script.part}:${script.id}`];
-      const spoken = directed != null && sameWords(directed, script.text) ? directed : script.text;
-      const spoken_sha256 = sha(spoken);
+      const performed = directed != null && sameWords(directed, script.text) ? directed : script.text;
+      const { spoken, spoken_sha256, spoken_plain_sha256 } = said(performed);
       for (const narrator of script.speaker === NARRATOR ? narrators : [null]) {
-        out.push({ ...script, jaunt: id, scene: source.scene, text_sha256, spoken, spoken_sha256, directed: spoken !== script.text, narrator,
+        out.push({ ...script, jaunt: id, scene: source.scene, text_sha256, spoken, spoken_sha256, spoken_plain_sha256, directed: performed !== script.text, narrator,
           key: clipKey(text_sha256, script.speaker, narrator ?? DEFAULT_NARRATOR) });
       }
     }
@@ -188,9 +216,9 @@ async function talkScripts(config, out, { root, only }) {
       // before its words (voices.json `street:<voice>` {voice, tag}, "[Irish accent]"). The app finds
       // the clip by the plain words, as ever; the tag only changes how they are said.
       const tag = streetTag(config, line.voice);
-      const spoken = tag ? `${tag} ${line.text}` : line.text;
+      const { spoken, spoken_sha256, spoken_plain_sha256 } = said(tag ? `${tag} ${line.text}` : line.text);
       out.push({ part: 'street', id: line.id, speaker: STREET_SPEAKER(line.voice), text: line.text, jaunt: id, scene,
-        text_sha256, spoken, spoken_sha256: sha(spoken), directed: !!tag, narrator: null,
+        text_sha256, spoken, spoken_sha256, spoken_plain_sha256, directed: !!tag, narrator: null,
         key: streetKey(text_sha256, line.voice) });
       // T-3553 (1904, the owner 2026-11-30: "different accents historically appropriate to the person"):
       // in a scene `street_variants` lists, each line of a voice is voiced again in each of its
@@ -198,10 +226,23 @@ async function talkScripts(config, out, { root, only }) {
       if (!(config.street_variants ?? []).includes(scene)) continue;
       for (const v of streetVariants(config, line.voice)) {
         const vt = streetTag(config, `${line.voice}@${v}`);
-        const said = vt ? `${vt} ${line.text}` : line.text;
+        const variant = said(vt ? `${vt} ${line.text}` : line.text);
         out.push({ part: 'street', id: `${line.id}@${v}`, speaker: STREET_SPEAKER(`${line.voice}@${v}`), text: line.text, jaunt: id, scene,
-          text_sha256, spoken: said, spoken_sha256: sha(said), directed: !!vt, narrator: null,
+          text_sha256, ...variant, directed: !!vt, narrator: null,
           key: streetKey(text_sha256, `${line.voice}@${v}`) });
+      }
+    }
+    // Kevin 2026-12-07 (Greet on Charles Nelson said nothing): someone with a voice of their own
+    // (the Glessner household) says their kind's greetings in it (street `own_greet`; street-talk.js
+    // greet). Only greetings, each once in each such voice.
+    for (const [personId, row] of Object.entries(doc.own_greet ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+      const [voice, origin = null] = String(row).split('/');
+      for (const line of doc.lines) {
+        if (line.kind !== 'greet' || line.voice !== voice || (line.origin && line.origin !== origin)) continue;
+        const text_sha256 = await textKey(line.text);
+        out.push({ part: 'street', id: `${line.id}@${personId}`, speaker: personId, text: line.text, jaunt: id, scene,
+          text_sha256, ...said(line.text), directed: false, narrator: null,
+          key: sayKey(text_sha256, personId) });
       }
     }
   }
@@ -216,9 +257,9 @@ async function talkScripts(config, out, { root, only }) {
     for (const t of talesToVoice(lib, street)) {
       const text_sha256 = await textKey(t.text);
       const tag = t.speaker.startsWith(STREET_SPEAKER('')) ? streetTag(config, t.speaker.slice(STREET_SPEAKER('').length)) : null;
-      const spoken = tag ? `${tag} ${t.text}` : t.text;
+      const { spoken, spoken_sha256, spoken_plain_sha256 } = said(tag ? `${tag} ${t.text}` : t.text);
       out.push({ part: 'tale', id: `${t.item}:${t.paragraph}@${t.speaker}`, speaker: t.speaker, text: t.text, jaunt: id, scene,
-        text_sha256, spoken, spoken_sha256: sha(spoken), directed: !!tag, narrator: null, tellers: t.tellers,
+        text_sha256, spoken, spoken_sha256, spoken_plain_sha256, directed: !!tag, narrator: null, tellers: t.tellers,
         key: sayKey(text_sha256, t.speaker) });
     }
   }
@@ -308,6 +349,19 @@ export function loadTrims(root = ROOT) {
   return out;
 }
 
+/** voices.json `respeak_numbers`: which clips voiced from their figures are voiced again with them
+ *  written as said. `true`: all; `"misread"`: those a house number or a day-first date was misread
+ *  in (speak_numbers.mjs misreadNumbers); a list: those jaunt ids (or street-/tales- scene ids);
+ *  `{ "misread": true, "jaunts": [...] }`: both conditions. Absent or false: none. */
+export function respeaks(rule, s) {
+  if (rule === true) return true;
+  if (!rule) return false;
+  if (rule === 'misread') return misreadNumbers(s.text);
+  if (Array.isArray(rule)) return rule.includes(s.jaunt);
+  if (typeof rule === 'object') return (!Array.isArray(rule.jaunts) || rule.jaunts.includes(s.jaunt)) && (!rule.misread || misreadNumbers(s.text));
+  return false;
+}
+
 /** What to voice: scripts whose words have no clip, or a clip made with other settings or another
  *  performance of them (a clip from before direction was performed from the plain words). A script
  *  `trims` names is cut from its source clip instead (`trim`), or skipped when there is none. */
@@ -322,7 +376,11 @@ export function plan(scripts, config, index, names = null, trims = new Map()) {
     if (v.missing) { skipped.push({ ...s, reason: v.missing }); continue; }
     const have = index?.clips?.[s.key];
     const performed = have ? have.spoken_sha256 ?? sha(s.text) : null;
-    const upToDate = have?.settings_sha256 === v.settings_sha256 && performed === (s.spoken_sha256 ?? sha(s.text));
+    // A clip voiced from the figures before speak_numbers.mjs (the plain performance) stays up to
+    // date until voices.json `respeak_numbers` asks for it again: re-voicing is spending the owner approves.
+    const asSaid = performed === (s.spoken_sha256 ?? sha(s.text))
+      || (!respeaks(config.respeak_numbers, s) && s.spoken_plain_sha256 != null && performed === s.spoken_plain_sha256);
+    const upToDate = have?.settings_sha256 === v.settings_sha256 && asSaid;
     const t = trims.get(`${s.jaunt}/${s.part}:${s.id}`);
     if (upToDate) current.push({ ...s, voice: v });
     else if (!t) todo.push({ ...s, voice: v });
@@ -419,6 +477,88 @@ export async function listVoices(key, fetcher = fetch) {
   return (await r.json()).voices.map(v => ({ name: v.name, id: v.voice_id, category: v.category }));
 }
 
+/**
+ * Voices designed (ElevenLabs Voice Design) from a written description, voices.json `designs`
+ * {"<voice name>": {description, text}}, and saved to the account under that name, which voices.json
+ * may then name. A name the account already has is left alone, so a design is made once. Returns a
+ * line per design. (2026-12-03: Voice Design refuses a child's voice, so the children speak in
+ * the youngest stock voices.)
+ */
+export async function designVoices(key, designs, fetcher = fetch) {
+  const have = new Set((await listVoices(key, fetcher)).map(v => v.name.trim().toLowerCase()));
+  const out = [];
+  for (const [name, d] of Object.entries(designs ?? {})) {
+    if (have.has(name.trim().toLowerCase())) { out.push(`  ${name}: already in the account`); continue; }
+    try {
+      const r = await fetcher(`${API}/v1/text-to-voice/design`, { method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice_description: d.description, text: d.text, model_id: d.model_id ?? 'eleven_multilingual_ttv_v2' }) });
+      if (!r.ok) throw Error(`design HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 400)}`);
+      const preview = (await r.json()).previews?.[0];
+      if (!preview?.generated_voice_id) throw Error('design: no preview came back');
+      const c = await fetcher(`${API}/v1/text-to-voice`, { method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice_name: name, voice_description: d.description, generated_voice_id: preview.generated_voice_id }) });
+      if (!c.ok) throw Error(`save HTTP ${c.status} ${(await c.text().catch(() => '')).slice(0, 400)}`);
+      out.push(`  ${name}: designed and saved as ${(await c.json()).voice_id}`);
+    } catch (e) { out.push(`  ${name}: FAILED ${e.message}`); }
+  }
+  return out;
+}
+
+/** The shared Voice Library, searched (the owner, 2026-12-03: "help me find the children voices"):
+ *  each term once, the voices found, most used first, with what the library says of them. */
+export async function searchLibrary(key, terms, fetcher = fetch) {
+  const seen = new Map();
+  for (const term of terms) {
+    const u = new URL(`${API}/v1/shared-voices`);
+    u.searchParams.set('page_size', '100'); u.searchParams.set('search', term);
+    const r = await fetcher(u, { headers: { 'xi-api-key': key } });
+    if (!r.ok) throw Error(`shared voices "${term}": HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`);
+    for (const v of (await r.json()).voices ?? []) if (!seen.has(v.voice_id)) seen.set(v.voice_id, { ...v, term });
+  }
+  return [...seen.values()].sort((a, b) => (b.cloned_by_count ?? 0) - (a.cloned_by_count ?? 0));
+}
+
+/** Voices taken from the shared Voice Library into the account (voices.json `library`:
+ *  {"<name in the account>": {owner, voice_id}}), once each: a name the account has is left. */
+export async function addLibraryVoices(key, library, fetcher = fetch) {
+  const have = new Set((await listVoices(key, fetcher)).map(v => v.name.trim().toLowerCase()));
+  const out = [];
+  for (const [name, v] of Object.entries(library ?? {})) {
+    if (have.has(name.trim().toLowerCase())) { out.push(`  ${name}: already in the account`); continue; }
+    const r = await fetcher(`${API}/v1/voices/add/${encodeURIComponent(v.owner)}/${encodeURIComponent(v.voice_id)}`, { method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ new_name: name }) });
+    out.push(r.ok ? `  ${name}: added as ${(await r.json()).voice_id}` : `  ${name}: FAILED HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`);
+  }
+  return out;
+}
+
+/** Samples to hear before choosing a direction (data/narration/samples.json; the owner, 2026-12-03:
+ *  "is there anything we can do in direction etc to make them sound less modern"): each voice says
+ *  its kind's lines once in every direction ({label, tag?, voice_settings?}), written as
+ *  <voice>-<direction>-<n>.mp3 into `out`. Nothing is indexed or uploaded to the media host. */
+export async function sampleVoices(key, config, samples, out, { fetcher = fetch, names = null } = {}) {
+  fs.mkdirSync(out, { recursive: true });
+  const made = [];
+  let chars = 0;
+  for (const [label, v] of Object.entries(samples.voices ?? {})) {
+    for (const d of samples.directions ?? [{ label: 'plain' }]) {
+      const entry = { voice: v.voice, voice_settings: d.voice_settings };
+      const resolved = voiceFor({ ...config, voices: { sample: entry } }, 'sample', names);
+      if (resolved.missing) { made.push(`  ${label} ${d.label}: skipped, ${resolved.missing}`); continue; }
+      const lines = samples.lines?.[v.kind] ?? [];
+      for (const [i, line] of lines.entries()) {
+        const spoken = d.tag ? `${d.tag} ${line}` : line;
+        const bytes = await synthesize(key, { jaunt: 'sample', id: `${label}-${d.label}-${i + 1}`, voice: resolved, spoken }, fetcher);
+        const file = `${label}-${d.label}-${i + 1}.mp3`;
+        fs.writeFileSync(path.join(out, file), bytes);
+        chars += spoken.length;
+        made.push(`  ${file} · ${d.tag ?? '(no tag)'} · ${JSON.stringify(d.voice_settings ?? {})} · "${line}"`);
+      }
+    }
+  }
+  return { made, chars };
+}
+
 /** The account's ElevenLabs quota (T-3696): credits used this billing period, its limit and when it
  *  resets. A key without the user_read permission gets null, and the run says so; it never fails a
  *  run, which still voices. Asked before and after voicing, the difference is what the run spent. */
@@ -494,7 +634,18 @@ export async function voice(work, index, out, key, { fetcher = fetch, now = () =
 }
 
 /** After upload: every made clip and the index are served, whole, from the public host. */
-export async function verify(out, base = publicBase(), fetcher = fetch) {
+/** The public host turns a burst away with 429 now and then (2026-12-03: the index, after 1,940
+ *  clips): a fetch that meets 429 or a 5xx waits and asks again, four more times. */
+export const patient = (fetcher, waits = [2000, 5000, 15000, 30000]) => async (url, o) => {
+  for (let i = 0; ; i++) {
+    const r = await fetcher(url, o);
+    if (!(r.status === 429 || r.status >= 500) || i >= waits.length) return r;
+    await new Promise(res => setTimeout(res, waits[i]));
+  }
+};
+
+export async function verify(out, base = publicBase(), fetch0 = fetch) {
+  const fetcher = patient(fetch0);
   const made = read(path.join(out, 'made.json')), local = read(path.join(out, INDEX_PATH)), errors = [];
   // T-3553: sixteen fetched at once (one at a time took 9 minutes for 2,027 clips).
   let at = 0;
@@ -528,11 +679,45 @@ function report(p, scripts, config) {
 async function main(argv) {
   const has = f => argv.includes(f), arg = f => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
   const key = process.env.ELEVENLABS_API_KEY || null, summary = process.env.GITHUB_STEP_SUMMARY;
-  const note = text => { console.log(text); if (summary) fs.appendFileSync(summary, '```\n' + text + '\n```\n'); };
+  // The step summary holds 1 MB: a long plan is cut there (the log keeps it whole).
+  const note = text => { console.log(text); if (summary) fs.appendFileSync(summary, '```\n' + (text.length > 60000 ? `${text.slice(0, 60000)}\n… (cut; the run log has it all)` : text) + '\n```\n'); };
   if (has('--list-voices')) {
     if (!key) throw Error('--list-voices needs ELEVENLABS_API_KEY');
     const voices = await listVoices(key);
     note(['Your ElevenLabs voices (name · id · kind):', ...voices.map(v => `  ${v.name} · ${v.id} · ${v.category}`)].join('\n'));
+    return;
+  }
+  if (has('--design-voices')) {
+    if (!key) throw Error('--design-voices needs ELEVENLABS_API_KEY');
+    const lines = await designVoices(key, loadConfig().designs);
+    note(['Designed voices:', ...lines].join('\n'));
+    if (lines.some(l => l.includes('FAILED'))) throw Error('a voice design failed (above)');
+    return;
+  }
+  if (has('--add-voices')) {
+    if (!key) throw Error('--add-voices needs ELEVENLABS_API_KEY');
+    const lines = await addLibraryVoices(key, loadConfig().library);
+    note(['Voices from the library:', ...lines].join('\n'));
+    if (lines.some(l => l.includes('FAILED'))) throw Error('a library voice was not added (above)');
+    return;
+  }
+  if (has('--sample-voices')) {
+    if (!key) throw Error('--sample-voices needs ELEVENLABS_API_KEY');
+    const out = arg('--out'); if (!out) throw Error('--sample-voices needs --out DIR');
+    const config = loadConfig();
+    note(['Voices from the library:', ...await addLibraryVoices(key, config.library)].join('\n'));
+    const names = new Map((await listVoices(key)).map(v => [v.name.replace(/\s+/g, ' ').trim().toLowerCase(), v.id]));
+    const { made, chars } = await sampleVoices(key, config, read(path.join(ROOT, 'data/narration/samples.json')), out, { names });
+    note([`Samples (${chars} characters):`, ...made].join('\n'));
+    return;
+  }
+  if (has('--search-voices')) {
+    if (!key) throw Error('--search-voices needs ELEVENLABS_API_KEY');
+    const terms = (arg('--search-voices') ?? 'child').split(',').map(t => t.trim()).filter(Boolean);
+    const found = await searchLibrary(key, terms);
+    const row = v => [`  ${v.name} · ${v.voice_id} · owner ${v.public_owner_id} · ${v.gender ?? '?'}/${v.age ?? '?'}/${v.accent ?? '?'} · ${v.language ?? ''} · ${v.descriptive ?? ''} · ${v.use_case ?? ''} · ${v.category ?? ''} · used by ${v.cloned_by_count ?? 0} · free ${v.free_users_allowed} · term "${v.term}"`,
+      `      ${String(v.description ?? '').replace(/\s+/g, ' ').slice(0, 300)}`, `      preview ${v.preview_url ?? ''}`].join('\n');
+    note([`Voice Library (${found.length} voices for ${terms.join(', ')}):`, ...found.map(row)].join('\n'));
     return;
   }
   if (has('--quota')) {

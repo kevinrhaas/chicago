@@ -1,0 +1,26 @@
+{
+  "id": "andreas_1885_v2_mercy_hospital_plate",
+  "type": "illustration",
+  "citation": "Wood engraving 'MERCY HOSPITAL.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 537.",
+  "describes_date": "Mercy Hospital, Calumet Avenue and Twenty-sixth Street, before the fire of October 1871",
+  "locator": "p. 537, captioned 'MERCY HOSPITAL.' (signed Jung & Chandler): the hospital's building seen from across the street, with the street, trees and a carriage in front.",
+  "access_notes": "Read 2026-12-06 (T-4024) from the Internet Archive's page image of p. 537 (leaf n554); the engraving cropped and committed as data/sources/assets/landmarks_1871_t4024/andreas_1885_v2_p537_mercy_hospital.jpg. A camera is solved on it in data/reference_views/mercy_hospital_1871/ (T-4024).",
+  "note": "Drawn for the 1885 history; its proportions are drawn, not measured.",
+  "what_it_supplies": [
+    "the hospital's wings, storeys, bays, piers, belfry and roofs",
+    "the name lettered on two walls"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ],
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "author": "Engravers for A. T. Andreas",
+  "date": "1885",
+  "repository": "Internet Archive, item historyofchicago02andr.",
+  "url": "https://archive.org/details/historyofchicago02andr"
+}

@@ -1,0 +1,33 @@
+{
+  "structure_id": "fort_wayne_freight_depot_north_1871",
+  "view": "jevne_almini_p176",
+  "glb": "assets/gltf/fort_wayne_freight_depot_north_1871__freight_depot_1862_1871.glb",
+  "glb_sha256": "22595d7fd9196ca8a48c7999d54f347f1aa422d01928a96067b5fd68594a318a",
+  "camera_sha256": "0c3d108b8dbac1a46e0c7442de4004ce9bf964cb30d95b751a17f1923a8a519d",
+  "photo_sha256": "bfc338f08a096d636c6391e6c59bc6cf7456ff1155483af6f34405cdf2acc4c6",
+  "side_by_side": "docs/RESEARCH/photo-match/fort_wayne_freight_depot_north_1871/jevne_almini_p176-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The freight house's river front lies where the plate draws it, from the left edge to its Madison Street end behind the ships: foot, eave (4.5 m) and ridge (9.2 m) within a few pixels through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "Round-headed doors at the plate's pitch along the river front (first drawn too close, 5.6 m, now 6.9 m, and taller), a bracket under the eaves at each pier, the broad roof with a row of skylights near its ridge; the walls first rendered red as cream brick, now pale as drawn.",
+      "status": "fixed"
+    },
+    {
+      "what": "The plate's doors stand open with light posts and its brackets are carved scrolls; here dark doors and plain brackets. The roof reads green-grey slate where the plate's is a neutral grey. Each under a foot or a matter of tone at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The taller hip-roofed buildings rising behind the house's roof near the middle of the picture are not built: whether they belong to the depot is not established.",
+      "status": "not shown"
+    },
+    {
+      "what": "The ships, the tug and boats, the carts and barrels on the quay, the quay itself, the lumber pier and the city beyond are not part of this structure; the depot's southern length (fort_wayne_freight_depot_south_1871) is out of the plate's frame.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

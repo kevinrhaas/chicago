@@ -12,7 +12,7 @@
  *
  * Who says what: the people of the scene, by the roles, sex, age and origin the tales library
  * already holds for them (data/tales/<scene>.json `tellers`, tools/build_tales.py), sorted into
- * one of seven voices by VOICES (first rule that fits). Children are not voiced. Someone with a
+ * one of the voices of VOICES (first rule that fits). Children are voiced (since 2026-12-03), toddlers not. Someone with a
  * voice of their own (data/narration/voices.json `voices`, the Glessner household) is left out:
  * their own voice is the one they speak in.
  */
@@ -45,6 +45,10 @@ export const SEASONS = ['spring', 'summer', 'fall', 'winter'];
 export const MAX_CHARS = 140;
 /** First fit wins. `roles`: any of the teller's roles; `min_age`: at least that old. */
 export const VOICES = [
+  // The owner, 2026-12-03: "children conversations and voices were missing from 1904": the
+  // Avenue's children (4 to 15) speak in a boy's or a girl's voice; toddlers never.
+  { voice: 'boy', sex: 'm', child: true },
+  { voice: 'girl', sex: 'f', child: true },
   { voice: 'cook', sex: 'f', roles: ['cook', 'housekeeper', 'governess', 'companion'] },
   { voice: 'cook', sex: 'f', roles: ['maid', 'laundress', 'nurse', 'nursemaid', 'ladies_maid'], min_age: 45 },
   { voice: 'maid', sex: 'f', roles: ['maid', 'laundress', 'nurse', 'nursemaid', 'ladies_maid'] },
@@ -60,6 +64,9 @@ export const VOICES = [
  *  or a German voice of their sex, and its older American men in an old gentleman's; the rest in
  *  1904's voices. `origins`: the teller's origin must be one of these. */
 export const VOICES_1871 = [
+  // The owner, 2026-12-03: "i suppose 1871 children would be like C": voiced as 1812's and 1835's are.
+  { voice: 'mannered_boy', sex: 'm', child: true },
+  { voice: 'mannered_girl', sex: 'f', child: true },
   { voice: 'irish_woman', sex: 'f', origins: ['irish'], roles: ['servant', 'woman', 'needlewoman', 'lady', 'youth'] },
   { voice: 'irish_man', sex: 'm', origins: ['irish'], roles: ['workman', 'driver', 'tradesman', 'gentleman', 'youth'] },
   { voice: 'german_woman', sex: 'f', origins: ['german'], roles: ['servant', 'woman', 'needlewoman', 'lady', 'youth'] },
@@ -84,10 +91,13 @@ export const VOICES_1871 = [
  *  words are the tales library's English, and an imitated accent would be a caricature, not a
  *  record (AGENTS.md's standing constraint; docs/LIBERTIES.md L-street-voices-1812-1835). The
  *  engagés, French Canadians, speak in a French accent, as the 1835 Canadiens do. Children are
- *  voiced in this scene and 1835 (`child`: a rule for a child, who matches no other); toddlers never. */
+ *  voiced in this scene, 1835 and 1871 (`child`: a rule for a child, who matches no other); toddlers never.
+ *  They speak as `mannered_boy` / `mannered_girl`, not the Avenue's `boy` / `girl`: the same library
+ *  voices in another direction (the owner, 2026-12-03: Mid-Atlantic for 1904 only, plain mannered
+ *  speech for the children of 1812, 1835 and 1871). */
 export const VOICES_1812 = [
-  { voice: 'boy', sex: 'm', roles: ['child', 'potawatomi_child'], child: true },
-  { voice: 'girl', sex: 'f', roles: ['child', 'potawatomi_child'], child: true },
+  { voice: 'mannered_boy', sex: 'm', roles: ['child', 'potawatomi_child'], child: true },
+  { voice: 'mannered_girl', sex: 'f', roles: ['child', 'potawatomi_child'], child: true },
   { voice: 'native_elder', sex: 'm', roles: ['potawatomi_elder'] },
   { voice: 'native_man', sex: 'm', roles: ['potawatomi_man', 'miami'] },
   { voice: 'native_woman', sex: 'f', roles: ['potawatomi_woman', 'potawatomi_elder', 'miami'] },
@@ -102,8 +112,8 @@ export const VOICES_1812 = [
 /** T-3553, 2026-12-03: 1835's people (tools/build_tales.py roles_1835): the Irish in Irish voices,
  *  the Canadiens and Métis in French-accented ones, the rest in the town's own. */
 export const VOICES_1835 = [
-  { voice: 'boy', sex: 'm', roles: ['child', 'youth'], child: true },
-  { voice: 'girl', sex: 'f', roles: ['child', 'youth'], child: true },
+  { voice: 'mannered_boy', sex: 'm', roles: ['child', 'youth'], child: true },
+  { voice: 'mannered_girl', sex: 'f', roles: ['child', 'youth'], child: true },
   { voice: 'irish_man', sex: 'm', roles: ['irish'] },
   { voice: 'irish_woman', sex: 'f', roles: ['irish'] },
   { voice: 'canadien_man', sex: 'm', roles: ['canadien', 'metis'] },
@@ -157,7 +167,7 @@ export function voiceOf(teller, rules = VOICES) {
   const child = teller.roles.some((r) => CHILD.includes(r)) || (teller.age != null && teller.age < 16);
   for (const v of rules) {
     if (!!v.child !== child) continue;
-    if (v.sex !== teller.sex || !teller.roles.some((r) => v.roles.includes(r))) continue;
+    if (v.sex !== teller.sex || (v.roles && !teller.roles.some((r) => v.roles.includes(r)))) continue;
     if (v.min_age && !(teller.age >= v.min_age)) continue;
     if (v.origins && !v.origins.includes(teller.origin)) continue;
     return v.voice;
@@ -244,10 +254,18 @@ export function build(scene, root = ROOT) {
   const voiceRows = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
   const own = new Set(Object.keys(voiceRows));
   const tellers = read(path.join(root, 'data/tales', `${scene}.json`)).tellers ?? {};
-  const people = {}, ownVoices = [];
+  const people = {}, ownVoices = [], ownGreet = {};
   for (const [id, row] of Object.entries(tellers).sort(([a], [b]) => a.localeCompare(b))) {
-    if (own.has(id)) { ownVoices.push(id); continue; }
     const t = readTeller(row), voice = voiceOf(t, VOICES_OF[scene] ?? VOICES);
+    if (own.has(id)) {
+      ownVoices.push(id);
+      // Kevin 2026-12-07 (Greet on Charles Nelson and Christine Nelson said nothing): someone with
+      // a voice of their own greets in it, with the greetings of the kind they would otherwise be
+      // (`own_greet`), voiced again in their own voice (narrate_jaunts.mjs). Only greetings: their
+      // own voice never joins a stock conversation.
+      if (voice && !talesOnly) ownGreet[id] = t.origin ? `${voice}/${t.origin}` : voice;
+      continue;
+    }
     if (!voice) continue;
     const variant = variantOf(scene, id, voice, t.origin, voiceRows);
     people[id] = variant ? `${voice}/${t.origin ?? ''}/${variant}` : t.origin ? `${voice}/${t.origin}` : voice;
@@ -264,14 +282,15 @@ export function build(scene, root = ROOT) {
   // Every voice a line is said in has its recording voice (an other voice, `maid2`, too).
   const recorded = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
   for (const v of new Set([...lines.map((l) => l.voice), ...(talesOnly ? Object.values(people).map((p) => p.split('/')[0]) : [])]))
-    if (!recorded[`street:${v}`]) problems.push(`${scene}: no voice id for street:${v} in data/narration/voices.json`);
+    // A kind listed with null waits for its voice to be chosen (its lines are skipped until then).
+    if (!(`street:${v}` in recorded)) problems.push(`${scene}: no voice id for street:${v} in data/narration/voices.json`);
   return { problems, doc: { version: 1, scene,
     about: (talesOnly ? `T-3553: who tells ${scene}'s stories and answers aloud, in which voice, written by tools/build_street_talk.mjs (no street lines: this scene's people are cast for their stories only). ` : '') +
       `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
       'Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice ' +
       '(and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. ' +
-      '`own`: the people who speak in a voice of their own (voices.json `voices`), by id. Reconstructed speech, not quotation (L-street-talk-3812).',
-    liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people, own: ownVoices } };
+      '`own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. Reconstructed speech, not quotation (L-street-talk-3812).',
+    liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people, own: ownVoices, own_greet: ownGreet } };
 }
 
 export const outPath = (scene, root = ROOT) => path.join(root, 'data/narration/street', `${scene}.json`);

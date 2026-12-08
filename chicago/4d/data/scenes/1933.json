@@ -1,0 +1,64 @@
+{
+  "id": "1933",
+  "title": "Century of Progress, 1933",
+  "target_date": "1933-07-01",
+  "terrain_epoch": "e1933_burnham_park",
+  "released": false,
+  "lighting": {
+    "local_time": "10:30"
+  },
+  "layers": [
+    "terrain",
+    "water",
+    "context"
+  ],
+  "structure_ids": [],
+  "spawn": {
+    "local_e": 2054.85,
+    "local_n": -2366.1,
+    "yaw_deg": 90
+  },
+  "anchors": [
+    {
+      "id": "mainland_lagoon_bank",
+      "label": "Mainland lagoon bank",
+      "short": "Lagoon bank",
+      "local_e": 2054.85,
+      "local_n": -2366.1,
+      "yaw_deg": 90
+    },
+    {
+      "id": "field_museum_grounds_dry",
+      "label": "Field Museum grounds",
+      "short": "Field Museum grounds",
+      "local_e": 1648.81,
+      "local_n": -2178.17,
+      "yaw_deg": 112
+    },
+    {
+      "id": "northerly_island_dry",
+      "label": "Northerly Island",
+      "short": "Northerly Island",
+      "local_e": 2357.59,
+      "local_n": -3066.28,
+      "yaw_deg": 260
+    },
+    {
+      "id": "burnham_park_south_dry",
+      "label": "South fairgrounds",
+      "short": "South fairgrounds",
+      "local_e": 2841.55,
+      "local_n": -6266.29,
+      "yaw_deg": 10
+    },
+    {
+      "id": "oakwood_lakeside_approach_dry",
+      "label": "Oakwood Boulevard lakeside approach",
+      "short": "Oakwood",
+      "local_e": 3152.17,
+      "local_n": -6857.98,
+      "yaw_deg": 90
+    }
+  ],
+  "note": "Start on the mainland lagoon bank and explore the 1933 terrain from Roosevelt Road to Oakwood Boulevard. Evidence shows the period maps and the working July lake stage."
+}

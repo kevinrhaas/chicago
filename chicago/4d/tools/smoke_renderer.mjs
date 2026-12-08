@@ -8471,6 +8471,9 @@ for (const [label, viewport, touch] of [
       const p1 = { ...craft.pose };
       const banner = document.body.innerText.includes('At the helm of');
       const said = a.pilot.leave();
+      // T-4020. Disembarking queues the shore teleport for the next visual step.
+      // Check the actual landing before asking the walker to stand at the hotel.
+      a.step();
       return { took, unloaded, moved: Math.hypot(p1.e - p0.e, p1.n - p0.n), blocked: a.pilot.blocked ?? null,
         wet: a.terrain.isWater(p1.e, p1.n), banner, said, active: a.pilot.active,
         landed: a.terrain.isWater(a.walker.state.e, a.walker.state.n) === false };
@@ -8482,7 +8485,16 @@ for (const [label, viewport, touch] of [
 
 
     // --- the scene actually draws ----------------------------------------
-    await page.evaluate(() => window.__chicago4d.frame('sauganash_hotel', 26));
+    const hotelStand = await page.evaluate(() => {
+      const a = window.__chicago4d;
+      const target = a.framing('sauganash_hotel', { card: false });
+      const framed = a.frame('sauganash_hotel', { card: false });
+      a.step();
+      const { e, n } = a.walker.state;
+      return { framed, e, n, drift: target ? Math.hypot(e - target.e, n - target.n) : null };
+    });
+    check(`${label}: confidence is measured at the true Sauganash Hotel framing stand (T-4020)`,
+      hotelStand.framed && hotelStand.drift !== null && hotelStand.drift < 0.5, JSON.stringify(hotelStand));
     await page.waitForTimeout(250);
 
     // Hold the visual clock across the three captures below. They ask what the
@@ -8604,6 +8616,40 @@ for (const [label, viewport, touch] of [
       stateAfter === stateBefore && JSON.parse(stateAfter).onLayerCount === 0
         && JSON.parse(stateAfter).twinCount === 0,
       `before ${stateBefore}; after ${stateAfter}`);
+
+    if (!touch) {
+      // T-4020. The original red ran at Hiram's landing with the Sauganash
+      // heading: the pending shore teleport won a race with the test's frame.
+      // Keep that independently captured stand alongside the true hotel above.
+      const landing = await page.evaluate(() => {
+        const a = window.__chicago4d;
+        a.setAnimationHold(true);
+        try {
+          a.walker.teleport({ local_e: 785.211213, local_n: 59.873238,
+            yaw_deg: 215.521665, pitch_deg: 4.691414 });
+          a.setConfidenceView(true);
+          a.confidence.setGrade('inferred', { mode: 'ghost', opacity: 0.5 });
+          a.confidence.setGrade('reconstructed', { mode: 'ghost', opacity: 0.25 });
+          a.step();
+          const first = a.stats();
+          a.step();
+          const settled = a.stats();
+          return { e: a.walker.state.e, n: a.walker.state.n, first: first.drawCalls,
+            settled: settled.drawCalls, budget: settled.budget.drawCalls,
+            ghosting: a.confidence.ghosting, ghostCalls: a.confidence.ghostStats.lastCalls };
+        } finally {
+          a.confidence.resetGrades();
+          a.setConfidenceView(false);
+          a.frame('sauganash_hotel', { card: false });
+          a.step();
+          a.setAnimationHold(false);
+        }
+      });
+      check(`${label}: the Hiram shore landing stays within its first and settled X-RAY draw budget (T-4020)`,
+        Math.hypot(landing.e - 785.211213, landing.n - 59.873238) < 0.5 && landing.ghosting &&
+          landing.ghostCalls > 0 && landing.first <= landing.budget && landing.settled <= landing.budget,
+        JSON.stringify(landing));
+    }
 
     // --- the confidence machinery is INERT when nothing is switched on -------
     //
@@ -10627,14 +10673,16 @@ for (const [label, viewport, touch] of [
     });
     // T-2942: by default the tag is docked under the address, in the card's own case with an
     // AHEAD label; under the crosshair (Settings › Show) it is T-2627's mono caps.
-    check(`${label}: resting the reticle on a building shows its name and distance, with an Inspect key (T-2627; docked under the address by default, T-2942)`,
+    check(`${label}: resting the reticle on a building shows its name and distance (T-2627; docked under the address by default, T-2942; no Inspect key since 2026-12-07)`,
       tagShown.shown && tagShown.current === 'sauganash_hotel' && /^[^_]+ · \d+ (ft|yd|m)$/.test(tagShown.text)
       && (tagShown.place === 'right'
         ? tagShown.docked === 'instrument-below' && tagShown.upper === 'none' && /Ahead/.test(tagShown.label)
         : tagShown.upper === 'uppercase')
       // Visible keys only: the column also holds keys that stay hidden until needed, like
       // T-3404's Stop following.
-      && tagShown.visible.length <= 2 && tagShown.visible.includes('btn-inspect') && tagShown.fly,
+      // Kevin 2026-12-07: no on-screen Inspect key any more (E, the A button, a tap on the tag
+      // and Examine in the Interact menu all inspect), so the column never shows one.
+      && tagShown.visible.length <= 2 && !tagShown.visible.includes('btn-inspect') && tagShown.fly,
       JSON.stringify(tagShown));
     if (tagShown.shown) {
       // T-2736: the tag holds 3 s, then fades and stays gone for that building. On a runner
@@ -10760,14 +10808,15 @@ for (const [label, viewport, touch] of [
           api.targetTag.setEnabled(false); api.targetTag.setEnabled(true); api.target.invalidate();
           await wait(1500);
           out[place] = { drawn: drawn(), current: api.targetTag.current?.id ?? null,
-            inspect: !document.getElementById('btn-inspect').hidden };
+            // Kevin 2026-12-07: the Inspect key is gone; E and Examine inspect, nothing to keep.
+            inspect: !document.getElementById('btn-inspect') };
         }
         box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
         pick('s-look-tag-place', 'right');
         return out;
       });
       const offEverywhere = ['right', 'centre', 'bottom'].every((p) => hidesTag[p] && !hidesTag[p].drawn && (!hidesTag[p].current || hidesTag[p].inspect));
-      check(`${label}: the docked look-at tag is gone once it fades, and Settings › Show › Name of what you look at, off, hides it in every place with the Inspect key kept (T-2975)`,
+      check(`${label}: the docked look-at tag is gone once it fades, and Settings › Show › Name of what you look at, off, hides it in every place (T-2975)`,
         hidesTag.shownDrawn && !hidesTag.fadedDrawn && hidesTag.saved === false && offEverywhere
         && ['right', 'centre', 'bottom'].some((p) => hidesTag[p].current), JSON.stringify(hidesTag));
       // <<< T-2975
@@ -12988,7 +13037,7 @@ for (const [label, viewport, touch] of [
               && m.emissive?.getHex() === 0 && !m.flatShading && !m.polygonOffset
               && (brick ? Boolean(m.map && mapped) : !m.map) && !m.alphaMap && !m.alphaTest && !m.transmission
               && (mapped && !brick ? Boolean(m.aoMap && m.roughnessMap) : !m.aoMap && !m.roughnessMap)
-              && (!u.nightWindows || (u.nightWindows === 'night-windows-v2' && !mapped && !m.transparent))
+              && (!u.nightWindows || (u.nightWindows === 'night-windows-v3' && !mapped && !m.transparent))
               && !u.glassPanes
               && [u.chiRoofRelief, u.chiWallRelief, u.chiBrickBond, u.chiMasonrySurface, u.nightWindows].filter(Boolean).length <= 1
               && (m.transparent ? Math.abs(m.opacity - 0.18) <= 1e-6 : m.opacity === 1) };
@@ -15244,7 +15293,7 @@ for (const [label, viewport, touch] of [
     const pdfUnsupported = Object.values(sheets).every((s) => s.pages === null && /not supported|headless/i.test(s.error ?? ''));
     check(`${label}: Guide › For teachers prints the eleven tour steps and every destination's available Jaunts on one page at Letter and A4 (T-2666)`,
       handoutRead.teachers && handoutRead.print === 'Print the handout' && handoutRead.stepsFromTour
-      && handoutRead.dests.map((d) => d.name).join('|') === '1835 · Chicago|1904 · Prairie Avenue|1812 · Fort Dearborn|1871 · Pre-fire Chicago'
+      && handoutRead.dests.map((d) => d.name).join('|') === '1835 · Chicago|1904 · Prairie Avenue|1812 · Fort Dearborn|1871 · The Great Fire'
       // 1871 has its own Jaunts since The Last Sunday (T-3692): one to three suggested; the
       // three earlier destinations keep three each.
       && handoutRead.dests.every((d) => d.name.startsWith('1871')
@@ -15898,8 +15947,8 @@ for (const [label, viewport, touch] of [
     check(`${label}: Move offers one picker, Walk, Run, Wagon, Horse or Fly, one slider, and the old pickers and sliders are gone`,
       travelUi.modes.join(',') === 'walk,run,wagon,horse,fly' && travelUi.shape.ranges === 1 && travelUi.shape.gone.length === 0,
       JSON.stringify({ modes: travelUi.modes, shape: travelUi.shape }));
-    check(`${label}: Go to's choice is Teleport, Ride there or Fly over; Ride there rides at the mode picked, follows it, and is the one stored`,
-      travelUi.arrives.join(',') === 'Teleport,Ride there,Fly over'
+    check(`${label}: Go to's choice is Teleport, Ride there, Fly over or Guide me; Ride there rides at the mode picked, follows it, and is the one stored`,
+      travelUi.arrives.join(',') === 'Teleport,Ride there,Fly over,Guide me'
       && travelUi.chosen.stored === 'horse' && travelUi.chosen.mode === 'horse' && travelUi.chosen.pace === 'horse'
       && travelUi.chosen.on === 'ride' && travelUi.chosen.checked === 'ride'
       && travelUi.follows.stored === 'wagon' && travelUi.follows.mode === 'wagon'
@@ -16546,8 +16595,10 @@ for (const [label, viewport, touch] of [
         // the record itself reaches no roof — which is why the seat is the only way out
         locationGo: !!card?.querySelector('.biz-locs .biz-go'),
         go: seatGo?.dataset.structure ?? null, want: pick?.seat?.id ?? null,
-        verb: seatGo?.querySelector('.people-go-verb')?.textContent.trim() ?? '',
-        sub: seatGo?.querySelector('.seat-go-sub')?.textContent.trim() ?? '',
+        // The Expert words carry the rung; the plain visitor line (#2706) says
+        // "a building on that street" / "a stand-in" and is not what this reads.
+        verb: seatGo?.querySelector('.people-go-verb[data-researcher]')?.textContent.trim() ?? '',
+        sub: seatGo?.querySelector('.seat-go-sub[data-researcher]')?.textContent.trim() ?? '',
         rung: card?.querySelector('.biz-seat-slot .people-seat')?.dataset.rung ?? '',
         words: card?.querySelector('.biz-seat-slot .people-seat-words')?.textContent.trim() ?? '',
       };
@@ -18603,8 +18654,13 @@ for (const [label, viewport, touch] of [
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('chicago4d.tour') || 'null'));
     // Reload at 4: what a reload reads, resumed.
     const resumed = await page.evaluate(() => window.__chicago4d.tour.resume() && window.__chicago4d.tour.step);
-    // 04: select a building. 05: release it, as a visitor does — Esc, or the card's Close.
+    // 04: select a building. Teen playtest, 2026-12-05: the card it opens is held to be read
+    // (no ring, no dimming, Next), not swept away by the next bubble. 05: release it, as a
+    // visitor does — Esc, or the card's Close.
     await page.evaluate(() => window.__chicago4d.pick('sauganash_hotel'));
+    await page.waitForFunction(() => window.__chicago4d.tour.held, null, { timeout: 60_000, polling: 100 }).catch(() => {});
+    const heldCard = { ...(await tourView()), held: await page.evaluate(() => window.__chicago4d.tour.held), card: await page.evaluate(() => window.__chicago4d.popup.openId) };
+    await clickChrome('#tour-next');
     await tourWait(4);
     const inspected = await tourView();
     const releaseRing = await page.evaluate(() => { const h = document.querySelector('#tour .tour-hole'); const c = document.querySelector('#popup .pop-close');
@@ -18623,18 +18679,25 @@ for (const [label, viewport, touch] of [
     // 08 on Home's Go to (T-3897), 09 on Settings, 10 on Finish.
     await page.evaluate(() => { window.__chicago4d.popup.close(); window.__chicago4d.tour.start(); });
     await clickChrome('#tour-next');
-    await page.evaluate(() => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e, local_n: w.state.n, yaw_deg: 200 }); });
+    // Turned BY 120 degrees from wherever the first pass left the visitor facing, not TO a fixed
+    // bearing: a fixed 200 is no turn at all when the steps before left them facing near it, and
+    // Look around (60 degrees, tour.js YAW_DEG) then waited for ever with Next hidden.
+    await tourWait(1);
+    const replayYaw = await page.evaluate(() => { const w = window.__chicago4d.walker; const yaw = (w.bearingDeg + 120) % 360; w.teleport({ local_e: w.state.e, local_n: w.state.n, yaw_deg: yaw }); return yaw; });
     await tourWait(2);
-    await page.evaluate(() => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e - 6, local_n: w.state.n, yaw_deg: 200 }); });
+    await page.evaluate((yaw) => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e - 6, local_n: w.state.n, yaw_deg: yaw }); }, replayYaw);
     await tourWait(3);
     await page.evaluate(() => window.__chicago4d.pick('sauganash_hotel'));
-    await tourWait(4);
+    await page.waitForFunction(() => window.__chicago4d.tour.held, null, { timeout: 60_000, polling: 100 }).catch(() => {});
+    // Closed by hand while held: the card is released, so Release it is passed (teen playtest).
     await page.evaluate(() => window.__chicago4d.popup.close());
     await tourWait(5);
     const interactStep = await tourView();
-    // A person, gate or horse in reach is not certain where the smoke stands, so the key's
-    // own hook is fired as a press of it would (tools/test_fort_gates.mjs holds the key).
-    await page.evaluate(() => window.__chicago4d.tourInteracted());
+    // Teen playtest, 2026-12-05: Meet someone passes on a person met (a card, or a talk), never
+    // on a key pressed with nobody in reach. Nobody is certain to be out where the smoke stands,
+    // so main.js's own hook for a person met is fired, as a person's card opening would.
+    const pressedAlone = await page.evaluate(() => { window.__chicago4d.tourInteracted(); return new Promise((r) => setTimeout(() => r(window.__chicago4d.tour.step), 700)); });
+    await page.evaluate(() => window.__chicago4d.tourMet());
     await tourWait(6);
     const jauntsStep = await tourView();
     await page.evaluate(async () => { await window.__chicago4d.navigator.select('jaunts'); });
@@ -18667,20 +18730,21 @@ for (const [label, viewport, touch] of [
       await api.navigator.select('home');
       api.navigator.dock();
     });
-    check(`${label}: the Field Check moves on only on each step's own action — select, release, Interact, Jaunts, Go to, Settings, then Report a bug on its key — resumes at 4, skips cleanly at 6, replays and finishes (T-2663, T-2954, T-3445, T-3642, T-3742, T-3743, T-3897)`,
+    check(`${label}: the Field Check moves on only on each step's own action — select (its card held to be read), release, meet someone (not a key pressed alone), Jaunts, Go to, Settings, then Report a bug on its key — resumes at 4, skips cleanly at 6, replays and finishes (T-2663, T-2954, T-3445, T-3642, T-3742, T-3743, T-3897, teen playtest)`,
       t1.shown && t1.count === 'Field check · 1 / 11' && t1.pips === 11 && t1.ring && !t1.waiting && /^This is your Navigator/.test(t1.bubble ?? '')
       && t2.step === 1 && t2.waiting && turned.step === 2 && walked.step === 3
-      && new RegExp(`^${touch ? 'Tap' : 'Click'} the `).test(walked.bubble ?? '')
+      && new RegExp(`^${touch ? 'Tap' : 'Click'} .+\\. Its card opens`).test(walked.bubble ?? '')
+      && heldCard.step === 3 && heldCard.held && heldCard.card === 'sauganash_hotel' && !heldCard.ring && !heldCard.waiting && /Next/.test(heldCard.bubble ?? '')
       && stored?.active === true && stored?.step === 3 && resumed === 3
       && inspected.step === 4 && (touch ? /Tap Close/ : /Press Esc/).test(inspected.bubble ?? '') && releaseRing
-      && released.step === 5 && releasedCard === null && /^Walk up to someone\. (Press R|Tap Interact): .*story.*question\.$/.test(released.bubble ?? '')
+      && released.step === 5 && releasedCard === null && /^(Walk up to .+, .+ away\. (Click them, or press R|Tap them, or tap Interact)|No one is out nearby\. (Press|Tap) Next to go on)\.$/.test(released.bubble ?? '')
       && !skipped.running && !skipped.shown && !skipped.dim && skipped.stored?.active === false
-      && interactStep.step === 5 && jauntsStep.step === 6 && /Jaunts/.test(jauntsStep.bubble ?? '')
+      && interactStep.step === 5 && pressedAlone === 5 && jauntsStep.step === 6 && /Jaunts/.test(jauntsStep.bubble ?? '')
       && moveStep.step === 7 && /^Open (the Navigator, then )?Go to on Home/.test(moveStep.bubble ?? '')
       && settingsStep.step === 8 && /Settings[^:]*: language/.test(settingsStep.bubble ?? '')
       && bugStep.step === 9 && /bug key/.test(bugStep.bubble ?? '') && bugRing
       && last.step === 10 && /^Ready\. Pick a Jaunt/.test(last.bubble ?? '') && last.lit === 11 && !done.running && done.finished && !done.shown,
-      JSON.stringify({ t1, t2, turned, walked, stored, resumed, inspected, releaseRing, released, releasedCard, skipped, interactStep, jauntsStep, moveStep, settingsStep, bugStep, bugRing, last, done }));
+      JSON.stringify({ t1, t2, turned, walked, stored, resumed, heldCard, inspected, releaseRing, released, releasedCard, skipped, interactStep, pressedAlone, jauntsStep, moveStep, settingsStep, bugStep, bugRing, last, done }));
     // ---- end T-2663
     // >>> T-3743: the Report a bug key at the upper right opens its sheet with a picture of the
     // town taken before the sheet covers it; here (not the live site) Send copies and nothing is
@@ -18770,8 +18834,8 @@ for (const [label, viewport, touch] of [
       api.navigator.dock();
       return { reoffered, row: row?.id ?? null, first, second, stored: localStorage.getItem('chicago4d.tourOffer') };
     }, offerSeen);
-    check(`${label}: Home offers the 60-second tour once per device, taking it starts the Field Check, and a Reconstructed building hints once (T-2664)`,
-      offerSeen.shown && offerSeen.text === 'First time? Take the 60-second tour' && offerSeen.wide && offerSeen.tall >= 44 && !offerClick
+    check(`${label}: Home offers the 3-minute tour once per device, taking it starts the Field Check, and a Reconstructed building hints once (T-2664)`,
+      offerSeen.shown && offerSeen.text === 'First time? Take the 3-minute tour' && offerSeen.wide && offerSeen.tall >= 44 && !offerClick
       && offerTaken.gateHidden && offerTaken.state === 'world' && offerTaken.running && offerTaken.step === 0 && offerTaken.stored === 'taken'
       && !offerTaken.roamTip && !offerTaken.held && offerTaken.owed
       && !offerAfter.reoffered && offerAfter.stored === 'taken' && !!offerAfter.row
@@ -18863,7 +18927,7 @@ for (const [label, viewport, touch] of [
       && licenseAwarded.seen?.text === 'Navigator License earned. It is kept with your keepsakes in Jaunts.'
       && licenseAwarded.seen.inView && licenseAwarded.seen.pointer === 'none' && licenseAwarded.held && !!licenseAwarded.stored
       && licenseAgain.seen === 0 && licenseAgain.stored === licenseAwarded.stored
-      && /· \d+ kept$/.test(licenseChip ?? '') && licenseShelf.card && licenseShelf.onShelf && licenseShelf.keepsake
+      && /· \d+ keepsakes?$/.test(licenseChip ?? '') && licenseShelf.card && licenseShelf.onShelf && licenseShelf.keepsake
       && /Navigator License/.test(licenseShelf.text) && /Issued /.test(licenseShelf.text) && licenseShelf.visible && licenseShelf.wide,
       JSON.stringify({ licenseFirst: { ...licenseFirst, tourWas: undefined }, licenseClick, licenseAwarded, licenseAgainClick, licenseAgain, licenseChip, licenseChipClick, licenseShelf }));
     // <<< T-2665
@@ -22318,15 +22382,16 @@ for (const [label, viewport, touch] of [
 
     // T-2611: the time-stream captions. Each shows only as the ticker passes its year
     // (the ticker at or below it), never twice, never clipped and inside the screen; at
-    // most 8 on any load and at most 3 on a fast one (landed inside 8 s); and the deck
+    // most 8 on any load (a pooled deck's draw: its slowCap, Kevin 2026-12-07) and at most
+    // 3 on a fast one (landed inside 8 s); and the deck
     // reached the page at all, so a mirror that dropped data/timestream/ fails by name.
     const stream = await p14.evaluate(() => ({ shown: window.__timeStream,
       state: window.__chicago4d.timeStream?.state ?? null }));
     // A trip is fast while it is under 8 s (time-stream.js SLOW_AFTER_MS): no more than
     // three captions may have come up inside that, however long this trip then ran.
     const inFast = (stream.state?.shown ?? []).filter((c) => c.at < 8000).length;
-    check(`${label}: time-stream captions show only as the ticker passes their year, once each, unclipped, 3 fast and 8 slow (T-2611)`,
-      !!stream.state && stream.state.deck >= 8 && stream.shown.length <= 8
+    check(`${label}: time-stream captions show only as the ticker passes their year, once each, unclipped, 3 fast and the deck's slow cap (T-2611)`,
+      !!stream.state && stream.state.deck >= 8 && stream.shown.length <= (stream.state.slowCap ?? 8)
       && inFast <= 3
       && new Set(stream.shown.map((c) => c.year)).size === stream.shown.length
       && stream.shown.every((c) => c.ticker != null && Number(c.ticker) <= Number(c.year)

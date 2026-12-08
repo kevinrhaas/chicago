@@ -1,0 +1,22 @@
+{
+ "structure_id": "cnw_wells_street_depot_1871",
+ "source_id": "loc_stereo_1s47911_carbutt_cnw_elevator",
+ "photo": "../../sources/assets/landmarks_1871_t3944/carbutt_195_cnw_depot_detail.jpg",
+ "image_px": [
+  760,
+  880
+ ],
+ "principal_px": [
+  380.0,
+  492.0
+ ],
+ "focal_px": 4525.0,
+ "eye": [
+  6.53,
+  -188.5,
+  1.37
+ ],
+ "yaw_deg": 359.1,
+ "sky": "overcast",
+ "solve": "Fitted (T-3944, 2026-12-03) to the depot in the distance of John Carbutt's No. 195 (LC-DIG-stereo-1s47911), cropped at the master TIFF's own resolution (x 2150-2910, y 1350-2230). A level camera, principal point at the crop's centre column (x 380) and on the horizon the lamp and the front agree on (y 492). Scaled by the arched front's 16.33 m width (x 293-685 at its foot) and its 9.53 m crown (y 292 over a foot at y 525): f/D = 24.0 px/m, so with the lamp (3.9 m from its pedestal's foot at y 670 to its finial at y 160) at f/d = 129.5 px/m the lamp stands 5.4 times nearer than the front. That puts the eye 188.5 m east of the front and 35 m behind the lamp, 1.37 m over the track, and the front's centre at x 490 and the lamp at x 475 give the eye 6.53 m north of the front's south end and the heading 0.9 degrees south of the shed's axis (f 4525 px, which agrees with the 2609 px the elevator's camera finds on its 0.566-scale crop of the same negative, 4610 px). Residuals: the front's corners and crown within 6 px; the lamp's foot and top within 8 px. The galena_elevator_1871 camera on the same picture stands elsewhere relative to this front, because that elevator and this depot are each placed by their own reading; two camera fits of one picture disagree there. Light: high overcast, no hard shadow."
+}

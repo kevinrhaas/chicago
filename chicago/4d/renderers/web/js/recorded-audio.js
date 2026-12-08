@@ -4,6 +4,7 @@ import { createHabitatAudio } from './habitat-audio.js';
 import { createTransportAudio } from './transport-audio.js';
 import { createWorkAudio } from './work-audio.js';
 import { createCityAudio } from './city-audio.js';
+import { wallsHeard } from './sound-walls.js';
 import { gustAtScene, windGustGain } from './wind-gust.js';
 
 export const AUDIO_BASE = new URL('../audio/', import.meta.url);
@@ -169,6 +170,8 @@ export const STATEMENT = Object.freeze({ xfade_s: 6, rise_s: 3, lead: 3.2, max_b
 export const MUSIC_FADE = Object.freeze({ out_s: 3, in_s: 3 });
 
 export function createRecordedAudio({ ctx, ambience, effects, music, environment = () => ({}), workEnvironment = () => ({}),
+  // T-4037: the walls between the listener and each sound (sound-walls.js), or a getter of them.
+  walls = null,
   fetcher = globalThis.fetch?.bind(globalThis), media = () => new Audio(),
   base = AUDIO_BASE, onStatus = () => {}, now = () => Date.now(), random = Math.random,
   later = (fn, ms) => setTimeout(fn, ms) } = {}) {
@@ -195,23 +198,26 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   // it ends. A statement that cannot be had (too big, undecodable) plays on the element instead.
   let statement = null, opusOk = null;
   const unbuffered = new Set();
-  const habitat = createHabitatAudio({ ctx, output: ambience, catalog: () => catalog, environment,
+  const habitat = createHabitatAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
-  const transport = createTransportAudio({ ctx, output: effects, catalog: () => catalog, environment,
+  const transport = createTransportAudio({ ctx, output: effects, catalog: () => catalog, environment, walls,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
-  const work = createWorkAudio({ ctx, output: effects, catalog: () => catalog,
+  const work = createWorkAudio({ ctx, output: effects, catalog: () => catalog, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   // T-3865: 1871's fire, crowd and Court House bell, on the ambience bus.
-  const city = createCityAudio({ ctx, output: ambience, catalog: () => catalog, environment,
+  const city = createCityAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
   function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes,
-    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state }; }
+    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state, walls: wallsOf()?.state ?? null,
+    // T-4037: the beds' levels and tops as they stand now (the walls ease them).
+    beds: Object.fromEntries([...voices].map(([k, v]) => [k, { gain: +(v.gain.gain.value ?? 0).toFixed(3), hz: v.filter ? Math.round(v.filter.frequency.value) : null }])) }; }
+  function wallsOf() { try { return typeof walls === 'function' ? walls() : walls; } catch { return null; } }
   function fade(param, value) { param.setTargetAtTime(value, ctx.currentTime, 0.3); }
   function stopVoice(id) {
     const v = voices.get(id); if (!v) return;
     voices.delete(id); fade(v.gain.gain, 0);
-    v.source.onended = () => { v.source.disconnect(); v.gain.disconnect(); v.pan?.disconnect(); };
+    v.source.onended = () => { v.source.disconnect(); v.filter?.disconnect(); v.gain.disconnect(); v.pan?.disconnect(); };
     v.source.stop(ctx.currentTime + 1.5);
   }
   function statementUrl(asset) {
@@ -310,19 +316,24 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     if (disposed || !enabled || !targets.has(id) || voices.has(id)) return;
     const source = ctx.createBufferSource(), gain = ctx.createGain();
     source.buffer = buffer; source.loop = true; gain.gain.value = 0;
-    source.connect(gain);
+    // T-4037: heard through the walls between, a low-pass the walls set (only where there are walls).
+    const filter = walls ? ctx.createBiquadFilter() : null;
+    if (filter) { filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = 20000; source.connect(filter); filter.connect(gain); }
+    else source.connect(gain);
     const pan = ['river', 'lake'].includes(id) ? ctx.createPanner() : null;
     if (pan) {
       // Distance attenuation is authored below; panner supplies direction only.
       pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
       gain.connect(pan); pan.connect(ambience);
     } else gain.connect(ambience);
-    voices.set(id, { source, gain, pan }); source.start(0, Math.random() * buffer.duration);
+    voices.set(id, { source, gain, pan, filter }); source.start(0, Math.random() * buffer.duration);
     applyVoice(id); report();
   }
   function applyVoice(id) {
     const v = voices.get(id), t = targets.get(id); if (!v || !t) return;
-    fade(v.gain.gain, t.gain * duck);
+    const heard = v.filter ? wallsHeard(walls, v.pan ? t : null) : null;
+    fade(v.gain.gain, t.gain * duck * (heard?.gain ?? 1));
+    if (heard) v.filter.frequency.setTargetAtTime(heard.hz, ctx.currentTime, 0.3);
     if (v.pan) {
       for (const axis of ['x', 'y', 'z']) v.pan[`position${axis.toUpperCase()}`].setTargetAtTime(t[axis], ctx.currentTime, 0.15);
     }
@@ -476,8 +487,10 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     if (disposed || (!enabled && !musicOn && !effectsOn)) {
       habitat.sync({ enabled: false, year, duck }); transport.sync({ enabled: false, year, duck }); city.sync({ enabled: false, year, duck }); return;
     }
-    if (!catalog) { void readCatalog(); return; }
     const env = environment() ?? {}, camera = env.camera;
+    // T-4037: where the listener is (indoors, in a stockade, a tunnel, a cab), four times a second.
+    if ((enabled || effectsOn) && camera) { try { wallsOf()?.tick?.(camera.position); } catch { /* heard as out of doors */ } }
+    if (!catalog) { void readCatalog(); return; }
     if ((enabled || effectsOn) && camera) {
       const eye = camera.position, q = camera.quaternion;
       if (q && ctx.listener.positionX) {

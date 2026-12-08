@@ -1,0 +1,53 @@
+{
+  "structure_id": "cnw_wells_street_depot_1871",
+  "view": "carbutt_195",
+  "glb": "assets/gltf/cnw_wells_street_depot_1871__depot_1865_1871.glb",
+  "glb_sha256": "78567020073c677ae0a2cdcf46f886e183861840f6c8414030ebfd26426ec4cc",
+  "camera_sha256": "1bb59316a85b5b5d75f972c34b74d54c1615c61e30d65dc4834f9b46d296b544",
+  "photo_sha256": "f3ed4c0c31f38b9b396609f609291684e0f13ef0aae1490f80f44be9790df09a",
+  "side_by_side": "docs/RESEARCH/photo-match/cnw_wells_street_depot_1871/carbutt_195-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The arched front: its width, crown, the two track arches and the closed north bay with its window, placed and sized as the picture shows (within a few pixels at its foot and crown).",
+      "status": "fixed"
+    },
+    {
+      "what": "The lettering CHICAGO & NORTH WESTERN RAILWAY over PASSENGER DEPOT, set along the arch as the picture shows; the face is a period roman, the picture's letters a little heavier.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The lamp on its fluted pedestal beside the track, its lantern and cap; the picture's lantern tapers below, the build's is square.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The signal posts with their disc boards and the ground frame, moved 1.4 m south and the discs made smaller and lower to the picture.",
+      "status": "fixed"
+    },
+    {
+      "what": "The long building south of the shed: its low hipped roof and its chimney's place at its south end, moved to the picture.",
+      "status": "fixed"
+    },
+    {
+      "what": "The two tall iron stacks north of the front, moved 8 m south and shortened to the picture; the low dark brick building with windows against the front's north end added.",
+      "status": "fixed"
+    },
+    {
+      "what": "The pile of timbers beside the track: one low layer, as the picture shows, not three.",
+      "status": "fixed"
+    },
+    {
+      "what": "Inside the shed: the picture is dark under the arches, the review render lights the shed's open arcade and far end. Lighting of the neutral review render, not the build.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour of the front, the closed bay and the brick: the picture is monochrome.",
+      "status": "not shown"
+    },
+    {
+      "what": "The trains, the box car, the man and the tracks are other layers of the scene, not this structure.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

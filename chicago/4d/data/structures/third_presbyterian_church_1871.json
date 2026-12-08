@@ -1,0 +1,933 @@
+{
+ "id": "third_presbyterian_church_1871",
+ "name": "Third Presbyterian Church, West Washington and Carpenter Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "'THIRD PRESBYTERIAN CHURCH-W. Washington, cor. Carpenter. Rev. Abbott E. Kittridge, pastor' (Edwards's 1871 directory, churches)."
+ },
+ "built": {
+  "value": 1858,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1884_v1",
+   "andreas_1885_v2"
+  ],
+  "note": "Completed in 1858 'at the north-west corner of Washington and Carpenter streets' after the panic of 1857 nearly stopped the work (Andreas vol. 1, its sketch of the Third Presbyterian Church); the pews sold 15 March 1858 (vol. 2, p. 418)."
+ },
+ "research_note": "THE THIRD PRESBYTERIAN CHURCH, built by T-3955 for the 1871 scene to the plate 'Third Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the south-east across West Washington Street with the long side to the viewer and the tower and spire on the Carpenter Street front, and Sheahan's letterpress: 'situated upon the North-west corner of West Washington and South Carpenter Streets. It is built of stone - the Athens stone of Illinois. The walls are rock faced, while the towers and trimmings are of dressed stone ... The front is divided into three entrances, the main one in the centre, with a smaller door-way upon the right and left'. Andreas gives the same corner (vol. 1), the remodelling and the chapel on the west side in the summer of 1871 (vol. 2, pp. 418-419) and the sale of the building to St. Paul's Reformed Episcopal Church in 1877-1878 (vol. 3). It replaces the landmark massing third_presbyterian_1871, a brick block the research list put on the north-east corner.",
+ "phases": [
+  {
+   "id": "church_1858_1871",
+   "documented_range": {
+    "from": "1858-03-15",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871",
+     "jevne_almini_1866_third_presbyterian_plate"
+    ],
+    "note": "The pews sold 15 March 1858 (Andreas vol. 2, p. 418); listed in Edwards's 1871 directory; untouched by the fire, it stood until the 1870s, and the scene's phase ends with the fire."
+   },
+   "build_note": "Built T-3955 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype, read off its Chicago Illustrated plate.",
+   "position": {
+    "utm_e": 445774.421,
+    "utm_n": 4637005.914,
+    "rotation_deg": 359.53,
+    "symbolic_location": "North-west corner of West Washington and South Carpenter Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_third_presbyterian_plate",
+     "andreas_1884_v1",
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "The tower's front 2 m inside Carpenter Street's west building line and the long side 6 m inside West Washington Street's north building line (its centreline on the 1871 plan, 24 m wide with 3 m walks), at the corner Sheahan and Andreas name. The 1871 plan does not draw Carpenter Street: its line is taken at 1032 west on the address grid between the plan's Halsted and Ashland lines (local E -1251.58), as tools/build_landmarks.py does, with a 66-ft street's half-width. The plate draws the long side to a broad street with a lawn and the tower facing the side street, so the front faces Carpenter Street. The setbacks are reconstructed. The footprint's origin is local E -1298.28 N -389.89.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines and the address grid at the corner the texts name; no traced footprint of the church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      33.5,
+      0.0
+     ],
+     [
+      33.5,
+      5.8
+     ],
+     [
+      34.7,
+      5.8
+     ],
+     [
+      34.7,
+      12.2
+     ],
+     [
+      33.5,
+      12.2
+     ],
+     [
+      33.5,
+      18.0
+     ],
+     [
+      0.0,
+      18.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "jevne_almini_1866_third_presbyterian_plate",
+     "jevne_almini_1866_chicago_illustrated"
+    ],
+    "note": "No text read gives the church's size. The 110-ft (33.5 m) side is reconstructed from the plate's five window bays at about 20 ft and the class of the city's large stone churches already built (Second Presbyterian, St. Michael's); the 59-ft (18 m) front from the plate through its camera at that length; the tower projects 1.2 m."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "tint": {
+       "marble_wall": [
+        1.04,
+        1.03,
+        1.0
+       ],
+       "slate": [
+        0.95,
+        0.8,
+        0.88
+       ]
+      },
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2",
+        "andreas_1886_v3"
+       ],
+       "note": "Far north of where the fire crossed the West Division (south of Van Buren Street; Andreas vol. 2, pp. 717-718); remodelled in the summer of 1871 and sold with its corner to St. Paul's Reformed Episcopal Church in 1877-1878 (Andreas vol. 2, pp. 418-419; vol. 3)."
+      },
+      "blocks": [
+       {
+        "name": "the church, its long side to West Washington Street",
+        "box": [
+         0.0,
+         0.0,
+         33.5,
+         18.0
+        ],
+        "storeys": [
+         2.0,
+         13.41
+        ],
+        "wall": "limestone_pale",
+        "water_table": 1.0,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.45,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 4.65,
+         "eave": 0.3,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "'Built of stone - the Athens stone of Illinois. The walls are rock faced, while the towers and trimmings are of dressed stone' (Sheahan). The Washington Street side of five tall round-arched windows with traceried heads between buttresses, its cornice 15.4 m up through the plate's camera; the north side, which no picture shows, is built as the south.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            4.95,
+            10.85,
+            16.75,
+            22.65,
+            28.55
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.7,
+            "h": 8.6,
+            "sill": 1.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            4.95,
+            10.85,
+            16.75,
+            22.65,
+            28.55
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.7,
+            "h": 8.6,
+            "sill": 1.0,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": {
+          "bays": {
+           "at": [
+            2.6,
+            15.4
+           ]
+          },
+          "levels": [
+           5.0,
+           10.41
+          ],
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 1.7,
+            "h": 4.2,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.5,
+            "h": 7.4,
+            "sill": 1.8,
+            "hood": "arch"
+           }
+          ],
+          "note": "The smaller doorways right and left of the tower, with a tall window over each."
+         },
+         "W": {
+          "bays": {
+           "at": [
+            4.5,
+            13.5
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.7,
+            "h": 7.0,
+            "sill": 2.0,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "the tower",
+        "at": [
+         31.5,
+         9.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 6.4,
+          "h": 3.6,
+          "cornice": false,
+          "openings": {
+           "faces": [
+            3
+           ],
+           "kind": "door_round",
+           "w": 2.5,
+           "h": 3.5,
+           "sill": 0.0
+          }
+         },
+         {
+          "w": 6.4,
+          "h": 9.6,
+          "cornice": false,
+          "openings": {
+           "faces": [
+            3,
+            0,
+            2
+           ],
+           "kind": "round",
+           "w": 1.6,
+           "h": 7.0,
+           "sill": 1.6
+          }
+         },
+         {
+          "w": 6.4,
+          "h": 9.8,
+          "cornice_proj": 0.3,
+          "openings": {
+           "faces": [
+            3,
+            0,
+            2
+           ],
+           "kind": "round",
+           "w": 1.4,
+           "h": 5.6,
+           "sill": 2.2
+          }
+         },
+         {
+          "w": 6.4,
+          "h": 3.4,
+          "cornice_proj": 0.45,
+          "openings": {
+           "kind": "round",
+           "w": 0.5,
+           "h": 1.6,
+           "sill": 1.0,
+           "count": 5
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "The main tower in the middle of the Carpenter Street front, the main entrance in its foot ('the front is divided into three entrances, the main one in the centre', Sheahan), its tall round-arched windows and the arcaded corbel stage at its head, about 27 m up through the plate's camera."
+       },
+       {
+        "name": "the belfry",
+        "at": [
+         31.5,
+         9.0
+        ],
+        "z0": 27.1,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 5.0,
+          "h": 6.6,
+          "openings": {
+           "kind": "round",
+           "w": 0.8,
+           "h": 3.6,
+           "sill": 1.4,
+           "count": 2,
+           "louvre": true
+          },
+          "cornice_proj": 0.4
+         },
+         {
+          "w": 4.4,
+          "h": 1.0,
+          "cornice_proj": 0.3
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "The belfry over the corbel stage, two tall round-arched openings a face, its cornice about 35 m up."
+       },
+       {
+        "name": "the spire",
+        "at": [
+         31.5,
+         9.0
+        ],
+        "z0": 35.4,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 3.9,
+          "h": 0.5,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 14.0,
+         "covering": "slate"
+        },
+        "finial": 1.6,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "The tall octagonal spire, its tip about 51.5 m up through the plate's camera; 'the main tower, and steeple, and spire are models of symmetry and good taste' (Sheahan)."
+       },
+       {
+        "name": "a tower corner pinnacle",
+        "at": [
+         28.6,
+         6.1
+        ],
+        "z0": 27.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "The pinnacles at the corners of the tower's corbel stage, as the plate draws them."
+       },
+       {
+        "name": "a tower corner pinnacle",
+        "at": [
+         34.4,
+         6.1
+        ],
+        "z0": 27.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "The pinnacles at the corners of the tower's corbel stage, as the plate draws them."
+       },
+       {
+        "name": "a tower corner pinnacle",
+        "at": [
+         34.4,
+         11.9
+        ],
+        "z0": 27.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "The pinnacles at the corners of the tower's corbel stage, as the plate draws them."
+       },
+       {
+        "name": "a tower corner pinnacle",
+        "at": [
+         28.6,
+         11.9
+        ],
+        "z0": 27.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "The pinnacles at the corners of the tower's corbel stage, as the plate draws them."
+       },
+       {
+        "name": "the south-east corner pinnacle",
+        "at": [
+         32.6,
+         0.9
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 2.4,
+          "h": 15.01,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 1.5,
+          "h": 3.4,
+          "cornice_proj": 0.15,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.45,
+           "h": 1.8,
+           "sill": 0.8
+          }
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 5.39,
+         "covering": "stone_trim"
+        },
+        "finial": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "The corner pier at the front's south end, rising past the cornice to a tall pinnacle, as the plate draws it (its tip about 26-27 m through the camera)."
+       },
+       {
+        "name": "the south-west corner pinnacle",
+        "at": [
+         0.9,
+         0.9
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 2.4,
+          "h": 15.01,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 1.5,
+          "h": 3.4,
+          "cornice_proj": 0.15,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.45,
+           "h": 1.8,
+           "sill": 0.8
+          }
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 4.89,
+         "covering": "stone_trim"
+        },
+        "finial": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "The corner pier at the back of the Washington Street side, its pinnacle's tip about 25 m through the camera."
+       },
+       {
+        "name": "the north-east corner pinnacle",
+        "at": [
+         32.6,
+         17.1
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 2.4,
+          "h": 15.01,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 1.5,
+          "h": 3.4,
+          "cornice_proj": 0.15,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.45,
+           "h": 1.8,
+           "sill": 0.8
+          }
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 5.39,
+         "covering": "stone_trim"
+        },
+        "finial": 0.8,
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "The front's north corner, built as the south one (the plate does not show it)."
+       },
+       {
+        "name": "the north-west corner pinnacle",
+        "at": [
+         0.9,
+         17.1
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 2.4,
+          "h": 15.01,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 1.5,
+          "h": 3.4,
+          "cornice_proj": 0.15,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.45,
+           "h": 1.8,
+           "sill": 0.8
+          }
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 4.89,
+         "covering": "stone_trim"
+        },
+        "finial": 0.8,
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "Built as the south-west one (the plate does not show it)."
+       },
+       {
+        "name": "a buttress",
+        "at": [
+         7.9,
+         -0.25
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 16.01,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.2,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "A buttress between the tall windows, rising past the cornice to a small capped pinnacle, as the plate draws them on the Washington Street side."
+       },
+       {
+        "name": "a buttress",
+        "at": [
+         13.8,
+         -0.25
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 16.01,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.2,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "A buttress between the tall windows, rising past the cornice to a small capped pinnacle, as the plate draws them on the Washington Street side."
+       },
+       {
+        "name": "a buttress",
+        "at": [
+         19.7,
+         -0.25
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 16.01,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.2,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "A buttress between the tall windows, rising past the cornice to a small capped pinnacle, as the plate draws them on the Washington Street side."
+       },
+       {
+        "name": "a buttress",
+        "at": [
+         25.6,
+         -0.25
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 16.01,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.2,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "A buttress between the tall windows, rising past the cornice to a small capped pinnacle, as the plate draws them on the Washington Street side."
+       },
+       {
+        "name": "a buttress",
+        "at": [
+         7.9,
+         18.25
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 16.01,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.2,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "A buttress between the tall windows, rising past the cornice to a small capped pinnacle, as the plate draws them on the Washington Street side."
+       },
+       {
+        "name": "a buttress",
+        "at": [
+         13.8,
+         18.25
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 16.01,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.2,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "A buttress between the tall windows, rising past the cornice to a small capped pinnacle, as the plate draws them on the Washington Street side."
+       },
+       {
+        "name": "a buttress",
+        "at": [
+         19.7,
+         18.25
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 16.01,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.2,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "A buttress between the tall windows, rising past the cornice to a small capped pinnacle, as the plate draws them on the Washington Street side."
+       },
+       {
+        "name": "a buttress",
+        "at": [
+         25.6,
+         18.25
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 16.01,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.2,
+         "covering": "stone_trim"
+        },
+        "finial": 0.0,
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_third_presbyterian_plate"
+        ],
+        "note": "A buttress between the tall windows, rising past the cornice to a small capped pinnacle, as the plate draws them on the Washington Street side."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 1.6,
+        "s1": 3.6,
+        "n": 2,
+        "rise": 0.17,
+        "tread": 0.32,
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 14.4,
+        "s1": 16.4,
+        "n": 2,
+        "rise": 0.17,
+        "tread": 0.32,
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "The church read off the plate 'Third Presbyterian Church' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/third_presbyterian_church_1871/) and Sheahan's letterpress: on the north-west corner of West Washington and South Carpenter Streets, of rock-faced Athens stone with dressed-stone towers and trimmings, its front of three entrances with the main one in the tower. Reconstructed: its size (no text read gives it), the north and west walls, the front's side doorways' form, the steps and the colours. Not built: the chapel Andreas says was erected 'adjoining the church on the west side' with the remodelling of summer 1871 (vol. 2, p. 419), which no picture shows and whose finishing before October is not stated; the fences and trees.",
+      "sources": [
+       "jevne_almini_1866_third_presbyterian_plate",
+       "jevne_almini_1866_chicago_illustrated"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_third_presbyterian_plate",
+      "jevne_almini_1866_chicago_illustrated"
+     ],
+     "note": "Built to the plate and its letterpress; see the research note."
+    }
+   }
+  }
+ ]
+}

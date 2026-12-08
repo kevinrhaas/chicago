@@ -97,3 +97,85 @@ assert.equal(d.search('', { includeReconstructed: true, sort: 'name' }).at(-1).l
 const goto = fs.readFileSync(new URL('../renderers/web/js/goto.js',import.meta.url),'utf8');
 assert.ok(!goto.includes('targets.push')); assert.ok(goto.includes('destinations.search'));
 console.log('PASS shared destinations: fallback/authored search, unknown addresses, real-router safe ground, one inventory, five orders');
+
+const { directoryBusinesses, directoryRecord } = await import('../renderers/web/js/directory-businesses-1871.js');
+const directory = JSON.parse(fs.readFileSync(new URL('../data/context/1871/directory_fronts.json', import.meta.url)));
+const dual = directory.firms.filter(f => f.name === 'B. F. Norris & Co.');
+assert.equal(dual.length, 2);
+const rendered = new Map([[dual[0].id, { e: 0, n: 0, roleId: 'context:1871:example' }]]);
+const rowset = directoryBusinesses(directory, { firms: [{ id:'unplaced_example', name:'Unplaced example', address:'12 Lake', trade:'example', listings:[{line:1,page:1,text:'fixture'}] }] }, null, rendered);
+const historical = createDestinations({ ...args, directoryRows:rowset });
+assert.equal(historical.search('B. F. Norris', {kind:'business'}).length, 2);
+assert.equal(historical.search('35 Clark', {kind:'business'}).some(t => t.id === 'b_f_norris_co_35_clark'), true);
+assert.ok(historical.search('upstairs', {kind:'business'}).length);
+assert.equal(historical.search('absent fixture trade', {kind:'business'}).length, 0);
+assert.equal(historical.resolve(historical.byId('business','unplaced_example')), null);
+assert.ok(directoryRecord(historical.byId('business','unplaced_example')).sidecar.attributes.listing.note.includes('fixture'));
+const resolvedFirm = historical.resolve(historical.byId('business',dual[0].id));
+assert.ok(resolvedFirm && !router.blockedAt(resolvedFirm.e,resolvedFirm.n));
+assert.equal(historical.byId('business','peck_store'), null);
+assert.equal(createDestinations({...args,businesses:[{id:'imagined',name:'Imagined firm',grade:'reconstructed'}]}).search('imagined').length,0);
+
+const { parseNavLink } = await import('../renderers/web/js/nav-link.js');
+const shared = directoryRecord(historical.byId('business', dual[0].id)).id;
+assert.equal(parseNavLink('?nav=inspect:' + shared).id, shared);
+
+const directional = directoryBusinesses(null, {firms:[
+  {id:'clarendon',name:'Clarendon House',address:'152 North Clark',trade:'hotel'},
+  {id:'west_lake',name:'Lake merchant',address:'57 West Lake'},
+  {id:'lake',name:'W. Norris',address:'57 Lake'}
+]}, null, null);
+const directionalIndex = createDestinations({directoryRows:directional});
+for (const query of ['152 N. Clark', '152 N Clark', '152 North Clark']) {
+  assert.deepEqual(directionalIndex.search(query).map(row=>row.id),['clarendon']);
+}
+assert.deepEqual(directionalIndex.search('57 W. Lake').map(row=>row.id),['west_lake']);
+assert.deepEqual(directionalIndex.search('57 Lake').map(row=>row.id).sort(),['lake']);
+
+const correctionId = 'dewitt_c_poole_57_randolph';
+const oldFirm = directory.firms.find(f=>f.id === correctionId);
+const [corrected] = directoryBusinesses({firms:[oldFirm]}, {firms:[{ ...oldFirm, name:'Dewitt C. Foote',
+  aliases:['Dewitt C. Poole'], name_note:'Both printed entries read Foote. Indexed OCR form: Dewitt C. Poole.', listings:[{page:325,scan_image:318},{page:996,scan_image:993}] }]},null,null);
+assert.equal(corrected.id,oldFirm.id);
+const correctedIndex = createDestinations({directoryRows:[corrected]});
+for (const name of ['Dewitt C. Foote','Dewitt C. Poole']) assert.equal(correctedIndex.search(name)[0].label,'Dewitt C. Foote');
+assert.equal(directoryRecord(corrected).sidecar.citations.length,2);
+assert.match(directoryRecord(corrected).sidecar.attributes.name_reading.note,/Indexed OCR form: Dewitt C. Poole/);
+
+const directoryCatalog = JSON.parse(fs.readFileSync(new URL('../data/context/1871/business_catalog.json', import.meta.url)));
+// The directory and the modeled stable each keep their card. A generated sign
+// is never a second walking destination for the same identified premises.
+for (const [firmId, stableId, address] of [
+  ['w_w_egleston_co_147_state', 'egleston_stable_1871', '147 State'],
+  ['william_newton_co_54_madison', 'newton_stable_1871', '54 Madison'],
+]) {
+  const stable = JSON.parse(fs.readFileSync(new URL('../data/sidecars/1871/' + stableId + '.json', import.meta.url)));
+  const advertised = new Map([[firmId, {e: 1, n: 2, roleId: 'context:example'}]]);
+  const row = directoryBusinesses(directory, directoryCatalog, null, advertised).find(r => r.id === firmId);
+  assert.equal(row.roleId, undefined);
+  assert.equal(row.address.text, address);
+  assert.equal(row.mapE, undefined);
+  assert.equal(directoryRecord(row).sidecar.attributes.modeled_premises.confidence, 'reconstructed');
+  const stand = {e: 11, n: 12};
+  const options = {directoryRows: [row], registry: new Map([[stableId, {sidecar: stable}]]), router,
+    standFor: id => id === stableId ? stand : null};
+  const paired = createDestinations(options);
+  const target = paired.byId('business', firmId);
+  assert.equal(target.at, stableId);
+  assert.deepEqual([target.mapE, target.mapN], [stable.placement.local_e, stable.placement.local_n]);
+  assert.deepEqual([paired.resolve(target).local_e, paired.resolve(target).local_n], [stand.e, stand.n]);
+  assert.ok(paired.byId('structure', stableId));
+  assert.equal(createDestinations({...options, router: null}).resolve(target), null);
+  assert.equal(createDestinations({directoryRows: [row]}).resolve(target), null);
+}
+const hotels = directoryBusinesses(null, directoryCatalog).filter(row => row.search.includes('DuPage House'));
+assert.equal(hotels.length, 1);
+const [hotel] = hotels;
+assert.equal(hotel.id, 'edwards_1871_c_272137');
+assert.equal(hotel.mapE, undefined);
+assert.equal(hotel.e, undefined);
+const hotelEvidence = directoryRecord(hotel).sidecar;
+assert.equal(hotelEvidence.attributes.directory_reading.confidence, 'attested');
+assert.match(hotelEvidence.attributes.directory_reading.note, /misreads 192 as 102/);
+assert.equal(hotelEvidence.attributes.block_evidence.confidence, 'inferred');
+assert.ok(hotelEvidence.attributes.block_evidence.sources.every(id => hotelEvidence.citations.some(c => c.source_id === id)));

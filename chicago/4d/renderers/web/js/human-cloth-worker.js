@@ -48,11 +48,11 @@ const load = async (url) => import(await blobOf(url));
 let kit = null;
 async function setup() {
   const here = (name) => new URL(`./${name}`, self.location.href).href;
-  const [THREE, { GLTFLoader }, { MeshoptDecoder }, drape, fair, trim, layover, pits, collar, coat, sleeve, tailor, regulars, frock, gown, waist, seat, silver, delta, menswear, hands] = await Promise.all([
+  const [THREE, { GLTFLoader }, { MeshoptDecoder }, drape, fair, trim, layover, pits, collar, coat, sleeve, tailor, regulars, frock, gown, waist, seat, silver, delta, menswear, hands, ease] = await Promise.all([
     load(map.three), load(resolve('three/addons/loaders/GLTFLoader.js')), load(resolve('three/addons/libs/meshopt_decoder.module.js')),
     ...['human-drape.js', 'human-fair.js', 'human-trim.js', 'human-layover.js', 'human-pits.js', 'human-collar.js', 'human-coat.js',
       'human-sleeve.js', 'human-tailor-1835.js', 'human-regulars.js', 'human-frockcoat.js', 'human-gown.js', 'human-waist.js',
-      'human-seat.js', 'human-silver.js', 'human-cloth-delta.js', 'human-menswear.js', 'human-hands.js'].map((f) => load(here(f))),
+      'human-seat.js', 'human-silver.js', 'human-cloth-delta.js', 'human-menswear.js', 'human-hands.js', 'human-ease.js'].map((f) => load(here(f))),
   ]);
   await MeshoptDecoder.ready;
   const loader = new GLTFLoader();
@@ -71,7 +71,7 @@ async function setup() {
     layOverSteps: layover.layOverSteps, tuckPitsSteps: pits.tuckPitsSteps, dressCollars: collar.dressCollars, fitCoats: coat.fitCoats,
     fitSleeves: sleeve.fitSleeves, tailor1835: tailor.tailor1835, fitRegulars: regulars.fitRegulars, fitFrockCoat: frock.fitFrockCoat,
     fitGown: gown.fitGown, fitWaist: waist.fitWaist, easeSeats: seat.easeSeats, engraveSilver: silver.engraveSilver,
-    markTies: menswear.markTies, coverGlovedHandsSteps: hands.coverGlovedHandsSteps,
+    markTies: menswear.markTies, coverGlovedHandsSteps: hands.coverGlovedHandsSteps, easeCloth: ease.easeCloth,
   };
   return kit;
 }
@@ -81,13 +81,14 @@ const run = (steps) => { for (;;) { const n = steps.next(); if (n.done) return n
 /** humans.js createHumanAssets dress(), pass for pass (tools/test_human_cloth_worker.mjs). */
 function dress(gltf, sceneId, k) {
   const { THREE, drapeGarmentsSteps, dressCollars, easeSeats, fitCoats, fitSleeves, tailor1835, fitRegulars, fitFrockCoat, fitGown, fitWaist,
-    engraveSilver, markTies, fairOuterSteps, refineTrimsSteps, settleOnBodySteps, layOverSteps, tuckPitsSteps, bindLayersSteps, cullHiddenSteps, coverGlovedHandsSteps } = k;
+    engraveSilver, markTies, fairOuterSteps, refineTrimsSteps, settleOnBodySteps, layOverSteps, tuckPitsSteps, bindLayersSteps, cullHiddenSteps, coverGlovedHandsSteps, easeCloth } = k;
   run(drapeGarmentsSteps(gltf.scene));
   dressCollars(gltf.scene);
   easeSeats(gltf.scene);
   fitCoats(gltf.scene);
   fitSleeves(gltf.scene);
   tailor1835(gltf.scene);
+  easeCloth(gltf.scene);
   fitRegulars(gltf.scene, { sceneId });
   markTies(gltf.scene); fitFrockCoat(gltf.scene);
   fitGown(gltf.scene);

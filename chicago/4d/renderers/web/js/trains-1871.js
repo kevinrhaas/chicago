@@ -34,10 +34,25 @@
  * THE FIRE. When a fire time is set (a jaunt's fire stop: main.js api.fire), a depot the fire's
  * clock reaches sends no train out and takes none in from `fire.close_before_catch_min` before it
  * catches; trains already on the road run on out. Depots it never reaches keep running.
+ *
+ * THE VISITOR ABOARD (T-3945 ride; the owner, 2026-12-01: "I need to be able to board and ride or
+ * drive any of the trains"). train-ride-1871.js works the visitor's side; this file keeps the train.
+ * Each trip runs on its own clock, `lag` seconds behind the day's, which runs at `rate` (0..1): a
+ * train waved down, asked to stop, boarding the visitor, at the end of the line on the map with the
+ * visitor aboard, or with the visitor's train in its way, eases its rate to nought at its brake and
+ * back to one at its pull, so it pulls up and moves off as it would and its time-table simply runs
+ * late. The visitor's train is never drawn away under them; trains coming up behind it, or at it
+ * while it stands or is driven, pull up short of it, and a train appearing waits clear of it. A train
+ * the visitor drives (`take`) leaves its time-table: they move its head (`move`) inside its way's
+ * limits, short of whatever stands in its path (`ahead`), and handing it back (`handBack`) puts it
+ * on its time-table where that time-table has it at its head, eased in over three seconds. The car
+ * the visitor sits in is not drawn from outside while the eye is inside it (`setInside`).
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFireMap, minutesOf } from './fire-map.js';
+import { weather, spokedWheelGeometry } from './weathering.js';
 
 /** How near the eye a car is drawn in full (else as its far box), its wheels turn, it smokes and is lettered. */
 export const NEAR_M = Object.freeze({ full: 340, balanced: 250, light: 160 });
@@ -59,7 +74,7 @@ const IRON = C('#24211e'), DARK = C('#171615'), JACKET = C('#56656e'), BRASS = C
 
 /** A builder: solids pushed in the car's frame (x across, y up from the rail head, z forward). */
 function builder() {
-  const parts = [];
+  const parts = [], axles = [];
   const paint = (g, color, livery) => {
     if (g.index) g = g.toNonIndexed();
     g.deleteAttribute('uv');
@@ -98,24 +113,35 @@ function builder() {
       g.computeVertexNormals();
       paint(g, color, livery);
     },
+    /** Where a wheelset turns under this car (its axle's z), drawn on its own (wheelsetGeometry). */
+    axle(z) { axles.push(z); },
     done() {
       const g = mergeGeometries(parts, false);
       for (const p of parts) p.dispose();
       g.computeBoundingSphere();
+      g.userData.axles = axles.slice();
       return g;
     },
   };
   return api;
 }
 
-/** A four-wheel truck's plate wheels and frame at z, wheel centres ±half wheelbase. */
+/** A four-wheel truck's frame at z and its two wheelsets' places, wheel centres ±half wheelbase.
+ * The wheelsets themselves are drawn on their own so they turn as the car goes (wheelsetGeometry;
+ * Kevin, 2026-12-06: "make sure all wheels rotate"). */
 function truck(B, z, wb = 0.8) {
-  for (const dz of [-wb, wb]) {
-    for (const s of [-1, 1]) B.cyl('x', WHEEL_R, z + dz, s * GAUGE_HALF - 0.06, s * GAUGE_HALF + 0.06, WHEEL_R, WHEEL_R, IRON, 0, 12);
-    B.cyl('x', WHEEL_R, z + dz, -GAUGE_HALF, GAUGE_HALF, 0.06, 0.06, IRON, 0, 6);
-  }
+  for (const dz of [-wb, wb]) B.axle(z + dz);
   B.pair(GAUGE_HALF + 0.07, WHEEL_R - 0.12, z - wb - 0.35, GAUGE_HALF + 0.17, WHEEL_R + 0.22, z + wb + 0.35, DARK);
   B.box(-1.0, WHEEL_R + 0.22, z - 0.25, 1.0, WHEEL_R + 0.42, z + 0.25, DARK);
+}
+
+/** A truck's wheelset, its axle on x through the origin: two spoked cast-iron wheels (solid discs until
+ * the owner's 2026-12-04 "machines with block wheels") on their axle, drawn as their own instances. */
+export function wheelsetGeometry() {
+  const B = builder();
+  for (const s of [-1, 1]) B.add(spokedWheelGeometry(WHEEL_R, 0.12, { spokes: 6, seg: 10, hubSides: 6 }).translate(s * GAUGE_HALF, 0, 0), IRON);
+  B.cyl('x', 0, 0, -GAUGE_HALF, GAUGE_HALF, 0.06, 0.06, IRON, 0, 6);
+  return B.done();
 }
 
 /** The locomotive's driving wheels: the turning ones, drawn as their own instances (driverGeometry). */
@@ -136,7 +162,7 @@ export function locoGeometry() {
       B.box(Math.min(x0, x0 + s * 0.04), 0.14, z0 - 0.02 - 0.3 * (1 - f), Math.max(x0, x0 + s * 0.04), 0.95 - 0.1 * f, z0 + 0.02, C('#5e1d13'));
     }
   }
-  // leading truck (static) and the drivers' splashers
+  // leading truck and the drivers' splashers
   truck(B, 3.05, 0.55);
   for (const z of DRIVERS_Z) B.pair(0.68, 1.42, z - 0.85, 0.92, 1.62, z + 0.85, BRASS);
   // cylinders and steam chests
@@ -190,17 +216,21 @@ export function locoGeometry() {
 /** One driving wheel (to be turned about x): tyre, red centre, spokes, hub, counterweight and crank pin. */
 export function driverGeometry() {
   const B = builder();
-  B.cyl('x', 0, 0, -0.07, 0.07, DRIVER_R, DRIVER_R, IRON, 0, 20);
-  B.cyl('x', 0, 0, -0.035, 0.035, DRIVER_R - 0.05, DRIVER_R - 0.05, DARK, 0, 20);
-  B.cyl('x', 0, 0, -0.045, 0.045, DRIVER_R - 0.08, DRIVER_R - 0.08, RED, 0, 20);
+  // an open wheel: the iron tyre, the red rim inside it, the hub; the spokes between (no solid disc)
+  B.add(spokedWheelGeometry(DRIVER_R, 0.14, { spokes: 0, seg: 20, rim: 0.07, hub: 0.05 }), IRON);
+  B.add(spokedWheelGeometry(DRIVER_R - 0.05, 0.09, { spokes: 0, seg: 20, rim: 0.07, hub: 0.05 }), RED);
   B.cyl('x', 0, 0, -0.1, 0.1, 0.16, 0.16, RED, 0, 10);
   for (let k = 0; k < 12; k++) {
-    const g = new THREE.BoxGeometry(0.11, DRIVER_R - 0.14, 0.07);
-    g.translate(0.06, (DRIVER_R - 0.14) / 2 + 0.06, 0);
+    const g = new THREE.BoxGeometry(0.06, DRIVER_R - 0.14, 0.07);
+    g.translate(0, (DRIVER_R - 0.14) / 2 + 0.06, 0);
     g.rotateX(k * Math.PI / 6);
     B.add(g, C('#a3341f'));
   }
-  B.box(0.05, -0.62, -0.3, 0.1, -0.3, 0.3, C('#3a120b'));
+  for (const sg of [-1, 1]) {                                       // the counterweight: a crescent cast between the spokes
+    const g = new THREE.RingGeometry(0.3, DRIVER_R - 0.08, 8, 1, -Math.PI / 2 - 0.55, 1.1);
+    g.rotateY(sg * Math.PI / 2); g.translate(sg * 0.035, 0, 0);
+    B.add(g, C('#3a120b'));
+  }
   B.cyl('x', 0, 0.45, 0.06, 0.2, 0.06, 0.06, BRASS, 0, 6);
   return B.done();
 }
@@ -426,7 +456,7 @@ function letteringAtlas(roads, doc = globalThis.document) {
     c.font = `bold ${Math.round(ch * 0.58)}px Georgia, 'Times New Roman', serif`;
     c.fillText(r.initials, 2 * cw + cw / 2, y + 2, cw * 0.9);
   });
-  const t = new THREE.CanvasTexture(canvas);
+  const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return { texture: t, cols: COLS, rows: roads.length };
 }
@@ -467,6 +497,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         'vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, aLivery);'));
   };
   bodyMat.customProgramCacheKey = () => 'trains1871-livery';
+  weather(bodyMat, 'rolling');     // soot, cinders, road dust, faded and chipped paint, rust (weathering.js)
   confidence?.patch?.(bodyMat);
   const shared = [bodyMat];
 
@@ -499,6 +530,11 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const locoFar = instanced(locoFarGeometry(), MOVING_MAX, 'trains:loco-far', false);
   const drivers = instanced(driverGeometry(), MOVING_MAX * 4, 'trains:drivers');
   meshes.loco.castShadow = drivers.castShadow = true;
+  // every truck's wheelsets, turning with their car wherever the car is drawn near (all tiers)
+  const AXLES = Object.fromEntries(Object.entries(kinds).map(([k, g]) => [k, g.userData.axles ?? []]));
+  let axleCap = 0;
+  for (const [k, m] of Object.entries(meshes)) axleCap += m.instanceMatrix.count * AXLES[k].length;
+  const wheelsets = instanced(wheelsetGeometry(), axleCap, 'trains:wheelsets');
 
   // the lettering: one instanced quad per car side, its cell picked per instance
   const atlas = dom ? letteringAtlas(roadsList, dom) : null;
@@ -534,7 +570,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
     g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g; c.fillRect(0, 0, 64, 64);
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+    const t = paintedOnce(new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
   const smokeGeom = new THREE.PlaneGeometry(1, 1);
   const puffAlpha = new THREE.InstancedBufferAttribute(new Float32Array(smokeCap), 1);
@@ -630,7 +666,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const t0 = x.t * 60;
     // the trip's span on the day's clock: [start, end] seconds relative to t0
     const span = x.dir === 'out' ? [-preS, table.T] : [-table.T, standS];
-    return { ...x, way: w, cons, table, t0, span, state: 'idle', head: null, speed: 0, roll: 0, smokeAt: 0, station: doc.routes[x.road]?.[x.dir] };
+    return { ...x, way: w, cons, table, t0, span, state: 'idle', head: null, speed: 0, roll: 0, smokeAt: 0, station: doc.routes[x.road]?.[x.dir],
+      lag: 0, rate: 1, vs: 0, motion: 0, flag: 0, stopAsked: false, boarding: false, driven: false, blend: null };
   }).filter(Boolean);
 
   // the switching engines: each works its beat back and forth all day, never coming or going
@@ -641,8 +678,10 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const table = runTable(l.a_s, l.b_s, () => l.speed_m_s, { accel: sp.accel_m_s2, brake: sp.brake_m_s2, fromRest: true, toRest: true });
     const period = 2 * (table.T + l.dwell_s);
     trips.push({ id: l.id, road: l.road, dir: 'out', kind: 'local', local: l, way: w, cons, table, period, t0: 0, span: [-DAY, DAY],
-      state: 'shown', head: l.a_s, speed: 0, roll: 0, smokeAt: 0 });
+      state: 'shown', head: l.a_s, speed: 0, roll: 0, smokeAt: 0,
+      lag: 0, rate: 1, vs: 0, motion: 0, flag: 0, stopAsked: false, boarding: false, driven: false, blend: null });
   }
+  const tripById = new Map(trips.map(x => [x.id, x]));
   /** A switching engine's head at clock c (seconds): stand, run out, stand, run back. */
   function localHead(x, c) {
     const l = x.local, T = x.table.T, dw = l.dwell_s;
@@ -720,11 +759,14 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
 
   function advance(x, dt) {
+    // T-3945 ride: a train under the visitor's hand on the throttle is moved by `move`, not the clock
+    if (x.driven) return;
     if (x.local) {
       // the fire: a switching engine whose depot has closed stands where it is
-      const head = depotClosed(x.road) && x.head !== null ? x.head : localHead(x, clock);
-      const moved = x.head === null ? 0 : Math.abs(head - x.head);
-      x.speed = dt > 0 ? moved / dt : 0; x.roll += moved; x.head = head; x.state = 'shown';
+      const closed = depotClosed(x.road) && x.head !== null;
+      if (!closed) pace(x, dt, clock - x.lag);
+      const head = closed ? x.head : localHead(x, clock - x.lag);
+      moveTo(x, blended(x, head, dt), dt); x.state = 'shown';
       return;
     }
     const rel = daySpan(x.t0, clock);
@@ -736,12 +778,15 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       const head = headAt(x, rel);
       const [lo, hi] = spanOf(x, head);
       if (!init && !unseen(x.way, lo, hi)) return;
-      if (!clear(x.way.shed, lo, hi, x)) { if (init) x.state = 'done'; return; }
-      x.state = 'shown'; x.head = head; x.roll = 0;
+      // T-3945 ride: nor where the visitor's train stands or runs
+      if (!clear(x.way.shed, lo, hi, x) || nearVisitor(x, lo, hi)) { if (init) x.state = 'done'; return; }
+      x.state = 'shown'; x.head = head; x.roll = 0; x.lag = 0; x.rate = 1; x.vs = 0; x.motion = 0;
       return;
     }
-    // shown
-    let head = headAt(x, rel);
+    // shown: on its own clock, `lag` behind the day's (T-3945 ride)
+    pace(x, dt, rel - x.lag);
+    const relL = rel - x.lag;
+    let head = headAt(x, relL);
     if (x.dir === 'in') {
       // stop behind a train still standing on the platform
       for (const o of trips) {
@@ -750,17 +795,187 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         const [olo] = spanOf(o, o.head);
         if (olo < x.head && head < ohi + 14) head = Math.max(head, ohi + 14);
       }
-      if (rel >= standS && unseen(x.way, ...spanOf(x, head))) { x.state = 'done'; x.head = null; return; }
-    } else if (rel >= x.span[1] && (!x.way.portal || unseen(x.way, ...spanOf(x, head)))) { x.state = 'done'; x.head = null; return; }
-    const moved = x.head === null ? 0 : Math.abs(head - x.head);
-    x.speed = dt > 0 ? moved / dt : 0;
-    x.roll += moved;
+      if (x !== vtrip && relL >= standS && unseen(x.way, ...spanOf(x, head))) { retire(x); return; }
+    } else if (x !== vtrip && relL >= x.span[1] && (!x.way.portal || unseen(x.way, ...spanOf(x, head)))) { retire(x); return; }
+    moveTo(x, blended(x, head, dt), dt);
+  }
+  /** A trip gone from the scene: its own clock back to the day's. */
+  function retire(x) {
+    x.state = 'done'; x.head = null;
+    x.lag = 0; x.rate = 1; x.vs = 0; x.motion = 0; x.flag = 0; x.stopAsked = false; x.boarding = false; x.blend = null;
+  }
+  /** Its head to `head` this frame: its speed along its way (`vs`, signed), which way it goes (`motion`: +1 the way its
+   *  engine faces, -1 backing, 0 standing) and its wheels' turn. */
+  function moveTo(x, head, dt) {
+    const d = x.head === null ? 0 : head - x.head, sg = x.dir === 'out' ? 1 : -1;
+    x.vs = dt > 0 ? d / dt : 0;
+    x.speed = Math.abs(x.vs);
+    x.motion = Math.abs(d) > 1e-5 ? Math.sign(d) * sg : 0;
+    x.roll += d * sg;
     x.head = head;
   }
   function headAt(x, rel) {
     if (x.local) return localHead(x, x.t0 + rel);
     if (x.dir === 'out') return rel < 0 ? x.way.stop + x.cons.length : x.table.sAt(rel);
     return rel < 0 ? x.table.sAt(rel + x.table.T) : x.way.stop;
+  }
+
+  // ---- T-3945 ride: the visitor's train, and the trains about it ----
+  let vtrip = null;          // the trip the visitor is aboard or boarding, or null
+  let inside = null;         // { trip, car } | { standing }: the car the eye is inside, not drawn from outside
+  /** How far short of another train, a car standing or the end of its line a train pulls up (m). */
+  const GAP_M = 14;
+  const FREE_STEP = 3, CG = 32;
+  const carGrid = new Map();   // last frame's moving cars by 32 m cell
+  const cellKey = (i, j) => `${i},${j}`;
+  const tmpF = {}, tmpG = {};
+  /** Its head's limits with the visitor aboard: from the buffer stop at the depot to short of the city's edge. */
+  function bounds(x) {
+    const L = x.cons.length, w = x.way;
+    if (x.local) return [L + 2, w.length - 2];
+    if (x.dir === 'out') return [w.stop + L, w.cityEnd - 15];
+    return [w.stop, w.cityEnd - L - 15];
+  }
+  /** Is a car in the way of a train at (pe, pn) going (me, mn)? `who` 'visitor': only the visitor's train counts;
+   *  'others': every other train and car. A train coming the other way is passed (as the time-table runs them),
+   *  except where the visitor drives one of the two. */
+  function hits(c, pe, pn, me, mn, strict) {
+    const dx = pe - c.e, dy = pn - c.n, fe = Math.sin(c.yaw), fn = -Math.cos(c.yaw);
+    if (Math.abs(dx * fn - dy * fe) > 2.4 || Math.abs(dx * fe + dy * fn) > c.length / 2 + 1) return false;
+    if (strict || !c.x || !c.x.motion) return true;
+    return (fe * me + fn * mn) * c.x.motion > -0.3;
+  }
+  function blockedAt(pe, pn, x, who, me, mn, strict) {
+    const gi = Math.floor(pe / CG), gj = Math.floor(pn / CG);
+    for (let a = gi - 1; a <= gi + 1; a++) for (let b = gj - 1; b <= gj + 1; b++) {
+      for (const c of carGrid.get(cellKey(a, b)) ?? []) {
+        if (c.x === x || (who === 'visitor' && c.x !== vtrip)) continue;
+        if (hits(c, pe, pn, me, mn, strict)) return true;
+      }
+    }
+    if (who !== 'others') return false;
+    const si = Math.floor(pe / GRID), sj = Math.floor(pn / GRID);
+    for (let a = si - 1; a <= si + 1; a++) for (let b = sj - 1; b <= sj + 1; b++) {
+      for (const i of grid.get(`${a},${b}`) ?? []) if (hits(standing[i], pe, pn, me, mn, true)) return true;
+    }
+    return false;
+  }
+  /**
+   * Metres clear along x's way from its leading end going `dirS` (+1 up its way, -1 down it), up to `maxM`:
+   * { m, why } (why: 'train', 'end' — the end of the line on the map — 'buffer', or null when clear).
+   */
+  function freeAhead(x, head, dirS, maxM, who) {
+    const [lo, hi] = spanOf(x, head);
+    const front = dirS > 0 ? hi : lo, w = x.way;
+    const f = w.at(front, tmpF), me = f.de * dirS, mn = f.dn * dirS;
+    const strict = who === 'visitor' ? !!vtrip?.driven : x.driven;
+    let lim = maxM, why = null;
+    if (who === 'others') {
+      // the end of the line on the map ahead of it; and, driven, the buffer stop behind (a time-table stops there itself)
+      const [b0, b1] = bounds(x), room = dirS > 0 ? b1 - head : head - b0;
+      const end = dirS * (x.dir === 'out' ? 1 : -1) > 0 ? 'end' : 'buffer';
+      if (room < lim && (end === 'end' || x.driven)) { lim = Math.max(0, room); why = end; }
+    }
+    for (let s = FREE_STEP; s <= lim; s += FREE_STEP) {
+      const p = w.at(front + dirS * s, tmpG);
+      if (blockedAt(p.e, p.n, x, who, me, mn, strict)) return { m: s - FREE_STEP, why: 'train' };
+    }
+    return { m: lim, why };
+  }
+  /** Would a train whose cars span lo..hi of its way stand on or close to the visitor's train? */
+  function nearVisitor(x, lo, hi) {
+    if (!vtrip || vtrip === x) return false;
+    for (let s = lo - 40; s <= hi + 40; s += FREE_STEP) {
+      const p = x.way.at(s, tmpG);
+      if (blockedAt(p.e, p.n, x, 'visitor', 0, 0, true)) return true;
+    }
+    return false;
+  }
+  /**
+   * How fast its own clock runs: it eases to nought at its brake (waved down, asked to stop, the visitor
+   * boarding, the visitor's train in its way, or the end of the line on the map with the visitor aboard)
+   * and back to one at its pull. While it is below one the train's time-table runs late (`lag`).
+   */
+  function pace(x, dt, relL) {
+    if (!(vtrip || x.flag > 0 || x.stopAsked || x.boarding || x.rate < 1) || !(dt > 0) || x.head === null) return;
+    const h0 = headAt(x, relL), h1 = headAt(x, relL + 1);
+    const vT = Math.abs(h1 - h0), dirS = Math.sign(h1 - h0);
+    let want = 1;
+    if (x.boarding || x.stopAsked || x.flag > 0) want = 0;
+    else if (dirS !== 0 && vtrip) {
+      const v = vT * x.rate, need = v * v / (2 * sp.brake_m_s2) + GAP_M;
+      // a train far from the visitor's goes on unasked (the cheap test first)
+      const vc = vtrip.head === null ? null : vtrip.way.at(vtrip.head, tmpF);
+      const p = x.way.at(x.head, tmpG);
+      if (x === vtrip || (vc && Math.hypot(vc.e - p.e, vc.n - p.n) < need + vtrip.cons.length + x.cons.length + 60)) {
+        const free = freeAhead(x, x.head, dirS, need + 6, x === vtrip ? 'others' : 'visitor');
+        if (free.m < (free.why === 'end' ? need - GAP_M + 2 : need)) want = 0;
+      }
+    }
+    if (x.flag > 0 && x.rate < 0.02) x.flag = Math.max(0, x.flag - dt);   // it waits its while for the visitor, then goes on
+    const k = dt * (want < x.rate ? sp.brake_m_s2 : sp.accel_m_s2) / Math.max(0.3, vT);
+    x.rate = want < x.rate ? Math.max(want, x.rate - k) : Math.min(want, x.rate + k);
+    x.lag += dt * (1 - x.rate);
+  }
+  /** Handed back: three seconds from where the visitor left it (going on at their speed) onto its time-table. */
+  function blended(x, head, dt) {
+    const b = x.blend;
+    if (!b) return head;
+    b.t += Math.max(0, dt);
+    const u = Math.min(1, b.t / 3), k = u * u * (3 - 2 * u), free = b.h0 + b.v0 * b.t * (1 - u / 2);
+    if (u >= 1) x.blend = null;
+    return free + (head - free) * k;
+  }
+  /** Its own clock set where its time-table has its head nearest where the visitor left it. */
+  function rejoin(x) {
+    const h = x.head;
+    if (x.local) {
+      let best = clock, bd = Infinity;
+      for (let c = clock - x.period; c <= clock; c += 1) { const d = Math.abs(localHead(x, c) - h) + 1e-4 * (clock - c); if (d < bd) { bd = d; best = c; } }
+      for (let c = best - 1; c <= best + 1; c += 0.05) { const d = Math.abs(localHead(x, c) - h) + 1e-4 * (clock - c); if (d < bd) { bd = d; best = c; } }
+      x.lag = clock - best;
+    } else {
+      const rel = daySpan(x.t0, clock);
+      const [lo, hi] = x.dir === 'out' ? [x.span[0], x.table.T] : [-x.table.T, standS];
+      let best = rel, bd = Infinity;
+      const at = (r) => Math.abs(headAt(x, r) - h) + 1e-4 * Math.abs(r - rel);
+      for (let r = lo; r <= hi; r += 1) { const d = at(r); if (d < bd) { bd = d; best = r; } }
+      for (let r = best - 1; r <= best + 1; r += 0.05) { const d = at(r); if (d < bd) { bd = d; best = r; } }
+      x.lag = rel - best;
+    }
+    x.blend = { t: 0, h0: h, v0: x.vs };
+    x.rate = 1;
+  }
+  /** Car `ci` of trip x where its head is now: { e, n, y, yaw, length, kind }. */
+  function tripCar(x, ci, out) {
+    const sgn = x.dir === 'out' ? 1 : -1, car = x.cons.cars[ci];
+    const front = x.head - sgn * car.u, rear = front - sgn * car.length, inset = car.length * 0.22;
+    carPose(x.way, front - sgn * inset, rear + sgn * inset, out);
+    out.length = car.length; out.kind = car.kind;
+    return out;
+  }
+  // the tracks the trains run on, by 16 m cell, for a visitor put down beside the line (never on it)
+  let trackCells = null;
+  function tracksIndex() {
+    trackCells = new Map();
+    const add = (a, b) => {
+      const i0 = Math.floor(Math.min(a[0], b[0]) / 16), i1 = Math.floor(Math.max(a[0], b[0]) / 16);
+      const j0 = Math.floor(Math.min(a[1], b[1]) / 16), j1 = Math.floor(Math.max(a[1], b[1]) / 16);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = cellKey(i, j); if (!trackCells.has(k)) trackCells.set(k, []); trackCells.get(k).push([a, b]); }
+    };
+    const lines = [...new Set([...ways.values()].map(w => w.route.pts)), ...(doc.locals ?? []).map(l => l.pts)];
+    for (const pts of lines) for (let i = 1; i < pts.length; i++) add(pts[i - 1], pts[i]);
+  }
+  function trackNear(e, n, r) {
+    if (!trackCells) tracksIndex();
+    for (let i = Math.floor((e - r) / 16); i <= Math.floor((e + r) / 16); i++) for (let j = Math.floor((n - r) / 16); j <= Math.floor((n + r) / 16); j++) {
+      for (const [a, b] of trackCells.get(cellKey(i, j)) ?? []) {
+        const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+        const t = L2 ? Math.max(0, Math.min(1, ((e - a[0]) * dx + (n - a[1]) * dy) / L2)) : 0;
+        if (Math.hypot(e - a[0] - t * dx, n - a[1] - t * dy) < r) return true;
+      }
+    }
+    return false;
   }
 
   // one car's pose from its two truck points on the way
@@ -804,6 +1019,12 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const d = Math.hypot(e - cam.x, n + cam.z);
     if (d < NEAR_M[tier]) {
       put(meshes[kind], m, color);
+      for (const z of AXLES[kind]) {
+        dR.makeRotationX(roll / WHEEL_R);
+        dL.makeTranslation(0, WHEEL_R, z).multiply(dR);
+        dM.multiplyMatrices(m, dL);
+        put(wheelsets, dM, null);
+      }
       if (d < LETTER_M[tier]) letter(kind === 'loco' ? null : kind === 'tender' ? 'tender' : kind, roadId, m);
       if (loco && d < WHEEL_M[tier]) {
         for (const z of DRIVERS_Z) for (const s of [-1, 1]) {
@@ -832,8 +1053,9 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     for (let k = 0; k < PUFFS; k++) {
       const born = Math.floor(now / every - k) * every, age = now - born;
       if (age > life || age < 0) continue;
-      const rel = daySpan(x.t0, born);
-      const hd = x.state === 'shown' ? (rel < x.span[0] ? null : headAt(x, rel)) : null;
+      // T-3945 ride: on its own clock; one driven, or easing back onto its time-table, puffs where it was
+      const rel = daySpan(x.t0, born) - x.lag;
+      const hd = x.state !== 'shown' ? null : x.driven || x.blend ? x.head - x.vs * age : (rel < x.span[0] ? null : headAt(x, rel));
       if (hd === null) continue;
       const sgn = x.dir === 'out' ? 1 : -1;
       const p = x.way.at(hd - sgn * (L0 - 3.6), tmpA);
@@ -853,6 +1075,37 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
 
   const carTmp = {};
+  /** A jump of the clock re-places every train; the visitor's own keeps its place (its time-table jumps with the clock). */
+  function replace(was) {
+    for (const x of trips) {
+      if (x === vtrip || x.driven) { if (was !== null && was !== undefined) x.lag += daySpan(was, clock); continue; }
+      x.state = 'idle'; x.head = null;
+      x.lag = 0; x.rate = 1; x.vs = 0; x.motion = 0; x.flag = 0; x.stopAsked = false; x.boarding = false; x.blend = null;
+    }
+  }
+  /** T-3978: one car of a shown train, posed as update() draws it. */
+  function poseOfCar(x, car, out) {
+    const sgn = x.dir === 'out' ? 1 : -1;
+    const front = x.head - sgn * car.u, rear = front - sgn * car.length;
+    const inset = car.length * 0.22;
+    return carPose(x.way, front - sgn * inset, rear + sgn * inset, out);
+  }
+  /** T-3978: which of a train's cars a visitor rides: its coaches, else its baggage cars, else the engine. */
+  function rideCars(x) {
+    const by = (k) => x.cons.cars.map((c, i) => (c.kind === k ? i : -1)).filter((i) => i >= 0);
+    if (x.kind !== 'freight' && !x.local) {
+      const coaches = by('coach');
+      if (coaches.length) return coaches;
+      const baggage = by('baggage');
+      if (baggage.length) return baggage;
+    }
+    return by('loco');
+  }
+  const roadName = (road) => {
+    const s = String(road?.name ?? 'railroad');
+    if (/freight/i.test(s)) return s.replace(/,.*$/, '').replace(/ freight$/i, '');
+    return s.replace(/, [^,]*divisions?$/, '').replace(/ (Railroad|Railway)$/, '');
+  };
   function update(dt, camera, { paused = false } = {}) {
     if (!Number.isFinite(dt) || dt < 0) dt = 0;
     hide = hidden();
@@ -861,7 +1114,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     // the clock: the scene's hour, then our own seconds; a jump of the scene's clock re-places everything
     const h = hour();
     if (Number.isFinite(h)) {
-      if (clock === null || lastHour === null || Math.abs(daySpan(lastHour * 3600, h * 3600)) > 90) { clock = h * 3600; init = true; for (const x of trips) { x.state = 'idle'; x.head = null; } }
+      if (clock === null || lastHour === null || Math.abs(daySpan(lastHour * 3600, h * 3600)) > 90) { const was = clock; clock = h * 3600; init = true; replace(was); }
       lastHour = h;
     } else if (clock === null) { clock = 16 * 3600; init = true; }
     if (!paused) clock = (clock + dt + DAY) % DAY;
@@ -875,27 +1128,34 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const tier = coarse ? 'light' : (detail() === 'light' ? 'light' : detail() === 'balanced' ? 'balanced' : 'full');
     for (const k of Object.keys(cursor)) cursor[k] = 0;
     // standing cars
-    for (const c of standing) drawCar(c.kind, c.road, c.m, c.e, c.n, c.color, tier);
+    for (let i = 0; i < standing.length; i++) {
+      const c = standing[i];
+      if (inside && inside.standing === i) continue;
+      drawCar(c.kind, c.road, c.m, c.e, c.n, c.color, tier);
+    }
     // moving trains
-    movingCars.length = 0;
+    movingCars.length = 0; carGrid.clear();
     for (const x of trips) {
       if (x.state !== 'shown' || x.head === null) continue;
-      const sgn = x.dir === 'out' ? 1 : -1;
-      for (const car of x.cons.cars) {
-        const front = x.head - sgn * car.u, rear = front - sgn * car.length;
-        const inset = car.length * 0.22;
-        carPose(x.way, front - sgn * inset, rear + sgn * inset, carTmp);
+      for (let ci = 0; ci < x.cons.cars.length; ci++) {
+        const car = x.cons.cars[ci];
+        tripCar(x, ci, carTmp);
         tmpQ.setFromAxisAngle(UP, carTmp.yaw);
         tmpP.set(carTmp.e, carTmp.y, -carTmp.n);
         tmpM.compose(tmpP, tmpQ, tmpS);
         const part = car.kind === 'loco' || car.kind === 'tender' ? 'loco' : (car.kind === 'coach' || car.kind === 'baggage') ? 'coach' : 'freight';
         const color = liveryOf(x.road, part);
-        drawCar(car.kind, x.road, tmpM, carTmp.e, carTmp.n, color, tier, x.roll, car.kind === 'loco');
-        movingCars.push({ e: carTmp.e, n: carTmp.n, y: carTmp.y, yaw: carTmp.yaw, length: car.length });
+        // T-3945 ride: the car the visitor's eye is inside is not drawn from outside (its inside is train-ride-1871.js's)
+        if (!(inside && inside.trip === x && inside.car === ci)) drawCar(car.kind, x.road, tmpM, carTmp.e, carTmp.n, color, tier, x.roll, car.kind === 'loco');
+        const mc = { e: carTmp.e, n: carTmp.n, y: carTmp.y, yaw: carTmp.yaw, length: car.length, x, ci, kind: car.kind };
+        movingCars.push(mc);
+        const k = cellKey(Math.floor(mc.e / CG), Math.floor(mc.n / CG));
+        if (!carGrid.has(k)) carGrid.set(k, []);
+        carGrid.get(k).push(mc);
       }
       if (Math.hypot(x.way.at(x.head, tmpB).e - cam.x, tmpB.n + cam.z) < SMOKE_M[tier]) puffs(x, tier, camera);
     }
-    for (const m of [...Object.values(meshes), farBox, locoFar, drivers, smoke, letters].filter(Boolean)) {
+    for (const m of [...Object.values(meshes), farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean)) {
       m.count = cursor[m.name] ?? 0;
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
@@ -929,6 +1189,37 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     return out;
   }
 
+  /** T-3945 ride: a trip as the ride reads it, or null when it is not on the scene. */
+  function tripInfo(id) {
+    const x = tripById.get(id);
+    if (!x || x.state !== 'shown' || x.head === null) return null;
+    const relL = x.local ? null : daySpan(x.t0, clock) - x.lag;
+    return { id: x.id, road: x.road, dir: x.dir, kind: x.kind ?? null, local: !!x.local, t: x.t ?? null, name: x.local?.name ?? null,
+      speed: x.speed, vs: x.vs, motion: x.motion, rate: x.rate, driven: x.driven, waved: x.flag > 0, asked: x.stopAsked,
+      // made up at its platform, not yet gone (an outgoing train before its time)
+      madeUp: x.dir === 'out' && !x.local && relL !== null && relL < 0,
+      cars: x.cons.cars.map(c => c.kind), forward: x.dir === 'out' ? 1 : -1 };
+  }
+
+  /** T-3945 ride: handed back, on its time-table from where its time-table has it at its head (eased in). */
+  function handBack(id) {
+    const x = tripById.get(id);
+    if (!x?.driven) return false;
+    x.driven = false;
+    rejoin(x);
+    return true;
+  }
+  /** T-3945 ride: the visitor is off; the train goes on (a driven one handed back to its time-table first). */
+  function alightNow() {
+    const x = vtrip;
+    inside = null;
+    if (!x) return false;
+    if (x.driven) handBack(x.id);
+    x.boarding = false; x.stopAsked = false; x.flag = 0;
+    vtrip = null;
+    return true;
+  }
+
   return {
     group, doc, update, bodiesNear,
     snapshot() {
@@ -937,9 +1228,64 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         clock: clock === null ? null : Math.round(clock), roads: Object.keys(doc.routes).length, trips: trips.length,
         standing: standing.length, shown: shown.map(x => ({ id: x.id, road: x.road, dir: x.dir, kind: x.kind, cars: x.cons.cars.length,
           head: Math.round(x.head), speed: +x.speed.toFixed(2), at: (() => { const p = x.way.at(x.head, {}); return [Math.round(p.e), Math.round(p.n)]; })() })),
-        drawn: Object.fromEntries([...Object.values(meshes), farBox, locoFar, drivers, smoke, letters].filter(Boolean).map(m => [m.name, m.count])),
+        drawn: Object.fromEntries([...Object.values(meshes), farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean).map(m => [m.name, m.count])),
         closed: [...closedAt.entries()].filter(([, m]) => { const f = fireMinute(); return f !== null && f >= m; }).map(([k]) => k),
       };
+    },
+    /**
+     * T-3978: the cars a visitor near (e, n) could step onto (transit-ride.js): a passenger
+     * train's coaches (its baggage cars when it has none), a freight's or a switching engine's
+     * locomotive (the visitor rides in its cab). { id, kind, word, name, e, n, yaw, length, width, speed }.
+     */
+    boardable(e, n, r = 40) {
+      const out = [];
+      if (hide) return out;
+      for (const x of trips) {
+        if (x.state !== 'shown' || x.head === null) continue;
+        const hp = x.way.at(x.head, tmpB);
+        if (Math.hypot(hp.e - e, hp.n - n) > r + x.cons.length) continue;
+        const picks = rideCars(x);
+        for (const i of picks) {
+          const car = x.cons.cars[i];
+          const p = poseOfCar(x, car, {});
+          if (Math.hypot(p.e - e, p.n - n) > r + car.length / 2) continue;
+          const road = roadsList[roadIndex.get(x.road) ?? 0];
+          const engine = car.kind === 'loco';
+          out.push({ id: `train:${x.id}#${i}`, kind: 'train', word: engine ? 'engine' : 'train',
+            name: `${roadName(road)} ${engine ? (x.local ? 'switching engine' : 'freight engine') : 'train'}`,
+            e: p.e, n: p.n, y: p.y, height: stock[car.kind]?.height_m ?? 4.3,
+            yaw: p.yaw, length: car.length, width: stock[car.kind]?.width_m ?? 3, speed: x.speed ?? 0 });
+        }
+      }
+      return out;
+    },
+    /**
+     * T-3978: where a visitor riding car `id` stands this frame: on a coach's platform at the end
+     * nearer where they got on, or in an engine's cab. { e, n, y (their feet), heading, speed,
+     * halfWidth, end } (end: an outgoing train has run out to the city's drawn end of its track),
+     * or null when the train is gone.
+     */
+    seat(id, { u = null } = {}) {
+      const m = /^train:(.+)#(\d+)$/.exec(id);
+      if (!m) return null;
+      const x = trips.find((t) => t.id === m[1]);
+      if (!x || x.state !== 'shown' || x.head === null) return null;
+      const car = x.cons.cars[Number(m[2])];
+      if (!car) return null;
+      const p = poseOfCar(x, car, {});
+      const engine = car.kind === 'loco';
+      // the platform at the end they boarded nearer (u: along the car from its middle, forward +)
+      const end = (u ?? 1) >= 0 ? 1 : -1;
+      const z = engine ? -4.55 : end * (car.length / 2 - 0.4);
+      const xOff = engine ? 0.55 : 0.35;
+      const fe = Math.sin(p.yaw), fn = -Math.cos(p.yaw), re = -fn, rn = fe;
+      const floor = engine ? 1.55 : 1.3;
+      const heading = ((Math.atan2(fe, fn) * 180 / Math.PI) + 360) % 360;
+      const out = { e: p.e + fe * z + re * xOff, n: p.n + fn * z + rn * xOff, y: p.y + floor, heading, speed: x.speed ?? 0,
+        halfWidth: (stock[car.kind]?.width_m ?? 3) / 2, seated: false, end: false };
+      // an outgoing train past the city's drawn track (it runs on out of sight past the terrain's edge)
+      if (!x.local && x.dir === 'out' && x.head > x.way.length - 25) out.end = true;
+      return out;
     },
     /** The nearest shown train to (e, n): { id, e, n, d }. */
     nearest(e, n) {
@@ -952,14 +1298,128 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     },
     /** Set the clock (seconds past midnight) as a jump: everything re-placed. */
     setClock(s) {
+      const was = clock;
       clock = ((s % DAY) + DAY) % DAY;
       // the scene's hour as it is now, so the next update takes this as the clock and not as a jump of the hour
       const h = hour(); lastHour = Number.isFinite(h) ? h : null;
-      init = true; for (const x of trips) { x.state = 'idle'; x.head = null; }
+      init = true; replace(was);
     },
+
+    // ---- T-3945 ride: what train-ride-1871.js asks and tells ----
+    /** Is the layer hidden (the Confidence view, Settings › Show)? A visitor aboard is put down. */
+    get hidden() { return hide; },
+    /**
+     * The coach or locomotive nearest (e, n) within r of its side (`kinds`), standing in a yard or in a train:
+     * { ref, kind, road, roadName, e, n, y, yaw, length, side: { e, n } (the point of its side nearest), d,
+     *   trip: { id, speed, … } | null }.
+     */
+    carNear(e, n, r = 4, kinds = ['coach', 'loco']) {
+      if (hide) return null;
+      let best = null;
+      const take = (c, ref, x) => {
+        if (!kinds.includes(c.kind)) return;
+        const fe = Math.sin(c.yaw), fn = -Math.cos(c.yaw), dx = e - c.e, dy = n - c.n;
+        const along = Math.max(-c.length / 2 + 0.4, Math.min(c.length / 2 - 0.4, dx * fe + dy * fn));
+        const pe = c.e + fe * along, pn = c.n + fn * along, d = Math.hypot(e - pe, n - pn) - 1.45;
+        if (d > r || (best && d >= best.d)) return;
+        const lat = Math.hypot(e - pe, n - pn) || 1;
+        best = { ref, kind: c.kind, road: c.road ?? x?.road, e: c.e, n: c.n, y: c.y, yaw: c.yaw, length: c.length, d,
+          side: { e: pe + (e - pe) / lat * 1.5, n: pn + (n - pn) / lat * 1.5 }, x };
+      };
+      for (let gi = Math.floor((e - 20) / GRID); gi <= Math.floor((e + 20) / GRID); gi++)
+        for (let gj = Math.floor((n - 20) / GRID); gj <= Math.floor((n + 20) / GRID); gj++)
+          for (const i of grid.get(`${gi},${gj}`) ?? []) take(standing[i], { standing: i }, null);
+      for (const c of movingCars) take(c, { trip: c.x.id, car: c.ci }, c.x);
+      if (!best) return null;
+      const roadOf = roadsList[roadIndex.get(best.road)];
+      best.roadName = roadOf?.name ?? 'the railway';
+      best.trip = best.x ? tripInfo(best.x.id) : null;
+      delete best.x;
+      return best;
+    },
+    /** A trip as the ride reads it, or null when it is not on the scene. */
+    trip: tripInfo,
+    /** Where a car is now ({ trip, car } or { standing }): { e, n, y, yaw, length, kind }, or null when gone. */
+    poseOf(ref, out = {}) {
+      if (!ref) return null;
+      if (Number.isInteger(ref.standing)) {
+        const c = standing[ref.standing];
+        if (!c) return null;
+        out.e = c.e; out.n = c.n; out.y = c.y; out.yaw = c.yaw; out.length = c.length; out.kind = c.kind;
+        return out;
+      }
+      const x = tripById.get(ref.trip);
+      if (!x || x.state !== 'shown' || x.head === null || !x.cons.cars[ref.car]) return null;
+      return tripCar(x, ref.car, out);
+    },
+    /** Wave a moving train down: it pulls up and waits a while (`wait` s once stood) for the visitor. */
+    waveDown(id, wait = 45) { const x = tripById.get(id); if (!x || x.state !== 'shown') return false; x.flag = wait; return true; },
+    /** The visitor asks it to stop (true) or lets it go on (false). */
+    askStop(id, on = true) { const x = tripById.get(id); if (!x) return false; x.stopAsked = !!on; return true; },
+    /** True once it stands (a car in a yard always does). */
+    stood(ref) {
+      if (!ref || Number.isInteger(ref.standing)) return true;
+      const x = tripById.get(ref.trip ?? ref);
+      return !x || (x.speed < 0.05 && (x.driven || x.rate < 0.02 || x.motion === 0));
+    },
+    /**
+     * The visitor boards (or is boarding) this car's train: it is theirs while they are aboard, never drawn
+     * away under them, and the trains about it are held clear of it. `boarding`: it stands until `seated`.
+     */
+    board(ref, { boarding = true } = {}) {
+      if (vtrip && vtrip.id !== ref?.trip) alightNow();
+      const x = ref && !Number.isInteger(ref.standing) ? tripById.get(ref.trip) : null;
+      vtrip = x ?? null;
+      if (x) { x.boarding = !!boarding; x.flag = 0; }
+      return !!x || Number.isInteger(ref?.standing);
+    },
+    /** Aboard: a train made up at its platform leaves within `soon` seconds (the visitor need not wait out its time). */
+    seated({ soon = 12 } = {}) {
+      const x = vtrip;
+      if (!x) return false;
+      x.boarding = false;
+      if (!x.local && x.dir === 'out') {
+        const rel = daySpan(x.t0, clock);
+        if (rel - x.lag < -soon) x.lag = rel + soon;
+      }
+      return true;
+    },
+    /** The visitor is off: the train goes on (a driven one handed back to its time-table first). */
+    alight: () => alightNow(),
+    /** The car the visitor's eye is inside (not drawn from outside), or null. */
+    setInside(ref) { inside = ref ? (Number.isInteger(ref.standing) ? { standing: ref.standing } : { trip: tripById.get(ref.trip), car: ref.car }) : null; },
+    /** The visitor takes the throttle: out of its time-table until handed back. Returns its speed forward (m/s). */
+    take(id) {
+      const x = tripById.get(id);
+      if (!x || x.state !== 'shown' || x.head === null) return null;
+      x.driven = true; x.blend = null; x.stopAsked = false; x.flag = 0; x.boarding = false;
+      if (x !== vtrip) vtrip = x;
+      return x.vs * (x.dir === 'out' ? 1 : -1);
+    },
+    /** Driven: `ds` metres the way its engine faces (negative backs it), this frame of `dt` s. Kept in its limits. */
+    move(id, ds, dt) {
+      const x = tripById.get(id);
+      if (!x?.driven || x.head === null) return null;
+      const [b0, b1] = bounds(x);
+      const head = Math.max(b0, Math.min(b1, x.head + ds * (x.dir === 'out' ? 1 : -1)));
+      moveTo(x, head, dt);
+      return head;
+    },
+    /** Driven: metres clear the way it is going (`forward` +1 the way its engine faces, -1 backing): { m, why }. */
+    ahead(id, forward, maxM = 200) {
+      const x = tripById.get(id);
+      if (!x || x.head === null) return { m: 0, why: 'train' };
+      return freeAhead(x, x.head, forward * (x.dir === 'out' ? 1 : -1), maxM, 'others');
+    },
+    /** Handed back: on its time-table from where its time-table has it at its head (eased in). */
+    handBack,
+    /** Is (e, n) within r of a running track? (A visitor is never put down on one.) */
+    trackNear,
+    /** The trip the visitor is aboard, for the smoke and the console. */
+    get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {
       for (const g of Object.values(kinds)) g.dispose();
-      for (const m of [farBox, locoFar, drivers, smoke, letters].filter(Boolean)) m.geometry.dispose();
+      for (const m of [farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean)) m.geometry.dispose();
       countryMesh?.geometry.dispose();
       for (const m of shared) { m.map?.dispose?.(); m.dispose(); }
       group.removeFromParent();

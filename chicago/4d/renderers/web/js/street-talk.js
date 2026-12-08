@@ -49,6 +49,7 @@
  * jaunt host's does. A caption names who said what (`onCaption`), for anyone without sound.
  */
 import { textKey, indexLocation, voiceLevel, VOICE } from './narration.js';
+import { wallsHeard } from './sound-walls.js';
 
 export const STREET_SPEAKER = (voice) => `street:${voice}`;
 /** The narration index key of a street line: its words' SHA-256 and its voice, so two voices
@@ -106,6 +107,15 @@ export function personVoice(doc, personId) {
   const [voice, origin = null, variant = null] = String(row).split('/');
   return variant ? { voice, origin: origin || null, variant } : { voice, origin: origin || null };
 }
+/** Kevin 2026-12-07 (Greet on Charles Nelson said nothing): someone with a voice of their own
+ *  (`own`, the Glessner household) greets with their kind's greetings (`own_greet`), said in their
+ *  own voice (`own`: whose recordings, sayKey(sha, id)). Never for a conversation. */
+export function ownGreeter(doc, personId) {
+  const row = doc?.own_greet?.[personId];
+  if (!row) return null;
+  const [voice, origin = null] = String(row).split('/');
+  return { voice, origin: origin || null, own: String(personId) };
+}
 
 /** How loud a voice is at `d` metres: full beside them (near_m), then falling away, silent from hear_m. */
 export function gainAt(d, level = STREET.level) {
@@ -133,7 +143,9 @@ export function talksFor(doc, [p, q], { hour = null, season = null, heard = new 
 export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind(globalThis), humans = null,
   days = null, visitor = () => null, ear = () => null, hour = () => null, season = () => null, speech = () => null,
   busy = () => false, host = () => false, onCaption = () => {}, media = () => new Audio(), random = Math.random,
-  subtle = globalThis.crypto?.subtle, location = null, audioBase } = {}) {
+  subtle = globalThis.crypto?.subtle, location = null, audioBase,
+  // T-4037: the walls between the listener and the speaker (sound-walls.js), a getter; null: none.
+  walls = null } = {}) {
   let doc = null, index = null, indexUrl = null, loading = null, failed = false;
   const shas = new Map();         // line id → its words' key (a clip is that and the voice that says it)
   const byId = new Map();         // line id → line
@@ -169,6 +181,8 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   // A person's own variant of the voice (their accent) where it is recorded, else the kind's voice.
   const clipOf = (line, variant = null) => (variant && clipAt(streetKey(shas.get(line?.id), `${line.voice}@${variant}`)))
     || clipAt(streetKey(shas.get(line?.id), line?.voice));
+  // Who says a line: their own voice's recording where they have one (ownGreeter), else the kind's.
+  const clipFor = (line, who) => (who?.own ? clipAt(sayKey(shas.get(line?.id), who.own)) : clipOf(line, who?.variant));
   const voicedTalk = (c) => c.turns.every((t) => clipOf(byId.get(t.line)));
 
   function element() {
@@ -182,7 +196,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   function route() {
     const out = speech(); if (!out?.ctx || !out.bus) return false;
     if (routed?.ctx !== out.ctx) {
-      try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); routed?.ear?.disconnect?.(); } catch {}
+      try { routed?.node.disconnect(); routed?.wall?.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); routed?.ear?.disconnect?.(); } catch {}
       // T-3922: sound woke on a new context (an iPhone back from another app). A media element
       // feeds one context only, ever, so the line under way ends and the next takes a new element.
       if (routed && el) { stop(); const old = el; el = null; try { old.pause(); old.removeAttribute('src'); old.load?.(); } catch {} }
@@ -191,11 +205,13 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       // the voice to where the speaker stands; its own rolloff is off, the gain does the distance.
       let pan = null;
       try { if (typeof ctx.createPanner === 'function') { pan = ctx.createPanner(); pan.panningModel = 'HRTF'; pan.rolloffFactor = 0; } } catch { pan = null; }
-      node.connect(gain);
+      let wall = null;
+      try { if (walls && typeof ctx.createBiquadFilter === 'function') { wall = ctx.createBiquadFilter(); wall.type = 'lowpass'; wall.Q.value = Math.SQRT1_2; wall.frequency.value = 20000; } } catch { wall = null; }
+      if (wall) { node.connect(wall); wall.connect(gain); } else node.connect(gain);
       if (pan) { gain.connect(pan); pan.connect(out.bus); } else gain.connect(out.bus);
       let probe = null;
       try { if (typeof ctx.createAnalyser === 'function') { probe = ctx.createAnalyser(); probe.fftSize = VOICE.window; node.connect(probe); } } catch { probe = null; }
-      routed = { ctx, node, gain, pan, ear: probe, samples: probe ? new Uint8Array(VOICE.window) : null };
+      routed = { ctx, node, gain, pan, wall, ear: probe, samples: probe ? new Uint8Array(VOICE.window) : null };
     }
     return true;
   }
@@ -214,7 +230,10 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   }
   function place(actor, level) {
     if (!routed) return 0;
-    const d = distanceTo(actor), g = gainAt(d, level), t = routed.ctx.currentTime ?? 0;
+    const d = distanceTo(actor), t = routed.ctx.currentTime ?? 0;
+    // T-4037: a speaker beyond the walls is heard through them.
+    const through = routed.wall ? wallsHeard(walls, headOf(actor)) : null, g = gainAt(d, level) * (through?.gain ?? 1);
+    if (through) routed.wall.frequency.setTargetAtTime(through.hz, t, 0.1);
     if (routed.gain.gain.setTargetAtTime) routed.gain.gain.setTargetAtTime(g, t, 0.08); else routed.gain.gain.value = g;
     const h = headOf(actor);
     if (routed.pan && h) for (const axis of ['x', 'y', 'z']) {
@@ -256,16 +275,16 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     endTalk();
   }
 
-  function candidate(actor) {
-    const id = actor?.personId ?? actor?.id;
+  function candidate(actor, { personId = null, greet = false } = {}) {
+    const id = personId ?? actor?.personId ?? actor?.id;
     if (!actor || actor.disposed || actor.indoors || actor.jauntHost || host(id) || actor.root?.visible === false) return null;
-    const who = personVoice(doc, id); if (!who) return null;
+    const who = personVoice(doc, id) ?? (greet ? ownGreeter(doc, id) : null); if (!who) return null;
     return { id, actor, who };
   }
 
   // Play one line from one person; `level` the loudness at their side.
   function play(c, line, kind, level) {
-    return playClip(c, clipOf(line, c.who?.variant), line, kind, level);
+    return playClip(c, clipFor(line, c.who), line, kind, level);
   }
   function playClip(c, clip, line, kind, level) {
     const out = speech(); if (!out?.audible || !route()) return false;
@@ -274,7 +293,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     if (speaking) { try { a.pause(); } catch {} hush(); speaking = null; }
     a.src = new URL(clip.file, new URL('../', indexUrl)).href;
     const d = place(c.actor, level);
-    speaking = { ...c, line, level }; said++; last = { person: c.id, line: line.id, kind };
+    speaking = { ...c, line, level, kind }; said++; last = { person: c.id, line: line.id, kind };
     c.actor.actions?.setTalk?.(true);
     // The caption shows what is heard, and only near enough to make out the words; a telling's
     // words are on its card already.
@@ -287,7 +306,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   }
 
   function say(c, kind) {
-    const lines = linesFor(doc, c.who, kind, { hour: hour(), season: season(), heard }).filter(clipOf);
+    const lines = linesFor(doc, c.who, kind, { hour: hour(), season: season(), heard }).filter((l) => clipFor(l, c.who));
     if (!lines.length) return false;
     stop();
     const line = lines[Math.floor(random() * lines.length) % lines.length];
@@ -356,11 +375,15 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
         talk: talk ? { chat: talk.chat, id: talk.talk.id, turn: talk.turn, of: talk.talk.turns.length } : null,
         telling: telling ? { person: telling.c.id, paragraph: telling.i, of: telling.clips.length } : null };
     },
-    /** Someone the visitor greeted answers. Loads the lines the first time (a tap). */
-    greet(personId) {
+    /** Someone the visitor greeted answers. Loads the lines the first time (a tap). `actor`: the
+     *  figure greeted, where the caller has it (a coachman drawn by his team is not the actor his
+     *  day registered); else theirs by id. A greeting is answered with a card open (Kevin
+     *  2026-12-07: Greet pressed beside the question card said nothing): busy('greet'). */
+    greet(personId, actor = null) {
       const go = () => {
-        const actor = humans?.get?.(personId); const c = candidate(actor);
-        if (!c || busy()) return false;
+        const fig = actor && !actor.disposed && actor.root?.visible !== false ? actor : humans?.get?.(personId);
+        const c = candidate(fig, { personId, greet: true });
+        if (!c || busy('greet')) return false;
         return say(c, 'greet');
       };
       if (doc) return go();
@@ -371,7 +394,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       clock += dt;
       if (speaking) {
         const a = speaking.actor;
-        if (!a || a.disposed || a.indoors || busy(telling ? 'tell' : undefined) || speech()?.audible === false) { stop(); return; }
+        if (!a || a.disposed || a.indoors || busy(telling ? 'tell' : speaking.kind === 'greet' ? 'greet' : undefined) || speech()?.audible === false) { stop(); return; }
         if (talk && talk.speakers.some((p) => walking(p.actor))) { stop(); return; }   // one has set off: the talk is over
         place(a, speaking.level);
         let level = null;
@@ -433,6 +456,6 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       return false;
     },
     stop,
-    dispose() { stop(); try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {} routed = null; },
+    dispose() { stop(); try { routed?.node.disconnect(); routed?.wall?.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {} routed = null; },
   };
 }

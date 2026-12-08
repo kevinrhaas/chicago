@@ -37,6 +37,9 @@
    card's sheet, so step 05 can ring the card's Close (T-2954). */
 @media (max-width: 520px) { .tour-card { top: calc(108px + env(safe-area-inset-top, 0px)); } }
 @keyframes tour-wait { 50% { opacity: .3; } }
+/* Teen playtest, 2026-12-05: one hint at a time. While the tour runs its bubble says how to look,
+   so the look tag does not say it again beside it. */
+:root[data-tour] #look-tag { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .tour-hole { transition: none; }
   .tour-status::before { animation: none; }

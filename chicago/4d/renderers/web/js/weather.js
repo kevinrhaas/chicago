@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * T-4035 — the weather in force: rain, snow, wind and cloud, from Settings › Weather.
+ *
+ * Kevin, 2026-12-06: "for snow and rain that should be like clouds, can turn them on and
+ * off and be controlled, the whole weather settings including wind speed and have 'auto'
+ * so it's all automatically decided based on the day and time of the year and the likely
+ * forecasted weather if no actual record exists".
+ *
+ * Pure: no three, no DOM. `decideWeather` reads the date and hour in force and the
+ * visitor's settings and answers what falls, how hard, the wind and the cloud.
+ *
+ * AUTO, IN THIS ORDER
+ * 1. A record of that day and hour (WEATHER_RECORDS): each names its sources. Chicago's
+ *    own Signal Service observations from November 1870 burned with the city on 9 October
+ *    1871, so the records here are the fire's, read from the accounts and the National
+ *    Weather Service's reconstruction.
+ * 2. Otherwise the likely weather of that day of the year, from NOAA's 1991-2020 normals
+ *    for Chicago (weather-climate.js): whether it is a wet day (the month's days with
+ *    0.01 in), when and how long it falls, how hard (the days with 0.10 and 0.50 in),
+ *    rain or snow by the hour's temperature (its normal, moved within the 10th-90th
+ *    percentile by the day), the cloud (how often that hour is clear, few, scattered,
+ *    broken or overcast) and the wind (that hour's mean speed and most frequent
+ *    direction). The draw is seeded by the date, so a day has the same weather on every
+ *    visit. Liberty L-weather-auto-4035.
+ * 3. A jaunt that holds the hour is written for the weather its words describe. A record
+ *    stands; without one, nothing falls during it and its sky is not overcast.
+ *
+ * SET BY HAND wins over both, jaunts included (Kevin, 2026-12-07: rain set by hand in a
+ * 1904 jaunt showed nothing). A choice made by hand is the visitor's to see at once.
+ */
+import { CLIMATE } from './weather-climate.js';
+
+export const WEATHER_DEFAULTS = Object.freeze({
+  weather: 'auto',            // 'auto' | 'manual'
+  weatherFalling: true,       // rain and snow drawn at all (like the Clouds switch)
+  weatherPrecip: 'none',      // manual: 'none' | 'rain' | 'snow'
+  weatherIntensity: 0.5,      // manual: 0.1 (a few drops) .. 1 (a downpour)
+  weatherWind: 4.5,           // manual: m/s (shown in the visitor's units)
+  weatherWindFrom: 225,       // manual: degrees the wind blows FROM, clockwise from north
+  weatherCloud: 'fair',       // manual: 'clear' | 'fair' | 'broken' | 'overcast'
+});
+export const CLOUD_COVERS = Object.freeze(['clear', 'fair', 'broken', 'overcast']);
+export const PRECIPS = Object.freeze(['none', 'rain', 'snow']);
+const MPH = 0.44704;
+
+/**
+ * Dated records. `from`/`to` are local clock 'YYYY-MM-DDTHH:MM' (to exclusive). A field a
+ * record leaves out is the climate's. Every record names the sources it rests on.
+ */
+export const WEATHER_RECORDS = Object.freeze([
+  {
+    id: 'drought-1871', from: '1871-09-29T00:00', to: '1871-10-08T00:00', precip: 'none', cloud: 'fair',
+    sources: ['nws_chicago_2021_great_fire_weather'], grade: 'attested',
+    says: 'No rain at all from 29 September (the drought before the fire).',
+  },
+  {
+    id: 'fire-gale-1871', from: '1871-10-08T00:00', to: '1871-10-09T23:00', precip: 'none', cloud: 'fair',
+    wind: { from: 225, mps: 12 }, sources: ['nws_chicago_2021_great_fire_weather', 'andreas_1885_v2'], grade: 'attested',
+    says: 'Dry, and a gale from the south-west (the fire\'s wind; its speed is the fire map\'s 12 m/s).',
+  },
+  {
+    id: 'fire-rain-1871', from: '1871-10-09T23:00', to: '1871-10-10T05:30', precip: 'rain', intensity: 0.55, cloud: 'overcast',
+    sources: ['andreas_1885_v2'], grade: 'attested',
+    says: 'The rain that began about eleven on Monday night, over by Tuesday\'s first light.',
+  },
+]);
+
+const iso = (date, hhmm) => `${String(date || '').slice(0, 10)}T${String(hhmm || '12:00').slice(0, 5)}`;
+export function recordAt(date, hhmm) {
+  const t = iso(date, hhmm);
+  return WEATHER_RECORDS.find((r) => t >= r.from && t < r.to) ?? null;
+}
+
+/** A stable number in [0, 1) from a string (FNV-1a, then a mix). */
+export function hash01(s) {
+  let h = 2166136261;
+  for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+const parseDate = (date) => {
+  const m = /^(-?\d{1,4})-(\d{2})-(\d{2})/.exec(String(date || ''));
+  return m ? { y: +m[1], m: +m[2], d: +m[3] } : { y: 1835, m: 7, d: 1 };
+};
+const hourOf = (hhmm) => {
+  const [h, m] = String(hhmm || '12:00').split(':').map(Number);
+  return (Number.isFinite(h) ? h : 12) + (Number.isFinite(m) ? m : 0) / 60;
+};
+const daysIn = (y, m) => new Date(Date.UTC(y < 100 ? 2001 : y, m, 0)).getUTCDate();
+const prevDay = (date) => {
+  const { y, m, d } = parseDate(date);
+  const t = new Date(Date.UTC(2001, m - 1, d - 1));   // a year like any other: only month and day matter
+  return `${String(y).padStart(4, '0')}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+};
+
+/** The climate at a month and hour, interpolated between the 3-hourly slots. */
+export function climateAt(month, hour) {
+  const mo = CLIMATE[Math.min(12, Math.max(1, month)) - 1];
+  const h = ((hour % 24) + 24) % 24;
+  const i = Math.floor(h / 3) % 8, j = (i + 1) % 8, f = (h - i * 3) / 3;
+  const a = mo.slots[i], b = mo.slots[j];
+  const lerp = (x, y) => x + (y - x) * f;
+  return {
+    month: mo, tempF: lerp(a.t, b.t), t10: lerp(a.t10, b.t10), t90: lerp(a.t90, b.t90),
+    sky: a.sky.map((v, k) => lerp(v, b.sky[k])), mph: lerp(a.mph, b.mph),
+    // The resultant direction, turned the short way round between slots.
+    dir: (a.vdir + ((((b.vdir - a.vdir) % 360) + 540) % 360 - 180) * f + 360) % 360,
+  };
+}
+
+/** The day's spell of rain or snow, in hours from that day's midnight, or null (dry day). */
+export function spellOf(date) {
+  const { y, m } = parseDate(date);
+  const mo = CLIMATE[m - 1];
+  const day = String(date).slice(0, 10);
+  if (hash01(`${day}|wet`) >= mo.wet_days / daysIn(y, m)) return null;
+  // How long and when: reconstructed (2 to 8 hours, at any hour), see the liberty.
+  const start = Math.floor(hash01(`${day}|start`) * 24);
+  const len = 2 + Math.floor(hash01(`${day}|len`) * 7);
+  // How hard: the month's share of wet days reaching 0.10 and 0.50 in.
+  const r = hash01(`${day}|hard`);
+  const intensity = r < mo.wet50_days / mo.wet_days ? 0.95 : r < mo.wet10_days / mo.wet_days ? 0.6 : 0.3;
+  return { start, end: start + len, intensity };
+}
+
+function climateWeather(date, hour) {
+  const { m } = parseDate(date);
+  const day = String(date).slice(0, 10);
+  const c = climateAt(m, hour);
+  // The day runs warm or cool within the hour's 10th-90th percentile spread.
+  const tempF = c.tempF + (hash01(`${day}|temp`) - 0.5) * (c.t90 - c.t10) * 0.8;
+  // Falling now: today's spell, or yesterday's running on past midnight.
+  const today = spellOf(day);
+  let spell = today && hour >= today.start && hour < today.end ? today : null;
+  if (!spell) {
+    const y = spellOf(prevDay(day));
+    if (y && y.end > 24 && hour < y.end - 24) spell = y;
+  }
+  const near = (s) => s && hour >= s.start - 2 && hour < s.end + 1;
+  let precip = 'none', intensity = 0;
+  if (spell) {
+    intensity = spell.intensity;
+    // Snow at or below 33 F, rain from 38 F, either between (the nearer the colder).
+    precip = tempF <= 33 ? 'snow' : tempF >= 38 ? 'rain'
+      : (hash01(`${day}|${Math.floor(hour)}|kind`) < (38 - tempF) / 5 ? 'snow' : 'rain');
+  }
+  // The cloud, drawn from how often this hour is clear, few, scattered, broken or overcast;
+  // the same for a few hours at a time so it does not flicker hour to hour.
+  let cloud;
+  if (spell || near(today)) cloud = 'overcast';
+  else {
+    // A day is cloudier or clearer as a whole; each four hours moves it a little.
+    const d = hash01(`${day}|sky`) + (hash01(`${day}|${Math.floor(hour / 4)}|sky`) - 0.5) * 0.3;
+    const u = Math.min(0.999, Math.max(0, d)) * c.sky.reduce((s, v) => s + v, 0);
+    let k = 0, acc = c.sky[0];
+    while (k < 4 && u >= acc) acc += c.sky[++k];
+    cloud = ['clear', 'fair', 'fair', 'broken', 'overcast'][k];
+  }
+  // The wind: the hour's mean speed, the day stronger or lighter; its resultant
+  // direction, the day veered or backed up to 30 degrees.
+  const mps = c.mph * MPH * (0.6 + 0.9 * hash01(`${day}|wind`)) * (spell ? 1.2 : 1);
+  const from = (c.dir + (hash01(`${day}|veer`) - 0.5) * 60 + 360) % 360;
+  return { precip, intensity, cloud, windMps: mps, windFrom: from, tempF };
+}
+
+/**
+ * The weather in force.
+ * @param {object} o
+ * @param {string} o.date  'YYYY-MM-DD' the sun is lit for
+ * @param {string} o.hhmm  'HH:MM' local solar time
+ * @param {boolean} [o.jaunt] a jaunt (or the fire roam) holds the hour
+ * @param {object} [o.settings] the visitor's settings (WEATHER_DEFAULTS' keys)
+ */
+export function decideWeather({ date, hhmm, jaunt = false, settings = {} } = {}) {
+  const s = { ...WEATHER_DEFAULTS, ...settings };
+  const hour = hourOf(hhmm);
+  const record = recordAt(date, hhmm);
+  const clim = climateWeather(date, hour);
+  let w;
+  if (s.weather === 'manual') {
+    w = {
+      basis: 'manual', precip: PRECIPS.includes(s.weatherPrecip) ? s.weatherPrecip : 'none',
+      intensity: Math.min(1, Math.max(0.1, Number(s.weatherIntensity) || 0.5)),
+      cloud: CLOUD_COVERS.includes(s.weatherCloud) ? s.weatherCloud : 'fair',
+      windMps: Math.min(25, Math.max(0, Number(s.weatherWind) || 0)),
+      windFrom: ((Number(s.weatherWindFrom) || 0) % 360 + 360) % 360, tempF: clim.tempF,
+    };
+    if (w.precip === 'none') w.intensity = 0;
+  } else if (record) {
+    w = { basis: 'record', ...clim, precip: record.precip, intensity: record.precip === 'none' ? 0 : record.intensity ?? 0.5,
+      cloud: record.cloud ?? clim.cloud, windMps: record.wind?.mps ?? clim.windMps, windFrom: record.wind?.from ?? clim.windFrom };
+  } else {
+    w = { basis: 'climate', ...clim };
+  }
+  // A jaunt's words: a record stands; without one it stays dry and out of the overcast.
+  // Only Auto yields to them: weather set by hand is shown as set, jaunt or no jaunt.
+  if (jaunt && w.basis !== 'manual') {
+    const precip = record ? record.precip : 'none';
+    if (w.precip !== precip) { w.precip = precip; w.intensity = precip === 'none' ? 0 : record?.intensity ?? 0.5; }
+    if (!record && w.cloud === 'overcast') w.cloud = 'broken';
+    w.jaunt = true;
+  }
+  w.inJaunt = !!jaunt;
+  // The Rain and snow switch, off: nothing is drawn falling, whatever was decided.
+  w.falling = s.weatherFalling !== false && w.precip !== 'none' && w.intensity > 0;
+  w.record = record ? { id: record.id, sources: record.sources, says: record.says, grade: record.grade } : null;
+  w.sources = record ? record.sources : w.basis === 'climate' ? ['ncei_normals_1991_2020_chicago_ohare'] : [];
+  w.key = `${w.precip}|${w.intensity.toFixed(2)}|${w.cloud}|${w.windMps.toFixed(1)}|${Math.round(w.windFrom)}|${w.falling}`;
+  return w;
+}
+
+const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+export const compassPoint = (deg) => POINTS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+
+/** One terse line for Settings: "Auto · light rain · wind SW 9 mph · NOAA normals for 1 Jul". */
+export function describeWeather(w, { units = 'imperial' } = {}) {
+  const hard = w.intensity >= 0.85 ? 'heavy ' : w.intensity >= 0.45 ? '' : 'light ';
+  const fall = w.precip === 'none' ? ({ clear: 'clear', fair: 'fair', broken: 'mostly cloudy', overcast: 'overcast' })[w.cloud]
+    : `${hard}${w.precip}${w.falling ? '' : ' (not drawn)'}`;
+  const speed = units === 'metric' ? `${Math.round(w.windMps * 3.6)} km/h` : `${Math.round(w.windMps / MPH)} mph`;
+  const wind = w.windMps < 0.5 ? 'calm' : `wind ${compassPoint(w.windFrom)} ${speed}`;
+  // In a jaunt, Auto says plainly that the jaunt has the weather and how to take it back.
+  const why = w.basis === 'manual' ? 'set by hand'
+    : w.jaunt && w.basis !== 'record' ? 'the jaunt sets the weather now (choose Set by hand to change it)'
+    : w.basis === 'record' ? 'from the record' : 'likely for the day (climate normals)';
+  return `${w.basis === 'manual' ? 'Manual' : 'Auto'} · ${fall} · ${wind} · ${why}`;
+}

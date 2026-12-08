@@ -1,0 +1,23 @@
+{
+ "structure_id": "george_f_rumsey_house_1871",
+ "scene": "1871",
+ "source_id": "greene_1871_george_f_rumsey_house_stereo",
+ "photo": "../../sources/assets/landmarks_1871_t3955/greene_1871_george_f_rumsey_house.jpg",
+ "image_px": [
+  1015,
+  1050
+ ],
+ "principal_px": [
+  507.5,
+  722.26
+ ],
+ "focal_px": 1500.03,
+ "eye": [
+  6.58,
+  -42.24,
+  1.7
+ ],
+ "yaw_deg": 2.54,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the left half of P. B. Greene's stereograph of George F. Rumsey's house (Newberry Library, CARLI nby_chicago 1684), cropped to the picture and committed at 1015 x 1050 px. The photograph looks north across Huron Street at the front, nearly square to it: the picket fence on the street line runs level across the picture. The verandah's principal storey, from its floor to the arcade's head, is taken at 4.6 m (reconstructed: the photograph has no figure), which scales it. A level camera with its principal point at the crop's centre column, its eye held at 1.7 m and its focal length near 1500 px (Greene's stereo lens on this crop, as in his St. James view), was solved by least squares on fifteen coordinates: the pavilion's two front corners at its cornice and principal floor, the verandah's east end at its floor and arcade head and its west end at the head, and the stair's foot. It returns the pavilion 4.2 m wide with its cornice 10.9 m, the basement 1.4 m, the verandah 3 m deep running to 11.1 m from the west end where the trees close over it; through the same camera the main cornice is 13.0 m, the belvedere's base 15.9 m and its cornice 20.1 m, and the front about 18.7 m long. Residuals are under 5 px. The light is soft through bare trees. UNCERTAINTY: high on scale and on everything east of the verandah, which the trees hide."
+}

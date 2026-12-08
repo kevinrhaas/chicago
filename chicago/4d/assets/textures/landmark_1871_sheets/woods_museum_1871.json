@@ -1,0 +1,52 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/woods_museum_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "woods_museum_1871.jpg",
+ "px": [
+  2048,
+  1024
+ ],
+ "boards": {
+  "flag": [
+   0.259033,
+   0.725098,
+   0.37085,
+   0.849121
+  ],
+  "higgins": [
+   0.375244,
+   0.725098,
+   0.565186,
+   0.755371
+  ],
+  "ideson": [
+   0.56958,
+   0.725098,
+   0.770752,
+   0.755371
+  ],
+  "roof_sign": [
+   0.459229,
+   0.004395,
+   0.693115,
+   0.172363
+  ],
+  "sign_left": [
+   0.69751,
+   0.004395,
+   0.949951,
+   0.146973
+  ],
+  "sign_right": [
+   0.002197,
+   0.725098,
+   0.254639,
+   0.867676
+  ],
+  "west_wall": [
+   0.002197,
+   0.004395,
+   0.454834,
+   0.716309
+  ]
+ }
+}

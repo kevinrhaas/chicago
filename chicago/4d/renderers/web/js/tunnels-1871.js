@@ -34,9 +34,11 @@
  * Tunnel) are L-1871-tunnels-crib-3887.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { createTunnelWalk, profileAt, frameOf, tunnelCrowd, fireMinute, cribPentagon,
   MOUTH_H_M, NEWEL_R, STAIR_STEPS, TOP_LANDING_RAD } from './tunnels-1871-walk.js';
 import { paintSurface } from './street-surfaces-1871.js';
+import { spokedWheelGeometry } from './weathering.js';
 
 const CONF = { attested: 0, documented: 0, inferred: 0.5, reconstructed: 1 };
 const W3 = (e, n, y) => [e, y, -n];
@@ -665,7 +667,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   // ---------------------------------------------------------------- materials and meshes
   const textures = [];
   const tex = (c, rx, ry, srgb = true) => {
-    const t = new THREE.CanvasTexture(c);
+    const t = paintedOnce(new THREE.CanvasTexture(c));
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     textures.push(t);
@@ -770,9 +772,12 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     for (const [x, z2, w, l] of [[-Wd / 2, 0, 0.05, L], [Wd / 2, 0, 0.05, L], [0, -L / 2, Wd, 0.05], [0, L / 2, Wd, 0.05]]) {
       const side = solid(new THREE.BoxGeometry(w, H - 0.2, l), timberIn); side.position.set(x, 0.2 + (H - 0.2) / 2, z2); car.add(side);
     }
+    // spoked, so they are seen to turn as the car goes (Kevin, 2026-12-06: "make sure all wheels rotate")
+    const wheels = [];
     for (const [x, z2] of [[-0.3, -0.5], [0.3, -0.5], [-0.3, 0.5], [0.3, 0.5]]) {
-      const w = solid(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 10).rotateZ(Math.PI / 2), mats.ironIn); w.position.set(x, 0.15, z2); car.add(w);
+      const w = solid(spokedWheelGeometry(0.15, 0.05, { spokes: 4, seg: 10, hubSides: 6 }), mats.ironIn); w.position.set(x, 0.15, z2); car.add(w); wheels.push(w);
     }
+    car.userData.wheels = wheels;
     // The mule ahead, "dimly discerned in the gloom": a low body, neck, head and legs.
     const mule = new THREE.Group(); mule.name = 'mule';
     const hide = under('lake-tunnel-mule', { color: 0x5a4a3c }); confidence?.patch(hide);
@@ -915,6 +920,27 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     const { s, x } = walk.lake.frame.local(e, n);
     return s > -5 && s < walk.lake.length + 5 && Math.abs(x) < 3;
   }
+  /** T-4037: the covered way, the foot passage or the Lake Tunnel the listener ({ e, n, y }) is in,
+   * as a place the town is heard in through its portals (sound-walls.js), else null. The river
+   * tunnels open at both ends of the arch, out along their line; the Lake Tunnel only up its shafts. */
+  out.soundPlace = ({ e, n, y } = {}) => {
+    if (![e, n, y].every(Number.isFinite)) return null;
+    const at = y < street - 0.2 ? walk.riverAt(e, n) : null;
+    if (at && !walk.isOpen(at.r, at.s)) {
+      const f = at.r.f;
+      return { kind: 'tunnel', id: at.r.t.id ?? 'river_tunnel', openings: [[at.r.p0, -1], [at.r.p1, 1]].map(([s0, k]) => {
+        const [pe, pn] = f.world(s0, 0);
+        return { e: pe, n: pn, ne: f.ue * k, nn: f.un * k, open: 1 };
+      }) };
+    }
+    if (y < street - 1.5 && walk.passageAt(e, n)) return { kind: 'tunnel', id: 'foot_passage', openings: [] };
+    if (y > 0.35) return null;
+    const { s, x } = walk.lake.frame.local(e, n);
+    if (s > -5 && s < walk.lake.length + 5 && Math.abs(x) < 3) {
+      return { kind: 'tunnel', id: 'lake_tunnel', openings: walk.shafts.map((sh) => ({ e: sh.at[0], n: sh.at[1], open: 1 })) };
+    }
+    return null;
+  };
   /** Cut the street surfaces under `root` (the context city's group) out over the approaches. */
   out.cutStreets = (root) => {
     if (!root || !quads.length) return 0;
@@ -1021,6 +1047,10 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     // The ride and the car.
     if (walk.ride.active) walk.stepRide(dt);
     const s = walk.ride.car, y = walk.lake.floor(s);
+    // its wheels roll the way it goes (forwards: it is turned to face its way)
+    const rolled = car.userData.lastS == null ? 0 : Math.abs(s - car.userData.lastS);
+    car.userData.lastS = s;
+    if (rolled > 0 && rolled < 5) for (const w of car.userData.wheels) w.rotation.x = (w.rotation.x + rolled / 0.15) % (2 * Math.PI);
     const [e, n] = walk.lake.frame.world(s, 0);
     car.position.set(e, y + 0.05, -n);
     const dir = walk.ride.active ? walk.ride.dir : (walk.ride.at === 'shore' ? 1 : -1);

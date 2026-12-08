@@ -351,6 +351,14 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   robinson.inRange = false; robinson.n = 150;
   layer.update(0.5, camera, { e: 0, n: 0 });
   ok(layer.sample(10).some((p) => p.key === 'robinson'), 'a figure going out of range is drawn here at once');
+  // T-3553 (owner, 2026-12-04: "people disappearing"): Ada, built 35 m off and inside her figure's
+  // drawing range, whose figure has not looked again yet (not in range, no body): drawn here.
+  const ada = fig('ada', 0, 35, { inRange: false });
+  humans.actors.push(ada);
+  for (let i = 0; i < 40; i++) layer.update(0.1, camera, { e: 0, n: 0 });   // past the next read (READ_S)
+  const ad = layer.sample(20).find((p) => p.key === 'ada');
+  ok(ad && ad.wm + ad.wf > 0.99, `a built figure inside its range that its figure does not draw yet is drawn here (${JSON.stringify(ad)})`);
+  humans.actors.pop();
   // Henry's figure stands, and he walks far off: the level kept for him is let go.
   henry.body = {}; henry.n = 200;
   for (let i = 0; i < 4; i++) layer.update(0.5, camera, { e: 0, n: 0 });
@@ -408,7 +416,62 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   listed.push({ person: 'c', at: { e: -5, n: 30, heading_deg: 0 } });
   run(2.75);
   ok(at('c') && Math.abs(at('c').e + 5) < 0.01, `at a cut (the hour set), one newly out is where his hour has him (${JSON.stringify(at('c'))})`);
+  // T-3553: the hour set again (a jaunt stop's), read on that frame, not READ_S later.
+  hour = 17;
+  listed.push({ person: 'f', at: { e: -7, n: 33, heading_deg: 0 } });
+  layer.update(0.05, camera, { e: 0, n: 0 });
+  ok(at('f') && Math.abs(at('f').e + 7) < 0.01, `a clock set is read on the frame it lands (${JSON.stringify(at('f'))})`);
+  // T-3553 (owner, 2026-12-04: "people disappearing"): Eve, with no door to walk in at, is no
+  // longer listed (a jaunt holds the town back): she dissolves out where she stands, never in a frame.
+  listed.push({ person: 'e', at: { e: 8, n: 45, heading_deg: 0 } });
+  run(5);
+  ok(at('e') && at('e').wm + at('e').wf > 0.99, `one with no door is out and whole (${JSON.stringify(at('e'))})`);
+  listed = listed.filter((o) => o.person !== 'e');
+  let fell = 0, prevW = 1, sawPart = false, place = null;
+  for (let t = 0; t < 6; t += 0.05) {
+    layer.update(0.05, camera, { e: 0, n: 0 });
+    const q = at('e'), w = q ? q.wm + q.wf : 0;
+    if (q && w > 0.01) place = place ?? { e: q.e, n: q.n };
+    if (w > 0.01 && w < 0.99) sawPart = true;
+    fell = Math.max(fell, prevW - w); prevW = w;
+  }
+  ok(sawPart && fell < 0.5, `one no longer listed with no door dissolves out, not in one frame (largest step ${fell.toFixed(2)})`);
+  ok(place && Math.abs(place.e - 8) < 0.05 && Math.abs(place.n - 45) < 0.05, `and where she stood (${JSON.stringify(place)})`);
+  ok(!at('e') || at('e').wm + at('e').wf < 0.01, 'and is gone after');
+  // Listed again: back where she is, drawn again.
+  listed.push({ person: 'e', at: { e: 8, n: 45, heading_deg: 0 } });
+  run(5);
+  ok(at('e') && at('e').wm + at('e').wf > 0.99, `listed again, she is drawn again (${JSON.stringify(at('e'))})`);
   layer.dispose();
+}
+
+// ── T-3553 (owner, 2026-12-04: people "walking through objects or walls"): a company out at one
+// point (1835's soldiers at their barracks) stands in a ring about it, never inside the building ──
+{
+  const store = { acquire() { return new Promise(() => {}); }, release() {} };
+  const humans = { actors: [], assets: store, shown: true };
+  const point = { e: 10, n: 20, heading_deg: 90 };
+  const company = Array.from({ length: 14 }, (_, i) => ({ person: `s${i}`, at: point }));
+  const days = { outdoors: () => company.map((o) => ({ ...o, asset_id: `dress_${o.person}`, d: 20, activity: 'stand', to: null })), get when() { return { date: '1835-07-01', hour: 10 }; } };
+  const wall = 11.2;   // the barracks front, 1.2 m east of the point
+  const camera = { position: new THREE.Vector3(10, 1.6, -15), getWorldPosition(v) { return v.copy(this.position); } };
+  for (const standable of [null, (e) => e < wall - 0.3]) {
+    const layer = crowd.createCrowd({ humans, days, tier: 'full', standable });
+    for (let t = 0; t < 1; t += 0.25) layer.update(0.25, camera, { e: 10, n: 15 });
+    const got = layer.sample(50).filter((p) => p.key.startsWith('s'));
+    ok(got.length === company.length, `the company is drawn (${got.length})`);
+    let apart = Infinity;
+    for (let i = 0; i < got.length; i++) for (let j = i + 1; j < got.length; j++) apart = Math.min(apart, Math.hypot(got[i].e - got[j].e, got[i].n - got[j].n));
+    ok(apart > 0.6, `no two of them in one another (${apart.toFixed(2)} m)`);
+    if (standable) {
+      const inside = got.filter((p) => p.e > wall - 0.3);
+      ok(!inside.length, `none of them inside the building (${inside.map((p) => p.e.toFixed(2))})`);
+      const me = got.reduce((s, p) => s + p.e, 0) / got.length, mn = got.reduce((s, p) => s + p.n, 0) / got.length;
+      const r = got.map((p) => Math.hypot(p.e - me, p.n - mn));
+      ok(Math.max(...r) - Math.min(...r) < 0.1, `they stand back from it in their ring, not in a heap (${Math.min(...r).toFixed(2)}..${Math.max(...r).toFixed(2)} m)`);
+    } else ok(got.some((p) => p.e > wall - 0.3), 'with nothing to say where the building is, the ring is about the point (the test sees the wall)');
+    layer.dispose();
+  }
 }
 
 // ── T-3553 (owner, 2026-11-29, the Great Fire: "mid distance people materializing out of thin air";
@@ -475,6 +538,103 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   const r3a = at('r3');
   ok(r3a && Math.abs(r3a.n + 8.8) < 0.01 && r3a.wm + r3a.wf > 0.99, `at a jump of the source's clock, a walker is simply placed (${JSON.stringify(r3a)})`);
   layer.dispose();
+}
+
+
+// ── T-3553 (the owner, 2026-12-05, 1871 after the fire: "TONS of blurry people walking around in
+// all of the free roam"): a source's walker near the visitor is a whole figure walking their
+// stretch (crowd-walkers.js), drawn by the crowd only until it stands and from where it got to ──
+{
+  const walkersMod = await import(new URL('../renderers/web/js/crowd-walkers.js', import.meta.url).href);
+  const { routeProgress, routeRest, CAP, BACK_M } = walkersMod;
+  const route = [[0, 0], [10, 0], [10, 20]], cum = Float32Array.from([0, 10, 30]);
+  ok(Math.abs(routeProgress(route, cum, 4, 0.3) - 4) < 1e-6 && Math.abs(routeProgress(route, cum, 9.7, 12) - 22) < 1e-6, 'routeProgress: the ground covered to the nearest point');
+  const rest = routeRest(route, cum, 15);
+  ok(rest && rest.length === 2 && Math.abs(rest[0].n - 5) < 1e-6 && rest[1].n === 20, `routeRest: the rest of the stretch from where they are (${JSON.stringify(rest)})`);
+  ok(routeRest(route, cum, 30) === null, 'routeRest: nothing left at the end');
+
+  const store = { acquire() { return new Promise(() => {}); }, release() {} };
+  const made = [];
+  // A figure as the layer makes one: walks its path at the speed asked; its body stands after a few frames.
+  const createActor = (instance, { identity }) => {
+    const a = { id: instance.id, instance, identity, e: instance.placement.local_e, n: instance.placement.local_n, heading: instance.placement.heading_deg,
+      body: null, frames: 0, disposed: false, root: new THREE.Object3D(), path: null, place() {},
+      walkPath(pts, { speed }) { this.path = { pts, speed, leg: 0, arrived: false }; this.e = pts[0].e; this.n = pts[0].n; return true; },
+      update(dt) {
+        if (++this.frames >= 3) this.body = {};
+        const p = this.path;
+        if (!p || p.arrived) return;
+        let left = p.speed * dt;
+        while (left > 0 && p.leg < p.pts.length - 1) {
+          const b = p.pts[p.leg + 1], d = Math.hypot(b.e - this.e, b.n - this.n);
+          if (d <= left) { this.e = b.e; this.n = b.n; left -= d; p.leg++; } else { this.e += (b.e - this.e) * left / d; this.n += (b.n - this.n) * left / d; left = 0; }
+          this.heading = 90;
+        }
+        if (p.leg >= p.pts.length - 1) p.arrived = true;
+      },
+      dispose() { this.disposed = true; this.root.removeFromParent(); } };
+    made.push(a);
+    return a;
+  };
+  const humans = { actors: [], assets: store, shown: true, createActor };
+  const days = { outdoors: () => [], get when() { return { date: '1871-10-11', hour: 10 }; }, get handedBack() { return 0; } };
+  // Forty walkers along one street at n = -6, eastward from about e = -20 to 140, at 1.4 m/s.
+  const listed = Array.from({ length: 40 }, (_, i) => ({ person: `w${i}`, asset_id: `dress_${i % 3}`, dress_of: `res_${i}`, d: 6, far: true,
+    path: [[-20 - i * 0.3, -6 - (i % 4) * 0.4], [140, -6 - (i % 4) * 0.4]], minute: 600, pace: 1.4, load: i === 0 ? 'bundle' : null }));
+  const layer = crowd.createCrowd({ humans, days, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => listed });
+  const camera = { position: new THREE.Vector3(0, 1.6, 0), getWorldPosition(v) { return v.copy(this.position); } };
+  const step = (dt = 0.1) => layer.update(dt, camera, { e: camera.position.x, n: -camera.position.z });
+  let neither = 0, both = 0, worst = '';
+  const check = () => {
+    for (const p of layer.sample(60)) {
+      if (p.d > 25) continue;
+      const crowdW = p.wm + p.wf, fig = p.walker === 'shown', dNow = Math.hypot(p.e, p.n);
+      if (dNow > 25) continue;
+      if (!fig && crowdW < 0.99 && (p.fade ?? 1) >= 1) { neither++; worst = JSON.stringify(p); if (process.env.DBG) console.error('N', JSON.stringify(p)); }
+      if (fig && crowdW > 0.01) both++;
+    }
+  };
+  // (the first second is the layer's own first fade in, everyone new to it: not a hand-over)
+  for (let t = 0; t < 4; t += 0.1) { step(); if (t > 1) check(); }
+  const c = layer.census();
+  ok(c.walkersNow > 0 && c.walkersNow <= CAP.full, `walkers near the visitor are whole figures, within the cap (${c.walkersNow} of ${CAP.full})`);
+  ok(made.every((a) => a.identity.kind === 'extra' && a.instance.appearance.asset_id.startsWith('dress_')), 'each made in their own dress, nobody named');
+  ok(made.length && made.every((a) => a.instance.appearance.dress_of === `res_${a.id.slice(8)}`), `with the looks of the person the dress is cut for (${JSON.stringify(made.map((a) => [a.id, a.instance.appearance.dress_of]))})`);
+  const live = made.filter((a) => !a.disposed);
+  const nearFigs = live.filter((a) => Math.hypot(a.e, a.n) < 15);
+  const nearCrowd = layer.sample(60).filter((p) => p.d < 15 && p.wm + p.wf > 0);
+  ok(nearFigs.length > 0 && nearFigs.every((a) => a.body) && nearCrowd.length === 0, `those near are drawn by their figure alone (${nearFigs.length} figures; crowd ${JSON.stringify(nearCrowd)})`);
+  // Walk off with them: the visitor stands, they walk on east past BACK_M and are given back.
+  for (let t = 0; t < 30; t += 0.1) { step(); check(); }
+  ok(neither === 0, `no near walker is drawn by neither, at any frame (${neither}: ${worst})`);
+  ok(both === 0, `nor by both (${both})`);
+  const back = layer.sample(60).filter((p) => p.key.startsWith('w') && p.d > BACK_M + 2 && p.e < 130 && p.fade >= 1);
+  ok(back.length && back.every((p) => !p.walker && p.wm + p.wf > 0.99), `past ${BACK_M} m they are the crowd's again, whole at once (${back.length})`);
+  const gone = made.filter((a) => a.disposed).length;
+  ok(gone > 0, 'and their figures let go');
+  // Given back where the figure had got to: the crowd's place for each is on their lane, eastward of the visitor.
+  ok(back.every((p) => p.e > BACK_M), `drawn on from where the figure got to, not back at the stretch's start (${JSON.stringify(back.slice(0, 3).map((p) => p.e))})`);
+  layer.dispose();
+  ok(made.every((a) => a.disposed), 'every figure let go with the layer');
+  // At a phone's cap, the nearest are the whole ones: the visitor walks up the street and the
+  // figures go to those now nearest, the furthest given back.
+  made.length = 0;
+  const light = crowd.createCrowd({ humans, days, tier: 'light', scene: '1871' });
+  light.addSource({ outdoors: () => listed });
+  const stepL = () => light.update(0.1, camera, { e: camera.position.x, n: -camera.position.z });
+  camera.position.set(0, 1.6, 0);
+  for (let t = 0; t < 6; t += 0.1) stepL();
+  for (let t = 0; t < 12; t += 0.1) { camera.position.x += 0.25; stepL(); }
+  for (let t = 0; t < 4; t += 0.1) stepL();
+  const eyeE = camera.position.x;
+  const liveL = made.filter((a) => !a.disposed);
+  const coarseNear = light.sample(60).filter((p) => Math.hypot(p.e - eyeE, p.n) < 12 && p.wm > 0.5 && (p.fade ?? 1) >= 1);
+  const furthest = Math.max(...liveL.map((a) => Math.hypot(a.e - eyeE, a.n)));
+  ok(liveL.length <= CAP.light, `a phone's cap holds (${liveL.length} of ${CAP.light})`);
+  ok(coarseNear.every((p) => Math.hypot(p.e - eyeE, p.n) > furthest - walkersMod.SWAP_M - 0.5), `nobody coarse much nearer than a figure (${coarseNear.length} coarse within 12 m; furthest figure ${furthest.toFixed(1)} m)`);
+  light.dispose();
+  camera.position.set(0, 1.6, 0);
 }
 
 console.log(`test_crowd: PASS (${checks} checks)`);

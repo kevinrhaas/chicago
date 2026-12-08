@@ -73,6 +73,10 @@ DRAWN = ("peck_philip", "rc_bardwell_otis", "rc_flynn_mary", "rc_mahoney_patrick
 # The teamsters walking 1835's moving teams (data/transport/driven/loops.json, 1835 rows on foot).
 TEAMSTERS = frozenset(row["person_id"] for row in json.loads((ROOT / "data/transport/driven/loops.json").read_text())["rows"]
                       if row.get("scene") == "1835" and row.get("driver_mode") == "on_foot")
+# Every driver of an 1835 team: their rows are in the shared persons table, which the photo-face
+# library pins by hash, so their dress stays as it was until that library is next rebuilt (T-3553).
+DRIVERS = frozenset(row["person_id"] for row in json.loads((ROOT / "data/transport/driven/loops.json").read_text())["rows"]
+                    if row.get("scene") == "1835" and row.get("person_id"))
 
 
 def read(rel):
@@ -85,6 +89,29 @@ def draw(pid, key):
 
 def choose(pid, key, values):
     return values[int(draw(pid, key) * len(values)) % len(values)]
+
+
+# T-3553 (the owner, 2026-12-04: one-colour outfits, trousers "in the nearly exact if not exact" the
+# colour of the shirt): coat, waistcoat, shirt and trousers were separate garments, commonly of
+# different cloths, so each is dealt apart from those worn with it (as tools/town_people_1871.py).
+APART_SRGB = .16
+
+
+def srgb(c):
+    return [12.92 * x if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055 for x in c]
+
+
+def apart(a, b):
+    return sum((x - y) ** 2 for x, y in zip(srgb(a), srgb(b))) ** .5 >= APART_SRGB
+
+
+def choose_apart(pid, key, values, *others):
+    """choose(), and where the cloth comes too near one worn with it, a second draw among those apart."""
+    n, rgb = choose(pid, key, values)
+    if all(apart(rgb, o) for o in others):
+        return n, rgb
+    far = [v for v in values if all(apart(v[1], o) for o in others)]
+    return choose(pid, f"{key}-apart", far) if far else (n, rgb)
 
 
 # ── who ─────────────────────────────────────────────────────────────────────────────────────
@@ -210,6 +237,8 @@ INFANTRY = {"garment_upper__coat_blue_1812": [.012, .018, .05], "garment_upper__
 def dress_for(pid, role, sex, com, age):
     """{asset, colours, hide, worn} for one person."""
     c = lambda key, pal: choose(pid, key, pal)
+    old = pid in DRIVERS
+    ca = (lambda key, pal, *others: choose(pid, key, pal)) if old else (lambda key, pal, *others: choose_apart(pid, key, pal, *others))
     if role in ("child", "infant"):
         if com == "native":
             a = "potawatomi_girl_1812" if sex == "female" else "potawatomi_boy_1812"
@@ -224,8 +253,14 @@ def dress_for(pid, role, sex, com, age):
                     "hide": [] if draw(pid, "pinafore") < .7 else ["pinafore_apron", "pinafore_bib"],
                     "worn": f"a {n} frock" + (" and a pinafore" if draw(pid, "pinafore") < .7 else "")}
         n, rgb = c("suit", WORK + [("nankeen", [.42, .32, .16])])
-        return {"asset": "child_boy_1812", "colours": {"garment_upper__skeleton_jacket_blue_1812": rgb, "garment_lower__skeleton_trousers_blue_1812": rgb},
-                "hide": [], "worn": f"a {n} skeleton suit"}
+        # The skeleton suit's trousers buttoned to its jacket, often of another cloth (a dark jacket
+        # over nankeen or white trousers); a whole suit of one stuff stays for some.
+        if draw(pid, "whole") < .3:
+            return {"asset": "child_boy_1812", "colours": {"garment_upper__skeleton_jacket_blue_1812": rgb, "garment_lower__skeleton_trousers_blue_1812": rgb},
+                    "hide": [], "worn": f"a {n} skeleton suit"}
+        tn, trgb = choose_apart(pid, "suit_trousers", LIGHT_TROUSERS + WORK, rgb)
+        return {"asset": "child_boy_1812", "colours": {"garment_upper__skeleton_jacket_blue_1812": rgb, "garment_lower__skeleton_trousers_blue_1812": trgb},
+                "hide": [], "worn": f"a skeleton suit, its {n} jacket buttoned to {tn} trousers"}
     if role == "soldier":
         summer = draw(pid, "fatigue") < .6
         cols = dict(INFANTRY)
@@ -262,26 +297,26 @@ def dress_for(pid, role, sex, com, age):
                 "hide": [], "worn": f"a {n} dress and a {an} apron"}
     if role == "gentleman":
         cn, crgb = c("coat", DARK)
-        tn, trgb = c("trousers", LIGHT_TROUSERS + DARK[:2])
-        wn, wrgb = c("waistcoat", [("buff", [.4, .3, .16]), ("black", [.02, .02, .02]), ("figured silk", [.25, .1, .08]), ("white", [.58, .56, .5])])
+        tn, trgb = ca("trousers", LIGHT_TROUSERS + DARK[:2], crgb)
+        wn, wrgb = ca("waistcoat", [("buff", [.4, .3, .16]), ("black", [.02, .02, .02]), ("figured silk", [.25, .1, .08]), ("white", [.58, .56, .5])], trgb)
         return {"asset": "peck_philip_1835", "colours": {"garment_outer__tailcoat_blue_1835": crgb, "garment_lower__trousers_stone_1835": trgb,
                                                           "garment_outer__waistcoat_buff_1835": wrgb},
                 "hide": [], "worn": f"a {cn} tail coat, a {wn} waistcoat and {tn} trousers"}
     if role in ("keeper", "tradesman", "lad") and not (role == "lad" and draw(pid, "lad") < .4):
         wn, wrgb = c("waistcoat", DARK + WORK)
-        tn, trgb = c("trousers", WORK + LIGHT_TROUSERS)
-        sn, srgb = c("shirt", SHIRT[:3])
+        tn, trgb = ca("trousers", WORK + LIGHT_TROUSERS, wrgb)
+        sn, srgb = ca("shirt", SHIRT[:3], wrgb, trgb)
         return {"asset": "bardwell_otis_1835", "colours": {"garment_outer__waistcoat_wool": wrgb, "garment_lower__highwaist_pantaloons": trgb,
                                                             "garment_upper__shirt_linen": srgb},
                 "hide": [], "worn": f"a {sn} shirt, a {wn} waistcoat and {tn} trousers"}
     if com in ("metis", "french_canadian") and draw(pid, "settler") < .5 or draw(pid, "settler") < .25:
         wn, wrgb = c("waistcoat", WORK)
-        sn, srgb = c("shirt", SHIRT)
+        sn, srgb = ca("shirt", SHIRT, wrgb)
         return {"asset": "settler_1812", "colours": {"garment_outer__waistcoat_brown_1810": wrgb, "garment_upper__shirt_tow_linen_1810": srgb},
                 "hide": [], "worn": f"a {sn} shirt, a {wn} waistcoat and a round hat"}
     wn, wrgb = c("waistcoat", WORK)
-    tn, trgb = c("trousers", WORK)
-    sn, srgb = c("shirt", SHIRT)
+    tn, trgb = ca("trousers", WORK, wrgb)
+    sn, srgb = ca("shirt", SHIRT, wrgb, trgb)
     return {"asset": "mahoney_patrick_1835", "colours": {"garment_outer__waistcoat_green_1835": wrgb, "garment_lower__trousers_brown_1835": trgb,
                                                           "garment_upper__shirt_unbleached_1835": srgb},
             "hide": [], "worn": f"a {sn} shirt, a {wn} waistcoat, {tn} trousers and a slouch hat"}
@@ -398,7 +433,7 @@ ROUTINES = {
         S(21.5, 24, "home", doing="asleep")],
     "labourer": [
         S(0, 5, "home", doing="asleep"), S(5, 5.75, "home", doing="breakfast"),
-        S(5.75, 6.5, at="front", activity="work", doing="splitting wood and carrying water before work"),
+        S(5.75, 6.5, at="yard", activity="work", doing="splitting wood and carrying water before work"),  # the woodpile is in the yard, not before the door (T-3553)
         away(6.5, 11.5, "at work about the town and the harbour, where is not recorded"),
         S(11.5, 12.25, "home", doing="at dinner"),
         S(12.25, 13.5, at="front", activity="talk", doing="resting after dinner, a pipe at the door"),
@@ -539,7 +574,7 @@ SIDE_M = tuple(x / 2 for x in range(-5, 6))
 WALK_M = (5.0, 3.5, 2.5)
 
 
-def scene_rings(door_data):
+def scene_rings(door_data, parade_open=False):
     """Every standing 1835 building's walls, the fences of its lots (gates left open), and the
     stoops, mounting blocks and tie rails of the street fronts."""
     import prairie_barriers as pb
@@ -552,6 +587,11 @@ def scene_rings(door_data):
             continue
         poly = (sc.get("footprint") or {}).get("polygon") if isinstance(sc, dict) else None
         pl = sc.get("placement") if isinstance(sc, dict) else None
+        # T-3553: the fort's parade ground is ground to stand on (its model is the sun-dial and a
+        # flat court), not a building's walls: the garrison falls in on it (fall_in). Everyone
+        # else's places are read as they always were.
+        if parade_open and isinstance(sc, dict) and sc.get("id", "").endswith("_parade"):
+            continue
         if poly and len(poly) >= 3 and pl and pl.get("vertical_anchor") != "water":
             ring = [d1812.to_world(float(u), float(v), pl) for u, v in poly]
             # A palisade's footprint is the ground it encloses; only its line is in the way.
@@ -661,6 +701,64 @@ def beside_house(pid, sc, door, rings):
                 break
         return at, end
     return None
+
+
+# T-3553 (the owner, 2026-12-04: "the 1835 soldiers stand in a ring around crates, where a line
+# would read better"): a barracks' men out on fatigue together all had the one place beside it,
+# and the crowd stood a company sharing a place in a ring turned in (crowd.js standAbout). Men
+# turned out together fall in before their barracks door instead: in ranks a pace apart and
+# FILE_M between files, facing out from the door as at parade, each man his own place by the
+# roll, the whole party moved along the front or further out until all of it stands clear.
+FILE_M = 0.75
+RANK_M = 1.1
+FILES_MAX = 26
+FALL_IN_FROM = 6
+FALL_IN_OUT_M = 2.0
+
+
+def fall_in(entries, rings, doors):
+    groups = {}
+    for e in entries:
+        if e["routine"] == "soldier":
+            groups.setdefault((e["home"], e["door"]), []).append(e)
+    for (home, door_id), men in sorted(groups.items()):
+        door = doors.get(door_id)
+        if len(men) < FALL_IN_FROM or door is None:
+            continue
+        men = sorted(men, key=lambda x: x["person"])
+        step = off_the_step(door, rings)
+        if step is None:
+            continue
+        ranks = -(-len(men) // FILES_MAX)
+        files = -(-len(men) // ranks)
+        face = door["outward_deg"]
+        fe, fn = math.sin(math.radians(face)), math.cos(math.radians(face))   # the way they face: out
+        re, rn = fn, -fe                                                        # their right
+        def slots(out, along):
+            spots = []
+            for r in range(ranks):            # the front rank furthest out, the rear nearest the door
+                for f in range(files):
+                    if len(spots) == len(men):
+                        break
+                    o = (f - (files - 1) / 2) * FILE_M + along
+                    b = out + (ranks - 1 - r) * RANK_M
+                    spots.append((round(step[0] + fe * b + re * o, 2), round(step[1] + fn * b + rn * o, 2)))
+            return spots
+        found = None
+        alongs = [0] + [x * k / 2 for k in range(1, 21) for x in (1, -1)]
+        for out in (FALL_IN_OUT_M + k / 2 for k in range(9)):
+            for along in alongs:
+                spots = slots(out, along)
+                if all(rings.clear_point(q, STAND_M) for q in spots):
+                    found = spots
+                    break
+            if found:
+                break
+        if not found:
+            continue
+        for e, q in zip(men, found):
+            e["points"]["yard"] = [q[0], q[1], face]
+            e["points"].pop("yard_end", None)
 
 
 def bearing(a, b):
@@ -787,6 +885,7 @@ def generate():
         entries.append(entry)
         dresses[pid] = {k: dress[k] for k in ("colours", "hide", "worn") if dress.get(k)}
         looks[pid] = looks_for(pid, sex, age, com, asset)
+    fall_in(entries, scene_rings(door_all, parade_open=True), {d["id"]: d for ds in byhome.values() for d in ds})
     # A child out of doors is kept company by the household's grown-ups (never a claim of
     # parentage): the women of the house first, then the head, then anyone grown under the roof.
     grown = {}

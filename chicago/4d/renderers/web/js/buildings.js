@@ -41,7 +41,7 @@ import { CELL_M, MAX_PIXELS as FAR_SHADOW_MAX_PIXELS, shadowTwin, twinReachM, dr
   SUN_CELL_M, groupTwin, rebaseGroupTwin,
   farShadowFromSearch } from './far-shadow.js';
 import { drawFarColourAsTwins, farColourFromSearch, MAX_PIXELS as FAR_COLOUR_MAX_PIXELS,
-  CELL_M as FAR_COLOUR_CELL_M, KEEP_RATIO as FAR_COLOUR_KEEP_RATIO } from './far-colour.js';
+  CELL_M as FAR_COLOUR_CELL_M, KEEP_RATIO as FAR_COLOUR_KEEP_RATIO, COARSE_CELL_M as FAR_COLOUR_COARSE_CELL_M } from './far-colour.js';
 import { coalesceRuns, sortCellsByPiece, COALESCE_ON } from './batch-coalesce.js';
 import { skipSubPixelPieces, subPixelFromSearch, MAX_RADIUS_PIXELS as SUB_PIXEL_MAX_PIXELS } from './sub-pixel.js';
 import { rigidBoundsMaterial, installFrustumBoxCull } from './batch-frustum-box.js';
@@ -528,7 +528,7 @@ export function seatJointFloor(material) {
 export async function createBuildings({ registry, confidence, terrain, checkpoint = () => null,
   onProgress = () => {}, preserveMaterials = false, lowSpec = false, glass = DEFAULT_GLASS,
   spatialCells = null, collectViewBackings = false, shadowCasters = null,
-  colourTwins = false, farColourTier = null }) {
+  colourTwins = false, coarseTwins = false, farColourTier = null, farColourMaxPixels = FAR_COLOUR_MAX_PIXELS }) {
   const group = new THREE.Group();
   group.name = 'structures';
   const problems = [];
@@ -668,8 +668,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   // T-3312: at `light`, far pieces draw in the colour pass from a clustered twin that
   // keeps each face's normal (far-colour.js). Cut only when `colourTwins` (a build for
   // a tier below `full`); drawn only while the tier says so (`farColourTier.on`).
-  const farColour = { on: farColourFromSearch(globalThis.location?.search), maxPixels: FAR_COLOUR_MAX_PIXELS,
-    control: false, batches: [], twinTriangles: 0, twinVertices: 0, buildMs: 0 };
+  const farColour = { on: farColourFromSearch(globalThis.location?.search), maxPixels: farColourMaxPixels,
+    control: false, batches: [], twinTriangles: 0, coarseTriangles: 0, twinVertices: 0, buildMs: 0 };
   // T-3426: at `light`, a piece whose whole bounding sphere lands within a pixel of its
   // centre is not drawn in the colour pass (sub-pixel.js); every batch, whatever it holds.
   const subPixel = { on: subPixelFromSearch(globalThis.location?.search), maxPixels: SUB_PIXEL_MAX_PIXELS,
@@ -678,6 +678,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
    *  can be stood on the lowest ground UNDER it rather than under its origin.
    *  Filled in the load loop because placement needs it. */
   const localXZ = new Map();
+  /** T-4030: the structures with window glass, whose lit windows light the street (figure-light.js). */
+  const glazedIds = new Set();
   /** structure id -> where its walls meet the ground (building-feet.js, T-3029):
    *  what groundUnder() samples when the structure has any. */
   const localFeet = new Map();
@@ -803,7 +805,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         material = cheaper;
       }
       // T-3332: a window pane glows by night (night-lights.js); 0 by day, to the bit.
-      if (bodyRole === 'glass') patchNightWindows(material);
+      if (bodyRole === 'glass') { patchNightWindows(material); glazedIds.add(record.id); }
       if (vineLeaves) patchVineLeafLight(material, { lowSpec });
       // Before the key is taken, and only ever by name — T-1488 and
       // docs/GLB-CONTRACT.md § Roof coverings.
@@ -1151,6 +1153,11 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       matrix: placements.get(id).clone().multiply(new THREE.Matrix4().makeScale(scale, scale, scale)),
     });
   }
+  // Packing a source and its centroid can add half a grid step on each side.
+  // Their local displacement and that full diagonal both scale with placement.
+  const colourReach = (entry, twin, scale) => coarseTwins
+    ? (twin.reach + Math.sqrt(3) * instanceFrames.get(entry.record.id).scale / 32767) * scale
+    : null;
   geometriesOf.clear();
   /** T-3408: what each batch is laid from — a bucket, or on a phone one run of it. */
   const parts = [];
@@ -1193,13 +1200,30 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         const pause = checkpoint(); if (pause) await pause;
         const scale = placements.get(e.record.id)?.getMaxScaleOnAxis?.() ?? 1;
         const t0 = performance.now();
-        const twin = shadowTwin(e.geo, FAR_COLOUR_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO });
+        const twin = shadowTwin(e.geo, FAR_COLOUR_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO, measureReach: coarseTwins });
         farColour.buildMs += performance.now() - t0;
         if (!twin) continue;
         farColour.twinTriangles += twin.twinTriangles;
         farColour.twinVertices += twin.geo.getAttribute('position').count;
-        twins.push({ ...e, geo: twin.geo, colourOf: e, saved: twin.triangles - twin.twinTriangles,
+        twins.push({ ...e, geo: twin.geo, colourOf: e, colourReach: colourReach(e, twin, scale), saved: twin.triangles - twin.twinTriangles,
           occludesView: false, planar: null });
+      }
+      // T-4001: and, where asked (1871 below `full`), a coarser one for the farther view
+      // (far-colour.js COARSE_CELL_M), after every fine twin so a piece's pair is made first.
+      if (coarseTwins) {
+        for (const e of bucket.entries) {
+          if (e.twinOf || e.shadowOf || e.colourOf) continue;
+          const pause = checkpoint(); if (pause) await pause;
+          const scale = placements.get(e.record.id)?.getMaxScaleOnAxis?.() ?? 1;
+          const t0 = performance.now();
+          const twin = shadowTwin(e.geo, FAR_COLOUR_COARSE_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO, measureReach: coarseTwins });
+          farColour.buildMs += performance.now() - t0;
+          if (!twin) continue;
+          farColour.coarseTriangles += twin.twinTriangles;
+          farColour.twinVertices += twin.geo.getAttribute('position').count;
+          twins.push({ ...e, geo: twin.geo, colourOf: e, colourReach: colourReach(e, twin, scale), coarse: true, saved: twin.triangles - twin.twinTriangles,
+            occludesView: false, planar: null });
+        }
       }
       bucket.entries.push(...twins);
     }
@@ -1414,7 +1438,15 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         if (twinInfo && 'boundingSphere' in twinInfo) {
           twinInfo.boundingSphere = batch.getBoundingSphereAt(batch.getGeometryIdAt(piece), new THREE.Sphere());
         }
-        colourPairs.push({ piece, twin: instanceId, reachM: twinReachM(FAR_COLOUR_CELL_M), saved: entry.saved });
+        if (entry.coarse) {
+          // T-4001: the coarser twin joins its piece's pair, or makes one of its own
+          const coarse = { twin: instanceId, reachM: entry.colourReach ?? twinReachM(FAR_COLOUR_COARSE_CELL_M), saved: entry.saved };
+          const pair = colourPairs.find((pp) => pp.piece === piece);
+          if (pair) pair.coarse = coarse;
+          else colourPairs.push({ piece, twin: null, reachM: Infinity, saved: 0, coarse });
+        } else {
+          colourPairs.push({ piece, twin: instanceId, reachM: entry.colourReach ?? twinReachM(FAR_COLOUR_CELL_M), saved: entry.saved });
+        }
         geo.dispose();
         continue;
       }
@@ -1830,6 +1862,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       get swapped() { return farColour.batches.reduce((n, b) => n + (b.state.swapped ?? 0), 0); },
       get saved() { return farColour.batches.reduce((n, b) => n + (b.state.saved ?? 0), 0); },
       get twinTriangles() { return farColour.twinTriangles; },
+      get coarseTriangles() { return farColour.coarseTriangles; },
       get twinVertices() { return farColour.twinVertices; },
       get buildMs() { return farColour.buildMs; },
       /** the on/off proof's positive control: the swapped pieces hidden, no twin drawn */
@@ -1987,6 +2020,15 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
      *  uniform dequantize scale; a point in the structure's frame goes through
      *  this one, a stored batch position through the instance matrix. */
     matrixOf(id) { return placements.get(id) ?? null; },
+    /** T-4030: every glazed structure standing: { id, matrix, min, max } (its frame and plan box). */
+    glazed() {
+      const out = [];
+      for (const id of glazedIds) {
+        const matrix = placements.get(id), box = localBoxes.get(id);
+        if (matrix && box && !box.isEmpty()) out.push({ id, matrix, min: box.min, max: box.max });
+      }
+      return out;
+    },
     /** T-3492: how a structure carried on an underpinning was stood — `lo`/`hi` the
      *  lowest and highest ground under its feet, `y` its sill — or null. */
     underpinningOf(id) {

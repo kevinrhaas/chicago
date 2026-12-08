@@ -1,0 +1,23 @@
+{
+ "structure_id": "third_presbyterian_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_third_presbyterian_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_third_presbyterian.jpg",
+ "image_px": [
+  1464,
+  1078
+ ],
+ "principal_px": [
+  732.0,
+  843.21
+ ],
+ "focal_px": 2112.89,
+ "eye": [
+  78.61,
+  -110.47,
+  2.43
+ ],
+ "yaw_deg": -19.6,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Third Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 152) to the picture and committed at 1464 x 1078 px. The view is from the south-east across West Washington Street: the long south side of five bays faces the viewer behind its lawn, the tower and spire stand on the Carpenter Street front at the right. No source read gives the church's size, so the side is taken at a reconstructed 110 ft (33.5 m) and the front at 18 m. A level camera with its principal point at the crop's centre column was solved by least squares on seven points (the side's feet and cornice at both ends, the front's far foot, the spire's tip and the ridge's far end) and the five windows' centres along the side, with the heights free: it returns the cornice 15.4 m, the ridge 20.1 m and the spire's tip 51.5 m. Residuals up to 19 px, and 24 px across at the spire's tip, which the plate draws leaning a little toward the nave. The plate draws the side nearly square-on while its cornice and foot converge: the lithograph's perspective is not one camera's, and with the front's width left free the fit narrows it to 10 m. UNCERTAINTY: high; every size scales with the reconstructed 110 ft."
+}

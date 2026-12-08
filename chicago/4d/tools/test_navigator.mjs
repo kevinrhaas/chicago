@@ -159,6 +159,22 @@ const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
     assert.equal(w.at(sm[0] + 0.5, sm[1] + 70)?.place, 'State Street, between Madison and Washington');
     const cw = doc1871.junctions.find((j) => j.includes('Clark Street') && j.includes('Washington Street'));
     assert.equal(w.at(cw[0] + 0.5, cw[1] + 60)?.place, 'Clark Street, between Washington and Randolph');
+    // Kevin (2026-12-04): on a block the directory numbers, the THEN line gives the old number,
+    // odd on State Street's east side, even on its west, between Washington's 108 and Madison's 142.
+    {
+      const dir1871 = json('data/context/1871/directory_fronts.json');
+      const listed = new Set(dir1871.firms.map((f) => f.face));
+      const wn = createWhere({ lines, junctions: doc1871.junctions, fronts: dir1871.faces.filter((f) => listed.has(f.id)) });
+      assert.ok(!listed.has('randolph_s_clark_lasalle'), 'the Court House square\'s Randolph side lists no firm, so names no number');
+      const east = wn.at(sm[0] + 4, sm[1] + 70), west = wn.at(sm[0] - 4, sm[1] + 70);
+      assert.equal(east?.place, 'State Street, between Madison and Washington');
+      assert.match(east?.address ?? '', /^\d+ State Street$/);
+      assert.ok(east.number % 2 === 1 && east.number > 108 && east.number < 142, `east side ${east.number}`);
+      assert.ok(west.number % 2 === 0 && west.number > 108 && west.number < 142, `west side ${west.number}`);
+      assert.ok(Math.abs(wn.at(sm[0] + 4, sm[1] + 40).number - 142) < Math.abs(wn.at(sm[0] + 4, sm[1] + 100).number - 142), 'numbers fall going north');
+      assert.equal(wn.at(cw[0] + 0.5, cw[1] + 60)?.number % 2, 1, 'Clark Street across from the Court House square, its east side, is odd');
+      assert.equal(wn.at(sm[0] + 4, sm[1] + 6)?.address, undefined, 'at the corner the THEN line names the intersection');
+    }
     assert.ok(!doc1871.streets.some((s) => /reconstructed/i.test(s.name ?? '')), 'no 1871 street is named as a reconstruction');
     // Kevin's stands at 148 E Wacker Dr, on the river bank by Michigan Avenue.
     for (const [e, n] of [[1196, 100], [1196, 60]]) assert.match(w.at(e, n)?.place ?? '', /Michigan Avenue/);
@@ -1390,11 +1406,14 @@ function delayedTagScene() {
   const el = mk('div'); el.ownerDocument = doc;
   let player = { e: 0, n: 0, bearingDeg: 90 };
   const went = [];
-  const navigation = { field: () => field, player, outlines: [yard, shed, far], drawView: (dest, view) => calls.push(['field', view.eMin]), drawMarker: (dest, x, y) => calls.push(['arrow', Math.round(x), Math.round(y)]), units: 'imperial' };
-  const docked = [], opened = [];
+  const navigation = { field: () => field, player, outlines: [yard, shed, far], drawView: (dest, view) => calls.push(['field', view.eMin]), drawMarker: (dest, x, y) => calls.push(['arrow', Math.round(x), Math.round(y)]), units: 'imperial',
+    drawGuide: () => calls.push(['guide']) };
+  const docked = [], opened = [], guided = [];
   const ctx = { scene: { id: '1904' }, api: { navigation, registry: new Map([['shed', { sidecar: { name: 'Tool shed' } }], ['far', { sidecar: { name: 'Far House' } }]]) },
     navigator: { level: 1, detent: 'half', dock: () => docked.push(1), open: (l) => opened.push(l) },
-    actions: { goTo: (id) => { went.push(id); return true; }, jauntRoute: () => ({ stops: [[0, 0], [20, 10], [40, 0]], at: 1 }), travelRoute: () => [] } };
+    actions: { goTo: (id) => { went.push(id); return true; }, jauntRoute: () => ({ stops: [[0, 0], [20, 10], [40, 0]], at: 1 }), travelRoute: () => [],
+      // T-4031: Guide me beside Go, and its way drawn once it is under way.
+      guideTo: (id) => { guided.push(id); return true; }, guideRoute: () => (guided.length ? [[0, 0], [5, 5]] : null) } };
   mapView.mount(el, ctx);
   const [scope, preview, bar, foot] = el.children;
   mapView.shown(el, ctx);
@@ -1422,6 +1441,13 @@ function delayedTagScene() {
   listeners.get('nav-key nav-map-go|click')();
   assert.deepEqual(went, ['shed'], 'Go travels there');
   assert.deepEqual(docked, [1], 'and on a phone the device steps down so the ride is in view');
+  // T-4031: Guide me beside Go: the visitor walks, and the way is drawn on the Map.
+  const guideKey = preview.children[3].children[1];
+  assert.equal(guideKey.textContent, 'Guide me'); assert.equal(guideKey.hidden, false);
+  calls.length = 0;
+  listeners.get('nav-key nav-map-guide|click')();
+  assert.deepEqual(guided, ['shed'], 'Guide me guides there');
+  assert(calls.some((c) => c[0] === 'guide'), 'and the way is drawn on the Map');
   // T-3673: the places you stood at, outlined, and their count; a shed is not a place.
   const foundToggle = bar.children[3].children[0];
   assert.equal(foundToggle.textContent, 'Found 0 of 1 places');
@@ -1484,24 +1510,26 @@ function delayedTagScene() {
   assert.match(html, /<link rel="stylesheet" href="\.\/css\/navigator\.css">/);
   // T-2627: the quick column holds the Inspect key alone — T-2977 moved Walk/Fly into the
   // instrument's heading row, so the key appearing no longer shifts it.
-  const quick = html.slice(html.indexOf('<div class="quick-column"'), html.indexOf('</div>', html.indexOf('<div class="quick-column"')));
+  const quick = html.slice(html.indexOf('<div class="quick-column"'), html.indexOf('<div id="interact-more"', html.indexOf('<div class="quick-column"')));
+  // T-3978: the Nearby menu opens under its key, on the right, for every input.
+  assert.match(quick, /id="btn-interact"[\s\S]*?<div id="nearby-panel" class="nearby-panel" hidden><\/div>[\s\S]*?id="btn-follow"/, 'the Nearby menu sits under the Interact key');
   // T-3319: and the Interact key under it, there only while a gate is in reach — both
   // keep their places while hidden (walk.css), so neither appearing shifts the other.
   // T-3404: and Stop following, there only while the visitor walks alongside a person.
-  assert.equal((quick.match(/<button\b/g) ?? []).length, 3, 'the quick column holds the Inspect, Interact and Stop following keys');
+  // Kevin 2026-12-07: the Inspect key folded into the Nearby menu (Examine rows; E still inspects).
+  assert.equal((quick.match(/<button\b/g) ?? []).length, 2, 'the quick column holds the Interact and Stop following keys');
+  assert(!html.includes('id="btn-inspect"'), 'no Inspect key on screen');
   // T-3443: and after them, the holder for a person's further actions (Go home, 2 …), filled by interact.js.
   assert.match(html.slice(html.indexOf('<div class="quick-column"')), /^<div class="quick-column"[\s\S]*?id="btn-follow"[\s\S]*?<div id="interact-more"[^>]*hidden><\/div>\s*<\/div>/,
     'the further actions\' holder closes the quick column, empty and hidden');
-  assert.match(quick, /id="btn-inspect"[^>]*hidden/);
   assert.match(quick, /id="btn-interact"[^>]*hidden/);
   assert.match(quick, /id="btn-follow"[^>]*hidden/);
-  assert(quick.indexOf('btn-inspect') < quick.indexOf('btn-interact'), 'Interact sits under Inspect');
   const row = html.slice(html.indexOf('<div class="compass-row">'), html.indexOf('<div id="compass"'));
   assert.match(row, /<button type="button" id="btn-fly" class="fly-key" aria-pressed="false"/, 'T-2977: Walk/Fly is the heading row\'s round key');
   assert.match(row, /id="fly-label">Fly</, 'T-2977: the key keeps its Walk/Fly name for a screen reader');
   const walkCss = fs.readFileSync(new URL('../renderers/web/css/walk.css', import.meta.url), 'utf8');
-  assert.match(walkCss, /\.quick-column > \.quick-inspect\[hidden\] \{[^}]*opacity: 0; visibility: hidden;[^}]*visibility 0s linear \.25s/,
-    'T-2977: the Inspect key fades out, and leaves the pointer and the tab order once the fade is done');
+  assert.match(walkCss, /\.quick-column > \.quick-interact\[hidden\] \{[^}]*opacity: 0; visibility: hidden;[^}]*visibility 0s linear \.25s/,
+    'T-2977: the Interact key fades out, and leaves the pointer and the tab order once the fade is done');
   assert.match(walkCss, /@media \(max-height: 500px\) and \(orientation: landscape\) \{\s*\.quick-column \{ top: auto;/,
     'T-2977: a phone on its side puts the Inspect key in the lower corner, clear of the instrument');
   assert.match(html, /<button type="button" class="target-tag" id="target-tag" data-place="centre" data-label="Ahead" hidden><\/button>/);

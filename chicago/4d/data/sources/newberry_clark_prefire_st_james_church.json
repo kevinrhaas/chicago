@@ -1,0 +1,27 @@
+{
+  "id": "newberry_clark_prefire_st_james_church",
+  "type": "photograph",
+  "citation": "C. R. (Charles R.) Clark, 'Chicago pre-fire, St. James Church', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 61.",
+  "author": "Charles R. Clark, compiler of the album; the photographer is not named",
+  "date": "[1870-1871] (the Newberry gives 1860/1869; the tower and front it shows were built in 1868-1870)",
+  "describes_date": "1870-1871",
+  "repository": "The Newberry Library, through the CARLI digital collections (collection nby_chicago, item 1531); also on Wikimedia Commons as 'Chicago pre-fire, St. James Church (NBY 1531).jpg'.",
+  "url": "https://collections.carli.illinois.edu/digital/collection/nby_chicago/id/1531",
+  "locator": "The whole print: the church from the south-west across Cass Street: the tower at the left (north) end of the front with its parapet and pinnacles, the gabled front with two pointed doors, five lancets and a traceried window, a lower gabled block of darker stone at the front's south end, and the buttressed south side running away to the right.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph made before 1872 and mounted in the album; public domain. The Newberry makes its digital collections available for any lawful purpose.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955) from the CARLI IIIF image server at 2399 x 2424 px. Not committed and no camera solved: it is read for the south side's buttresses and the front's south end, which the stereograph does not show.",
+  "note": "Labelled before the fire by the album; it shows the tower and front of 1868-1870, so it was made in 1870 or 1871.",
+  "what_it_supplies": [
+    "the buttressed south side",
+    "a second view of the tower and the front"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions",
+    "colour",
+    "the east end"
+  ]
+}

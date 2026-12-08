@@ -31,6 +31,20 @@ CLIP = ROOT / "data/context/1871/modern_clip.json"
 NAMES = ROOT / "data/context/1871/street_names_1871.json"
 STREETS_1835 = ROOT / "data/streets/1835.json"
 PAVING = ROOT / "data/context/1871/paving_1871.json"
+# T-4015: the West Division, Halsted to Western, Division to Twenty-second: which of
+# today's lines the 1870 map prints and what it calls them (tools/read_1870_streets.py).
+WEST = ROOT / "data/context/1871/streets_1870_west.json"
+WEST_READINGS = ROOT / "data/context/1871/streets_1870_readings.json"
+# T-4016: below Twenty-second Street, Western Avenue to the lake, down to Thirty-first Street
+# where the 1870 map's frame cuts it: its own clip of today's lines, read the same way.
+SOUTH = ROOT / "data/context/1871/streets_1870_south.json"
+SOUTH_READINGS = ROOT / "data/context/1871/streets_1870_readings_south.json"
+CLIP_SOUTH = ROOT / "data/context/1871/modern_clip_south.json"
+NORTHWEST = ROOT / "data/context/1871/streets_1870_northwest.json"
+NORTHWEST_READINGS = ROOT / "data/context/1871/streets_1870_readings_northwest.json"
+# T-3985: the city's parks and squares laid on the 1871 streets, the ground each keeps
+# clear of buildings and of the streets it closed (docs/RESEARCH/parks-1871-3985/build.py).
+PARKS = ROOT / "data/context/1871/parks_1871.json"
 OUT = ROOT / "data/context/1871"
 EPOCH = ROOT / "data/terrain/epochs/e1871_prefire"
 GENERATOR = "generators/city_1871_emit.py"
@@ -63,6 +77,16 @@ ATTACHED_STREETS = ("lake_street", "randolph_street", "clark_street", "wells_str
                     "madison_street", "canal_street", "milwaukee_avenue", "north_clark_street")
 # Front bays of each commercial form (kit-recipe.json). A front is sized to
 # 2.2-3.3 m a bay, so a window is never stretched into a shop-wide opening.
+# T-4014: lots a period account names, which the 25 ft fill's draw must never leave empty, and
+# whose house is frame when the account says wooden. Andreas, vol. 2 p. 739 (andreas_1885_v2):
+# on Harrison Street's north side east of State, "the wooden building, on the northeast corner
+# of State and Harrison", then "a small frame building" before the Methodist church, both blown
+# up on the fire's Monday morning (data/fire/1871.json `blasts`). A forced lot's own draws come
+# from its own seed, so every other lot's draws stand.
+ATTESTED_LOTS = [
+    {"id": "harrison_state_corner", "at": (876.0, -1349.0), "frame": True},
+    {"id": "harrison_frame_by_church", "at": (896.0, -1346.0), "frame": True},
+]
 HOUSE_KITS = ("timber_cottage","timber_house","timber_hip","brick_cottage","brick_rowhouse","brick_mansard","villa_hip")
 FRONT_BAYS = {"commercial_2": 3, "commercial_3": 3, "commercial_4": 4, "commercial_5": 5,
               "commercial_6": 6, "frame_shop": 3}
@@ -202,7 +226,7 @@ def on_track(poly, bins, clear=RAIL_CLEAR_M):
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
-    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()):
+    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
     return h.hexdigest()
@@ -499,6 +523,65 @@ UNBUILT_GROUND = [{"id": "lake_park_1871", "name": "Lake Park, Michigan Avenue t
     "note": "Mitchell's 1870 map prints LAKE PARK on the strip east of Michigan Avenue from Randolph Street to Park Place (by Twelfth Street), with the Illinois Central breakwater and trestle beyond it. No generic building is placed there; the depot ground north of Randolph and the built avenues south of Twelfth keep theirs."}]
 
 
+# T-3984 (the owner, 2026-12-04: "you have a lot of businesses and frontages not on
+# michigan and i was wondering if there were residential there"). Edwards' 1871 directory
+# numbers Michigan Avenue from the river on its west side only: wholesale houses and
+# railway offices at nos. 1-104 (river to Randolph: Hibbard & Spencer 92 and 94, J. W.
+# Doane 49, the Pullman Palace Car Co. 102 and 104), no number in Dearborn Park ("bet.
+# Randolph and Washington, Michigan av. and Dearborn pl."), and from no. 110 south
+# householders ("Palmer Potter ... r. 157 Michigan av."), a few boarding houses, the Chicago
+# Club House at 163, Terrace Row at about 195-215 ("CONGRESS, fr. 215 Michigan av.") and the
+# Michigan Avenue Hotel at the Congress corner. Carbutt's stereographs nos. 175 and 176
+# (Michigan Avenue from Jackson and from Adams Street) and 133 (Park Row), Whitefield's 1863
+# "Michigan Terrace" and the Chicago Illustrated plate of 1866 show the houses: stone and brick
+# fronts of three storeys over a raised basement with high stoops, attached in terraces or
+# standing free as villas, behind shallow yards railed in iron on stone copings, under the
+# avenue's trees; Ruger's 1868 view draws the avenue as a tree-lined row of houses. So from
+# Washington Street to Twelfth Street the avenue's west face is laid as those houses
+# (michigan_houses) and the half block behind them keeps no shop row, and Dearborn Park keeps
+# no building. North of Randolph the wholesale fronts stand as before. Every house's form,
+# size, front, yard and place is generic (L-1871-michigan-avenue-houses-3984); no house is an
+# identified 1871 residence.
+# T-3985 (the owner, 2026-12-04: "some shops remain deeper in the blocks behind the
+# houses"): the shop rows left on the Wabash side of those blocks go too. Edwards' 1871
+# directory gives about six hundred householders ("r. 506 Wabash av.") at Wabash Avenue
+# numbers past 150 and barely a business, its few shops (dry goods, millinery, mirrors,
+# hardware) at nos. 100-150 by Washington Street; Wabash Avenue Methodist stands at the
+# Harrison corner (the directory's list of churches). So the
+# whole half block from Wabash's centreline to Michigan's, Washington to Twelfth, holds
+# houses: Michigan's facing the park, and a row facing Wabash laid the same way on its own
+# draws (michigan_houses, side "east").
+MICHIGAN = {"street": "Michigan Avenue", "north": "Washington Street", "south": "Twelfth Street",
+            "park_north": "Randolph Street", "congress": "Congress Street", "back_street": "Wabash Avenue",
+            # centreline to the back of the avenue's lots and their cross-street flanks (a
+            # little past Dearborn Place, the alley the 1871 network draws 75 m west of the
+            # avenue between Randolph and Madison, and past the middle of the Wabash-Michigan
+            # blocks below it, whose Wabash fronts end about 100 m from the avenue), and to
+            # Dearborn Place's east side
+            "back_m": 85., "park_back_m": 71.5}
+# The avenue's house runs (michigan_houses): kit, its share north and south of Congress
+# Street, how many in a run, frontage, eave, depth, yard (house front to the walk's outer
+# edge), the gap before the run, the faces it wears and the share with a coach house behind.
+# Terraces of three-storey fronts over a raised basement (Carbutt nos. 175, 176; Terrace Row,
+# Park Row): the rowhouse kit at 12-13.6 m to the eave stands its principal floor about
+# 1.9 m up a stoop. The directory's numbering, about 17 numbers to a 140 m block, puts most
+# fronts at 7-9 m.
+MICHIGAN_RUNS = {
+    "terrace": {"kit": "brick_rowhouse", "share": (.55, .32), "count": (2, 8), "width": (7.0, 8.6), "eave": (12.0, 13.6),
+                "depth": (16., 20.), "yard": (4.0, 6.0), "gap": (1.5, 5.0), "facades": (("stone", .55), ("brick", .35), ("painted", .10)),
+                "coach": .2, "fence": "iron"},
+    "mansard": {"kit": "brick_mansard", "share": (.20, .20), "count": (2, 5), "width": (7.5, 9.5), "eave": (9.2, 10.8),
+                "depth": (15., 19.), "yard": (4.5, 6.5), "gap": (2.0, 6.0), "facades": (("stone", .5), ("brick", .5)),
+                "coach": .2, "fence": "iron"},
+    "villa": {"kit": "villa_hip", "share": (.20, .30), "count": (1, 1), "width": (12., 17.), "eave": (8.6, 10.4),
+              "depth": (14., 19.), "yard": (7.0, 12.0), "gap": (4.0, 9.0), "facades": (("stone", .45), ("brick", .35), ("painted", .20)),
+              "coach": .6, "fence": "iron"},
+    "frame_villa": {"kit": "timber_hip", "share": (.0, .12), "count": (1, 1), "width": (10., 13.), "eave": (6.6, 7.6),
+                    "depth": (12., 16.), "yard": (6.0, 10.0), "gap": (4.0, 8.0), "facades": (), "coach": .5, "fence": "wood"},
+    "vacant": {"kit": None, "share": (.05, .06), "count": (1, 1), "width": (0., 0.), "eave": (0., 0.),
+               "depth": (0., 0.), "yard": (0., 0.), "gap": (10., 22.), "facades": (), "coach": 0., "fence": None}}
+
+
 def filled_water(w):
     """T-3888: a water polygon whose ground north of `filled_north_of_n_m` was filled before the scene's
     date is cut at that line, each vertex north of it moved along its edge to the line (toward an
@@ -514,6 +597,46 @@ def filled_water(w):
         t=(p[1]-cut)/(p[1]-q[1]);out.append([round(p[0]+(q[0]-p[0])*t,2),cut])
     if closed:out.append(out[0])
     return dict(w,polygon=out)
+
+
+# T-4014 (owner, 2026-12-04: "Yes let's do it", on rebuilding with 25 foot lots). The
+# city's house lots were 25 ft (7.62 m) to the front; the avenues' better houses took
+# a lot and a half or two.
+LOT_25FT_M = 7.62
+def period_lot(district, rng):
+    if district == "south_residential":
+        return LOT_25FT_M * (2 if rng.random() < .5 else 1.5)
+    return LOT_25FT_M
+
+# Each division's house lots filled so its buildings come to Edwards's 1871 count (Colbert &
+# Chamberlin p. 167: North 13,800, South 16,300, West 29,400): the West's 25 ft lots
+# stood a third empty, the North's fuller than its district recipes. The business centre and
+# the river's works keep their own recipes (the count is of every building; the works are
+# where the city worked).
+DIVISION_FILL = {"North": 1.22, "South": 1.0, "West": 0.625}
+# T-4016 (the owner's audit, 2026-12-05: count the South Side by ward, the act of 1869's six
+# wards, before choosing changes): the South Division's house lots are filled ward by ward, so
+# each ward's drawn dwellings come near its 1871 people at its own 1870 persons per dwelling
+# (Sheahan and Upton p. 50 over the census's Table XXI; tools/count_1871_housing.py reports
+# it). No building crosses a division; no family-per-dwelling cap is raised.
+WARD_FILL = {1: 1.35, 2: 1.35, 3: 1.35, 4: 1.35, 5: 2.1, 6: 1.0}
+_RIVERS = None
+_WARDS = None
+def division_fill(e, n):
+    global _RIVERS, _WARDS
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "tools"))
+    from lay_1871_lots import division_of, load_rivers
+    if _RIVERS is None:
+        _RIVERS = load_rivers()
+    div = division_of(_RIVERS, e, n)
+    if div == "South":
+        if _WARDS is None:
+            from count_1871_housing import SouthWards
+            _WARDS = SouthWards()
+        return DIVISION_FILL[div] * WARD_FILL[_WARDS.ward(e, n)]
+    return DIVISION_FILL[div]
+
 
 class SpatialLines:
     """Small uniform index: per-lot exclusions never scan the whole city's roads."""
@@ -711,12 +834,20 @@ class Mesh:
 
 
 class City:
-    def __init__(self, plan, north=True):
+    def __init__(self, plan, north=True, parks=True, west=True):
         global ANCHOR,ANGLE,C,S
         self.plan=plan
         # T-3896: north=False is the city as it stood before the North Division
         # was platted; generate() lays it only to read its random draws back.
         self.north_enabled=north
+        # T-4015: west=False is the city before the West Division's streets were
+        # read off the 1870 map; generate() lays it only to read its draws back.
+        self.west_enabled=west and WEST.exists();self.west_polygon=[]
+        # T-4016: the South Side's streets below Twenty-second are read with the West's, and
+        # left out with them in the city laid only to read its draws back.
+        self.south_enabled=west and SOUTH.exists();self.south_polygon=[]
+        # T-4017: so is the Northwest Side, west of the North Branch above Division Street.
+        self.northwest_enabled=west and NORTHWEST.exists();self.northwest_polygon=[]
         grid=plan["grid"]
         ANCHOR=tuple(grid["anchor"]);ANGLE=math.radians(grid["angle_deg"])
         C,S=math.cos(ANGLE),math.sin(ANGLE)
@@ -729,6 +860,30 @@ class City:
         self.rivers=plan.get("rivers",[])
         self.river_points={r["id"]:[tuple(p) for p in r["points"]] for r in self.rivers}
         self.parks=plan.get("parks",[])
+        # T-3985: a park laid on its block (parks_1871.json) takes the place of the map's reading
+        # of it where one is named (`replaces`), and closes the streets that ran through it.
+        # parks=False is the city before them, which generate() lays only to read its draws back
+        # (T-3896's way), so that laying a park moves no lot, tree or street id outside it.
+        laid=json.loads(PARKS.read_text())["parks"] if PARKS.exists() and parks else []
+        gone={k["replaces"] for k in laid if k.get("replaces")}
+        # lot_clear() keeps the map's parks only (all of them for a street's lots, whose draws run on
+        # along the street; without the replaced readings for a lattice block's, whose draws are read
+        # back block by block), so every lot draws as it did before the parks were laid; place() then
+        # refuses a lot on a laid park, which costs no draw (T-3984's way).
+        self.street_lot_parks=list(self.parks)
+        self.parks=[k for k in self.parks if k["id"] not in gone]
+        self.lot_parks=list(self.parks)
+        self.parks+=[{"id":k["id"],"polygon":k["polygon"]} for k in laid]
+        self.park_cuts=[k["cut_polygon"] for k in laid if k.get("cut_streets")]
+        # their own trees are laid by tools/lay_1871_street_furniture.py, so no scattered tree stands there
+        self.laid_parks=[k["polygon"] for k in laid]
+        self.park_cut_bounds=[(min(q[0] for q in k)-2,max(q[0] for q in k)+2,min(q[1] for q in k)-2,max(q[1] for q in k)+2) for k in self.park_cuts]
+        # T-4005: ground made out into the lake past the shore the 1870 map draws (the shoreline
+        # stays Mitchell's own reading): the Illinois Central's made ground east to its
+        # enclosure's wall, from the Corps of Engineers' 1869 harbour chart. Land where inside.
+        self.made_ground=[g["polygon"] for g in plan.get("made_ground",[])]
+        self.made_bounds=[(min(p[0] for p in g)-10,max(p[0] for p in g)+10,min(p[1] for p in g)-10,max(p[1] for p in g)+10)
+                          for g in self.made_ground]
         self.water_polygons=[filled_water(w) for w in plan.get("water_polygons",[])]
         self.water_bounds=[(min(p[0] for p in w["polygon"])-10,max(p[0] for p in w["polygon"])+10,
                             min(p[1] for p in w["polygon"])-10,max(p[1] for p in w["polygon"])+10)
@@ -784,6 +939,10 @@ class City:
     def ground(self,e,n):
         # A shared explicit grade, not an unrecorded backcast of modern lidar.
         coast=self.shore_e(n)-e
+        for polygon,bounds in zip(self.made_ground,self.made_bounds):
+            if bounds[0]<=e<=bounds[1] and bounds[2]<=n<=bounds[3]:
+                edge=distance((e,n),polygon+[polygon[0]])
+                coast=max(coast,edge if inside((e,n),polygon) else -edge)
         d=min(coast,self.river_distance((e,n)))
         for water,bounds in zip(self.water_polygons,self.water_bounds):
             if not(bounds[0]<=e<=bounds[1] and bounds[2]<=n<=bounds[3]):continue
@@ -818,14 +977,21 @@ class City:
         try:return self.field_height(*p)>=GRADE-.01
         finally:self.slips_on=was
 
+    def park_free(self,p):
+        """T-3985: p is not on a park's ground that closed the streets through it."""
+        return not any(b[0]<=p[0]<=b[1] and b[2]<=p[1]<=b[3] and inside(p,k) for k,b in zip(self.park_cuts,self.park_cut_bounds))
+
+    def cut_free(self,p):
+        return self.slip_free(p) and self.park_free(p)
+
     def slip_keep(self,a,b,outer):
         """The parts [t0, t1] of a..b whose cross-section, `outer` each side, keeps clear of every
-        slip; [(0, 1)] where none is near."""
+        slip and every park that closed its streets (T-3985); [(0, 1)] where none is near."""
         lo_e,hi_e=min(a[0],b[0])-outer-30,max(a[0],b[0])+outer+30
         lo_n,hi_n=min(a[1],b[1])-outer-30,max(a[1],b[1])+outer+30
-        if not any(x[0]<=hi_e and x[1]>=lo_e and x[2]<=hi_n and x[3]>=lo_n for x in self.slip_bounds):return [(0.,1.)]
+        if not any(x[0]<=hi_e and x[1]>=lo_e and x[2]<=hi_n and x[3]>=lo_n for x in self.slip_bounds+self.park_cut_bounds):return [(0.,1.)]
         L=math.dist(a,b);count=max(1,math.ceil(L/2.5));nx,nn=-(b[1]-a[1])/(L or 1),(b[0]-a[0])/(L or 1)
-        ok=[all(self.slip_free((a[0]+(b[0]-a[0])*k/count+nx*off,a[1]+(b[1]-a[1])*k/count+nn*off)) for off in (-outer,0,outer)) for k in range(count+1)]
+        ok=[all(self.cut_free((a[0]+(b[0]-a[0])*k/count+nx*off,a[1]+(b[1]-a[1])*k/count+nn*off)) for off in (-outer,0,outer)) for k in range(count+1)]
         keep=[];start=None
         for k,v in enumerate(ok+[False]):
             if v and start is None:start=k
@@ -837,8 +1003,9 @@ class City:
     def park(self,p):
         return any(inside(p,k["polygon"]) for k in self.parks)
 
-    def lot_clear(self,points,street_extra=2):
-        return all(self.town(p,8) and self.river_distance(p)>38 and self.shore_e(p[1])-p[0]>38 and self.field_height(*p)>=GRADE-.01 and not self.park(p) and not any(inside(p,x["polygon"]) for x in self.exclusions if x.get("exclude_intact_buildings")) and not any(inside(p,x["polygon"]) for x in UNBUILT_GROUND) and self.rail_index.clear(p,6) and self.mapped_index.clear(p,street_extra) and self.lattice_index.clear(p,LATTICE_WALK_EXTRA) for p in points)
+    def lot_clear(self,points,street_extra=2,block=False):
+        parks=self.lot_parks if block else self.street_lot_parks
+        return all(self.town(p,8) and self.river_distance(p)>38 and self.shore_e(p[1])-p[0]>38 and self.field_height(*p)>=GRADE-.01 and not any(inside(p,k["polygon"]) for k in parks) and not any(inside(p,x["polygon"]) for x in self.exclusions if x.get("exclude_intact_buildings")) and not any(inside(p,x["polygon"]) for x in UNBUILT_GROUND) and self.rail_index.clear(p,6) and self.mapped_index.clear(p,street_extra) and self.lattice_index.clear(p,LATTICE_WALK_EXTRA) for p in points)
 
     def district(self,e,n):
         zone=next((z for z in self.zones if inside((e,n),z["polygon"])),None)
@@ -846,6 +1013,8 @@ class City:
             kind=zone["type"]
             if kind=="commercial":return "central_business"
             if kind in ("industrial","lumber"):return "river_industry"
+            # T-4014: a working district: its river's banks are works, the rest its working people's homes.
+            if kind=="working":return "river_industry" if self.river_distance((e,n))<zone.get("river_band_m",160) else "west_residential"
             if kind=="mixed_commercial":return "mixed_neighborhood"
             if kind=="villa":return "south_residential"
             if kind=="outskirts":return "outer_settlement"
@@ -1051,6 +1220,101 @@ class City:
         if missing:raise ValueError("T-3896: modern streets in the North Division with no 1871 name rule: "+", ".join(sorted(missing)))
         self.north_core_count=len(out)
         out+=self.merge_streets(north,"nside_")
+        # T-4015: the West Division, Halsted Street to Western Avenue, Division to
+        # Twenty-second, read off the 1870 map segment by segment (tools/
+        # read_1870_streets.py: a line is drawn where the map prints a street on it,
+        # named by the hand readings of its lettering). Appended last, so every street
+        # east of Halsted and north of Division keeps its id.
+        if self.west_enabled:
+            doc=json.loads(WEST.read_text())
+            self.west_polygon=[tuple(p) for p in doc["polygon"]]
+            self.core_edges.append(self.west_polygon+[self.west_polygon[0]])
+            drawn={tuple(r["key"]):r for r in doc["segments"] if r["drawn"]}
+            notes={"mitchell_1870":"T-4015: lettered on the 1870 map along this line (data/context/1871/streets_1870_readings.json).",
+                   "unread":"T-4015: printed on the 1870 map; its lettering is not read here, so it carries no name."}
+            west=[];found=set()
+            for name,segs in sorted(chains.items()):
+                inner=[g for g in segs if tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1])) in drawn]
+                if not inner:continue
+                # One axis for the whole line, so a short kink never turns a
+                # diagonal avenue into a North or South street.
+                es=[q[0] for g in inner for q in g];ns=[q[1] for g in inner for q in g]
+                de,dn=max(es)-min(es),max(ns)-min(ns)
+                axis="ns" if dn>de*2 else "ew" if de>dn*2 else "diag"
+                for g in inner:
+                    k=tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1]));r=drawn[k]
+                    if r["modern"]!=name:continue
+                    found.add(k)
+                    mid=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
+                    if in_core(mid) or self.in_north(mid):continue
+                    core_rule=self.name_rule(name,mid)
+                    note=notes.get(r["basis"]) or (core_rule or {}).get("note") or ""
+                    west.append(({"name":r["name"],"basis":r["basis"],"note":note},name,g,mid,axis))
+            lost=set(drawn)-found
+            if lost:raise ValueError(f"T-4015: {len(lost)} drawn West Side segments are not in the clip; run tools/read_1870_streets.py --write")
+            self.west_core_count=len(out)
+            out+=self.merge_streets(west,"wside_")
+        # T-4016: below Twenty-second Street, read off the same map the same way, from its own
+        # clip; appended after the West Side, so no street above it changes its id.
+        if self.south_enabled:
+            doc=json.loads(SOUTH.read_text())
+            self.south_polygon=[tuple(p) for p in doc["polygon"]]
+            self.core_edges.append(self.south_polygon+[self.south_polygon[0]])
+            drawn={tuple(r["key"]):r for r in doc["segments"] if r["drawn"]}
+            notes={"mitchell_1870":"T-4016: lettered on the 1870 map along this line (data/context/1871/streets_1870_readings_south.json).",
+                   "unread":"T-4016: printed on the 1870 map; its lettering is not read here, so it carries no name."}
+            sclip=json.loads(CLIP_SOUTH.read_text());snames=sclip["names"]
+            schains=collections.defaultdict(list)
+            for s in sclip["segments"]:schains[snames[s[0]]].append([(s[9][i],s[9][i+1]) for i in range(0,len(s[9]),2)])
+            south=[];found=set()
+            for name,segs in sorted(schains.items()):
+                inner=[g for g in segs if tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1])) in drawn]
+                if not inner:continue
+                es=[q[0] for g in inner for q in g];ns=[q[1] for g in inner for q in g]
+                de,dn=max(es)-min(es),max(ns)-min(ns)
+                axis="ns" if dn>de*2 else "ew" if de>dn*2 else "diag"
+                for g in inner:
+                    k=tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1]));r=drawn[k]
+                    if r["modern"]!=name:continue
+                    found.add(k)
+                    mid=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
+                    if inside(mid,self.core_polygon) or self.in_north(mid) or (self.west_polygon and inside(mid,self.west_polygon)):continue
+                    core_rule=self.name_rule(name,mid)
+                    note=notes.get(r["basis"]) or (core_rule or {}).get("note") or ""
+                    south.append(({"name":r["name"],"basis":r["basis"],"note":note},name,g,mid,axis))
+            lost=set(drawn)-found
+            if lost:raise ValueError(f"T-4016: {len(lost)} drawn South Side segments are not in the clip; run tools/read_1870_streets.py --write")
+            self.south_core_count=len(out)
+            out+=self.merge_streets(south,"sside_")
+        # T-4017: west of the North Branch, Division Street to Fullerton Avenue, read off the
+        # same map from the inner clip; appended last, so no street laid before it moves.
+        if self.northwest_enabled:
+            doc=json.loads(NORTHWEST.read_text())
+            self.northwest_polygon=[tuple(p) for p in doc["polygon"]]
+            self.core_edges.append(self.northwest_polygon+[self.northwest_polygon[0]])
+            drawn={tuple(r["key"]):r for r in doc["segments"] if r["drawn"]}
+            notes={"mitchell_1870":"T-4017: lettered on the 1870 map along this line (data/context/1871/streets_1870_readings_northwest.json).",
+                   "unread":"T-4017: printed on the 1870 map; its lettering is not read here, so it carries no name."}
+            nw=[];found=set()
+            for name,segs in sorted(chains.items()):
+                inner=[g for g in segs if tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1])) in drawn]
+                if not inner:continue
+                es=[q[0] for g in inner for q in g];ns=[q[1] for g in inner for q in g]
+                de,dn=max(es)-min(es),max(ns)-min(ns)
+                axis="ns" if dn>de*2 else "ew" if de>dn*2 else "diag"
+                for g in inner:
+                    k=tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1]));r=drawn[k]
+                    if r["modern"]!=name:continue
+                    found.add(k)
+                    mid=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
+                    if inside(mid,self.core_polygon) or self.in_north(mid) or (self.west_polygon and inside(mid,self.west_polygon)) or (self.south_polygon and inside(mid,self.south_polygon)):continue
+                    core_rule=self.name_rule(name,mid)
+                    note=notes.get(r["basis"]) or (core_rule or {}).get("note") or ""
+                    nw.append(({"name":r["name"],"basis":r["basis"],"note":note},name,g,mid,axis))
+            lost=set(drawn)-found
+            if lost:raise ValueError(f"T-4017: {len(lost)} drawn Northwest Side segments are not in the clip; run tools/read_1870_streets.py --write")
+            self.northwest_core_count=len(out)
+            out+=self.merge_streets(nw,"nwside_")
         return out
 
     def merge_streets(self,pending,prefix):
@@ -1104,6 +1368,12 @@ class City:
         ids=collections.Counter(r["id"] for r in out)
         for r in out:
             if ids[r["id"]]>1:r["id"]=f"{r['id']}_{out.index(r):04}"
+        return out
+
+    def easing_by_kept_id(self):
+        out={}
+        for r in self.arterial_runs:
+            if r.get("eased"):out.setdefault(getattr(self,"kept_street_ids",{}).get(r["id"],r["id"]),[]).extend(r["eased"])
         return out
 
     def in_north(self,p):
@@ -1311,11 +1581,12 @@ class City:
             a=lines[i] if ea==-1 else list(reversed(lines[i]));b=lines[j] if eb==0 else list(reversed(lines[j]))
             lines=[x for k,x in enumerate(lines) if k not in (i,j)]+[a+b]
 
-    def in_core(self,p):
-        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon))
+    def in_core(self,p,skip=()):
+        # T-4016: a plan trace with `through_areas` keeps running across those areas.
+        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon)) or (bool(self.west_polygon) and inside(p,self.west_polygon)) or ("south" not in skip and bool(self.south_polygon) and inside(p,self.south_polygon)) or ("northwest" not in skip and bool(self.northwest_polygon) and inside(p,self.northwest_polygon))
 
     def core_rings(self):
-        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon) if ring]
+        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon,self.west_polygon,self.south_polygon,self.northwest_polygon) if ring]
 
     # ---- T-3684: arterials outside the inner city ---------------------
     def arterial_pieces(self,core,rows=None):
@@ -1340,7 +1611,7 @@ class City:
             rings=self.core_rings()
             # North Water Street: an overlay read from the 1870 map INSIDE the core, where no
             # modern centreline survives to carry it (`through_core`), is laid whole.
-            in_core=(lambda p:False) if r.get("through_core") else self.in_core
+            in_core=(lambda p:False) if r.get("through_core") else (lambda p,skip=tuple(r.get("through_areas",())):self.in_core(p,skip))
             runs=[];prev=in_core(pts[0]);run=[] if prev else [pts[0]]
             for a,b in zip(pts,pts[1:]):
                 now=in_core(b)
@@ -1433,6 +1704,8 @@ class City:
             for end in (0,-1):
                 p=pts[end];q=pts[1] if end==0 else pts[-2]
                 if min(distance(p,e) for e in self.core_edges)<5:continue
+                # T-4016: an end already eased onto its own platted street stays there.
+                if any(math.dist(p,(x,y))<.01 for x,y,_ in r.get("eased",[])):continue
                 L=math.dist(p,q)
                 if L<1e-6:continue
                 d=((p[0]-q[0])/L,(p[1]-q[1])/L)
@@ -1586,14 +1859,141 @@ class City:
                     if abs(street_u-u)<45:found.append((abs(street_u-u),street_u,r.get("width_m",14)/2+r.get("walk_m",2.3)+5))
         return min(found)[1:] if found else (u,14)
 
+    def michigan_frame(self):
+        """T-3984: Michigan Avenue's centreline as an east reading at any north, and the
+        north of its crossings with the band's streets, read from the platted core."""
+        lines=collections.defaultdict(list)
+        for s in self.core:
+            if s.get("name") and len(s.get("points",[]))>=2:lines[s["name"]].append(s["points"])
+        def line(name):
+            legs=[(a,b) for pts in lines[name] for a,b in zip(pts,pts[1:]) if abs(b[1]-a[1])>.01]
+            def at(n):
+                for a,b in legs:
+                    if min(a[1],b[1])<=n<=max(a[1],b[1]):return a[0]+(b[0]-a[0])*(n-a[1])/(b[1]-a[1])
+                return None
+            return at
+        along=line(MICHIGAN["street"])
+        def crossing(name):
+            best=None
+            for pts in lines[name]:
+                for a,b in zip(pts,pts[1:]):
+                    for p in (a,b):
+                        e=along(p[1])
+                        if e is not None and e-160<p[0]<=e+2 and (best is None or e-p[0]<best[0]):best=(e-p[0],p[1])
+            if best is None:raise ValueError(f"T-3984: {name} does not meet {MICHIGAN['street']} in the platted core")
+            return best[1]
+        self.michigan={"along":along,"back":line(MICHIGAN["back_street"]),**{k:crossing(MICHIGAN[k]) for k in ("north","south","park_north","congress")}}
+        self.michigan_cleared=0;self.michigan_laid=set()
+
+    def michigan_zone(self,e,n):
+        """'houses' on the avenue's half block from Washington to Twelfth, 'park' in Dearborn
+        Park (Randolph to Washington, the avenue to Dearborn Place), else None."""
+        m=getattr(self,"michigan",None)
+        if m is None:return None
+        if m["south"]<=n<=m["north"]:
+            x=m["along"](n)
+            # T-3985: back to Wabash Avenue's centreline where it runs, the half block's
+            # Wabash side holding houses too
+            w=m["back"](n)
+            if x is not None and (w if w is not None and x-200<w<x else x-MICHIGAN["back_m"])<=e<=x:return "houses"
+        elif m["north"]<n<=m["park_north"]:
+            x=m["along"](n)
+            if x is not None and x-MICHIGAN["park_back_m"]<=e<=x:return "park"
+        return None
+
+    def michigan_run(self,draw,n):
+        """One run of the avenue's houses (MICHIGAN_RUNS), drawn north or south of Congress."""
+        south=n<self.michigan["congress"]
+        x=draw.random()
+        for name,r in MICHIGAN_RUNS.items():
+            x-=r["share"][south]
+            if x<0:break
+        facade=None
+        if r["facades"]:
+            y=draw.random()
+            for facade,share in r["facades"]:
+                y-=share
+                if y<0:break
+        lo,hi=r["count"]
+        return {"name":name,"kit":r["kit"],"left":draw.randint(lo,hi),"width":draw.uniform(*r["width"]),"eave":draw.uniform(*r["eave"]),
+                "depth":draw.uniform(*r["depth"]),"yard":draw.uniform(*r["yard"]),"gap":draw.uniform(*r["gap"]),"facade":facade,
+                "tone":draw.randrange(12),"coach":r["coach"],"fence":r["fence"],"attached":hi>1}
+
+    def michigan_houses(self,place,street,si,side="west",avenue="michigan"):
+        """T-3984: the avenue's west face from Washington to Twelfth as its houses stood:
+        terraces of stoop-fronted town houses, mansard rows and detached villas, each behind
+        its yard and squared to the avenue where it stands, a run never crossing a street,
+        and a coach house behind some (MICHIGAN_RUNS). Laid along the street's whole line
+        with their own draws, so no other lot in the city moves."""
+        pts=street["points"]
+        walk=street.get("width_m",14)/2+street.get("walk_m",2.3)
+        draw=random.Random(f"1871-michigan-houses-{street['id']}" if avenue=="michigan" else f"1871-{avenue}-houses-{street['id']}")
+        cum=[0.]
+        for p,q in zip(pts,pts[1:]):cum.append(cum[-1]+math.dist(p,q))
+        L=cum[-1]
+        def at(t):
+            t=max(0.,min(L,t))
+            for i in range(len(pts)-1):
+                if cum[i+1]>=t and cum[i+1]>cum[i]:
+                    p,q=pts[i],pts[i+1];g=cum[i+1]-cum[i];k=(t-cum[i])/g
+                    tan=((q[0]-p[0])/g,(q[1]-p[1])/g)
+                    # the normal on the avenue's west (or, for Wabash, east) side
+                    w=(-tan[1],tan[0]) if (-tan[1]<0)==(side=="west") else (tan[1],-tan[0])
+                    return (p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k),w
+            return pts[-1],(-1.,0.)
+        def lot(t,width,off,depth):
+            (c,w)=at(t);e,n=c[0]+w[0]*(off+depth/2),c[1]+w[1]*(off+depth/2)
+            bearing=math.degrees(math.atan2(-w[0],-w[1]))
+            return (e,n,bearing),corners(e,n,width,depth,bearing)
+        t=1.;k=0;run=None
+        while t<L-1:
+            n=at(t)[0][1]
+            if not self.michigan["south"]<=n<=self.michigan["north"]:
+                t+=1.;run=None;continue
+            if run is None or run["left"]<=0:
+                run=self.michigan_run(draw,n);t+=run["gap"]
+                if run["kit"] is None:run=None
+                continue
+            width,depth,yard=run["width"],run["depth"],run["yard"]
+            (e,nn,bearing),fp=lot(t+width/2,width,walk+yard,depth)
+            if not self.michigan["south"]<=nn<=self.michigan["north"] or not self.lot_clear(fp):
+                # A street (or the band's end) between: the run ends; start again past it.
+                t+=1.;run=None;continue
+            k+=1
+            rec={"id":f"context1871_{avenue}_{si:04}_{k:03}","e":round(e,2),"n":round(nn,2),"width_m":round(width,2),
+                 "depth_m":round(depth,2),"eave_m":round(run["eave"],2),"bearing_deg":round(bearing,2),"kit":run["kit"],
+                 "tone":run["tone"] if run["attached"] else draw.randrange(12),
+                 "district":"south_residential","base_m":GRADE,"yard_m":round(yard,1),"avenue":avenue,"fence":run["fence"]}
+            if run["facade"]:rec["facade"]=run["facade"]
+            if place(rec) and draw.random()<run["coach"]:
+                w2,d2=draw.uniform(5.,8.),draw.uniform(6.,7.5)
+                (e2,n2,_),p2=lot(t+width/2,w2,walk+yard+depth+draw.uniform(10.,18.),d2)
+                if self.michigan_zone(e2,n2)=="houses" and self.lot_clear(p2):
+                    place({"id":rec["id"]+"_coach","e":round(e2,2),"n":round(n2,2),"width_m":round(w2,2),"depth_m":round(d2,2),
+                           "eave_m":round(draw.uniform(4.,5.),2),"bearing_deg":rec["bearing_deg"],"kit":"stable","tone":draw.randrange(12),
+                           "district":"south_residential","base_m":GRADE,"avenue":avenue})
+            t+=width;run["left"]-=1
+            if not run["attached"]:
+                t+=draw.uniform(*MICHIGAN_RUNS[run["name"]]["gap"]);run["left"]=0
+
     def buildings(self,us,vs,record=None,replay=None):
         """record/replay (T-3896): the random draws each lattice block and each
         curving street began with in the city laid without the North Division,
         so that platting it moves no lot outside it."""
         out=[];rng=self.rng
         occupied=collections.defaultdict(list)
-        self.placement_overlap_omissions=0
+        self.placement_overlap_omissions=0;self.park_lots_cleared=0
+        self.michigan_frame()
         def place(rec,probe=False):
+            # T-3984: the avenue's half block from Washington to Twelfth holds only its
+            # houses, and Dearborn Park nothing.
+            if "avenue" not in rec and self.michigan_zone(rec["e"],rec["n"]):
+                if not probe:self.michigan_cleared+=1
+                return False
+            # T-3985: nor any lot on a park laid on its block
+            if self.laid_parks and any(inside(q,k) for q in corners(rec["e"],rec["n"],rec["width_m"],rec["depth_m"],rec["bearing_deg"]) for k in self.laid_parks):
+                if not probe:self.park_lots_cleared+=1
+                return False
             # Mapped frontage rows can shift within their generic blocks. Keep
             # the first valid parcel, and leave space where two resulting lots
             # would otherwise overlap; never move a mapped street to fit them.
@@ -1705,15 +2105,16 @@ class City:
         self.curve_lots(place,recipes,heights,record,replay)
         for bi,(u0,u1) in enumerate(zip(us,us[1:])):
             for bj,(v0,v1) in enumerate(zip(vs,vs[1:])):
-                if record is not None and (bj==0 or en(u0,v0)[1]>1000):record["block",bi,bj]=rng.getstate()
+                # T-3985: every block's draws, so a park's block moves none after it
+                if record is not None:record["block",bi,bj]=rng.getstate()
                 if replay and ("block",bi,bj) in replay:rng.setstate(replay["block",bi,bj])
                 if u1-u0<45 or v1-v0<75:continue
                 e,n=en((u0+u1)/2,(v0+v1)/2)
-                if not self.town((e,n)) or self.park((e,n)):continue
+                if not self.town((e,n)) or any(inside((e,n),k["polygon"]) for k in self.lot_parks):continue
                 if self.in_core((e,n)):continue
-                district=self.district(e,n);density,kits=recipes[district]
+                district=self.district(e,n);density,kits=recipes[district];density=density if district in ("central_business","river_industry") else min(.97,density*division_fill(e,n))
                 commercial=district=="central_business"; industrial=district=="river_industry"
-                lot=14 if commercial else 23 if industrial else 17.5 if district=="south_residential" else 15.5
+                lot=14 if commercial else 23 if industrial else period_lot(district,rng)
                 um,vm=(u0+u1)/2,(v0+v1)/2
                 faces={"w":fronting("ns",u0,vm),"e":fronting("ns",u1,vm),"s":fronting("ew",um,v0),"n":fronting("ew",um,v1)}
                 # The shop streets ran out into houses and yards: rows stop about
@@ -1785,7 +2186,7 @@ class City:
                         street_v,edge=self.row_frontage(u,v0 if side==0 else v1)
                         v=street_v+edge+setback+depth/2 if side==0 else street_v-edge-setback-depth/2
                         pts=[en(u+du,v+dv) for du,dv in [(-width/2,-depth/2),(width/2,-depth/2),(width/2,depth/2),(-width/2,depth/2),(0,0)]]
-                        if not self.lot_clear(pts):continue
+                        if not self.lot_clear(pts,block=True):continue
                         e,n=en(u,v);h=heights[kit]*rng.uniform(.91,1.09)
                         rec={"id":f"context1871_{bi:02}_{bj:02}_{side}_{j:02}","e":round(e,2),"n":round(n,2),"width_m":round(width,2),"depth_m":round(depth,2),"eave_m":round(h,2),"bearing_deg":round(-math.degrees(ANGLE)+(180 if side==0 else 0),2),"kit":kit,"tone":rng.randrange(12),"district":district,"base_m":GRADE}
                         if kit in HOUSE_KITS:
@@ -1800,7 +2201,7 @@ class City:
                             d2,w2=6.0,rng.uniform(4.0,7.0)
                             v2=v+depth/2+7 if side==0 else v-depth/2-7
                             p2=[en(u+du,v2+dv) for du,dv in [(-w2/2,-3),(w2/2,-3),(w2/2,3),(-w2/2,3)]]
-                            if abs(v2-(v0+v1)/2)>5 and self.lot_clear(p2):
+                            if abs(v2-(v0+v1)/2)>5 and self.lot_clear(p2,block=True):
                                 e2,n2=en(u,v2);place(dict({k:v for k,v in rec.items() if k!="yard_m"},id=rec["id"]+"_yard",e=round(e2,2),n=round(n2,2),width_m=round(w2,2),depth_m=d2,eave_m=round(rng.uniform(2.8,4.0),2),kit="stable"))
         return out
 
@@ -1839,9 +2240,9 @@ class City:
                 while s0<L-12:
                     (p,t)=at(s0)
                     if not self.town(p,8):s0+=20;continue
-                    district=self.district(*p);density,kits=recipes[district]
+                    district=self.district(*p);density,kits=recipes[district];density=density if district in ("central_business","river_industry") else min(.97,density*division_fill(*p))
                     commercial=district=="central_business";industrial=district=="river_industry"
-                    lot=14 if commercial else 23 if industrial else 17.5 if district=="south_residential" else 15.5
+                    lot=14 if commercial else 23 if industrial else period_lot(district,rng)
                     width=lot*rng.uniform(.8,1.05)
                     if s0+width>L-12:break
                     mid=s0+width/2;s0+=width;k+=1
@@ -1858,7 +2259,7 @@ class City:
                     back=edge+setback+depth/2
                     e,n=c[0]+nrm[0]*back,c[1]+nrm[1]*back
                     bearing=math.degrees(math.atan2(-nrm[0],-nrm[1]))
-                    w=width*.94
+                    w=width*(.94 if width>12 else .8)
                     if not self.lot_clear(corners(e,n,w,depth,bearing)):continue
                     h=heights[kit]*rng.uniform(.91,1.09)
                     place({"id":f"context1871_curve_{si:04}_{'l' if side>0 else 'r'}_{k:03}","e":round(e,2),"n":round(n,2),"width_m":round(w,2),"depth_m":round(depth,2),"eave_m":round(h,2),"bearing_deg":round(bearing,2),"kit":kit,"tone":rng.randrange(12),"district":district,"base_m":GRADE})
@@ -1888,39 +2289,62 @@ class City:
                 else:continue
                 for side in (-1,1):
                     mid=(ua+du*.5,va+dv*.5);district=self.district(*en(*mid))
+                    if street.get("name")==MICHIGAN["street"] and side<0 and street["id"] not in self.michigan_laid:
+                        # T-3984: the houses from Washington to Twelfth, along the street's
+                        # whole line. The faces' own lots are still drawn below (place()
+                        # refuses those in the band), so every later street's draws stand.
+                        self.michigan_laid.add(street["id"])
+                        self.michigan_houses(place,street,si)
+                    if street.get("name")==MICHIGAN["back_street"] and side<0 and ("wabash",street["id"]) not in self.michigan_laid:
+                        # T-3985: and the row facing Wabash on the same blocks' other side
+                        self.michigan_laid.add(("wabash",street["id"]))
+                        self.michigan_houses(place,street,si,side="east",avenue="wabash")
                     if district=="central_business" or (math.hypot(*mid)<2600 and strip(street) and district!="outer_settlement"):
                         self.core_row(place,street,si,gi,side,axis,(ua,va),(du,dv),L,edge,district,fronts)
                         continue
                     s0=9.;k=0
                     while s0<L-9:
                         mid=(ua+du*(s0/L),va+dv*(s0/L))
-                        district=self.district(*en(*mid));density,kits=recipes[district]
+                        district=self.district(*en(*mid));density,kits=recipes[district];density=density if district in ("central_business","river_industry") else min(.97,density*division_fill(*en(*mid)))
                         commercial=district=="central_business";industrial=district=="river_industry"
-                        lot=14 if commercial else 23 if industrial else 17.5 if district=="south_residential" else 15.5
+                        lot=14 if commercial else 23 if industrial else period_lot(district,rng)
                         width=min(lot*rng.uniform(.8,1.05),L-9-s0)
                         if width<6:break
                         s0+=width;k+=1
-                        if rng.random()>density:continue
-                        kit=rng.choice(kits)
+                        at=s0-width/2;c=(ua+du*at/L,va+dv*at/L)
+                        pin=self.attested_lot(c,axis,side,width)
+                        draws=rng
+                        if rng.random()>density:
+                            if not pin:continue
+                            draws=random.Random(f"1871-attested-{pin['id']}")
+                        kit=draws.choice(kits)
                         if kit in FRAME_OF and random.Random(f"1871-fabric-core-{si}-{gi}-{side}-{k}").random()<FRAME_SHARE[district]:
                             kit=FRAME_OF[kit]
-                        depth=rng.uniform(23,39) if commercial or industrial else rng.uniform(13,23)
-                        setback=rng.uniform(0.8,2.5) if commercial else rng.uniform(3,9)
-                        at=s0-width/2;c=(ua+du*at/L,va+dv*at/L)
+                        if pin and pin.get("frame"):kit=FRAME_OF.get(kit,kit)
+                        depth=draws.uniform(23,39) if commercial or industrial else draws.uniform(13,23)
+                        setback=draws.uniform(0.8,2.5) if commercial else draws.uniform(3,9)
                         back=edge+setback+depth/2
                         if axis=="ew":
-                            u,v=c[0],c[1]+side*back;eu,ev=width*.94,depth
+                            u,v=c[0],c[1]+side*back;eu,ev=width*(.94 if width>12 else .8),depth
                             bearing=-math.degrees(ANGLE)+(180 if side>0 else 0)
                         else:
-                            u,v=c[0]+side*back,c[1];eu,ev=depth,width*.94
+                            u,v=c[0]+side*back,c[1];eu,ev=depth,width*(.94 if width>12 else .8)
                             bearing=-math.degrees(ANGLE)+(-90 if side>0 else 90)
                         pts4=[en(u+x,v+y) for x,y in [(-eu/2,-ev/2),(eu/2,-ev/2),(eu/2,ev/2),(-eu/2,ev/2),(0,0)]]
                         if not self.lot_clear(pts4):continue
-                        e,n=en(u,v);h=heights[kit]*rng.uniform(.91,1.09)
-                        rec={"id":f"context1871_core_{si:04}_{gi:03}_{'n' if side>0 else 's'}_{k:02}","e":round(e,2),"n":round(n,2),"width_m":round(width*.94,2),"depth_m":round(depth,2),"eave_m":round(h,2),"bearing_deg":round(bearing,2),"kit":kit,"tone":rng.randrange(12),"district":district,"base_m":GRADE}
+                        e,n=en(u,v);h=heights[kit]*draws.uniform(.91,1.09)
+                        rec={"id":f"context1871_core_{si:04}_{gi:03}_{'n' if side>0 else 's'}_{k:02}","e":round(e,2),"n":round(n,2),"width_m":round(width*(.94 if width>12 else .8),2),"depth_m":round(depth,2),"eave_m":round(h,2),"bearing_deg":round(bearing,2),"kit":kit,"tone":rng.randrange(12),"district":district,"base_m":GRADE}
                         # T-3686: a house's front yard, its front to the walk's outer edge.
                         if kit in HOUSE_KITS:rec["yard_m"]=round(setback+5,1)
                         place(rec)
+
+    def attested_lot(self,c,axis,side,width):
+        """T-4014: the ATTESTED_LOTS pin whose house stands on this lot (its front point c, in u/v)."""
+        for pin in ATTESTED_LOTS:
+            pu,pv=uv(*pin["at"])
+            along,across=(pu-c[0],pv-c[1]) if axis=="ew" else (pv-c[1],pu-c[0])
+            if abs(along)<=width/2 and 0<across*side<45:return pin
+        return None
 
     def core_row(self,place,street,si,gi,side,axis,a,d,L,edge,district,fronts):
         """T-3686 on a platted face: attached fronts fill the face from corner
@@ -2120,7 +2544,7 @@ class City:
                     for g,(g0,g1) in enumerate(gaps):
                         if (g0<1e-6 and si==0) or (g1>1-1e-6 and si==len(run)-2) or not pieces:continue
                         ga,gb=at(g0),at(g1)
-                        if keep!=[(0.,1.)] and not (self.slip_free(ga) and self.slip_free(gb)):continue
+                        if keep!=[(0.,1.)] and not (self.cut_free(ga) and self.cut_free(gb)):continue
                         if math.dist(ga,gb)<.5 or self.district(*ga)=="outer_settlement" or surface_at(((ga[0]+gb[0])/2,(ga[1]+gb[1])/2))!="dirt":continue
                         cw=min(walk,crossing_w)
                         roads.strip("plank",ga,gb,cw,CROSSING_Y,"crossings",0.)
@@ -2255,7 +2679,14 @@ class City:
                         # deck. A bay a street runs onto is laid in pieces either side of it, and the
                         # street's end gets a landing at the dock's height from where the street stops
                         # out to the bay's water edge.
-                        pieces=self.street_free_bays(point,t0,t1,inner,outer) if self.under_street(raw) else [(t0,t1,outer,"")]
+                        # T-4005: no quay bay is laid across a slip's mouth; a bay a slip
+                        # opens through is laid in the pieces either side of it.
+                        spans=self.slip_free_spans(point,t0,t1,outer)
+                        pieces=[]
+                        for sk,(s0,s1) in enumerate(spans):
+                            stag="" if len(spans)==1 and (s0,s1)==(t0,t1) else f"_s{sk}"
+                            sraw=[point(s0,inner),point(s1,inner),point(s1,outer),point(s0,outer)]
+                            pieces+=[(a0,a1,o,stag+tag) for a0,a1,o,tag in (self.street_free_bays(point,s0,s1,inner,outer) if self.under_street(sraw) else [(s0,s1,outer,"")])]
                         for t0,t1,outer,tag in pieces:
                             raw=[point(t0,inner),point(t1,inner),point(t1,outer),point(t0,outer)]
                             pts=[[round(v,3) for v in p] for p in raw]
@@ -2602,6 +3033,23 @@ class City:
             self.walk_surfaces=out
         self.pending_walks=[]
 
+    def slip_free_spans(self,point,t0,t1,outer):
+        """T-4005: the stretches of a quay bay (6 m or more) clear of every slip's water and its
+        bank; [(t0, t1)] where no slip is near."""
+        def wet(t):
+            return not all(self.slip_free(point(t,outer+off)) for off in (0,3,6))
+        n=max(1,math.ceil(t1-t0));ts=[t0+(t1-t0)*i/n for i in range(n+1)]
+        dry=[not wet(t) for t in ts]
+        if all(dry):return [(t0,t1)]
+        spans=[];start=None
+        for i,ok in enumerate(dry):
+            if ok and start is None:start=i
+            if start is not None and (not ok or i==n):
+                end=i if ok else i-1
+                if ts[end]-ts[start]>=6:spans.append((ts[start],ts[end]))
+                start=None
+        return spans
+
     def street_free_bays(self,point,t0,t1,inner,outer):
         """T-3947: a quay bay a street runs onto, as pieces: the stretches clear of every street
         (6 m or more), and between them the street's landing, from the water edge in to where the
@@ -2673,6 +3121,7 @@ class City:
             if replay and replay["trees"][i][2] is not None:h,c=replay["trees"][i][2]
             else:h,c=rng.uniform(6,15),rng.uniform(3.5,7.5)
             if drawn is not None:drawn[i][2]=(h,c)
+            if any(inside(p,k) for k in self.laid_parks):continue
             out.append({"id":f"tree1871_{i}","e":round(e,2),"n":round(n,2),"height_m":round(h,2),"crown_m":round(c,2),"kind":"deciduous","base_m":GRADE})
         if record is not None:record["trees"]=drawn
         # T-3888: trees planted by hand where a landmark's own pictures show them
@@ -2812,6 +3261,7 @@ def keep_street_ids(segments,walks,base_segments,surf=None,base_surf=None):
         x["street_id"]=street[x["street_id"]];x["run"]=run_of[x["run"]]
     ids=[w["id"] for w in walks]
     if len(ids)!=len(set(ids)):raise ValueError("T-3896: two walk surfaces share an id after keeping the base ids")
+    return [number[i] for i in range(len(segments))]
 
 
 def generate():
@@ -2820,7 +3270,7 @@ def generate():
     # T-3896: the North Division's platted streets replace the lattice there;
     # every lot outside it keeps the draws it had before, read from the city
     # laid without them.
-    base=City(plan,north=False);bus,bvs=base.grid()
+    base=City(plan,north=False,parks=False,west=False);bus,bvs=base.grid()
     if (bus,bvs)!=(us,vs):raise ValueError("T-3896: the North Division moved the lattice lines")
     draws={};base.buildings(bus,bvs,record=draws)
     buildings=city.buildings(us,vs,replay=draws)
@@ -2832,7 +3282,23 @@ def generate():
     # the id (and run) it had in the city laid without it; the street furniture and trees are
     # phased off those ids, so they stay where they stood outside the North Side.
     bsegments=base.infrastructure()[3]
-    keep_street_ids(segments,city.walk_surfaces,bsegments,city.segment_surf,base.segment_surf)
+    laid_ids=[x["street_id"] for x in segments]
+    if city.laid_parks:
+        # T-3985: the city as it stood before the parks were laid on their blocks, numbered as
+        # above; the city with them keeps its ids, so a park renumbers no street away from it.
+        ref=City(plan,parks=False);ref.grid()
+        rb=ref.buildings(us,vs,replay=draws);ref.lay_overlays(rb,[])
+        rsegments=ref.infrastructure()[3]
+        rnumber=keep_street_ids(rsegments,ref.walk_surfaces,bsegments,ref.segment_surf,base.segment_surf)
+        keep_street_ids(segments,city.walk_surfaces,rsegments,city.segment_surf,rnumber)
+    else:
+        keep_street_ids(segments,city.walk_surfaces,bsegments,city.segment_surf,base.segment_surf)
+    # T-4015: an arterial's eased ends are listed under the id its segments carry once kept;
+    # two pieces of one trace that keep one base id (Western Avenue north and south of the West
+    # Division) list theirs together.
+    kept_ids={}
+    for old,x in zip(laid_ids,segments):kept_ids.setdefault(old,x["street_id"])
+    city.kept_street_ids=kept_ids
     # T-3751: a generic building never stands on a bridge's deck or its landing.
     def in_approach(b):
         c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
@@ -2873,8 +3339,8 @@ def generate():
         return True
     trees=[t for t in trees if unoccupied(t)]
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
-    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
-    doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":{r["id"]:r["eased"] for r in city.arterial_runs if r.get("eased")},"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
+    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
+    doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":city.easing_by_kept_id(),"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"
     outputs={ROOT/"data/context/1871.json":encoded(doc),OUT/"streets.glb":roads.glb(digest),OUT/"bridges.glb":bridges.glb(digest),OUT/"rail.glb":rail.glb(digest)}

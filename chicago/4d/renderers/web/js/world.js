@@ -27,8 +27,9 @@ import {
   gradeAt, resolveTime, minutesOf, isHorizonReference, publishDaylight, NIGHT_KEY, NIGHT_KEY_COLOR,
   NIGHT_KEY_AZIMUTH, NIGHT_KEY_ELEVATION, LOW_SUN_COLOR, NIGHT_SKY_ZENITH,
   NIGHT_SKY_HORIZON, TWILIGHT_GLOW, DUSK_SKY_ZENITH, DUSK_SKY_HORIZON,
-  SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH,
+  SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade,
 } from './time-of-day.js';
+import { createNightSky } from './night-sky.js';
 
 // T-3921: the clouds' shadows go into three's lit-material chunks before anything
 // compiles (sky-clouds.js installCloudShade; off until the clouds' first picture).
@@ -683,9 +684,10 @@ function mod360(a) { return mod(a, 360); }
  * @param {object} o.datum       data/datum.json
  * @param {boolean} o.lowSpec    smaller shadow map, cheaper env
  * @param {string[]} [o.problems] collector, same list the scene loader writes to
+ * @param {string|null} [o.dataBase] where data/ is published (T-4032: the stars)
  */
 export function createWorld({
-  renderer, scene, sceneJson, datum, lowSpec = false, problems = [],
+  renderer, scene, sceneJson, datum, lowSpec = false, problems = [], dataBase = null,
 }) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -849,6 +851,32 @@ ${SKY_COMPOSITE_GLSL}
     // and a silent fallback to the white sky is exactly the failure this guards.
     console.warn(`[4D Chicago] ${said}`);
   }
+  // THE HAZE AT THE HORIZON FROM THE AIR (the 2026-12-05 playtest, 1812 at 469 ft: "the edge of
+  // the world is a flat grey slab"). The fog takes the ground to the clear sky's own colour at the
+  // horizon (HORIZON_RING), but the clouds since T-3921 brighten the sky there, so from high up the
+  // whole fogged plain ended in a hard straight step against a brighter horizon, and read as the end
+  // of the map. With the eye up (`setEyeAltitude`), a band of the same haze is laid over the sky
+  // from the horizon up, and thickens with height, so the plain fades into it with no step; on
+  // the ground the band is nothing and the sky is the shipped sky to the bit. The colour is the
+  // fog's own, as the renderer hands it to the fog (output space to the screen, working space
+  // into a target), so the two are one colour wherever they meet. The env bake and the horizon
+  // sampler render other scenes and never see it.
+  sky.material.uniforms.uHazeBand = { value: 0 };
+  sky.material.uniforms.uHazeColor = { value: new THREE.Vector3() };
+  sky.material.fragmentShader = sky.material.fragmentShader
+    .replace('uniform float time;', 'uniform float time;\n\t\tuniform float uHazeBand;\n\t\tuniform vec3 uHazeColor;')
+    .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+			if ( uHazeBand > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, uHazeColor, 1.0 - smoothstep( 0.0, uHazeBand, direction.y ) );`);
+  if (!sky.material.fragmentShader.includes('uHazeBand )')) problems.push('world: the sky\'s horizon haze could not be patched; from the air the plain ends in a step');
+  const hazeRGB = new THREE.Color();
+  sky.onBeforeRender = (r, drawn) => {
+    const u = sky.material.uniforms;
+    if (drawn !== scene || !scene.fog || !(hazeBand > 0)) { u.uHazeBand.value = 0; return; }
+    u.uHazeBand.value = hazeBand;
+    scene.fog.color.getRGB(hazeRGB, r.getRenderTarget() ? THREE.ColorManagement.workingColorSpace : r.outputColorSpace);
+    u.uHazeColor.value.set(hazeRGB.r, hazeRGB.g, hazeRGB.b);
+  };
+  let hazeBand = 0;
   sky.material.needsUpdate = true;
   scene.add(sky);
 
@@ -1013,6 +1041,17 @@ ${SKY_COMPOSITE_GLSL}
     problems.push(`world: the clouds could not be made (${err?.message ?? err}); the sky stays clear`);
     clouds = null;
   }
+  // T-4032: the Moon and the naked-eye stars for the date and hour (night-sky.js). Two
+  // draws at night, none by day; the Moon also sets the night key below (applyGrade).
+  let nightSky = null;
+  try {
+    nightSky = createNightSky({
+      renderer, scene, lat: datum.origin_lat, lon: datum.origin_lon, dataBase, problems,
+    });
+  } catch (err) {
+    problems.push(`world: the moon and stars could not be made (${err?.message ?? err}); the night is drawn without them`);
+    nightSky = null;
+  }
 
   scene.environment = envRT.texture;
   scene.environmentIntensity = ENV_INTENSITY;
@@ -1051,6 +1090,9 @@ ${SKY_COMPOSITE_GLSL}
   // of what is drawn, not because the fog itself is green. See the constant for
   // what the green-tinted haze it replaces did to the horizon.
   scene.fog = new THREE.FogExp2(HORIZON_HAZE, sceneJson.id === '1871' ? CITY_HAZE_DENSITY : HAZE_DENSITY);
+  // The density as installed; `setEyeAltitude` only ever thickens it from here.
+  const hazeBaseDensity = scene.fog.density;
+  let hazeAltStep = 0;
 
   // The haze COLOUR is not this constant for long: `aim()` below replaces it
   // every time the view turns far enough, with the colour this scene's own sky
@@ -1165,16 +1207,24 @@ ${SKY_COMPOSITE_GLSL}
     u.value = 0;
     try { return fn(); } finally { u.value = held; }
   };
+  const _keyNight = new THREE.Vector3();
+  const _keyMoon = new THREE.Vector3();
+  let moonNow = { share: 0, up: 0, moon: null };
   function applyGrade() {
-    grade = gradeAt(sun.elevationDeg);
+    // T-4032: the Moon where it stands at this date and hour, and its share of the night
+    // (exactly gradeAt's numbers by day: time-of-day.js moonlitGrade).
+    moonNow = nightSky?.setTime({
+      date: sunDate, time: sunTime, sunAzimuthDeg: sun.azimuthDeg, sunElevationDeg: sun.elevationDeg,
+    }) ?? { share: 0, up: 0, moon: null };
+    grade = moonlitGrade(gradeAt(sun.elevationDeg), moonNow.share);
     sunDirection(sun.azimuthDeg, sun.elevationDeg, skySun);
     sky.material.uniforms.sunPosition.value.copy(skySun).multiplyScalar(45000 * 0.9);
     sky.material.uniforms.nightAmount.value = grade.night;
     sky.material.uniforms.glowAmount.value = grade.glow;
     sky.material.uniforms.nightZenith.value.set(...NIGHT_SKY_ZENITH)
-      .lerp(new THREE.Vector3(...DUSK_SKY_ZENITH), grade.dusk);
+      .lerp(new THREE.Vector3(...DUSK_SKY_ZENITH), grade.dusk).multiplyScalar(grade.moonSky);
     sky.material.uniforms.nightHorizon.value.set(...NIGHT_SKY_HORIZON)
-      .lerp(new THREE.Vector3(...DUSK_SKY_HORIZON), grade.dusk);
+      .lerp(new THREE.Vector3(...DUSK_SKY_HORIZON), grade.dusk).multiplyScalar(grade.moonSky);
     scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift();
     sky.material.uniforms.lowSunSky.value = grade.lowSunSky;
     sky.material.uniforms.floorHorizon.value.set(...SKY_FLOOR_HORIZON).multiplyScalar(grade.skyFloor);
@@ -1189,10 +1239,18 @@ ${SKY_COMPOSITE_GLSL}
       light.color.copy(SUN_COLOR).lerp(lowSun, grade.warm);
       light.intensity = SUN_INTENSITY * grade.sunK;
     } else {
-      keyElevation = NIGHT_KEY_ELEVATION;
-      sunDirection(NIGHT_KEY_AZIMUTH, NIGHT_KEY_ELEVATION, dir);
+      // T-4032: the night key comes from the Moon while it is up (held 3° up for the
+      // shadow map, as the sun is held 1°), from the fixed sky key while it is down,
+      // and its strength follows the Moon's share between the walkable limits.
+      sunDirection(NIGHT_KEY_AZIMUTH, NIGHT_KEY_ELEVATION, _keyNight);
+      if (moonNow.up > 0 && moonNow.moon) {
+        sunDirection(moonNow.moon.azimuthDeg, Math.max(moonNow.moon.elevationDeg, 3), _keyMoon);
+        _keyNight.lerp(_keyMoon, moonNow.up).normalize();
+      }
+      dir.copy(_keyNight);
+      keyElevation = Math.asin(Math.min(1, Math.max(-1, dir.y))) / DEG;
       light.color.copy(nightColor);
-      light.intensity = NIGHT_KEY * grade.nightK;
+      light.intensity = NIGHT_KEY * grade.nightK * grade.moonKey;
     }
     scene.userData.chiSkyFill = FILL_UP.map((v) => v * grade.fillK * fillLift());
     groundMat.color.copy(groundRadianceFor(keyElevation, grade.fillK));
@@ -1220,11 +1278,30 @@ ${SKY_COMPOSITE_GLSL}
     /** sky-clouds.js, or null. */
     get clouds() { return clouds; },
     /** Once a frame, before the draw: the clouds' re-projection and background march. */
-    updateClouds(camera, dt) { clouds?.update(camera, dt, skyHold()); },
+    updateClouds(camera, dt) { clouds?.update(camera, dt, skyHold()); nightSky?.update(camera); },
+    /** T-4032: the Moon and the stars (night-sky.js), or null. */
+    get nightSky() { return nightSky; },
+    /** T-4032: the Moon at the date and hour in force and its share of the night. */
+    get moon() { return moonNow; },
     get sun() { return sun; },
     get direction() { return dir.clone(); },
     /** The sampled horizon sky, or null where the sampler could not read it. */
     get horizonRing() { return ring; },
+    /**
+     * The eye's height over the ground (m), each frame: from 30 m up the haze thickens (to 1.6
+     * times its density by 300 m) and lays its band over the horizon sky (to about six degrees),
+     * so the plain fades out with no edge; below, nothing changes. Stepped, so a steady flight
+     * writes nothing. See THE HAZE AT THE HORIZON FROM THE AIR.
+     */
+    setEyeAltitude(m) {
+      if (!scene.fog) return;
+      const t = Math.min(1, Math.max(0, ((Number(m) || 0) - 30) / 270));
+      const a = Math.round(t * t * (3 - 2 * t) * 20) / 20;
+      if (a === hazeAltStep) return;
+      hazeAltStep = a;
+      scene.fog.density = hazeBaseDensity * (1 + 0.6 * a);
+      hazeBand = a > 0 ? 0.012 + 0.09 * a : 0;
+    },
     /**
      * Point the haze at the sky the visitor is looking at — T-1631, and see
      * HORIZON_RING above for why the fog cannot be one colour.
@@ -1450,6 +1527,7 @@ ${SKY_COMPOSITE_GLSL}
     /** T-3331 — the Time of day's hour, on the date in force. */
     setSunTime(time) { return this.setSun({ time: time || '' }); },
     dispose() {
+      nightSky?.dispose();
       envRT.dispose();
       pmrem.dispose();
       groundGeo.dispose();

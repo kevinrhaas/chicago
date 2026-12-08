@@ -14,6 +14,7 @@ import { iconSvg } from './menu-icons.js';
 import { echoOf } from './asks.js';
 import { readingTabs, forgetAge } from './reading-level.js';
 import { openerOf, giveBack, focusHeading } from './card-a11y.js';
+import { foldAndMove } from './card-move.js';
 import { ownQuestionBox } from './own-question.js';
 
 /**
@@ -46,6 +47,8 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
   shut.textContent = '×';
   shut.setAttribute('aria-label', 'Close the questions');
   head.append(tag, who, shut);
+  // T-3978: the card folds to its head and is moved by it, as the jaunt panel folds.
+  const moves = foldAndMove(card, head, { doc, what: 'questions', before: shut });
   const persona = make('p', 'ask-persona');
   const body = make('div', 'tale-body ask-body');
   const NOTE = 'Reconstructed answers, true to their time, their life and their temper.';
@@ -202,6 +205,7 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
       card.removeAttribute?.('aria-label');
       card.setAttribute('aria-labelledby', who.id);
       card.hidden = false;
+      moves.shown();
       // 2.4.3: focus on the first question; the card's name is read as focus enters it.
       ol.querySelector?.('button')?.focus?.({ preventScroll: true });
       return card;

@@ -150,7 +150,7 @@ async function readField(file) {
   return { meta, arr };
 }
 
-async function loadHeightfield(epoch, apronPath = null) {
+export async function loadHeightfield(epoch, apronPath = null) {
   const epochs = path.join(ROOT, 'data/terrain/epochs');
   const box = await readField(path.join(epochs, epoch, 'heightfield.json'));
   let apron = null;
@@ -216,7 +216,7 @@ export function anchorDeckHeight(row, e, n) {
   return row.deck_surface ? deckHeightAt(row.deck_surface, e, n) : row.walk_surface_m;
 }
 
-async function sceneOutlines(scene) {
+export async function sceneOutlines(scene) {
   const dir = path.join(ROOT, 'data/sidecars', scene);
   const out = [];
   let names = [];
@@ -412,61 +412,64 @@ function selfTest() {
 
 // --- cli ------------------------------------------------------------------- //
 
-const argv = process.argv.slice(2);
-const flag = (name) => argv.includes(name);
-const opt = (name, fallback) => {
-  const i = argv.indexOf(name);
-  return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
-};
+// T-3993: build_goto_places.mjs imports the measurements; the CLI runs only when this file is run.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const argv = process.argv.slice(2);
+  const flag = (name) => argv.includes(name);
+  const opt = (name, fallback) => {
+    const i = argv.indexOf(name);
+    return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
+  };
 
-if (flag('--self-test')) process.exit(selfTest() ? 0 : 1);
+  if (flag('--self-test')) process.exit(selfTest() ? 0 : 1);
 
-const sceneIds = opt('--scene', null) ? [opt('--scene', null)]
-  : (await readdir(path.join(ROOT, 'data/scenes')))
-    .filter((f) => /^[a-z0-9_]+\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')).sort();
-let failed = false;
-const readings = [];
-for (const sceneId of sceneIds) {
-  const reading = await measure({ scene: sceneId });
-  readings.push(reading);
-  const bad = faults(reading);
-  const READING_PATH = readingFor(sceneId);
+  const sceneIds = opt('--scene', null) ? [opt('--scene', null)]
+    : (await readdir(path.join(ROOT, 'data/scenes')))
+      .filter((f) => /^[a-z0-9_]+\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')).sort();
+  let failed = false;
+  const readings = [];
+  for (const sceneId of sceneIds) {
+    const reading = await measure({ scene: sceneId });
+    readings.push(reading);
+    const bad = faults(reading);
+    const READING_PATH = readingFor(sceneId);
 
-  if (flag('--json')) continue;
-  if (!flag('--gate') || bad.length) {
-    const w = (s, n) => String(s).padEnd(n);
-    console.log(`anchors of scene ${reading.scene} on epoch ${reading.epoch}\n`);
-    console.log(`${w('id', 30)}${w('e', 11)}${w('n', 11)}${w('ground', 9)}${w('margin', 9)}stand`);
-    for (const a of reading.anchors) {
-      const stand = !a.inside ? 'OFF THE BOX' : a.aerial ? `aerial +${a.altitude_m} m` : !a.dry ? 'IN THE WATER'
-        : a.inside_a_roof ? `IN ${a.inside_a_roof}` : a.stands_on ? `on ${a.stands_on}`
-          : 'ok';
-      console.log(`${w(a.id, 30)}${w(a.local_e, 11)}${w(a.local_n, 11)}${w(`${a.ground_m} m`, 9)}${w(a.margin_m === null ? `>${MARGIN_MAX_M} m` : `${a.margin_m} m`, 9)}${stand}`);
+    if (flag('--json')) continue;
+    if (!flag('--gate') || bad.length) {
+      const w = (s, n) => String(s).padEnd(n);
+      console.log(`anchors of scene ${reading.scene} on epoch ${reading.epoch}\n`);
+      console.log(`${w('id', 30)}${w('e', 11)}${w('n', 11)}${w('ground', 9)}${w('margin', 9)}stand`);
+      for (const a of reading.anchors) {
+        const stand = !a.inside ? 'OFF THE BOX' : a.aerial ? `aerial +${a.altitude_m} m` : !a.dry ? 'IN THE WATER'
+          : a.inside_a_roof ? `IN ${a.inside_a_roof}` : a.stands_on ? `on ${a.stands_on}`
+            : 'ok';
+        console.log(`${w(a.id, 30)}${w(a.local_e, 11)}${w(a.local_n, 11)}${w(`${a.ground_m} m`, 9)}${w(a.margin_m === null ? `>${MARGIN_MAX_M} m` : `${a.margin_m} m`, 9)}${stand}`);
+      }
+      console.log(`\n${reading.totals.anchors} anchors, southernmost at n ${reading.totals.southernmost_n} m\n`);
     }
-    console.log(`\n${reading.totals.anchors} anchors, southernmost at n ${reading.totals.southernmost_n} m\n`);
-  }
 
-  if (flag('--write')) {
-    await writeFile(path.join(ROOT, READING_PATH), `${JSON.stringify(reading, null, 2)}\n`);
-    console.log(`wrote ${READING_PATH}`);
-  }
-
-  if (flag('--gate')) {
-    const committed = JSON.parse(await readFile(path.join(ROOT, READING_PATH), 'utf8'));
-    const moved = drift(reading, committed);
-    for (const line of bad) console.error(`FAIL  ${sceneId}: ${line}`);
-    for (const line of moved) console.error(`FAIL  ${sceneId}: the committed reading no longer re-derives — ${line}`);
-    if (bad.length || moved.length) {
-      failed = true;
-      continue;
+    if (flag('--write')) {
+      await writeFile(path.join(ROOT, READING_PATH), `${JSON.stringify(reading, null, 2)}\n`);
+      console.log(`wrote ${READING_PATH}`);
     }
-    console.log(`anchor ground, scene ${sceneId} on ${reading.epoch}: ${reading.totals.anchors} anchors, all inside `
-      + 'the box; standing anchors dry and out of a wall, aerial heights valid; the committed reading re-derives.');
+
+    if (flag('--gate')) {
+      const committed = JSON.parse(await readFile(path.join(ROOT, READING_PATH), 'utf8'));
+      const moved = drift(reading, committed);
+      for (const line of bad) console.error(`FAIL  ${sceneId}: ${line}`);
+      for (const line of moved) console.error(`FAIL  ${sceneId}: the committed reading no longer re-derives — ${line}`);
+      if (bad.length || moved.length) {
+        failed = true;
+        continue;
+      }
+      console.log(`anchor ground, scene ${sceneId} on ${reading.epoch}: ${reading.totals.anchors} anchors, all inside `
+        + 'the box; standing anchors dry and out of a wall, aerial heights valid; the committed reading re-derives.');
+    }
   }
-}
-if (flag('--json')) console.log(JSON.stringify(readings.length === 1 ? readings[0] : readings, null, 2));
-if (failed) {
-  console.error('\nAn anchor is a place the app OFFERS. Fix the coordinate, or re-measure with '
-    + '--write when the ground moved under it on purpose.');
-  process.exit(1);
+  if (flag('--json')) console.log(JSON.stringify(readings.length === 1 ? readings[0] : readings, null, 2));
+  if (failed) {
+    console.error('\nAn anchor is a place the app OFFERS. Fix the coordinate, or re-measure with '
+      + '--write when the ground moved under it on purpose.');
+    process.exit(1);
+  }
 }

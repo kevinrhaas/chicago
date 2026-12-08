@@ -1,0 +1,22 @@
+{
+ "structure_id": "cnw_wells_street_depot_1871",
+ "source_id": "nypl_carbutt_193_cnw_depot",
+ "photo": "../../sources/assets/landmarks_1871_t3944/carbutt_193_cnw_depot_left.jpg",
+ "image_px": [
+  380,
+  395
+ ],
+ "principal_px": [
+  190.0,
+  219.9
+ ],
+ "focal_px": 450.0,
+ "eye": [
+  2.27,
+  -72.45,
+  3.95
+ ],
+ "yaw_deg": 22.6,
+ "sky": "overcast",
+ "solve": "Fitted (T-3944, 2026-12-03) to the left half of John Carbutt's No. 193 (NYPL G90F176_016F, the library's 759 px copy, x 0-380). A level camera, principal point at the half's centre column (x 190), solved by least squares on the head house's three visible corners at the water table and at the main cornice (13.0 m over its grade): the south-east corner x 238.8 (y 257.5 and 137.5), the south-west x 167.5 (y 252.5 and 156) and the north-east x 338.8 (y 255 and 142.5), with the focal length held: free, it runs off to a far long lens (the six-bay side and the three-bay end alone cannot fix it). At 590 px (the lens of No. 195, scaled to this copy) the eye stands 12 m in front of the signal posts No. 195 places, which this picture does not show; at 450 px it stands just past them, residual 4.3 px rms (4.1 at 590), and that one is kept: eye 2.27 m north of the shed front's south end and 72.45 m east of it, 3.95 m up (over the tracks' grade; a raised stand or a car's roof), heading 22.6 degrees. The long low shed beside the head house in this picture stands, by the plan No. 195 fixes, further south-west than it shows: the two pictures' camera fits disagree about where the head house stood against the shed. Light: overcast, the walls evenly lit."
+}

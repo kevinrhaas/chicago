@@ -103,6 +103,14 @@ assert.equal(byId['prairie-walk'].querySelectorAll('.jaunt-kept')[0]?.textConten
 assert.equal(byId['no-picture'].querySelectorAll('img').length, 0, 'no held picture: no plate, the family icon stays');
 assert.equal(byId['no-picture'].querySelectorAll('.jaunt-credit').length, 0);
 assert.equal(byId['no-picture'].querySelectorAll('.jaunt-kept').length, 0, 'no keepsake, no badge');
+// The teen playtest (2026-12-05): the closed card is title, one line and minutes (with age
+// and grade small beside them); the group, stops, keepsake and credit open with the card.
+{
+  const surface = byId['prairie-walk'].querySelectorAll('.jaunt-row-body')[0];
+  assert.equal(surface.querySelectorAll('.jaunt-credit').length + surface.querySelectorAll('.jaunt-kept').length + surface.querySelectorAll('.jaunt-family').length, 0,
+    'no credit, keepsake or group on the closed card');
+  assert(byId['prairie-walk'].querySelectorAll('.jaunt-details')[0].querySelectorAll('.jaunt-kept').length === 1, 'the keepsake waits in the opened card');
+}
 const text = byId['prairie-walk'].textContent;
 assert(/Prairie Walk/.test(text) && /Walk the avenue\./.test(text) && /3 stops/.test(text) && /10 min/.test(text),
   `title, premise, stops and minutes: ${text}`);
@@ -127,8 +135,8 @@ assert(/Prairie Walk/.test(text) && /Walk the avenue\./.test(text) && /3 stops/.
   // 2026-11-17: the row is "Your age", each pill the age band its grade band stands for.
   // T-3645: 18+ is a reading age too, always last: each jaunt as first told.
   assert.equal(row.querySelectorAll('.jaunt-grades-label')[0].textContent, 'Your age');
-  assert.deepEqual(pills.map((p) => p.textContent), ['Any', '8–10', '11–13', '14–15', '18+'], 'Any, then the age bands present, youngest first, then 18+');
-  assert.deepEqual(pills.map((p) => p.getAttribute('aria-label')), ['Any age', 'Ages 8–10', 'Ages 11–13', 'Ages 14–15', 'Ages 18 and over']);
+  assert.deepEqual(pills.map((p) => p.textContent), ['Any', '8–10', '11–13', '14–15', 'Adult'], 'Any, then the age bands present, youngest first, then Adult (18+)');
+  assert.deepEqual(pills.map((p) => p.getAttribute('aria-label')), ['Any age', 'Ages 8–10', 'Ages 11–13', 'Ages 14–15', 'Adult']);
   const shown = () => groot.querySelectorAll('.jaunt-card').map((c) => c.dataset.jaunt);
   assert.deepEqual(shown(), ['tour', 'style'], 'no grade picked: each jaunt once, as first told');
   const tags = (id) => groot.querySelectorAll('.jaunt-card').find((c) => c.dataset.jaunt === id).querySelectorAll('.jaunt-grade').map((t) => t.textContent);
@@ -137,10 +145,25 @@ assert(/Prairie Walk/.test(text) && /Walk the avenue\./.test(text) && /3 stops/.
   assert.deepEqual(shown(), ['tour-young', 'style'], 'Ages 8–10: the 3–5 telling, and a jaunt with no 3–5 telling stays');
   assert.equal(pills[1].getAttribute('aria-pressed'), 'true');
   assert.deepEqual(choice.get(), ['8-10'], 'the pill is the reader\'s age: Settings sees it');
-  // T-3645 (owner: "i can add multiple levels to see and then you would see all jaunts"): a second age adds its tellings.
+  // T-3645 (owner: "i can add multiple levels to see"): a second age is added, not switched to.
+  // The teen playtest (2026-12-05: "every jaunt appeared twice"): each jaunt is still listed
+  // ONCE, in the telling for the highest age picked; its other ages are tabs inside its card.
   pills[2].click();
-  assert.deepEqual(shown(), ['tour', 'tour-young', 'style'], 'Ages 8–10 and 11–13: both tellings of the tour, the walk once');
+  assert.deepEqual(shown(), ['tour', 'style'], 'Ages 8–10 and 11–13: each jaunt once, the tour in its 11–13 telling');
   assert.equal(pills[1].getAttribute('aria-pressed'), 'true'); assert.equal(pills[2].getAttribute('aria-pressed'), 'true');
+  {
+    const tour = () => groot.querySelectorAll('.jaunt-card').find((c) => c.dataset.jaunt.startsWith('tour'));
+    const tabs = () => tour().querySelectorAll('.jaunt-tellings')[0]?.querySelectorAll('.reading-tab') ?? [];
+    assert.deepEqual(tabs().map((t) => t.textContent), ['8–10', '11–13'], 'the card holds a tab for each age it is told at');
+    assert.deepEqual(tabs().map((t) => t.getAttribute('aria-selected')), ['false', 'true'], 'the highest age picked is the one shown');
+    assert.equal(groot.querySelectorAll('.jaunt-card').find((c) => c.dataset.jaunt === 'style').querySelectorAll('.jaunt-tellings').length, 0, 'one telling: no tabs');
+    tabs()[0].click();
+    assert.deepEqual(shown(), ['tour-young', 'style'], 'a tab swaps the card to that telling, still listed once');
+    assert(tour().classList.contains('open'), 'and the swapped card stays open');
+    assert.deepEqual(tabs().map((t) => t.getAttribute('aria-selected')), ['true', 'false']);
+    tabs()[1].click();
+    assert.deepEqual(shown(), ['tour', 'style']);
+  }
   const clear = groot.querySelectorAll('.jaunt-clear')[0];
   assert(clear.hidden, 'a picked age is a choice, not a filter to clear');
   pills[1].click(); pills[2].click();
@@ -158,21 +181,25 @@ assert(/Prairie Walk/.test(text) && /Walk the avenue\./.test(text) && /3 stops/.
   const achoice = createReadingChoice({ storage: mem() });
   createJauntMenu({ root: aroot, estimate: () => ({ seconds: 600 }), onStart: () => true, onPreview: () => {}, choice: achoice }).show([grown, ...graded]);
   const apills = aroot.querySelectorAll('.jaunt-grades')[0].querySelectorAll('.jaunt-grade-pill');
-  assert.deepEqual(apills.map((p) => p.textContent), ['Any', '8–10', '11–13', '14–15', '18+'], 'the 18+ pill comes after the age bands');
-  assert.equal(apills[4].title, 'Each jaunt in its 18+ telling, where it has one');
+  assert.deepEqual(apills.map((p) => p.textContent), ['Any', '8–10', '11–13', '14–15', 'Adult'], 'the Adult (18+) pill comes after the age bands');
+  assert.equal(apills[4].title, 'Each jaunt in its full telling, marked Adult, where it has one');
+  assert.equal(apills[0].title, 'Each jaunt in its full telling, marked Adult, where it has one', 'T-4051: Any is the full telling too');
   const ashown = () => aroot.querySelectorAll('.jaunt-card').map((c) => c.dataset.jaunt);
-  assert.deepEqual(ashown(), ['tour', 'style'], 'one card per jaunt: the 18+ telling waits for its pill');
+  // T-4051 (owner, 2026-12-07: "11-13 will be our 'default' telling language but with the most
+  // graphic content"): with no age picked, each jaunt is listed in its full (M) telling.
+  assert.deepEqual(ashown(), ['tour-adults', 'style'], 'one card per jaunt: no age picked lists the full (M) telling');
+  assert.equal(aroot.querySelectorAll('.jaunt-adults')[0].textContent, 'Adult', 'marked Adult, not 18+');
   apills[2].click();
-  assert.deepEqual(ashown(), ['tour', 'style'], 'an age pill leaves the 18+ telling out');
+  assert.deepEqual(ashown(), ['tour', 'style'], 'an age pill leaves the full telling out');
   apills[2].click(); apills[4].click();
   assert.deepEqual(ashown(), ['tour-adults', 'style'], 'the 18+ pill plays each jaunt\'s 18+ telling where it has one, the rest as first told');
   const gcard = aroot.querySelectorAll('.jaunt-card').find((c) => c.dataset.jaunt === 'tour-adults');
-  assert.equal(gcard.querySelectorAll('.jaunt-adults').length, 1, 'its 18+ tag');
+  assert.equal(gcard.querySelectorAll('.jaunt-adults').length, 1, 'its M tag');
   assert.equal(gcard.querySelectorAll('.jaunt-grade').length, 0, 'and no grade or age tag');
   const bchoice = createReadingChoice({ storage: mem() });
   bchoice.set(['18+']);
   createJauntMenu({ root: aroot, estimate: () => ({ seconds: 600 }), onStart: () => true, onPreview: () => {}, choice: bchoice }).show(graded);
-  assert.equal(aroot.querySelectorAll('.jaunt-grade-pill').find((p) => p.textContent === '18+').title, 'Each jaunt as first told', 'with the 18+ tellings unlisted, 18+ reads each jaunt as first told');
+  assert.equal(aroot.querySelectorAll('.jaunt-grade-pill').find((p) => p.textContent === 'Adult').title, 'Each jaunt as first told', 'with the 18+ tellings unlisted, 18+ reads each jaunt as first told');
   assert.deepEqual(ashown(), ['tour', 'style']);
   const one = document.createElement('div');
   createJauntMenu({ root: one, estimate: () => ({ seconds: 600 }), onStart: () => true, onPreview: () => {}, choice: createReadingChoice({ storage: mem() }) }).show([graded[0]]);
@@ -283,6 +310,8 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
       for (const r of once) {
         const tellings = all.filter((x) => (x.version_of || x.id) === (r.version_of || r.id));
         if (g && tellings.some((x) => x.grade_band === g)) assert.equal(r.grade_band, g, `${y}: ${r.id} is the ${g} telling`);
+        // T-4051: with no grade, the full (M) telling where the jaunt has one, else the jaunt itself.
+        else if (!g && tellings.some((x) => x.audience === 'adults')) assert.equal(r.audience, 'adults', `${y}: with no grade, ${r.id} is the full (M) telling`);
         else if (!g) assert(!r.version_of || !tellings.some((x) => !x.version_of), `${y}: with no grade, ${r.id} is the jaunt itself`);
       }
     }
@@ -297,7 +326,8 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
 {
   const { filterJaunts, LISTENS } = await import('../renderers/web/js/jaunt-menu.js');
   const { readFileSync, existsSync } = await import('node:fs');
-  const listed = (p) => new Set((existsSync(new URL(p, import.meta.url)) ? JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8')).jaunts : [])
+  // T-4051: `jaunts_later` are voiced too (after the street talk), and hold the full (M) tellings.
+  const listed = (p) => new Set((existsSync(new URL(p, import.meta.url)) ? (({ jaunts = [], jaunts_later = [] }) => [...jaunts, ...jaunts_later])(JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))) : [])
     .map((e) => (typeof e === 'string' ? e : e.id)));
   const voiced = listed('../data/narration/voices.json'), scored = listed('../data/music/jaunts.json');
   assert.deepEqual(LISTENS.map((l) => l.id), ['narrated', 'music']);
@@ -328,7 +358,9 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
     assert.deepEqual(ids(['11-12']), [], 'an unvoiced telling is not listed as narrated, nor another age\'s in its place');
     assert.deepEqual(ids(['11-12'], []), ['walk-grades-11-12'], 'without the pick the reader still gets their own telling');
     assert.deepEqual(ids(['6-8']), ['walk']); assert.deepEqual(ids(['3-5']), ['walk-grades-3-5']);
-    assert.deepEqual(ids(['3-5', '11-12']).sort(), ['walk-grades-3-5'], 'several ages: each voiced telling of theirs, no other');
+    assert.deepEqual(ids(['3-5', '11-12']).sort(), ['walk-grades-3-5'], 'several ages: the voiced telling of theirs, no other');
+  assert.deepEqual(ids(['3-5', '6-8']), ['walk'], 'several ages, both voiced: the highest, once');
+  assert.deepEqual(ids(['3-5', '11-12'], []), ['walk-grades-11-12'], 'several ages, no Listen pick: the highest, once');
     assert.deepEqual(ids([]), ['walk'], 'no age picked: the jaunt itself, as before');
     for (const y of ['1812', '1904']) {
       const all = JSON.parse(readFileSync(new URL(`../data/sidecars/${y}/jaunts/catalog.json`, import.meta.url), 'utf8')).jaunts;
@@ -370,4 +402,22 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
   createJauntMenu({ root: nroot, estimate: () => ({ seconds: 600 }), onStart: () => true, onPreview: () => {} }).show(heard.slice(0, 2));
   assert.deepEqual(nroot.querySelectorAll('.jaunt-hears-pill').map((p) => p.dataset.listen), ['narrated'], 'no jaunt has music yet: no Music pill');
   console.log('test_nav_jaunt_cards: a Listen row filters to narrated jaunts (and music, once a jaunt has it)');
+}
+
+// ---- The teen playtest (2026-12-05: "22 jaunts and no start here"): one or two Start here
+// picks lead each year's list, taken from the order it already has (menu_rank, else featured).
+{
+  const { filterJaunts, oneTellingEach, startHere, START_HERE } = await import('../renderers/web/js/jaunt-menu.js');
+  const { readFileSync } = await import('node:fs');
+  for (const y of ['1812', '1835', '1871', '1904']) {
+    const all = JSON.parse(readFileSync(new URL(`../data/sidecars/${y}/jaunts/catalog.json`, import.meta.url), 'utf8')).jaunts;
+    const byId = new Map(all.map((r) => [r.id, r]));
+    const list = oneTellingEach(filterJaunts(all), ['6-8']);
+    const picks = startHere(list, (r) => byId.get(r.version_of));
+    assert(picks.size >= 1 && picks.size <= START_HERE, `${y}: one or two Start here picks (${[...picks]})`);
+    const lead = (r) => (r.version_of && byId.get(r.version_of)) || r;
+    for (const id of picks) { const r = lead(byId.get(id)); assert(Number.isInteger(r.menu_rank) || r.featured === true, `${y}: ${id} is ranked or featured, never invented`); }
+    assert(picks.has(list[0].id), `${y}: the list's first row is a Start here pick`);
+  }
+  console.log('test_nav_jaunt_cards: Start here leads each year, from the ranking it already has');
 }

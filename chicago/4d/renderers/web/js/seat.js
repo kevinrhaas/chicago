@@ -61,6 +61,44 @@ const RUNG_LABEL = {
   unplaceable: () => 'Not seated in this town',
 };
 
+/**
+ * The seat said plainly, for a visitor outside Expert (the teen playtest, 2026-12-05: "Seated at
+ * a named roof — the strongest rung this ladder has" read as lab talk). The ladder's own words
+ * stay, marked for Expert; this says the same claim in a sentence, never a stronger one: a roof
+ * seated at `inferred` is where the records point, not what we know, and a dealt roof is ours.
+ */
+export function plainSeat(row) {
+  const firm = row?.kind === 'business';
+  const where = (s) => String(s ?? '').trim();
+  switch (row?.rung) {
+    case 'structure':
+      if (row.tier === 'attested') return firm ? 'We know which building it was in.' : 'We know which house they lived in.';
+      if (row.tier === 'inferred') return firm ? 'The records point to the building it was in.' : 'The records point to the house they lived in.';
+      return firm ? 'Our best guess at the building it was in.' : 'Our best guess at the house they lived in.';
+    case 'lot': return firm ? 'We know which lot it stood on, not the building.' : 'We know which lot they lived on, not the house.';
+    case 'face': return where(row.reach_value) ? `It was on ${where(row.reach_value)}. We don't know which building.` : 'We know the street, not the building.';
+    case 'owed': return 'The records name a building we have not built yet.';
+    case 'division_band':
+    case 'policy_only': {
+      const part = where(row.reach_value || (row.rung === 'division_band' ? row.division : ''));
+      const first = row.rung === 'division_band' && part
+        ? `The records only say the ${part} part of town.` : 'No record says where they lived.';
+      return row.dealt_roof ? `${first} We placed them in a likely house.` : first;
+    }
+    case 'unplaceable':
+      return firm ? "The records don't say where it was." : 'The records put them outside the town.';
+    default: return firm ? "The records don't say where it was." : "The records don't say where they lived.";
+  }
+}
+
+/** The way to the seat, plainly (Expert keeps `seatVerb` / `dealtVerb`). */
+export function plainVerb(row, dealt = false) {
+  const firm = row?.kind === 'business';
+  if (dealt) return 'Go to the house we placed them in';
+  if (row?.rung === 'face') return 'Go to a building on that street';
+  return firm ? 'Go to the building' : 'Go to their house';
+}
+
 export function rungLabel(row) {
   const known = RUNG_LABEL[row.rung];
   if (known) return known(row);
@@ -169,10 +207,11 @@ export function seatHtml(row, { title = null, goable = false, extraClass = '' } 
     ? `<button type="button" class="people-go biz-go seat-go${dealt ? ' seat-go-dealt' : ''}" data-go="seat"
         data-structure="${escapeHtml(target.id)}"
         title="${escapeHtml(row.replaceable_by ? `Would move it up the ladder: ${row.replaceable_by}` : '')}">
-        <span class="people-go-verb">${escapeHtml(dealt ? dealtVerb(row) : seatVerb(row))}</span>
+        <span class="people-go-verb" data-visitor-only>${escapeHtml(plainVerb(row, dealt))}</span>
+        <span class="people-go-verb" data-researcher>${escapeHtml(dealt ? dealtVerb(row) : seatVerb(row))}</span>
         <span class="people-go-title">${escapeHtml(title || target.id)}</span>${
   substitutable
-    ? `<span class="seat-go-sub">${dealt
+    ? `<span class="seat-go-sub" data-visitor-only>${dealt ? 'Our choice, not a record' : 'A stand-in, not the real address'}</span><span class="seat-go-sub" data-researcher>${dealt
       ? 'the policy\u2019s deal, not a reading \u2014 substitutable'
       : 'housing, not a reading \u2014 substitutable'}</span>`
     : ''}</button>`
@@ -180,9 +219,12 @@ export function seatHtml(row, { title = null, goable = false, extraClass = '' } 
   const owed = row.owed_to
     ? `<span class="people-seat-owed">The seat is owed to ${escapeHtml(row.owed_to)}.</span>`
     : '';
+  // The plain sentence for a visitor; the ladder's rung, words and next step for Expert
+  // (researcher.js: both are in the page, one attribute shows one or the other).
   return `${button}<p class="people-seat${extraClass ? ` ${extraClass}` : ''}" data-rung="${escapeHtml(row.rung)}">
-      <span class="people-seat-rung">${escapeHtml(rungLabel(row))}</span>
-      <span class="people-seat-words">${escapeHtml(row.words)} ${owed}</span>
-      <span class="people-seat-next">Would move it up the ladder: ${escapeHtml(row.replaceable_by)}.</span>${
-  dealtHtml(row)}</p>`;
+      <span class="people-seat-plain" data-visitor-only>${escapeHtml(plainSeat(row))}</span>
+      <span class="people-seat-rung" data-researcher>${escapeHtml(rungLabel(row))}</span>
+      <span class="people-seat-words" data-researcher>${escapeHtml(row.words)} ${owed}</span>
+      <span class="people-seat-next" data-researcher>Would move it up the ladder: ${escapeHtml(row.replaceable_by)}.</span>${
+  dealtHtml(row).replace('<span class="people-seat-dealt"', '<span class="people-seat-dealt" data-researcher')}</p>`;
 }

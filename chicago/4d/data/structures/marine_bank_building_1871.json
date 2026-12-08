@@ -1,0 +1,481 @@
+{
+  "id": "marine_bank_building_1871",
+  "name": "Marine Bank Building, Lake and LaSalle Streets",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "bank",
+    "confidence": "attested",
+    "sources": [
+      "jevne_almini_1866_marine_bank_plate",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "J. Young Scammon's Marine Bank (the Marine Company of Chicago from 1863) and the Chicago Marine & Fire Insurance Co., with offices above (the plate's lettering; Andreas vol. 2, the banking chapter: 'MARINE BANK - Lake, corner of LaSalle Street'; Edwards 1871: the Marine Company of Chicago, 156 Lake; the Mechanics' National Bank, J. Young Scammon president, 154 Lake)."
+  },
+  "built": {
+    "value": 1856,
+    "confidence": "reconstructed",
+    "sources": [
+      "jevne_almini_1866_marine_bank_plate"
+    ],
+    "note": "Standing when the block from LaSalle to Clark Street was raised in 1858-1859 (the letterpress), 'one of the first of the large business houses built of' Illinois marble. The year of building is not read in the sources; 1856 stands for 'before 1858'."
+  },
+  "research_note": "THE MARINE BANK BUILDING, built by T-3955 for the 1871 scene to the plate 'Marine Bank Building' in Jevne & Almini's Chicago Illustrated (1866-1867) and Sheahan's letterpress to it: 'It is at the north-east corner of LaSalle and Lake Streets ... constructed of Illinois marble', drawn from the south-west with Link's iron building (Coolbaugh's bank, which Andreas also puts on the north-west corner of Lake and LaSalle) on the plate's left. Edwards' 1871 list of buildings prints 'Lake, se. cor. LaSalle'; the plate, the letterpress and the directory's own even numbers for the bank's tenants (154 and 156 Lake, the north side on the 1871 numbering) put it on the north-east corner, and the 'se.' is taken as a misprint. Its 14.1 m front on Lake Street, 22.2 m side on LaSalle Street and 23 m height to the cornice are read through the plate's solved camera, scaled by LaSalle Street's 20 m width between the bank and Link's building; the directory's two numbers (154-156) on a face numbered about 7.7 m a number agree with the front. It replaces the generated fronts on the corner.",
+  "phases": [
+    {
+      "id": "bank_1858_1871",
+      "documented_range": {
+        "from": "1858-01-01",
+        "to": "1871-10-09",
+        "confidence": "inferred",
+        "sources": [
+          "jevne_almini_1866_marine_bank_plate",
+          "andreas_1885_v2"
+        ],
+        "note": "Standing by the raising of the block in 1858-1859 (the letterpress); burned in the fire of 9 October 1871 (Andreas prints its ruins)."
+      },
+      "position": {
+        "utm_e": 447537.92,
+        "utm_n": 4637295.42,
+        "rotation_deg": 0.0,
+        "symbolic_location": "North-east corner of Lake and LaSalle Streets, its front on Lake Street's north building line and its side on LaSalle Street's east building line.",
+        "confidence": "inferred",
+        "sources": [
+          "jevne_almini_1866_marine_bank_plate",
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "The footprint's origin is the corner, local E 465.22 N -100.38: LaSalle Street's east building line (centre E 455.22, half-width 10.0 m) on Lake Street's north building line (centre N -112.58, half-width 12.2 m), the 1871 plan's lines as data/context/1871/directory_fronts.json carries them. The plate's camera solves to Lake Street south of the corner and west of LaSalle Street's centre, as the letterpress says the view was taken 'from the south-west'.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner the letterpress names; no traced footprint of the bank is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            14.1,
+            0
+          ],
+          [
+            14.1,
+            22.2
+          ],
+          [
+            0,
+            22.2
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "jevne_almini_1866_marine_bank_plate"
+        ],
+        "note": "The 14.1 m front and 22.2 m side as the plate's solved camera reads them (the LaSalle side the plate draws whole, to its brown neighbour)."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "attested",
+            "sheet": "marine_bank_building_1871",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "Andreas prints the bank's ruins (vol. 2, plate 'Ruins, Marine Bank', p. 632); its walls are left standing, as that plate draws ruins of the kind."
+            },
+            "blocks": [
+              {
+                "name": "the Marine Bank Building, Illinois marble, four storeys over a basement of shop windows",
+                "box": [
+                  0.0,
+                  0.0,
+                  14.1,
+                  22.2
+                ],
+                "storeys": [
+                  2.8,
+                  5.0,
+                  4.6,
+                  4.3,
+                  6.3
+                ],
+                "wall": "marble",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ],
+                "belts": [
+                  1,
+                  2
+                ],
+                "water_table": 0.3,
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 1.1,
+                  "brackets": 0.8
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "note": "Four bays of paired arched windows (two lights to a bay) on Lake Street and eight single arched bays on LaSalle Street, arched windows in the ground storey, the basement's shop windows at the raised street, a lettered band over the ground storey and a deep bracketed cornice, as the plate draws them; sizes through its solved camera.",
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "at": [
+                        2.4,
+                        5.2,
+                        8.3,
+                        11.6
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 1.8,
+                        "h": 2.0,
+                        "sill": 0.2,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.4,
+                        "h": 3.6,
+                        "sill": 0.5,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.88,
+                        "h": 3.1,
+                        "sill": 0.7,
+                        "hood": "arch",
+                        "bays": {
+                          "at": [
+                            1.78,
+                            3.02,
+                            4.58,
+                            5.82,
+                            7.68,
+                            8.92,
+                            10.98,
+                            12.22
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.88,
+                        "h": 3.1,
+                        "sill": 0.6,
+                        "hood": "arch",
+                        "bays": {
+                          "at": [
+                            1.78,
+                            3.02,
+                            4.58,
+                            5.82,
+                            7.68,
+                            8.92,
+                            10.98,
+                            12.22
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.88,
+                        "h": 2.8,
+                        "sill": 0.5,
+                        "hood": "arch",
+                        "bays": {
+                          "at": [
+                            1.78,
+                            3.02,
+                            4.58,
+                            5.82,
+                            7.68,
+                            8.92,
+                            10.98,
+                            12.22
+                          ]
+                        }
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          2
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_flat",
+                        "w": 2.0,
+                        "h": 2.75,
+                        "sill": 0.0,
+                        "hood": "none"
+                      },
+                      {
+                        "bays": [
+                          2
+                        ],
+                        "storeys": [
+                          1
+                        ],
+                        "kind": "door_round",
+                        "w": 2.0,
+                        "h": 4.2,
+                        "sill": 0.0,
+                        "hood": "arch"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "at": [
+                        2.5,
+                        6.6,
+                        8.6,
+                        10.7,
+                        13.2,
+                        15.4,
+                        17.5,
+                        20.4
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 1.6,
+                        "h": 2.0,
+                        "sill": 0.2,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.3,
+                        "h": 3.6,
+                        "sill": 0.5,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 3.1,
+                        "sill": 0.7,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 3.1,
+                        "sill": 0.6,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.8,
+                        "sill": 0.5,
+                        "hood": "arch"
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 4.9,
+                        "w": 0.6,
+                        "proj": 0.12,
+                        "joints": false
+                      },
+                      {
+                        "s": 18.8,
+                        "w": 0.6,
+                        "proj": 0.12,
+                        "joints": false
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "E": "blank"
+                }
+              }
+            ],
+            "porches": [
+              {
+                "block": 0,
+                "face": "S",
+                "s0": 6.85,
+                "s1": 9.75,
+                "h": 6.9,
+                "depth": 0.7,
+                "columns": 2,
+                "column_r": 0.22,
+                "capitals": true,
+                "slab": 0.7,
+                "material": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ]
+              }
+            ],
+            "face_boxes": [
+              {
+                "name": "the lettered band over the ground storey, Lake Street",
+                "block": 0,
+                "face": "S",
+                "s0": -0.05,
+                "s1": 14.15,
+                "z0": 7.75,
+                "z1": 8.55,
+                "d0": 0.0,
+                "d1": 0.14,
+                "material": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ]
+              },
+              {
+                "name": "the lettered band over the ground storey, LaSalle Street",
+                "block": 0,
+                "face": "W",
+                "s0": -0.05,
+                "s1": 22.25,
+                "z0": 7.75,
+                "z1": 8.55,
+                "d0": 0.0,
+                "d1": 0.14,
+                "material": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ]
+              },
+              {
+                "name": "the frieze under the cornice, Lake Street",
+                "block": 0,
+                "face": "S",
+                "s0": -0.05,
+                "s1": 14.15,
+                "z0": 21.4,
+                "z1": 22.1,
+                "d0": 0.0,
+                "d1": 0.18,
+                "material": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ]
+              },
+              {
+                "name": "the frieze under the cornice, LaSalle Street",
+                "block": 0,
+                "face": "W",
+                "s0": -0.05,
+                "s1": 22.25,
+                "z0": 21.4,
+                "z1": 22.1,
+                "d0": 0.0,
+                "d1": 0.18,
+                "material": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ]
+              }
+            ],
+            "lettered": [
+              {
+                "board": "insurance",
+                "line": [
+                  [
+                    -0.16,
+                    21.0
+                  ],
+                  [
+                    -0.16,
+                    1.2
+                  ]
+                ],
+                "z": [
+                  7.85,
+                  8.45
+                ],
+                "d": 0.0,
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ],
+                "note": "CHICAGO MARINE & FIRE INSURANCE CO. along the LaSalle Street band, as the plate letters it."
+              },
+              {
+                "board": "marine_bank",
+                "line": [
+                  [
+                    6.95,
+                    -0.72
+                  ],
+                  [
+                    9.65,
+                    -0.72
+                  ]
+                ],
+                "z": [
+                  6.98,
+                  7.52
+                ],
+                "d": 0.0,
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ],
+                "note": "MARINE BANK on the door's entablature, as the plate letters it."
+              },
+              {
+                "board": "marine_bank",
+                "line": [
+                  [
+                    1.0,
+                    -0.16
+                  ],
+                  [
+                    3.8,
+                    -0.16
+                  ]
+                ],
+                "z": [
+                  7.85,
+                  8.4
+                ],
+                "d": 0.0,
+                "confidence": "attested",
+                "sources": [
+                  "jevne_almini_1866_marine_bank_plate"
+                ],
+                "note": "MARINE BANK on the Lake Street band over the first bay, as the plate letters it."
+              }
+            ],
+            "note": "The bank read off the plate 'Marine Bank Building' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/marine_bank_building_1871/), with Sheahan's letterpress for its corner (the north-east corner of LaSalle and Lake Streets) and its stone (Illinois marble). Reconstructed: its north and east walls (party walls against the neighbours, drawn blank), its depth beyond the side the plate draws, its roof, the colour of the stone. Not drawn: the small boards hung in the ground storey's piers, which are not legible.",
+            "sources": [
+              "jevne_almini_1866_marine_bank_plate",
+              "andreas_1885_v2"
+            ]
+          },
+          "confidence": "attested",
+          "sources": [
+            "jevne_almini_1866_marine_bank_plate"
+          ],
+          "note": "Built to the plate and its letterpress; see the research note and L-1871-missing-buildings-3955."
+        }
+      }
+    }
+  ]
+}

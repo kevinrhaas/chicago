@@ -22,8 +22,10 @@
  */
 import * as THREE from 'three';
 import { patchSeason } from './season.js';
+import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
+import { openingParts, archOutline } from './landmark-openings.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
@@ -55,11 +57,14 @@ function touches(a, b) {
  * outward normals: a box's lid and four walls, a gable's two slopes and two ends, a
  * pyramid's four faces, a cylinder's walls and lid.
  */
-function faces(shape, w, h, d, segs) {
+function faces(shape, w, h, d, segs, under = false) {
   const x = w / 2, z = d / 2;
   if (shape === 'box') {
     return [
       { n: [0, 1, 0], p: [[-x, h, -z], [x, h, -z], [x, h, z], [-x, h, z]] },
+      // T-4040: a box raised off the ground (a cornice, a string course, a hall over its shops)
+      // shows its underside; without it the sky showed through every overhang as a pale strip
+      ...(under ? [{ n: [0, -1, 0], p: [[-x, 0, -z], [-x, 0, z], [x, 0, z], [x, 0, -z]] }] : []),
       { n: [0, 0, -1], p: [[-x, 0, -z], [x, 0, -z], [x, h, -z], [-x, h, -z]] },
       { n: [0, 0, 1], p: [[x, 0, z], [-x, 0, z], [-x, h, z], [x, h, z]] },
       { n: [-1, 0, 0], p: [[-x, 0, z], [-x, 0, -z], [-x, h, -z], [-x, h, z]] },
@@ -99,6 +104,41 @@ function faces(shape, w, h, d, segs) {
   return [];
 }
 
+/**
+ * Kevin 2026-12-06: an opening's thin piece (landmark-openings.js) is drawn by its two broad
+ * faces alone, four triangles: its lid and its ends are a few centimetres, never seen.
+ */
+function thinFaces(w, h, d, shape = 'box') {
+  const x = w / 2, z = d / 2;
+  if (shape === 'arch' || shape === 'parch') {
+    // an arch's head (landmark-openings.js): its curve's two faces, fanned from a springing point
+    const out = archOutline(shape, Math.max(w, d), h);
+    if (w <= d) return [-1, 1].map((sg) => ({ n: [sg, 0, 0], p: out.map(([s, t]) => [sg * x, t, s]) }));
+    return [-1, 1].map((sg) => ({ n: [0, 0, sg], p: out.map(([s, t]) => [s, t, sg * z]) }));
+  }
+  if (w <= d) {
+    return [
+      { n: [-1, 0, 0], p: [[-x, 0, z], [-x, 0, -z], [-x, h, -z], [-x, h, z]] },
+      { n: [1, 0, 0], p: [[x, 0, -z], [x, 0, z], [x, h, z], [x, h, -z]] },
+    ];
+  }
+  return [
+    { n: [0, 0, -1], p: [[-x, 0, -z], [x, 0, -z], [x, h, -z], [-x, h, -z]] },
+    { n: [0, 0, 1], p: [[x, 0, z], [-x, 0, z], [-x, h, z], [x, h, z]] },
+  ];
+}
+
+/**
+ * Kevin 2026-12-06 (Metropolitan Hall, "a big block"): the windows, doors and trim of the
+ * landmarks' walls are their own meshes, cut in OPENING_CELL_M cells and drawn within
+ * OPENING_REACH_M of the eye, measured in three dimensions (so a view from high over the city
+ * draws only the walls near under it): a window a few pixels high past it, the wall's own
+ * photographed brick reads the same. They
+ * cast no shadow (they stand a few centimetres off their wall).
+ */
+const OPENING_CELL_M = 250;
+const OPENING_REACH_M = { full: 700, balanced: 450, light: 260 };
+
 /* -------------------------------------------------------------------------- */
 /* the working ground (T-3871)                                                */
 /* -------------------------------------------------------------------------- */
@@ -123,6 +163,20 @@ function faces(shape, w, h, d, segs) {
  * season's snow as a yard does (patchSeason, kind GROUND_SNOW_KIND).
  */
 const GROUND_LIFT_M = 0.015;
+/**
+ * The order the working ground draws in (the owner, 2026-12-04, 1871 by the North Division's
+ * docks: "a big square flashing ground when you walk it flickers"). street-surfaces-1871.js lays
+ * the business blocks' yard ground over whole rectangles of blocks (YARD_GROUND), and its North
+ * Division box runs down to the river over the docks' ground here, 3 mm under it. The yard is a
+ * decal that writes no depth, pulled harder toward the eye than this ground; drawn after it (at
+ * order 9.5) it lost to the docks within some 20 m and beat them past that, so the line between
+ * dock and yard went with the walker and the square flashed. The yard now draws before this
+ * ground (street-surfaces-1871.js DRESS_ORDER.yard, 0.1, after the terrain at 0) and this ground
+ * after it, so where a working ground lies the yard is under it at every distance; the ways
+ * (WAYS_RENDER_ORDER) and the streets (10) still draw over both. tools/test_ground_decal_order_1871.mjs.
+ */
+export const GROUND_RENDER_ORDER = 0.2;
+export const WAYS_RENDER_ORDER = 1;
 // T-3888: a kind with a `layer` lies that many steps over the plain ground, so a path, a coal
 // heap's spread or a ball field's diamond reads over the yard or the turf it is laid on without
 // cutting a hole in it; the top layer stays under the tracks.
@@ -132,6 +186,27 @@ const LANE_LIFT_M = 0.019;        // a lane over its yard, its ruts just over it
 const TRACK_WIDTH_M = 2.6;        // the ties' length, which is what a track reads as from above
 const GROUND_EDGE_M = { full: 40, balanced: 56, light: 80 };
 const GROUND_CELL_M = 500;        // the ground is drawn in cells this wide, each culled on its own
+const GROUND_CELL_LIGHT_M = 250;  // T-4001: and this wide at `light` in 1871
+/**
+ * T-4001 (the owner's phone, 2026-12-04): at `light` a ground cell draws only within this many
+ * metres of the eye, and that much more for every metre the eye is over 20 m (six to one, so the
+ * air view keeps its yards). On foot past it the yards, lots and verges lie at a grazing angle a
+ * pixel or two deep over the terrain's own colour, and at the downtown stands they were some
+ * 300,000-350,000 of a phone's triangles. `full` and `balanced` draw every cell in view, and
+ * so does every other scene (1904's stock yards are a far view by design).
+ */
+const GROUND_REACH_M = { light: 500 };
+const GROUND_REACH_RISE = 6;
+// T-4001: at `light` in 1871 a landmark cell further than this is not drawn: the stock yards seen
+// from State Street, half lost in the haze, were 12,000 of a phone's triangles at its worst stand.
+const LANDMARK_REACH_LIGHT_M = 6000;
+// T-4007: and a low landmark (a works, a church without a spire, a hall: its top under
+// LANDMARK_LOW_TOP_M) at `light` in 1871 is not drawn past this: the four hundred the directory
+// placed stand a few pixels high across the South and West Sides from downtown.
+const LANDMARK_LOW_TOP_M = 22;
+const LANDMARK_LOW_REACH_LIGHT_M = 900;
+const LANDMARK_REACH_RISE = 20;   // and this much further for every metre the eye is over 20 m (the air view keeps them)
+const VIEW_PAD_M = 8;             // T-4001: a cell's box padded this much before it is held to the view (the eye has moved for the frame)
 const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
 const GROUND_BEND_M = 0.08;
 // T-3915: a triangle the terrain stands more than this over is halved, down to GROUND_RISE_FINE_M;
@@ -648,7 +723,57 @@ function indexedGround(pos, col, lay) {
   return geo;
 }
 
-function groundMaterial(confidence, ways = false, detail = 'full') {
+/**
+ * T-4001: one indexed mesh cut into `cellM` cells by where each triangle's middle lies, one mesh a
+ * cell with the same material, order and attributes (corners copied to the cells that use them),
+ * so the view can leave out the cells it does not hold. Returns the mesh itself if it is one cell.
+ */
+function emptyGeometry(geo) {
+  geo.dispose();
+  for (const name of Object.keys(geo.attributes)) geo.deleteAttribute(name);
+  geo.setIndex(null);
+}
+
+function splitCells(mesh, cellM) {
+  const g = mesh.geometry; const index = g.index?.array; const P = g.attributes.position?.array;
+  if (!index || !P) return [mesh];
+  const cells = new Map();
+  for (let t = 0; t < index.length; t += 3) {
+    const a = index[t] * 3, b = index[t + 1] * 3, c = index[t + 2] * 3;
+    const key = `${Math.floor((P[a] + P[b] + P[c]) / 3 / cellM)},${Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / cellM)}`;
+    let list = cells.get(key); if (!list) cells.set(key, list = []);
+    list.push(t);
+  }
+  if (cells.size < 2) return [mesh];
+  const out = [];
+  for (const [key, list] of cells) {
+    const remap = new Map(); const order = []; const ni = new Uint32Array(list.length * 3);
+    list.forEach((t, k) => {
+      for (let j = 0; j < 3; j++) {
+        const v = index[t + j]; let m = remap.get(v);
+        if (m === undefined) { m = order.length; remap.set(v, m); order.push(v); }
+        ni[k * 3 + j] = m;
+      }
+    });
+    const geo = new THREE.BufferGeometry();
+    for (const [name, attr] of Object.entries(g.attributes)) {
+      const n = attr.itemSize; const src = attr.array; const dst = new src.constructor(order.length * n);
+      order.forEach((v, k) => { for (let j = 0; j < n; j++) dst[k * n + j] = src[v * n + j]; });
+      geo.setAttribute(name, new THREE.BufferAttribute(dst, n, attr.normalized));
+    }
+    geo.setIndex(new THREE.BufferAttribute(order.length < 65536 ? Uint16Array.from(ni) : ni, 1));
+    geo.computeBoundingSphere(); geo.computeBoundingBox();
+    geo.userData = { ...g.userData };
+    const cell = new THREE.Mesh(geo, mesh.material);
+    cell.name = `${mesh.name}:${key}`; cell.renderOrder = mesh.renderOrder;
+    cell.castShadow = mesh.castShadow; cell.receiveShadow = mesh.receiveShadow;
+    cell.userData = { ...mesh.userData, triangles: list.length };
+    out.push(cell);
+  }
+  return out;
+}
+
+function groundMaterial(confidence, ways = false, detail = 'full', muddy = false) {
   // The ways are drawn after the ground, pulled further toward the eye and without writing
   // depth, so each piece lies over the last in the order laid (frontage, lane, ruts, track):
   // millimetre lifts alone are lost to the depth buffer at a bird's-eye distance.
@@ -672,11 +797,20 @@ float chiYardNoise(vec2 p) {
     diffuseColor.rgb *= 0.8 + 0.4 * chiYard;
     // a feathered edge (vertex alpha under 1) frays against blotchy noise; opaque otherwise
     float chiFray = chiYardNoise(vChiYardXZ * 0.09) * 0.7 + chiYardNoise(vChiYardXZ * 0.55) * 0.3;
-    if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;
+    ${muddy ? `// T-4025 (the owner's survey, 2026-12-06: a green and yellow grass patch on the South Water
+    // wharf planks): in 1871 a dock or a yard frays into the trodden mud of the town round it, not into
+    // the prairie's sward; only its last metre or two frays to the ground under it
+    float chiMud = texture(uPhotoStrip, vec3(vChiYardXZ / 2.6, 7.0), 2.5).r;   // its patches, not its grit
+    if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) {
+      if (diffuseColor.a < chiFray * 0.3) discard;
+      float chiRut = chiYardNoise(vec2(vChiYardXZ.x * 0.35, vChiYardXZ.y * 2.2));
+      diffuseColor.rgb = vec3(0.165, 0.12, 0.078) * (0.7 + 0.6 * chiYard) * (0.55 + 0.9 * chiMud) * (0.85 + 0.3 * chiRut);
+      photoLayerK = -1.0;
+    }` : 'if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;'}
     diffuseColor.a = 1.0;
   }`);
   };
-  material.customProgramCacheKey = () => 'chicago4d-context-grounds';
+  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025' : ''}`;
   // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
   patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);
@@ -753,6 +887,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     kept.push(L);
   }
   const pos = []; const nor = []; const col = []; const idx = []; const ranges = []; const lay = [];
+  const main = { pos, nor, col, idx, lay };
+  // Kevin 2026-12-06: the walls' openings, laid apart from the masses (OPENING_CELL_M cells)
+  const oArr = { pos: [], nor: [], col: [], idx: [], lay: [] }; const oRanges = [];
   const dressMeshes = []; const dressCensus = [];
   for (const L of kept) {
     const t = (L.bearing * Math.PI) / 180;
@@ -761,7 +898,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const base = L.kind === 'pier' ? WATER_Y - 1.0
       : Math.min(...L.pts.map(([e, n]) => groundH(e, n)), groundH(L.e, L.n)) - 0.2;
     const jitter = ((Math.sin(L.e * 12.9898 + L.n * 78.233) * 43758.5453) % 1) * 0.05;
-    const first = idx.length / 3;
+    const first = idx.length / 3; const vFirst = pos.length / 3;
     // the main mass: the tallest part of real plan area (a nave, the bins, a shop), which the
     // fire treats as the building's body; its spire or stack falls with it
     let body = null;
@@ -772,32 +909,46 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       for (const m of dressed.meshes) { m.userData.landmarkRecord = L; dressMeshes.push(m); }
       dressCensus.push({ id: L.id, ...dressed.census });
     }
-    for (const p of dressed ? [] : L.parts) {
+    const emit = (A, p, thin) => {
       const [shape, dx, dz, y0, w, h, d, mat] = p;
-      if (detail === 'light' && mat.startsWith('stock')) continue;   // T-3874: the yards' stock, a far speck on a weak machine
-      if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };
       const c = colourOf(mat, jitter);
       const cr = Math.min(255, Math.round(c.r * 255)); const cg = Math.min(255, Math.round(c.g * 255)); const cb = Math.min(255, Math.round(c.b * 255));
       const photo = massPhotoLayer(mat);
-      for (const f of faces(shape, w, h, d, segs)) {
-        const v0 = pos.length / 3;
+      const { pos: P, nor: N, col: C, idx: I, lay: Y } = A;
+      for (const f of (thin ? thinFaces(w, h, d, shape) : faces(shape, w, h, d, segs, shape === 'box' && y0 > 0.25))) {
+        const v0 = P.length / 3;
         // the builder's frame (x across = v, z along = u) into world (x = e, z = -n)
         const wn = [f.n[0] * v[0] + f.n[2] * u[0], f.n[1], -(f.n[0] * v[1] + f.n[2] * u[1])];
         for (const [px, py, pz] of f.p) {
           const lx = px + dx; const lz = pz + dz;
-          pos.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
-          nor.push(wn[0], wn[1], wn[2]);
-          col.push(cr, cg, cb);
-          lay.push(photo);
+          P.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
+          N.push(wn[0], wn[1], wn[2]);
+          C.push(cr, cg, cb);
+          Y.push(photo);
         }
         // a fan, wound counter-clockwise as seen from outside (the frame change mirrors it)
         for (let k = 1; k < f.p.length - 1; k++) {
           const a = v0; const b = v0 + k; const c2 = v0 + k + 1;
-          const ax = pos[b * 3] - pos[a * 3]; const ay = pos[b * 3 + 1] - pos[a * 3 + 1]; const az = pos[b * 3 + 2] - pos[a * 3 + 2];
-          const bx = pos[c2 * 3] - pos[a * 3]; const by = pos[c2 * 3 + 1] - pos[a * 3 + 1]; const bz = pos[c2 * 3 + 2] - pos[a * 3 + 2];
+          const ax = P[b * 3] - P[a * 3]; const ay = P[b * 3 + 1] - P[a * 3 + 1]; const az = P[b * 3 + 2] - P[a * 3 + 2];
+          const bx = P[c2 * 3] - P[a * 3]; const by = P[c2 * 3 + 1] - P[a * 3 + 1]; const bz = P[c2 * 3 + 2] - P[a * 3 + 2];
           const dot = (ay * bz - az * by) * wn[0] + (az * bx - ax * bz) * wn[1] + (ax * by - ay * bx) * wn[2];
-          if (dot >= 0) idx.push(a, b, c2); else idx.push(a, c2, b);
+          if (dot >= 0) I.push(a, b, c2); else I.push(a, c2, b);
         }
+      }
+    };
+    for (const p of dressed ? [] : L.parts) {
+      const [shape, , , y0, w, h, d, mat] = p;
+      if (detail === 'light' && mat.startsWith('stock')) continue;   // T-3874: the yards' stock, a far speck on a weak machine
+      if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };
+      emit(main, p, false);
+    }
+    // Kevin 2026-12-06: the walls' windows, doors and trim (landmark-openings.js), in their own cells
+    if (!dressed) {
+      const ops = openingParts(L, { light: detail === 'light' });
+      if (ops.length) {
+        const oFirst = oArr.idx.length / 3; const oVFirst = oArr.pos.length / 3;
+        for (const p of ops) emit(oArr, p, true);
+        oRanges.push({ first: oFirst, count: oArr.idx.length / 3 - oFirst, vFirst: oVFirst, vCount: oArr.pos.length / 3 - oVFirst, L });
       }
     }
     const h = body?.top ?? L.top;
@@ -808,7 +959,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       row: { material: burns === 'frame' ? 'frame' : 'brick' }, landmark: L,
     };
     rows.push(row);
-    ranges.push({ first, count: idx.length / 3 - first, row });
+    ranges.push({ first, count: idx.length / 3 - first, vFirst, vCount: pos.length / 3 - vFirst, row });
+    if (oRanges.length && oRanges[oRanges.length - 1].L === L) oRanges[oRanges.length - 1].row = row;
     yield;
   }
   // the working ground (T-3871): one mesh of its own, under everything
@@ -818,15 +970,19 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   // ~900k ground triangles every frame, behind the eye too). Each cell's triangles keep their order and
   // carry their ground (`groundOf`), so a pick finds its record as before; the picture is unchanged.
   const groundMeshes = []; const groundGeos = []; let groundMat = null;
+  const lightCells = detail === 'light' && doc.scene === '1871'; const viewCells = [];   // T-4001
   if (soup.pos.length) {
-    groundMat = groundMaterial(confidence, false, detail);
+    groundMat = groundMaterial(confidence, false, detail, doc.scene === '1871');
     const tris = soup.pos.length / 9;
     const owner = new Uint16Array(tris);
     soup.ranges.forEach((r, k) => owner.fill(k, r.first, r.first + r.count));
     const cells = new Map();
+    // T-4001: a `light` 1871 lays its ground in quarter cells, so the view and the reach (update,
+    // below) leave out more of a cell the eye stands beside; every other tier and scene as before.
+    const cellM = lightCells ? GROUND_CELL_LIGHT_M : GROUND_CELL_M;
     for (let t = 0; t < tris; t++) {
       const o = t * 9;
-      const key = `${Math.floor((soup.pos[o] + soup.pos[o + 3] + soup.pos[o + 6]) / 3 / GROUND_CELL_M)},${Math.floor((soup.pos[o + 2] + soup.pos[o + 5] + soup.pos[o + 8]) / 3 / GROUND_CELL_M)}`;
+      const key = `${Math.floor((soup.pos[o] + soup.pos[o + 3] + soup.pos[o + 6]) / 3 / cellM)},${Math.floor((soup.pos[o + 2] + soup.pos[o + 5] + soup.pos[o + 8]) / 3 / cellM)}`;
       let list = cells.get(key); if (!list) cells.set(key, list = []);
       list.push(t);
       if ((t & 4095) === 4095) yield;
@@ -841,9 +997,13 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       });
       const geo = indexedGround(pos, col, lay);
       geo.computeBoundingSphere(); geo.computeBoundingBox();
+      // T-4001: the fire never touches the grounds and their pick reads only triangles, so a
+      // phone keeps just positions and indices once uploaded (upload-release.js)
+      geo.userData.releaseKeep = ['position', 'index'];
       const mesh = new THREE.Mesh(geo, groundMat);
       mesh.name = `grounds:${doc.scene}:${key}`;
       mesh.castShadow = false; mesh.receiveShadow = true;
+      mesh.renderOrder = GROUND_RENDER_ORDER;
       mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: n, groundOf };
       groundGeos.push(geo); groundMeshes.push(mesh); group.add(mesh);
       yield;
@@ -854,13 +1014,20 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   if (soup.wpos.length) {
     waysGeo = indexedGround(soup.wpos, soup.wcol, new Float32Array(soup.wpos.length / 3).fill(PHOTO_LAYER.dirt));
     waysGeo.computeBoundingSphere(); waysGeo.computeBoundingBox();
+    waysGeo.userData.releaseKeep = ['position', 'index'];
     waysMat = groundMaterial(confidence, true, detail);
     waysMesh = new THREE.Mesh(waysGeo, waysMat);
     waysMesh.name = `ground-ways:${doc.scene}`;
-    waysMesh.renderOrder = 1;
+    waysMesh.renderOrder = WAYS_RENDER_ORDER;
     waysMesh.castShadow = false; waysMesh.receiveShadow = true;
     waysMesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: soup.wpos.length / 9 };
-    group.add(waysMesh);
+    if (lightCells) {
+      // T-4001: at `light` in 1871 the ways are cut into the ground's cells and held to the view
+      // (update, below); their one geometry for the whole city is let go of
+      const parts = splitCells(waysMesh, GROUND_CELL_LIGHT_M);
+      if (parts[0] !== waysMesh) { emptyGeometry(waysGeo); waysGeo = { dispose: () => { for (const m of parts) m.geometry.dispose(); } }; }
+      for (const m of parts) { group.add(m); viewCells.push(m); }
+    } else group.add(waysMesh);
   }
   const groundTriangles = (soup.pos.length + soup.wpos.length) / 9;
   // The soup's working arrays are plain JS numbers (~140 MB of page memory in 1871); once the
@@ -869,7 +1036,14 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   for (const m of dressMeshes) group.add(m);
   // T-3947: the docks' heaps stood up off their patches of ground (dock-heaps-1871.js)
   const heaps = doc.scene === '1871' ? buildDockHeaps({ doc, groundH, detail, confidence }) : null;
-  for (const m of heaps?.meshes ?? []) group.add(m);
+  // T-4001: at `light` in 1871 the heaps too are cut into cells held to the view (they cast no
+  // shadow there), so a stretch of river behind the eye is not drawn
+  const heapCells = [];
+  for (const m of heaps?.meshes ?? []) {
+    const parts = lightCells && !m.castShadow ? splitCells(m, GROUND_CELL_LIGHT_M) : [m];
+    if (parts[0] !== m) emptyGeometry(m.geometry);
+    for (const c of parts) { group.add(c); if (parts.length > 1) { viewCells.push(c); heapCells.push(c); } }
+  }
   const out = {
     group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length, dressed: dressCensus },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
@@ -910,42 +1084,166 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   };
   const disposeDress = () => { for (const m of dressMeshes) { m.geometry.dispose(); m.material.dispose(); } };
   out.pickAt = (ndc, camera) => pickDress(ndc, camera) ?? pickGround(ndc, camera);
-  out.dispose = () => { disposeDress(); heaps?.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
+  // T-4001: the ground's cells past their reach at `light` (GROUND_REACH_M), per frame
+  let groundTier = detail;
+  out.setDetail = (level) => { if (['full', 'balanced', 'light'].includes(level)) groundTier = level; };
+  // At `light` in 1871 a cell is also held to the view by its box, not only three's sphere test:
+  // a 500 m cell's sphere reaches past the eye, so the cells beside and behind it were drawn
+  // (57,000 triangles of yard behind the eye on State Street). Neither casts a shadow at `light`,
+  // so what the view leaves out is not seen at all. The walker has moved the eye for the frame
+  // before this runs (main.js), so the box needs only a little padding.
+  let landmarkMeshes = []; const openingMeshes = [];
+  const frustum = new THREE.Frustum(); const viewProj = new THREE.Matrix4(); const padded = new THREE.Box3();
+  const inView = (m) => frustum.intersectsBox(padded.copy(m.geometry.boundingBox).expandByScalar(VIEW_PAD_M));
+  out.update = (camera) => {
+    if (!camera) return;
+    const scene1871 = doc.scene === '1871';
+    const reach = scene1871 ? GROUND_REACH_M[groundTier] : undefined;
+    const boxed = scene1871 && groundTier === 'light';
+    if (boxed) {
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    }
+    const cx = camera.position.x; const cz = camera.position.z;
+    const r = reach === undefined ? Infinity : reach + Math.max(0, camera.position.y - 20) * GROUND_REACH_RISE;
+    let shown = 0;
+    for (const m of groundMeshes) {
+      const b = m.geometry.boundingBox;
+      const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
+      m.visible = dx * dx + dz * dz < r * r && (!boxed || inView(m));
+      if (m.visible) shown += 1;
+    }
+    for (const m of landmarkMeshes) {
+      if (!boxed) { m.visible = true; continue; }
+      const b = m.geometry.boundingBox;
+      const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
+      const far = (m.userData.low ? LANDMARK_LOW_REACH_LIGHT_M : LANDMARK_REACH_LIGHT_M) + Math.max(0, camera.position.y - 20) * LANDMARK_REACH_RISE;
+      m.visible = dx * dx + dz * dz < far * far && inView(m);
+    }
+    for (const m of viewCells) m.visible = !boxed || inView(m);
+    // Kevin 2026-12-06: the walls' openings within their reach (OPENING_REACH_M)
+    const oFar = OPENING_REACH_M[groundTier] ?? OPENING_REACH_M.full; const cy = camera.position.y;
+    for (const m of openingMeshes) {
+      const b = m.geometry.boundingBox;
+      const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
+      const dy = Math.max(b.min.y - cy, 0, cy - b.max.y);
+      m.visible = dx * dx + dy * dy + dz * dz < oFar * oFar && (!boxed || inView(m));
+    }
+    out.census.groundCellsShown = shown;
+  };
+  out.dispose = () => { disposeDress(); heaps?.dispose(); for (const c of heapCells) c.geometry.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
   if (!idx.length) return out;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  geometry.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(col), 3, true));
-  geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1));
-  geometry.setAttribute('aPhoto', new THREE.Float32BufferAttribute(lay, 1));
-  geometry.setIndex(new THREE.BufferAttribute(pos.length / 3 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1));
-  geometry.computeBoundingSphere(); geometry.computeBoundingBox();
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, metalness: 0, name: 'context-landmarks' });
   // T-3951: brick, stone, boards, shingle, slate and iron photographed in each face's own plane
   patchPhotoSurface(material, { assetBase: photoAssetBase(), bump: detail !== 'light' });
+  // T-3994: wear over the photographed surface, so a painted shed, a water tank or a watchman's
+  // box is not one clean colour (blotched grime, rain streaks, faded paint, rust on the iron)
+  weather(material, 'structure');
   confidence?.patch(material);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = `landmarks:${doc.scene}`;
-  mesh.castShadow = detail !== 'light'; mesh.receiveShadow = true;
-  mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: idx.length / 3, ranges, rows };
-  // T-3859: in 1871 the fire clock burns a landmark with the blocks round it (city-fire.js
-  // binds a far-tier mesh by its ranges; its paint is the byte colour it chars).
-  if (fireTier) mesh.userData.contextTier = 'far';
-  group.add(mesh);
+  // T-4001 (the owner's phone, 2026-12-04): the landmarks were one mesh for the whole city, so
+  // every spire and elevator was drawn in every view, behind the eye too (109,000 triangles of a
+  // phone's frame downtown). They are laid in GROUND_CELL_M cells by where each stands, one mesh
+  // a cell, so the frustum and the sun's box leave out the cells they do not hold: the same
+  // triangles wherever a cell is seen, at every tier. Each cell keeps its own pick and fire ranges.
+  const byCell = new Map();
+  for (const r of ranges) {
+    const low = lightCells && (r.row.landmark?.top ?? Infinity) < LANDMARK_LOW_TOP_M;   // T-4007
+    const key = `${Math.floor(r.row.e / GROUND_CELL_M)},${Math.floor(r.row.n / GROUND_CELL_M)}${low ? ':low' : ''}`;
+    let list = byCell.get(key); if (!list) byCell.set(key, list = []);
+    list.push(r);
+  }
+  const meshes = []; const geometries = [];
+  for (const [key, list] of byCell) {
+    const verts = list.reduce((n, r) => n + r.vCount, 0);
+    const tris = list.reduce((n, r) => n + r.count, 0);
+    const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Float32Array(verts);
+    const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
+    const cellRanges = [];
+    let v = 0; let t = 0;
+    for (const r of list) {
+      for (let k = 0; k < r.vCount * 3; k++) { cp[v * 3 + k] = pos[r.vFirst * 3 + k]; cn[v * 3 + k] = nor[r.vFirst * 3 + k]; cc[v * 3 + k] = col[r.vFirst * 3 + k]; }
+      for (let k = 0; k < r.vCount; k++) cl[v + k] = lay[r.vFirst + k];
+      for (let k = 0; k < r.count * 3; k++) ci[t * 3 + k] = idx[r.first * 3 + k] - r.vFirst + v;
+      cellRanges.push({ first: t, count: r.count, row: r.row });
+      v += r.vCount; t += r.count;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(cn, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
+    geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(verts).fill(1), 1));
+    geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
+    geometry.setIndex(new THREE.BufferAttribute(ci, 1));
+    geometry.computeBoundingSphere(); geometry.computeBoundingBox();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = `landmarks:${doc.scene}:${key}`;
+    mesh.castShadow = detail !== 'light'; mesh.receiveShadow = true;
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), low: key.endsWith(':low') };
+    // T-3859: in 1871 the fire clock burns a landmark with the blocks round it (city-fire.js
+    // binds a far-tier mesh by its ranges; its paint is the byte colour it chars).
+    if (fireTier) mesh.userData.contextTier = 'far';
+    group.add(mesh); meshes.push(mesh); geometries.push(geometry);
+  }
+  out.census.landmarkCells = meshes.length;
+  landmarkMeshes = meshes;
+  // Kevin 2026-12-06: the openings' cells, each held to OPENING_REACH_M (update, below). The fire
+  // reads them as it reads the masses (their ranges carry the same rows), so a window chars and
+  // falls with its wall.
+  const oCells = new Map();
+  for (const r of oRanges) {
+    if (!r.row) continue;
+    const key = `${Math.floor(r.row.e / OPENING_CELL_M)},${Math.floor(r.row.n / OPENING_CELL_M)}`;
+    let list = oCells.get(key); if (!list) oCells.set(key, list = []);
+    list.push(r);
+  }
+  let openingTris = 0;
+  for (const [key, list] of oCells) {
+    const verts = list.reduce((n, r) => n + r.vCount, 0);
+    const tris = list.reduce((n, r) => n + r.count, 0);
+    const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Float32Array(verts);
+    const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
+    const cellRanges = [];
+    let v = 0; let t = 0;
+    for (const r of list) {
+      for (let k = 0; k < r.vCount * 3; k++) { cp[v * 3 + k] = oArr.pos[r.vFirst * 3 + k]; cn[v * 3 + k] = oArr.nor[r.vFirst * 3 + k]; cc[v * 3 + k] = oArr.col[r.vFirst * 3 + k]; }
+      for (let k = 0; k < r.vCount; k++) cl[v + k] = oArr.lay[r.vFirst + k];
+      for (let k = 0; k < r.count * 3; k++) ci[t * 3 + k] = oArr.idx[r.first * 3 + k] - r.vFirst + v;
+      cellRanges.push({ first: t, count: r.count, row: r.row });
+      v += r.vCount; t += r.count;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(cn, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
+    geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(verts).fill(1), 1));
+    geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
+    geometry.setIndex(new THREE.BufferAttribute(ci, 1));
+    geometry.computeBoundingSphere(); geometry.computeBoundingBox();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = `landmark-openings:${doc.scene}:${key}`;
+    mesh.castShadow = false; mesh.receiveShadow = true;
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), openings: true };
+    if (fireTier) mesh.userData.contextTier = 'far';
+    group.add(mesh); openingMeshes.push(mesh); geometries.push(geometry);
+    openingTris += tris;
+  }
+  oArr.pos = oArr.nor = oArr.col = oArr.idx = oArr.lay = null;
+  out.census.openingCells = openingMeshes.length;
+  out.census.openingTriangles = openingTris;
   out.pickAt = (ndc, camera) => {
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
     raycaster.far = Math.max(900, camera.position.y * 5);
     const near = pickDress(ndc, camera);
-    const hit = raycaster.intersectObject(mesh, false)[0];
+    const hit = raycaster.intersectObjects([...meshes, ...openingMeshes.filter((m) => m.visible)], false)[0];
     if (near && (!hit || near.distance <= hit.distance)) return near;
     if (!hit) return pickGround(ndc, camera);
-    const r = ranges.find((g) => hit.faceIndex >= g.first && hit.faceIndex < g.first + g.count)?.row;
+    const r = hit.object.userData.ranges.find((g) => hit.faceIndex >= g.first && hit.faceIndex < g.first + g.count)?.row;
     if (!r) return null;
     const record = landmarkCard(r.landmark, doc);
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
   };
-  out.dispose = () => { disposeDress(); heaps?.dispose(); geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); };
+  out.dispose = () => { disposeDress(); heaps?.dispose(); for (const c of heapCells) c.geometry.dispose(); for (const g of geometries) g.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); };
   return out;
 }
 

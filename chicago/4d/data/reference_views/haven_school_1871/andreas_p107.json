@@ -1,0 +1,23 @@
+{
+ "structure_id": "haven_school_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_haven_school_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4024/andreas_1885_v2_p107_haven_school.jpg",
+ "image_px": [
+  1040,
+  800
+ ],
+ "principal_px": [
+  520.0,
+  617.23
+ ],
+ "focal_px": 3045.33,
+ "eye": [
+  54.03,
+  -81.21,
+  1.7
+ ],
+ "yaw_deg": 326.92,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to Andreas's engraving 'HAVEN-SCHOOL BUILDING.' (vol. 2, p. 107), cropped from the Internet Archive's page image (historyofchicago02andr, leaf n108) and committed at 1040 x 800 px. The view is from the street, looking at the corner of the front and the side, the front receding to the left and the side to the right. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on seven points (the front's two ends and the side's far end, each at its foot and at the cornice, and the pavilion gable's apex), with the front held at the 22 m the record had reconstructed and the side's depth, the cornice's height and the gable's place and height free. It returns the cornice at 13.1 m, the side 23.9 m deep and the gable's apex at 18.2 m. Residuals up to 7 px. UNCERTAINTY: high; the engraving is drawn, not photographed, and its sizes scale with the reconstructed front."
+}

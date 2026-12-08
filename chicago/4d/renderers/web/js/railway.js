@@ -59,6 +59,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { inertRailway } from './inert-layers.js';
 import { createCheckpoint } from './boot-phases.js';
 import { spatialBatchAsync } from './spatial-batch.js';
@@ -738,7 +739,7 @@ function halved(t) {
   g.drawImage(img, 0, 0, w, h);
   t.image = canvas;
   t.needsUpdate = true;
-  return t;
+  return paintedOnce(t);
 }
 
 async function loadMaps(assetBase, half = false) {
@@ -1005,10 +1006,10 @@ export async function createRailway({
   const buffers = () => { const b = { pos: [], uv: [], col: [], conf: [], idx: [] }; scratch.push(b); return b; };
   // T-3247: on a page that opens at `light`, every surface is laid twice, at the
   // heightfield's cell and as its far copy at the base terrain's, from the same
-  // stations and options, with one material. A page that opens higher lays no copy
-  // and draws the fine cut everywhere at any level, as before.
+  // stations and options, with one material. In 1871 a visitor can also enter
+  // Light after boot. Keep its far copy available for that switch.
   const farGround = [];
-  const withFar = Number.isFinite(REACH[detail]?.ground);
+  const withFar = sceneId === '1871' || Number.isFinite(REACH[detail]?.ground);
   const surface = async (name, kind, lib, runs) => {
     // Its far piece keeps its place in the call order, whichever surface's slice ends first.
     const slot = withFar ? farGround.push(null) - 1 : -1;
@@ -1655,6 +1656,8 @@ export async function createRailway({
     }
   };
 
+  /** T-4001: the decks' and cribs' cells (railway-decks.js), shown by their own reach. */
+  const cellLayers = [];
   /** Per frame: which zones draw in full, which far, which not at all. */
   out.update = (camera) => {
     if (!camera) return;
@@ -1737,6 +1740,7 @@ export async function createRailway({
       for (const [px, pz] of pileSpots) dp = Math.min(dp, Math.hypot(cx - px, cz - pz));
       capPile.visible = Math.hypot(dp, Math.max(0, cy - 20)) < r.near;
     }
+    for (const c of cellLayers) c.update(camera, level);
     if (installedStaticMatrices) onGeometry(group);
   };
 
@@ -1816,7 +1820,7 @@ export async function createRailway({
   // against the lake. Neither is in the 1904 file, which builds nothing here.
   if (tracks.some((t) => (t.deck ?? []).length)) {
     const decks = buildDecks({ tracks, paths, spec, terrain, maps, confidence });
-    group.add(decks.group); Object.assign(out.census, { deck: decks.census });
+    group.add(decks.group); Object.assign(out.census, { deck: decks.census }); cellLayers.push(decks);
     const was = out.dispose; out.dispose = () => { decks.dispose(); was(); };
   }
   if (tracks.some((t) => (t.ends ?? []).includes('buffer')) || (data.turntables ?? []).length) {
@@ -1826,7 +1830,7 @@ export async function createRailway({
   }
   if ((data.crib_edge?.runs ?? []).length) {
     const cribs = buildCribs({ edge: data.crib_edge, maps, confidence });
-    group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census });
+    group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census }); cellLayers.push(cribs);
     const was = out.dispose; out.dispose = () => { cribs.dispose(); was(); };
   }
   return out;

@@ -1,0 +1,16 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/matteson_house_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "matteson_house_1871.jpg",
+ "px": [
+  2560,
+  256
+ ],
+ "boards": {
+  "matteson": [
+   0.001758,
+   0.017578,
+   0.928711,
+   0.537109
+  ]
+ }
+}

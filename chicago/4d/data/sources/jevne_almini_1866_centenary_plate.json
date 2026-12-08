@@ -1,0 +1,28 @@
+{
+  "id": "jevne_almini_1866_centenary_plate",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Centenary M. E. Church', with its two pages of letterpress. Chicago Lithographing Co.",
+  "type": "illustration",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1867",
+  "describes_date": "1867",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 168 (the plate) and pages 169-170 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate, captioned CENTENARY M. E. CHURCH: the church's south front and its west side, seen from West Monroe Street to the south-west, a board lettered CENTENARY M. E. CH. beside the left door, frame houses east of it along the street. The letterpress: 'situated on West Monroe street, between Morgan and Aberdeen streets, and fronts south'; the front 'of the Gothic style, is of Athens marble, rock faced, and trimmed with bold, cut mouldings', 'the triple arched entrance, the strong outlines, the octagonal turrets and buttresses, the gables and stone crosses', 'the Gothic quadruple mullion window'; 'The building is 76 feet front by 118 feet deep, exclusive of the buttresses'; 'The lower story is above the level of the street'; opened (the minor hall) 17 February 1867, the main auditorium to be finished in 1867; architect W. W. Boyington.",
+  "access_notes": "Read 2026-12-04 (T-3955). Page 168 fetched at 1920 x 1484 px (sha256 54511406...), the picture cropped to 1464 x 1067 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_centenary.jpg; a camera is solved on it in data/reference_views/centenary_methodist_church_1871/.",
+  "note": "A lithograph, tinted not coloured: read for elements, their count and order, and through its solved camera for heights. The lithographer draws the front nearly in elevation and the west side in a steeper perspective than one camera allows, so the side's length and the heights are approximate.",
+  "what_it_supplies": [
+    "the Gothic front: the octagonal corner turrets and their spirelets, the buttresses and pinnacles either side of the gable, the triple arched porch, the great traceried window, the side bays' windows and gablets, the crosses",
+    "the west side: buttresses and tall pointed windows under a long roof",
+    "the board lettered CENTENARY M. E. CH.",
+    "the church's street, side, size (76 by 118 ft), stone and dates (letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions (it is a drawing)",
+    "the east and north sides",
+    "the church as it stood in October 1871"
+  ]
+}

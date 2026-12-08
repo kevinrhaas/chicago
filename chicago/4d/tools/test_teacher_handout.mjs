@@ -152,7 +152,7 @@ const ctxFor = (scene, jauntCatalog) => ({ controls: 'touch', coarse: true, scen
 const screen = doc.createElement('div');
 doc.body.append(screen);
 const asked = [];
-mount(screen, ctxFor({ id: '1904', target_date: '1904-07-01' }, async (year) => { asked.push(year); return catalogOf(year); }));
+await mount(screen, ctxFor({ id: '1904', target_date: '1904-07-01' }, async (year) => { asked.push(year); return catalogOf(year); }));
 const block = byId(screen, 'guide-teachers');
 assert(block, 'Guide has For teachers');
 assert.equal(screen.children.at(-1), block, '…last, under the glossary and the questions');
@@ -169,7 +169,7 @@ STEPS.forEach((s, i) => {
   assert.equal(byClass(stepEls[i], 'handout-bubble')[0].textContent, s.bubble({ scene: '1904', front: null }));
 });
 const dests = byClass(handout, 'handout-dest');
-assert.deepEqual(dests.map((d) => byClass(d, 'handout-dest-name')[0].textContent), ['1835 · Chicago', '1904 · Prairie Avenue', '1812 · Fort Dearborn', '1871 · Pre-fire Chicago']);
+assert.deepEqual(dests.map((d) => byClass(d, 'handout-dest-name')[0].textContent), ['1835 · Chicago', '1904 · Prairie Avenue', '1812 · Fort Dearborn', '1871 · The Great Fire']);
 assert.equal(dests[1].dataset.here, 'true', 'the destination in hand');
 for (const d of dests) {
   const titles = byClass(d, 'handout-jaunt-title').map((e) => e.textContent);
@@ -215,7 +215,7 @@ unmount(screen);
 
 // A catalog that cannot be read says so; the steps still print.
 const offline = doc.createElement('div');
-mount(offline, ctxFor({ id: '1835' }, async (year) => { if (year === 1904) throw new Error('404'); return catalogOf(year); }));
+await mount(offline, ctxFor({ id: '1835' }, async (year) => { if (year === 1904) throw new Error('404'); return catalogOf(year); }));
 await settle(); await settle();
 const off = byClass(byId(offline, 'guide-handout'), 'handout-dest');
 assert.equal(byClass(off[1], 'handout-empty')[0]?.textContent, 'The Jaunts could not be read just now.');
@@ -225,7 +225,7 @@ assert.equal(off[0].dataset.here, 'true');
 unmount(offline);
 // A destination whose catalog is read and holds no Jaunts says so (1812 did, until T-3325).
 const empty = doc.createElement('div');
-mount(empty, ctxFor({ id: '1835' }, async (year) => (year === 1812 ? [] : catalogOf(year))));
+await mount(empty, ctxFor({ id: '1835' }, async (year) => (year === 1812 ? [] : catalogOf(year))));
 await settle(); await settle();
 const none = byClass(byId(empty, 'guide-handout'), 'handout-dest');
 assert.equal(byClass(none[2], 'handout-empty')[0]?.textContent, 'No Jaunts here yet.', 'a destination with no Jaunts says so');
@@ -233,7 +233,7 @@ assert.equal(byClass(none[0], 'handout-jaunt-title').length, 3, 'the others stil
 unmount(empty);
 // No way to read catalogs at all (an older page): every destination says it could not.
 const bare = doc.createElement('div');
-mount(bare, { controls: 'pointerlock', actions: {} });
+await mount(bare, { controls: 'pointerlock', actions: {} });
 await settle(); await settle();
 assert.equal(byClass(byId(bare, 'guide-handout'), 'handout-empty').length, 4);
 unmount(bare);

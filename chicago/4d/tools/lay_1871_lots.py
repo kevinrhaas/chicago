@@ -30,6 +30,14 @@ WHAT THE EVIDENCE SAYS, and what it does not.
   * Tribune, 30 October 1869 (the Thompson residence): a Prairie Avenue lot "175 ft to the
     alley", so the South Side's fine lots ran back to alleys too.
 
+T-4007 (the owner, 2026-12-04: "Do we have a place to live for all 300k people in chicago?") adds the
+homes behind the fronts and the glass: a rear cottage on a share of each district's lots equal to the
+share of Edwards's 1871 residence entries printed "r. rear" there (2.98 % citywide), turned into lots by
+the 1870 census's families per dwelling; shanties where the fire's accounts put them (the Sands; the
+West Division between Jefferson Street and the river; south of Monroe Street); a few summer kitchens,
+conservatories on mansion lots and the two Cottage Grove florists' greenhouses; and a privy behind
+nearly every house (Rauch, 1873: 4,372 of 14,678 acres drained). L-1871-homes-4007.
+
 No source puts a privy, a fence or a garden on any particular lot of 1871. Every lot's kit is
 RECONSTRUCTED (docs/LIBERTIES.md L-1871-lots-3895): its kinds bounded by the pictures and
 accounts above, its choices by the district, the house form (its means) and the households of
@@ -79,7 +87,7 @@ LIBERTY = "L-1871-lots-3895"
 SOURCE_IDS = ["loc_cph_3b04891_oleary_cottage", "andreas_1885_v2", "chicago_board_police_fire_1871_report",
               "ruger_1868_chicago_panorama", "colbert_chamberlin_1871_great_conflagration",
               "edwards_chicago_directory_1871", "census_1870_us_vol1",
-              "chicago_tribune_1869_10_30_thompson_residence"]
+              "chicago_tribune_1869_10_30_thompson_residence", "rauch_1873_sewerage_report"]
 
 HOUSE_KITS = {"timber_cottage", "timber_house", "timber_hip", "brick_cottage", "brick_rowhouse",
               "brick_mansard", "villa_hip"}
@@ -106,6 +114,8 @@ ITEMS = {
     "pump": 8, "rain_barrel": 9, "clothes_line": 10, "wagon": 11, "dray": 12, "buggy": 13,
     "carriage": 14, "handcart": 15, "shrub": 16, "ash_box": 17, "hitching_post": 18, "barrels": 19,
     "bench": 20,
+    # T-4007: the dwellings and glass houses behind the street fronts.
+    "rear_cottage": 21, "shanty": 22, "summer_kitchen": 23, "greenhouse": 24, "conservatory": 25,
 }
 # Ground kinds.
 GROUNDS = {"alley": 1, "walk_plank": 2, "walk_flag": 3, "garden": 4, "worn": 5, "run": 6, "flower_bed": 7}
@@ -144,6 +154,15 @@ KIND_NOTES = {
     "item.hitching_post": "A hitching post at the front gate.",
     "item.barrels": "Barrels and boxes at a shop's back door.",
     "item.bench": "A garden bench.",
+    "item.rear_cottage": ("A small frame house at the back of the lot, by the alley: a second family's home, the "
+                          "'r. rear 179 Jackson' of Edwards's 1871 directory and the rear cottage of Mountford's "
+                          "photograph of 137 DeKoven Street."),
+    "item.shanty": ("A one-room board shanty with a stovepipe, where the period's accounts put them: the Sands on the "
+                    "North Side's lake shore, the West Division between Jefferson Street and the river, and the "
+                    "rookeries south of Monroe Street."),
+    "item.summer_kitchen": "A small detached kitchen behind the house, for cooking and washing in the hot months.",
+    "item.greenhouse": "A florist's glass house, its sashes on a low brick wall.",
+    "item.conservatory": "A glass conservatory in the grounds of a fine house, like those the fire took from the North Side's great lots.",
     "ground.alley": "The alley down the middle of the block, a dirt lane.",
     "ground.walk_plank": "A plank walk from the gate to the door.",
     "ground.walk_flag": "A walk of stone flags from the gate to the steps.",
@@ -412,11 +431,11 @@ BACK_FENCE = {
 # Shares of lots with each thing behind the house, by class.
 BACK_SHARE = {
     #            privy woodshed coalshed woodpile garden clothes pump barrel coop cowshed pig handcart ashbox bench
-    "genteel": dict(privy=.35, woodshed=.3, coalshed=.55, woodpile=.35, garden=.3, clothes_line=.6, pump=.3,
+    "genteel": dict(privy=.55, woodshed=.3, coalshed=.55, woodpile=.35, garden=.3, clothes_line=.6, pump=.3,
                     rain_barrel=.45, coop=.08, cowshed=0, pigpen=0, handcart=0, ash_box=.5, bench=.35),
-    "trade": dict(privy=.9, woodshed=.55, coalshed=.25, woodpile=.65, garden=.55, clothes_line=.75, pump=.35,
+    "trade": dict(privy=.97, woodshed=.55, coalshed=.25, woodpile=.65, garden=.55, clothes_line=.75, pump=.35,
                   rain_barrel=.55, coop=.3, cowshed=.05, pigpen=0, handcart=.12, ash_box=.35, bench=.12),
-    "labour": dict(privy=.97, woodshed=.45, coalshed=.08, woodpile=.75, garden=.6, clothes_line=.7, pump=.3,
+    "labour": dict(privy=1.0, woodshed=.45, coalshed=.08, woodpile=.75, garden=.6, clothes_line=.7, pump=.3,
                    rain_barrel=.45, coop=.42, cowshed=.16, pigpen=.06, handcart=.2, ash_box=.2, bench=.03),
 }
 # Communities that kept larger kitchen gardens, cows or pigs (reconstructed leanings).
@@ -427,6 +446,93 @@ DISTRICT_BACK_LEAN = {"outer_settlement": dict(garden=1.4, cowshed=2.2, pigpen=2
                       "west_residential": dict(cowshed=1.3, coop=1.2),
                       "south_residential": dict(garden=.7, coop=.6, cowshed=.3),
                       "central_business": dict(garden=.2, coop=.3, cowshed=0, pigpen=0, clothes_line=.6)}
+
+
+# ---- T-4007: the homes behind the fronts, the shanties, the summer kitchens, the glass houses, the
+# privies. Every number below is either a count read from a document (said so beside it) or a
+# reconstructed bound (L-1871-homes-4007).
+TICKET_4007 = "T-4007"
+LIBERTY_4007 = "L-1871-homes-4007"
+PLAN = ROOT / "data" / "context" / "1871" / "plan.json"
+# Edwards's 1871 directory prints a household behind another as "r. rear 179 Jackson". Of 56,017
+# residence entries read ("r. N street"), 1,672 are rear (2.98 %); 27,600 resolve to a street the city
+# draws, and the houses standing along that street share each entry among their districts. The
+# outer settlement resolves only 29, so it takes the citywide 2.98 %.
+REAR_ENTRY_RATE = {"mixed_neighborhood": .0251, "north_residential": .0356, "river_industry": .0291,
+                   "south_residential": .0187, "west_residential": .0241, "central_business": .0204,
+                   "outer_settlement": .0298}
+# The 1870 census, Table XXI (vol. I, p. 598): Chicago 59,497 families in 44,620 dwellings.
+FAMILIES_PER_DWELLING = 59497 / 44620
+# A rear entry's share r of the entries, with F families in the front house, is a rear house on a
+# share p = r F / (1 - r) of the lots. Who lived behind: rarely a family of means.
+REAR_CLASS = {"genteel": .15, "trade": 1.0, "labour": 1.45}
+REAR_DIMS = {"rear_cottage": (7.3, 5.5), "shanty": (4.9, 3.7)}       # along the back fence, across it
+REAR_CLEAR_M = 2.2           # a rear house stands at least this far behind the front house
+# Where the accounts put shanties among the houses (reconstructed share of the lots there):
+# Colbert & Chamberlin p. 206, the fire "devoured the thousand or more shanties, houses, planing-mills,
+# in their path on the West Division", all between Jefferson Street and the river north of DeKoven;
+# p. 369, "the thousand or so of dry pine shanties and rookeries between the lake and the river, and
+# south of Monroe Street"; Andreas vol. 2, the fire's start among "a few wooden one-story shanties or
+# cabins" on the West Side.
+SHANTY_ZONES = [
+    {"id": "west_division_fire_path", "division": "West", "box": (-400.0, -1966.0, 80.0, -1095.0), "share": .3,
+     "source": "colbert_chamberlin_1871_great_conflagration", "locator": "p. 206"},
+    {"id": "south_of_monroe", "division": "South", "box": (0.0, -1380.0, 1110.0, -678.0), "share": .3,
+     "source": "colbert_chamberlin_1871_great_conflagration", "locator": "p. 369"},
+]
+# The Sands, the North Side's lake beach (data/landmarks the_sands_1871): "few houses, and those but
+# shanties" (Andreas vol. 2, p. 755); "the collection of shanties which approaches the lake along the
+# Sands" (Colbert & Chamberlin). How many is not said: "few" is held to this many.
+SANDS_ID = "the_sands_1871"
+SANDS_SHANTIES = 28
+SANDS_SHORE_M = 28.0         # kept this far back from the water's edge
+# Summer kitchens: no Chicago source places one; the detached kitchen of the Midwest's German and
+# Scandinavian households, at a small reconstructed share of the house lots.
+SUMMER_KITCHEN = {"genteel": .06, "trade": .08, "labour": .03}
+SUMMER_LEAN = {"German": 2.0, "Bohemian": 2.0, "Scandinavian": 1.8, "Polish": 1.6, "Dutch": 1.6}
+# Glass: the fine North Side lots had them (Colbert & Chamberlin, Arnold's "little greenhouse" and "a
+# large greenhouse and barn"; McCagg's two conservatories, one standing unburned, Andreas vol. 2's
+# engraving), at a reconstructed share of the city's mansion lots.
+CONSERVATORY = {"villa_hip": .25, "brick_mansard": .18, "timber_hip": .015}
+# Edwards 1871, "Florists" (p. 1016): eight listings, six of them shops downtown; the two on Cottage
+# Grove Avenue were growing grounds. The avenue's numbers are taken as running from 1 at
+# Twenty-second Street to 850 (the highest Edwards prints on it) at Thirty-first: reconstructed.
+FLORISTS = [{"name": "Cottage Grove Flower Garden (Ad. Blumenschein, propr.)", "number": 328, "houses": 3},
+            {"name": "Desmond & McCormick", "number": 755, "houses": 2}]
+COTTAGE_GROVE = {"street": "Cottage Grove Avenue", "first_n": -3766.0, "last_n": -5358.0, "last_number": 850}
+
+
+def division_of(rivers, e, n):
+    """North, South or West: which side of the river's main stem and branches a point stands on."""
+    def e_at(line, nn):
+        for a, b in zip(line, line[1:]):
+            if min(a[1], b[1]) <= nn <= max(a[1], b[1]) and a[1] != b[1]:
+                return a[0] + (b[0] - a[0]) * (nn - a[1]) / (b[1] - a[1])
+        return None
+    fork = rivers["north_branch"][0]
+    if n >= fork[1]:
+        x = e_at(rivers["north_branch"], n)
+        if x is None:
+            x = rivers["north_branch"][-1][0]
+        if e < x:
+            return "West"
+        if e > fork[0]:
+            mn = None
+            for a, b in zip(rivers["main_stem"], rivers["main_stem"][1:]):
+                if min(a[0], b[0]) <= e <= max(a[0], b[0]) and a[0] != b[0]:
+                    mn = a[1] + (b[1] - a[1]) * (e - a[0]) / (b[0] - a[0])
+            if mn is not None and n < mn:
+                return "South"
+        return "North"
+    x = e_at(rivers["south_branch"], n)
+    if x is None:
+        return "South"
+    return "West" if e < x else "South"
+
+
+def load_rivers():
+    plan = json.loads(PLAN.read_text())
+    return {r["id"]: [tuple(p) for p in r["points"]] for r in plan.get("rivers", []) if r.get("id")}
 
 
 def yard_trees():
@@ -450,8 +556,16 @@ class Lots:
         self.ctx = json.loads(CONTEXT.read_text())
         self.rings = json.loads(RINGS.read_text())
         self.households = load_households()
-        self.named, self.grounds = landmark_polys()
+        self.named, grounds = landmark_polys()
+        self.ground_grid = Grid()
+        for polygon in grounds:
+            x0, y0, x1, y1 = aabb(polygon)
+            bounds = ((x0 - 1, y0 - 1), (x1 + 1, y1 + 1))
+            self.ground_grid.add((polygon, bounds), bounds)
         self.stats = collections.Counter()
+        self.rear_kind = {}        # T-4007: lot id -> "rear_cottage" | "shanty"
+        self.florist_lots = {}     # lot id -> the florist on it
+        self.rivers = load_rivers()
 
     # -- indexes --------------------------------------------------------------------------
     def index(self):
@@ -796,7 +910,35 @@ class Lots:
                 placed.append((min(0, gate_x) - path_w / 2, y0, max(0, gate_x) + path_w / 2, y0 + 1.5))
                 grounds.extend([GROUNDS["worn"], dm(gate_x), dm(y0 + 1.6), dm(BACK_GATE_W_M + .6), dm(3.0)])
                 placed.append((gate_x - BACK_GATE_W_M / 2, y0, gate_x + BACK_GATE_W_M / 2, y0 + 3.2))
-            # The rig first: it needs the most room, by the gate or by the stable.
+            # T-4007: a house behind the house first, the widest thing the lot holds: on the side away
+            # from the back gate, a few feet inside the back fence, clear of the front house.
+            rear = self.rear_kind.get(lid)
+            if rear:
+                rw, rd = REAR_DIMS[rear]
+                away = -1 if (gate_x is not None and gate_x > (x0 + x1) / 2) else 1
+                done = False
+                for yaw, ex, ey, cy in [(yw, ex, ey, y0 + .9 + ey / 2 + .8 * k)
+                                        for yw, ex, ey in ((0, rw, rd), (90, rd, rw)) for k in range(6)]:
+                    if done:
+                        break
+                    if cy + ey / 2 > -d / 2 - REAR_CLEAR_M:
+                        continue
+                    lo, hi = x0 + .5 + ex / 2, x1 - .5 - ex / 2
+                    if hi < lo:
+                        continue
+                    steps = max(1, int((hi - lo) / .8))
+                    sweep = [lo + (hi - lo) * i / steps for i in range(steps + 1)]
+                    for cx in (sweep if away < 0 else sweep[::-1]):
+                        if put(rear, cx, cy, ex if yaw == 0 else ey, ey if yaw == 0 else ex, yaw=yaw,
+                               var=int(h01(lid, "rearv") * 4), pad=.4):
+                            # its own trodden ground before its door, toward the house
+                            grounds.extend([GROUNDS["worn"], dm(cx), dm(cy + ey / 2 + .8), dm(min(ex, 3.0)), dm(1.4)])
+                            placed.append((cx - ex / 2, cy + ey / 2, cx + ex / 2, cy + ey / 2 + 1.5))
+                            done = True
+                            break
+                if not done:
+                    self.stats["rear_no_room." + rear] += 1
+            # The rig next: it needs the most room, by the gate or by the stable.
             if rig:
                 dims = {"dray": (1.7, 5.4), "wagon": (1.8, 4.6), "buggy": (1.7, 4.4), "carriage": (1.9, 5.2)}[rig]
                 spots = []
@@ -808,9 +950,17 @@ class Lots:
                            var=int(h01(lid, "rigv") * 4), pad=.3):
                         break
             if want("privy"):
-                for dx in (0, 1.2, 2.4):
-                    if put("privy", far - side * (.85 + dx), by + .75, 1.25, 1.35, yaw=0, var=int(h01(lid, "privyv") * 3)):
+                # T-4007: along the whole back fence from the privy's own side, then up either side
+                # fence; it used to try three spots on one side and gave up on 9,600 lots.
+                spots = [(far - side * (.85 + 1.2 * k), by + .75, 0) for k in range(int((x1 - x0) / 1.2))]
+                spots += [(xx, y0 + 2.6 + 1.5 * k, 90) for k in range(4) for xx in (far - side * .8, near_x + side * .8)]
+                for px, py, yaw in spots:
+                    if py + .7 > -d / 2 - .4:
+                        continue
+                    if put("privy", px, py, 1.25, 1.35, yaw=yaw, var=int(h01(lid, "privyv") * 3)):
                         break
+                else:
+                    self.stats["privy_no_room"] += 1
             if want("ash_box") and gate_x is not None and alley:
                 put("ash_box", gate_x + (BACK_GATE_W_M / 2 + .6) * (-side), by + .45, .9, .6, pad=.1)
             animal = None
@@ -861,6 +1011,34 @@ class Lots:
                 put("barrels", -side * (hw - 1.0), -d / 2 - 1.2, 1.8, 1.4, var=int(h01(lid, "barrelsv") * 3), pad=.1)
             if want("bench"):
                 put("bench", side * (hw - 1.0), -d / 2 - 2.2, 1.5, .5, yaw=180, pad=.1)
+            # T-4007: a summer kitchen by the back door; glass on a fine lot; a florist's houses.
+            if not shop and district != "central_business":
+                sk = SUMMER_KITCHEN[cls] * SUMMER_LEAN.get(comm, 1)
+                if h01(lid, "summerkitchen") < sk:
+                    for cx in (side * hw * .45, -side * hw * .45, 0.0):
+                        if put("summer_kitchen", cx, -d / 2 - 1.3 - 1.6, 3.0, 3.2, yaw=0, var=int(h01(lid, "skv") * 3), pad=.3):
+                            break
+                if cls == "genteel" and h01(lid, "conservatory") < CONSERVATORY.get(b["kit"], 0):
+                    put_glass = False
+                    for sx in (1, -1):        # beside the house in the side yard, then behind it
+                        cx = sx * (hw + .3 + 1.7)
+                        if put("conservatory", cx, -d / 2 + 3.4, 3.4, 6.0, yaw=0, var=1, pad=.2):
+                            put_glass = True
+                            break
+                    if not put_glass:
+                        put("conservatory", -side * hw * .3, -d / 2 - 1.4 - 1.7, 3.4, 6.0, yaw=90, var=0, pad=.3)
+            if lid in self.florist_lots:
+                n_glass = self.florist_lots[lid]["houses"]
+                got = 0
+                for k in range(8):
+                    if got >= n_glass:
+                        break
+                    cx = x0 + 2.4 + k * 4.4
+                    if cx + 2.0 > x1:
+                        break
+                    if put("greenhouse", cx, -d / 2 - 2.0 - 6.0, 3.8, 12.0, yaw=0, var=k % 2, pad=.3):
+                        got += 1
+                self.stats["florist_greenhouses"] += got
             # The garden: the biggest clear rectangle left between the house and the back sheds.
             if want("garden"):
                 big = {"genteel": .5, "trade": .75, "labour": 1.0}[cls]
@@ -937,13 +1115,191 @@ class Lots:
             else:
                 carved[b["id"]] = [b] + list(c)
         self.resolve(carved)
+        self.carved_boxes = Grid(50.0)
+        for bid, c in carved.items():
+            fr, x0, x1, y0, y1 = c[1:6]
+            pts = [to_world(fr, x, y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+            self.carved_boxes.add({"kind": "lot", "pts": pts}, pts)
+        self.select_rear(carved, on_lot)
+        self.select_florists(carved)
         lots = []
         for bid in sorted(carved):
             b, *c = carved[bid]
             row = self.lay(b, on_lot.get(bid), c)
             if row:
                 lots.append(row)
+        lots.extend(self.sands_rows())
         return lots
+
+    # -- T-4007: who lives behind, and where the glass stands --------------------------------
+    def select_rear(self, carved, on_lot):
+        """Which lots carry a house behind the house: in the shanty zones the accounts name, a
+        shanty on a share of the lots; elsewhere a rear cottage on the share of each district's lots
+        Edwards's rear entries give, drawn first from the working lots that have the room."""
+        by_district = collections.defaultdict(list)
+        n_district = collections.Counter()
+        by_zone, n_zone = collections.defaultdict(list), collections.Counter()
+        for bid in sorted(carved):
+            b, fr, x0, x1, y0, y1, alley, obs = carved[bid]
+            dist = b["district"]
+            n_district[dist] += 1
+            if dist == "central_business":
+                continue
+            back, width = -b["depth_m"] / 2 - y0, x1 - x0
+            cls = self.local_mix(b, on_lot.get(bid))[0]
+            zone = None
+            for z in SHANTY_ZONES:
+                bx0, by0, bx1, by1 = z["box"]
+                if bx0 <= b["e"] <= bx1 and by0 <= b["n"] <= by1 and division_of(self.rivers, b["e"], b["n"]) == z["division"]:
+                    zone = z
+                    break
+            if zone:
+                n_zone[zone["id"]] += 1
+                if back >= 3.7 + .9 + REAR_CLEAR_M + .3 and width >= 5.9:
+                    by_zone[zone["id"]].append((h01(bid, "shantyzone") / REAR_CLASS[cls], bid))
+                continue
+            fits = (back >= 5.5 + .9 + REAR_CLEAR_M + .4 and width >= 8.3) or (back >= 7.3 + .9 + REAR_CLEAR_M + .4 and width >= 6.5)
+            if fits and cls in REAR_CLASS:
+                by_district[dist].append((h01(bid, "rear") / REAR_CLASS[cls], bid))
+        def take(kind, cands, target):
+            """The first `target` candidates, in their drawn order, whose lot really holds the house:
+            each is tried by laying its lot aside (the trial's counts are thrown away)."""
+            got = 0
+            for _, bid in sorted(cands):
+                if got >= target:
+                    break
+                self.rear_kind[bid] = kind
+                keep = self.stats
+                self.stats = collections.Counter()
+                b, *c = carved[bid]
+                self.lay(b, on_lot.get(bid), c)
+                ok = self.stats["item." + kind] > 0
+                self.stats = keep
+                if ok:
+                    got += 1
+                else:
+                    del self.rear_kind[bid]
+            return got
+        for z in SHANTY_ZONES:
+            target = round(z["share"] * n_zone[z["id"]])
+            self.stats["shanty_zone_lots." + z["id"]] = n_zone[z["id"]]
+            self.stats["shanty_target." + z["id"]] = target
+            self.stats["shanty_placed." + z["id"]] = take("shanty", by_zone[z["id"]], target)
+        for dist, cands in sorted(by_district.items()):
+            r = REAR_ENTRY_RATE.get(dist, REAR_ENTRY_RATE["outer_settlement"])
+            share = r * FAMILIES_PER_DWELLING / (1 - r)
+            target = round(share * n_district[dist])
+            self.stats["rear_target." + dist] = target
+            self.stats["rear_eligible." + dist] = len(cands)
+            self.stats["rear_placed." + dist] = take("rear_cottage", cands, target)
+
+    def select_florists(self, carved):
+        """The two Cottage Grove florists: the house lot with room nearest the place the avenue's
+        numbering puts each (COTTAGE_GROVE, reconstructed)."""
+        segs = [(s["a"], s["b"]) for s in self.ctx.get("streets", []) if s.get("name") == COTTAGE_GROVE["street"]]
+        if not segs:
+            return
+        def off(p):
+            best = 1e9
+            for a, c in segs:
+                dx, dy = c[0] - a[0], c[1] - a[1]
+                L2 = dx * dx + dy * dy or 1e-9
+                t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+                best = min(best, math.dist(p, (a[0] + dx * t, a[1] + dy * t)))
+            return best
+        cands = []
+        for bid in sorted(carved):
+            b, fr, x0, x1, y0, y1, alley, obs = carved[bid]
+            if b["kit"] not in HOUSE_KITS or bid in self.rear_kind:
+                continue
+            if -b["depth_m"] / 2 - y0 >= 15.5 and x1 - x0 >= 11 and off((b["e"], b["n"])) < 40:
+                cands.append(b)
+        taken = set()
+        for f in FLORISTS:
+            n_at = COTTAGE_GROVE["first_n"] + (COTTAGE_GROVE["last_n"] - COTTAGE_GROVE["first_n"]) * f["number"] / COTTAGE_GROVE["last_number"]
+            pool = [b for b in cands if b["id"] not in taken]
+            if not pool:
+                continue
+            b = min(pool, key=lambda x: (abs(x["n"] - n_at), x["id"]))
+            taken.add(b["id"])
+            self.florist_lots[b["id"]] = f
+            self.stats["florist_lots"] += 1
+
+    def sands_rows(self):
+        """The Sands' shanties: rows of their own, on the beach's sand back from the water, off its
+        lanes, clear of every building, structure and street, gathered in a few clusters."""
+        lm = json.loads(LANDMARKS.read_text()) if LANDMARKS.exists() else {}
+        g = next((g for g in lm.get("grounds", []) if g.get("id") == SANDS_ID), None)
+        if not g:
+            return []
+        polys = g.get("polys")
+        if isinstance(polys, str):
+            polys = json.loads(polys)
+        poly = polys[0]["pts"] if isinstance(polys[0], dict) else polys[0]
+        poly = [tuple(map(float, q)) for q in poly]
+        lanes = g.get("lanes") or []
+        shore = [tuple(q) for q in json.loads(PLAN.read_text()).get("shoreline", [])]
+        def seg_d(p, a, c):
+            dx, dy = c[0] - a[0], c[1] - a[1]
+            L2 = dx * dx + dy * dy or 1e-9
+            t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+            return math.dist(p, (a[0] + dx * t, a[1] + dy * t))
+        ex0, ey0, ex1, ey1 = aabb(poly)
+        cands = []
+        STEP = 6.0
+        for i in range(int((ex1 - ex0) / STEP) + 1):
+            for j in range(int((ey1 - ey0) / STEP) + 1):
+                p = (round(ex0 + i * STEP, 1), round(ey0 + j * STEP, 1))
+                if not inside_poly(p, poly):
+                    continue
+                if min((seg_d(p, a, c) for a, c in zip(shore, shore[1:])), default=1e9) < SANDS_SHORE_M:
+                    continue
+                if any(seg_d(p, (l[0], l[1]), (l[2], l[3])) < l[4] / 2 + 3.5 for l in lanes):
+                    continue
+                fr = frame_of(p[0], p[1], 0)
+                hit = False
+                for o in self.bgrid.near(p[0], p[1], 30) + self.ogrid.near(p[0], p[1], 30) + self.carved_boxes.near(p[0], p[1], 30):
+                    if o.get("kind") == "tree":
+                        continue
+                    if poly_overlaps_box([to_local(fr, q) for q in o["pts"]], -4.0, -4.0, 4.0, 4.0):
+                        hit = True
+                        break
+                if not hit:
+                    cands.append(p)
+        if not cands:
+            return []
+        centres = []
+        for p in sorted(cands, key=lambda q: h01("sands-centre", q[0], q[1])):
+            if all(math.dist(p, c) > 140 for c in centres):
+                centres.append(p)
+            if len(centres) >= 5:
+                break
+        ranked = sorted(cands, key=lambda q: min(math.dist(q, c) for c in centres) + 18 * h01("sands", q[0], q[1]))
+        chosen = []
+        for p in ranked:
+            if all(math.dist(p, q) >= 8.5 for q in chosen):
+                chosen.append(p)
+            if len(chosen) >= SANDS_SHANTIES:
+                break
+        rows = []
+        for k, p in enumerate(sorted(chosen)):
+            lid = f"sands_shanty_{k:02d}"
+            # off the sampling grid: each shanty set down a little askew of its neighbours
+            p = (round(p[0] + (h01(lid, "je") - .5) * 3.0, 2), round(p[1] + (h01(lid, "jn") - .5) * 3.0, 2))
+            bearing = round(90 * int(h01(lid, "face") * 4) + (h01(lid, "skew") - .5) * 24, 2)
+            items = [ITEMS["shanty"], 0, 0, 0, int(h01(lid, "v") * 4)]
+            self.stats["item.shanty"] += 1
+            self.stats["sands_shanties"] += 1
+            grounds = [GROUNDS["worn"], 0, dm(1.2), dm(6.5), dm(4.5)]
+            if h01(lid, "pile") < .55:
+                items += [ITEMS["woodpile"], dm(3.4), dm(-.4), 6, dm(1.8)]
+                self.stats["item.woodpile"] += 1
+            if h01(lid, "line") < .35:
+                items += [ITEMS["clothes_line"], 0, dm(3.6), 0, dm(4.0)]
+                self.stats["item.clothes_line"] += 1
+            rows.append([lid, p[0], p[1], bearing, CLASSES.index("labour"), COMMUNITIES.index("Other"), 0,
+                         int(min(ring_distance(self.rings, p), 9999)), [], items, grounds])
+        return rows
 
     def resolve(self, carved):
         """No lot runs into another: where two overlap, the cheaper trim of either's back or
@@ -994,8 +1350,9 @@ class Lots:
         self.stats["lots_carved"] = len(carved)
 
     def grounds_near(self, b):
-        return [g for g in self.grounds
-                if aabb(g)[0] - 1 <= b["e"] <= aabb(g)[2] + 1 and aabb(g)[1] - 1 <= b["n"] <= aabb(g)[3] + 1]
+        e, n = b["e"], b["n"]
+        return [polygon for polygon, ((x0, y0), (x1, y1)) in self.ground_grid.near(e, n, 0)
+                if x0 <= e <= x1 and y0 <= n <= y1]
 
 
 def load_sources(ids):
@@ -1010,7 +1367,7 @@ def generate():
     L = Lots()
     lots = L.build()
     digest = hashlib.sha256()
-    for p in (CONTEXT, RINGS, LANDMARKS, INSIDE, SCENE) + ((TREES,) if TREES.exists() else ()):
+    for p in (CONTEXT, RINGS, LANDMARKS, INSIDE, SCENE, PLAN) + ((TREES,) if TREES.exists() else ()):
         digest.update(p.read_bytes())
     doc = {
         "_doc": (__doc__ or "").strip().split("\n\n")[0],
@@ -1019,6 +1376,22 @@ def generate():
         "target_date": "1871-10-08",
         "ticket": TICKET,
         "liberty": LIBERTY,
+        "revised_by": TICKET_4007,
+        "liberties": [LIBERTY, LIBERTY_4007],
+        "evidence_4007": {
+            "rear_entry_rate": REAR_ENTRY_RATE,
+            "rear_entry_rate_basis": ("Edwards 1871: 1,672 'r. rear' of 56,017 residence entries (2.98 %); 27,600 resolved "
+                                      "to a drawn street and shared among the districts of the houses along it"),
+            "families_per_dwelling": round(FAMILIES_PER_DWELLING, 4),
+            "families_per_dwelling_basis": "census of 1870, vol. I, Table XXI (p. 598): Chicago 59,497 families, 44,620 dwellings",
+            "rear_lot_share": "r * families_per_dwelling / (1 - r), weighted by class " + json.dumps(REAR_CLASS),
+            "shanty_zones": SHANTY_ZONES,
+            "sands_shanties": SANDS_SHANTIES,
+            "privy_basis": ("Rauch's 1873 report to the Board of Health: of 14,678 acres east of Western Avenue only 4,372 were "
+                            "drained; so a privy vault behind nearly every house, fewer on the fine (sewered) lots"),
+            "florists": FLORISTS,
+            "florist_numbering": COTTAGE_GROVE,
+        },
         "generated_by": "tools/lay_1871_lots.py",
         "grade": "reconstructed",
         "inputs_sha256": digest.hexdigest(),
@@ -1041,7 +1414,9 @@ def generate():
             "says": ("No source records what stood on this lot. Its fences, yard, outbuildings, garden and the "
                      "alley behind it are drawn from what the period's pictures and accounts show of the city's "
                      "lots (the O'Leary cottages and barn on DeKoven Street; Ruger's 1868 view), chosen for the "
-                     "neighbourhood, the house and the households living about it."),
+                     "neighbourhood, the house and the households living about it. A house at the back of a lot "
+                     "stands at the rate Edwards's 1871 directory prints 'rear' addresses in its district; "
+                     "shanties stand where the fire's accounts put them."),
         },
         "statistics": {k: (round(v, 1) if isinstance(v, float) else v) for k, v in sorted(L.stats.items())},
         "lots": lots,

@@ -1,0 +1,41 @@
+{
+  "structure_id": "eighth_presbyterian_church_1871",
+  "view": "jevne_almini_p184",
+  "glb": "assets/gltf/eighth_presbyterian_church_1871__church_1867_1871.glb",
+  "glb_sha256": "555990ec672f38ecabaaa39529f281ee74077c15420bfcd328709b7df04e0fd1",
+  "camera_sha256": "0394bee0069fbf238c16ffde22dde4093e3375e38565df4b846803316dde507a",
+  "photo_sha256": "f10bba60c217adcd644ae619ef81cf68314c56837c800e31871ecf2b18e7b1b5",
+  "side_by_side": "docs/RESEARCH/photo-match/eighth_presbyterian_church_1871/jevne_almini_p184-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The massing: the gabled front to Washington Street with its west aisle and turret at the left, the corner tower at the right and the long side down Robey Street with its rear pinnacle, each corner within about 20 px of the plate through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The spire's cross at Sheahan's 170 ft (51.8 m); the plate draws it about a seventh taller (59.8 m with its height left free in the solve). The camera held at the stated height puts the cross within 10 px of the plate's; the picture and the letterpress disagree, and the letterpress's figure is built.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The front's three tall round-headed windows, the middle one highest, over the gabled entrance porch with its round-arched door, and the cross finials on the gable and the porch.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower: a round-headed window in each stage, the arcade of four small arches, the belfry's paired pointed openings, the four gablets with their round lights, the corner pinnacles round the spire's foot and the Robey Street door in its east face.",
+      "status": "fixed"
+    },
+    {
+      "what": "The long side's five tall windows over the low first-storey windows and the rear door from Robey Street.",
+      "status": "fixed"
+    },
+    {
+      "what": "Ornament under a foot at the plate's distance: the front's great recessed arch, the window tracery and roses, the carved bargeboards, the spire's bands and the turret's open lantern drawn plainly; the walls' board-and-batten is built as painted clapboard of the same cream.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The fences, trees, figures and the neighbouring houses are not part of the church and are not built here.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

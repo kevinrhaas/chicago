@@ -319,7 +319,17 @@ WIDE_RANGE_YEARS = 12
 # (953.674 MiB). 740 + 190.935 = 930.935 MiB, 22.7 MiB under it, kept as room for the
 # landing page to grow. The dev site carries only this tree. docs/SITE-BUDGET.md §19.
 # Boot, frame, Light, memory, warning and duplicate gates unchanged.
-SITE_BUDGET_MB = 740
+# T-3955, 2026-12-04, 740 -> 746 MiB: conscious measured re-budget. Twenty-four more 1871
+# buildings from the Chicago Illustrated plates publish about 3.4 MiB of GLB (their kit maps
+# are shipped once by share_glb_sheets.mjs) plus their sheets and sidecars; with dev's growth
+# under it the local part-1 gate read 742.5. Since T-3611 (SITE-BUDGET §20) production's other
+# content is about 138.5 MiB, so 746 + 138.5 = 884.5 MiB, 69 MiB under the deploy's 953.674 MiB
+# limit. docs/SITE-BUDGET.md §21.
+# T-4051, 2026-12-07, 746 -> 748 MiB: dev's own growth (T-4049's 1904 time-stream events, the
+# character creator's whiskers and haircuts, T-4052) took dev to about 746.03 MiB with no PR on
+# it, so every open PR failed this line. 748 + 138.5 = 886.5 MiB, 67 MiB under the deploy's
+# 953.674 MiB limit. docs/SITE-BUDGET.md §22.
+SITE_BUDGET_MB = 748
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).
@@ -6607,15 +6617,20 @@ def main() -> int:
 
     validate_schemas(sources, structures, scenes, rep)
 
-    # epoch intervals must not overlap
+    # Each geographic area has its own non-overlapping chronology.
     spans = []
     for e in epochs.values():
+        area = e.get("area", "chicago")
+        if not isinstance(area, str) or not SLUG.fullmatch(area):
+            rep.error("epochs", f"'{e['id']}' has an invalid area slug")
+            continue
         frm, to = parse_date(e.get("from", "")), parse_date(e.get("to", ""))
         if frm and to:
-            spans.append((frm, to, e["id"]))
-    for i, (f1, t1, id1) in enumerate(sorted(spans)):
-        for f2, t2, id2 in sorted(spans)[i + 1:]:
-            if f2 <= t1 and f1 <= t2:
+            spans.append((frm, to, e["id"], area))
+    ordered = sorted(spans)
+    for i, (f1, t1, id1, area1) in enumerate(ordered):
+        for f2, t2, id2, area2 in ordered[i + 1:]:
+            if area1 == area2 and f2 <= t1 and f1 <= t2:
                 rep.error("epochs", f"'{id1}' ({f1}..{t1}) overlaps '{id2}' ({f2}..{t2})")
 
     active = [e["id"] for e in epochs.values() if e.get("status") == "active"]
