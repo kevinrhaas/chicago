@@ -4,7 +4,9 @@
 The cards in site/jaunts/index.html (between `<div class="cards" id="jcat">` and its `</div>`) are
 written from each jaunt's own file: one card per jaunt, never one per telling (every jaunt is
 retold for each reading age in Settings, so the page says that once), with its stop count. Jaunts held for review are left
-out. --check exits 1 when the page's catalogue is not what the data says, without writing.
+out, and so are jaunts in a year the site does not open yet (the 1893 and 1933 fairs): the owner
+asked for those to be a quiet "coming next" line, 2026-12-07, so they join the catalogue only when
+their year is added to YEARS. --check exits 1 when the page's catalogue is not what the data says, without writing.
 
 The jaunt group the app calls "Places" is shown as "Walks" here: the public site does not use the
 word for anything, so it is never confused with the Places interiors (the owner, 2026-12-07)."""
@@ -24,7 +26,7 @@ def jaunts():
         if '-grades-' in b or b.endswith('-adults') or b in ('schema', 'daybook'):
             continue
         d = json.load(open(f))
-        if d.get('review_required'):
+        if d.get('review_required') or str(d.get('scene')) not in YEARS:
             continue
         ages = {AGE.get(d.get('grade_band'), 11)}
         for g, a in AGE.items():
