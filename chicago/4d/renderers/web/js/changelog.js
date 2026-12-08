@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3660, ts: '2026-12-08T20:04:09.458Z', date: 'Dec 8, 2026, 2:04 PM CT', title: 'Nothing to see yet: 1868-9 insurance maps back interiors', kind: 'chore',
+    items: [
+      'Footprints were read off three 1868-9 insurance map sheets: storeys, brick or frame, and names like hotels.',
+      'Where a sheet agrees with the building drawn, 68 downtown interiors are now graded inferred, noting the 1868-9 date.',
+    ] },
   { v: 3659, ts: '2026-12-08T19:12:10.480Z', date: 'Dec 8, 2026, 1:12 PM CT', title: 'Nothing to see yet: four more interior surfaces textured', kind: 'chore',
     items: [
       'Pine boards, lime plaster, wallpaper ground and grained wood now have photo-scanned textures, each checked against its brightness range.',
