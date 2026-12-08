@@ -240,3 +240,88 @@ test('the harness lays out the empty slice interior scored on all eight axes at 
   assert.equal(verdict(low).pass, false);
   assert.equal(verdict(low).lowest_axis, 'texture_detail_tiling');
 });
+
+// T-4075: the slice's sign-off. The stands a browser run takes (one per anchor, in the frame the
+// page places the building with), what each stand's reading must show, the captured frames
+// written into the sheet, and the acceptance read line by line, where nothing unmeasured is met.
+import { ACCEPTANCE, BUDGET, standsFor, standPose, judgeStand, judgeRun, withFrames, acceptance } from '../interiors/lib/signoff.mjs';
+import { contextFrame } from '../interiors/lib/walk.mjs';
+
+test('T-4075: a stand per anchor, placed as the page places the slice, where anchorPose puts it', () => {
+  const stands = standsFor(plan, anchorsDoc);
+  assert.equal(stands.length, anchorsDoc.anchors.length);
+  const frame = contextFrame(building);
+  for (const s of stands) {
+    assert.ok(!s.missing, `${s.id}: its room ${s.room} is not in the plan`);
+    const a = anchorsDoc.anchors.find((x) => x.id === s.id);
+    const want = anchorPose(building, plan, a, anchorsDoc.eye_m);
+    const got = standPose(frame, building.bearing_deg, s);
+    assert.ok(Math.abs(got.e - want.local_e) < 2e-3 && Math.abs(got.n - want.local_n) < 2e-3, `${s.id}: ${got.e},${got.n} vs ${want.local_e},${want.local_n}`);
+    assert.ok(Math.abs(got.yaw_deg - want.yaw_deg) < 0.02, `${s.id}: yaw ${got.yaw_deg} vs ${want.yaw_deg}`);
+    assert.ok(Math.abs(got.eye_y - frame.y - want.eye_m_above_base) < 2e-3, `${s.id}: eye ${got.eye_y} over a base of ${frame.y}`);
+  }
+  const lost = standsFor({ ...plan, rooms: plan.rooms.filter((r) => r.id !== stands[0].room) }, anchorsDoc);
+  assert.ok(lost[0].missing);
+  assert.equal(judgeStand(lost[0], null, null)[0].ok, false);
+});
+
+test('T-4075: a stand passes only on its floor, inside, drawing its room within budget, lit', () => {
+  const [stand] = standsFor(plan, anchorsDoc);
+  const pose = standPose(contextFrame(building), building.bearing_deg, stand);
+  const good = { ground_y: pose.floor_y + 0.01, flying: false, in_room: true, rooms_in_view: [stand.room, 'x'],
+    interior_draws: 12, lit_share: 0.97, interior_ms: 1.2 };
+  assert.ok(judgeStand(stand, pose, good).every((c) => c.ok));
+  const bad = [
+    [{ ground_y: pose.floor_y + 3.6 }, /floor/],
+    [{ flying: true }, /floor/],
+    [{ in_room: false }, /inside/],
+    [{ rooms_in_view: ['elsewhere'] }, /draws the room/],
+    [{ interior_draws: BUDGET.draws + 1 }, /room entries/],
+    [{ interior_draws: undefined }, /room entries/],
+    [{ lit_share: 0.1 }, /lit frame/],
+    [{ interior_ms: BUDGET.frame_ms + 0.1 }, /work under/],
+  ];
+  for (const [edit, want] of bad) {
+    const failed = judgeStand(stand, pose, { ...good, ...edit }).filter((c) => !c.ok);
+    assert.equal(failed.length, 1, `${JSON.stringify(edit)}: ${failed.map((c) => c.name).join('; ')}`);
+    assert.match(failed[0].name, want);
+  }
+  assert.equal(judgeStand(stand, pose, null)[0].ok, false);
+  const run = { problems: [], installed: true, door_open: true, walked_in: true, plan_digest: planDigest, sheet_digest: planDigest,
+    stands: [{ stand, pose, reading: good }] };
+  assert.ok(judgeRun(run).ok);
+  for (const edit of [{ problems: ['interiors: 404 lib/door.mjs'] }, { installed: false }, { door_open: false }, { walked_in: false }, { plan_digest: 'other' }]) {
+    assert.equal(judgeRun({ ...run, ...edit }).ok, false, JSON.stringify(edit));
+  }
+});
+
+test('T-4075: captured frames fill the sheet, and the acceptance is met only when every line is', () => {
+  const blank = blankScoresheet({ plan, building, anchorsDoc, references, readings: [], planDigest, harness: 'tools/smoke_interiors_1871.mjs' });
+  const frames = Object.fromEntries(anchorsDoc.anchors.map((a) => [a.id, { png: `frames/mobile/${a.id}.png`, sha256: 'a'.repeat(64) }]));
+  const sheet = withFrames(blank, frames, 'mobile');
+  assert.equal(sheet.viewport, 'mobile');
+  assert.doesNotMatch(checkScoresheet(sheet, anchorsDoc).errors.join('\n'), /names no frame/);
+  assert.match(checkScoresheet(blank, anchorsDoc).errors.join('\n'), /names no frame/);
+
+  // nothing measured is nothing met
+  const none = acceptance();
+  assert.equal(none.met, false);
+  assert.ok(none.lines.every((l) => l.status === 'unmeasured'));
+  assert.deepEqual(none.lines.map((l) => l.id), ['critic', 'memory_mobile', 'frame_mobile', 'smoke_mobile', 'memory_desktop', 'frame_desktop', 'smoke_desktop']);
+  const green = {
+    critic: { mean: 8.2, axis_means: Object.fromEntries(AXIS_IDS.map((a) => [a, 8.2])), lowest_axis: AXIS_IDS[0] },
+    memory: { mobile: { reading_mib: 920, ceiling_mib: 925 }, desktop: { reading_mib: 1600, ceiling_mib: 1675 } },
+    frames: { mobile: { worst_ms: 2, budget_ms: 18.3 }, desktop: { worst_ms: 1, budget_ms: 18.3 } },
+    smoke: { mobile: { ok: true, checks: [{ ok: true }] }, desktop: { ok: true, checks: [{ ok: true }] } },
+  };
+  assert.equal(acceptance(green).met, true);
+  // the 1871 desktop reading the town already holds without interiors (1862 MiB against 1675)
+  const desktop = acceptance({ ...green, memory: { ...green.memory, desktop: { reading_mib: 1862, ceiling_mib: 1675 } } });
+  assert.equal(desktop.met, false);
+  assert.match(desktop.lines.find((l) => l.id === 'memory_desktop').detail, /187 MiB over/);
+  const axis = { ...green.critic, axis_means: { ...green.critic.axis_means, [AXIS_IDS[2]]: ACCEPTANCE.critic_axis_floor - 0.1 } };
+  assert.equal(acceptance({ ...green, critic: axis }).met, false);
+  assert.equal(acceptance({ ...green, critic: { ...green.critic, mean: 7.9 } }).met, false);
+  assert.equal(acceptance({ ...green, smoke: { ...green.smoke, mobile: null } }).met, false);
+  assert.equal(acceptance({ ...green, frames: { ...green.frames, desktop: { worst_ms: 19, budget_ms: 18.3 } } }).met, false);
+});
