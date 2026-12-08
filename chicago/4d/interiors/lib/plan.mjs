@@ -3,7 +3,7 @@
 // reviewer read the same words. Pure: no file access, no dependencies.
 
 import {
-  area, isSimple, overlap, segmentOnEdge, contains, length, onSegment, insideOrOn,
+  area, isSimple, overlap, segmentOnEdge, contains, length, onSegment, insideOrOn, strictlyInside,
 } from './geometry.mjs';
 
 export const SCHEMA = 'interior-plan/1';
@@ -80,6 +80,23 @@ export function validatePlan(plan, opts = {}) {
   // Rooms
   const rooms = new Map();
   const shell = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+  // T-4100: a building of several parts (a main body and its wings) gives footprint.parts,
+  // a list of { id, polygon, levels? }; a room stands inside a part that stands on its level
+  // (every level when `levels` is not given), and an outside opening on the wall of such a
+  // part that no other part on that level stands against. Without parts, the footprint is W x D.
+  const parts = Array.isArray(fp.parts) && fp.parts.length ? fp.parts.filter((q) => Array.isArray(q?.polygon) && q.polygon.every(isPt)) : null;
+  if (parts && parts.length !== fp.parts.length) E('footprint.parts: every part needs a polygon of [x, z] points');
+  const at = (level) => parts.filter((q) => !Array.isArray(q.levels) || q.levels.includes(level));
+  const inFootprint = (poly, level) => (parts ? at(level).some((q) => poly.every((pt) => insideOrOn(pt, q.polygon, 0.01))) : poly.every((pt) => insideOrOn(pt, shell, 0.01)));
+  const onOuterWall = (e, level) => {
+    if (!parts) return segmentOnEdge(e, shell, 0.01);
+    const ps = at(level);
+    if (!ps.some((q) => segmentOnEdge(e, q.polygon, 0.01))) return false;
+    const L = length(e) || 1, m = [(e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2];
+    const nx = -(e[1][1] - e[0][1]) / L * 0.02, nz = (e[1][0] - e[0][0]) / L * 0.02;
+    const inside = (pt) => ps.some((q) => strictlyInside(pt, q.polygon, 1e-4));
+    return inside([m[0] + nx, m[1] + nz]) !== inside([m[0] - nx, m[1] - nz]);
+  };
   for (const r of plan.rooms ?? []) {
     const L = `room ${r.id ?? '(no id)'}`;
     if (typeof r.id !== 'string' || !r.id) { E('a room has no id'); continue; }
@@ -90,7 +107,7 @@ export function validatePlan(plan, opts = {}) {
     if (!Array.isArray(r.polygon) || !r.polygon.every(isPt)) { E(`${L}: polygon must be a list of [x, z] points`); r._bad = true; continue; }
     if (!isSimple(r.polygon)) { E(`${L}: polygon is not simple (it crosses itself or has a zero-length edge)`); r._bad = true; continue; }
     if (area(r.polygon) < MIN_ROOM_M2) E(`${L}: ${area(r.polygon).toFixed(2)} m² is under ${MIN_ROOM_M2} m²`);
-    if (isNum(w) && isNum(d) && !r.polygon.every((p) => insideOrOn(p, shell, 0.01))) E(`${L}: polygon leaves the footprint`);
+    if (isNum(w) && isNum(d) && !inFootprint(r.polygon, r.level)) E(`${L}: polygon leaves the footprint`);
     const c = r.ceiling ?? {};
     if (!CEILINGS.includes(c.form)) E(`${L}: ceiling.form must be one of ${CEILINGS.join(', ')}`);
     const lv = levels[r.level];
@@ -132,7 +149,7 @@ export function validatePlan(plan, opts = {}) {
     for (const r of inner) if (!r._bad && !segmentOnEdge(p.edge, r.polygon, 0.01) && p.kind !== 'stair_well' && p.kind !== 'void') {
       E(`${L}: edge does not lie along a wall of room ${r.id}`);
     }
-    if (outside && isNum(w) && !segmentOnEdge(p.edge, shell, 0.01)) E(`${L}: an outside opening must lie on the outer wall`);
+    if (outside && isNum(w) && !onOuterWall(p.edge, inner[0]?.level)) E(`${L}: an outside opening must lie on the outer wall`);
     if (p.kind !== 'blind') {
       if (!isNum(p.sill_m) || !isNum(p.head_m) || p.head_m <= p.sill_m) E(`${L}: sill_m and head_m are required, head above sill`);
       else if (spec.walk && (p.sill_m > 0.25 || p.head_m < 1.9)) E(`${L}: a ${p.kind} needs a sill no higher than 0.25 m and a head of at least 1.9 m`);

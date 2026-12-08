@@ -208,3 +208,52 @@ want of a room below to hold the flight (seven timber_hips, three timber_cottage
 timber_houses). The other 17,535 cottages and timber_hips are drawn with roofs too low to
 stand in: most under 2 m of clear over any strip 0.75 m wide, the rest under 2.25 m at the
 ridge. Raising them is an exterior change. The flat-roofed brick_rowhouse has none.
+
+## The 1904 Prairie Avenue houses (T-4100)
+
+The houses the 1904 doors lead into are not kit templates: each K01 frontage house is drawn
+by its own record. `tools/interiors_shells_1904.py` reads every one through the generator
+(`generators/archetypes/k01_frontage_params.py`, the phase standing on 1 July 1904) and
+writes `interiors/shells/1904.json`: the main body's outline and floors, each wing's
+outline, floors and joint, every window and door with its sill and head, the back door
+from `data/back_yards/1904.json`, and the roof. `--check` holds the file to the generator;
+`tools/test_interiors_1904.mjs` runs it. A building of several parts gives the contract
+`footprint.parts` (`{ id, polygon, levels }`): a room stands inside a part on its level, and
+an outside opening on a part's wall that no other part on that level stands against.
+
+`interiors/lib/mansion.mjs` plans each shell with `interiors/library/rooms-1904.json`:
+
+- **Levels.** A basement under a principal floor raised 1 m or more (at least 2.5 m, its
+  floor at grade or below): furnace room, laundry, cellars. Then the main body's storeys,
+  and rooms under a mansard where its lower face (`mansardFaceHeight()`, the generator's
+  `mansard_face_height` ported and held to it) clears a 1 m knee wall. A top storey drawn
+  under 2.5 m is left unfloored and its windows counted.
+- **Hall and stairs.** A hall strip from the front door to the back: at the side when the
+  door stands within 3.2 m of a flank, otherwise round the door, its walls between the
+  windows. The main stair climbs in it from the principal floor to the top storey; over
+  the vestibule upstairs is a bathroom. Where the house is deep enough the strip's rear is
+  a back stair, two flights a storey, from the basement to the roof; otherwise the hall's
+  flights run the whole height.
+- **Rooms.** Beside the hall the main body is cut between its windows into rooms: parlor,
+  library, sitting rooms and dining room on the principal floor, bedrooms and a nursery
+  above, servants' rooms on the top storey or attic rooms under the mansard. A wing is
+  entered through its joint where its floor lies within 6 cm of a storey of the main body;
+  its principal storey is the kitchen, with a butler's pantry by the joint where it is
+  long enough. Light is gas and electric, both of 1904.
+- **The census.** Every person `data/humans/inside_1904.json` places in the house (care
+  infants included) is given a room to sleep in (`household`): servants in servants' and
+  attic rooms first, infants in the nursery, the family in bedrooms. A plan in which
+  anyone has no bed fails and is drawn again.
+- **Counted, not hidden.** `unanswered` lists the openings no room answers and why: a wing
+  storey not level with the main body, a door no floor inside walks out of, a window off
+  its wall or facing another part, a bay against a solid wall, a dormer.
+
+On 2026-12-08, 63 of the 65 K01 houses plan, with 367 of the census's 402 people in them.
+Two are named in the test as not planned as drawn (Goodman, 1612, and Sears/Meeker, 1815,
+whose front doors stand off any floor), and the four k16_timber houses and the Robbins
+prairie_draft house wait for their generators' openings to be read; Glessner House is
+authored. Carriage houses have their room kinds in the library but no generator yet, and
+the coachmen sleep in the house's servants' rooms until they do. The 1904 anachronism list
+(`interiors/anachronisms/1904.json`) keeps out fluorescent tubes, television, radio sets,
+electric vacuum cleaners and Bakelite, each dated by a patent read on Google Patents; no
+style after 1904 is listed yet, for want of a source read that dates one.

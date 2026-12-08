@@ -9696,5 +9696,10 @@ step "Every 1871 house gets a plan that is reachable, stair-safe and answers its
 step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
   node --test tools/test_interiors_works.mjs
 
+# T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
+# planned with its census; the houses that cannot be planned as drawn are named.
+step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
+  node --test tools/test_interiors_1904.mjs
+
 check_summary
 exit $CHECK_FAILED
