@@ -1,7 +1,7 @@
 {
   "library": "interiors_cc0",
   "ticket": "T-4063",
-  "library_sha256": "fafe35d8aa5713b4dbfdd1569b1a613dc0c186706b76e7bde3ff2cba82fe0498",
+  "library_sha256": "8aa92f908d48af20f7876b64eed5b44f8d874330452aff3aaba9dbafccf3f861",
   "layers": [
     "brick",
     "cast_iron"
@@ -131,7 +131,7 @@
         0.45
       ],
       "verified": false,
-      "pending": "No CC0 photo-scan of interior pine boards is in the repository, and Poly Haven and ambientCG could not be reached from the session that built the library (the egress proxy refused both, 2026-12-08). Bring in a 1K set from either site and name it here."
+      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build."
     },
     "lime_plaster": {
       "status": "pending",
@@ -141,7 +141,7 @@
         0.82
       ],
       "verified": false,
-      "pending": "No CC0 photo-scan of lime plaster is in the repository, and Poly Haven and ambientCG could not be reached from the session that built the library (the egress proxy refused both, 2026-12-08). Bring in a 1K set from either site and name it here."
+      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build."
     },
     "wallpaper_ground": {
       "status": "pending",
@@ -151,7 +151,7 @@
         0.75
       ],
       "verified": false,
-      "pending": "No CC0 photo-scan of a wallpaper or paper ground is in the repository, and Poly Haven and ambientCG could not be reached from the session that built the library (the egress proxy refused both, 2026-12-08). Bring in a 1K set from either site and name it here."
+      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build."
     },
     "grained_wood": {
       "status": "pending",
@@ -161,7 +161,7 @@
         0.3
       ],
       "verified": false,
-      "pending": "No CC0 photo-scan of grained or dark finished wood is in the repository as a map (the Fine Grained Wood maps live only packed inside the parked wagon's surface.bin), and Poly Haven and ambientCG could not be reached from the session that built the library (the egress proxy refused both, 2026-12-08). Bring in a 1K set from either site and name it here."
+      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build."
     },
     "brick": {
       "status": "live",
@@ -221,7 +221,7 @@
         0.87
       ],
       "verified": false,
-      "pending": "No CC0 photo-scan of old or dirty glass is in the repository, and Poly Haven and ambientCG could not be reached from the session that built the library (the egress proxy refused both, 2026-12-08). Bring in a 1K set from either site and name it here."
+      "pending": "No CC0 photo-scan of window glass was found that could be fetched on 2026-12-08: Poly Haven has no glass set, and ambientCG's only near sets (Smear, SurfaceImperfections, Fingerprints: smudge overlays, not glass) download from a host the session's egress proxy refused. Bring in a 1K set and name it here."
     }
   }
 }

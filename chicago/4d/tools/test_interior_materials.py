@@ -137,6 +137,59 @@ class AlbedoGate(unittest.TestCase):
             ms['cast_iron']['albedo']['references'] = ['a_chart_nobody_recorded']
         self.assertTrue(any('does not hold' in f for f in faults(uncited)))
 
+    def test_a_candidate_is_named_by_its_page_and_says_whether_its_licence_was_read(self):
+        lib = copy.deepcopy(self.lib)
+        cands = [m for m in lib['materials'] if m.get('candidate')]
+        self.assertTrue(cands)
+        for m in cands:
+            self.assertEqual(m['status'], 'pending', m['id'])
+            self.assertIsNone(m.get('source'), m['id'])
+        cands[0]['candidate']['url'] = 'https://example.com/a/' + cands[0]['candidate']['asset']
+        del cands[-1]['candidate']['license_read']
+        faults = M.library_faults(lib)
+        self.assertTrue(any('candidate is not a Poly Haven or ambientCG asset page' in f for f in faults), faults)
+        self.assertTrue(any('whether its licence was read' in f for f in faults), faults)
+
+    def test_derive_writes_masters_only_from_a_cc0_source_and_check_holds_them(self):
+        """--derive over synthetic originals in a temporary tree; a candidate is never derived."""
+        with tempfile.TemporaryDirectory() as td:
+            root, orig = Path(td) / 'tree', Path(td) / 'originals'
+            (root / 'interiors' / 'materials').mkdir(parents=True)
+            (orig / 'polyhaven').mkdir(parents=True)
+            lib = copy.deepcopy(self.lib)
+            write = lambda: (root / 'interiors' / 'materials' / 'library.json').write_text(json.dumps(lib))  # noqa: E731
+            write()
+            self.assertEqual(M.derive(orig, root), [])  # candidates only: nothing is written
+            self.assertFalse((root / 'assets').exists())
+            pine = next(m for m in lib['materials'] if m['id'] == 'pine_boards')
+            flat((150, 110, 70)).save(orig / 'polyhaven' / 'test_boards_diff_1k.jpg')
+            flat((128, 128, 255)).save(orig / 'polyhaven' / 'test_boards_nor_gl_1k.jpg')
+            Image.new('L', (64, 64), 180).save(orig / 'polyhaven' / 'test_boards_rough_1k.jpg')
+            pine.update(status='live', tile_m=[2.0, 2.0],
+                        source={'site': 'polyhaven', 'asset': 'test_boards', 'url': 'https://polyhaven.com/a/test_boards',
+                                'license': 'CC0 1.0', 'treat': {'desat': 0.3, 'gain': 1.35, 'flatten': 0.2}},
+                        maps={k: f'assets/textures/interiors_cc0/masters/pine_boards/pine_boards_{k}.jpg' for k in M.MAPS})
+            pine.pop('pending')
+            pine.pop('candidate')
+            write()
+            self.assertEqual(M.derive(orig, root), ['pine_boards'])
+            rec = json.loads((root / 'assets/textures/interiors_cc0/masters/pine_boards/material.json').read_text())
+            self.assertEqual(sorted(rec['source']['originals_sha256']),
+                             ['test_boards_diff_1k.jpg', 'test_boards_nor_gl_1k.jpg', 'test_boards_rough_1k.jpg'])
+            self.assertEqual(Image.open(root / pine['maps']['basecolor']).size, (1024, 1024))
+            self.assertEqual(Image.open(root / pine['maps']['roughness']).size, (512, 512))
+            self.assertEqual(M.master_faults(lib, root), [])
+            self.assertEqual(M.refusals(pine, M.measure(root / pine['maps']['basecolor']), lib), [])
+            # a master edited after it was derived is refused
+            flat((40, 30, 20), 1024).save(root / pine['maps']['basecolor'], 'JPEG')
+            self.assertTrue(any('not the bytes its material.json records' in f for f in M.master_faults(lib, root)))
+            # a derived master with no treat named, and a source that is not CC0, are refused
+            del pine['source']['treat']
+            self.assertTrue(any('names no treat' in f for f in M.library_faults(lib, root)))
+            pine['source'].update(treat={}, license='CC BY 4.0')
+            write()
+            with self.assertRaises(SystemExit):
+                M.derive(orig, root)
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)
