@@ -568,6 +568,8 @@ step "Overlapping seasonal tree rebuilds retain independent templates and live i
   node tools/test_tree_rebuilds.mjs
 step "1871 context shadows use the same confidence controls as their surfaces (T-3654)" \
   node tools/test_city_context_depth.mjs
+step "every 1871 kit node kit.json names is found as three loads kit.glb, dotted variants too" \
+  node tools/test_city_context_kit_names.mjs
 selftest "1871 grounds stay over the terrain and under the streets; walks are one surface a spot (T-3951)" \
   node tools/test_ground_layers_1871.mjs --self-test
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
