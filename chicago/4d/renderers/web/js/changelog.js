@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3635, ts: '2026-12-08T00:26:32.212Z', date: 'Dec 7, 2026, 6:26 PM CT', title: 'Weather set by hand now shows during jaunts', kind: 'fix',
+    items: [
+      'Rain or snow you set by hand falls at once, in a jaunt too.',
+      'On Auto, Settings says plainly when a jaunt is setting the weather.',
+    ] },
   { v: 3634, ts: '2026-12-07T22:05:57.100Z', date: 'Dec 7, 2026, 4:05 PM CT', title: 'Places is hidden from the launch page', kind: 'change',
     items: [
       'The launch page\'s top bar no longer shows Places; the years are the way in.',
