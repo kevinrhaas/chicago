@@ -1,8 +1,0 @@
-{
-  "title": "Nothing to see yet: only rooms in view are drawn",
-  "kind": "chore",
-  "items": [
-    "Inside a building, only your room and the rooms seen through doors, arches and stair wells are drawn.",
-    "From the street, a building's rooms are drawn only once its door swings open."
-  ]
-}
