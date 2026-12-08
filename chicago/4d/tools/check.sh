@@ -859,6 +859,13 @@ step "The 1871 grain elevators are what their table builds: places, forms, grade
   python3 tools/elevators_1871.py --check
 step "The 1871 photographic surface library is the maps its material.json names, hashed (T-3951)" \
   python3 tools/photo_1871_textures.py --check
+# T-4063: the interior material library. Each live material's base colour is measured in
+# linear light and held to its calibrated albedo range; the KTX2 arrays and trim sheet are
+# what its manifest records. The test breaks copies in a temporary directory, never the tree.
+step "Interior materials meet their calibrated albedo ranges and the KTX2 sheets are what the manifest records (T-4063)" \
+  python3 tools/interior_materials.py --check
+step "The interior albedo gate refuses an out-of-range base colour, unphysical texels and a weakened library (T-4063)" \
+  python3 tools/test_interior_materials.py
 step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
@@ -9679,6 +9686,55 @@ step "The naked-eye star list holds its shape and its anchor stars (T-4032)" \
 
 step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
   python3 tools/register_century_progress_1933.py --check
+
+# T-4055, T-4057: an interior plan is checked against its own geometry and against the
+# outside the town already draws (storey bands and bay kinds, ported and cross-checked
+# with the Python generator); the anachronism gate keeps undated things out of a room.
+step "Interior plans hold their contract, answer the outside and pass the anachronism gate (T-4055, T-4057)" \
+  node --test tools/test_interiors_plan.mjs
+
+# T-4062, T-4064, T-4065: every 1871 shop block is planned by the generator from its kit,
+# footprint and storeys, and each plan is checked against the contract and its own outside.
+step "Every 1871 shop block gets a plan that is reachable, stair-safe and answers its outside (T-4064, T-4065)" \
+  node --test tools/test_interiors_generate.mjs
+
+# T-4081: every 1871 house and cottage is planned by the house generator, centre-hall or
+# front-parlour, and checked against the contract and its own outside.
+step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
+  node --test tools/test_interiors_house.mjs
+
+# T-4100: the 1904 Prairie Avenue houses are planned from shells the K01 generator still
+# draws as committed.
+step "The 1904 interiors' shells are what the K01 generator draws today (T-4100)" \
+  python3 tools/interiors_shells_1904.py --check
+
+# T-4084: every 1871 stable, shed, warehouse and works is planned as open floors with an
+# open stair, and every kit is planned by exactly one generator.
+step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
+  node --test tools/test_interiors_works.mjs
+
+# T-4099: the 1835 town and the 1812 fort are planned from their own exteriors files, which
+# the archetype generators must still draw as committed, with their own rooms and lists.
+step "The 1835 interiors' exteriors file is what the archetype generators draw today (T-4099)" \
+  python3 tools/interiors_exteriors.py --year 1835 --check
+step "The 1812 interiors' exteriors file is what the archetype generators draw today (T-4099)" \
+  python3 tools/interiors_exteriors.py --year 1812 --check
+step "Every 1835 and 1812 building that can be entered gets a plan with rooms of its own year (T-4099)" \
+  node --test tools/test_interiors_early.mjs
+# T-4066: a plan is assembled into one BatchedMesh per material class, on a worker with the
+# main thread as its fallback (the same bytes either way), held to T-4056's proposed budget.
+step "Interior plans assemble into batched meshes within the interior budget, openings cut (T-4066)" \
+  node --test tools/test_interiors_assemble.mjs
+# T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
+# planned with its census; the houses that cannot be planned as drawn are named.
+step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
+  node --test tools/test_interiors_1904.mjs
+# T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
+# to the 1871 plan's streets, only where the atlas's rights are cleared.
+step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \
+  python3 tools/register_sanborn_1868_9.py --check
+selftest "1868-9 Sanborn registration recovers a known fit and refuses uncleared or bad sheets (T-4060)" \
+  python3 tools/register_sanborn_1868_9.py --self-test
 
 check_summary
 exit $CHECK_FAILED

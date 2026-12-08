@@ -4455,6 +4455,18 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/interior_materials.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/interiors_exteriors.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/interiors_shells_1904.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/ipums_1870_households.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5535,6 +5547,10 @@
       "wrote_ignored": []
     },
     "tools/register_letter_list_suspicions.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/register_sanborn_1868_9.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6803,6 +6819,10 @@
       "wrote_ignored": []
     },
     "tools/test_instrument_ring.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_interior_materials.py": {
       "wrote": [],
       "wrote_ignored": []
     },

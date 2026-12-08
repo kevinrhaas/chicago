@@ -1,0 +1,296 @@
+{
+  "schema": "interior-materials/1",
+  "library": "interiors_cc0",
+  "ticket": "T-4063",
+  "doc": "The interior material library (T-4063): the seven surfaces a room is finished in, each with the CC0 photo-scan its maps come from and a calibrated albedo range its base colour must meet. tools/interior_materials.py builds the KTX2 array textures and trim sheet into assets/textures/interiors_cc0/ from the live materials, and --check is the albedo gate: it measures each live base colour in linear light and refuses one outside its range. A material is `live` when its maps are on disk, `pending` (with the reason) when no CC0 photo-scan of it has been brought in yet; the array and the trim sheet carry only live materials, and a pending band of the trim sheet is flat neutral grey until its material arrives.",
+  "measure": {
+    "statistic": "mean linear Rec. 709 luminance over every texel of the base colour map, the sRGB code values decoded to linear light first (the same arithmetic as tools/ktx2_sheets.py mean_linear_luma)",
+    "tails": "the 0.5th and 99.5th percentile texel luminance must also lie inside the material's class band, so a map cannot pass on its mean while its darkest or brightest texels are not physical"
+  },
+  "bands": {
+    "dielectric": {
+      "srgb": [30, 240],
+      "basis": "The tolerant range for a non-metal's base colour in the published PBR charts: no darker than about 30 sRGB (charcoal, fresh asphalt) and no brighter than about 240 sRGB (fresh snow). The strict range starts at 50 sRGB.",
+      "references": ["mcdermott_pbr_guide_2", "lagarde_ue4_chart_2014"]
+    },
+    "transmissive": {
+      "srgb": [30, 240],
+      "basis": "Glass is a dielectric; its base colour is the tint of what it transmits and is held to the same tolerant band.",
+      "references": ["mcdermott_pbr_guide_2"]
+    }
+  },
+  "references": {
+    "mcdermott_pbr_guide_2": "Wes McDermott, The Comprehensive PBR Guide, vol. 2: Practical guidelines for creating PBR textures (Allegorithmic, 2015; Adobe Substance 3D edition 2018), the base colour and metal reflectance ranges.",
+    "lagarde_ue4_chart_2014": "Sebastien Lagarde, DONTNOD physically based rendering chart for Unreal Engine 4 (2014), the albedo column for dielectrics and the strict and tolerant sRGB ranges.",
+    "hoffman_2013": "Naty Hoffman, Background: Physics and Math of Shading, SIGGRAPH 2013 Physically Based Shading course notes, the F0 table (glass about 0.04) and the albedo of common dielectrics."
+  },
+  "verification": "The ranges were written from the references above as published, without re-reading them: the session that built the library could not reach the reference pages (its egress proxy refused them, 2026-12-08), and a second session that day was refused physicallybased.info, its API and every reference page named here as well. Each range carries `verified: false` until someone checks it against the chart; the gate holds the maps to them either way.",
+  "materials": [
+    {
+      "id": "pine_boards",
+      "role": "plain pine floor and wall boards, scrubbed or oiled, never varnished: shop, kitchen, garret and stable floors",
+      "class": "dielectric",
+      "status": "pending",
+      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build.",
+      "candidate": {
+        "site": "polyhaven",
+        "asset": "wood_floor_worn",
+        "url": "https://polyhaven.com/a/wood_floor_worn",
+        "name": "Wood Floor Worn",
+        "authors": [
+          "Dimitrios Savva"
+        ],
+        "dimensions_mm": [
+          2000,
+          2000
+        ],
+        "license_read": false,
+        "license_note": "Poly Haven releases its library CC0, but this asset's own page (polyhaven.com) was refused by the session's egress proxy on 2026-12-08, so the licence was not read there; promote the candidate to `source` (license CC0 1.0) only once it has been.",
+        "why": "Knotted pine floor boards, worn and unvarnished; desaturated and lifted toward scrubbed softwood, its knots flattened a little.",
+        "tile_m": [
+          2.0,
+          2.0
+        ],
+        "treat": {
+          "desat": 0.3,
+          "gain": 1.35,
+          "flatten": 0.2
+        },
+        "originals_sha256": {
+          "wood_floor_worn_diff_1k.jpg": "db386853009b92b9edd7255b35c9f7b0d4b7de16837a7a9da8422148754bc758",
+          "wood_floor_worn_nor_gl_1k.jpg": "f428496e5d6c726d17d9ecea29c0acd8660348630acf791cea7bdd7f3c6e262b",
+          "wood_floor_worn_rough_1k.jpg": "9d7492db1197f1386466dfd7dd43f692446166c1433ddeebf66c10e8b226a6d0"
+        },
+        "measured_mean_linear_luma": 0.234817
+      },
+      "source": null,
+      "albedo": {
+        "mean_linear_luma": [0.18, 0.45],
+        "basis": "Fresh softwood is pale yellow-buff, about 130 to 180 sRGB; scrubbed and worn boards grey toward the low end, oiled ones darken toward it.",
+        "references": ["lagarde_ue4_chart_2014", "mcdermott_pbr_guide_2"],
+        "verified": false
+      }
+    },
+    {
+      "id": "lime_plaster",
+      "role": "lime plaster walls and ceilings, limewashed or distempered white and aged",
+      "class": "dielectric",
+      "status": "pending",
+      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build.",
+      "candidate": {
+        "site": "polyhaven",
+        "asset": "white_stucco",
+        "url": "https://polyhaven.com/a/white_stucco",
+        "name": "White Stucco",
+        "authors": [
+          "Amal Kumar"
+        ],
+        "dimensions_mm": [
+          1998,
+          1998
+        ],
+        "license_read": false,
+        "license_note": "Poly Haven releases its library CC0, but this asset's own page (polyhaven.com) was refused by the session's egress proxy on 2026-12-08, so the licence was not read there; promote the candidate to `source` (license CC0 1.0) only once it has been.",
+        "why": "A plain warm off-white matte plaster, taken as it is.",
+        "tile_m": [
+          2.0,
+          2.0
+        ],
+        "treat": {
+          "desat": 0.0,
+          "gain": 1.0
+        },
+        "originals_sha256": {
+          "white_stucco_diff_1k.jpg": "5f2d11f5675ffe679155d8e38ed8eaa9b9972126675641e4977c8a4f905f276b",
+          "white_stucco_nor_gl_1k.jpg": "f0d4f34b30093ceca5e58d5168fc06c2f0cd0b81289708aa3eac7d0801bd069d",
+          "white_stucco_rough_1k.jpg": "04866e5a27a96148a744c526babad0abc27fe8c1b4c0c7edae65583d1ed6afb1"
+        },
+        "measured_mean_linear_luma": 0.656252
+      },
+      "source": null,
+      "albedo": {
+        "mean_linear_luma": [0.5, 0.82],
+        "basis": "A white wall is the brightest ordinary dielectric: fresh limewash and white paint sit near 0.8 linear; age, smoke and lamp soot pull a room's walls down toward 0.5.",
+        "references": ["lagarde_ue4_chart_2014", "mcdermott_pbr_guide_2"],
+        "verified": false
+      }
+    },
+    {
+      "id": "wallpaper_ground",
+      "role": "the ground (base coat) of a printed wallpaper, the colour its pattern is printed on",
+      "class": "dielectric",
+      "status": "pending",
+      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build.",
+      "candidate": {
+        "site": "polyhaven",
+        "asset": "beige_wall_001",
+        "url": "https://polyhaven.com/a/beige_wall_001",
+        "name": "Beige Wall 001",
+        "authors": [
+          "Dimitrios Savva",
+          "Rico Cilliers"
+        ],
+        "dimensions_mm": [
+          3000,
+          3000
+        ],
+        "license_read": false,
+        "license_note": "Poly Haven releases its library CC0, but this asset's own page (polyhaven.com) was refused by the session's egress proxy on 2026-12-08, so the licence was not read there; promote the candidate to `source` (license CC0 1.0) only once it has been.",
+        "why": "A flat matte painted wall standing for a distemper paper ground; no CC0 scan of paper or of a period wallpaper was reachable (Poly Haven has none; ambientCG's downloads were refused).",
+        "tile_m": [
+          3.0,
+          3.0
+        ],
+        "treat": {
+          "desat": 0.0,
+          "gain": 1.0
+        },
+        "originals_sha256": {
+          "beige_wall_001_diff_1k.jpg": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+          "beige_wall_001_nor_gl_1k.jpg": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+          "beige_wall_001_rough_1k.jpg": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60"
+        },
+        "measured_mean_linear_luma": 0.273499
+      },
+      "source": null,
+      "albedo": {
+        "mean_linear_luma": [0.1, 0.75],
+        "basis": "Paper grounds run from near-white to deep distemper colours; the range spans a pale ground just under a white wall down to a dark ground well above charcoal.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false
+      }
+    },
+    {
+      "id": "grained_wood",
+      "role": "woodwork painted in imitation of oak, walnut or mahogany (graining): doors, casings, skirtings, stair rails",
+      "class": "dielectric",
+      "status": "pending",
+      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build.",
+      "candidate": {
+        "site": "polyhaven",
+        "asset": "dark_wood",
+        "url": "https://polyhaven.com/a/dark_wood",
+        "name": "Dark Wood",
+        "authors": [
+          "Dario Barresi",
+          "Dimitrios Savva",
+          "Rico Cilliers"
+        ],
+        "dimensions_mm": [
+          2000,
+          2000
+        ],
+        "license_read": false,
+        "license_note": "Poly Haven releases its library CC0, but this asset's own page (polyhaven.com) was refused by the session's egress proxy on 2026-12-08, so the licence was not read there; promote the candidate to `source` (license CC0 1.0) only once it has been.",
+        "why": "Mahogany-figured wood in a satin finish, its contrast flattened toward a painted graining so its darkest figure stays physical.",
+        "tile_m": [
+          2.0,
+          2.0
+        ],
+        "treat": {
+          "desat": 0.0,
+          "gain": 1.1,
+          "flatten": 0.35
+        },
+        "originals_sha256": {
+          "dark_wood_diff_1k.jpg": "d68da31655bf47024af893156a6a01a6c95bb60f55d97e2dc9bdd47be320e5b5",
+          "dark_wood_nor_gl_1k.jpg": "c42541f1bda0a14b39f120c24407eeba699af8ac85b371c7cef98ffd7d7b13bf",
+          "dark_wood_rough_1k.jpg": "47ea12dbf649109b02eaa164dde9732a74e839957f29ad0ec7f5266b575d1835"
+        },
+        "measured_mean_linear_luma": 0.050432
+      },
+      "source": null,
+      "albedo": {
+        "mean_linear_luma": [0.03, 0.3],
+        "basis": "Dark finished hardwoods sit low, oak and light graining higher; the floor stays above the darkest physical dielectric.",
+        "references": ["lagarde_ue4_chart_2014", "mcdermott_pbr_guide_2"],
+        "verified": false
+      }
+    },
+    {
+      "id": "brick",
+      "role": "unplastered common brick with lime mortar: cellars, chimney breasts, hearths, party walls left bare",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "polyhaven",
+        "asset": "red_brick",
+        "url": "https://polyhaven.com/a/red_brick",
+        "license": "CC0 1.0",
+        "via": "assets/textures/photo_1871_cc0/brick_common (T-3951): the Poly Haven 1K set, diffuse desaturated 0.15, 1024 px; read here as it stands, not copied"
+      },
+      "maps": {
+        "basecolor": "assets/textures/photo_1871_cc0/brick_common/brick_common_basecolor.jpg",
+        "normal_gl": "assets/textures/photo_1871_cc0/brick_common/brick_common_normal_gl.jpg",
+        "roughness": "assets/textures/photo_1871_cc0/brick_common/brick_common_roughness.jpg"
+      },
+      "tile_m": [1.4, 1.4],
+      "albedo": {
+        "mean_linear_luma": [0.08, 0.4],
+        "basis": "Red common brick reads about 0.1 to 0.2 linear, buff and cream brick (Chicago's common brick among them) about 0.3 to 0.4; lime mortar joints lift the mean a little.",
+        "references": ["lagarde_ue4_chart_2014", "mcdermott_pbr_guide_2"],
+        "verified": false
+      }
+    },
+    {
+      "id": "cast_iron",
+      "role": "cast iron in a pale lead-oil paint coat, chipped and rust-spotted: shop-front columns, stair balusters, railings seen from inside",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "ambientcg",
+        "asset": "PaintedMetal012",
+        "url": "https://ambientcg.com/view?id=PaintedMetal012",
+        "license": "CC0 1.0",
+        "via": "assets/textures/photo_1871_cc0/cast_iron_paint (T-3951): the ambientCG 1K set, diffuse desaturated 0.85 and its contrast flattened 0.55, 1024 px; read here as it stands, not copied"
+      },
+      "maps": {
+        "basecolor": "assets/textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_basecolor.jpg",
+        "normal_gl": "assets/textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_normal_gl.jpg",
+        "roughness": "assets/textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_roughness.jpg"
+      },
+      "tile_m": [1.0, 1.0],
+      "albedo": {
+        "mean_linear_luma": [0.45, 0.8],
+        "basis": "The surface seen is the paint, a dielectric, not the iron: a pale lead-oil coat reads about 0.55 to 0.8 linear, and chips and rust pull the mean down. Bare or black-leaded stove iron would be another material with its own range (black lead about 0.03 to 0.08; bare iron is a metal, F0 about 0.56).",
+        "references": ["mcdermott_pbr_guide_2", "hoffman_2013"],
+        "verified": false
+      }
+    },
+    {
+      "id": "glass",
+      "role": "crown and cylinder window glass, its faint green tint and the dirt and smears on it",
+      "class": "transmissive",
+      "status": "pending",
+      "pending": "No CC0 photo-scan of window glass was found that could be fetched on 2026-12-08: Poly Haven has no glass set, and ambientCG's only near sets (Smear, SurfaceImperfections, Fingerprints: smudge overlays, not glass) download from a host the session's egress proxy refused. Bring in a 1K set and name it here.",
+      "source": null,
+      "albedo": {
+        "mean_linear_luma": [0.55, 0.87],
+        "basis": "Glass reflects about 4 % at normal incidence (F0 0.04); its base colour is the tint of what it transmits, pale and faintly green for soda-lime window glass, darkened by dirt.",
+        "references": ["hoffman_2013", "mcdermott_pbr_guide_2"],
+        "verified": false
+      }
+    }
+  ],
+  "array": {
+    "doc": "One KTX2 2D array texture per map, a layer per live material in the order of `materials`; the manifest names each layer.",
+    "basecolor_px": 1024,
+    "normal_gl_px": 512,
+    "roughness_px": 512
+  },
+  "trim_sheet": {
+    "doc": "A trim sheet: horizontal bands, each a strip of one material that tiles along U, for skirtings, casings, rails, cornices and hearths. Bands are listed top to bottom; their heights sum to the sheet's.",
+    "px": 1024,
+    "normal_px": 512,
+    "roughness_px": 512,
+    "bands": [
+      {"material": "pine_boards", "px": 256, "use": "floor-board runs and plain skirtings"},
+      {"material": "grained_wood", "px": 192, "use": "door and window casings, dado and stair rails"},
+      {"material": "lime_plaster", "px": 192, "use": "cornices, friezes and reveals"},
+      {"material": "wallpaper_ground", "px": 128, "use": "wallpaper borders and friezes"},
+      {"material": "brick", "px": 128, "use": "hearths, arches and soldier courses"},
+      {"material": "cast_iron", "px": 64, "use": "balusters, rails and column fillets"},
+      {"material": "glass", "px": 64, "use": "sash panes and fanlights"}
+    ]
+  }
+}

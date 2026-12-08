@@ -1069,7 +1069,27 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       // The front gable's wall over the eave.
       if (t.roof === 'gable' && t.rise_m) {
         const rise = t.rise_m * h / t.eave_m, tri = [[0, h], [w, h], [w / 2, h + rise]];
-        buf(wall).poly(tri.map(([a, y]) => P(a, y, O)), tri.map(([a, y]) => [a / span, -y / span]), OUT, wallColor);
+        const piece = (pts) => buf(wall).poly(pts.map(([a, y]) => P(a, y, O)), pts.map(([a, y]) => [a / span, -y / span]), OUT, wallColor);
+        if (!t.gable_window) piece(tri);
+        else {
+          // T-4102: a cottage of one and a half storeys lights its half storey by a window in
+          // the front gable: the glass of the stand-in's gable window (interiors/lib/exterior.mjs
+          // gableWindows and its GLASS, scaled with the house), with the gable's wall round it.
+          const sx = w / t.width_m, sy = h / t.eave_m, fh = 2.05 - .35;
+          const a0 = w / 2 - .65 * sx * (.71 - .29), a1 = w / 2 + .65 * sx * (.71 - .29);
+          const ys = h + (2.05 - fh * .78) * sy, yt = h + (2.05 - fh * .2) * sy;
+          const g = (a) => h + rise * (1 - Math.abs(a - w / 2) / (w / 2));
+          piece([[0, h], [a0, h], [a0, g(a0)]]);
+          piece([[a1, h], [w, h], [a1, g(a1)]]);
+          piece([[a0, h], [a1, h], [a1, ys], [a0, ys]]);
+          piece([[a0, yt], [a1, yt], [a1, g(a1)], [w / 2, h + rise], [a0, g(a0)]]);
+          const inner = .045;
+          wallSide(a0, ys, yt, inner, O, RIGHT);
+          wallSide(a1, ys, yt, inner, O, neg(RIGHT));
+          part('sash', a0, a1, ys, yt, inner);
+          box('trim', a0 - .08, a1 + .08, ys - .1, ys, O, O + .06, trimColor, 'ftb');
+          box('trim', a0 - .08, a1 + .08, yt, yt + .1, O, O + .06, trimColor, 'ftb');
+        }
       }
       // The front yard's fence, with a gate on the door's line (1835 dooryard
       // pickets, gates.js leaf), and the path from the gate to the steps.

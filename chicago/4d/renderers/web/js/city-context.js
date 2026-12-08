@@ -565,6 +565,16 @@ function capKitTextures(root, max) {
   });
 }
 
+// T-4102: where a building's id falls in [0, 1), for a kit variant drawn on a share of its
+// buildings (interiors/lib/exterior.mjs idShare: FNV-1a over 'share:' and the id).
+function idShare(id){
+  if (typeof id!=='string') return 1;
+  const s=`share:${id}`;
+  let h=0x811c9dc5;
+  for (let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); }
+  return (h>>>0)/4294967296;
+}
+
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
   detail = 'full', footprints = [], problems = [], trackLaid = false, splitNearTiles = true, quayRoutes = new Map() } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
@@ -831,6 +841,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const edgeMeshes=infrastructureMeshes.filter(m=>(m.userData.layers ?? []).length && m.userData.layers.every(l=>LIGHT_EDGE_LAYERS.has(l)));
   for (const m of edgeMeshes) if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
   const templates = new Map(definition.templates.map(t => [t.id, t]));
+  // T-4102: a template's size variants (a low stable, a narrow shed, a two-storey town house)
+  // are templates of their own, each set under `<id>.<variant>`.
+  for (const t of definition.templates) for (const v of t.variants ?? []) templates.set(`${t.id}.${v.variant}`, v);
   const columns = Object.fromEntries((doc.fields?.buildings ?? []).map((key, index) => [key, index]));
   const value = (row, key, fallback) => Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);
   const enumValue = (kind, v) => typeof v === 'number' ? doc.enums?.[kind]?.[v] : v;
@@ -883,9 +896,16 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const lotFootprints=[];
   for (const row of wallRows) {
     const name = enumValue('kit', value(row, 'kit'));
-    const t = templates.get(name);
-    if (!t) throw Error(`1871 context: unknown kit ${name}`);
+    const kitT = templates.get(name);
+    if (!kitT) throw Error(`1871 context: unknown kit ${name}`);
     const e=+value(row,'e'), n=+value(row,'n'), w=+value(row,'width_m'), d=+value(row,'depth_m'), h=+value(row,'eave_m');
+    // T-4102: the size variant the town draws it with: the first whose bounds it is under
+    // (interiors/lib/exterior.mjs formOf chooses the same way, so its rooms answer this outside).
+    // A variant drawn on a share of a kit's buildings (`share_by_id`, a cottage of one and a half
+    // storeys) takes the buildings whose id falls under the share (exterior.mjs idShare).
+    const rowId=value(row,'id',null);
+    const sized={eave_below_m:h,width_below_m:w,share_by_id:idShare(rowId)};
+    const t=(kitT.variants ?? []).find(v=>Object.entries(v.when ?? {}).every(([k,x])=>sized[k]<x)) ?? kitT;
     const bearing=+value(row,'bearing_deg',0), radians=-bearing*Math.PI/180;
     if (![e,n,w,d,h,bearing].every(Number.isFinite) || Math.min(w,d,h)<=0) throw Error('1871 context: invalid placement dimensions');
     const base=+value(row,'base_m',terrain.surfaceHeight(e,n));
@@ -898,7 +918,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const tile=tiles.get(key);
     // T-3947-fronts: a shop front the rings build in detail stands on the kit's `ring` form, whose
     // storefront and cornice keep inside the detail's (city_context_emit.py build_mesh ring=True).
-    let setName=name;
+    let setName=t.variant ? `${name}.${t.variant}` : name;
     if (t.nodes.ring && rings && definition.fronts && ringedShop(r,rings,detail,value)) {
       setName=`${name}#ring`;
       if (!templates.has(setName)) templates.set(setName,{...t,nodes:{...t.nodes,near:t.nodes.ring},triangles:{...t.triangles,near:t.triangles.ring ?? t.triangles.near}});

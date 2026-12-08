@@ -49729,3 +49729,11 @@ What is the book's, and what is ours:
 **Ticket:** T-4053.
 **Review:** Check each view against the period map. Compare the reconstructed shop row with the later survey and the fire insurance map.
 **Recorded:** 2026-12-07 (T-4053).
+### L-interiors-generated-4055 — Generated interiors are reconstructions
+
+**Decision:** the owner, 2026-12-07, asked for walkable, interactive, photographic interiors for every building, 1871 first and every scene year after it. Almost no ordinary building of 1871 has a surviving plan, so every interior not built to a source is generated: its rooms laid out by a room library and a generator from the building's own kit template, footprint and storeys, seeded by its id, under the plan contract in docs/INTERIORS.md.
+**What is inferred:** the number and height of a building's storeys and where its windows, doors and shop front fall, read from the same rules that draw its outside (storey_bands and bay_kind in generators/city_context_emit.py), so every opening seen from the street has its opening inside.
+**What is reconstructed:** every room of a generated interior, its use, shape, size, finish, furniture, lamps and occupants, and every stair. Each is graded `reconstructed` in its plan. The anachronism gate keeps out anything a dated source shows did not yet exist on the scene date (for 1871, Eastlake furniture, the telephone and the incandescent lamp).
+**How to resolve:** a plan, insurance survey, engraving, photograph or description of a building's inside lifts that building's rooms out of this liberty: the 1868-9 Sanborn sheets for use, storeys and construction (T-4085), and the landmarks' own engravings and descriptions (T-4086 onward).
+**Ticket:** T-4055.
+**Recorded:** 2026-12-07 (T-4055).

@@ -1,0 +1,24 @@
+{
+  "id": "chicago_relief_aid_1874_report",
+  "type": "book",
+  "citation": "Chicago Relief and Aid Society. Report of the Chicago Relief and Aid Society of Disbursement of Contributions for the Sufferers by the Chicago Fire. Cambridge: printed for the Chicago Relief and Aid Society at the Riverside Press, 1874.",
+  "author": "Chicago Relief and Aid Society",
+  "date": "1874",
+  "describes_date": "October 1871-1873",
+  "repository": "University of Michigan Library, Making of America (Michigan Memories record)",
+  "url": "https://name.umdl.umich.edu/AAZ9846.0001.001",
+  "locator": "The whole report; its account of the shelter houses built for the burnt-out and the household goods issued to them is the interiors' interest. No page has been cited yet.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1874 in the United States; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058): the Michigan Memories record of the University of Michigan copy (title, 'printed for the Chicago relief and aid society at the Riverside press', 1874, digitized as AAZ9846.0001.001). The text itself was not opened.",
+  "note": "The society's own account of its relief after the fire. It describes what was handed to the homeless after 9 October 1871, not the rooms that stood before.",
+  "what_it_supplies": [
+    "the relief houses and furniture given to the burnt-out, 1871-1873"
+  ],
+  "what_it_does_not_supply": [
+    "interiors as they stood before the fire"
+  ]
+}

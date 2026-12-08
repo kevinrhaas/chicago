@@ -997,6 +997,26 @@ def _board_lay(recon: dict) -> float:
     from common.materials import board_lay  # noqa: E402 — generators/ is on the path
     return board_lay(recon)
 
+# T-4099. NOTHING TOO LOW TO STAND IN. The owner answered on 2026-12-08: "nothing too
+# low to stand in should be possible all buildings should be able to be walked into".
+# A storey a visitor walks is at least 2.5 m floor to floor (2.2 m clear under a 0.3 m
+# floor, the interior contract's figure in docs/INTERIORS.md), so a record whose eave
+# cannot carry its storeys at that is drawn with the eave that can. Stated values stay
+# in the record; this is the drawing's floor under them, applied before validation.
+STANDING_STOREY_M = 2.5
+
+
+def _standing(p: "FrameDwellingParams") -> None:
+    """A half storey's floor stands 2.5 m over the ground floor: the knee wall is what the
+    eave leaves above it (down to the 0.3 m least knee wall), so the outline of the house
+    does not move. A full storey's eave is raised to 2.5 m a storey."""
+    if p.stories == 1.5:
+        floor = round(p.wall_height_m - p.knee_wall_m, 3)
+        if floor < STANDING_STOREY_M:
+            p.knee_wall_m = max(KNEE_WALL_M[0], round(p.wall_height_m - STANDING_STOREY_M, 3))
+    elif p.stories >= 2.0:
+        p.wall_height_m = max(p.wall_height_m, STANDING_STOREY_M * int(p.stories))
+
 def from_phase(phase: dict, record: dict | None = None) -> FrameDwellingParams:
     """Resolve one structure phase into generator parameters.
 
@@ -1090,6 +1110,7 @@ def from_phase(phase: dict, record: dict | None = None) -> FrameDwellingParams:
         front_window_sill_m=val("front_window_sill_m"),
         picture_layout=val("picture_layout"),
     )
+    _standing(p)
     p.resolve()
     return p
 

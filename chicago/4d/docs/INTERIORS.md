@@ -1,0 +1,514 @@
+# Interiors — the plan contract
+
+**Owner, 2026-12-07:** walkable, interactive, photographic interiors for every building,
+1871 first and every scene year after it, kept fast in the browser. The programme is band
+7D of the queue (T-4055 to T-4100). This page is the contract an interior is written to
+(T-4055). Read it before writing a generator, a room recipe or a renderer that draws a room.
+
+## Three tiers
+
+| tier | what a visitor gets | grade |
+|---|---|---|
+| fake rooms | a lit room seen through every window of every building, drawn by a shader from a cubemap atlas of the room kinds (T-4076, T-4077) | `reconstructed` |
+| generated interiors | every building can be entered and walked: its plan is generated from its kit, footprint and storeys by the room library and the generator, seeded by its id (T-4062 to T-4084) | `reconstructed`, or `inferred` where an 1868-9 Sanborn sheet gives use, storeys and construction (T-4085) |
+| authored interiors | the landmarks' rooms built to their engravings and descriptions (T-4086 onward), under the image gate | `attested` where pictured |
+
+A building is ONE walkable space. Rooms are cells for drawing and lighting: a visitor sees
+from one room into the next through open portals, and the street only through windows and
+open doors.
+
+## The plan
+
+One JSON document per building, `schema: "interior-plan/1"`, generated at publish (rule 4:
+mesh from data by command) and shipped in the same 500 m tile packs as the town.
+`interiors/lib/plan.mjs` is the check; `interiors/samples/commercial_3_attached.plan.json`
+is a plan laid out by hand at the `commercial_3` template size that passes it.
+
+**Frame.** The same as the context kit's (`data/context/1871/kit.json`, `coordinates`):
+metres; `x` across the width, +X; `z` from the front wall at `-depth/2` to the back wall at
+`+depth/2` (the front faces −Z); `y` up from the base of the walls. Points are `[x, z]`.
+The renderer places the plan with the building's own sidecar transform, as it places the
+building (GLB-CONTRACT.md: placement comes from the sidecar).
+
+| field | meaning |
+|---|---|
+| `building`, `kit`, `year`, `library` | the building's id, its kit template, the scene year, and the room library the plan draws on (`rooms-1871`, `rooms-1835`, …) |
+| `attached` | the building stands in an attached row: its flank bays are party wall |
+| `footprint` | `width_m`, `depth_m`, `eave_m`, as the building record gives them |
+| `levels[]` | ground first: `index`, `floor_m` (above the base), `height_m` (floor to floor). Storey heights follow the exterior's own `storey_bands` |
+| `rooms[]` | `id`, `level`, `kind` (a room-library kind), `polygon` (simple, either winding, inside the footprint; L-shapes, bays and alcoves are polygons, not boxes), `ceiling` {`form`: flat, coved, sloped, mansard, vaulted, open_joists or void; `height_m`}, `spans_levels` for a double-height room |
+| `portals[]` | `id`, `kind`, `rooms` (two ids, or one and `"outside"`), `edge` (two points along a wall of each room), `sill_m`, `head_m`, `state` (open, closed, ajar, fixed), and `exterior` {`side`, `floor`, `bay`} when it answers an opening drawn outside |
+| `rooms[].sunk_m`, `rooms[].steps` | a room whose floor lies `sunk_m` (up to 2 m) under its level's, and the steps that climb out of it {`polygon`, `risers`, `tread_m`, `width_m`}, inside the room, along the edge of each walked portal to the higher floor (T-4100) |
+| `stairs[]` | `id`, `from` and `to` {`level`, `room`}, `polygon` (the flight's outline, inside the room at its foot and the room at its head, where the well is cut), `width_m`, `risers`, `tread_m` |
+| `slots[]`, `lamps[]`, `fittings[]` | what stands in a room: `id`, `room`, `at`, and `tags`, which the anachronism gate reads |
+| `grade`, `sources` | on the plan and on every room, portal and stair: `attested`, `inferred` or `reconstructed`; anything above `reconstructed` names sources that resolve in `data/sources/` |
+
+**Portal kinds.** `doorway`, `archway`, `sliding_doors` and `open` join rooms on one level
+and can be walked through; `street_door` is walked in from outside; `window` and
+`hoist_door` are seen through; `stair_well` and `void` join levels by sight; `blind` is a
+party-wall bay.
+
+**What the check refuses** (each a sentence naming the element): rooms that overlap on a
+level or leave the footprint; a room under 1.2 m²; a room that cannot be reached from a
+street door; a portal that is not along a wall of each room it joins, or narrower than its
+kind allows; a walked portal with a sill over 0.25 m or a head under 1.9 m; a stair that
+does not climb exactly one level, whose risers fall outside 0.14-0.22 m or treads outside
+0.22-0.34 m, whose run does not fit its outline, or whose foot or head is not inside its
+rooms; a flight standing over the flight below (headroom); a room under a sunk floor, steps
+that do not climb its drop or a walked portal between two floors that no steps meet (a
+portal's sill and head are measured over the higher floor); a grade above `reconstructed`
+with no source; and, given the building's exterior, an opening drawn outside with no
+portal inside, or a portal that is not where the opening is drawn.
+
+## The outside, answered
+
+`interiors/lib/exterior.mjs` reads the same rules that draw the outside: `storeyBands` and
+`bayKind` are ports of `storey_bands` and `bay_kind` in `generators/city_context_emit.py`,
+and `tools/test_interiors_plan.mjs` holds them to the generator's answers for every kit
+template. `exteriorOpenings(template, building)` lists every bay of every storey with its
+kind and its edge, so every window seen from the street has its window inside, every shop
+front its glass and every door its doorway.
+
+## The anachronism gate (T-4057)
+
+`interiors/anachronisms/<year>.json` lists what may not stand in a room on that scene
+date, each entry with tags, the year it first existed, a grade, a reason and its sources.
+`interiors/lib/anachronism.mjs` refuses any slot, lamp or fitting carrying a listed tag.
+1871 starts with Eastlake furniture (1872), the telephone (1876) and the incandescent
+lamp (1879); the list grows with the room library, and only with a source that dates the
+thing. Lists for 1812, 1835 and 1904 come with their room sets (T-4099, T-4100).
+
+## Liberty
+
+Generated interiors are recorded as `L-interiors-generated-4055` in LIBERTIES.md: every
+room of a generated interior is `reconstructed` unless a source lifts it.
+
+## The generator (T-4062, T-4064, T-4065)
+
+`interiors/lib/generate.mjs` plans a business block with a shop below (frame_shop and
+commercial_2 to commercial_6: 9,526 buildings in 1871) from its kit template, footprint
+and storeys, drawing its room kinds from `interiors/library/rooms-1871.json`.
+
+- **Seeded by the building's id.** The same building always gets the same plan; a plan
+  that cannot be laid out or fails the check is drawn again from `id:1`, `id:2`, ….
+- **Walls on bay lines.** Partitions stand only on the lines between the bays the outside
+  is drawn in, so no wall cuts a window.
+- **The program.** Below: a sales room behind the shop front, a back store behind it with
+  the loading doors, and (most often) a counting room partitioned off it, which makes the
+  back store an L. Above: a front room, a stair hall along one flank, rooms beside the
+  hall grouped from one to three bays (offices on the first floor, upper rooms above,
+  joined by doors or sliding doors), and a loft at the back where the hoist door opens.
+- **Stairs.** Each storey's flight stands at the other end of the hall from the flight
+  below, so none stands over another; a hall too short for that takes a dog-leg. Risers
+  are at most 0.2 m with 0.26 m treads, steepened toward 0.22 m only where the hall is
+  short.
+- **The outside answered.** Openings are read in the template's frame and scaled with the
+  building, as the town draws it; the shop door and glass fill the bay between the
+  pilasters, as `city_context_emit.py` draws the storefront.
+
+`tools/test_interiors_generate.mjs` plans every 1871 shop block, checks each plan again
+against its building's own openings, and prints the failure rate (none failed at
+2026-12-07). Furnishing (T-4073), drawing a plan (T-4066) and walking it (T-4067) come next.
+
+## The house generator (T-4081)
+
+`interiors/lib/house.mjs` plans every house and cottage (timber_cottage, timber_house,
+timber_hip, brick_cottage, brick_rowhouse, brick_mansard and villa_hip: 39,549 buildings
+in 1871) with the hall, parlor, sitting room, dining room, kitchen and chamber kinds of
+the same library. It is seeded and reseeded as the shop generator is.
+
+The outside draws a house's front door in the middle front bay and its back door in the
+middle back bay, so two plans fit:
+
+- **Centre hall.** A hall the width of the middle bay runs from the front door to the
+  kitchen, with the stair against one of its walls, a front and a back room on either
+  side (double parlors open to each other through sliding doors), and the kitchen across
+  the back. Upstairs, chambers on either side, one over the kitchen, and sometimes a small
+  chamber over the front of the hall. It needs rooms of 2.4 m on both sides of the hall,
+  so only the wider houses take it.
+- **Front parlour.** The front door opens straight into a parlor the width of the house,
+  as in the city's narrow cottages. Behind it a side hall along one flank holds the stair,
+  with rooms beside it (a sitting room, then a dining room next the kitchen) and the
+  kitchen across the back. A one-storey cottage either keeps a narrow side passage or has
+  none, its rooms running one behind another with their doors off one flank.
+
+A brick or stone house is lit by gas in its parlor, sitting room, dining room and hall; a
+frame house, every kitchen and every chamber by an oil lamp.
+
+A side hall entered from the street needs a front door in a flank bay, which the outside
+does not draw; that plan waits for it. Rooms under the roof are below (T-4082).
+
+A house whose storeys are drawn under 2.5 m floor to floor, or whose front door is drawn
+under 0.58 m, cannot be planned, and `tools/test_interiors_house.mjs` would name it. Until
+T-4102 the outside drew 566 brick_rowhouses and four narrow villa_hips so; it now draws
+none, and every house plans (2026-12-08). A street door may be as narrow as a narrow house
+front draws it (0.58 m; 0.59 m is the narrowest a timber_hip is drawn with).
+
+A house's principal floor stands at its stoop's or porch's landing, 0.34 to 1.36 m up (T-4102,
+below): the outside draws the front door from the landing and the walls over a stone
+foundation, and steps up to the back door.
+
+## Stables, sheds, warehouses and works (T-4084)
+
+`interiors/lib/works.mjs` plans every stable, industrial_shed, warehouse and factory
+(9,970 buildings in 1871; frame_shop, a store with rooms above, is a shop block). These
+are open floors: each storey one room the size of the building, its loading and hoist
+doors where the outside draws them. On the ground a small room stands against one flank
+between the end walls, so it takes no loading door: a harness room in a stable, a
+counting room in a shed, warehouse or works. An open stair climbs against the other
+flank, each flight at the other end from the one below. A frame stable is planned as a
+stable or a workshop, as its kit's name ("Frame stable or workshop") has it.
+
+Every kit is now planned by exactly one generator, and `tools/test_interiors_works.mjs`
+holds that.
+
+**What the contract asks of an opening.** A window or hoist door is only seen through, so
+it answers whatever the outside draws, down to the 0.27 m windows of a narrow shed. A door
+a visitor walks through must be at least 0.58 m wide with a head of at least 1.9 m.
+Where the outside draws a building's doors smaller than that, the building cannot be
+entered and is not planned. Until T-4102 that was 1,218 low stables (door heads drawn from
+1.58 m), 812 narrow industrial_sheds (loading doors drawn from 0.49 m), one warehouse and
+two factories; they are now drawn from size variants of their kits, and all 9,970 plan.
+With the houses above, all 59,045 of the town's buildings plan (2026-12-08).
+
+## Rooms under the roof (T-4082)
+
+`interiors/lib/roof.mjs` floors the roof of a house where the roof the outside draws can
+hold a room: garrets under a gable or hip, attic chambers under a mansard. The roof is read
+from the generator itself (`roofHeight()` and `dormers()` in `interiors/lib/exterior.mjs`
+port `roof()` and the mansard dormers of `generators/city_context_emit.py`), and
+`tools/test_interiors_plan.mjs` builds every kit template's mesh and checks the port to
+1 cm, so a garret's slope is the slope seen from the street.
+
+The level under the roof stands on the top storey's ceiling, at the eave, and its height
+is the clear under the ridge (the ridge's outer height less 0.15 m of rafters and boards).
+The contract marks it with `roof` (gable, hip or mansard): it must be the top level, at
+least 2.25 m under the ridge, and a room's ceiling may rise to 0.15 m under the level's
+height rather than the 0.3 m of a floor slab.
+
+- **Rooms.** They fill the part of the floor with at least 1 m of headroom (the knee
+  wall); a long roof is split on a side-bay line into two rooms, each at least 2.4 m long.
+  A room's ceiling is its highest clear. A mansard's front attic chamber reaches out into
+  its two dormers, whose windows the outside draws and the plan answers.
+- **The flight up.** It stands where the roof gives 2 m of clear over the whole of it, 0.75
+  or 0.8 m wide, along the ridge or across it, in any top-storey room but the parlor; in a
+  hall it leaves a 0.9 m passage beside it. A door its foot would block slides along its
+  wall, or is walled up where every room stays reachable without it.
+- **No room.** A flat roof has none. Nor has a roof drawn too low to stand in (`roofTooLow()`):
+  under 2.25 m at the ridge, without a floor 0.5 m wide and 1.2 m² in all under 2.1 m of
+  clear (T-4102: the contract's least ceiling and least room, so a ridge just over 2.1 m
+  does not make a room), or without a strip 0.75 m wide under 2 m of clear for the flight.
+  The plan says why in `under_roof`, and it has no level under the roof and no flight up. A
+  wall across the roof stands only where both rooms keep such a floor. Where no room below
+  holds the flight on any draw, the last draw leaves the roof unfloored and says so;
+  `tools/test_interiors_house.mjs` allows that for under 1 % of a kit's roofs.
+
+Of the 39,549 houses (all of which plan, 2026-12-08), 25,979 have rooms under the roof:
+every timber_house, brick_mansard and villa_hip but one timber_house, every frame cottage
+drawn at one and a half storeys (below), and about a third of the other timber_cottages,
+timber_hips and brick_cottages. Four keep their roof unfloored for want of a room below to
+hold the flight (two timber_hips, one timber_cottage, one timber_house). The other 12,798
+(5,339 one-storey timber_cottages, 7,072 timber_hips and 387 brick_cottages) are drawn with
+roofs too low to stand in, and have no room or stair there. The flat-roofed brick_rowhouse
+has none.
+
+**Nothing too low to stand in (T-4102).** The owner, 2026-12-08: "nothing too low to stand in
+should be possible all buildings should be able to be walked into". `tools/test_interiors_house.mjs`
+(`tooLowToStand`) holds every planned house to the contract's least heights, read from the
+roof as drawn where a room is under it: every storey 2.1 m clear, every room a 2.1 m ceiling
+and, under the roof, a floor 0.5 m wide and 1.2 m² under 2.1 m of clear; every walked
+doorway a 1.9 m head, with that much roof over both jambs; every flight 2.0 m of roof over
+the whole of its outline, where it lands.
+
+## Drawn to be entered (T-4102)
+
+The outside (`generators/city_context_emit.py`, `data/context/1871/kit-recipe.json`) now
+draws every building so its plan can be walked:
+
+- **Size variants.** A kit may carry `variants`: a full template used for the buildings
+  under a bound (`eave_below_m` or `width_below_m`), or on a share of the kit's buildings
+  chosen by id (`share_by_id`, the cottages of one and a half storeys below), the first that fits. The renderer,
+  the street furniture laying and the planners pick it by the same rule (`formOf()` in
+  `interiors/lib/exterior.mjs`). Low stables (eave under 3.6 m) are drawn from a 3.1 m
+  stable; brick_rowhouses under 10 m from a two-storey house over a raised basement;
+  narrow villa_hips (under 8 m) with three bays; narrow industrial_sheds (under 9 m) with
+  two bays, and narrow warehouses and factories (under 12 m) with two and three. Each
+  keeps its footprint, its height and its roof as drawn before.
+- **The landing.** A house's storeys run from its stoop's or porch's landing to the eave,
+  over a stone foundation band, so the front door opens off the landing and the principal
+  floor follows it. A back landing with steps is drawn at the back door. The timber_hip's
+  landing is now 0.34 m, as its stoop was drawn.
+- **Door heads.** A ground-storey door or loading door in a short storey is shown from
+  lower in its cell, so its leaf is never drawn under the head the plan answers (2.45 m
+  for a door, 2.6 m for a loading door, or less where the storey is lower), and never
+  under 1.9 m. The cell's fanlight is a little shorter for every door.
+
+`tools/test_interiors_plan.mjs` builds each variant's mesh and checks the door heads, the
+landing and the variant rule against the port.
+
+**Cottages of one and a half storeys.** The Commission on Chicago Landmarks says the city's
+worker's cottages "could be either one or one-and-a-half stories", the half-storey lit by a
+window in the front gable (Claremont Cottage District report, pp. 17-18; Martin Schnitzius
+Cottage report, p. 9). The owner, 2026-12-08: "Yes cottages at one and a half are ok". No
+source in the repo gives the share, so the two are drawn equally often: the timber_cottage
+kit's `half` variant (`data/context/1871/kit-recipe.json`, `when: {share_by_id: 0.5}`) takes
+the cottages whose id falls in the lower half (`idShare()` in `interiors/lib/exterior.mjs`:
+FNV-1a over `share:` and the id, over 2^32; city-context.js, the street furniture and
+`tools/kit_street_view.py` compute the same). It keeps the walls and draws a 45-degree gable
+(rise 3.9 m at the template's size, 2.6 m before) with a window in the front gable
+(`gableWindows()`), which the garret answers. 7,776 of the 15,904 frame cottages are drawn
+so, and every one has a garret; a cottage that must floor its half storey lays its middle
+rooms two bays long after half its draws, so the flight up fits. The timber_hip is a
+two-storey house whose Italianate roof is low-pitched, and the brick cottage is not a frame
+cottage, so neither changed: where their roofs are too low, they have no room under them.
+
+## The 1835 town and the 1812 fort and settlement (T-4099)
+
+The earlier towns are not built from a kit. Six archetype generators (`frame_dwelling`,
+`frame_storefront`, `frame_tavern`, `log_dwelling`, `outbuilding`, `fort_structure`) draw
+each building from its own record, so the outside is read from them, not ported:
+`tools/interiors_exteriors.py` runs each generator's build without Blender, records every
+door, window, show window and hay door it lays through the openings kit, every gable it
+lays, and the storeys its params state, and writes them in the plan frame to
+`interiors/exteriors/<year>.json` (`--check` says whether the file is current;
+`tools/test_interiors_early.mjs` runs it). A camp, palisade, bridge, pier or haystack is
+named there as no building.
+
+`interiors/lib/early.mjs` plans from that record with the year's room library
+(`interiors/library/rooms-1835.json`, `rooms-1812.json`: candle, whale-oil lamp and
+hearth in 1835; candle and firelight in 1812) and the year's anachronism list (gas, not
+before 1850; kerosene, not before 1854; with 1871's later items). Which rooms a building
+holds comes from its archetype and the record's `function`: a single-pen cabin's one room,
+a hall and parlor, a deep house's front room and kitchen, a centre passage, a store with
+its goods or work room behind and rooms or goods above, a tavern's bar room, dining room
+and kitchen off a passage with chambers above, a fort's row of barrack rooms, officers'
+quarters, guard room, store and blockhouse floors. A partition stands only where it meets
+an outer wall clear of the openings drawn there; a layout that cannot is traded for the
+next simpler one. Every plan is reconstructed, with no sources.
+
+- **Nothing too low to stand in** (the owner, 2026-12-08: "nothing too low to stand in
+  should be possible all buildings should be able to be walked into"). Every room and
+  landing stands at 2.1 m clear or more, every storey is 2.5 m floor to floor, every walked
+  door is 1.9 m to its head. The archetype generators draw the outside to that: the
+  outbuilding man door is 1.90 m clear (was 1.88), the magazine door 1.90 m (was 1.83),
+  a log door stated lower is drawn at 1.88 m clear over its sill with log above it, no
+  outbuilding eave stands under 2.25 m, a half storey's floor stands 2.5 m up (its knee
+  wall is what the eave leaves, so the outline does not move), and a building of two or
+  three storeys whose eave cannot carry them at 2.5 m each has its eave raised to. These
+  floors live in the `*_params.py` modules, under the record's stated values.
+  `tools/test_interiors_early.mjs` fails if any planned room, landing or doorway of 1835 or
+  1812 stands lower, or if any door of the two scenes is drawn under 1.9 m.
+- **Under the roof.** A gable that clears 2.25 m over the top storey gets a garret, as in
+  1871 (T-4082), when a flight fits under 2 m of it; its rooms stand only where the roof
+  clears 2.1 m, at least 1.2 m across the ridge (not to a 1 m knee wall as in 1871);
+  otherwise the roof stays unfloored.
+- **Open to the roof.** A one-storey log house or outbuilding drawn too low to floor a loft
+  over (walls under 2.5 m, or a light or hay door in a gable too low to floor), or whose
+  loft holds no flight, is one level under its gable: its rooms ceiled by the rafters,
+  its gable openings seen from the room below. A shed's single slope or a pyramid's cap
+  is the same, its rooms ceiled at the eave's clear. A frame house with a half storey is
+  not opened this way. A raised entrance (the Tremont's 0.6 m platforms) sets the ground
+  floor at its threshold.
+- **Named, not planned.** The flagstaffs, the parades and the Lake House frame (no walls
+  yet). Every other building of the two scenes is planned (T-4108, below).
+
+Of 750 buildings read in 1835 (2026-12-08), 747 plan: every outbuilding, storefront, frame
+house, log house and tavern, and 12 of 15 fort structures; 307 have a garret, two a top
+storey open to its gable, and 232 are open to the roof. Of 35 in 1812, 33 plan: every
+outbuilding and log house and the fort's eight buildings, among them the barracks, the
+officers' and commanding officer's quarters, both blockhouses and the magazine, and the
+Kinzie house.
+
+## Buildings of several parts (T-4108)
+
+A building drawn as a main body with wings (a tavern's rear ell or cross wing, a log
+house's frame addition or lean-to, the Green Tree's annex of shoulder, connector and turned
+boarding range) or as an L of rooms (the Cobweb Castle's five log rooms, the Wolf Point's
+elbow) is not one rectangle. `tools/interiors_exteriors.py` reads such a building part by
+part into `parts`, from the same params the archetype draws it from: each part the
+rectangle its own walls stand on (`polygon`, corners front-left, front-right, back-right,
+back-left in the building's frame), with its own storeys and roof (in its own frame), and
+every opening tagged with the part whose wall it is drawn on, numbered along that part's
+sides. Only a building that cannot be read as one rectangle is read so (17 in 1835, Lee's
+Place in 1812), so no building read as one rectangle moves. The Western Hotel, whose record
+is an L but whose archetype draws the L's bounding box, is read as that box. The Green
+Tree's connector stops where its turned boarding range begins.
+
+The contract (`interiors/lib/parts.mjs`, which `validatePlan` hands any plan with `parts`):
+
+- `plan.parts[i]` is `{ id, kind, polygon, levels, footprint, scheme, layouts,
+  open_to_roof, seed }`; `parts[0]` is the main body and `plan.levels` are its levels.
+- `room.part` names the part a room stands in, and `room.level` indexes that part's
+  levels; a flight carries its part; `portal.exterior` is `{ part, side, floor, bay }`.
+- A **join** is a doorway between rooms of two parts, in the wall they share, their floors
+  level within 0.02 m. A window drawn in a shared wall joins the rooms either side of it
+  where both stand at one floor.
+- Each part is checked as a plan of one rectangle in its own frame (where a join is its
+  door to the rest of the building), and the whole across its parts: no two parts overlap,
+  every join stands in both rooms' walls, and every room is reached from the street.
+
+`interiors/lib/compound.mjs` plans each part with the planner above, in its own frame, as a
+building of one rectangle whose joins are doors at its ground: a door in each wall two parts
+share, nearest the wall's middle and clear of the openings drawn in it, under a head the
+roofs either side clear. A part is entered by its own door, or by the first join where it
+has none, so its rooms make one tree reached from the street. A wing keeps its own use:
+a rear ell's or an ell's kitchen, a carriage ell's or a lean-to's shed, a cross wing's
+dining room with a chamber over it, the Green Tree's kitchen, entry and boarding chamber,
+the Cobweb Castle's side chambers and two store closets (1.5 by 1.0 m, the library's
+`store_closet`); a frame addition is a hall, or a tavern's dining room.
+
+Three more answers close the two scenes:
+
+- **The top storey open to its gable.** Where no plan above answers a building of two
+  storeys or more (the Sauganash's gable light over its upper storey; Peck's store, whose
+  gable strip clears 2.1 m only 1.19 m across), its top storey is open to the gable over
+  it, ceiled by the rafters, and the gable's light opens from it (`top_open_to_roof`). It is
+  tried only after every other plan fails, so no building planned before moves.
+- **The root houses.** A cellar banked over with earth, entered by a plank door in its end:
+  the end is drawn as a stood-up face holding a door 1.90 m clear, the bank 2.5 m over a
+  room inside its slopes (`fort_structure_params.walked_entrance`; the 1.9 m bank and the
+  door's height are reconstructions; Kinzie names the root houses and no more). The room
+  is a root cellar.
+- **The 1832 lighthouse.** Drawn with a keeper's door at its foot, 0.62 m by 1.92 m clear,
+  in the facet nearest the record's front, and planned as the room inside its stone wall
+  (0.45 m thick, reconstructed), open to the stair that climbs to the lantern.
+
+The generators draw the parts to the same rule: the Cobweb Castle's 2.0 m wing walls are
+drawn at 2.075 m, standing height inside their wall line under their own gables, and
+Lee's lean-to door is 1.90 m to its head (was 1.80). A building of one rectangle is
+planned byte for byte as before: `tools/test_interiors_early.mjs` holds the digests of the
+725 plans of 1835 and the 32 of 1812 from before T-4108, and of the 1871 shops, works and
+every eighth house.
+## Drawing a plan (T-4066)
+
+`interiors/lib/assemble.mjs` builds a plan into the arrays of **one BatchedMesh per material
+class**, and `interiors/lib/batched.mjs` turns them into three.js objects (three is handed in,
+so neither module needs the import map). It is a job kernel in the street renderer's sense
+(`renderers/web/js/jobs/`): plain data in, typed arrays out, no bare imports. It runs on a
+module worker (`assemble-worker.mjs`, the job pool's `{ id, kind, payload }` protocol, its
+arrays sent home by transfer), and `assemble-job.mjs` falls back to the main thread with no
+Worker, with `?jobs=0`, or when the worker fails, re-running a dropped job there from its own
+copy of the plan. The same plan gives the same bytes on either path.
+
+- **What is drawn.** Each room's floor, with the well of a flight arriving in it cut out; its
+  ceiling, open over a flight leaving it; and a wall face along every edge of its outline,
+  looking into the room, with every door, window, archway and open bay cut through from sill
+  to head. A partition is two faces back to back, one per room; an outer wall is its inside
+  face only. A window is glazed; each flight has risers, treads, strings and a soffit; the
+  slab's edge lines each well from the ceiling below to the floor above.
+- **Rooms under the roof.** A garret's ceiling is the roof the outside draws less its 0.15 m
+  of rafters (`roofHeight`), capped at the room's ceiling height, cut exactly into its planes;
+  a mansard's dormers have their own flat ceilings, with the step where they meet the roof.
+- **Materials.** A room's finishes in the room library pick the class: `pine_boards`,
+  `lime_plaster`, `wallpaper_ground`, `grained_wood` (stairs, and a counting room's wainscot to
+  0.9 m), `brick`, `glass` (`cast_iron` waits for shop-front columns). These are T-4063's
+  library ids; the colours and textures are T-4063's.
+- **Draw calls.** One per class present, so four to six a building. Each class's geometry
+  is one part per level, an entry of its multi-draw, which `showLevels` hides whole; a GL
+  without multi-draw issues one draw per entry, so entries are held to the budget too.
+- **A flight's direction.** The contract does not say which end of a flight is its foot, so
+  the assembler climbs toward the end with more floor beyond it in the room above. T-4067
+  (walking) should put the foot in the contract.
+
+**The budget.** T-4056 has not priced I02 yet; until it does, its starting proposal is the
+budget: at most 60 draw calls inside and 25 MiB for one building.
+`tools/test_interiors_assemble.mjs` assembles the slice building (T-4075 names no building;
+`context1871_core_0108_006_n_r03`, a three-storey attached commercial_3 on the north side of
+Lake Street between State and Dearborn, stands for it), every other shop block fronting Lake
+Street, and 24 buildings of every 1871 kit, and holds each to that budget, to its openings
+cut, its wells open and its floors' area, and the worker to the main thread's bytes.
+At 2026-12-08 the slice building is 6 draw calls (15 entries), 764 triangles and 59 KiB,
+about 10 ms to assemble; the largest of any kit, a six-storey commercial_6, is 6 draw calls
+(30 entries) and 206 KiB. Geometry is a small part of a building's 25 MiB: textures (T-4063)
+and furniture (T-4073) will spend the rest. A tall building's entries grow with its levels, so
+a hotel's floors (T-4089) will want portal culling (T-4069) to draw only the levels in view.
+## The 1904 Prairie Avenue houses (T-4100)
+
+The houses the 1904 doors lead into are not kit templates: each K01 frontage house is drawn
+by its own record. `tools/interiors_shells_1904.py` reads every one through the generator
+(`generators/archetypes/k01_frontage_params.py`, the phase standing on 1 July 1904) and
+writes `interiors/shells/1904.json`: the main body's outline and floors, each wing's
+outline, floors and joint, every window and door with its sill and head, the back door
+from `data/back_yards/1904.json`, and the roof. `--check` holds the file to the generator;
+`tools/test_interiors_1904.mjs` runs it. A building of several parts gives the contract
+`footprint.parts` (`{ id, polygon, levels }`): a room stands inside a part on its level, and
+an outside opening on a part's wall that no other part on that level stands against.
+
+`interiors/lib/mansion.mjs` plans each shell with `interiors/library/rooms-1904.json`:
+
+- **Levels.** A basement under a principal floor raised 1 m or more (at least 2.5 m, its
+  floor at grade or below): furnace room, laundry, cellars. Then the main body's storeys,
+  and rooms under a mansard where its lower face (`mansardFaceHeight()`, the generator's
+  `mansard_face_height` ported and held to it) clears a 1 m knee wall. A top storey drawn
+  under 2.5 m is left unfloored and its windows counted.
+- **Hall and stairs.** A hall strip from the front door to the back: at the side when the
+  door stands within 3.2 m of a flank, otherwise round the door, its walls between the
+  windows. The main stair climbs in it from the principal floor to the top storey; over
+  the vestibule upstairs is a bathroom. Where the house is deep enough the strip's rear is
+  a back stair, two flights a storey, from the basement to the roof; otherwise the hall's
+  flights run the whole height.
+- **Rooms.** Beside the hall the main body is cut between its windows into rooms: parlor,
+  library, sitting rooms and dining room on the principal floor, bedrooms and a nursery
+  above, servants' rooms on the top storey or attic rooms under the mansard. A wing is
+  entered through its joint where its floor lies within 6 cm of a storey of the main body;
+  its principal storey is the kitchen, with a butler's pantry by the joint where it is
+  long enough. Light is gas and electric, both of 1904.
+- **The census.** Every person `data/humans/inside_1904.json` places in the house (care
+  infants included) is given a room to sleep in (`household`): servants in servants' and
+  attic rooms first, infants in the nursery, the family in bedrooms. A plan in which
+  anyone has no bed fails and is drawn again.
+- **Counted, not hidden.** `unanswered` lists the openings no room answers and why: a wing
+  storey not level with the main body, a door no floor inside walks out of, a window off
+  its wall or facing another part, a bay against a solid wall, a dormer.
+
+- **A front door below the floor.** Where a front door's sill stands more than a step under
+  the principal floor (Goodman, 1612, 1.15 m under it; Sears/Meeker, 1815, through the 1902
+  entrance block at grade, 1.65 m under it), it opens on a vestibule sunk to the door's own
+  floor, whose inner flight climbs the rest across the hall, as both records describe; the
+  floor is moved to meet the door, not the door to meet the floor. The shell tool exports
+  1815's entrance block as a part of its own (`entrance`), with a lobby on its floor.
+
+**K16 frame houses.** A `k16_timber` house whose record lays a `frame_house` is read from its
+blocks: the block its street door stands in is the main body, the floors over the door's
+are read from the window sills, and the blocks it shares a wall with are wings joined to it.
+The plans need one rectangular main body, so a house whose street door stands in a smaller
+front block before a larger body (2000 and 2010) is named and left; Walker (1720) plans.
+
+**Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
+and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
+and lean-to, the stable basement), the district draft (its boxes and the glass and doors
+painted on them, read through the draft's own mesh calls) or the K16 frame kit. Each is
+planned with:
+
+- **The ground.** The carriage room behind the widest carriage door; where the building is
+  long enough, a stable beside it cut off between openings, a gangway before a row of
+  stalls 2.4-3.6 m deep against the back wall, the stall nearest the carriage room a harness
+  room and the next a feed room. With no stable beside, the stalls stand across the back of
+  the carriage room (or one half of it, to leave a wall for the stair). A stall whose wall
+  holds a door is left open as a bay of the stable.
+- **The stair.** One straight flight a storey against a wall of the carriage room or stable,
+  clear of the space inside every door (3 m inside a carriage door) and, under a roof, with
+  2 m clear over its walking line.
+- **Above.** A coachman's room at an end clear of the stair and the hatch, cut off between
+  windows, and the hay loft; a storey whose walls stand under 2.5 m is floored as the room
+  under its roof where the roof gives 2.25 m and a 1 m knee wall, and is otherwise left
+  unfloored with its openings counted. Other parts (a range, lean-to or wing) are a room on
+  each storey level with the main body's and high enough to stand in.
+
+**Standing height** (the owner, 2026-12-08: "nothing too low to stand in should be possible
+all buildings should be able to be walked into"). `tools/test_interiors_1904.mjs` fails if a
+planned 1904 house or carriage house has a storey under 2.5 m (2.25 m under a roof), a room
+under 2.1 m, a walked door under 1.9 m clear or with a sill over 0.25 m, steps that do not
+climb their sunk floor, or a flight off the contract's rise and going; and if a building the
+1904 scene sends people into (`data/humans/doors_1904.json`) has no plan and is not named
+with why.
+
+On 2026-12-08, all 65 K01 houses and one of the four K16 houses plan, with 378 of the
+census's 402 people in them; 96 of the 98 carriage houses plan (the draft draws no door on
+two Indiana Avenue coach houses, 2011 and 2017). Left, each named in the test: Glessner House
+(authored), the K16 houses 2000 and 2010 (their street doors in a front block), the K16
+cottage at 1638 (a form whose openings are not read yet) and the Robbins house, 2126, whose
+district draft draws no door on its walls. The 1904 anachronism list
+(`interiors/anachronisms/1904.json`) keeps out fluorescent tubes, television, radio sets,
+electric vacuum cleaners and Bakelite, each dated by a patent read on Google Patents; no
+style after 1904 is listed yet, for want of a source read that dates one.
