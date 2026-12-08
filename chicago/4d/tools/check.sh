@@ -9713,6 +9713,11 @@ step "The 1904 interiors' shells are what the K01 generator draws today (T-4100)
 step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
   node --test tools/test_interiors_works.mjs
 
+# T-4085: a generated 1871 interior whose building a registered 1868-9 Sanborn sheet draws
+# with the same storeys, construction and use is lifted to inferred; the census counts them.
+step "Generated 1871 interiors the 1868-9 Sanborn sheets agree with are inferred, and counted (T-4085)" \
+  node --test tools/test_interiors_sanborn_lift.mjs
+
 # T-4099: the 1835 town and the 1812 fort are planned from their own exteriors files, which
 # the archetype generators must still draw as committed, with their own rooms and lists.
 step "The 1835 interiors' exteriors file is what the archetype generators draw today (T-4099)" \

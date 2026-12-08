@@ -16,14 +16,14 @@
       "iiif.digitalcommonwealth.org",
       "ark.digitalcommonwealth.org (redirects only)"
     ],
-    "note": "An earlier run the same day was refused by the network proxy on all three of the holder's hosts; once they were opened, the manifest was read through the catalogue and the index map and sheets 3, 8, 9, 10, 11, 12, 13 and 14 were fetched as 2000-px renderings into a scratch directory, read there and deleted. No mirror or copy was used, and nothing was downloaded at full size."
+    "note": "An earlier run the same day was refused by the network proxy on all three of the holder's hosts; once they were opened, the manifest was read through the catalogue and the index map and sheets 3, 8, 9, 10, 11, 12, 13 and 14 were fetched as 2000-px renderings into a scratch directory, read there and deleted. No mirror or copy was used, and nothing was downloaded at full size. T-4085 (2026-12-08) fetched sheets 9, 10 and 14 at full resolution as four region tiles each (about 4 000 by 3 000 px, never the whole image in one request) into a scratch directory to read the figures on the footprints, and deleted them."
   },
   "summary": {
     "sheets_in_scope": 7,
     "sheets_registered": 3,
     "fit_controls": 15,
-    "footprints_read": 0,
-    "footprints_matched": 0
+    "footprints_read": 396,
+    "footprints_matched": 7
   },
   "sheets": [
     {
@@ -252,8 +252,8 @@
         "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
         "note": "The sheet notes that Randolph, Washington and Madison Streets are 80 ft wide but drawn narrower to save room, so north-south distances on it are shortened."
       },
-      "footprints_read": 0,
-      "footprints_matched": 0
+      "footprints_read": 186,
+      "footprints_matched": 2
     },
     {
       "sheet": 10,
@@ -429,8 +429,8 @@
         "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
         "note": "Washington Street is lettered 80 ft wide but drawn narrower, as on sheet 9."
       },
-      "footprints_read": 0,
-      "footprints_matched": 0
+      "footprints_read": 136,
+      "footprints_matched": 4
     },
     {
       "sheet": 11,
@@ -658,8 +658,8 @@
         "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
         "note": "The insets in the right-hand column are drawn at their own places and are not covered by this fit."
       },
-      "footprints_read": 0,
-      "footprints_matched": 0
+      "footprints_read": 74,
+      "footprints_matched": 1
     }
   ],
   "street_targets_en_m": {

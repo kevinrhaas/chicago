@@ -380,7 +380,8 @@
         "tools/register_sanborn_1868_9.py"
       ],
       "resolves": [
-        "chicago/4d/data/traces/sanborn_1868_9/registration.json"
+        "chicago/4d/data/traces/sanborn_1868_9/registration.json",
+        "chicago/4d/data/traces/sanborn_1868_9/readings.json"
       ],
       "verify": [
         "python3",
