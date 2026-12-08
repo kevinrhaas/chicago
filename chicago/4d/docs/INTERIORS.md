@@ -79,3 +79,30 @@ thing. Lists for 1812, 1835 and 1904 come with their room sets (T-4099, T-4100).
 
 Generated interiors are recorded as `L-interiors-generated-4055` in LIBERTIES.md: every
 room of a generated interior is `reconstructed` unless a source lifts it.
+
+## The generator (T-4062, T-4064, T-4065)
+
+`interiors/lib/generate.mjs` plans a business block with a shop below (frame_shop and
+commercial_2 to commercial_6: 9,526 buildings in 1871) from its kit template, footprint
+and storeys, drawing its room kinds from `interiors/library/rooms-1871.json`.
+
+- **Seeded by the building's id.** The same building always gets the same plan; a plan
+  that cannot be laid out or fails the check is drawn again from `id:1`, `id:2`, ….
+- **Walls on bay lines.** Partitions stand only on the lines between the bays the outside
+  is drawn in, so no wall cuts a window.
+- **The program.** Below: a sales room behind the shop front, a back store behind it with
+  the loading doors, and (most often) a counting room partitioned off it, which makes the
+  back store an L. Above: a front room, a stair hall along one flank, rooms beside the
+  hall grouped from one to three bays (offices on the first floor, upper rooms above,
+  joined by doors or sliding doors), and a loft at the back where the hoist door opens.
+- **Stairs.** Each storey's flight stands at the other end of the hall from the flight
+  below, so none stands over another; a hall too short for that takes a dog-leg. Risers
+  are at most 0.2 m with 0.26 m treads, steepened toward 0.22 m only where the hall is
+  short.
+- **The outside answered.** Openings are read in the template's frame and scaled with the
+  building, as the town draws it; the shop door and glass fill the bay between the
+  pilasters, as `city_context_emit.py` draws the storefront.
+
+`tools/test_interiors_generate.mjs` plans every 1871 shop block, checks each plan again
+against its building's own openings, and prints the failure rate (none failed at
+2026-12-07). Furnishing (T-4073), drawing a plan (T-4066) and walking it (T-4067) come next.

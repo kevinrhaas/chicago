@@ -728,7 +728,7 @@
     ]
    ],
    "sill_m": 0.45,
-   "head_m": 3.6,
+   "head_m": 4.091,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -747,16 +747,16 @@
    ],
    "edge": [
     [
-     -0.55,
+     -1.33,
      -11
     ],
     [
-     0.55,
+     1.33,
      -11
     ]
    ],
    "sill_m": 0,
-   "head_m": 2.45,
+   "head_m": 4.091,
    "state": "closed",
    "grade": "reconstructed",
    "sources": [],
@@ -784,7 +784,7 @@
     ]
    ],
    "sill_m": 0.45,
-   "head_m": 3.6,
+   "head_m": 4.091,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],

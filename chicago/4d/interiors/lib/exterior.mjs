@@ -55,8 +55,11 @@ export function levels(t, eave_m) {
   return out;
 }
 
-// Opening sizes inside each bay: width (m), sill and head above the storey's floor (m).
-// The shop glass fills the bay between its pilasters (0.17 m each side, as drawn outside).
+// Opening sizes inside each bay at the template's own size: width (m), sill and head above
+// the storey's floor (m). A building is drawn as its template instanced and scaled to its own
+// width, depth and eave (city-context.js), so its openings are these, scaled the same way.
+// The shop glass and the shop door fill the bay between its pilasters (0.17 m each side), as
+// city_context_emit.py draws the storefront and the door in its recessed entry.
 const SIZE = {
   window: { w: 1.0, sill: 0.85, head: 2.55, portal: 'window' },
   window2: { w: 1.0, sill: 0.85, head: 2.55, portal: 'window' },
@@ -65,19 +68,21 @@ const SIZE = {
   hoist: { w: 1.4, sill: 0, head: 2.3, portal: 'hoist_door' },
   shop: { w: null, sill: 0.45, head: null, portal: 'window' },
 };
+const PILASTERS_M = 0.34;
 
 /**
- * Every opening of a building's walls, storey by storey.
+ * Every opening of a building's walls, storey by storey, in the building's own frame.
  * opts.attached: a building in an attached row; its flank bays are party wall (kind 'blind').
  */
 export function exteriorOpenings(t, { width_m, depth_m, eave_m, attached = false } = {}) {
-  const w = width_m ?? t.width_m, d = depth_m ?? t.depth_m, h = eave_m ?? t.eave_m;
-  const lv = levels(t, h);
+  const tw = t.width_m, td = t.depth_m, th = t.eave_m;
+  const sx = (width_m ?? tw) / tw, sz = (depth_m ?? td) / td, sy = (eave_m ?? th) / th;
+  const lv = levels(t, th);
   const sides = [
-    [[-w / 2, -d / 2], [w / 2, -d / 2], t.front_bays],
-    [[w / 2, d / 2], [-w / 2, d / 2], t.front_bays],
-    [[-w / 2, d / 2], [-w / 2, -d / 2], t.side_bays],
-    [[w / 2, -d / 2], [w / 2, d / 2], t.side_bays],
+    [[-tw / 2, -td / 2], [tw / 2, -td / 2], t.front_bays],
+    [[tw / 2, td / 2], [-tw / 2, td / 2], t.front_bays],
+    [[-tw / 2, td / 2], [-tw / 2, -td / 2], t.side_bays],
+    [[tw / 2, -td / 2], [tw / 2, td / 2], t.side_bays],
   ];
   const out = [];
   sides.forEach(([a, b, cols], side) => {
@@ -89,24 +94,26 @@ export function exteriorOpenings(t, { width_m, depth_m, eave_m, attached = false
         const kind = bayKind(t, side, floor, bay, cols);
         const size = SIZE[kind];
         const bw = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        const ow = size.w == null ? Math.max(0.6, bw - 0.34) : Math.min(size.w, bw - 0.3);
+        const storefront = t.shop && side === 0 && floor === 0;
+        const ow = storefront ? Math.max(0.6, bw - PILASTERS_M) : Math.min(size.w, bw - 0.3);
         const f = (bw - ow) / 2 / bw;
         const edge = [
           [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f],
           [p[0] + (q[0] - p[0]) * (1 - f), p[1] + (q[1] - p[1]) * (1 - f)],
-        ].map(([x, z]) => [round(x), round(z)]);
+        ].map(([x, z]) => [round(x * sx), round(z * sz)]);
         const blind = attached && side >= 2;
+        const head = storefront ? storey - 0.4 : (size.head ?? Math.min(storey - 0.45, 3.6));
         out.push({
           side, floor, bay, kind: blind ? 'blind' : kind,
           portal: blind ? 'blind' : size.portal,
           edge,
-          sill_m: round(size.sill),
-          head_m: round(size.head ?? Math.min(storey - 0.45, 3.6)),
+          sill_m: round(size.sill * sy),
+          head_m: round(head * sy),
         });
       }
     }
   });
-  return { levels: lv.map(round), openings: out };
+  return { levels: levels(t, eave_m ?? th).map(round), openings: out };
 }
 
 export const round = (v) => Math.round(v * 1000) / 1000;
