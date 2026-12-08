@@ -590,3 +590,41 @@ district draft draws no door on its walls. The 1904 anachronism list
 (`interiors/anachronisms/1904.json`) keeps out fluorescent tubes, television, radio sets,
 electric vacuum cleaners and Bakelite, each dated by a patent read on Google Patents; no
 style after 1904 is listed yet, for want of a source read that dates one.
+
+## Judging a room (T-4061)
+
+Interiors are judged as the street is (RENDERING.md § 0 and G0): an independent critic scores
+fixed camera anchors 1-10 on the same eight axes against a reference set, with a written
+justification for every score and a specific fix for every axis under 8; a pass is a mean of
+at least 8.0 with no axis under 7, in at most four iterations. `interiors/lib/critic.mjs` holds
+the axes, each with what it asks of a room (atmosphere indoors is the depth of a deep shop and
+the street bright through its glass, not fog).
+
+- **Anchors.** `interiors/critic/anchors-1871.json` stands six cameras in the slice building
+  (`context1871_core_0108_006_n_r03`) in its plan's frame (`at` = [x, z]; `yaw_deg` 0 looks at
+  the front wall, 90 toward +X; eye 1.6 m): the sales room from the street door and toward its
+  glass, the back store, the first-floor stair hall and front office, and the second-floor rooms
+  through their sliding doors. Each is checked against the generated plan: inside its room,
+  0.4 m clear of every wall, off every flight and well, 0.2 m of headroom over the eye, and a
+  view at least 2 m deep, followed through open portals until a wall, a closed door or glass
+  stops it. Together they stand on every storey and in daylight. `anchorPose` carries an anchor
+  into the town's frame by the building's placement, as `city-context.js` places the building.
+- **References.** `interiors/critic/references-1871.json` names each picture by its source
+  record (T-4058), which carries its rights status: Leslie's 1866 engraving of Crosby's Opera
+  House under gas, and the interior plates of Cummings and Miller (1865), Woodward (1869),
+  Bicknell (1872), Vaux (1857) and Beecher and Stowe (1869). A picture is looked at, never
+  sampled, and none is committed: each is viewed where its record says. Only a picture whose
+  rights allow it is put before the critic; the Clarke House booklet's photographs of restored
+  rooms (rights unread) are kept out with their question for the owner. No present-day
+  photograph of a surviving room is in the set yet.
+- **The sheet.** `node tools/critic_interiors.mjs --out DIR` prints each anchor's pose and what
+  the plan says it sees, and writes a blank sheet: every anchor, all eight axes, its readings
+  and its references. `--score FILE` refuses a sheet that misses an axis, a justification, a
+  fix under 8 or the frame scored, whose critic wrote code under review, or that judged another
+  plan, and prints the verdict. `tools/test_interiors_critic.mjs` holds all of it, on the slice
+  as it stands: empty, no furnishing yet (T-4073).
+
+No frame has been captured or scored yet: the interiors are not drawn in the town until they
+can be walked (T-4067), and the scored pass is T-4075's. A pose gives `local_e`, `local_n` and a
+compass yaw as `tools/critic_shots.mjs` stands its sweep stations, and the eye's height above the
+building's base, for a walker that stands on interior floors.

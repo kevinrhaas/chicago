@@ -1,0 +1,77 @@
+{
+  "schema": "interior-critic-references/1",
+  "year": 1871,
+  "note": "T-4061: the pictures an independent critic judges an 1871 interior against (docs/RENDERING.md § 0, the reference set; docs/INTERIORS.md, Judging a room). Every picture is named by its source record in data/sources/, which carries its rights status. A reference is looked at, never sampled or traced. None is committed here: each is viewed where its record says. No present-day photograph of a surviving room is in the set yet: the one the records hold (the Clarke House booklet) has unresolved rights and waits on the owner.",
+  "references": [
+    {
+      "id": "leslies_1866_crosby_auditorium",
+      "kind": "period_engraving",
+      "source_id": "leslies_1866_11_10_crosbys_opera_house_interior",
+      "picture": "the whole cut on p. 116 of Frank Leslie's Illustrated Newspaper, 10 November 1866, viewed at the source record's url",
+      "shows": "a Chicago public interior five years before the fire as an engraver drew it: the auditorium of Crosby's Opera House under gas light, its boxes and tiers, the stage and the audience",
+      "judges": ["lighting_shadow", "atmosphere", "composition", "historical_accuracy"],
+      "in_set": true,
+      "caveat": "An auditorium, not a shop or an office, and a drawing: read for how a lit interior of the decade was furnished and composed, never for proportions or colour."
+    },
+    {
+      "id": "cummings_miller_1865_interior_details",
+      "kind": "pattern_book",
+      "source_id": "cummings_miller_1865_street_fronts",
+      "picture": "the plates of interior details (doors, windows, mantels, stairs, cornices) among the 52, viewed at the source record's url; the critic names each plate used in a justification",
+      "shows": "doors, windows, mantels, stairs and cornices offered to builders of street fronts and houses in 1865",
+      "judges": ["geometric_detail_silhouette", "material_realism", "historical_accuracy"],
+      "in_set": true,
+      "caveat": "Designs offered to builders, not rooms that stood in Chicago: what the trim of the decade was, not what any one building had."
+    },
+    {
+      "id": "woodward_1869_working_details",
+      "kind": "pattern_book",
+      "source_id": "woodward_1869_national_architect",
+      "picture": "the working-scale plates of doors, windows, stairs, mantels and trim in vol. 1 (1869), viewed at the source record's url; the critic names each plate used",
+      "shows": "house plans and working-scale details of doors, windows, stairs, mantels and trim of 1869",
+      "judges": ["geometric_detail_silhouette", "historical_accuracy"],
+      "in_set": true,
+      "caveat": "Vol. 1 only; vol. 2 is later. Designs, not surveys."
+    },
+    {
+      "id": "bicknell_1872_interior_details",
+      "kind": "pattern_book",
+      "source_id": "bicknell_1872_village_builder",
+      "picture": "the plates of interior details among the fifty-five of the 1872 printing, viewed at the source record's url; the critic names each plate used",
+      "shows": "interior details of houses and public buildings as offered to builders in 1870-1872",
+      "judges": ["geometric_detail_silhouette", "historical_accuracy"],
+      "in_set": true,
+      "caveat": "Printed in 1872, a year after the scene; its first edition (1870) is listed but not the copy read."
+    },
+    {
+      "id": "vaux_1857_rooms",
+      "kind": "pattern_book",
+      "source_id": "vaux_1857_villas_and_cottages",
+      "picture": "the plans of the designs, viewed at the source record's url; the critic names each design used",
+      "shows": "villa and cottage plans of the 1850s and the author's reasons for arranging and finishing rooms",
+      "judges": ["composition", "historical_accuracy"],
+      "in_set": true,
+      "caveat": "Houses, not commercial blocks: for the upper rooms and the way rooms open from one another."
+    },
+    {
+      "id": "beecher_stowe_1869_household",
+      "kind": "pattern_book",
+      "source_id": "beecher_stowe_1869_american_womans_home",
+      "picture": "the figures in the chapters on the plan, furnishing, heating and lighting of a house, viewed at the source record's url; the critic names each figure used",
+      "shows": "how a middle-class American house of 1869 was advised to be planned, furnished, heated and lit",
+      "judges": ["lighting_shadow", "historical_accuracy"],
+      "in_set": true,
+      "caveat": "Advice, not a record of any Chicago room; and a house, not a shop."
+    },
+    {
+      "id": "clarke_house_restored_rooms",
+      "kind": "present_day_photograph",
+      "source_id": "commission_chicago_landmarks_clarke_house",
+      "picture": "the booklet's modern photographs of the restored hall, stair, double parlour and grained mantels (pp. 5-7)",
+      "shows": "the nearest surviving Chicago house interior older than 1871, restored to 1836-1860",
+      "judges": ["material_realism", "texture_detail_tiling", "lighting_shadow", "historical_accuracy"],
+      "in_set": false,
+      "open_question": "Its photographs are modern and their rights unread (check_required, cited in words only). May they be put before the critic as a reference, and should their rights be asked of the City of Chicago? The owner's call; nothing is done until then."
+    }
+  ]
+}
