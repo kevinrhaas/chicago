@@ -9729,6 +9729,12 @@ step "Interior plans assemble into batched meshes within the interior budget, op
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
   node --test tools/test_interiors_1904.mjs
+# T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
+# to the 1871 plan's streets, only where the atlas's rights are cleared.
+step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \
+  python3 tools/register_sanborn_1868_9.py --check
+selftest "1868-9 Sanborn registration recovers a known fit and refuses uncleared or bad sheets (T-4060)" \
+  python3 tools/register_sanborn_1868_9.py --self-test
 
 check_summary
 exit $CHECK_FAILED

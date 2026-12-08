@@ -374,6 +374,21 @@
       ]
     },
     {
+      "why": "T-4060: the 1868-9 Sanborn sheets' dated readings (street crossings and footprints picked per sheet), the 1871 plan's streets and the 1871 sidecars' placements produce the sheets' registration report and, once a footprint is read, the readings keyed to 1871 structures. The readings are authored, so the registration sits with the other map readings.",
+      "command": [
+        "python3",
+        "tools/register_sanborn_1868_9.py"
+      ],
+      "resolves": [
+        "chicago/4d/data/traces/sanborn_1868_9/registration.json"
+      ],
+      "verify": [
+        "python3",
+        "tools/register_sanborn_1868_9.py",
+        "--check"
+      ]
+    },
+    {
       "why": "THE 1904 STREET SECTION AND CARRIAGE WALKS (T-2474): the curb's reveal, the walk's fall and a carriage walk before every lot 40 ft wide or more, laid from the faces and parcels data/street_grid/1904.json carries. It reads only the grid, so it follows the grid trace; the parkway elms read it, so it comes before them.",
       "command": [
         "python3",

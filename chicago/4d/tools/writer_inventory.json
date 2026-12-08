@@ -1863,6 +1863,13 @@
       "finding": "Reproduces: ran `--build` on a clean tree in 0s, wrote its outputs, changed no committed byte.",
       "placed": "by layer, 2026-09-18 — reasoned, not derived; see the manifest step"
     },
+    "register_sanborn_1868_9.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: the bare command rewrote registration.json with no changed byte. The read-only check rejected a deliberately stale registration.json, and the bare command restored it byte-for-byte. readings.json is not written while no footprint is read.",
+      "placed": "It reads authored Sanborn 1868-9 pixel readings, the 1871 plan's streets and the 1871 sidecars' placements, none of them rebuilt by a manifest step; it sits with the 1933 Sanborn registration among the map readings."
+    },
     "repair_ocr_turkish_alphabet.py": {
       "placement": "not_a_writer",
       "write_mode": null,
