@@ -2,8 +2,8 @@
 // floor and walls at the scene's hour: each pane of glass (window.mjs, between the bars, under
 // the blind) is carried along the sun's direction onto every floor piece and wall strip of its
 // room (assemble.mjs `daylight`) and clipped to it, so the sunlight in a room comes in by its
-// windows and nowhere else. The page does not draw the patches yet: that needs the rooms kept
-// from the sun's light but through them, a change to the renderer's lighting of its own.
+// windows and nowhere else. The page draws the patches with the rooms' own light (T-4072,
+// lit.mjs), and light.mjs takes their flux into each room's bounce.
 //
 // What it does not do: the shadow of anything in the room (furniture, a stair, a partition in an
 // L-shaped room), of the window's own lining, or of the buildings across the street; the sky's

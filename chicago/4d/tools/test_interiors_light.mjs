@@ -33,6 +33,9 @@
  *   7. The page: a building installed with the light libraries bakes, relights and puts the
  *      patched materials on its rooms within a few seconds of frames, a frame's light work at 4x
  *      under a sixth of the budget, and the eye's room metered into world.js.
+ *   8. One daylight path (T-4071's daylight.mjs): the grid's sun is the flux of daylight.mjs's
+ *      patches over the same panes the grid's window light is baked from, no room's patches carry
+ *      much more than its panes pass, and the page draws the same patches the grid counts.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -507,14 +510,22 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   const pauses = [];
   const gcObs = new PerformanceObserver((list) => { for (const e of list.getEntries()) pauses.push([e.startTime, e.startTime + e.duration]); });
   gcObs.observe({ entryTypes: ['gc'] });
-  // as test_interiors_door.mjs times the crossing: three pages, and the least of their worst
-  // frames, so a collector's pause in one is not taken for the work's own
+  // as test_interiors_door.mjs times the crossing: several pages, and the least of their worst
+  // frames, so a collector's pause in one is not taken for the work's own (five, not three: on a
+  // shared runner a stray pause the observer does not see fell in all three about one run in ten)
   const runs = [];
-  for (let i = 0; i < 3; i++) runs.push(await page());
+  for (let i = 0; i < 5; i++) runs.push(await page());
   await new Promise((res) => setTimeout(res, 20));
   gcObs.disconnect();
   const clean = (o) => o.timed.filter((f) => !pauses.some(([a, z]) => a < f.t1 && z > f.t0));
   const { entry, x, frames, state, stops } = runs[0];
+  // the eye in the sales room, on every page: metered (the least of the pages' worst frames, as above)
+  const [se, sn] = D.toWorld(frame, 0, -b.depth_m / 2 + 3);
+  for (const o of runs) {
+    Object.assign(o.state, { e: se, n: sn });
+    for (let i = 0; i < 30; i++) o.entry.update(1 / 60);
+  }
+  const meterMs = Math.min(...runs.map((o) => o.entry.census.light.meterMsMax));
   for (const o of runs.slice(1)) o.entry.dispose();
   assert.equal(entry.entries.size, 1, 'the building is installed');
   assert.ok(x.light, 'its light is set up');
@@ -529,14 +540,86 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   const over = Math.max(0, Math.min(...runs.map((o) => Math.max(0, ...clean(o).map((f) => f.ms)))) - L.SLICE_MS);
   assert.ok(clean(runs[0]).length >= runs[0].timed.length / 2, 'most frames are free of the collector');
   assert.ok(L.SLICE_MS + over * THROTTLE < GOVERNOR.budget60 / 6, `the light's work in a frame at x${THROTTLE}: ${(L.SLICE_MS + over * THROTTLE).toFixed(2)} ms`);
-  // the eye in the sales room: metered
-  const [se, sn] = D.toWorld(frame, 0, -b.depth_m / 2 + 3);
-  Object.assign(state, { e: se, n: sn });
-  for (let i = 0; i < 30; i++) entry.update(1 / 60);
   assert.ok(stops.length > 0 && Number.isFinite(stops.at(-1)), 'world.js setIndoorStops is fed the room\'s meter');
-  assert.ok(entry.census.light.meterMsMax * THROTTLE < GOVERNOR.budget60 / 20, `the meter in a frame: ${entry.census.light.meterMsMax.toFixed(3)} ms`);
+  assert.ok(meterMs * THROTTLE < GOVERNOR.budget60 / 20, `the meter in a frame: ${meterMs.toFixed(3)} ms`);
   const sunMeshes = x.group.children.filter((o) => o.name?.startsWith('interior_sun:'));
   assert.ok(sunMeshes.length > 0, 'the sun\'s patches are drawn at 16:00');
   entry.dispose();
   assert.equal(x.light.draw.lit, false, 'let go, its light is let go too');
+});
+
+// --- 8. the grid's window light and daylight.mjs's sun patches (T-4071) ----------------------------
+
+/** A planar polygon's area (Newell). */
+function area3(pts) {
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    x += (a[1] - b[1]) * (a[2] + b[2]); y += (a[2] - b[2]) * (a[0] + b[0]); z += (a[0] - b[0]) * (a[1] + b[1]);
+  }
+  return Math.hypot(x, y, z) / 2;
+}
+
+test("the grid's sun is daylight.mjs's patches, the panes' own light, and the page draws the same patches", () => {
+  // One daylight path (T-4071's): the probe grid's window light is baked from assemble.mjs's
+  // `daylight.panes` and its sun from daylight.mjs sunPatches over those panes, the flux the
+  // grid takes into each room's bounce is the patches' own (key x area x cosine x GLASS_T), no
+  // room takes more sun than its panes pass, and patchBuffers (what the page draws) holds the
+  // same sunlit area as the patches the grid counted.
+  const rows = [], over = [];
+  for (const p of [slice, ...SAMPLE]) {
+    if (!p.mesh.daylight) continue;
+    const bake = L.createLightBake({ plan: p.plan, panes: p.mesh.daylight.panes, kit: lamps, finishes });
+    bake.step();
+    const idx = new Map(p.plan.rooms.map((r, i) => [r.id, i]));
+    assert.equal(bake.paneArea.reduce((a, v) => a + v, 0) > 0, true, `${p.b.id}: the grid has the panes`);
+    for (const hh of HOURS) {
+      const { day } = streetAt(hh);
+      if (!(day.sunK > 0)) continue;
+      const keyPlan = L.toPlanDir(p.frame, day.keyDir), kd = keyPlan.map((v) => v / Math.hypot(...keyPlan));
+      const patches = DL.sunPatches(p.mesh.daylight, kd.map((v) => -v));
+      const v = bake.compose({ ...day, keyPlan }, patches);
+      const lum = L.luminance(day.key);
+      // what each room's panes pass of the sun, and what its patches carry
+      const passed = new Float64Array(p.plan.rooms.length), carried = new Float64Array(p.plan.rooms.length);
+      for (const q of p.mesh.daylight.panes) {
+        const c = Math.max(0, -(kd[0] * q.n[0] + kd[2] * q.n[1]));
+        if (kd[1] > 1e-4) passed[idx.get(q.room)] += area3(q.pts) * c * L.GLASS_T * lum;
+      }
+      for (const q of patches) {
+        const c = Math.max(0, kd[0] * q.normal[0] + kd[1] * q.normal[1] + kd[2] * q.normal[2]);
+        carried[idx.get(q.room)] += area3(q.pts) * c * L.GLASS_T * lum;
+      }
+      let P = 0, C = 0;
+      p.plan.rooms.forEach((r, i) => {
+        const g = L.luminance(v.sunIn[i]);
+        assert.ok(Math.abs(g - carried[i]) <= 1e-6 + 1e-4 * carried[i], `${p.b.id} ${hh} ${r.id}: the grid takes ${g} of sun, its patches carry ${carried[i]}`);
+        if (passed[i] > 0) over.push({ id: p.b.id, hour: hh, room: r.id, ratio: carried[i] / passed[i] });
+        P += passed[i]; C += carried[i];
+      });
+      // the page's buffers: the same sunlit area as the patches
+      const drawn = DL.patchBuffers(patches).reduce((a, g) => {
+        for (let t = 0; t < g.index.length; t += 3) {
+          const tri = [0, 1, 2].map((j) => Array.from(g.position.subarray(g.index[t + j] * 3, g.index[t + j] * 3 + 3)));
+          a += area3(tri);
+        }
+        return a;
+      }, 0);
+      const area = patches.reduce((a, q) => a + area3(q.pts), 0);
+      assert.ok(Math.abs(drawn - area) <= 1e-3 + 1e-4 * area, `${p.b.id} ${hh}: the page draws ${drawn.toFixed(3)} m2 of sun, the grid counts ${area.toFixed(3)}`);
+      if (P > 0) rows.push({ id: p.b.id, hour: hh, passed: P, carried: C, share: C / P });
+    }
+  }
+  assert.ok(rows.length > 0, 'some building has the sun through its windows');
+  const shares = rows.map((r) => r.share);
+  console.log(`# sun through the panes the patches carry: ${rows.length} building-hours, min ${Math.min(...shares).toFixed(3)}, median ${pct(shares, 0.5).toFixed(3)}`);
+  // A room's patches may carry a little more than its panes pass only where daylight.mjs's stated
+  // simplification bites: a notched room's patch is not shadowed by its own inner corner (T-4071:
+  // "the shadow of ... a partition in an L-shaped room"). Held under SUN_OVER; the rest of the
+  // panes' sun leaves by the inner doors or falls past the receivers.
+  const SUN_OVER = 1.15;
+  over.sort((a, b) => b.ratio - a.ratio);
+  console.log(`# a room's patches over its panes' sun: ${over.length} room-hours, worst ${over[0].ratio.toFixed(3)} (${over[0].id} ${over[0].room} ${over[0].hour}), ${over.filter((x) => x.ratio > 1.001).length} over 1`);
+  for (const o of over) assert.ok(o.ratio <= SUN_OVER, `${o.id} ${o.hour} ${o.room}: its patches carry ${o.ratio.toFixed(3)} of what its panes pass`);
+  assert.ok(pct(shares, 0.5) >= 0.9, `the patches carry a median ${pct(shares, 0.5).toFixed(3)} of the panes' sun`);
 });

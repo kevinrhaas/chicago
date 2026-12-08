@@ -449,7 +449,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     yield;
     const value = yield* LI.relighting(x.light.bake, x.res.plan, { daylight: { ...d, keyPlan }, patches, finishes: lightFinishes, panes: x.light.panes });
     // the hour's light on the page, a piece a frame: the textures and materials, then the sun's
-    // patches built hidden a class and level at a time, then shown in the last hour's place
+    // patches built hidden a class and level a frame, then shown in the last hour's place
     yield;
     const L = x.light;
     L.value = { ...value, sh: null };   // the coefficients are packed: the meter is all the page keeps
@@ -457,7 +457,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const levels = sun && patches.length ? [...new Set(patches.map((p) => p.level))] : [];
     for (const level of levels) {
       yield;
-      for (const g of DL.patchBuffers(patches.filter((p) => p.level === level))) L.draw.stageSun(g, keyPlan, d.key);
+      for (const g of DL.patchBuffers(patches.filter((p) => p.level === level))) { yield; L.draw.stageSun(g, keyPlan, d.key); }
     }
     yield;
     L.draw.commitSun();

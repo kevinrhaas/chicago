@@ -484,23 +484,28 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
       const patchFlux = rooms.map(() => [0, 0, 0]);
       const key = daylight.key ?? [0, 0, 0];
       const kd = daylight.keyPlan ? norm(daylight.keyPlan) : null;
-      for (const q of patches) {
-        const k = roomIndex.get(q.room);
+      for (let j = 0; j < patches.length; j++) {
+        if (j % 32 === 31) yield;
+        const q = patches[j], k = roomIndex.get(q.room);
         if (k === undefined || !kd) continue;
         const cos = Math.max(0, kd[0] * q.normal[0] + kd[1] * q.normal[1] + kd[2] * q.normal[2]);
         const a = polyArea(q.uv) * cos * GLASS_T;
         for (let c = 0; c < 3; c++) patchFlux[k][c] += key[c] * a;
       }
+      yield;
       // per room: daylight and lamp flux, whether the lamps burn, and the bounce
       const lampFlux = rooms.map((_, i) => { const f = [0, 0, 0]; for (const l of lampsIn[i]) for (let c = 0; c < 3; c++) f[c] += 4 * Math.PI * l.candela * l.rgb[c] * scale; return f; });
       const dayFlux = rooms.map((_, i) => [0, 1, 2].map((c) => GLASS_T * Math.PI * paneArea[i] * 0.5 * (sky[c] + ground[c]) + patchFlux[i][c]));
       // the lamplighter's rule (ours): a room's lamps burn when the daylight it has, its own
       // and what comes through its doors, is less than they would give
       const dayOnly = bounceOf(links, surface, dayFlux);
+      yield;
       const lit = new Uint8Array(rooms.length);
       const lampOnly = bounceOf([], surface, lampFlux);
       for (let i = 0; i < rooms.length; i++) lit[i] = lampsIn[i].length && luminance(dayOnly[i]) < luminance(lampOnly[i]) ? 1 : 0;
+      yield;
       const bounce = bounceOf(links, surface, rooms.map((_, i) => dayFlux[i].map((v, c) => v + (lit[i] ? lampFlux[i][c] : 0))));
+      yield;
       const sh = new Float32Array(N * 27);
       const have = new Uint8Array(N);
       yield;
@@ -532,7 +537,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
         meter = yield* meterAll();
       }
       yield* dilate(layout, sh, have);
-      return { sh, lit, bounce, meter, lift };
+      return { sh, lit, bounce, meter, lift, sunIn: patchFlux };
 
       /**
        * Per room, the irradiance (luminance, all ways) its shadows need lifting by, or 0: the

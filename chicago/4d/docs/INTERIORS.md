@@ -737,8 +737,8 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   `interiors/lib/daylight.mjs sunPatches` carries each pane along the sun's direction onto those
   surfaces and clips it to them, so a room's sunlight comes in by its windows. It draws no
   shadow of the furniture, a partition of an L-shaped room or the buildings across the street.
-  The page does not draw the patches yet: drawing them needs the rooms kept from the sun's
-  light but by their windows, a change to the renderer's lighting left for its own ticket.
+  The page draws the patches with the rooms' own light (T-4072, `interiors/lib/lit.mjs`), and
+  the probe grid takes their flux into its rooms' bounce: one daylight path, not two.
 - **Both sides.** `windowViews` in `interiors/lib/critic.mjs` reads each window from the street
   (the painted opening) and from the room (the window `assemble.mjs` drew), and `checkAnchors`
   lists at each anchor the windows of the rooms it stands in and looks into, and refuses a
@@ -985,11 +985,11 @@ building; `interiors/light/lamps.json` is the lamp kit.
 - **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
   for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
   are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
-  textures, then the patches built hidden a level at a time, then shown together).
+  textures, then the patches built hidden a class and level a frame, then shown together).
 
 `tools/test_interiors_light.mjs`, 2026-12-08, on 35 buildings (two of every enterable 1871 kit and
-the slice): the bake and relight take a median of 27 ms and at most 68 ms at the phone stand-in's
-4x throttle, over at most 69 frames; a frame's light work is 1.2 ms at 4x (`SLICE_MS` and a unit
+the slice): the bake and relight take a median of 27 to 33 ms and at most 74 ms at the phone
+stand-in's 4x throttle (three runs), over at most 75 frames; a frame's light work is 1.2 ms at 4x (`SLICE_MS` and a unit
 at the 95th percentile) against the frame governor's 18.3 ms. The largest building holds 146 KiB
 on the GPU (the grid, RGBA half floats, and the reflection probes, 4x4 texels a face) and 538 KiB
 on the CPU (the bake's transfer, and the textures' sources three keeps); the two buildings held at
@@ -998,6 +998,20 @@ anchors at 10:00, 13:00, the scene's 16:00, 17:20 and 21:00, a frame shaded as t
 tone-mapped as the street does has no pixel at sRGB 0 and no window pixel above 252. Not measured
 here: the GPU's share of the frame and a real phone's (no browser); the textures' look in a
 browser; the bake on a worker (it runs on the main thread, a slice a frame).
+
+**One daylight path (with T-4071).** The grid's window light is baked from the same panes
+`assemble.mjs daylight` gives `daylight.mjs`, and its sun is the flux of `sunPatches` over them
+(the key, times each patch's area and cosine, through the glass): the test holds the sun each room
+takes into its bounce to its patches' own, and the patches the page draws (`patchBuffers`) to the
+same sunlit area. Over 140 sunlit building-hours the patches carry a median 0.99 of what the
+panes pass (the rest leaves by inner doors or falls past the floors and walls); in 7 of 625
+room-hours a notched room's patches carry up to 1.10 of it, daylight.mjs's stated simplification
+(no shadow of a room's own inner corner), held under 1.15.
+
+**Memory against T-4070.** The light is held from install (40 m out), so it counts outside as
+well as in: with two buildings held, 1.34 MiB on top of the 1871 phone profile's 918.7 MiB is
+920.0 MiB of its 925 MiB ceiling. Inside, T-4070 lets go 0 to 12.9 MiB of the street's pictures
+by stand; at the stands where it lets go nothing (the front rooms) the light's 1.34 MiB still fits.
 ## The street through openings (T-4070)
 
 The ticket: "Draw the street only through windows and open doors; release distant exterior
