@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3668, ts: '2026-12-08T23:09:42.120Z', date: 'Dec 8, 2026, 5:09 PM CT', title: 'Nothing to see yet: the street only through windows', kind: 'chore',
+    items: [
+      'Inside a building, the street is drawn only where a window or open door shows it.',
+      'On a phone, shop-front pictures no window shows are let go indoors and come back as you step out.',
+    ] },
   { v: 3667, ts: '2026-12-08T23:04:52.618Z', date: 'Dec 8, 2026, 5:04 PM CT', title: 'Nothing to see yet: windows seen from inside', kind: 'chore',
     items: [
       'Each window is cut inside where the street sees it, with the painted head, sash bars and meeting rail.',
