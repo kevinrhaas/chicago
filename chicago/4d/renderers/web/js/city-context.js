@@ -588,6 +588,14 @@ function markGlbPictures(gltf, url, cap) {
   });
 }
 
+/** A kit node by the name kit.json gives it. GLTFLoader strips `[ ] . : /` from every node's
+ * name (three's PropertyBinding.sanitizeNodeName), so a size variant's `brick_rowhouse.two__near`
+ * loads as `brick_rowhousetwo__near`: look a name up as written, then as three renamed it. */
+export function kitNode(root, name) {
+  if (typeof name !== 'string' || !name) return undefined;
+  return root.getObjectByName(name) ?? root.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name));
+}
+
 // T-4102: where a building's id falls in [0, 1), for a kit variant drawn on a share of its
 // buildings (interiors/lib/exterior.mjs idShare: FNV-1a over 'share:' and the id).
 function idShare(id){
@@ -1063,7 +1071,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const transformed=new THREE.Vector3(), normalMatrix=new THREE.Matrix3();
   const meshes=[];
   const tint=[1,1,1];
-  const farMaterial=kit.scene.getObjectByName(definition.templates[0].nodes.far).material.clone();
+  const farMaterial=kitNode(kit.scene,definition.templates[0].nodes.far).material.clone();
   farMaterial.vertexColors=true; weatherCity(farMaterial,{atlas:true,groundY}); confidence?.patch(farMaterial); materials.add(farMaterial);
   const place=(r,t=r.t)=>{
     position.set(r.e,r.base,-r.n); quaternion.setFromAxisAngle(up,-r.bearing*Math.PI/180);
@@ -1148,7 +1156,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         nearGroups = cells.values();
       }
       for (const rows of nearGroups) {
-        const source=kit.scene.getObjectByName(t.nodes.near);
+        const source=kitNode(kit.scene,t.nodes.near);
         if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.near}`);
         const shifts=t.vegetation?null:rows.map(facadeRows);
         let geometry=source.geometry, material=source.material;
@@ -1178,11 +1186,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         mesh.userData.treeCount=t.vegetation?rows.length:0;
         tile.nearMeshes.push(mesh); meshes.push(mesh); group.add(mesh);
       }
-      const source=kit.scene.getObjectByName(t.nodes.far);
+      const source=kitNode(kit.scene,t.nodes.far);
       if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.far}`);
       for (const row of tileRows) {
         const form=t.vegetation?t:farTemplate(row);
-        const geometry=form===t?source.geometry:kit.scene.getObjectByName(form.nodes.far)?.geometry ?? source.geometry;
+        const geometry=form===t?source.geometry:kitNode(kit.scene,form.nodes.far)?.geometry ?? source.geometry;
         farParts.push({geometry,row,form});
       }
     }
@@ -1295,7 +1303,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
   let farSigns=null;
   let directoryFrames=[];
-  const frontNode=definition.fronts && kit.scene.getObjectByName(definition.fronts.node);
+  const frontNode=definition.fronts && kitNode(kit.scene,definition.fronts.node);
   if (rings && frontNode) {
     const byName=new Map();
     frontNode.traverse(object=>{ if (object.isMesh) for (const m of [object.material].flat()) byName.set(m.name,m); });
