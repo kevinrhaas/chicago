@@ -565,6 +565,16 @@ function capKitTextures(root, max) {
   });
 }
 
+// T-4102: where a building's id falls in [0, 1), for a kit variant drawn on a share of its
+// buildings (interiors/lib/exterior.mjs idShare: FNV-1a over 'share:' and the id).
+function idShare(id){
+  if (typeof id!=='string') return 1;
+  const s=`share:${id}`;
+  let h=0x811c9dc5;
+  for (let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); }
+  return (h>>>0)/4294967296;
+}
+
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
   detail = 'full', footprints = [], problems = [], trackLaid = false, splitNearTiles = true, quayRoutes = new Map() } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
@@ -891,7 +901,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const e=+value(row,'e'), n=+value(row,'n'), w=+value(row,'width_m'), d=+value(row,'depth_m'), h=+value(row,'eave_m');
     // T-4102: the size variant the town draws it with: the first whose bounds it is under
     // (interiors/lib/exterior.mjs formOf chooses the same way, so its rooms answer this outside).
-    const sized={eave_below_m:h,width_below_m:w};
+    // A variant drawn on a share of a kit's buildings (`share_by_id`, a cottage of one and a half
+    // storeys) takes the buildings whose id falls under the share (exterior.mjs idShare).
+    const rowId=value(row,'id',null);
+    const sized={eave_below_m:h,width_below_m:w,share_by_id:idShare(rowId)};
     const t=(kitT.variants ?? []).find(v=>Object.entries(v.when ?? {}).every(([k,x])=>sized[k]<x)) ?? kitT;
     const bearing=+value(row,'bearing_deg',0), radians=-bearing*Math.PI/180;
     if (![e,n,w,d,h,bearing].every(Number.isFinite) || Math.min(w,d,h)<=0) throw Error('1871 context: invalid placement dimensions');

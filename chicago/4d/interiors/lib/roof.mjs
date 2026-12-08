@@ -12,9 +12,10 @@
 //                 never in a hall, whose passage it would block, and leaves its room
 //                 walkable between its doors.
 //
-// A roof drawn too low for that (under 2.25 m at the ridge, or under 2.0 m over a strip
-// 0.75 m wide and a flight long) has no floored room: the house plans without one, and
-// roofTooLow says why. Frame as in lib/exterior.mjs.
+// A roof drawn too low for that (under 2.25 m at the ridge, under 2.1 m over a floor 0.5 m
+// wide and 1.2 m² in all (T-4102), or under 2.0 m over a strip 0.75 m wide and a flight long) has no floored
+// room: the house plans without one, and roofTooLow says why. A wall across the roof stands
+// only where both its rooms keep that floor. Frame as in lib/exterior.mjs.
 
 import { roofHeight } from './exterior.mjs';
 import { flightFor } from './generate.mjs';
@@ -24,6 +25,12 @@ export const ROOF_M = 0.15;
 export const KNEE_M = 1.0;
 export const STAIR_CLEAR_M = 2.0;
 export const DOOR_HEAD_M = 1.9;
+/** T-4102: a room under the roof is stood in: a floor at least STAND_W_M wide (a person's
+ *  shoulders) and STAND_FLOOR_M2 in all (the contract's least room) has STAND_M of clear over
+ *  it (the contract's least ceiling, lib/plan.mjs). */
+export const STAND_M = 2.1;
+export const STAND_W_M = 0.5;
+export const STAND_FLOOR_M2 = 1.2;
 /** Why a roof that could hold a room has none: no top-storey room below holds its flight. */
 export const NO_FLIGHT = 'no room below holds a flight up to the roof';
 const FLIGHT_W = 0.75;          // the narrowest flight the contract takes
@@ -62,6 +69,11 @@ export function roofTooLow(t, dims, topStorey_m) {
   if (!f) return 'a flat roof';
   const w = dims.width_m, d = dims.depth_m;
   if (f(0, 0) - ROOF_M < 2.1) return `${(f(0, 0) - ROOF_M).toFixed(2)} m under the ridge`;
+  // T-4102: a ridge just over 2.1 m leaves no floor to stand on: nothing too low to stand in
+  const zs = roofZone(f, w, d, STAND_M);
+  if (!zs || zs.x[1] - zs.x[0] < STAND_W_M || zs.z[1] - zs.z[0] < STAND_W_M || (zs.x[1] - zs.x[0]) * (zs.z[1] - zs.z[0]) < STAND_FLOOR_M2) {
+    return `under ${STAND_M} m of roof over a floor ${STAND_W_M} m wide and ${STAND_FLOOR_M2} m² in all`;
+  }
   const z2 = roofZone(f, w, d, STAIR_CLEAR_M);
   if (!z2 || z2.x[1] - z2.x[0] < FLIGHT_W) return `under ${STAIR_CLEAR_M} m of roof over a strip ${FLIGHT_W} m wide`;
   if (!flightFor(topStorey_m, z2.z[1] - z2.z[0] - 2 * EDGE_GAP_M)) return `a ${(z2.z[1] - z2.z[0]).toFixed(2)} m run under ${STAIR_CLEAR_M} m of roof, too short for a flight`;
@@ -320,12 +332,16 @@ export function layoutRoof(ctx) {
   // a wall across on a side bay line, clear of the flight, where both rooms are long enough
   // and a door through it stands under DOOR_HEAD_M of roof
   const zd = roofZone(f, w, d, DOOR_HEAD_M + 0.05);
+  // T-4102: and where each room keeps a floor to stand on
+  const zStand = roofZone(f, w, d, STAND_M);
+  const standOn = (a, b) => (zStand.x[1] - zStand.x[0]) * Math.max(0, Math.min(b, zStand.z[1]) - Math.max(a, zStand.z[0]));
   const lines = [];
   for (let j = 1; j < t.side_bays; j++) {
     const z = ctx.zl(j);
     if (z - box.z[0] < 2.4 || box.z[1] - z < 2.4) continue;
     if (z > chosen.zr[0] - 0.3 && z < chosen.zr[1] + 0.3) continue;
     if (!zd || zd.x[1] - zd.x[0] < 0.8 || z < zd.z[0] || z > zd.z[1]) continue;
+    if ([[box.z[0], z], [z, box.z[1]]].some(([a, b]) => standOn(a, b) < STAND_FLOOR_M2 || Math.min(b, zStand.z[1]) - Math.max(a, zStand.z[0]) < STAND_W_M)) continue;
     lines.push(z);
   }
   const zs = lines.length && box.z[1] - box.z[0] >= 6 && R.chance(0.7) ? [R.pick(lines)] : [];

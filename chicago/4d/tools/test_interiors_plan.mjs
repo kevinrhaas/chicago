@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { validatePlan } from '../interiors/lib/plan.mjs';
-import { exteriorOpenings, storeyBands, bayKind, roofHeight, dormers, levels as storeyLevels, landing, formOf } from '../interiors/lib/exterior.mjs';
+import { exteriorOpenings, storeyBands, bayKind, roofHeight, dormers, gableWindows, idShare, levels as storeyLevels, landing, formOf } from '../interiors/lib/exterior.mjs';
 import { checkList, anachronisms } from '../interiors/lib/anachronism.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -175,8 +175,9 @@ print(json.dumps(out))
       assert.ok(y !== null, `${id}: the drawn roof covers (${x.toFixed(2)}, ${z.toFixed(2)})`);
       assert.ok(Math.abs(f(x, z) - y) < 0.01, `${id}: roof at (${x.toFixed(2)}, ${z.toFixed(2)}) is drawn ${y.toFixed(3)} m above the eave, ported ${f(x, z).toFixed(3)}`);
     }
-    const ours = dormers(tp).map((dm) => [dm.x[0], dm.x[1], dm.y[0], dm.y[1], dm.z[0]].map((v) => Math.round(v * 1e4) / 1e4));
-    assert.deepEqual(ours, want[id].dormers, `${id}: dormer front faces`);
+    // a mansard's dormers and a cottage's gable window (T-4102)
+    const ours = [...dormers(tp), ...gableWindows(tp)].map((dm) => [dm.x[0], dm.x[1], dm.y[0], dm.y[1], dm.z[0]].map((v) => Math.round(v * 1e4) / 1e4)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    assert.deepEqual(ours, want[id].dormers, `${id}: roof window front faces`);
   }
 });
 
@@ -246,6 +247,37 @@ test('a building is drawn with the first size variant whose bounds it is under (
   // the renderer chooses the same way (city-context.js formOf)
   const js = fs.readFileSync(path.join(ROOT, 'renderers/web/js/city-context.js'), 'utf8');
   assert.match(js, /T-4102: the size variant/);
+  assert.match(js, /share_by_id:idShare\(rowId\)/);
+});
+
+test('a variant drawn on a share of a kit is chosen by the building\'s id, the same way everywhere (T-4102)', (t) => {
+  const kitT = template('timber_cottage');
+  const share = kitT.variants.find((v) => v.variant === 'half').when.share_by_id;
+  const ids = ['context1871_core_0000_000_s_02', 'a', 'context1871_west_0123_004_n_11', 'x'.repeat(40)];
+  for (const id of ids) {
+    assert.equal(formOf(kitT, { id, width_m: 6, eave_m: 3.3 }).variant === 'half', idShare(id) < share);
+    assert.equal(idShare(id), idShare(id));
+  }
+  assert.equal(formOf(kitT, { width_m: 6, eave_m: 3.3 }), kitT, 'a building with no id is in no share');
+  // the renderer's copy, the street furniture's and the street view's give the same answer
+  const js = fs.readFileSync(path.join(ROOT, 'renderers/web/js/city-context.js'), 'utf8');
+  const body = js.slice(js.indexOf('function idShare('), js.indexOf('\n}\n', js.indexOf('function idShare(')) + 2);
+  const rendered = new Function(`${body}; return idShare;`)();
+  for (const id of ids) assert.equal(rendered(id), idShare(id), id);
+  const py = spawnSync('python3', ['-c', `
+import importlib.util, json, sys
+out = []
+for path in ('tools/lay_1871_street_furniture.py', 'tools/kit_street_view.py'):
+    spec = importlib.util.spec_from_file_location('m', path)
+    src = open(path).read()
+    ns = {}
+    start = src.index('def id_share(')
+    exec(src[start:src.index('\\n\\n\\n', start)], ns)
+    out.append([ns['id_share'](i) for i in json.loads(sys.argv[1])])
+print(json.dumps(out))
+`, JSON.stringify(ids)], { cwd: ROOT, encoding: 'utf8' });
+  if (py.status !== 0) { t.skip(`python: ${py.stderr.split('\n').slice(-2).join(' ')}`); return; }
+  for (const got of JSON.parse(py.stdout)) assert.deepEqual(got, ids.map(idShare));
 });
 
 test('the 1871 anachronism list is well formed and every source resolves', () => {

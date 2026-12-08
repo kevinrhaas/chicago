@@ -1205,6 +1205,27 @@ GOODS = ("packing_case", "crate", "barrel", "sack")
 DRESS_KINDS = tuple(DRESS_R)
 
 
+def id_share(bid) -> float:
+    """T-4102: where a building's id falls in [0, 1) for a variant drawn on a share of a kit's
+    buildings (interiors/lib/exterior.mjs idShare: FNV-1a over 'share:' and the id)."""
+    if not isinstance(bid, str):
+        return 1.0
+    h = 0x811C9DC5
+    for ch in "share:" + bid:
+        h = ((h ^ ord(ch)) * 0x01000193) & 0xFFFFFFFF
+    return h / 4294967296
+
+
+def form_of(tpl, b):
+    """T-4102: the first of a kit's variants whose `when` the building meets, else the kit
+    (interiors/lib/exterior.mjs formOf, city-context.js)."""
+    dims = {"eave_below_m": "eave_m", "width_below_m": "width_m"}
+    for v in tpl.get("variants", []):
+        if all((id_share(b.get("id")) < x) if k == "share_by_id" else (b[dims[k]] < x) for k, x in v.get("when", {}).items()):
+            return v
+    return tpl
+
+
 def ring_distance(ring, p):
     pts = ring["points"]
     if len(pts) == 1:
@@ -1385,8 +1406,7 @@ def house_ways(ctx, walks, landmarks):
         w = best[1]
         tpl = templates[b["kit"]]
         # T-4102: the size variant the town draws the house with (city-context.js, exterior.mjs formOf)
-        tpl = next((v for v in tpl.get("variants", []) if all(
-            b[{"eave_below_m": "eave_m", "width_below_m": "width_m"}[k]] < x for k, x in v.get("when", {}).items())), tpl)
+        tpl = form_of(tpl, b)
         sx = wb / tpl["width_m"]
         pt = lambda a: (F[0] + along[0] * (wb / 2 - a), F[1] + along[1] * (wb / 2 - a))
         stair = (1.5 if b["kit"] in RAISED_KITS else 1.3) * sx

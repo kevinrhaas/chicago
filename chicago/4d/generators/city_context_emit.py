@@ -933,6 +933,12 @@ def hoist_beam(m, side, x, w, d, h, fam, top):
     m.box(x-.09, x+.09, y0 - .38, y0, zb - .09, zb + .09, "dark", "dark", bottom="dark")
 
 
+#: T-4102: the front gable window of a cottage of one and a half storeys (`gable_window`):
+#: half its width, its face's foot and head over the eave, and how far it stands proud of the
+#: gable, template metres (interiors/lib/exterior.mjs GABLE_WINDOW holds the same).
+GABLE_WINDOW = {"half_w": .65, "y": (.35, 2.05), "out_m": .03}
+
+
 def build_mesh(t, slots, far=False, ring=False):
     m = Mesh(slots)
     w, d, h, rise = (t[k] for k in ("width_m", "depth_m", "eave_m", "rise_m"))
@@ -996,6 +1002,15 @@ def build_mesh(t, slots, far=False, ring=False):
             # T-3947-fronts: the eaves' and verges' undersides, boarded, seen from the walk.
             m.face([(x0,h,z0),(x0,h,z1),(0,h+rise,z1),(0,h+rise,z0)], f"{fam}_trim", (0,h,0), inward=True)
             m.face([(x1,h,z1),(x1,h,z0),(0,h+rise,z0),(0,h+rise,z1)], f"{fam}_trim", (0,h,0), inward=True)
+            if t.get("gable_window"):
+                # T-4102: a cottage of one and a half storeys lights its half storey by a window
+                # in the front gable (Commission on Chicago Landmarks, Claremont Cottage District
+                # report, pp. 17-18), drawn as a dormer's face is, with a sill and a plain cap
+                # (interiors/lib/exterior.mjs gableWindows).
+                gx, (gy0, gy1), gz = GABLE_WINDOW["half_w"], GABLE_WINDOW["y"], -d/2 - GABLE_WINDOW["out_m"]
+                m.face([(-gx,h+gy0,gz),(gx,h+gy0,gz),(gx,h+gy1,gz),(-gx,h+gy1,gz)], f"{fam}_window", (0,h,0))
+                m.box(-gx-.1, gx+.1, h+gy0-.08, h+gy0, -d/2-.12, -d/2, trim, trim, bottom=True, back=False)
+                m.box(-gx-.08, gx+.08, h+gy1, h+gy1+.08, -d/2-.1, -d/2, trim, trim, bottom=True, back=False)
     elif roof == "hip":
         r0, r1 = z0 + min(w/2, d/2), z1 - min(w/2, d/2)
         planes = ([(x0,h,z0),(x1,h,z0),(0,h+rise,r0)], [(x1,h,z1),(x0,h,z1),(0,h+rise,r1)],

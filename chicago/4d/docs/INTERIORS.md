@@ -191,19 +191,31 @@ height rather than the 0.3 m of a floor slab.
   or 0.8 m wide, along the ridge or across it, in any top-storey room but the parlor; in a
   hall it leaves a 0.9 m passage beside it. A door its foot would block slides along its
   wall, or is walled up where every room stays reachable without it.
-- **No room.** A flat roof has none. Nor has a roof drawn too low to stand in, under 2.25 m
-  at the ridge or without a strip 0.75 m wide under 2 m of clear (`roofTooLow()`); the plan
-  says why in `under_roof`. Where no room below holds the flight on any draw, the last draw
-  leaves the roof unfloored and says so; `tools/test_interiors_house.mjs` allows that for
-  under 1 % of a kit's roofs.
+- **No room.** A flat roof has none. Nor has a roof drawn too low to stand in (`roofTooLow()`):
+  under 2.25 m at the ridge, without a floor 0.5 m wide and 1.2 m² in all under 2.1 m of
+  clear (T-4102: the contract's least ceiling and least room, so a ridge just over 2.1 m
+  does not make a room), or without a strip 0.75 m wide under 2 m of clear for the flight.
+  The plan says why in `under_roof`, and it has no level under the roof and no flight up. A
+  wall across the roof stands only where both rooms keep such a floor. Where no room below
+  holds the flight on any draw, the last draw leaves the roof unfloored and says so;
+  `tools/test_interiors_house.mjs` allows that for under 1 % of a kit's roofs.
 
-Of the 39,549 houses (all of which plan, 2026-12-08), 21,242 have rooms under the roof:
-every timber_house, brick_mansard and villa_hip but one timber_house, and about a third
-of the timber_cottages, timber_hips and brick_cottages. Four keep their roof unfloored for
-want of a room below to hold the flight (two timber_hips, one timber_cottage, one
-timber_house). The other 17,535 cottages and timber_hips are drawn with roofs too low to
-stand in: most under 2 m of clear over any strip 0.75 m wide, the rest under 2.25 m at the
-ridge. T-4102 left those roofs as drawn (below). The flat-roofed brick_rowhouse has none.
+Of the 39,549 houses (all of which plan, 2026-12-08), 25,979 have rooms under the roof:
+every timber_house, brick_mansard and villa_hip but one timber_house, every frame cottage
+drawn at one and a half storeys (below), and about a third of the other timber_cottages,
+timber_hips and brick_cottages. Four keep their roof unfloored for want of a room below to
+hold the flight (two timber_hips, one timber_cottage, one timber_house). The other 12,798
+(5,339 one-storey timber_cottages, 7,072 timber_hips and 387 brick_cottages) are drawn with
+roofs too low to stand in, and have no room or stair there. The flat-roofed brick_rowhouse
+has none.
+
+**Nothing too low to stand in (T-4102).** The owner, 2026-12-08: "nothing too low to stand in
+should be possible all buildings should be able to be walked into". `tools/test_interiors_house.mjs`
+(`tooLowToStand`) holds every planned house to the contract's least heights, read from the
+roof as drawn where a room is under it: every storey 2.1 m clear, every room a 2.1 m ceiling
+and, under the roof, a floor 0.5 m wide and 1.2 m² under 2.1 m of clear; every walked
+doorway a 1.9 m head, with that much roof over both jambs; every flight 2.0 m of roof over
+the whole of its outline, where it lands.
 
 ## Drawn to be entered (T-4102)
 
@@ -211,7 +223,8 @@ The outside (`generators/city_context_emit.py`, `data/context/1871/kit-recipe.js
 draws every building so its plan can be walked:
 
 - **Size variants.** A kit may carry `variants`: a full template used for the buildings
-  under a bound (`eave_below_m` or `width_below_m`), the first that fits. The renderer,
+  under a bound (`eave_below_m` or `width_below_m`), or on a share of the kit's buildings
+  chosen by id (`share_by_id`, the cottages of one and a half storeys below), the first that fits. The renderer,
   the street furniture laying and the planners pick it by the same rule (`formOf()` in
   `interiors/lib/exterior.mjs`). Low stables (eave under 3.6 m) are drawn from a 3.1 m
   stable; brick_rowhouses under 10 m from a two-storey house over a raised basement;
@@ -230,9 +243,18 @@ draws every building so its plan can be walked:
 `tools/test_interiors_plan.mjs` builds each variant's mesh and checks the door heads, the
 landing and the variant rule against the port.
 
-**Roofs.** No roof was raised. The Commission on Chicago Landmarks says the city's
+**Cottages of one and a half storeys.** The Commission on Chicago Landmarks says the city's
 worker's cottages "could be either one or one-and-a-half stories", the half-storey lit by a
 window in the front gable (Claremont Cottage District report, pp. 17-18; Martin Schnitzius
-Cottage report, p. 9), and the timber_hip's Italianate style has a low-pitched roof. Neither
-gives what share of the 1871 cottages had a usable room under the roof, so the roofs stay
-as they were drawn until the owner decides.
+Cottage report, p. 9). The owner, 2026-12-08: "Yes cottages at one and a half are ok". No
+source in the repo gives the share, so the two are drawn equally often: the timber_cottage
+kit's `half` variant (`data/context/1871/kit-recipe.json`, `when: {share_by_id: 0.5}`) takes
+the cottages whose id falls in the lower half (`idShare()` in `interiors/lib/exterior.mjs`:
+FNV-1a over `share:` and the id, over 2^32; city-context.js, the street furniture and
+`tools/kit_street_view.py` compute the same). It keeps the walls and draws a 45-degree gable
+(rise 3.9 m at the template's size, 2.6 m before) with a window in the front gable
+(`gableWindows()`), which the garret answers. 7,776 of the 15,904 frame cottages are drawn
+so, and every one has a garret; a cottage that must floor its half storey lays its middle
+rooms two bays long after half its draws, so the flight up fits. The timber_hip is a
+two-storey house whose Italianate roof is low-pitched, and the brick cottage is not a frame
+cottage, so neither changed: where their roofs are too low, they have no room under them.

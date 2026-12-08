@@ -16,7 +16,9 @@
     {"id":"deciduous_spreading","name":"Generic spreading deciduous tree","form":"spreading","height_m":9.5,"crown_r_m":4.7,"trunk_r_m":0.34,"confidence":"reconstructed"}
   ],
   "templates": [
-    {"id":"timber_cottage","name":"Frame cottage","material":"timber","roof":"gable","width_m":7.2,"depth_m":12,"eave_m":3.6,"rise_m":2.6,"storeys":1,"front_bays":3,"side_bays":4},
+    {"id":"timber_cottage","name":"Frame cottage","material":"timber","roof":"gable","width_m":7.2,"depth_m":12,"eave_m":3.6,"rise_m":2.6,"storeys":1,"front_bays":3,"side_bays":4,
+     "variants":[
+      {"variant":"half","name":"Frame cottage of one and a half storeys","when":{"share_by_id":0.5},"rise_m":3.9,"gable_window":true,"note":"T-4102: half the frame cottages, chosen by their ids, are drawn at one and a half storeys: a 45-degree gable over the same walls, its half storey lit by a window in the front gable. The Commission on Chicago Landmarks says the city's worker's cottages 'could be either one or one-and-a-half stories' (Claremont Cottage District report, pp. 17-18; Martin Schnitzius Cottage report, p. 9) and gives no share; no source in the repo counts them, so the two are drawn equally often. The owner, 2026-12-08: 'Yes cottages at one and a half are ok'."}]},
     {"id":"timber_house","name":"Two-storey frame house","material":"timber","roof":"gable","width_m":7.5,"depth_m":13,"eave_m":6.4,"rise_m":2.8,"storeys":2,"front_bays":3,"side_bays":4},
     {"id":"frame_shop","name":"Two-storey frame store","material":"timber","roof":"flat","width_m":7.5,"depth_m":18,"eave_m":7.4,"rise_m":0.5,"storeys":2,"front_bays":3,"side_bays":5,"shop":true},
     {"id":"timber_hip","name":"Frame house with hipped roof","material":"timber","roof":"hip","width_m":9,"depth_m":12,"eave_m":6.4,"rise_m":2.6,"storeys":2,"front_bays":3,"side_bays":4},

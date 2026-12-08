@@ -8,7 +8,7 @@ kit's own facade atlas, from a viewer standing on the walk across the street, so
 generators/city_context_emit.py can be shown before and after. It is a review picture, not
 the renderer: no shadows, no detail ring, plain sun-and-sky light.
 
-    python3 tools/kit_street_view.py KIT_JSON BUILDING_ID OUT.png [--width 560]
+    python3 tools/kit_street_view.py KIT_JSON BUILDING_ID OUT.png [--width 560] [--variant NAME]
 """
 from __future__ import annotations
 
@@ -43,19 +43,32 @@ def accessor(doc, blob, i):
     return arr.reshape(-1, width) if width > 1 else arr
 
 
-def form_of(t, b):
-    """interiors/lib/exterior.mjs formOf: the first size variant whose bounds the building is under."""
+def id_share(bid):
+    """interiors/lib/exterior.mjs idShare: where a building's id falls in [0, 1) (T-4102)."""
+    if not isinstance(bid, str):
+        return 1.0
+    h = 0x811C9DC5
+    for ch in "share:" + bid:
+        h = ((h ^ ord(ch)) * 0x01000193) & 0xFFFFFFFF
+    return h / 4294967296
+
+
+def form_of(t, b, variant=None):
+    """interiors/lib/exterior.mjs formOf: the first variant whose `when` the building meets.
+    `variant` forces one ("" for the kit itself), to draw a building both ways."""
+    if variant is not None:
+        return next((v for v in t.get("variants", []) if v.get("variant") == variant), t)
     for v in t.get("variants", []):
         w = v.get("when", {})
-        if all(b[{"eave_below_m": "eave_m", "width_below_m": "width_m"}[k]] < x for k, x in w.items()):
+        if all((id_share(b.get("id")) < x) if k == "share_by_id" else b[{"eave_below_m": "eave_m", "width_below_m": "width_m"}[k]] < x for k, x in w.items()):
             return v
     return t
 
 
-def render(kit_json, building, out, width=560):
+def render(kit_json, building, out, width=560, variant=None):
     kit = json.loads(Path(kit_json).read_text())
     doc, blob = read_glb(Path(kit_json).with_name("kit.glb"))
-    t = form_of(next(x for x in kit["templates"] if x["id"] == building["kit"]), building)
+    t = form_of(next(x for x in kit["templates"] if x["id"] == building["kit"]), building, variant)
     node = next(n for n in doc["nodes"] if n["name"] == t["nodes"]["near"])
     prim = doc["meshes"][node["mesh"]]["primitives"][0]
     P = accessor(doc, blob, prim["attributes"]["POSITION"]).astype(np.float64)
@@ -140,10 +153,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("kit_json"); ap.add_argument("building"); ap.add_argument("out")
     ap.add_argument("--width", type=int, default=560)
+    ap.add_argument("--variant", default=None, help='draw it with this variant of its kit ("" for the kit itself)')
     args = ap.parse_args()
     town = json.loads((ROOT / "data/context/1871.json").read_text())["buildings"]
     b = next(x for x in town if x["id"] == args.building)
-    render(args.kit_json, b, args.out, args.width)
+    render(args.kit_json, b, args.out, args.width, args.variant)
     print(f"{args.out}: {b['id']} ({b['kit']}, {b['width_m']} x {b['depth_m']} m, eave {b['eave_m']} m)")
 
 

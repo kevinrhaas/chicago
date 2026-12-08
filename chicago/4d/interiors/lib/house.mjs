@@ -89,7 +89,7 @@ function clearOf(flights, x, z0, z1, need = 0.8) {
   return best;
 }
 
-function layout(building, t, library, year, seed, { garret = true } = {}) {
+function layout(building, t, library, year, seed, { garret = true, roomy = false } = {}) {
   const R = rng(seed);
   const w = building.width_m, d = building.depth_m, h = building.eave_m;
   const attached = building.row === 'attached';
@@ -224,7 +224,7 @@ function layout(building, t, library, year, seed, { garret = true } = {}) {
     const groups = () => {
       const gs = [];
       let j = jA;
-      while (j < sb - 1) { const take = Math.min(sb - 1 - j, R.pick([1, 1, 2])); gs.push([zl(j), zl(j + take)]); j += take; }
+      while (j < sb - 1) { const take = Math.min(sb - 1 - j, R.pick(roomy ? [2, 2, 2] : [1, 1, 2])); gs.push([zl(j), zl(j + take)]); j += take; }
       return gs;
     };
     const gGroups = groups();
@@ -365,7 +365,9 @@ export function generateHousePlan(building, t, library, { year = library.year, t
   for (let k = 0; k < tries; k++) {
     const seed = hashSeed(k === 0 ? building.id : `${building.id}:${k}`);
     // the last draw leaves the roof unfloored when no draw before it found its flight a room
-    const out = layout(building, t, library, year, seed, { garret: k < tries - 1 || tries === 1 });
+    // T-4102: a cottage whose half storey is lit by a gable window must floor it, so after
+    // half its draws it lays its middle rooms two bays long, where a flight up fits
+    const out = layout(building, t, library, year, seed, { garret: k < tries - 1 || tries === 1, roomy: !!t.gable_window && k >= tries / 2 });
     if (!out.plan) { errors = [out.reason]; continue; }
     const v = validatePlan(out.plan, { openings: out.openings, sourceIds });
     if (v.ok) return { ok: true, plan: out.plan, attempts: k + 1, errors: [] };

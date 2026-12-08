@@ -10,7 +10,7 @@
   "source_limit": "Ruger's contemporary bird's-eye lithograph supports a varied low-rise city with frame dwellings, masonry business blocks and industrial buildings. Colbert and Chamberlin (1871, pp. 146-147) report a spring 1868 enumeration of 35,654 wooden buildings to 3,712 of brick and stone, so frame forms dominate outside the business centre. Neither source establishes these footprints, storey heights, window patterns, colours or individual addresses. Pre-fire stereographs of Lake, State and Clark streets (NYPL Dennis collection, Carbutt's Views of Chicago) show the business streets built wall to wall in Italianate and commercial-palace fronts of brick, pale stone and painted brick, with cast-iron storefronts, signboards, awnings, hooded and arched windows and bracketed cornices, and North Side houses behind fenced yards with stoops; they inform these period forms, not any generated front. Every kit dimension and facade is a bounded reconstruction, and no template represents a named building.",
   "license": "Original procedural geometry and drawn openings, project license. Wall, roof and detail-ring surfaces are derived from CC0 1.0 photo-scans (Poly Haven and ambientCG, listed in textures/photo_1871_cc0, T-3951); the detail ring's trim is the project's own K02 dressed stone. No other third-party image pixels are embedded or sampled.",
   "coordinates": "Y up; footprint centred at origin; width +X; front -Z; base Y=0; bearing clockwise from grid north",
-  "input_sha256": "e190f53907c10e943b99dda8dc4e83555571a2b2f553d05cbb52e7065a6edea4",
+  "input_sha256": "34716afd7aed15da515af92ae6d774e6455868325d4b496ba182bc77de7b6507",
   "citations": [
     {
       "source_id": "chicago_evening_post_1869_city_limits",
@@ -175,8 +175,8 @@
       ]
     }
   ],
-  "asset_sha256": "79b788995d17cd5a5576451fcac82dd35143396e954c2de49c0c5e3c5d3a1dee",
-  "asset_bytes": 2555164,
+  "asset_sha256": "b65addb17e7619ccac776c644acccd0c9a8e5f40fc98e2aba5a0369e0c09bbbe",
+  "asset_bytes": 2590692,
   "templates": [
     {
       "id": "timber_cottage",
@@ -197,7 +197,36 @@
       "triangles": {
         "near": 150,
         "far": 14
-      }
+      },
+      "variants": [
+        {
+          "id": "timber_cottage",
+          "name": "Frame cottage of one and a half storeys",
+          "material": "timber",
+          "roof": "gable",
+          "width_m": 7.2,
+          "depth_m": 12,
+          "eave_m": 3.6,
+          "rise_m": 3.9,
+          "storeys": 1,
+          "front_bays": 3,
+          "side_bays": 4,
+          "variant": "half",
+          "when": {
+            "share_by_id": 0.5
+          },
+          "gable_window": true,
+          "note": "T-4102: half the frame cottages, chosen by their ids, are drawn at one and a half storeys: a 45-degree gable over the same walls, its half storey lit by a window in the front gable. The Commission on Chicago Landmarks says the city's worker's cottages 'could be either one or one-and-a-half stories' (Claremont Cottage District report, pp. 17-18; Martin Schnitzius Cottage report, p. 9) and gives no share; no source in the repo counts them, so the two are drawn equally often. The owner, 2026-12-08: 'Yes cottages at one and a half are ok'.",
+          "nodes": {
+            "near": "timber_cottage.half__near",
+            "far": "timber_cottage.half__far"
+          },
+          "triangles": {
+            "near": 172,
+            "far": 14
+          }
+        }
+      ]
     },
     {
       "id": "timber_house",
