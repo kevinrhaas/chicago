@@ -9696,5 +9696,10 @@ step "Every 1871 house gets a plan that is reachable, stair-safe and answers its
 step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
   node --test tools/test_interiors_works.mjs
 
+# T-4066: a plan is assembled into one BatchedMesh per material class, on a worker with the
+# main thread as its fallback (the same bytes either way), held to T-4056's proposed budget.
+step "Interior plans assemble into batched meshes within the interior budget, openings cut (T-4066)" \
+  node --test tools/test_interiors_assemble.mjs
+
 check_summary
 exit $CHECK_FAILED
