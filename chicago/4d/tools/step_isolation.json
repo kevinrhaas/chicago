@@ -4455,6 +4455,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/interior_materials.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/ipums_1870_households.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6799,6 +6803,10 @@
       "wrote_ignored": []
     },
     "tools/test_instrument_ring.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_interior_materials.py": {
       "wrote": [],
       "wrote_ignored": []
     },

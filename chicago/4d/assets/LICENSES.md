@@ -3868,6 +3868,34 @@ textures/photo_1871_cc0/tar_gravel/tar_gravel_normal_gl.jpg
 textures/photo_1871_cc0/tar_gravel/tar_gravel_roughness.jpg
 ```
 
+## Interior material library — `textures/interiors_cc0/` (T-4063)
+
+KTX2 array textures and a trim sheet for interior surfaces, written by
+`tools/interior_materials.py` from the library `interiors/materials/library.json`, which
+names the seven materials, the CC0 photo-scan behind each and its calibrated albedo range;
+`--check` is the albedo gate. Two materials are live, both read from maps already in this
+register under `textures/photo_1871_cc0/` and not copied: **brick** from Poly Haven
+[red_brick](https://polyhaven.com/a/red_brick) (`brick_common`) and **cast iron** from
+ambientCG [PaintedMetal012](https://ambientcg.com/view?id=PaintedMetal012)
+(`cast_iron_paint`). Pine boards, lime plaster, wallpaper grounds, grained wood and glass are
+pending a CC0 photo-scan; until one arrives their trim-sheet bands are flat neutral grey
+(original project pixels) and they have no array layer. **Not published**:
+`tools/publish.sh` does not read this directory.
+
+| item | licence | cleared for | NOT cleared for |
+|---|---|---|---|
+| `textures/interiors_cc0/**` — Poly Haven [red_brick](https://polyhaven.com/a/red_brick); ambientCG [PaintedMetal012](https://ambientcg.com/view?id=PaintedMetal012); flat placeholder bands and `manifest.json` are original project output | **CC0 1.0** (public domain dedication; no attribution required, credited here anyway) | Use, modification and redistribution, including the re-encoded, re-sized and banded KTX2 maps written from them | **Being described as evidence.** They are modern photographs of modern surfaces, a finish; no confidence tier rises because of them (as `textures/photo_1871_cc0/`, L-1871-photo-surfaces-3951). |
+
+```
+textures/interiors_cc0/interiors_basecolor_array.ktx2
+textures/interiors_cc0/interiors_normal_array.ktx2
+textures/interiors_cc0/interiors_roughness_array.ktx2
+textures/interiors_cc0/interiors_trim_basecolor.ktx2
+textures/interiors_cc0/interiors_trim_normal.ktx2
+textures/interiors_cc0/interiors_trim_roughness.ktx2
+textures/interiors_cc0/manifest.json
+```
+
 
 `gltf/terrain__e1933_burnham_park.glb`, `gltf/water__e1933_burnham_park.glb`,
 `web/terrain__e1933_burnham_park.glb` and `web/water__e1933_burnham_park.glb`

@@ -1,0 +1,8 @@
+{
+  "title": "Nothing to see yet: interior materials with albedo checks",
+  "kind": "chore",
+  "items": [
+    "A library of seven interior surfaces, each with a calibrated brightness range its texture must meet.",
+    "Brick and painted cast iron are ready as compressed textures; five surfaces still wait for photographs."
+  ]
+}

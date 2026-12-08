@@ -859,6 +859,13 @@ step "The 1871 grain elevators are what their table builds: places, forms, grade
   python3 tools/elevators_1871.py --check
 step "The 1871 photographic surface library is the maps its material.json names, hashed (T-3951)" \
   python3 tools/photo_1871_textures.py --check
+# T-4063: the interior material library. Each live material's base colour is measured in
+# linear light and held to its calibrated albedo range; the KTX2 arrays and trim sheet are
+# what its manifest records. The test breaks copies in a temporary directory, never the tree.
+step "Interior materials meet their calibrated albedo ranges and the KTX2 sheets are what the manifest records (T-4063)" \
+  python3 tools/interior_materials.py --check
+step "The interior albedo gate refuses an out-of-range base colour, unphysical texels and a weakened library (T-4063)" \
+  python3 tools/test_interior_materials.py
 step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
