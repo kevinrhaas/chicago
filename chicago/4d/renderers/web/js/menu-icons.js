@@ -10,6 +10,11 @@ const P = {
   // the plain sign of a chore about the yard, for a person's task with no sharper icon.
   chore: '<path d="M4.5 10h15l-1.8 10.5H6.3z"/><path d="M7.5 10c0-6.5 9-6.5 9 0"/><path d="M5.3 14.5h13.4"/>',
   food: '<path d="M3 12h18a9 9 0 0 1-18 0zM8 21h8M8 8V3M12 8V3M16 8V3"/>',
+  // Kevin 2026-12-07 ("what is that icon supposed to be": the Walk boot read as a lab flask on a
+  // person's Run an errand, Take a walk and Show courtyard): his picks of three options each.
+  errand: '<path d="M3 10.5h18l-2.2 10H5.2z"/><path d="M7.5 10.5l3.5-7M16.5 10.5l-3.5-7"/><path d="M9 13.5v4M12 13.5v4M15 13.5v4"/>',
+  stroll: '<path d="M8 3.5c1.6 0 2.4 1.8 2.4 4S9.6 11 8 11 5.6 9.7 5.6 7.5 6.4 3.5 8 3.5z"/><circle cx="8" cy="13.6" r="1.5"/><path d="M16 9.5c1.6 0 2.4 1.8 2.4 4s-.8 3.5-2.4 3.5-2.4-1.3-2.4-3.5.8-4 2.4-4z"/><circle cx="16" cy="19.6" r="1.5"/>',
+  'court-gates': '<path d="M3.5 21V4M20.5 21V4"/><path d="M3.5 5.5l5.5 2.5v10.5l-5.5 1.5"/><path d="M20.5 5.5L15 8v10.5l5.5 1.5"/><path d="M1.5 21h21"/>',
   // jaunt families (catalog `primary_family`)
   'Wayfinding': '<circle cx="12" cy="12" r="8.5"/><path d="M12 5.5l2.4 6.5-2.4 6.5-2.4-6.5z"/><path d="M12 2v1.5M12 20.5V22M2 12h1.5M20.5 12H22"/>',
   'Provisions': '<path d="M7.5 3.5h9c1.6 2.8 1.6 14.2 0 17h-9c-1.6-2.8-1.6-14.2 0-17z"/><path d="M6.4 8.5h11.2M6.4 15.5h11.2"/>',

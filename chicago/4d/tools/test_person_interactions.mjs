@@ -74,8 +74,19 @@ key.dispose(); assert.equal(released, held, 'every menu attention hold was relea
   const opened = [];
   const gate2 = ix2.add({ id: 'gate', kind: 'gate', name: 'Gate', states: ['shut', 'open'], state: 'shut', at: [0, 1], reach: 3,
     actions: { shut: [{ id: 'open', label: 'Open gate', to: 'open', steps: [], refuse: () => { opened.push('gate'); } }], open: [{ id: 'close', label: 'Close gate', to: 'shut', steps: [] }] } });
-  assert.equal(k2.refresh(), gate2); assert.equal(key2El.textContent, 'Open gate', 'one thing, one action: the key names it');
-  r2(); assert.deepEqual(chosen, [], 'and R does it, no menu'); assert.equal(gate2.state, 'open');
+  // Kevin 2026-12-07 (second look): the same every time. One thing with one action is still
+  // "Interact", and R opens the list, where its row is the action ("Open gate").
+  assert.equal(k2.refresh(), null); assert.equal(key2El.textContent, 'Interact', 'one thing, one action: still Interact');
+  r2(); assert.deepEqual(chosen, ['menu'], 'and R opens the list, it does not act'); assert.equal(gate2.state, 'shut');
+  assert.equal(k2.lead, gate2, 'the gate is still the lead the use outline marks');
+  chosen = [];
+  // A step under way that waits on the visitor is not a choice: the key says its prompt, R lets it go.
+  const latch = ix2.add({ id: 'latch', kind: 'gate', name: 'Wicket', states: ['shut', 'open'], state: 'shut', at: [0, 1.5], reach: 3,
+    actions: { shut: [{ id: 'open', label: 'Open wicket', to: 'open', steps: [{ label: 'Unlatching', prompt: 'Lift the latch', seconds: 0 }] }], open: [] } });
+  ix2.act(latch.id);
+  assert.equal(k2.refresh(), latch); assert.equal(key2El.textContent, 'Lift the latch', 'a waiting step: the key says its prompt');
+  r2(); assert.deepEqual(chosen, [], 'and R lets it go, no list'); assert.equal(latch.running?.waiting ?? false, false);
+  ix2.remove('latch');
   extra = 1; assert.equal(k2.refresh(), null);
   assert.equal(key2El.textContent, 'Interact', 'one more person about: the key is Interact');
   r2(); assert.deepEqual(chosen, ['menu'], 'and R opens the menu once'); extra = 0;

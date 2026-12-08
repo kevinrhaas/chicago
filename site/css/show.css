@@ -596,6 +596,8 @@ pre.code{max-width:100%;font-size:12.5px}
 .preview button svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round}
 .preview.out{opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
 @keyframes preview-in{from{opacity:0;transform:translateY(8px)}}
+/* T-4104: on a phone the fixed Preview pill sat over the hero kicker (three wrapped lines at the foot of the first screen); phones drop the kicker. */
+@media(max-width:600px){.hero.full .kicker{display:none}.hero.full .hero-in{padding-bottom:104px}}
 @media(prefers-reduced-motion:reduce){.preview{animation:none}.preview.out{transition:none}}
 @media print{.preview{display:none}}
 /* Technicians: every address the app reads, in groups that open (#links). */

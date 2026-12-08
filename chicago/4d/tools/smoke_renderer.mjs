@@ -18679,9 +18679,13 @@ for (const [label, viewport, touch] of [
     // 08 on Home's Go to (T-3897), 09 on Settings, 10 on Finish.
     await page.evaluate(() => { window.__chicago4d.popup.close(); window.__chicago4d.tour.start(); });
     await clickChrome('#tour-next');
-    await page.evaluate(() => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e, local_n: w.state.n, yaw_deg: 200 }); });
+    // Turned BY 120 degrees from wherever the first pass left the visitor facing, not TO a fixed
+    // bearing: a fixed 200 is no turn at all when the steps before left them facing near it, and
+    // Look around (60 degrees, tour.js YAW_DEG) then waited for ever with Next hidden.
+    await tourWait(1);
+    const replayYaw = await page.evaluate(() => { const w = window.__chicago4d.walker; const yaw = (w.bearingDeg + 120) % 360; w.teleport({ local_e: w.state.e, local_n: w.state.n, yaw_deg: yaw }); return yaw; });
     await tourWait(2);
-    await page.evaluate(() => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e - 6, local_n: w.state.n, yaw_deg: 200 }); });
+    await page.evaluate((yaw) => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e - 6, local_n: w.state.n, yaw_deg: yaw }); }, replayYaw);
     await tourWait(3);
     await page.evaluate(() => window.__chicago4d.pick('sauganash_hotel'));
     await page.waitForFunction(() => window.__chicago4d.tour.held, null, { timeout: 60_000, polling: 100 }).catch(() => {});

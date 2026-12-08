@@ -127,7 +127,7 @@ import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
 import { hasLandingDeck, insideDeck } from './deck-surface.js';
-import { mountHumans, useFightMotions } from './humans.js';
+import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
@@ -188,6 +188,7 @@ import { mountGround } from './ground.js';
 import { mountCityCensus } from './census.js';
 import { mountLiberties } from './liberties.js';
 import { createRouter, WINDOW_CELLS } from './route.js';
+const ROUTE_CELLS_LOW_MEMORY = 4e6;
 import { createTravel, PACES } from './travel.js';
 import { createSkyline } from './flight-clearance.js'; // T-3734
 import { mountPeople } from './people.js';
@@ -5036,7 +5037,8 @@ async function boot() {
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
           // A story or an answer told aloud ('tell') is told while its card is open, and only then.
-          busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
+          // Kevin 2026-12-07: a greeting the visitor asked for is answered beside an open card.
+          busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && kind !== 'greet' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
             || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
           host: (id) => !!api.jauntHosts?.active?.includes?.(id),
           onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
@@ -5401,7 +5403,12 @@ async function boot() {
     // T-3691: a world too big for one grid (1871) keeps a window round the visitor, held
     // still while they fly, and half the size on a phone or at the Light detail.
     focus: () => (walker.state.flying ? null : walker.state),
-    windowCells: () => (prefersTouch() || detailLevel === 'light' ? WINDOW_CELLS / 2 : WINDOW_CELLS),
+    windowCells: () => (lowMem ? ROUTE_CELLS_LOW_MEMORY : prefersTouch() || detailLevel === 'light' ? WINDOW_CELLS / 2 : WINDOW_CELLS),
+    // A memory-saving device keeps a window in every year (Bill's PC, 2026-12-07): 1812's whole
+    // grid is 18.4 million cells at about 25 bytes each, 460 MB built by the first jaunt and kept,
+    // against the year's 550 MB for everything; 1835's 335 MB. A window of 4 million cells is
+    // about 100 MB, two kilometres a side round the visitor; past it travel flies, as in 1871.
+    ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY } : {}),
     // T-3691: the 1871 context city's buildings, streets and plank walks (city-context.js).
     extra: (box) => contextCity?.routeFeatures?.(box) ?? null,
   });
@@ -9282,7 +9289,7 @@ async function boot() {
   // T-3812: someone greeted answers aloud, where their scene has street talk (1904). After the
   // story's extension, so Tell me a story's own wave (Greet's first beat) stays silent.
   interactions.extend?.((thing, actions) => (thing?.kind !== 'person' || !Array.isArray(actions) ? actions : actions.map((a) => (a.id !== 'greet' ? a : {
-    ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) api.streetTalk?.greet(thing.personId ?? thing.actor?.personId); } })) }))));
+    ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) api.streetTalk?.greet(thing.personId ?? thing.actor?.personId, thing.actor ?? null); } })) }))));
   function inReach(thing) {
     const { e, n, flying } = walker.state;
     if (flying) return false;
@@ -9314,7 +9321,7 @@ async function boot() {
   const nearbyNdc = new THREE.Vector2(), nearbyUp = new THREE.Vector3(0, 1, 0), nearbyTurn = new THREE.Quaternion();
   const distanceWords = (m) => formatDistance(m, hud.settings.units);
   /** One action of a thing as a row; `live` re-reads what it says while the page is up. */
-  function actionRow(thing, action, { id = action.id, door = false } = {}) {
+  function actionRow(thing, action, { id = action.id, door = false, named = door } = {}) {
     const style = actionStyle(action);
     const now = () => {
       if (!inReach(thing)) return null;
@@ -9330,7 +9337,7 @@ async function boot() {
       return r.waiting ? { title: step?.prompt ?? action.label, busy: false } : { title: `${step?.label ?? action.label}…`, busy: true };
     };
     return {
-      id, title: action.label, detail: door ? thing.name : null, icon: door ? (thing.kind === 'gate' ? 'gate' : 'door') : style.icon, tone: style.tone,
+      id, title: action.label, detail: named ? thing.name : null, icon: door ? (thing.kind === 'gate' ? 'gate' : 'door') : style.icon, tone: style.tone,
       live: now,
       run() {
         if (!inReach(thing)) { hud.say('Out of reach'); return false; }
@@ -9354,7 +9361,8 @@ async function boot() {
     let door = false;
     for (const action of actions) {
       if (isDoorAction(thing, action)) {
-        if (!door) rows.push(actionRow(thing, action, { id: `${thing.id}/door`, door: true }));
+        // On the thing's own page its name is the page's title: the row need not say it again.
+        if (!door) rows.push(actionRow(thing, action, { id: `${thing.id}/door`, door: true, named: false }));
         door = true;
       } else rows.push(actionRow(thing, action, { id: `${thing.id}/${action.id}` }));
     }
@@ -9506,10 +9514,23 @@ async function boot() {
   /** Anyone drawn this near is listed by Nearby, ahead or not (metres). */
   const NEARBY_PERSON_M = 6;
   /**
+   * An action and the thing it is done to, as one row title: "Mount" + "Saddle horse" reads
+   * "Mount saddle horse". A label that already names the thing ("Open gate") stays as it is;
+   * a name with a capital past its first letter ("Lady Elgin") or a possessive keeps its case.
+   */
+  function actionOn(label, name) {
+    if (!label || !name) return label || name || '';
+    const last = name.trim().split(/\s+/).pop().toLowerCase();
+    if (label.toLowerCase().split(/\s+/).includes(last)) return label;
+    const proper = /[A-Z]/.test(name.slice(1)) || /^\S+'s\b/.test(name);
+    return `${label} ${proper ? name : name[0].toLowerCase() + name.slice(1)}`;
+  }
+  /**
    * Kevin 2026-12-07 (Saddle horse › Mount): "if there is one option at the end then that should
    * be the option on the leaf menu, you should not have to go down twice for one item". A row
-   * whose own page would hold one choice IS that choice: an action reads as the action with the
-   * thing beside it ("Mount" · Saddle horse), Examine alone opens the card from the row.
+   * whose own page would hold one choice IS that choice, and (Kevin, the same day: "its 'mount
+   * horse' because that is the only thing you could do to a horse") reads as the action done to
+   * the thing, "Mount saddle horse"; Examine alone opens the card from the row.
    */
   function oneChoice(row) {
     if (!row?.rows) return row;
@@ -9518,8 +9539,10 @@ async function boot() {
     const { rows: _, ...plain } = row;
     const kid = kids[0];
     if (kid.read && !kid.run) return { ...plain, read: kid.read };
-    return { ...plain, title: kid.title, detail: [row.title, row.detail].filter(Boolean).join(' · '),
-      icon: kid.icon ?? row.icon, tone: kid.tone, live: kid.live, run: kid.run };
+    // The row's live words (a step under way, "Lift the latch") name the thing too.
+    const live = kid.live && (() => { const now = kid.live(); return now && { ...now, title: actionOn(now.title, row.title) }; });
+    return { ...plain, title: actionOn(kid.title, row.title), detail: row.detail,
+      icon: kid.icon ?? row.icon, tone: kid.tone, live, run: kid.run };
   }
   /** The page of a person picked by a click or a tap, as the Nearby menu's row for them. */
   function pickedRow(thing) {
@@ -9610,11 +9633,14 @@ async function boot() {
     const order = (a, b) => (b.ahead - a.ahead) || (a.d - b.d);
     const where = (x) => (x.ahead ? 'In front of you' : Number.isFinite(x.d) ? distanceWords(x.d) : '');
     const rows = [];
-    // The key's own promise first: the nearest door, a press away as before.
+    // The nearest door first, a press away, unless its thing has its own row below (Kevin
+    // 2026-12-07, "Open carriage door" above "Glessner brougham" whose page held it too: "these
+    // seem duplicative"): each thing is listed once, and its door is on its page.
     const nearest = interactions.nearest(e, n, walker.bearingDeg);
     const offer = nearest && interactions.offer(nearest);
     const doorAction = offer && [offer.action, ...(offer.more ?? [])].find((a) => isDoorAction(nearest, a));
-    if (doorAction) {
+    const listed = nearest && (others.some((o) => o.thing === nearest) || [...places.values()].some((place) => place.things?.includes(nearest)));
+    if (doorAction && !listed) {
       const row = actionRow(nearest, doorAction, { id: `${nearest.id}/door`, door: true });
       const place = nearest.structureId && sceneTitle(loaded.registry, nearest.structureId);
       rows.push({ ...row, detail: [nearest.name, place && splitTitle(place)[0]].filter(Boolean).join(' · ') });
@@ -11243,6 +11269,8 @@ async function boot() {
   function applyGovernor() {
     applySharpness();
     renderer.shadowMap.autoUpdate = governor.shadowFresh;
+    // T-4106: a weak computer's people are posed to the pixels this frame is drawn at (humans.js).
+    setHumanPixelScale(governor.fast && governor.enabled ? governor.scale : 1);
   }
   // T-2826: what the visitor has open, as a step in the black box when it changes.
   let seenCard = null, seenNav = null;

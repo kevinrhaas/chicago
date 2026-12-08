@@ -1,4 +1,46 @@
 export const CHANGELOG = [ // newest first
+  { v: 3640, ts: '2026-12-08T05:13:02.225Z', date: 'Dec 7, 2026, 11:13 PM CT', title: 'Tour the 1933 Century of Progress', kind: 'feature',
+    items: [
+      'Follow ten stops from the Field Museum to Oakwood, with a flyover opening and written history at each stop.',
+    ] },
+  { v: 3639, ts: '2026-12-08T03:42:46.605Z', date: 'Dec 7, 2026, 9:42 PM CT', title: 'Faster walking on low-power computers', kind: 'improvement',
+    items: [
+      'On computers using Fast pacing, walking runs about a sixth faster: the still sun\'s shadow is redrawn less often while you move.',
+      'People a little way off are posed less often there, as their drawn size allows; everyone still moves every frame.',
+      'People coming into view no longer cause a brief hitch while their clothes are fitted.',
+    ] },
+  { v: 3638, ts: '2026-12-08T02:59:53.475Z', date: 'Dec 7, 2026, 8:59 PM CT', title: 'The public site catches up with the app', kind: 'change',
+    items: [
+      '1871 is The Great Fire on every page, with its jaunts in the catalogue.',
+      'New films: lakefront trains, the helm, the 1812 battle, the firemen, snow and night.',
+      'New pictures of the character creator, weather, map ring, Guide me and the papers.',
+    ] },
+  { v: 3637, ts: '2026-12-08T02:44:55.971Z', date: 'Dec 7, 2026, 8:44 PM CT', title: 'Interact always opens the list of what is nearby', kind: 'change',
+    items: [
+      'R opens the Nearby list every time; a thing with one action reads as it, like Mount saddle horse.',
+      'Each thing is listed once: a carriage\'s door sits on its own page with its other actions.',
+      'Long actions read whole, on two lines.',
+    ] },
+  { v: 3636, ts: '2026-12-08T00:33:52.083Z', date: 'Dec 7, 2026, 6:33 PM CT', title: 'Your own question\'s answer shows, and greetings are answered', kind: 'fix',
+    items: [
+      'Asking your own question brings the record\'s answer into view under the five questions.',
+      'The Glessner household answer Greet in their own voices, and Greet is answered with a question card open.',
+      'Run an errand, Take a walk and Show courtyard have a basket, footprints and open gates.',
+    ] },
+  { v: 3635, ts: '2026-12-08T00:26:32.212Z', date: 'Dec 7, 2026, 6:26 PM CT', title: 'Weather set by hand now shows during jaunts', kind: 'fix',
+    items: [
+      'Rain or snow you set by hand falls at once, in a jaunt too.',
+      'On Auto, Settings says plainly when a jaunt is setting the weather.',
+    ] },
+  { v: 3634, ts: '2026-12-07T22:05:57.100Z', date: 'Dec 7, 2026, 4:05 PM CT', title: 'Places is hidden from the launch page', kind: 'change',
+    items: [
+      'The launch page\'s top bar no longer shows Places; the years are the way in.',
+      'Places itself is kept and still opens at its own address, with its Years link back.',
+    ] },
+  { v: 3633, ts: '2026-12-07T22:05:57.100Z', date: 'Dec 7, 2026, 4:05 PM CT', title: 'Memory-saving devices keep jaunts lighter in every year', kind: 'fix',
+    items: [
+      'On memory-saving computers, jaunts in 1812 and 1835 use far less memory and start with shorter pauses.',
+    ] },
   { v: 3632, ts: '2026-12-07T21:38:02.566Z', date: 'Dec 7, 2026, 3:38 PM CT', title: 'Jaunts after the Great Fire start more smoothly', kind: 'fix',
     items: [
       'The Opera House jaunt no longer stalls as the fire\'s light goes out on low-end computers.',

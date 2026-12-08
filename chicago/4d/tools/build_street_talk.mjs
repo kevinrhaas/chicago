@@ -254,10 +254,18 @@ export function build(scene, root = ROOT) {
   const voiceRows = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
   const own = new Set(Object.keys(voiceRows));
   const tellers = read(path.join(root, 'data/tales', `${scene}.json`)).tellers ?? {};
-  const people = {}, ownVoices = [];
+  const people = {}, ownVoices = [], ownGreet = {};
   for (const [id, row] of Object.entries(tellers).sort(([a], [b]) => a.localeCompare(b))) {
-    if (own.has(id)) { ownVoices.push(id); continue; }
     const t = readTeller(row), voice = voiceOf(t, VOICES_OF[scene] ?? VOICES);
+    if (own.has(id)) {
+      ownVoices.push(id);
+      // Kevin 2026-12-07 (Greet on Charles Nelson and Christine Nelson said nothing): someone with
+      // a voice of their own greets in it, with the greetings of the kind they would otherwise be
+      // (`own_greet`), voiced again in their own voice (narrate_jaunts.mjs). Only greetings: their
+      // own voice never joins a stock conversation.
+      if (voice && !talesOnly) ownGreet[id] = t.origin ? `${voice}/${t.origin}` : voice;
+      continue;
+    }
     if (!voice) continue;
     const variant = variantOf(scene, id, voice, t.origin, voiceRows);
     people[id] = variant ? `${voice}/${t.origin ?? ''}/${variant}` : t.origin ? `${voice}/${t.origin}` : voice;
@@ -281,8 +289,8 @@ export function build(scene, root = ROOT) {
       `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
       'Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice ' +
       '(and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. ' +
-      '`own`: the people who speak in a voice of their own (voices.json `voices`), by id. Reconstructed speech, not quotation (L-street-talk-3812).',
-    liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people, own: ownVoices } };
+      '`own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. Reconstructed speech, not quotation (L-street-talk-3812).',
+    liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people, own: ownVoices, own_greet: ownGreet } };
 }
 
 export const outPath = (scene, root = ROOT) => path.join(root, 'data/narration/street', `${scene}.json`);
