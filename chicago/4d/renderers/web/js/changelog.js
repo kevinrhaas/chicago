@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3667, ts: '2026-12-08T23:04:52.618Z', date: 'Dec 8, 2026, 5:04 PM CT', title: 'Nothing to see yet: windows seen from inside', kind: 'chore',
+    items: [
+      'Each window is cut inside where the street sees it, with the painted head, sash bars and meeting rail.',
+      'Rooms dress their windows by kind: blinds, curtains or folding shutters, clear of the furniture.',
+      'The sun through the panes falls on the floors and walls of the rooms it lights.',
+    ] },
   { v: 3666, ts: '2026-12-08T22:07:49.717Z', date: 'Dec 8, 2026, 4:07 PM CT', title: 'Nothing to see yet: every room is dressed', kind: 'chore',
     items: [
       'Every planned room gets rugs, covers, curtains, pictures, notices, small objects and wear by its kind, each graded.',
