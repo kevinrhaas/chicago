@@ -40,6 +40,7 @@ from exclusion_scope import ruled_for  # noqa: E402
 from associations import HOME_KINDS, WORK_KINDS, read_bounds  # noqa: E402
 sys.path.insert(0, str(ROOT / "generators"))
 from common.materials import fabric_tone  # noqa: E402
+from common import versions as V  # noqa: E402
 from grade_structures import grade_street  # noqa: E402
 import readable_text  # noqa: E402
 from flag_form_contract import compiled_form_attributes  # noqa: E402
@@ -2952,8 +2953,6 @@ def compile_versions(scene_id: str, target: dt.date, outdir: Path, build_sidecar
     """
     if str(ROOT / "generators") not in sys.path:
         sys.path.insert(0, str(ROOT / "generators"))
-    from common import versions as V  # noqa: PLC0415
-
     vdir = outdir / "versions"
     if not CHECK:
         vdir.mkdir(parents=True, exist_ok=True)
@@ -3025,6 +3024,25 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
     errors = selection_errors(scene, (st["id"] for st in records))
     if errors:
         raise ValueError(f"scene {scene_id}: " + "; ".join(errors))
+    chosen_versions = {}
+    version_labels = scene.get("structure_versions", {})
+    if not isinstance(version_labels, dict):
+        raise ValueError(f"scene {scene_id}: structure_versions must map structure IDs to version labels")
+    if version_labels:
+        available = {(item["id"], item["label"]): item["record"] for item in V.load_versions(ROOT)}
+        for sid, label in version_labels.items():
+            if sid not in scene.get("structure_ids", []):
+                raise ValueError(f"scene {scene_id}: version selected for a structure outside structure_ids: {sid}")
+            if not isinstance(label, str) or V.label_problem(label):
+                raise ValueError(f"scene {scene_id}: invalid version label for '{sid}': {label!r}")
+            record = available.get((sid, label))
+            if (record is None or record.get("id") != sid or record.get("version", {}).get("label") != label
+                    or record["version"].get("test_fixture")):
+                raise ValueError(f"scene {scene_id}: version '{label}' of '{sid}' does not resolve to a build")
+            phase = resolve_phase(record, target)
+            if phase is None or phase.get("drawn_by"):
+                raise ValueError(f"scene {scene_id}: version '{label}' of '{sid}' has no asset phase on {target}")
+            chosen_versions[sid] = (record, phase, label)
     outdir = DATA / "sidecars" / scene_id
     outdir.mkdir(parents=True, exist_ok=True)
 
@@ -3365,9 +3383,17 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
                                  f"phase covering {target}")
             skipped.append(st["id"])
             continue
-        sidecar = build_sidecar(st, phase)
-        if st["id"] == "glessner_house" and phase.get("form", {}).get("detail_profile", {}).get("value") == "glessner_v4":
-            sidecar["asset_lods"] = {"light": "gltf/glessner_house__as_built_1887.light.glb"}
+        if st["id"] in chosen_versions:
+            chosen_record, chosen_phase, label = chosen_versions[st["id"]]
+            sidecar = build_sidecar(chosen_record, chosen_phase)
+            asset = V.asset_key(st["id"], label, chosen_phase["id"])
+            sidecar["asset"] = f"gltf/{asset}"
+            if lods := V.lod_asset_keys(asset):
+                sidecar["asset_lods"] = {level: f"gltf/{key}" for level, key in lods.items()}
+        else:
+            sidecar = build_sidecar(st, phase)
+            if st["id"] == "glessner_house" and phase.get("form", {}).get("detail_profile", {}).get("value") == "glessner_v4":
+                sidecar["asset_lods"] = {"light": "gltf/glessner_house__as_built_1887.light.glb"}
         emit(outdir / f"{st['id']}.json", sidecar)
         resolved[st["id"]] = phase
         index.append({"id": st["id"], "name": st["name"],

@@ -4399,7 +4399,7 @@
     "keith_house_1808_prairie__as_built_1886.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 9154692,
+      "bytes": 9154700,
       "generator": "generators/k01_emit.py",
       "inputs_sha256": "60c56d6b032a7c9a4dbb22ad1f4303ec0fc132ea2eb614c90c1d5f2a8d1020df",
       "kind": "generated",
@@ -11874,7 +11874,7 @@
     "shortall_gregory_house_1638_prairie_front__as_standing_1904.glb": {
       "archetype": "k16_timber",
       "baked_ao": false,
-      "bytes": 4096960,
+      "bytes": 4096968,
       "generator": "generators/k16_emit.py",
       "inputs_sha256": "d18ffb9a3c45d05662f4997a34d0e0be99f0c8326c46bde96b7321d8846daa0b",
       "kind": "generated",

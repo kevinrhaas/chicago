@@ -6,8 +6,8 @@
   "tiers": {
     "full": {
       "path": "assets/gltf/keith_house_1808_prairie__as_built_1886.glb",
-      "bytes": 9154692,
-      "sha256": "c400e8591087f9731a82ca22698effc5e26bbb54e7dfff55de55e911baa81c89",
+      "bytes": 9154700,
+      "sha256": "74c039e4eb04b5f6a0c21f0e165ebfac68149e701a98341446cb3b56996a5155",
       "generator": "chicago-4d generators/archetypes/k01_frontage.py (K01, T-2266)",
       "extensions_required": [],
       "nodes": [
@@ -262,8 +262,8 @@
     },
     "web": {
       "path": "assets/web/keith_house_1808_prairie__as_built_1886.glb",
-      "bytes": 3642392,
-      "sha256": "aa365673651c72aea3a788f132cb7773ff41ad2254019b2f2f8a609a87164bc7",
+      "bytes": 3642400,
+      "sha256": "4977756beef28ad25b53c8935af03c61eff7280bb07467318ae1a885c5dddf60",
       "generator": "glTF-Transform v4.5.0",
       "extensions_required": [
         "EXT_meshopt_compression",
