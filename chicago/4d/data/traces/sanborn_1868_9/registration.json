@@ -1,0 +1,313 @@
+{
+  "source_id": "sanborn_1868_9_chicago_insurance_map",
+  "describes": "1868-1869",
+  "coordinate_system": "local_enu_m",
+  "origin_utm": [
+    447072.7,
+    4637395.8
+  ],
+  "target_geometry": "data/context/1871/plan.json",
+  "rms_limit_m": 30,
+  "access": {
+    "date": "2026-12-08",
+    "result": "refused",
+    "refused_hosts": [
+      "ark.digitalcommonwealth.org",
+      "iiif.digitalcommonwealth.org",
+      "collections.leventhalmap.org"
+    ],
+    "note": "The project's network proxy refused all three of the holder's hosts (HTTP 403 at connect), so neither the manifest nor any sheet was fetched, and no mirror or copy was sought. Every sheet below stays not_fetched until a run can reach the holder's IIIF service."
+  },
+  "summary": {
+    "sheets_in_scope": 5,
+    "sheets_registered": 0,
+    "fit_controls": 0,
+    "footprints_read": 0,
+    "footprints_matched": 0
+  },
+  "sheets": [
+    {
+      "sheet": 9,
+      "canvas": 10,
+      "covers": "Lake to Monroe Street, Wells to Dearborn Street, with the Court House square",
+      "rights": "public_domain, asset_use geometry",
+      "status": "not_fetched",
+      "registered": false,
+      "reason": "image not fetched (see access); 0 fit controls; a fit needs 4"
+    },
+    {
+      "sheet": 10,
+      "canvas": 11,
+      "covers": "State and Wabash, east of sheet 9",
+      "rights": "public_domain, asset_use geometry",
+      "status": "not_fetched",
+      "registered": false,
+      "reason": "image not fetched (see access); 0 fit controls; a fit needs 4"
+    },
+    {
+      "sheet": 11,
+      "canvas": 12,
+      "covers": "The river mouth",
+      "rights": "public_domain, asset_use geometry",
+      "status": "not_fetched",
+      "registered": false,
+      "reason": "image not fetched (see access); 0 fit controls; a fit needs 4"
+    },
+    {
+      "sheet": 12,
+      "canvas": 13,
+      "covers": "The river mouth and the Illinois Central depot grounds",
+      "rights": "public_domain, asset_use geometry",
+      "status": "not_fetched",
+      "registered": false,
+      "reason": "image not fetched (see access); 0 fit controls; a fit needs 4"
+    },
+    {
+      "sheet": 13,
+      "canvas": 14,
+      "covers": "The river mouth and the Illinois Central depot grounds",
+      "rights": "public_domain, asset_use geometry",
+      "status": "not_fetched",
+      "registered": false,
+      "reason": "image not fetched (see access); 0 fit controls; a fit needs 4"
+    }
+  ],
+  "street_targets_en_m": {
+    "franklin_street__randolph_street": [
+      181.27,
+      -264.2
+    ],
+    "franklin_street__washington_street": [
+      184.56,
+      -398.63
+    ],
+    "franklin_street__madison_street": [
+      187.76,
+      -528.96
+    ],
+    "franklin_street__monroe_street": [
+      190.88,
+      -656.37
+    ],
+    "franklin_street__adams_street": [
+      194.3,
+      -795.83
+    ],
+    "franklin_street__jackson_street": [
+      197.62,
+      -931.19
+    ],
+    "franklin_street__van_buren_street": [
+      201.14,
+      -1074.76
+    ],
+    "wells_street__lake_street": [
+      320.56,
+      -111.17
+    ],
+    "wells_street__randolph_street": [
+      321.27,
+      -263.04
+    ],
+    "wells_street__washington_street": [
+      322.93,
+      -397.49
+    ],
+    "wells_street__madison_street": [
+      324.54,
+      -527.65
+    ],
+    "wells_street__monroe_street": [
+      327.67,
+      -655.24
+    ],
+    "wells_street__adams_street": [
+      331.09,
+      -794.7
+    ],
+    "wells_street__jackson_street": [
+      334.41,
+      -930.06
+    ],
+    "wells_street__van_buren_street": [
+      337.93,
+      -1073.63
+    ],
+    "lasalle_street__randolph_street": [
+      453.63,
+      -260.94
+    ],
+    "lasalle_street__washington_street": [
+      464.44,
+      -396.32
+    ],
+    "lasalle_street__madison_street": [
+      463.01,
+      -525.55
+    ],
+    "lasalle_street__monroe_street": [
+      467.16,
+      -654.09
+    ],
+    "lasalle_street__adams_street": [
+      471.65,
+      -793.54
+    ],
+    "lasalle_street__jackson_street": [
+      476.02,
+      -928.89
+    ],
+    "lasalle_street__van_buren_street": [
+      480.65,
+      -1072.45
+    ],
+    "clark_street__lake_street": [
+      571.04,
+      -109.1
+    ],
+    "clark_street__randolph_street": [
+      573.93,
+      -259.95
+    ],
+    "clark_street__washington_street": [
+      576.53,
+      -395.39
+    ],
+    "clark_street__madison_street": [
+      579.01,
+      -524.91
+    ],
+    "clark_street__monroe_street": [
+      581.46,
+      -653.14
+    ],
+    "clark_street__adams_street": [
+      584.14,
+      -792.61
+    ],
+    "clark_street__jackson_street": [
+      586.73,
+      -927.98
+    ],
+    "clark_street__van_buren_street": [
+      589.48,
+      -1071.55
+    ],
+    "dearborn_street__randolph_street": [
+      690.26,
+      -258.99
+    ],
+    "dearborn_street__washington_street": [
+      693.58,
+      -394.43
+    ],
+    "dearborn_street__madison_street": [
+      696.77,
+      -524.26
+    ],
+    "dearborn_street__monroe_street": [
+      699.91,
+      -652.16
+    ],
+    "dearborn_street__adams_street": [
+      703.33,
+      -791.62
+    ],
+    "dearborn_street__jackson_street": [
+      706.65,
+      -926.99
+    ],
+    "dearborn_street__van_buren_street": [
+      710.17,
+      -1070.56
+    ],
+    "state_street__lake_street": [
+      855.98,
+      -106.75
+    ],
+    "state_street__randolph_street": [
+      860.11,
+      -257.58
+    ],
+    "state_street__washington_street": [
+      860.11,
+      -393.05
+    ],
+    "state_street__madison_street": [
+      860.12,
+      -523.36
+    ],
+    "state_street__monroe_street": [
+      860.56,
+      -650.84
+    ],
+    "state_street__adams_street": [
+      861.03,
+      -790.32
+    ],
+    "state_street__jackson_street": [
+      861.5,
+      -925.71
+    ],
+    "state_street__van_buren_street": [
+      861.99,
+      -1069.3
+    ],
+    "wabash_avenue__randolph_street": [
+      973.86,
+      -256.65
+    ],
+    "wabash_avenue__washington_street": [
+      975.55,
+      -392.1
+    ],
+    "wabash_avenue__madison_street": [
+      977.16,
+      -522.14
+    ],
+    "wabash_avenue__monroe_street": [
+      978.75,
+      -649.86
+    ],
+    "wabash_avenue__adams_street": [
+      980.49,
+      -789.33
+    ],
+    "wabash_avenue__jackson_street": [
+      982.17,
+      -924.71
+    ],
+    "wabash_avenue__van_buren_street": [
+      983.95,
+      -1068.29
+    ],
+    "michigan_avenue__randolph_street": [
+      1136.77,
+      -255.3
+    ],
+    "michigan_avenue__washington_street": [
+      1138.45,
+      -390.75
+    ],
+    "michigan_avenue__madison_street": [
+      1140.06,
+      -520.44
+    ],
+    "michigan_avenue__monroe_street": [
+      1141.66,
+      -648.52
+    ],
+    "michigan_avenue__adams_street": [
+      1143.39,
+      -787.99
+    ],
+    "michigan_avenue__jackson_street": [
+      1145.07,
+      -923.37
+    ],
+    "michigan_avenue__van_buren_street": [
+      1146.86,
+      -1066.95
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "_doc": "T-4060. The dated readings off D.A. Sanborn's 'Insurance map of Chicago, 1868-9' for the South Division business district, from which tools/register_sanborn_1868_9.py fits one similarity transform per sheet and writes registration.json. A control is a street crossing read off a sheet (pixel) and matched to the crossing of the same two named streets in the 1871 scene's own street geometry (data/context/1871/plan.json, streets); the tool computes every world target itself, so no target coordinate is typed here. A reading is one footprint as the sheet draws it: its outline in pixels, the use as lettered, storeys and construction as the key and colours give them. Nothing is read or fitted on a sheet whose rights the source record does not clear. Every list below is empty on 2026-12-08 because no sheet image could be fetched (see access).",
+  "map_source": "sanborn_1868_9_chicago_insurance_map",
+  "describes": "1868-1869",
+  "iiif": {
+    "manifest": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/manifest",
+    "canvas_rule": "Canvas 1 is the index map; canvas n is printed sheet n-1 (T-4059, checked on canvases 10, 30 and 31).",
+    "request": "full/2000,/0/default.jpg",
+    "pixel_note": "Pixels are x right, y down, top-left origin, on the 2000-px-wide IIIF rendering of the sheet's canvas. Images are fetched to a scratch directory and never committed."
+  },
+  "access": {
+    "date": "2026-12-08",
+    "result": "refused",
+    "refused_hosts": [
+      "ark.digitalcommonwealth.org",
+      "iiif.digitalcommonwealth.org",
+      "collections.leventhalmap.org"
+    ],
+    "note": "The project's network proxy refused all three of the holder's hosts (HTTP 403 at connect), so neither the manifest nor any sheet was fetched, and no mirror or copy was sought. Every sheet below stays not_fetched until a run can reach the holder's IIIF service."
+  },
+  "targets": {
+    "geometry": "data/context/1871/plan.json",
+    "rule": "The world target of a control is the one crossing of the two named street centrelines in the plan's streets, in local ENU metres from the datum origin. A pair that does not cross, or crosses more than once at points over 0.5 m apart, gives no target.",
+    "north_south": ["franklin_street", "wells_street", "lasalle_street", "clark_street", "dearborn_street", "state_street", "wabash_avenue", "michigan_avenue"],
+    "east_west": ["lake_street", "randolph_street", "washington_street", "madison_street", "monroe_street", "adams_street", "jackson_street", "van_buren_street"],
+    "limitation": "The plan's downtown streets are Mitchell 1870 readings (training RMS 18.7 m, reserved-check RMS 15.6 m, planning allowance 30 m), so a sheet's residuals measure that geometry as much as the sheet. South Water, River and Market Streets are not in the plan, so their crossings cannot be controls."
+  },
+  "fit": {
+    "model": "similarity",
+    "min_fit_controls": 4,
+    "expected_m_per_px": [0.15, 0.6],
+    "expected_note": "50 ft to the inch. The 70 cm atlas leaf over the canvas's ~5 960 px is ~85 px/cm; at 2 000 of ~7 950 px wide that is ~21 px/cm, so ~0.28 m per pixel. The range is wide because the leaf size and scan margins were not measured.",
+    "rms_limit": "the plan's map_control.registration_planning_allowance_m"
+  },
+  "district": {
+    "name": "South Division business district",
+    "bounds": "The main river on the north, the lake on the east, Van Buren Street on the south, the South Branch on the west.",
+    "unidentified_sheets": "Which numbered sheets draw the blocks south of Monroe Street and those west of Wells Street is printed on the index map (canvas 1), which could not be read here; T-4059's record names only the sheets listed below."
+  },
+  "reading_rules": {
+    "use": "As lettered on the footprint: D dwelling, S store, and the key's other letters; a building or firm name printed on the footprint is kept as written.",
+    "storeys": "The figure on the footprint, as the key gives height in stories.",
+    "construction": "From the key's colours: brick, frame, stone or iron.",
+    "grade": "A reading states the building as surveyed in 1868-9. For the 1871 scene it is inferred, since buildings raised or altered in 1869-71 are missing or wrong on the sheet; it never lifts a building to attested.",
+    "match": "A reading matches an 1871 structure when that structure's placement point (data/sidecars/1871) falls inside the reading's outline once projected."
+  },
+  "sheets": [
+    {
+      "sheet": 9,
+      "canvas": 10,
+      "covers": "Lake to Monroe Street, Wells to Dearborn Street, with the Court House square",
+      "identified_by": "Read on canvas 10 by T-4059.",
+      "status": "not_fetched",
+      "controls": [],
+      "readings": []
+    },
+    {
+      "sheet": 10,
+      "canvas": 11,
+      "covers": "State and Wabash, east of sheet 9",
+      "identified_by": "The index map as summarised in the source record's note (T-4059); the sheet itself not yet seen.",
+      "status": "not_fetched",
+      "controls": [],
+      "readings": []
+    },
+    {
+      "sheet": 11,
+      "canvas": 12,
+      "covers": "The river mouth",
+      "identified_by": "The index map as summarised in the source record's note (T-4059); the sheet itself not yet seen.",
+      "status": "not_fetched",
+      "controls": [],
+      "readings": []
+    },
+    {
+      "sheet": 12,
+      "canvas": 13,
+      "covers": "The river mouth and the Illinois Central depot grounds",
+      "identified_by": "The index map as summarised in the source record's note (T-4059); the sheet itself not yet seen.",
+      "status": "not_fetched",
+      "controls": [],
+      "readings": []
+    },
+    {
+      "sheet": 13,
+      "canvas": 14,
+      "covers": "The river mouth and the Illinois Central depot grounds",
+      "identified_by": "The index map as summarised in the source record's note (T-4059); the sheet itself not yet seen.",
+      "status": "not_fetched",
+      "controls": [],
+      "readings": []
+    }
+  ]
+}

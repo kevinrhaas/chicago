@@ -1,0 +1,8 @@
+{
+  "title": "Nothing to see yet: Sanborn 1868-9 sheet registration ready",
+  "kind": "chore",
+  "items": [
+    "A tool can now pin each 1868-9 Sanborn business-district sheet to the 1871 streets and report its errors in metres.",
+    "No sheet is pinned yet: the map library's image server could not be reached from here."
+  ]
+}
