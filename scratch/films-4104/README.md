@@ -14,6 +14,7 @@ Every film was checked with `tools/skips.py`. Nothing here is referenced by `sit
 | 1871-helm.mp4 | 12.0 s | at the helm of a river boat on the main stem, 6 Oct 1871 |
 | 1871-train-ride.mp4 | 12.0 s | a train, gliding alongside a moving car |
 | 1871-engine-cab.mp4 | 12.0 s | from the locomotive cab |
+| 1871-lakefront-train.mp4 | 12.0 s | 6 Oct 1871, 08:25, an Illinois Central express on the lake-front trestle, seen from the water, Michigan Avenue behind |
 | 1871-jaunt-flyin.mp4 | 13.0 s | the Great Fire jaunt fly-in, with the jaunt's on-screen UI (base telling) |
 | 1904-greeting.mp4 | 12.0 s | UI: walking up to Charles Nelson, coachman, outline, greeting, his card |
 | 1904-rain.mp4 | 10.0 s | Prairie Avenue in rain |
@@ -22,8 +23,8 @@ Every film was checked with `tools/skips.py`. Nothing here is referenced by `sit
 | 1835-moon.mp4 | 12.0 s | 8 Jul 1835, 22:30, moonrise and moon glade on the river |
 | 1812-column.mp4 | 12.0 s | the column marching out, 15 Aug 1812 |
 | 1812-battle.mp4 | 11.0 s | battle jaunt (Adult telling `battle-of-fort-dearborn`), warriors rising over the bank; no violence, the wagons kept out of frame |
-| hero.mp4 | 38.5 s | silent home loop, dissolving shot to shot and back to its first |
-| reel.mp4 | 70.1 s | trailer: people, the years (1871 "The Great Fire"), fire street, weather and night, fly-in, train, battle beat, "Walk into Chicago's past." |
+| hero.mp4 | 38.5 s | silent home loop, dissolving shot to shot and back to its first (includes the lake-front train) |
+| reel.mp4 | 70.1 s | trailer: people, the years (1871 "The Great Fire"), fire street, weather and night, fly-in, three trains (lake front, alongside, engine cab), battle beat, "Walk into Chicago's past." |
 
 ## stills/
 

@@ -8,7 +8,7 @@ films, out = sys.argv[1:3]
 W, H, FPS, X = 1920, 1080, 24, 1.0
 # (film, start, length, crop) - crop is "w:h:x:y" of the 1920x1080 source, or None
 S = [('1904-greeting', 1.0, 7.0, '1440:810:240:135'), ('1871-dearborn-madison', 1.0, 6.5, None),
-     ('1871-fire-firemen', 2.0, 6.5, None), ('1871-train-ride', 2.0, 6.0, None),
+     ('1871-fire-firemen', 2.0, 6.5, None), ('1871-lakefront-train', 5.5, 6.0, None),
      ('1835-moon', 3.0, 6.5, None), ('1812-fort-fly', 1.0, 6.0, None), ('1904-snowfall', 3.0, 7.0, None)]
 args = ['ffmpeg', '-v', 'error', '-y']
 for f, ss, ln, _ in S: args += ['-ss', str(ss), '-t', str(ln), '-i', os.path.join(films, f + '.mp4')]

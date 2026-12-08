@@ -1,0 +1,2 @@
+{"type":"film","id":"1871-lakefront-train","seconds":12,"fps":24,"crf":23,"settle":6,"track":{"lead":0},"track_file":"lakefront-track.js","replace":{"TRIP":"'ic-in-038'"},
+ "setup":"window.__lfLast=null; api.nameCards.setShown(false); await api.timeOfDay.set('08:25',{date:'1871-10-06'}); api.setFly(true); for (let i=0;i<4;i++) api.step(); const p=api.trains1871.poseOf({trip:'ic-in-038',car:0}); return p&&[p.e,p.n]"}

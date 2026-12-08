@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """cut.py FILMS_DIR CARDS_DIR MUSIC OUT.mp4 — the 4D Chicago trailer (T-3744; T-4104 recut: people
-first, the years with 1871 as The Great Fire, the fire street, weather and night, a jaunt, a train,
+first, the years with 1871 as The Great Fire, the fire street, weather and night, a jaunt, three trains,
 a beat of the 1812 battle, then the title).
 
 Each segment is cut to 1920x1080/24 with its card laid over it, faded from and to black where it
@@ -16,13 +16,14 @@ T = [
  ('1835-forks-fly',        0.5, 4.0, 'y-1835',  0.4, 3.3, 0.3, 0.3),
  ('1904-prairie-walk',     3.0, 4.0, 'y-1904',  0.4, 3.3, 0.3, 0.3),
  ('1871-dearborn-madison', 1.0, 4.0, 'y-1871',  0.4, 3.6, 0.3, 0),
- ('1871-fire-firemen',     1.5, 5.5, None,      0,   0,   0,   0.3),
- ('1904-rain',             1.0, 3.5, None,      0,   0,   0.3, 0),
+ ('1871-fire-firemen',     1.5, 5.0, None,      0,   0,   0,   0.3),
+ ('1904-rain',             1.0, 3.0, None,      0,   0,   0.3, 0),
  ('1904-snowfall',         6.0, 4.0, None,      0,   0,   0,   0),
  ('1904-night-people',     2.0, 3.5, None,      0,   0,   0,   0),
  ('1835-moon',             6.0, 3.5, None,      0,   0,   0,   0.3),
- ('1871-jaunt-flyin',      2.0, 5.5, None,      0,   0,   0.3, 0.3),
- ('1871-train-ride',       3.0, 4.0, None,      0,   0,   0.3, 0),
+ ('1871-jaunt-flyin',      2.5, 4.5, None,      0,   0,   0.3, 0.3),
+ ('1871-lakefront-train',  8.0, 3.5, None,      0,   0,   0.3, 0),    # the Illinois Central on the lake-front trestle
+ ('1871-train-ride',       3.0, 3.5, None,      0,   0,   0,   0),
  ('1871-engine-cab',       4.0, 3.0, None,      0,   0,   0,   0.3),
  ('1812-battle',           4.5, 3.5, None,      0,   0,   0.3, 0.5),
 ]
