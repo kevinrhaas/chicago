@@ -208,3 +208,65 @@ want of a room below to hold the flight (seven timber_hips, three timber_cottage
 timber_houses). The other 17,535 cottages and timber_hips are drawn with roofs too low to
 stand in: most under 2 m of clear over any strip 0.75 m wide, the rest under 2.25 m at the
 ridge. Raising them is an exterior change. The flat-roofed brick_rowhouse has none.
+
+## The 1835 town and the 1812 fort and settlement (T-4099)
+
+The earlier towns are not built from a kit. Six archetype generators (`frame_dwelling`,
+`frame_storefront`, `frame_tavern`, `log_dwelling`, `outbuilding`, `fort_structure`) draw
+each building from its own record, so the outside is read from them, not ported:
+`tools/interiors_exteriors.py` runs each generator's build without Blender, records every
+door, window, show window and hay door it lays through the openings kit, every gable it
+lays, and the storeys its params state, and writes them in the plan frame to
+`interiors/exteriors/<year>.json` (`--check` says whether the file is current;
+`tools/test_interiors_early.mjs` runs it). A camp, palisade, bridge, pier or haystack is
+named there as no building.
+
+`interiors/lib/early.mjs` plans from that record with the year's room library
+(`interiors/library/rooms-1835.json`, `rooms-1812.json`: candle, whale-oil lamp and
+hearth in 1835; candle and firelight in 1812) and the year's anachronism list (gas, not
+before 1850; kerosene, not before 1854; with 1871's later items). Which rooms a building
+holds comes from its archetype and the record's `function`: a single-pen cabin's one room,
+a hall and parlor, a deep house's front room and kitchen, a centre passage, a store with
+its goods or work room behind and rooms or goods above, a tavern's bar room, dining room
+and kitchen off a passage with chambers above, a fort's row of barrack rooms, officers'
+quarters, guard room, store and blockhouse floors. A partition stands only where it meets
+an outer wall clear of the openings drawn there; a layout that cannot is traded for the
+next simpler one. Every plan is reconstructed, with no sources.
+
+- **Nothing too low to stand in** (the owner, 2026-12-08: "nothing too low to stand in
+  should be possible all buildings should be able to be walked into"). Every room and
+  landing stands at 2.1 m clear or more, every storey is 2.5 m floor to floor, every walked
+  door is 1.9 m to its head. The archetype generators draw the outside to that: the
+  outbuilding man door is 1.90 m clear (was 1.88), the magazine door 1.90 m (was 1.83),
+  a log door stated lower is drawn at 1.88 m clear over its sill with log above it, no
+  outbuilding eave stands under 2.25 m, a half storey's floor stands 2.5 m up (its knee
+  wall is what the eave leaves, so the outline does not move), and a building of two or
+  three storeys whose eave cannot carry them at 2.5 m each has its eave raised to. These
+  floors live in the `*_params.py` modules, under the record's stated values.
+  `tools/test_interiors_early.mjs` fails if any planned room, landing or doorway of 1835 or
+  1812 stands lower, or if any door of the two scenes is drawn under 1.9 m.
+- **Under the roof.** A gable that clears 2.25 m over the top storey gets a garret, as in
+  1871 (T-4082), when a flight fits under 2 m of it; its rooms stand only where the roof
+  clears 2.1 m, at least 1.2 m across the ridge (not to a 1 m knee wall as in 1871);
+  otherwise the roof stays unfloored.
+- **Open to the roof.** A one-storey log house or outbuilding drawn too low to floor a loft
+  over (walls under 2.5 m, or a light or hay door in a gable too low to floor), or whose
+  loft holds no flight, is one level under its gable: its rooms ceiled by the rafters,
+  its gable openings seen from the room below. A shed's single slope or a pyramid's cap
+  is the same, its rooms ceiled at the eave's clear. A frame house with a half storey is
+  not opened this way. A raised entrance (the Tremont's 0.6 m platforms) sets the ground
+  floor at its threshold.
+- **Named, not planned.** A wing drawn outside the record's footprint (the ten h3
+  boarding houses, the Sauganash, the Green Tree, the Mansion House, Lee's Place); an
+  L-shaped footprint (Cobweb Castle, the Beaubien homestead, Wabansia, the Western Hotel,
+  Wolf Point): the plan contract holds one rectangle a building. Peck's store, whose
+  gable light is over a floor that clears 2.1 m on a strip 1.19 m wide. The flagstaffs,
+  parades, root cellars (an earth mound with a 1.37 m hatch), the lighthouse (drawn with
+  no door) and the Lake House frame.
+
+Of 750 buildings read in 1835 (2026-12-08), 725 plan: every outbuilding, 134 of 135
+storefronts, 271 of 272 frame houses, 63 of 67 log houses, 14 of 27 taverns and 9 of 15
+fort structures; 294 have a garret and 230 are open to the roof. Of 35 in 1812, 32 plan:
+every outbuilding, 14 of 15 log houses and the fort's eight buildings, among them the
+barracks, the officers' and commanding officer's quarters, both blockhouses and the
+magazine, and the Kinzie house.
