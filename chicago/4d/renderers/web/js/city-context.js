@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { compactStreams } from './compact-streams.js';
-const { compactNormals } = compactStreams(THREE);
+const { compactNormals, compactUnitUvs } = compactStreams(THREE);
 /** T-4001: the street layers that are a few centimetres of edge, and how far `light` draws them. */
 const LIGHT_EDGE_LAYERS=new Set(['walk_edges','crossings','kerbstones','gutters']);
 const LIGHT_EDGE_REACH_M=400;
@@ -1157,7 +1157,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const indexCount=farParts.reduce((sum,p)=>sum+p.geometry.index.count,0);
     const pbuf=new Float32Array(vertexCount*3), nbuf=new Float32Array(vertexCount*3);
     const uvbuf=new Float32Array(vertexCount*2), cbuf=new Uint8Array(vertexCount*3);
-    const conf=new Float32Array(vertexCount), indices=new Uint32Array(indexCount), ranges=[];
+    // T-4009: a tile holds well under 65,536 corners (19,500 at the most), so its index is
+    // Uint16, as three's own geometries choose: the same triangles at half the bytes, kept
+    // on a phone too (the fire and the pick read them).
+    const conf=new Float32Array(vertexCount), ranges=[];
+    const indices=vertexCount>65535 ? new Uint32Array(indexCount) : new Uint16Array(indexCount);
     let vertex=0,index=0;
     for (const part of farParts) {
       place(part.row,part.form);
@@ -1181,7 +1185,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.BufferAttribute(pbuf,3));
     geometry.setAttribute('normal',compactNormals(nbuf)); // 2026-12-01: Int8 x 4, 4 bytes a vertex for 12
-    geometry.setAttribute('uv',new THREE.BufferAttribute(uvbuf,2));
+    geometry.setAttribute('uv',compactUnitUvs(uvbuf)); // T-4009: the atlas's own [0,1], Uint16 x 2 (each step a 65,535th of the sheet)
     geometry.setAttribute('color',new THREE.BufferAttribute(cbuf,3,true));
     geometry.setAttribute('_confidence',new THREE.BufferAttribute(conf,1));
     geometry.setIndex(new THREE.BufferAttribute(indices,1)); geometry.computeBoundingSphere(); geometry.computeBoundingBox();
