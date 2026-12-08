@@ -106,3 +106,44 @@ and storeys, drawing its room kinds from `interiors/library/rooms-1871.json`.
 `tools/test_interiors_generate.mjs` plans every 1871 shop block, checks each plan again
 against its building's own openings, and prints the failure rate (none failed at
 2026-12-07). Furnishing (T-4073), drawing a plan (T-4066) and walking it (T-4067) come next.
+
+## The house generator (T-4081)
+
+`interiors/lib/house.mjs` plans every house and cottage (timber_cottage, timber_house,
+timber_hip, brick_cottage, brick_rowhouse, brick_mansard and villa_hip: 39,549 buildings
+in 1871) with the hall, parlor, sitting room, dining room, kitchen and chamber kinds of
+the same library. It is seeded and reseeded as the shop generator is.
+
+The outside draws a house's front door in the middle front bay and its back door in the
+middle back bay, so two plans fit:
+
+- **Centre hall.** A hall the width of the middle bay runs from the front door to the
+  kitchen, with the stair against one of its walls, a front and a back room on either
+  side (double parlors open to each other through sliding doors), and the kitchen across
+  the back. Upstairs, chambers on either side, one over the kitchen, and sometimes a small
+  chamber over the front of the hall. It needs rooms of 2.4 m on both sides of the hall,
+  so only the wider houses take it.
+- **Front parlour.** The front door opens straight into a parlor the width of the house,
+  as in the city's narrow cottages. Behind it a side hall along one flank holds the stair,
+  with rooms beside it (a sitting room, then a dining room next the kitchen) and the
+  kitchen across the back. A one-storey cottage either keeps a narrow side passage or has
+  none, its rooms running one behind another with their doors off one flank.
+
+A brick or stone house is lit by gas in its parlor, sitting room, dining room and hall; a
+frame house, every kitchen and every chamber by an oil lamp.
+
+A side hall entered from the street needs a front door in a flank bay, which the outside
+does not draw; that plan waits for it. Rooms under the roof are T-4082.
+
+Two kinds of house cannot be planned as the outside draws them, and
+`tools/test_interiors_house.mjs` names them: most brick_rowhouses (566 of 768) are drawn
+with three storeys in walls of 6.6 to 7.7 m, under 2.5 m floor to floor, and four narrow
+villa_hips have a front door scaled to under 0.58 m. A street door may be as narrow as a
+narrow house front draws it (0.58 m; 0.59 m is the narrowest a timber_hip is drawn with).
+Every other house plans (2026-12-07).
+
+A house's ground floor stands at grade, as its front door is drawn: the outside paints the
+door from the ground up, then builds a stoop or porch in front of it to a landing 0.34 to
+1.36 m high (`entrance()` in `generators/city_context_emit.py`). The landing and the door
+disagree outside, so the plan follows the door; raising the principal floor is an exterior
+change, and the back door has no steps drawn either way.
