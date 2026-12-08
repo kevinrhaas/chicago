@@ -9696,5 +9696,14 @@ step "Every 1871 house gets a plan that is reachable, stair-safe and answers its
 step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
   node --test tools/test_interiors_works.mjs
 
+# T-4099: the 1835 town and the 1812 fort are planned from their own exteriors files, which
+# the archetype generators must still draw as committed, with their own rooms and lists.
+step "The 1835 interiors' exteriors file is what the archetype generators draw today (T-4099)" \
+  python3 tools/interiors_exteriors.py --year 1835 --check
+step "The 1812 interiors' exteriors file is what the archetype generators draw today (T-4099)" \
+  python3 tools/interiors_exteriors.py --year 1812 --check
+step "Every 1835 and 1812 building that can be entered gets a plan with rooms of its own year (T-4099)" \
+  node --test tools/test_interiors_early.mjs
+
 check_summary
 exit $CHECK_FAILED

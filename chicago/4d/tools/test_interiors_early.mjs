@@ -17,7 +17,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { generateEarlyPlan, prepare, roofAt, ARCHETYPES } from '../interiors/lib/early.mjs';
 import { validatePlan } from '../interiors/lib/plan.mjs';
@@ -35,14 +34,6 @@ const ROOF_M = 0.15, KNEE_M = 1.0, STAIR_CLEAR_M = 2.0;
 
 // one pass over both scenes, shared by the tests below
 const results = Object.fromEntries(YEARS.map((y) => [y, ex[y].buildings.map((b) => ({ b, r: generateEarlyPlan(b, lib[y], { year: y, sourceIds }) }))]));
-
-test('the exteriors files are what the archetype generators draw today', (t) => {
-  for (const y of YEARS) {
-    const run = spawnSync('python3', ['tools/interiors_exteriors.py', '--year', String(y), '--check'], { cwd: ROOT, encoding: 'utf8' });
-    if (run.error || /ModuleNotFoundError|No such file/.test(run.stderr)) { t.skip(`the reader cannot run here: ${run.error?.message ?? run.stderr.split('\n').at(-2)}`); return; }
-    assert.equal(run.status, 0, `${y}: ${run.stdout}${run.stderr}`);
-  }
-});
 
 test('every scene structure is read, or named as no building', () => {
   for (const y of YEARS) {
