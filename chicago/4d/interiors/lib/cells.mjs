@@ -141,6 +141,9 @@ export function cellGraph(plan) {
   });
   const adj = rooms.map(() => []);
   const doors = [];
+  // T-4070: every opening from a room to the street, seen out of from inside (outlook.mjs): its
+  // windows, hoist doors and street doors
+  const outside = [];
   // the heights a sightline passes a wall opening at: over the higher floor (plan.mjs), or the
   // whole of both rooms for an open bay
   const opening = (p, ia, ib) => {
@@ -160,7 +163,11 @@ export function cellGraph(plan) {
       const heights = opening(p, ia, ib);
       adj[ia].push({ portal: p.id, kind: p.kind, to: ib, edge: p.edge, heights, open });
       adj[ib].push({ portal: p.id, kind: p.kind, to: ia, edge: p.edge, heights, open });
-    } else if (p.kind === 'street_door') {
+    } else if (spec.outside && (ia ?? ib) !== undefined) {
+      const i = ia ?? ib;
+      outside.push({ portal: p.id, kind: p.kind, to: i, edge: p.edge, heights: opening(p, i), open: false });
+    }
+    if ((ia === undefined) !== (ib === undefined) && p.kind === 'street_door') {
       // a street door is seen through from the street (its leaf open); a window or hoist door is
       // not, since the town paints it, and a sightline leaving a one-rectangle building through
       // one cannot come back into it
@@ -178,7 +185,7 @@ export function cellGraph(plan) {
   }
   const w = plan.footprint?.width_m ?? 0, d = plan.footprint?.depth_m ?? 0;
   const footprint = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
-  return { schema: CELLS, building: plan.building, rooms, adj, doors, whole, footprint };
+  return { schema: CELLS, building: plan.building, rooms, adj, doors, outside, whole, footprint };
 }
 
 /** The rooms whose outline holds the eye (x, z) and whose span its height y. */
@@ -273,8 +280,13 @@ export function visibleRooms(graph, { x, y, z }, opts = {}) {
       stack.push([l.to, next]);
     }
   }
-  return { rooms: seen, start, all: false, steps };
+  // T-4070: `explored` is each room's bundles of sightlines from the eye (outlook.mjs carries them
+  // out through the room's windows and street doors)
+  return { rooms: seen, start, all: false, steps, explored };
 }
+
+/** T-4070: the sightlines of `bundle` from the eye (x, z) at height y that pass `link` too, or null. */
+export const passLink = (x, y, z, bundle, link) => pass([x, z], y, bundle, link);
 
 /** The ids of the rooms in a set of room indices. */
 export const roomIds = (graph, indices) => new Set([...indices].map((i) => graph.rooms[i].id));

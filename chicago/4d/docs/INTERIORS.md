@@ -858,3 +858,55 @@ the frame governor's 18.3 ms. Drawn whole, a building is one range a class (six 
 draws more ranges but on average 18 % of a commercial_6's triangles (23 to 78 % in the other kits
 of more than one room), and those are what furniture, textures and lamps will multiply. The GPU's
 share is not measured here (no browser).
+
+## The street through openings (T-4070)
+
+The ticket: "Draw the street only through windows and open doors; release distant exterior
+textures while inside." Acceptance: "Memory inside at or under the street's at the same stand."
+`interiors/lib/outlook.mjs` answers what of the street the eye can see; `renderers/web/js/street-
+through.js` hides the rest for the frame and lets go of the town's pictures nothing seen draws.
+
+- **The outlook.** `cells.mjs cellGraph` now also lists each room's openings to the street
+  (windows, hoist doors, street doors). `outlook(graph, eye)` takes the sightline bundles that
+  `visibleRooms` carried into each room in view and passes them through that room's openings (a
+  shut street door is a wall): the street is seen along those plan directions, slopes and
+  distances, and nowhere else. `street` is `some`, `none` (a room with no opening in view: no
+  street at all) or `all` (the eye in no room). `seesSphere` tests a sphere against it, keeping
+  anything within 1 m of the eye. `nearOutlook` is the union of the outlook from the eye and from
+  eight points 1.5 m round it that fall in a room: what a step or two would show.
+- **The draw.** `interior-entry.js beforeRender()`, just before `confidence.render`, hides every
+  leaf mesh of the scene whose bounding sphere the outlook does not see, and `afterRender()` shows
+  it again, so nothing else in the page sees a mesh hidden. Kept whole: the interiors
+  (`userData.streetKeep`), anything three does not frustum-cull (the sky), a mesh with children,
+  and while shadows are drawn, every shadow caster. Each mesh's answer is remembered while the eye
+  stands still. The test is per mesh, so a 75 m cell of the town is drawn whole if any of it is
+  seen; inside an instanced mesh, three's own frustum test still decides.
+- **The pictures.** Inside, a picture of the context kit (`city-context.js` marks each with the
+  kit.glb image it came from) that nothing seen from the near outlook draws, for a second, goes
+  to a one-texel stand-in and its GPU copy is given back. On a phone the page holds no copy
+  (upload-release.js), so the kit.glb is read once from the browser's cache and only that
+  picture's encoded bytes are kept until it comes back. A picture wanted again is decoded
+  (capped as at boot), uploaded at most 4 MiB a frame on a phone (16 MiB elsewhere), nearest
+  first, and its mesh is hidden until then; on the street everything comes back the same way.
+  The landmarks' pictures (texture residency) go distant inside where no opening shows them
+  (`setOutlook`), and return within the street's reach once the visitor is out.
+
+`tools/test_interiors_outlook.mjs`, 2026-12-08: from 350 eyes in 35 buildings (two of every 1871
+kit and the slice), 26,300 sightlines that reach a window or open street door without meeting a
+wall are drawn at every point out to 300 m. With the street doors shut, a mean 76 % of the
+street round the eye to 300 m is culled (47 % in a factory to 92 % in a commercial_3); 35 of 420
+eyes see no street at all. On the 1871 town round the slice building, modelled from kit.glb at a
+phone's sizes (29.3 MiB of the kit's pictures on the GPU), between 0 (the front rooms) and
+12.9 MiB is let go inside (the shop-front sheets and parts; the facade atlas is always seen
+through the windows), while 432 KiB of encoded pictures are kept; at every critic anchor and
+room centre the textures on the GPU and the kept bytes, inside, are at or under the street's.
+Coming back out costs one read of the 2.5 MiB kit.glb from the cache, decoding the pictures and
+13.3 MiB of uploads over 5 frames at 4 MiB a frame. On a desktop nothing of the kit is let go
+here (every sheet is seen through some window; the desktop's reach is wider), and up to 6 of the
+7 landmarks within its 160 m reach go distant. Through `interior-entry.js`, in from the street and
+out again, up to 330 of the model town's 349 meshes are hidden a frame inside, all are shown on
+the street, and the work is about 0.3 ms a frame standing and 0.7 ms a step on at the phone
+stand-in's 4x throttle, against the frame governor's 18.3 ms. The test has no browser or GPU: the
+bytes are counted as resident-estimate.js counts them, the decode is the JPEG's own size, and the
+phone's real heap and the GPU's own saving are not measured here. A painted sign page (a canvas)
+is not let go: there is nothing to make it again from.
