@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3643, ts: '2026-12-08T13:55:28.575Z', date: 'Dec 8, 2026, 7:55 AM CT', title: 'Take a Jaunt through the 1893 world’s fair', kind: 'feature',
+    items: [
+      'Fly into the Midway and visit ten viewpoints around the World’s Columbian Exposition.',
+      'Read about the fair’s rail entrances, waterways and shop row, with links to period maps and guides.',
+    ] },
+  { v: 3642, ts: '2026-12-08T13:55:28.575Z', date: 'Dec 8, 2026, 7:55 AM CT', title: 'Visit three Prairie Avenue houses in 1933', kind: 'feature',
+    items: [
+      'See the Shortall–Gregory, Osborn Keith and Glessner exteriors west of the fairgrounds on Prairie Avenue.',
+    ] },
   { v: 3641, ts: '2026-12-08T06:11:39.443Z', date: 'Dec 8, 2026, 12:11 AM CT', title: 'Site fire scene: no walker passes through a horse', kind: 'fix',
     items: [
       'The home film and the trailer keep the firemen only while the street is clear, then cut to the city burning from the air.',
