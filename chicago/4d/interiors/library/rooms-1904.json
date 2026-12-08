@@ -748,6 +748,41 @@
    "grade": "reconstructed",
    "sources": []
   },
+  "stable": {
+   "label": "Stable",
+   "levels": "carriage_house",
+   "area_m2": [
+    4,
+    120
+   ],
+   "min_width_m": 1.5,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "brick_paving",
+    "walls": "whitewashed_brick",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "water_trough",
+    "saddle_peg",
+    "pitchfork"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "note": "The gangway before the stalls, and a stall left open to it as a bay where its wall holds a door.",
+   "grade": "reconstructed",
+   "sources": []
+  },
   "coach_room": {
    "label": "Coach room",
    "levels": "carriage_house",

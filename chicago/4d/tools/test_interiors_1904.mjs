@@ -14,6 +14,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { generateMansionPlan, mansardFaceHeight, clipToOutline, assignHousehold } from '../interiors/lib/mansion.mjs';
+import { generateCoachPlan } from '../interiors/lib/coach.mjs';
 import { validatePlan } from '../interiors/lib/plan.mjs';
 import { checkList, anachronisms } from '../interiors/lib/anachronism.mjs';
 import { area, rect } from '../interiors/lib/geometry.mjs';
@@ -41,6 +42,55 @@ const NOT_AS_DRAWN = {};
 
 const plans = new Map();
 for (const h of shells.houses) plans.set(h.id, generateMansionPlan(h, library, census(h.id), { sourceIds }));
+
+// The 1904 carriage houses (`outbuildings`), each planned by interiors/lib/coach.mjs.
+// Carriage houses the outside draws so that no plan can walk in, each with why (the test
+// fails if one of them plans, so the list cannot go stale).
+const NO_DOOR = 'the district draft draws no door or window on its walls (each wall too short for the carriage door it lays), so nothing walks in';
+const OB_NOT_AS_DRAWN = { house_2011_indiana_coach_house: NO_DOOR, house_2017_indiana_coach_house: NO_DOOR };
+// Planned, but with no stall (the carriage and the stair fill the floor) or no storey over
+// the carriage floor (the outside draws none): named so the counts cannot drift unseen.
+const NO_STALL = {
+  first_presbyterian_church_2029_indiana_stable: 'a 3.5 by 3.25 m shed: the carriage fills it',
+  house_1922_calumet_stable_strip: 'a 5 by 3.25 m shed: the carriage fills it',
+  house_1833_indiana_coach_house: 'a 5.75 m square house: the carriage and the stair fill its floor',
+  house_2125_prairie_coach_house: 'a 7.2 by 6.9 m house with doors in three walls: the carriage and the stair fill its floor',
+};
+const NO_LOFT = {
+  first_presbyterian_church_2029_indiana_stable: 'one storey under its roof, no loft drawn',
+  house_1922_calumet_stable_strip: 'one storey under its roof, no loft drawn',
+  house_2013_indiana_coach_house: 'one storey under its roof, no loft drawn',
+  house_2023_indiana_coach_house: 'one storey under its roof, no loft drawn',
+  house_1630_prairie_coach_house: 'a one-storey K16 frame stable',
+};
+const coachPlans = new Map();
+for (const s of shells.outbuildings) coachPlans.set(s.id, generateCoachPlan(s, library, { sourceIds }));
+
+// What the owner asked (2026-12-08): "nothing too low to stand in should be possible all
+// buildings should be able to be walked into". Each problem a planned 1904 building has
+// against standing height: a storey under 2.5 m (2.25 m under a roof), a room under 2.1 m,
+// a walked door under 1.9 m clear over its sill or with a sill over 0.25 m, a sunk floor's
+// steps, a flight whose rise or going is not the contract's.
+const WALKED = new Set(['doorway', 'archway', 'sliding_doors', 'open', 'street_door']);
+function tooLow(p) {
+  const out = [];
+  for (const l of p.levels) if (l.height_m < (l.roof ? 2.25 : 2.5)) out.push(`level ${l.index}: ${l.height_m} m`);
+  for (const r of p.rooms) {
+    if (!(r.ceiling?.height_m >= 2.1)) out.push(`room ${r.id}: a ${r.ceiling?.height_m} m ceiling`);
+    if (r.steps && (r.steps.risers * 0.22 < r.sunk_m - 1e-6 || r.steps.width_m < 0.75)) out.push(`room ${r.id}: its steps do not climb its ${r.sunk_m} m`);
+  }
+  for (const q of p.portals) {
+    if (!WALKED.has(q.kind)) continue;
+    if (q.sill_m > 0.25) out.push(`portal ${q.id} (${q.kind}): a ${q.sill_m} m sill`);
+    if (q.head_m - Math.max(0, q.sill_m) < 1.9) out.push(`portal ${q.id} (${q.kind}): ${(q.head_m - Math.max(0, q.sill_m)).toFixed(2)} m clear`);
+  }
+  for (const s of p.stairs) {
+    const rise = p.levels[s.to.level].floor_m - p.levels[s.from.level].floor_m;
+    const riser = rise / s.risers;
+    if (s.to.level !== s.from.level + 1 || riser > 0.22 + 1e-6 || riser < 0.14 - 1e-6 || s.tread_m < 0.22 - 1e-6) out.push(`stair ${s.id}: ${riser.toFixed(3)} m risers, ${s.tread_m} m treads`);
+  }
+  return out;
+}
 
 test('the mansard face is the generator\'s own (mansard_face_height ported)', (t) => {
   const cases = [];
@@ -158,4 +208,82 @@ test('every 1904 context house walks inside with its census', () => {
   console.log(`${people} people of the census sleep in the ${[...plans.values()].filter((r) => r.ok).length} planned houses; ${answered} openings answered, ${unanswered} not:`);
   for (const [w, c] of [...why].filter(([, c]) => c).sort((a, b) => b[1] - a[1]).slice(0, 8)) console.log(`  ${String(c).padStart(4)}  ${w}`);
   assert.deepEqual(fails, []);
+});
+
+test('the contract refuses what is too low to stand in', () => {
+  const lv = [{ index: 0, floor_m: 0, height_m: 3 }];
+  const room = (id, h) => ({ id, level: 0, kind: 'x', polygon: rect(-2, -2, 2, 2), ceiling: { form: 'flat', height_m: h }, grade: 'reconstructed', sources: [] });
+  const door = (head, sill = 0) => ({ id: 'd', kind: 'street_door', rooms: ['a', 'outside'], edge: [[-0.5, -2], [0.5, -2]], sill_m: sill, head_m: head, grade: 'reconstructed', sources: [] });
+  const base = { schema: 'interior-plan/1', year: 1904, building: 'b', kit: 'k', library: 'l', grade: 'reconstructed', sources: [], levels: lv,
+    footprint: { width_m: 4, depth_m: 4 }, rooms: [room('a', 2.6)], portals: [door(2.1)], stairs: [] };
+  assert.deepEqual(validatePlan(base).errors, []);
+  assert.deepEqual(tooLow(base), []);
+  for (const bad of [
+    { ...base, rooms: [room('a', 2.0)] },
+    { ...base, portals: [door(1.8)] },
+    { ...base, portals: [door(2.2, 0.4)] },
+    { ...base, levels: [{ index: 0, floor_m: 0, height_m: 2.3 }], rooms: [room('a', 2.1)] },
+  ]) {
+    assert.ok(validatePlan(bad).errors.length, `the contract takes ${JSON.stringify(bad.rooms[0].ceiling)} / ${JSON.stringify(bad.portals[0])}`);
+    assert.ok(tooLow(bad).length);
+  }
+});
+
+test('every 1904 carriage house walks in: a carriage floor, stalls, a loft or a coachman\'s room over it, a stair', () => {
+  const fails = [];
+  const kinds = new Map();
+  let answered = 0, unanswered = 0;
+  for (const sh of shells.outbuildings) {
+    const r = coachPlans.get(sh.id);
+    if (sh.id in OB_NOT_AS_DRAWN) { assert.ok(!r.ok, `${sh.id} now plans: take it off OB_NOT_AS_DRAWN`); continue; }
+    if (!r.ok) { fails.push(`${sh.id}: ${r.errors.slice(0, 3).join(' | ')}`); continue; }
+    const p = r.plan;
+    const k = new Set(p.rooms.map((x) => x.kind));
+    for (const x of p.rooms) kinds.set(x.kind, (kinds.get(x.kind) ?? 0) + 1);
+    assert.ok(p.portals.some((x) => x.kind === 'street_door'), `${sh.id}: no way in`);
+    assert.ok(p.rooms.some((x) => x.level === 0 && (x.kind === 'coach_room' || x.kind === 'stable')), `${sh.id}: no carriage floor`);
+    const stall = p.rooms.some((x) => x.kind === 'stall' || (x.kind === 'stable' && x.id !== 'g_stable'));
+    assert.equal(stall, !(sh.id in NO_STALL), `${sh.id}: ${stall ? 'has a stall: take it off NO_STALL' : 'no stall'}`);
+    const over = p.levels.length > 1;
+    assert.equal(over, !(sh.id in NO_LOFT), `${sh.id}: ${over ? 'has a storey over: take it off NO_LOFT' : 'no storey over the carriage floor'}`);
+    if (over) {
+      assert.ok(k.has('hay_loft') || k.has('coachmans_quarters'), `${sh.id}: no loft or coachman's room`);
+      for (let L = 1; L < p.levels.length; L++) assert.ok(p.stairs.some((s) => s.to.level === L), `${sh.id}: no stair to storey ${L}`);
+    }
+    assert.deepEqual(anachronisms(p, banned), [], `${sh.id}: an anachronism`);
+    answered += p.portals.filter((x) => x.exterior).length;
+    unanswered += p.unanswered.count;
+  }
+  const ok = [...coachPlans.values()].filter((r) => r.ok).length;
+  console.log(`1904 carriage houses planned: ${ok} / ${shells.outbuildings.length}; ${answered} openings answered, ${unanswered} not (roof lights, basements, storeys too low)`);
+  console.log(`  rooms: ${[...kinds].sort((a, b) => b[1] - a[1]).map(([kk, n]) => `${n} ${kk}`).join(', ')}`);
+  for (const [id, w] of Object.entries(OB_NOT_AS_DRAWN)) console.log(`  not planned: ${id}: ${w}`);
+  assert.deepEqual(shells.outbuildings_not_exported, [], 'a 1904 carriage house no reader draws');
+  assert.deepEqual(fails, []);
+});
+
+test('nothing planned for 1904 is too low to stand in, and every building the scene enters has a plan', () => {
+  const low = [];
+  for (const [id, r] of [...plans, ...coachPlans]) if (r.ok) for (const w of tooLow(r.plan)) low.push(`${id}: ${w}`);
+  assert.deepEqual(low, []);
+  // every structure the 1904 scene sends people into: planned here, or named with why
+  const LEFT = {
+    glessner_house: 'the authored tier: an interior hand-built for the landmark',
+    house_2000_prairie: 'K16 frame house whose street door is in a front block before a larger body',
+    house_2010_prairie: 'K16 frame house whose street door is in a front block before a larger body',
+    shortall_gregory_house_1638_prairie_front: 'the K16 cottage form, whose openings are not read yet',
+    robbins_house_2126_prairie: 'a district draft that draws no door piece on its walls',
+  };
+  const planned = new Set([...plans].filter(([, r]) => r.ok).map(([id]) => id));
+  const notExported = new Map(shells.not_exported.map((n) => [n.id, n.why]));
+  const missing = [];
+  for (const s of doors.structures) {
+    const id = s.structure;
+    if (planned.has(id)) { assert.ok(!(id in LEFT), `${id} now plans: take it off LEFT`); continue; }
+    if (!(id in LEFT)) { missing.push(id); continue; }
+    assert.ok(notExported.has(id) || id in NOT_AS_DRAWN, `${id}: named as left, but its shell is neither exported nor refused`);
+  }
+  assert.deepEqual(missing, [], 'a building the 1904 scene enters has no plan');
+  console.log(`buildings the 1904 scene enters: ${doors.structures.length}, planned ${doors.structures.filter((s) => planned.has(s.structure)).length}; left:`);
+  for (const [id, w] of Object.entries(LEFT)) console.log(`  ${id}: ${w}`);
 });

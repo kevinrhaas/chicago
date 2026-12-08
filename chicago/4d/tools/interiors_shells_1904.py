@@ -288,6 +288,337 @@ def shell(st: dict, placement: dict | None, back: dict | None) -> dict:
             "not_answered": not_answered}
 
 
+# ---- T-4100: the carriage houses ------------------------------------------------------------
+# Every 1904 carriage house (a structure whose id names a coach house or stable, standing on
+# 1 July 1904) is read from the generator that draws it, into one shell each: its parts with
+# their floors, tops and roofs, and every opening with its edge, sill and head. The frame is
+# the plan's: x across the building, z from its front (the alley face, where the carriage
+# door is) at -depth/2 to its back. Each kit's own frame and the turn into this one are in
+# `frame` on the shell.
+
+WALK_MIN_H = 1.9     # a door a visitor walks through (docs/INTERIORS.md)
+
+
+def _ob_portal(kind: str, sill: float, head: float, floor: float) -> str:
+    """A door on the floor it stands on is walked; one drawn up a wall (a loft or hay door
+    with no stair outside) is seen through, as a hoist door; glass is a window."""
+    if kind in ("door", "carriage", "dutch"):
+        return "street_door" if sill - floor <= 0.25 and head - floor >= WALK_MIN_H else "hoist_door"
+    if kind == "hatch":
+        return "hoist_door"
+    return "window"
+
+
+def k12_shell(st: dict, phase: dict) -> dict:
+    from archetypes import k12_coach_house as K12
+    data = K12.load()
+    var = K12.structure_variant(st, phase, data)
+    d = var.dims
+    W, D, E = d["W"], d["D"], d["E"]
+    G = float(data["parts"]["storeys"]["ground_m"])
+    xz = lambda x, z: [r4(x), r4(-z - D / 2)]   # the alley face (kit z = 0) is the front
+    rf = var.meta["roof"]
+    form = rf.get("form", "gable")
+    roof = {"form": form, "eave_m": r4(E)}
+    if form == "gable":
+        roof.update(ridge_m=r4(E + D / 2 * rf["tan"]), along="x", pitch_deg=r4(rf["pitch_deg"]))
+    else:
+        roof.update(ridge_m=r4(rf["deck_m"]))
+    parts = [{"id": "main", "outline": [xz(-W / 2, 0.0), xz(W / 2, 0.0), xz(W / 2, -D), xz(-W / 2, -D)],
+              "floors_m": [0.0, r4(G)] if E - G > 0.5 else [0.0], "top_m": r4(E), "roof": roof}]
+    v = var.v
+    if v.get("range"):
+        x0, x1 = var.meta["range"]["x"]
+        Dr, yr = var.meta["range"]["depth_m"], var.meta["range"]["height_m"]
+        parts.append({"id": "range", "outline": [xz(x0, 0.0), xz(x1, 0.0), xz(x1, -Dr), xz(x0, -Dr)],
+                      "floors_m": [0.0], "top_m": r4(yr), "roof": {"form": "flat", "eave_m": r4(yr), "ridge_m": r4(yr)}})
+    if v.get("lean_to"):
+        lv, LP = v["lean_to"], data["parts"]["lean_to"]
+        x0, x1, dl, yh = lv["x0"], lv["x1"], lv["depth_m"], lv["high_m"]
+        yl = yh - dl * math.tan(math.radians(LP["pitch_deg"]))
+        parts.append({"id": "lean_to", "outline": [xz(x0, -D), xz(x1, -D), xz(x1, -D - dl), xz(x0, -D - dl)],
+                      "floors_m": [0.0], "top_m": r4(yl), "roof": {"form": "lean", "eave_m": r4(yl), "ridge_m": r4(yh)}})
+    openings = []
+    for o in var.meta["openings"]:
+        fr = var.walls[o["wall"]]["frame"]
+        a, b = fr.P((o["s0"], 0.0, 0.0)), fr.P((o["s1"], 0.0, 0.0))
+        part = "range" if o["wall"].startswith("range") else "lean_to" if o["wall"].startswith("lean_to") else "main"
+        pf = next(q for q in parts if q["id"] == part)["floors_m"]
+        floor = max([f for f in pf if f <= o["sill"] + 0.3] or [0.0])
+        openings.append({"part": part, "wall": f"k12.wall.{o['wall']}", "edge": [xz(a[0], a[2]), xz(b[0], b[2])],
+                         "sill_m": r4(o["sill"]), "head_m": r4(o["head"]), "component": f"k12.{o['kind']}",
+                         "portal": _ob_portal(o["kind"], o["sill"], o["head"], floor)})
+    return {"width_m": r4(W), "depth_m": r4(D), "parts": parts, "openings": openings,
+            "basement": {"depth_m": r4(d["B"]), "why": "the kit's stable basement, under the carriage floor"},
+            "frame": "K12 kit frame (x along the alley, z = 0 on the alley face, -D on the yard face): x = x, z = -z - D/2"}
+
+
+class _Recorder:
+    """Every glass and door surface a draft or frame builder lays, as (mat, bbox (u, v, y))."""
+
+    def __init__(self):
+        self.items = []
+
+    def add(self, mat, pts):
+        us, vs, ys = [q[0] for q in pts], [q[1] for q in pts], [q[2] for q in pts]
+        self.items.append((mat, (min(us), max(us)), (min(vs), max(vs)), (min(ys), max(ys))))
+
+
+def _face_openings(items, rects: dict, floors_of, covered) -> tuple[list, int]:
+    """Glass and door pieces on the walls of a building of rectangles (u0, v0, u1, v1),
+    merged into openings: [(part, side, s0, s1, y0, y1, is_door)], and the pieces on no wall."""
+    found, off = {}, 0
+    for mat, (u0, u1), (v0, v1), (y0, y1) in items:
+        hit = None
+        for pid, (a0, b0, a1, b1) in rects.items():
+            for side, at, thin, (s0, s1), (lo, hi) in (("u0", a0, u1 - u0, (v0, v1), (b0, b1)), ("u1", a1, u1 - u0, (v0, v1), (b0, b1)),
+                                                       ("v0", b0, v1 - v0, (u0, u1), (a0, a1)), ("v1", b1, v1 - v0, (u0, u1), (a0, a1))):
+                c = (u0 + u1) / 2 if side[0] == "u" else (v0 + v1) / 2
+                if thin <= 0.16 and abs(c - at) <= 0.12 and s0 >= lo - 0.05 and s1 <= hi + 0.05 \
+                        and not covered(pid, side, at, (s0 + s1) / 2):
+                    hit = (pid, side, s0, s1)
+                    break
+            if hit:
+                break
+        if not hit:
+            off += 1
+            continue
+        found.setdefault(hit[:2], []).append([hit[2], hit[3], y0, y1, mat == "door"])
+    out = []
+    for (pid, side), xs in sorted(found.items()):
+        xs.sort(key=lambda q: (q[0], q[2]))
+        merged = []
+        for q in xs:
+            for m in merged:
+                if q[0] < m[1] + 0.05 and q[1] > m[0] - 0.05 and q[2] < m[3] + 0.35 and q[3] > m[2] - 0.35:
+                    m[0], m[1], m[2], m[3], m[4] = min(m[0], q[0]), max(m[1], q[1]), min(m[2], q[2]), max(m[3], q[3]), m[4] or q[4]
+                    break
+            else:
+                merged.append(list(q))
+        out.extend((pid, side, *m) for m in merged)
+    return out, off
+
+
+def draft_shell(st: dict, phase: dict) -> dict:
+    from archetypes import prairie_draft as PD
+    from archetypes import prairie_draft_params as PDP
+    params = PDP.from_phase(phase, st)
+    rec = _Recorder()
+    box0, face0 = PD.Mesh.box, PD.Mesh.face
+
+    def box(m, mat, u0, u1, v0, v1, y0, y1, side_mats=None):
+        if mat in ("glass", "door"):
+            rec.add(mat, [(u0, v0, y0), (u1, v1, y1)])
+        return box0(m, mat, u0, u1, v0, v1, y0, y1, side_mats=side_mats)
+
+    def face(m, mat, pts, centre=None):
+        if mat in ("glass", "door"):
+            rec.add(mat, pts)
+        return face0(m, mat, pts, centre)
+
+    PD.Mesh.box, PD.Mesh.face = box, face
+    previous = builtins.sum
+    try:
+        _, facts = PD.build(params, st["id"])
+    finally:
+        PD.Mesh.box, PD.Mesh.face = box0, face0
+        builtins.sum = previous
+    e, plan = params.elevation, params.plan
+    pf = float(e.get("principal_floor_m", 0.0)) if params.kind == "house" else 0.0
+    hs = [float(x) for x in e["storey_heights_m"]]
+    parts_in = [q for q in plan["parts"] if q["role"] != "porch"]
+    rects = {q["id"]: tuple(q["rect"]) for q in parts_in}
+    U0, V0 = min(r[0] for r in rects.values()), min(r[1] for r in rects.values())
+    U1, V1 = max(r[2] for r in rects.values()), max(r[3] for r in rects.values())
+    uc, vc = (U0 + U1) / 2, (V0 + V1) / 2
+    xz = lambda u, v: [r4(v - vc), r4(uc - u)]   # K01's turn: the street (high u) at the front
+
+    def floors(q):
+        n = int(q.get("storeys", params.stories))
+        fl, y = [], pf
+        for k in range(n):
+            fl.append(r4(y))
+            y += hs[min(k, len(hs) - 1)]
+        top = float(q["eave_m"]) if q.get("eave_m") is not None else y
+        return fl, top
+
+    def covered(pid, side, at, mid):
+        for qid, (a0, b0, a1, b1) in rects.items():
+            if qid == pid:
+                continue
+            if side[0] == "u" and a0 - 0.05 <= at <= a1 + 0.05 and b0 + 0.05 < mid < b1 - 0.05:
+                return True
+            if side[0] == "v" and b0 - 0.05 <= at <= b1 + 0.05 and a0 + 0.05 < mid < a1 - 0.05:
+                return True
+        return False
+
+    parts, fl_of = [], {}
+    for q in parts_in:
+        a0, b0, a1, b1 = q["rect"]
+        fl, top = floors(q)
+        fl_of[q["id"]] = fl
+        roof = {"form": q.get("roof", "flat"), "eave_m": r4(top)}
+        if roof["form"] in ("gable", "hip", "hip_steep"):
+            pitch = float(q.get("pitch_deg", e.get("roof_pitch_deg", 40)))
+            roof.update(pitch_deg=r4(pitch), ridge_m=r4(top + min(a1 - a0, b1 - b0) / 2 * math.tan(math.radians(pitch))),
+                        along="x" if (b1 - b0) >= (a1 - a0) else "z")
+        parts.append({"id": q["id"], "role": q["role"], "outline": [xz(a0, b0), xz(a1, b0), xz(a1, b1), xz(a0, b1)],
+                      "floors_m": fl, "top_m": r4(top), "roof": roof})
+    found, off = _face_openings(rec.items, rects, fl_of, covered)
+    openings = []
+    for pid, side, s0, s1, y0, y1, door in found:
+        a0, b0, a1, b1 = rects[pid]
+        at = {"u0": a0, "u1": a1, "v0": b0, "v1": b1}[side]
+        ends = [(at, s0), (at, s1)] if side[0] == "u" else [(s0, at), (s1, at)]
+        floor = max([f for f in fl_of[pid] if f <= y0 + 0.3] or [0.0])
+        openings.append({"part": pid, "wall": f"draft.{pid}.{side}", "edge": [xz(*ends[0]), xz(*ends[1])],
+                         "sill_m": r4(y0), "head_m": r4(y1), "component": "draft.door" if door else "draft.glass",
+                         "portal": _ob_portal("door" if door else "sash", y0, y1, floor)})
+    out = {"width_m": r4(V1 - V0), "depth_m": r4(U1 - U0), "parts": parts, "openings": openings,
+           "frame": "the draft's lot plan (u toward the street, v along it): x = v - v_mid, z = u_mid - u",
+           "not_answered": {"roof_lights": off}}
+    if plan.get("skew_per_m"):
+        out["skew_per_m"] = float(plan["skew_per_m"])
+        out["frame"] += "; drawn before the builder's skew (u' = u - k v), which the plan does not take"
+    return out
+
+
+def k16_frame_shell(st: dict, phase: dict) -> dict:
+    """A whole K16 frame house or outbuilding (`frame_house`): its blocks, and each wall's
+    sash and doors as the record lays them (the kit reads them straight), the doors on the
+    water table's drip cap as `_cased_door` stands them."""
+    from archetypes import k16_timber as K16
+    from archetypes import k06_windows as K06
+    data = K16.load()
+    k6 = {x["id"]: x for x in K06.load()["variants"]}
+    wt = data["trim"]["water_table"]
+    fh = phase["form"]["frame_house"]["value"]
+    y_door = float(fh["foundation_m"]) + wt["height_m"] + wt["cap"]["height_m"]
+    rects = {b["id"]: tuple(b["rect_uv"]) for b in fh["blocks"]}
+    U0, V0 = min(r[0] for r in rects.values()), min(r[1] for r in rects.values())
+    U1, V1 = max(r[2] for r in rects.values()), max(r[3] for r in rects.values())
+    uc, vc = (U0 + U1) / 2, (V0 + V1) / 2
+    xz = lambda u, v: [r4(v - vc), r4(uc - u)]
+    parts, openings = [], []
+    for b in fh["blocks"]:
+        a0, b0, a1, b1 = b["rect_uv"]
+        top = float(b["wall_top_m"])
+        roof = {"form": b["roof"]["kind"], "eave_m": r4(top)}
+        if roof["form"] in ("gable", "hip"):
+            pitch = float(b["roof"]["pitch_deg"])
+            span = (a1 - a0) if b["roof"].get("ridge", "u") == "v" or roof["form"] == "hip" and (a1 - a0) < (b1 - b0) else (b1 - b0)
+            roof.update(pitch_deg=r4(pitch), ridge_m=r4(top + span / 2 * math.tan(math.radians(pitch))))
+        parts.append({"id": b["id"], "outline": [xz(a0, b0), xz(a1, b0), xz(a1, b1), xz(a0, b1)],
+                      "floors_m": [r4(y_door)], "top_m": r4(top), "roof": roof, "open_sides": list(b.get("open") or ())})
+        for w in b["walls"]:
+            O, Uv, L = K16.side_frame(b["rect_uv"], w["side"])
+            at = lambda c: (O[0] + Uv[0] * c, -(O[2] + Uv[2] * c))   # (u, v): glTF (u, y, -v)
+            for win in w.get("windows", []):
+                cw = float(win.get("clear_width_m", k6[win["k06_variant"]]["clear_width_m"]))
+                c = float(win["centre_m"])
+                openings.append({"part": b["id"], "wall": f"k16.{b['id']}.{w['side']}", "edge": [xz(*at(c - cw / 2)), xz(*at(c + cw / 2))],
+                                 "sill_m": r4(win["sill_m"]), "head_m": r4(float(win["sill_m"]) + float(win["clear_height_m"])),
+                                 "component": win["k06_variant"], "portal": "window"})
+            for dr in w.get("doors", []):
+                cw, c = float(dr["clear_width_m"]), float(dr["centre_m"])
+                h = float(dr["clear_height_m"])
+                openings.append({"part": b["id"], "wall": f"k16.{b['id']}.{w['side']}", "edge": [xz(*at(c - cw / 2)), xz(*at(c + cw / 2))],
+                                 "sill_m": r4(y_door), "head_m": r4(y_door + h), "component": "k16.door",
+                                 "portal": _ob_portal("door", y_door, y_door + h, y_door)})
+    return {"width_m": r4(V1 - V0), "depth_m": r4(U1 - U0), "parts": parts, "openings": openings,
+            "frame": "the record's lot plan (u toward the street, v along it): x = v - v_mid, z = u_mid - u; "
+                     "a block's floor is its doors' threshold, the water table's drip cap"}
+
+
+def k16_house(st: dict, phase: dict) -> tuple[dict | None, str | None]:
+    """A K16 frame house as the house plans read it: the block its street door (the east
+    side, toward the street) stands in is the main body, which must be the largest block,
+    since the plans lay a hall and rooms across one rectangular body; every other block it
+    shares a wall with is a wing joined to it. Floors above the door's are read from the
+    window sills, each storey's sill standing over its floor as the ground storey's does."""
+    fh = phase["form"]["frame_house"]["value"]
+    sh = k16_frame_shell(st, phase)
+    y_door = sh["parts"][0]["floors_m"][0]
+    blocks = {b["id"]: b for b in fh["blocks"]}
+    street = [b for b in fh["blocks"] for w in b["walls"] if w["side"] == "east" and w.get("doors")]
+    if not street:
+        return None, "the record draws no street door on its frame blocks"
+    host = street[0]
+    ar = lambda b: (b["rect_uv"][2] - b["rect_uv"][0]) * (b["rect_uv"][3] - b["rect_uv"][1])
+    big = max(fh["blocks"], key=ar)
+    if big is not host:
+        return None, (f"its street door is in a {r4(host['rect_uv'][3] - host['rect_uv'][1])} by "
+                      f"{r4(host['rect_uv'][2] - host['rect_uv'][0])} m front block before a larger body "
+                      f"({big['id']}): the house plans lay their hall and rooms across one rectangular main body")
+    sills = sorted({round(float(x["sill_m"]), 2) for w in host["walls"] for x in w.get("windows", [])})
+    stories = int(phase["form"].get("stories", {}).get("value") or 0)
+    if len(sills) != stories:
+        return None, f"its main body's windows stand at {len(sills)} sill heights for {stories} storeys"
+    off = sills[0] - y_door
+    floors = [r4(y_door)] + [r4(x - off) for x in sills[1:]]
+    parts, joins = [], []
+    for p in sh["parts"]:
+        b = blocks[p["id"]]
+        top = p["top_m"]
+        q = {"id": "main" if b is host else p["id"], "outline": p["outline"], "top_m": top,
+             "floors_m": [f for f in floors if top - f >= 2.2 + 0.3]}
+        if b is not host:
+            q.update(host="main", roof=p["roof"]["form"])
+        parts.append(q)
+    main = next(q for q in parts if q["id"] == "main")
+    xs = [c[0] for c in main["outline"]]; zs = [c[1] for c in main["outline"]]
+    for q in parts:
+        if q is main:
+            continue
+        qx = [c[0] for c in q["outline"]]; qz = [c[1] for c in q["outline"]]
+        for axis, val in (("x", min(xs)), ("x", max(xs)), ("z", min(zs)), ("z", max(zs))):
+            lo_hi = (qx, qz) if axis == "x" else (qz, qx)
+            if not any(abs(c - val) < 0.01 for c in lo_hi[0]):
+                continue
+            span = (zs if axis == "x" else xs)
+            a, b2 = max(min(lo_hi[1]), min(span)), min(max(lo_hi[1]), max(span))
+            if b2 - a < 0.5:
+                continue
+            edge = [[val, r4(a)], [val, r4(b2)]] if axis == "x" else [[r4(a), val], [r4(b2), val]]
+            joins.append({"edge": edge, "host": "main", "part": q["id"], "to_m": r4(min(q["top_m"], main["top_m"])),
+                          "wall": f"k16.{host['id']}.join.{q['id']}"})
+    rename = {host["id"]: "main"}
+    openings = [{**o, "part": rename.get(o["part"], o["part"])} for o in sh["openings"]]
+    rf = host["roof"]
+    roof = {"form": rf["kind"], "eave_m": r4(float(host["wall_top_m"]))}
+    roof.update({k: v for k, v in sh["parts"][[b["id"] for b in fh["blocks"]].index(host["id"])]["roof"].items() if k in ("pitch_deg", "ridge_m")})
+    return ({"id": st["id"], "name": st.get("name", st["id"]), "archetype": st["archetype"], "phase": phase["id"],
+             "material": "frame", "stories": stories, "width_m": sh["width_m"], "depth_m": sh["depth_m"],
+             "door_floor_m": r4(y_door), "parts": parts, "joins": joins, "openings": openings, "back_door": None,
+             "roof": roof, "not_answered": {"bays": 0, "roof_lights": 0}, "frame": sh["frame"]}, None)
+
+
+OUTBUILDING = ("coach_house", "stable")
+OB_READERS = {"k12_coach_house": k12_shell, "prairie_draft": draft_shell}
+
+
+def outbuildings() -> tuple[list, list]:
+    out, skipped = [], []
+    for path in sorted((ROOT / "data" / "structures").glob("*.json")):
+        if not any(w in path.stem for w in OUTBUILDING):
+            continue
+        st = json.loads(path.read_text())
+        ps = [q for q in st.get("phases", ()) if covers(q, DAY)]
+        if not ps:
+            continue
+        phase = ps[-1]
+        reader = OB_READERS.get(st["archetype"])
+        if st["archetype"] == "k16_timber" and "frame_house" in (phase.get("form") or {}):
+            reader = k16_frame_shell
+        if reader is None:
+            skipped.append({"id": st["id"], "archetype": st["archetype"], "why": f"no reader for the {st['archetype']} generator"})
+            continue
+        sh = reader(st, phase)
+        out.append({"id": st["id"], "name": st.get("name", st["id"]), "archetype": st["archetype"], "phase": phase["id"],
+                    "kind": "carriage_house", **sh})
+    return out, skipped
+
+
 def build_all() -> dict:
     doors = json.loads(DOORS.read_text())
     places = {s["structure"]: s.get("placement") for s in doors["structures"]}
@@ -302,15 +633,35 @@ def build_all() -> dict:
         if sid in AUTHORED:
             others.append({"id": sid, "archetype": st["archetype"], "why": "an authored landmark, hand-built: its interior is the authored tier's"})
             continue
+        if st["archetype"] == "k16_timber" and "frame_house" in (phase_1904(st).get("form") or {}):
+            h, why = k16_house(st, phase_1904(st))
+            if h:
+                houses.append(h)
+            else:
+                others.append({"id": sid, "archetype": st["archetype"], "why": why})
+            continue
+        if st["archetype"] == "prairie_draft":
+            n_door = sum(o["portal"] != "window" for o in draft_shell(st, phase_1904(st))["openings"])
+            others.append({"id": sid, "archetype": st["archetype"],
+                           "why": f"a district draft house whose draft draws {n_door} door pieces on its walls: its doors stand only "
+                                  f"in the scene's door list, which this tool does not set on a draft's walls yet"})
+            continue
+        if st["archetype"] == "k16_timber":
+            others.append({"id": sid, "archetype": st["archetype"],
+                           "why": "drawn by the K16 cottage form (body, gable, wing wall, porch, tower), whose openings this tool does not read yet"})
+            continue
         if st["archetype"] != "k01_frontage":
             others.append({"id": sid, "archetype": st["archetype"],
                            "why": f"drawn by the {st['archetype']} generator, whose openings this tool does not read yet"})
             continue
         houses.append(shell(st, places[sid], backs.get(sid)))
+    obs, ob_skipped = outbuildings()
     return {"schema": "interior-shells/1", "year": 1904, "ticket": "T-4100",
             "generated_by": "tools/interiors_shells_1904.py",
+            "outbuildings": obs, "outbuildings_not_exported": ob_skipped,
             "doc": "What the 1904 house plans answer: each census house's walls, openings, floors and joins as the "
-                   "K01 generator draws them, in the plan frame (x = v - W/2, z = D/2 - u). GENERATED; do not hand-edit.",
+                   "K01 generator draws them, in the plan frame (x = v - W/2, z = D/2 - u), or the K16 kit a frame house; and each 1904 "
+                   "carriage house as the K12 kit, the district draft or the K16 kit draws it. GENERATED; do not hand-edit.",
             "houses": houses, "not_exported": others}
 
 
@@ -331,7 +682,8 @@ def main(argv=None) -> int:
     OUT.write_text(text)
     d = json.loads(text)
     print(f"interiors_shells_1904: wrote {OUT.relative_to(ROOT)} ({len(d['houses'])} houses, "
-          f"{len(d['not_exported'])} not exported)")
+          f"{len(d['not_exported'])} not exported; {len(d['outbuildings'])} carriage houses, "
+          f"{len(d['outbuildings_not_exported'])} not exported)")
     return 0
 
 
