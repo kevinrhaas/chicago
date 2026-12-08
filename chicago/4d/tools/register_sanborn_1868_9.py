@@ -163,7 +163,7 @@ def register_sheet(sheet, plan, fit_spec, rms_limit):
         "checks": check_points,
     }
     if check_points:
-        fit["check_rms_m"] = round(math.sqrt(sum(p["residual_m"] ** 2 for p in check_points) / len(check_points)), 2)
+        fit["check_rms_m"] = round(math.sqrt(math.fsum(p["residual_m"] ** 2 for p in check_points) / len(check_points)), 2)
     return fit, None
 
 
