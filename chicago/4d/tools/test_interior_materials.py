@@ -41,6 +41,7 @@ class AlbedoGate(unittest.TestCase):
         refused, measured = M.gate(self.lib)
         self.assertEqual(refused, [])
         self.assertEqual(set(measured), {m['id'] for m in M.live(self.lib)})
+        self.assertEqual(M.master_faults(self.lib), [])
         self.assertEqual(M.output_faults(self.lib, measured), [])
 
     def test_every_ticket_material_has_a_calibrated_range(self):
@@ -139,13 +140,22 @@ class AlbedoGate(unittest.TestCase):
 
     def test_a_candidate_is_named_by_its_page_and_says_whether_its_licence_was_read(self):
         lib = copy.deepcopy(self.lib)
-        cands = [m for m in lib['materials'] if m.get('candidate')]
-        self.assertTrue(cands)
-        for m in cands:
-            self.assertEqual(m['status'], 'pending', m['id'])
-            self.assertIsNone(m.get('source'), m['id'])
-        cands[0]['candidate']['url'] = 'https://example.com/a/' + cands[0]['candidate']['asset']
-        del cands[-1]['candidate']['license_read']
+        for m in lib['materials']:
+            if m.get('candidate'):
+                self.assertEqual(m['status'], 'pending', m['id'])
+                self.assertIsNone(m.get('source'), m['id'])
+        # The committed library may hold no candidate (each is promoted once its page is read),
+        # so the check is shown on one put on a pending material here.
+        ms = {m['id']: m for m in lib['materials']}
+        pending = next(m for m in lib['materials'] if m['status'] == 'pending')
+        pending['candidate'] = {'site': 'ambientcg', 'asset': 'TestScan001',
+                                'url': 'https://ambientcg.com/view?id=TestScan001', 'license_read': False}
+        self.assertEqual(M.library_faults(lib), [])
+        ms['brick']['candidate'] = dict(pending['candidate'])
+        self.assertTrue(any('brick: live, yet it still names a candidate' in f for f in M.library_faults(lib)))
+        del ms['brick']['candidate']
+        pending['candidate']['url'] = 'https://example.com/a/' + pending['candidate']['asset']
+        del pending['candidate']['license_read']
         faults = M.library_faults(lib)
         self.assertTrue(any('candidate is not a Poly Haven or ambientCG asset page' in f for f in faults), faults)
         self.assertTrue(any('whether its licence was read' in f for f in faults), faults)
@@ -159,6 +169,19 @@ class AlbedoGate(unittest.TestCase):
             lib = copy.deepcopy(self.lib)
             write = lambda: (root / 'interiors' / 'materials' / 'library.json').write_text(json.dumps(lib))  # noqa: E731
             write()
+            # the committed library's derived materials need their originals, which are kept out of the tree
+            if any(isinstance((m.get('source') or {}).get('treat'), dict) for m in lib['materials']):
+                with self.assertRaises(SystemExit):
+                    M.derive(orig, root)
+            # each made a candidate again (its page unread): nothing is written
+            for m in lib['materials']:
+                src = m.get('source') or {}
+                if isinstance(src.get('treat'), dict):
+                    m.update(status='pending', pending='a candidate in this test', source=None,
+                             candidate={k: src[k] for k in ('site', 'asset', 'url', 'treat')} | {'license_read': False})
+                    m.pop('maps')
+            write()
+            self.assertEqual(M.library_faults(lib), [])  # brick and cast iron read where they stand
             self.assertEqual(M.derive(orig, root), [])  # candidates only: nothing is written
             self.assertFalse((root / 'assets').exists())
             pine = next(m for m in lib['materials'] if m['id'] == 'pine_boards')
