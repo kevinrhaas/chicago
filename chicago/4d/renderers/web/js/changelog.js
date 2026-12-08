@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3664, ts: '2026-12-08T21:21:12.497Z', date: 'Dec 8, 2026, 3:21 PM CT', title: 'Nothing to see yet: every room is furnished', kind: 'chore',
+    items: [
+      'Every room of a planned interior gets period furniture by rule, each piece graded and its basis named.',
+      'Furniture keeps doors, stairs and walking routes clear, and a room\'s lamps hang apart, not in one spot.',
+    ] },
   { v: 3663, ts: '2026-12-08T20:57:17.147Z', date: 'Dec 8, 2026, 2:57 PM CT', title: 'Nothing to see yet: stepping through doors into rooms', kind: 'chore',
     items: [
       'With ?interiors=1 in 1871, a door within 40 m is made ready before you reach it.',
