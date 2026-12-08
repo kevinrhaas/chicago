@@ -45,7 +45,7 @@ export const WAINSCOT_M = 0.9;
 export const STAIR_CLASS = 'grained_wood';
 export const WELL_CLASS = 'lime_plaster';
 /** Surface kinds, written per triangle only when a job asks for `debug` (the tests). */
-export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6, sash: 7, dressing: 8 };
+export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6, sash: 7, dressing: 8, trim: 9 };
 /** T-4071: the walls of a finished room, which take a casing and a stool round a window. */
 const FINE_WALLS = new Set(['lime_plaster', 'lime_plaster_painted', 'wallpaper', 'grained_wainscot_plaster']);
 
@@ -450,7 +450,9 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
  *             a level under the roof; without it such a ceiling is drawn flat.
  *   finishes  { kind: { floor, walls, ceiling, windows } } from the room library (finishesOf).
  * Answers also `daylight` (T-4071): the panes of every outside window and the floors and walls
- * of the rooms they light, for daylight.mjs; null where no room has an outside window.
+ * of the rooms they light, for daylight.mjs; null where no room has an outside window. And
+ * `windows`: each outside window as drawn (its edge, sill, spring and crown, head, lights,
+ * meeting rail, the panes its bars make and its dressing), which the critic reads.
  *   debug     also answer a surface tag per triangle (TAG), for the tests.
  */
 export function assembleInterior({ plan, template = null, finishes = {}, debug = false }) {
@@ -464,6 +466,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   // T-4071: each outside window's glazing as the town paints it, and what the sun can reach
   const glazings = windowsOf(plan, template);
   const daylight = { panes: [], receivers: [] };
+  const windows = [];
   for (const r of plan.rooms) {
     const lv = levels[r.level];
     if (lv.roof !== undefined && !template) notes.push(`room ${r.id}: no template given, its ceiling under the roof is drawn flat`);
@@ -532,9 +535,14 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
             dressing: finishes?.[r.kind]?.windows ?? null, seed: `${plan.building ?? ''}/${o.id}`,
-            tags: { sash: TAG.sash, dressing: TAG.dressing, glass: TAG.glass, wall: TAG.wall },
+            tags: { sash: TAG.sash, trim: TAG.trim, dressing: TAG.dressing, glass: TAG.glass, wall: TAG.wall },
+            clear: clearOf(plan.slots, r.id, p, d, inward, y0),
           });
           strips = subtractConvex(strips, w.cut);
+          windows.push({ portal: o.id, room: r.id, level: L, exterior: o.exterior ?? null, kind: ex?.kind ?? 'plain',
+            edge: [at(u0), at(u1)].map(([x, z]) => [round3(x), round3(z)]), sill_m: round3(w.form.sill), crown_m: round3(w.form.crown),
+            spring_m: round3(w.form.spring), head: w.form.head, lights: w.form.lights, meeting: w.form.meeting, panes: w.lights,
+            dressed: w.dressed });
           for (const pane of w.panes) daylight.panes.push({ room: r.id, level: L, window: o.id, n: inward,
             pts: pane.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }) });
           continue;
@@ -588,7 +596,37 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   const classes = B.finish();
   // the daylight's panes and receivers only where a window lets the sun in (daylight.mjs)
   const sun = daylight.panes.length ? { panes: daylight.panes, receivers: daylight.receivers.filter((x) => daylight.panes.some((q) => q.room === x.room)) } : null;
-  return { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes, daylight: sun };
+  return { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes, daylight: sun, windows };
+}
+
+const round3 = (v) => Math.round(v * 1000) / 1000 + 0;
+
+/**
+ * T-4071: whether a box along a wall is clear of the furniture of a room (T-4073's slots), for
+ * window.mjs. The wall runs from `p` along `d`, `n` into the room, its floor at y0; the box is u
+ * from ua to ub along it, v from va to vb up it, and from the wall to w out from it. A standing
+ * piece fills its footprint from its floor to its height; a hung one is taken to fill its
+ * height either side of where it is mounted, since the kit does not say which point that is.
+ * A flat piece (a mat) is never in the way.
+ */
+export function clearOf(slots, roomId, p, d, n, y0) {
+  const boxes = [];
+  for (const s of slots ?? []) {
+    if (s.room !== roomId || !(s.height_m > 0.03) || !s.footprint) continue;
+    const f = (s.facing_deg * Math.PI) / 180, fn = [Math.cos(f), Math.sin(f)], fu = [-fn[1], fn[0]];
+    const [w, dd] = s.footprint, us = [], ws = [];
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x = s.at[0] + fu[0] * a * w / 2 + fn[0] * b * dd / 2, z = s.at[1] + fu[1] * a * w / 2 + fn[1] * b * dd / 2;
+      us.push((x - p[0]) * d[0] + (z - p[1]) * d[1]);
+      ws.push((x - p[0]) * n[0] + (z - p[1]) * n[1]);
+    }
+    const base = (s.floor_m ?? y0) - y0;
+    const v = s.anchor === 'hung' ? [base + (s.mount_m ?? 1.5) - s.height_m, base + (s.mount_m ?? 1.5) + s.height_m] : [base, base + s.height_m];
+    boxes.push({ u: [Math.min(...us), Math.max(...us)], w: [Math.min(...ws), Math.max(...ws)], v });
+  }
+  const E = 1e-3;
+  return (ua, ub, va, vb, w) => !boxes.some((b) => b.u[0] < ub - E && b.u[1] > ua + E && b.v[0] < vb - E && b.v[1] > va + E
+    && b.w[0] < w - E && b.w[1] > E);
 }
 
 /** Draw calls, multi-draw entries, triangles, vertices and bytes of an assembled interior. */

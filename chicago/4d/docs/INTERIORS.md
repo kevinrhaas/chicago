@@ -68,7 +68,8 @@ portal inside, or a portal that is not where the opening is drawn.
 and `tools/test_interiors_plan.mjs` holds them to the generator's answers for every kit
 template. `exteriorOpenings(template, building)` lists every bay of every storey with its
 kind and its edge, so every window seen from the street has its window inside, every shop
-front its glass and every door its doorway.
+front its glass and every door its doorway. Since T-4071 a window's or a shop front's edge,
+sill and head are the glass its atlas cell paints (`GLASS_PX`, below), not a nominal size.
 
 ## The anachronism gate (T-4057)
 
@@ -164,7 +165,7 @@ Every kit is now planned by exactly one generator, and `tools/test_interiors_wor
 holds that.
 
 **What the contract asks of an opening.** A window or hoist door is only seen through, so
-it answers whatever the outside draws, down to the 0.27 m windows of a narrow shed. A door
+it answers whatever the outside draws, down to the 0.28 m glass of a small dormer (T-4071). A door
 a visitor walks through must be at least 0.58 m wide with a head of at least 1.9 m.
 Where the outside draws a building's doors smaller than that, the building cannot be
 entered and is not planned. Until T-4102 that was 1,218 low stables (door heads drawn from
@@ -437,7 +438,8 @@ copy of the plan. The same plan gives the same bytes on either path.
 - **Materials.** A room's finishes in the room library pick the class: `pine_boards`,
   `lime_plaster`, `wallpaper_ground`, `grained_wood` (stairs, and a counting room's wainscot to
   0.9 m), `brick`, `glass` (`cast_iron` waits for shop-front columns). These are T-4063's
-  library ids; the colours and textures are T-4063's.
+  library ids; the colours and textures are T-4063's. `textile` (a window's blind and
+  curtains, T-4071) is not in that library yet and is drawn a flat linen colour.
 - **Draw calls.** One per class present, so four to six a building. Each class's geometry
   is one part per level, an entry of its multi-draw, which `showLevels` hides whole; a GL
   without multi-draw issues one draw per entry, so entries are held to the budget too.
@@ -455,7 +457,8 @@ Lake Street between State and Dearborn, stands for it), every other shop block f
 Street, and 24 buildings of every 1871 kit, and holds each to that budget, to its openings
 cut, its wells open and its floors' area, and the worker to the main thread's bytes.
 At 2026-12-08 the slice building is 6 draw calls (15 entries), 764 triangles and 59 KiB,
-about 10 ms to assemble; the largest of any kit, a six-storey commercial_6, is 6 draw calls
+about 10 ms to assemble (with its windows drawn from inside, T-4071: 7 draw calls, 18
+entries, 2,123 triangles and 152 KiB); the largest of any kit, a six-storey commercial_6, is 6 draw calls
 (30 entries) and 206 KiB. Geometry is a small part of a building's 25 MiB: textures (T-4063)
 and furniture (T-4073) will spend the rest. A tall building's entries grow with its levels, so
 a hotel's floors (T-4089) will want portal culling (T-4069) to draw only the levels in view.
@@ -600,6 +603,78 @@ the door stands over no landing and cannot be climbed to; its back door takes th
 The test names it and lets no other kind through; centring the stoop under the door is the
 generator's to do.
 
+## Windows from inside (T-4071)
+
+The ticket: "Sashes, muntins and period glass seen from inside; blinds, shutters and curtains
+by room kind; daylight falling through them at the scene's hour; the real street beyond."
+Acceptance: "Every window of the slice reads correctly from both sides in the critic anchors."
+
+- **The street's window.** The town paints each window in its bay's atlas cell
+  (`italianate_window`, `italianate_shop`, `front_cell` and `make_atlas` in
+  `generators/city_context_emit.py`), and the bay's face shows the whole cell less its gutter.
+  `GLASS_PX` in `interiors/lib/exterior.mjs` records each painted glass of the window, second
+  window and shop cells of the four families in the cell's pixels: its jambs, its crown, where
+  an arched head springs, its sill, its head (flat, segmental or round), its lights and whether
+  the bar across the middle is a double-hung sash's meeting rail. `exteriorOpenings` (and the
+  dormers and gable windows of `roofOpenings`) give each window that edge, sill and head, scaled
+  with its bay and storey, and its `glazing`. So the plan's window is where the street sees the
+  glass, to the centimetre.
+- **The room's window** (`interiors/lib/window.mjs`, drawn by `assemble.mjs` in every outer
+  wall's window): the opening cut to the painted outline, square or arched; a reveal lining its
+  edge; the sash (stiles, rails, glazing bars, a thicker meeting rail) to the painted lights,
+  two-over-two, six-over-six, a four-light sash, or a shop's two plates on an iron mullion; the
+  glass behind it; and in a plastered or papered room a grained casing, a stool and an apron.
+  The plan's walls have no thickness and the town's face stands at the wall, so everything
+  stands in the room, within 6 cm of the face. A window between two rooms, or one whose outside
+  is not a kit's (1812, 1835, 1904), keeps a plain sash of one light: those outsides are not
+  read yet. The sizes of the sash's members are ours, at a period sash's proportions; no record
+  gives them.
+- **Dressing by room kind.** A kind's `windows` in `interiors/library/rooms-1871.json` names its
+  dressing: a holland blind on a roller, let down a seeded share of the way within the kind's
+  range (sales and counting rooms, offices, upper rooms, stair halls, kitchens, attic chambers),
+  with curtains drawn back to either side from a pole as well in a house's hall, parlor,
+  sitting and dining rooms and chambers; or inside board
+  shutters folded back in leaves no wider than 0.24 m (back stores, lofts, stable and warehouse
+  floors). A garret, a work floor, a tack room or a basement store has none, and a shop front is
+  never dressed. The choices are reconstructed, as the rooms are (L-interiors-generated-4055).
+- **Clear of the furniture.** T-4073 keeps a piece taller than a window's sill 0.3 m off it,
+  and the dressing stands no more than 0.28 m beside it. Where a piece does stand there (a low
+  chest under a sill, a manger or stall that may stand before a window, a hoist tackle hung
+  beside one), the dressing and trim yield: the stool and apron are left off, curtains stop at
+  the sill or are not hung, a blind or shutters are not drawn. Only the window itself stands
+  where a stall or manger does.
+- **Glass.** T-4063's glass is pending its licence (no CC0 scan of window glass has been found),
+  so the `glass` class stays the flat, faintly green, translucent placeholder T-4068 draws, and
+  nothing is invented for it. A window reads from inside by its sash, bars, head and dressing,
+  not by its glass; the street beyond is the town itself, seen through it.
+- **Daylight.** `assemble.mjs` answers `daylight`: the glass between the bars and under the
+  blind of every outside window, and the floors and walls of the rooms they light.
+  `interiors/lib/daylight.mjs sunPatches` carries each pane along the sun's direction onto those
+  surfaces and clips it to them, so a room's sunlight comes in by its windows. It draws no
+  shadow of the furniture, a partition of an L-shaped room or the buildings across the street.
+  The page does not draw the patches yet: drawing them needs the rooms kept from the sun's
+  light but by their windows, a change to the renderer's lighting left for its own ticket.
+- **Both sides.** `windowViews` in `interiors/lib/critic.mjs` reads each window from the street
+  (the painted opening) and from the room (the window `assemble.mjs` drew), and `checkAnchors`
+  lists at each anchor the windows of the rooms it stands in and looks into, and refuses a
+  window no anchor sees or one whose two sides differ. `node tools/critic_interiors.mjs` prints
+  them and the blank score sheet carries them, so the critic judges each window against the
+  window the town paints.
+
+`tools/test_interiors_windows.mjs` runs the generator's own atlas code and reads every painted
+glass back (its jambs, sill and crown within the 2 px a sash member is painted over the glass,
+its head's curve within 1.5 px, its lights and meeting rail); casts rays across every window of
+the slice (open inside its outline, wall just outside it); holds the dressing and trim of 34
+furnished plans (the slice and two buildings of every 1871 kit) clear of every piece; checks
+the sun's patches; and prices it. At 2026-12-08 the slice's 14 windows (two shop fronts, three
+two-over-two flat-headed second windows on the first floor, nine segmental two-over-two windows
+above and at the back) all read alike from both sides, each seen from an anchor. The slice is 7
+draw calls and 2,123 triangles (glass 73, textile 84), 152 KiB, assembled in about 4 ms on the
+worker (about 14 ms at the phone stand-in's 4x CPU throttle); its sun patches, recomputed only
+when the hour moves the sun, take about 2 ms at 4x against the frame governor's 18.3 ms. The
+GPU's share is not measured here (no browser), and no frame has been scored: the scored pass
+is T-4075's.
+
 ## The 1904 Prairie Avenue houses (T-4100)
 
 The houses the 1904 doors lead into are not kit templates: each K01 frontage house is drawn
@@ -700,11 +775,12 @@ at least 8.0 with no axis under 7, in at most four iterations. `interiors/lib/cr
 the axes, each with what it asks of a room (atmosphere indoors is the depth of a deep shop and
 the street bright through its glass, not fog).
 
-- **Anchors.** `interiors/critic/anchors-1871.json` stands six cameras in the slice building
+- **Anchors.** `interiors/critic/anchors-1871.json` stands nine cameras in the slice building
   (`context1871_core_0108_006_n_r03`) in its plan's frame (`at` = [x, z]; `yaw_deg` 0 looks at
   the front wall, 90 toward +X; eye 1.6 m): the sales room from the street door and toward its
-  glass, the back store, the first-floor stair hall and front office, and the second-floor rooms
-  through their sliding doors. Each is checked against the generated plan: inside its room,
+  glass, the back store, the first-floor stair hall and front office, the second-floor rooms
+  through their sliding doors, and (T-4071) the second-floor front room and the two lofts at the
+  back, so that every window of the slice is seen from inside. Each is checked against the generated plan: inside its room,
   0.4 m clear of every wall, off every flight and well, 0.2 m of headroom over the eye, and a
   view at least 2 m deep, followed through open portals until a wall, a closed door or glass
   stops it. Together they stand on every storey and in daylight. `anchorPose` carries an anchor

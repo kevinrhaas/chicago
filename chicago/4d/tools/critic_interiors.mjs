@@ -19,7 +19,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { generatePlan } from '../interiors/lib/generate.mjs';
-import { checkAnchors, checkReferences, anchorPose, blankScoresheet, checkScoresheet, verdict } from '../interiors/lib/critic.mjs';
+import { checkAnchors, checkReferences, anchorPose, blankScoresheet, checkScoresheet, verdict, windowViews } from '../interiors/lib/critic.mjs';
+import { formOf } from '../interiors/lib/exterior.mjs';
+import { finishesOf } from '../interiors/lib/assemble.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -44,7 +46,9 @@ const sources = new Map(references.references
   .map((r) => [r.source_id, read(`data/sources/${r.source_id}.json`)]));
 
 const problems = [...checkReferences(references, { sources, indexed, rights }).errors];
-const anchors = checkAnchors(plan, anchorsDoc, references);
+// T-4071: every window from the street and from the room, and the anchors that see it
+const views = windowViews(plan, formOf(kit.templates.find((t) => t.id === building.kit), building), finishesOf(library));
+const anchors = checkAnchors(plan, anchorsDoc, references, { views });
 problems.push(...anchors.errors);
 
 console.log(`interior critic anchors — ${plan.building} (${plan.kit}, ${plan.year}), plan ${planDigest.slice(0, 12)}, `
@@ -53,7 +57,8 @@ for (const a of anchorsDoc.anchors) {
   const r = anchors.anchors.find((x) => x.id === a.id)?.readings;
   const p = r ? anchorPose(building, plan, a, anchorsDoc.eye_m) : null;
   console.log(`  ${a.id.padEnd(28)} ${p ? `e ${p.local_e} n ${p.local_n} yaw ${p.yaw_deg}° eye +${p.eye_m_above_base} m` : 'does not stand'}`
-    + `${r ? `  sees ${r.sight.depth_m} m to a ${r.sight.ends} through ${r.sight.rooms.join(' > ')}` : ''}`);
+    + `${r ? `  sees ${r.sight.depth_m} m to a ${r.sight.ends} through ${r.sight.rooms.join(' > ')}` : ''}`
+    + `${r?.seen_windows?.length ? `; windows ${r.seen_windows.map((w) => w.portal).join(' ')}` : ''}`);
 }
 
 const out = value('--out');

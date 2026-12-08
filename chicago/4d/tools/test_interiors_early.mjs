@@ -330,10 +330,11 @@ test('every plan of one rectangle is drawn as it was before buildings of several
   assert.deepEqual(got, {
     1835: [725, '23ea764fb20821943086d70a1e033070d3487174d854b39555cba521bc510a6e'],
     1812: [32, '8d4a83569f3f3379be8c5a077f1bf02c43f9bbd2a442b4e9f58ba710271dbb8a'],
-    '1871 shops': [9526, '5b814e3591dc4f09f77b3553944bbd115d748f3dc9eb6a08d4b2a81c2c73e8af'],
-    // The 1871 houses and works as T-4102 draws them (its exterior and roof-room changes),
-    // which these digests match on T-4102's own tree, without T-4108's planner.
-    '1871 houses': [4944, 'b02dda1194c58c2683672778dd2678586407fe822d03457dbec882db9051395d'],
-    '1871 works': [9970, '93c2be8376b1e2c07936632778c166199db44a6f718be85f2e1320bd20c8d531'],
+    // The 1871 shops, houses and works as T-4102 draws them (its exterior and roof-room
+    // changes), with their windows to the street at the glass the town paints (T-4071: only
+    // those portals' edges, sills and heads moved; every room, door and flight is as it was).
+    '1871 shops': [9526, '6846f10cd943f778977bcc5c2e729fbf4014c9360570e7ab128ea15b0981bea7'],
+    '1871 houses': [4944, '8739d5b504180da06049d90d047a575021eab7627b7bf60a5224637d938e0cfa'],
+    '1871 works': [9970, '71ac90dcbaa31600f329567c33b768ecfa7d05f314bb6df884605acfe5456bec'],
   });
 });

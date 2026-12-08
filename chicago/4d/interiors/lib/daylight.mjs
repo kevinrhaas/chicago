@@ -1,9 +1,9 @@
 // T-4071: the sun through a window. The patches of sunlight a room's windows let fall on its
 // floor and walls at the scene's hour: each pane of glass (window.mjs, between the bars, under
 // the blind) is carried along the sun's direction onto every floor piece and wall strip of its
-// room (assemble.mjs `daylight`) and clipped to it. The page draws the patches over the room
-// with the sun on and the rooms themselves with it off (interior-windows.js), so the light in a
-// room comes in by its windows and nowhere else.
+// room (assemble.mjs `daylight`) and clipped to it, so the sunlight in a room comes in by its
+// windows and nowhere else. The page does not draw the patches yet: that needs the rooms kept
+// from the sun's light but through them, a change to the renderer's lighting of its own.
 //
 // What it does not do: the shadow of anything in the room (furniture, a stair, a partition in an
 // L-shaped room), of the window's own lining, or of the buildings across the street; the sky's

@@ -4,7 +4,7 @@
   "building": "context1871_core_0108_006_n_r03",
   "kit": "commercial_3",
   "eye_m": 1.6,
-  "note": "T-4061: fixed indoor camera anchors for the slice building (the three-storey attached commercial_3 on the north side of Lake Street between State and Dearborn that stands for T-4075's slice), in the plan's own frame: at = [x, z] metres, x across the width, z from the front wall (-depth/2) to the back; yaw_deg 0 looks at the front wall (-Z), 90 toward +X, clockwise seen from above; pitch_deg up from level. interiors/lib/critic.mjs checks each against the generated plan (inside its room, 0.4 m clear of every wall, off every flight and well, headroom over the eye, a view at least 2 m deep) and carries it into the town's frame by the building's placement. Six anchors: the protocol's five, and one more so that every storey is stood on.",
+  "note": "T-4061: fixed indoor camera anchors for the slice building (the three-storey attached commercial_3 on the north side of Lake Street between State and Dearborn that stands for T-4075's slice), in the plan's own frame: at = [x, z] metres, x across the width, z from the front wall (-depth/2) to the back; yaw_deg 0 looks at the front wall (-Z), 90 toward +X, clockwise seen from above; pitch_deg up from level. interiors/lib/critic.mjs checks each against the generated plan (inside its room, 0.4 m clear of every wall, off every flight and well, headroom over the eye, a view at least 2 m deep) and carries it into the town's frame by the building's placement. Six anchors: the protocol's five, and one more so that every storey is stood on. T-4071 adds three (the second-floor front room and both lofts), so that every window of the slice is seen from inside, beside the same window as the town paints it.",
   "anchors": [
     {
       "id": "sales_from_door",
@@ -77,6 +77,42 @@
       "pitch_deg": 0,
       "brief": "Seeing from one room into the next: a windowless pair of upper rooms under lamp light, joined by sliding doors.",
       "references": ["vaux_1857_rooms", "beecher_stowe_1869_household"]
+    },
+    {
+      "id": "upper_front",
+      "label": "The second-floor front room, looking at its three windows over Lake Street",
+      "room": "f2_front",
+      "kind": "upper_room",
+      "level": 2,
+      "at": [0, -12.3],
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "brief": "T-4071: the top storey's windows from inside, their sashes, bars and blinds against the street, the same windows the town paints on the front.",
+      "references": ["vaux_1857_rooms", "beecher_stowe_1869_household"]
+    },
+    {
+      "id": "loft_first",
+      "label": "The first-floor loft at the back, looking at its alley window beside the hoist door",
+      "room": "f1_back",
+      "kind": "loft",
+      "level": 1,
+      "at": [-1.2, 12.0],
+      "yaw_deg": 207,
+      "pitch_deg": 0,
+      "brief": "T-4071: a working loft's window from inside, shutters folded back, the alley beyond; the window the town paints on the back wall.",
+      "references": ["cummings_miller_1865_interior_details", "woodward_1869_working_details"]
+    },
+    {
+      "id": "loft_second",
+      "label": "The second-floor loft at the back, looking at its other alley window",
+      "room": "f2_back",
+      "kind": "loft",
+      "level": 2,
+      "at": [1.2, 12.0],
+      "yaw_deg": 153,
+      "pitch_deg": 0,
+      "brief": "T-4071: the top loft's window from inside, under its joists, the window the town paints on the back wall.",
+      "references": ["cummings_miller_1865_interior_details", "woodward_1869_working_details"]
     }
   ]
 }

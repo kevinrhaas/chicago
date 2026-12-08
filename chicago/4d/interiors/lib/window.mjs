@@ -152,12 +152,19 @@ export const PLAIN = { head: 'flat', lights: [1, 1], meeting: false, kind: 'plai
  *   sashClass                            the class the sash is drawn in
  *   dressing                             the room kind's `windows` ({ blind: [lo, hi], curtains }) or null
  *   seed                                 a string the window's seeded choices hang on
- *   tags                                 { sash, dressing, glass, wall }
+ *   tags                                 { sash, trim, dressing, glass, wall }
+ *   clear(ua, ub, va, vb, w)             whether the box along the wall from ua to ub, va to vb up
+ *                                        it and w out from it is clear of the room's furniture
+ *                                        (T-4073's slots); the trim and the dressing yield to a
+ *                                        piece standing or hung there, the window itself does not
  * Answers { cut: the outline to cut from the wall (u, v), panes: the glass the sun can pass, in
- * (u, v), dressed: what hangs in it }.
+ * (u, v), dressed: what hangs in it, lights: the panes the bars divide the glass into, form: the
+ * head, lights and meeting rail it was drawn to, with its sill, spring and crown (v) }.
  */
 export function drawWindow(ctx) {
   const { put, p, d, n, y0, u0, u1, sill, head, top, glazing = PLAIN, wallClass, fine, sashClass, dressing, seed, tags } = ctx;
+  const clear = ctx.clear ?? (() => true);
+  const trimTag = tags.trim ?? tags.sash;
   // room beside the opening along the wall, before a corner or BESIDE_M
   const span = ctx.span ?? [-Infinity, Infinity];
   const room0 = Math.min(BESIDE_M, u0 - span[0]), room1 = Math.min(BESIDE_M, span[1] - u1), room = Math.min(room0, room1);
@@ -237,20 +244,25 @@ export function drawWindow(ctx) {
     if (q.length >= 3 && Math.abs(areaUV(q)) > 1e-6) panes.push(q);
   }
 
+  const lights = panes.length;
   // the finished room's casing, stool and apron
   const C = Math.max(0, Math.min(SASH.casing_m, room - 0.03));
   let casingTop = crown;
-  if (fine && !shop && C > 0.02) {
+  const cased = fine && !shop && C > 0.02 && clear(u0 - C, u1 + C, sill, crown + C, SASH.lining_m);
+  if (cased) {
     const outer = insetConvex(outline, outline.map((_, i) => (i === 0 ? 0 : -C)));
     for (let i = 1; i < outline.length; i++) {
       const j = (i + 1) % outline.length;
-      face('grained_wood', [outline[i], outline[j], outer[j], outer[i]], SASH.lining_m, tags.sash);
-      side('grained_wood', outer[j], outer[i], 0, SASH.lining_m, inwardOf(outer[j], outer[i]), tags.sash);
+      face('grained_wood', [outline[i], outline[j], outer[j], outer[i]], SASH.lining_m, trimTag);
+      side('grained_wood', outer[j], outer[i], 0, SASH.lining_m, inwardOf(outer[j], outer[i]), trimTag);
     }
     casingTop = Math.max(...outer.map((q) => q[1]));
     const [st, sd] = SASH.stool_m;
-    box('grained_wood', u0 - C - 0.02, u1 + C + 0.02, sill - st, sill, 0, sd, 'ftblr', tags.sash);
-    if (sill - st - SASH.apron_m > 0.05) box('grained_wood', u0 - C, u1 + C, sill - st - SASH.apron_m, sill - st, 0, 0.02, 'fblr', tags.sash);
+    if (clear(u0 - C - 0.02, u1 + C + 0.02, sill - st, sill, sd)) {
+      box('grained_wood', u0 - C - 0.02, u1 + C + 0.02, sill - st, sill, 0, sd, 'ftblr', trimTag);
+      const a0 = sill - st - SASH.apron_m;
+      if (a0 > 0.05 && clear(u0 - C, u1 + C, a0, sill - st, 0.02)) box('grained_wood', u0 - C, u1 + C, a0, sill - st, 0, 0.02, 'fblr', trimTag);
+    }
   }
 
   // the dressing
@@ -260,7 +272,7 @@ export function drawWindow(ctx) {
       const [lo, hi] = dressing.blind, share = lo + (hi - lo) * seeded(`blind:${seed}`);
       const rt = Math.min(spring, top) - 0.02, r0 = rt - DRESS.roller_m;
       const vb = r0 - share * Math.max(0, r0 - (sill + 0.02));
-      if (r0 > sill + 0.1) {
+      if (r0 > sill + 0.1 && clear(u0, u1, vb - DRESS.hem_m, rt, DRESS.roller_w[1])) {
         const ua = u0 + 0.01, ub = u1 - 0.01;
         box('textile', ua, ub, r0, rt, DRESS.roller_w[0], DRESS.roller_w[1], 'fbt', tags.dressing);
         if (vb < r0 - 0.01) {
@@ -275,12 +287,16 @@ export function drawWindow(ctx) {
     }
     if (dressing.curtains) {
       const rod = Math.min(casingTop + DRESS.rod_over_m, top - 0.03);
-      if (rod - DRESS.rod_m > sill + 0.3) {
-        const reach = (fine ? C : 0) + 0.035, P = Math.min(DRESS.panel_m, room - reach - 0.01);
-        if (P > 0.06) {
+      const reach = (cased ? C : 0) + 0.035, P = Math.min(DRESS.panel_m, room - reach - 0.01);
+      const sides = [[u0 - reach - P, u0 - reach], [u1 + reach, u1 + reach + P]];
+      const rodClear = clear(u0 - reach - P - 0.01, u1 + reach + P + 0.01, rod - DRESS.rod_m, rod, DRESS.rod_w[1]);
+      // to the floor, or to the sill where a piece stands beside the window
+      const foot = [0.02, sill - 0.05].find((v0) => sides.every(([ua, ub]) => clear(ua, ub, v0, rod, DRESS.panel_w[1])));
+      if (rod - DRESS.rod_m > sill + 0.3 && P > 0.06 && rodClear && foot !== undefined) {
+        {
           box('grained_wood', u0 - reach - P - 0.01, u1 + reach + P + 0.01, rod - DRESS.rod_m, rod, DRESS.rod_w[0], DRESS.rod_w[1], 'fbtlr', tags.dressing);
-          for (const [ua, ub] of [[u0 - reach - P, u0 - reach], [u1 + reach, u1 + reach + P]]) {
-            const k = DRESS.pleats, v0 = 0.02, v1 = rod - DRESS.rod_m;
+          for (const [ua, ub] of sides) {
+            const k = DRESS.pleats, v0 = foot, v1 = rod - DRESS.rod_m;
             for (let i = 0; i < k; i++) {
               const a = ua + ((ub - ua) * i) / k, b = ua + ((ub - ua) * (i + 1)) / k;
               const wa = DRESS.panel_w[i % 2], wb = DRESS.panel_w[(i + 1) % 2];
@@ -289,7 +305,7 @@ export function drawWindow(ctx) {
                 [[a, v0], [b, v0], [b, v1], [a, v1]], N(nu, 0, nw), tags.dressing);
             }
           }
-          dressed.push({ kind: 'curtains' });
+          dressed.push({ kind: 'curtains', to: foot < sill - 0.1 ? 'floor' : 'sill' });
         }
       }
     }
@@ -297,12 +313,14 @@ export function drawWindow(ctx) {
     // than DRESS.leaf_max_m, as many as half the opening needs
     if (dressing.shutters) {
       const half = (u1 - u0) / 2, k = Math.ceil(half / DRESS.leaf_max_m - 1e-9), lw = half / k;
-      const off = fine ? C + 0.01 : 0.01, top1 = Math.min(spring, top) - 0.01;
-      if (off + lw <= room && top1 > sill + 0.3) {
-        for (const [ua, ub] of [[u0 - off - lw, u0 - off], [u1 + off, u1 + off + lw]]) box(sashClass, ua, ub, sill + 0.01, top1, 0, k * DRESS.leaf_m, 'ftblr', tags.dressing);
+      const off = cased ? C + 0.01 : 0.01, top1 = Math.min(spring, top) - 0.01;
+      const leaves = [[u0 - off - lw, u0 - off], [u1 + off, u1 + off + lw]];
+      if (off + lw <= room && top1 > sill + 0.3 && leaves.every(([ua, ub]) => clear(ua, ub, sill + 0.01, top1, k * DRESS.leaf_m))) {
+        for (const [ua, ub] of leaves) box(sashClass, ua, ub, sill + 0.01, top1, 0, k * DRESS.leaf_m, 'ftblr', tags.dressing);
         dressed.push({ kind: 'shutters', leaves: 2 * k });
       }
     }
   }
-  return { cut: outline, panes, dressed, form: { head: glazing.head ?? 'flat', lights: glazing.lights ?? [1, 1], meeting: !!glazing.meeting, spring } };
+  return { cut: outline, panes, dressed, lights,
+    form: { head: glazing.head ?? 'flat', lights: glazing.lights ?? [1, 1], meeting: !!glazing.meeting, spring, crown, sill } };
 }
