@@ -319,8 +319,14 @@ function reach(poly, p, d) {
  * floor beyond its head in the room above, so a visitor steps off forward (a flight's other
  * end may stand at a wall, its foot then reached from the passage beside it); on a tie, the
  * end with the more floor before its foot in the room below; then toward +x or +z.
+ *
+ * T-4067: given the plan's other flights (`others`), a direction is taken only if it can be
+ * walked: floor to step onto the foot from (before it, or beside its first tread) and floor to
+ * step off the head onto (beyond it, or beside its last tread), floor that no other flight or
+ * well takes. Where one direction can be walked and the other cannot (a dog-leg in a short
+ * hall, its foot beside the well of the flight below), that one is taken; else the rule above.
  */
-export function flightDirection(stair, below, above) {
+export function flightDirection(stair, below, above, others = null) {
   const xs = stair.polygon.map((p) => p[0]), zs = stair.polygon.map((p) => p[1]);
   const box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
   const alongX = box[2] - box[0] > box[3] - box[1] + 1e-9;
@@ -333,9 +339,24 @@ export function flightDirection(stair, below, above) {
     return { head: reach(above.polygon, at(head), dirV(s)), foot: reach(below.polygon, at(foot), dirV(-s)) };
   };
   const up = landing(1), down = landing(-1);
-  const dir = down.head > up.head + 1e-6 || (Math.abs(down.head - up.head) <= 1e-6 && down.foot > up.foot + 1e-6) ? -1 : 1;
+  let dir = down.head > up.head + 1e-6 || (Math.abs(down.head - up.head) <= 1e-6 && down.foot > up.foot + 1e-6) ? -1 : 1;
+  if (others) {
+    const wells = others.filter((o) => o !== stair && o.id !== stair.id && Array.isArray(o.polygon)).map((o) => o.polygon);
+    const free = (room, p) => strictlyInside(p, room.polygon) && !wells.some((w) => strictlyInside(p, w, 0));
+    const run = Math.max(0, (stair.risers - 1) * stair.tread_m), w0 = alongX ? box[1] : box[0], w1 = alongX ? box[3] : box[2];
+    const pt = (v, w) => (alongX ? [v, w] : [w, v]);
+    const walkable = (s) => {
+      const foot = s > 0 ? lo : hi, head = foot + s * run, t = stair.tread_m / 2;
+      const off = (room, v) => free(room, pt(v, w0 - PROBE_M)) || free(room, pt(v, w1 + PROBE_M));
+      return (free(below, at(foot - s * PROBE_M)) || off(below, foot + s * t))
+        && (free(above, at((s > 0 ? hi : lo) + s * PROBE_M)) || off(above, head - s * t));
+    };
+    const ok = { 1: walkable(1), [-1]: walkable(-1) };
+    if (ok[dir] !== ok[-dir] && !ok[dir]) dir = -dir;
+  }
   return { alongX, box, dir };
 }
+const PROBE_M = 0.3;   // the floor a visitor steps from, onto a flight or off it
 
 /** The faces where a dormer's flat ceiling (region g) steps to the roof's around it. */
 function dormerSteps(B, room, level, y0, g, regions, cls) {
@@ -385,10 +406,10 @@ function dormerSteps(B, room, level, y0, g, regions, cls) {
   }
 }
 
-function emitFlight(B, s, below, above, levels) {
+function emitFlight(B, s, below, above, levels, stairs = null) {
   const lvA = levels[below.level], lvB = levels[above.level];
   const H = lvB.floor_m - lvA.floor_m, n = s.risers, r = H / n, t = s.tread_m, run = (n - 1) * t;
-  const { alongX, box, dir } = flightDirection(s, below, above);
+  const { alongX, box, dir } = flightDirection(s, below, above, stairs);
   const foot = dir > 0 ? (alongX ? box[0] : box[1]) : (alongX ? box[2] : box[3]);
   const w0 = alongX ? box[1] : box[0], w1 = alongX ? box[3] : box[2];
   const y0 = lvA.floor_m, L = below.level;
@@ -517,7 +538,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   for (const s of stairs) {
     const below = rooms.get(s.from?.room), above = rooms.get(s.to?.room);
     if (!below || !above) { notes.push(`stair ${s.id}: names a room the plan does not have`); continue; }
-    emitFlight(B, s, below, above, levels);
+    emitFlight(B, s, below, above, levels, stairs);
     if (below.ceiling?.form === 'void') continue;
     const regions = regionsOf.get(below.id);
     const yF = levels[above.level].floor_m, yB = levels[below.level].floor_m;
