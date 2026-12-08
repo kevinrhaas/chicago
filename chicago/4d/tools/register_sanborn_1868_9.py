@@ -217,6 +217,8 @@ def build(inputs, plan, source, structures):
     for sheet in inputs["sheets"]:
         row = {"sheet": sheet["sheet"], "canvas": sheet["canvas"], "covers": sheet["covers"],
                "rights": why, "status": sheet["status"]}
+        if "pin" in sheet:
+            row["pin"] = sheet["pin"]
         if not cleared:
             if sheet["controls"] or sheet["readings"]:
                 raise ValueError(f"Sheet {sheet['sheet']} is read although its rights are not cleared: {why}")
@@ -228,10 +230,18 @@ def build(inputs, plan, source, structures):
                     raise ValueError(f"Sheet {sheet['sheet']} has readings but no fit ({reason})")
                 if sheet["status"] == "not_fetched":
                     reason = f"image not fetched (see access); {reason}"
+                if sheet.get("why_not_registered"):
+                    reason = f"{reason}: {sheet['why_not_registered']}"
                 row.update(registered=False, reason=reason)
             else:
                 projected = project_readings(sheet, fit, structures, inputs["map_source"])
                 readings.extend(projected)
+                if sheet.get("why_not_registered"):
+                    raise ValueError(f"Sheet {sheet['sheet']} is fitted but also says why it is not registered")
+                if sheet.get("control_method"):
+                    fit["control_method"] = sheet["control_method"]
+                if sheet.get("note"):
+                    fit["note"] = sheet["note"]
                 row.update(registered=True, fit=fit, footprints_read=len(projected),
                            footprints_matched=sum(1 for r in projected if r["structures_1871"]))
         sheets.append(row)

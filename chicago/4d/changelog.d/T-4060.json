@@ -1,8 +1,8 @@
 {
-  "title": "Nothing to see yet: Sanborn 1868-9 sheet registration ready",
+  "title": "Nothing to see yet: three 1868-9 Sanborn sheets pinned",
   "kind": "chore",
   "items": [
-    "A tool can now pin each 1868-9 Sanborn business-district sheet to the 1871 streets and report its errors in metres.",
-    "No sheet is pinned yet: the map library's image server could not be reached from here."
+    "Three 1868-9 Sanborn sheets of the business district are now pinned to the 1871 streets, within 3 to 11 metres.",
+    "Four more district sheets were read but show too few known street crossings to pin; each says why."
   ]
 }

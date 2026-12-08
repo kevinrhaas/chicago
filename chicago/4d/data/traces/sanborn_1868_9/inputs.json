@@ -1,22 +1,21 @@
 {
-  "_doc": "T-4060. The dated readings off D.A. Sanborn's 'Insurance map of Chicago, 1868-9' for the South Division business district, from which tools/register_sanborn_1868_9.py fits one similarity transform per sheet and writes registration.json. A control is a street crossing read off a sheet (pixel) and matched to the crossing of the same two named streets in the 1871 scene's own street geometry (data/context/1871/plan.json, streets); the tool computes every world target itself, so no target coordinate is typed here. A reading is one footprint as the sheet draws it: its outline in pixels, the use as lettered, storeys and construction as the key and colours give them. Nothing is read or fitted on a sheet whose rights the source record does not clear. Every list below is empty on 2026-12-08 because no sheet image could be fetched (see access).",
+  "_doc": "T-4060. The dated readings off D.A. Sanborn's 'Insurance map of Chicago, 1868-9' for the South Division business district, from which tools/register_sanborn_1868_9.py fits one similarity transform per sheet and writes registration.json. A control is a street crossing read off a sheet (pixel) and matched to the crossing of the same two named streets in the 1871 scene's own street geometry (data/context/1871/plan.json, streets); the tool computes every world target itself, so no target coordinate is typed here. A reading is one footprint as the sheet draws it: its outline in pixels, the use as lettered, storeys and construction as the key and colours give them. Nothing is read or fitted on a sheet whose rights the source record does not clear. On 2026-12-08 every business-district sheet named on the index map was fetched and three were registered (9, 10, 14); the others give no four plan crossings and say why. No footprint is read yet.",
   "map_source": "sanborn_1868_9_chicago_insurance_map",
   "describes": "1868-1869",
   "iiif": {
     "manifest": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/manifest",
-    "canvas_rule": "Canvas 1 is the index map; canvas n is printed sheet n-1 (T-4059, checked on canvases 10, 30 and 31).",
+    "manifest_read_at": "https://collections.leventhalmap.org/search/commonwealth:ht250120r/manifest",
+    "manifest_sha256": "cba1e2f7a76c0512e7cc4fc4e17b021ee4abe3cce62ff6d8a4d8a2c6f4eef9aa",
+    "manifest_note": "The ark address redirects to digitalcommonwealth.org, which this environment refuses; the catalogue page's own manifest link served the same manifest (its @id is the ark address), 31 canvases.",
+    "canvas_rule": "Canvas 1 is the index map; canvas n is printed sheet n-1 (T-4059, checked on canvases 10, 30 and 31; T-4060 read the printed numbers on canvases 4, 9, 10, 11, 12, 13, 14 and 15).",
     "request": "full/2000,/0/default.jpg",
-    "pixel_note": "Pixels are x right, y down, top-left origin, on the 2000-px-wide IIIF rendering of the sheet's canvas. Images are fetched to a scratch directory and never committed."
+    "pixel_note": "Pixels are x right, y down, top-left origin, on the 2000-px-wide IIIF rendering of the sheet's canvas (some renderings come back 2001 px wide; each sheet's pin gives its size and the SHA-256 of the rendering read, which the server returned byte-identical on a second request). Images are fetched to a scratch directory and never committed."
   },
   "access": {
     "date": "2026-12-08",
-    "result": "refused",
-    "refused_hosts": [
-      "ark.digitalcommonwealth.org",
-      "iiif.digitalcommonwealth.org",
-      "collections.leventhalmap.org"
-    ],
-    "note": "The project's network proxy refused all three of the holder's hosts (HTTP 403 at connect), so neither the manifest nor any sheet was fetched, and no mirror or copy was sought. Every sheet below stays not_fetched until a run can reach the holder's IIIF service."
+    "result": "fetched",
+    "hosts": ["collections.leventhalmap.org", "iiif.digitalcommonwealth.org", "ark.digitalcommonwealth.org (redirects only)"],
+    "note": "An earlier run the same day was refused by the network proxy on all three of the holder's hosts; once they were opened, the manifest was read through the catalogue and the index map and sheets 3, 8, 9, 10, 11, 12, 13 and 14 were fetched as 2000-px renderings into a scratch directory, read there and deleted. No mirror or copy was used, and nothing was downloaded at full size."
   },
   "targets": {
     "geometry": "data/context/1871/plan.json",
@@ -29,13 +28,13 @@
     "model": "similarity",
     "min_fit_controls": 4,
     "expected_m_per_px": [0.15, 0.6],
-    "expected_note": "50 ft to the inch. The 70 cm atlas leaf over the canvas's ~5 960 px is ~85 px/cm; at 2 000 of ~7 950 px wide that is ~21 px/cm, so ~0.28 m per pixel. The range is wide because the leaf size and scan margins were not measured.",
+    "expected_note": "50 ft to the inch. The 70 cm atlas leaf over the canvas's ~5 960 px is ~85 px/cm; at 2 000 of ~7 950 px wide that is ~21 px/cm, so ~0.28 m per pixel. The range is wide because the leaf size and scan margins were not measured. Fitted scales on 2026-12-08: 0.267 to 0.275 m/px. Fitted scales on 2026-12-08: 0.267 to 0.275 m/px. Fitted scales on 2026-12-08: 0.271 to 0.276 m/px.",
     "rms_limit": "the plan's map_control.registration_planning_allowance_m"
   },
   "district": {
     "name": "South Division business district",
     "bounds": "The main river on the north, the lake on the east, Van Buren Street on the south, the South Branch on the west.",
-    "unidentified_sheets": "Which numbered sheets draw the blocks south of Monroe Street and those west of Wells Street is printed on the index map (canvas 1), which could not be read here; T-4059's record names only the sheets listed below."
+    "unidentified_sheets": "Read on the index map (canvas 1) on 2026-12-08: the South Division business district is drawn on sheets 3 (South Water Street, with the north bank), 8 (west of Wells to Market Street), 9, 10, 11 (Lake Street to the river east of Dearborn), 12 (the lake-front depot grounds) and 14 (Monroe to Van Buren, Clark to Wells); sheet 13 (canvas 14, fetched and read) draws North Water Street from St Clair Street to the lake, north of the river mouth, so it is not in the district and is not listed below; the State Street strip south of Monroe is sheet 15; the blocks from Monroe to Van Buren between Dearborn Street and Michigan Avenue are uncoloured on the index, so whether any sheet draws them was not settled. The source record's note (T-4059) groups 13 with 12 at the river mouth and the Illinois Central depot grounds and puts 14 at LaSalle-Wells south of Van Buren; the sheets themselves say otherwise."
   },
   "reading_rules": {
     "use": "As lettered on the footprint: D dwelling, S store, and the key's other letters; a building or firm name printed on the footprint is kept as written.",
@@ -46,48 +45,282 @@
   },
   "sheets": [
     {
+      "sheet": 3,
+      "canvas": 4,
+      "covers": "South Water Street from Wells to Dearborn between Lake Street and the river, and the north bank from North Wells to North Dearborn, North Water to Michigan Street",
+      "identified_by": "Read on the index map (canvas 1) and on the sheet itself, 2026-12-08 (T-4060).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz74b",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz74b",
+        "full_px": [7960, 5960],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1498],
+        "rendered_sha256": "c22e3cadc2f119f22e23c763eb1473286e6a5cddd4604595f8c0b293e8145cc4"
+      },
+      "controls": [],
+      "why_not_registered": "the only plan crossings drawn inside the sheet are North Clark at Kinzie and at North Water; Lake and the north-bank Wells crossings sit on the sheet edge with no opposite block face, and the plan has no South Water, LaSalle-Lake or Dearborn-Lake crossing",
+      "readings": []
+    },
+    {
+      "sheet": 8,
+      "canvas": 9,
+      "covers": "Wells to Market Street, Lake to Madison Street, with an inset of Monroe Street from Wells to Market",
+      "identified_by": "Read on the index map (canvas 1) and on the sheet itself, 2026-12-08 (T-4060).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz79q",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz79q",
+        "full_px": [7978, 5962],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2001, 1495],
+        "rendered_sha256": "5466db33451f8104eeea878894a2d8094ceec9d2ab7039b53ac07320fdd2ba74"
+      },
+      "controls": [],
+      "why_not_registered": "the only plan crossings drawn inside the sheet are Franklin at Randolph, Washington and Madison, three in one line; Wells and Lake sit on the sheet edge, Market Street is not in the plan, and the plan's Franklin does not reach Lake",
+      "readings": []
+    },
+    {
       "sheet": 9,
       "canvas": 10,
       "covers": "Lake to Monroe Street, Wells to Dearborn Street, with the Court House square",
-      "identified_by": "Read on canvas 10 by T-4059.",
-      "status": "not_fetched",
-      "controls": [],
+      "identified_by": "Read on canvas 10 by T-4059; confirmed on the index map and the sheet, 2026-12-08 (T-4060).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz80g",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz80g",
+        "full_px": [8008, 5984],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1495],
+        "rendered_sha256": "f8bc6d20235a6a056e35c7a1e91b1cf209f330a773c617d6f441b1117cb711a1"
+      },
+      "controls": [
+        {
+          "id": "s9_clark_randolph",
+          "target": ["clark_street", "randolph_street"],
+          "pixel": [518.7, 534.0],
+          "role": "fit",
+          "what": "Clark St x Randolph St, centre of the street opening"
+        },
+        {
+          "id": "s9_clark_washington",
+          "target": ["clark_street", "washington_street"],
+          "pixel": [998.6, 535.1],
+          "role": "fit",
+          "what": "Clark St x Washington St, centre of the street opening"
+        },
+        {
+          "id": "s9_clark_madison",
+          "target": ["clark_street", "madison_street"],
+          "pixel": [1467.9, 527.8],
+          "role": "fit",
+          "what": "Clark St x Madison St, centre of the street opening"
+        },
+        {
+          "id": "s9_lasalle_randolph",
+          "target": ["lasalle_street", "randolph_street"],
+          "pixel": [519.1, 975.9],
+          "role": "fit",
+          "what": "LaSalle St x Randolph St, centre of the street opening"
+        },
+        {
+          "id": "s9_lasalle_washington",
+          "target": ["lasalle_street", "washington_street"],
+          "pixel": [999.2, 975.8],
+          "role": "check",
+          "what": "LaSalle St x Washington St, centre of the street opening"
+        },
+        {
+          "id": "s9_lasalle_madison",
+          "target": ["lasalle_street", "madison_street"],
+          "pixel": [1468.9, 975.9],
+          "role": "fit",
+          "what": "LaSalle St x Madison St, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
+      "note": "The sheet notes that Randolph, Washington and Madison Streets are 80 ft wide but drawn narrower to save room, so north-south distances on it are shortened.",
       "readings": []
     },
     {
       "sheet": 10,
       "canvas": 11,
-      "covers": "State and Wabash, east of sheet 9",
-      "identified_by": "The index map as summarised in the source record's note (T-4059); the sheet itself not yet seen.",
-      "status": "not_fetched",
-      "controls": [],
+      "covers": "Lake to Monroe Street, Dearborn Street to Michigan Avenue (State Street and Wabash Avenue)",
+      "identified_by": "The index map as summarised in the source record's note (T-4059); confirmed on the index map and the sheet, 2026-12-08 (T-4060).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz81r",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz81r",
+        "full_px": [7994, 5988],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2001, 1498],
+        "rendered_sha256": "098aefc88064f94016d52f73c747e3c503365465d5ef29b9d3f74621d869c490"
+      },
+      "controls": [
+        {
+          "id": "s10_wabash_randolph",
+          "target": ["wabash_avenue", "randolph_street"],
+          "pixel": [524.3, 515.9],
+          "role": "fit",
+          "what": "Wabash Av x Randolph St, centre of the street opening"
+        },
+        {
+          "id": "s10_wabash_washington",
+          "target": ["wabash_avenue", "washington_street"],
+          "pixel": [1012.0, 513.6],
+          "role": "fit",
+          "what": "Wabash Av x Washington St, centre of the street opening"
+        },
+        {
+          "id": "s10_wabash_madison",
+          "target": ["wabash_avenue", "madison_street"],
+          "pixel": [1456.8, 511.4],
+          "role": "fit",
+          "what": "Wabash Av x Madison St, centre of the street opening"
+        },
+        {
+          "id": "s10_state_randolph",
+          "target": ["state_street", "randolph_street"],
+          "pixel": [525.5, 1010.3],
+          "role": "fit",
+          "what": "State St x Randolph St, centre of the street opening"
+        },
+        {
+          "id": "s10_state_washington",
+          "target": ["state_street", "washington_street"],
+          "pixel": [1010.9, 1009.5],
+          "role": "check",
+          "what": "State St x Washington St, centre of the street opening"
+        },
+        {
+          "id": "s10_state_madison",
+          "target": ["state_street", "madison_street"],
+          "pixel": [1464.1, 1008.5],
+          "role": "fit",
+          "what": "State St x Madison St, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
+      "note": "Washington Street is lettered 80 ft wide but drawn narrower, as on sheet 9.",
       "readings": []
     },
     {
       "sheet": 11,
       "canvas": 12,
-      "covers": "The river mouth",
-      "identified_by": "The index map as summarised in the source record's note (T-4059); the sheet itself not yet seen.",
-      "status": "not_fetched",
+      "covers": "Lake Street to the main river, Dearborn Street to Michigan Avenue, with the north bank from North Water to Michigan Street, North Dearborn to Rush Street",
+      "identified_by": "The index map as summarised in the source record's note (T-4059); read on the index map and the sheet, 2026-12-08 (T-4060).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz821",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz821",
+        "full_px": [7996, 5960],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1491],
+        "rendered_sha256": "83d7c5acc176d8aec5d4fa07ede8fa6d11b92d7e92c5acd90139452c33455995"
+      },
       "controls": [],
+      "why_not_registered": "the only plan crossings drawn on the sheet are State at Lake and North State at Kinzie; the plan's Dearborn, Wabash and Michigan stop south of Lake Street, and South Water, Cass, Rush (other than its bridge approach) and Michigan Street north are not in it",
       "readings": []
     },
     {
       "sheet": 12,
       "canvas": 13,
-      "covers": "The river mouth and the Illinois Central depot grounds",
-      "identified_by": "The index map as summarised in the source record's note (T-4059); the sheet itself not yet seen.",
-      "status": "not_fetched",
+      "covers": "The Illinois Central depot grounds and the Michigan Central freight depots between Michigan Avenue, the main river and the lake, with South Water Street and Central Avenue",
+      "identified_by": "The index map as summarised in the source record's note (T-4059); read on the sheet, 2026-12-08 (T-4060).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz839",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz839",
+        "full_px": [8008, 5996],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1498],
+        "rendered_sha256": "a454fd354f88ab7df80755014a55599d61ec362ab9b945c4f184b86726285d28"
+      },
       "controls": [],
+      "why_not_registered": "no plan crossing is drawn on the sheet: the plan's Michigan Avenue stops south of Lake Street, and South Water Street and Central Avenue are not in it",
       "readings": []
     },
     {
-      "sheet": 13,
-      "canvas": 14,
-      "covers": "The river mouth and the Illinois Central depot grounds",
-      "identified_by": "The index map as summarised in the source record's note (T-4059); the sheet itself not yet seen.",
-      "status": "not_fetched",
-      "controls": [],
+      "sheet": 14,
+      "canvas": 15,
+      "covers": "Monroe to Van Buren Street, Clark to Wells Street, with Griswold and Sherman Streets, and insets of breweries and works elsewhere",
+      "identified_by": "Read on the index map (canvas 1) and on the sheet itself, 2026-12-08 (T-4060).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz85v",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz85v",
+        "full_px": [7984, 5972],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1496],
+        "rendered_sha256": "6fd8dab418c1b7f973cccf6aacfca8ee0c22afd5826d43ef9244e0948c09f29a"
+      },
+      "controls": [
+        {
+          "id": "s14_clark_adams",
+          "target": ["clark_street", "adams_street"],
+          "pixel": [574.3, 289.6],
+          "role": "fit",
+          "what": "Clark St x Adams St, centre of the street opening"
+        },
+        {
+          "id": "s14_clark_jackson",
+          "target": ["clark_street", "jackson_street"],
+          "pixel": [1093.1, 287.7],
+          "role": "fit",
+          "what": "Clark St x Jackson St, centre of the street opening"
+        },
+        {
+          "id": "s14_lasalle_adams",
+          "target": ["lasalle_street", "adams_street"],
+          "pixel": [576.6, 740.0],
+          "role": "fit",
+          "what": "LaSalle St x Adams St, centre of the street opening"
+        },
+        {
+          "id": "s14_lasalle_jackson",
+          "target": ["lasalle_street", "jackson_street"],
+          "pixel": [1095.1, 740.1],
+          "role": "check",
+          "what": "LaSalle St x Jackson St, centre of the street opening"
+        },
+        {
+          "id": "s14_wells_adams",
+          "target": ["wells_street", "adams_street"],
+          "pixel": [580.2, 1187.9],
+          "role": "fit",
+          "what": "Wells St x Adams St, centre of the street opening"
+        },
+        {
+          "id": "s14_wells_jackson",
+          "target": ["wells_street", "jackson_street"],
+          "pixel": [1096.4, 1186.2],
+          "role": "fit",
+          "what": "Wells St x Jackson St, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
+      "note": "The insets in the right-hand column are drawn at their own places and are not covered by this fit.",
       "readings": []
     }
   ]
