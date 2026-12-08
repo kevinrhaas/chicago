@@ -754,12 +754,24 @@ for (const year of YEARS) {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
+    // DIAG (temporary): console errors and warnings, printed if the boot never readies.
+    const consoleLines = [];
+    page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) consoleLines.push(`${m.type()}: ${m.text()}`.slice(0, 600)); });
     const qs = [vp.query, KEEP_GEOMETRY && 'keep-geometry=1', KTX2_OFF && 'ktx2=0',
       RESIDENCY_OFF && 'residency=0', CANVAS_RELEASE_OFF && 'canvas-release=0', argAt('--budget-mib') && `residency-budget=${argAt('--budget-mib')}`]
       .filter(Boolean);
     const q = qs.length ? `?${qs.join('&')}` : '';
     await page.goto(`http://127.0.0.1:${PORT}/${year}/${q}`, { waitUntil: 'load' });
-    await page.waitForFunction(() => window.__chicago4d?.ready === true, null, { timeout: 420_000 });
+    try {
+      await page.waitForFunction(() => window.__chicago4d?.ready === true, null, { timeout: 420_000 });
+    } catch (err) {
+      console.log(`DIAG not ready: ${errors.length} pageerror(s), ${consoleLines.length} console line(s)`);
+      for (const e of errors.slice(0, 20)) console.log(`DIAG pageerror ${e.slice(0, 1200)}`);
+      for (const l of consoleLines.slice(-60)) console.log(`DIAG console ${l}`);
+      const shown = await page.evaluate(() => document.body?.innerText?.slice(0, 1500)).catch(() => null);
+      console.log(`DIAG page text ${JSON.stringify(shown)}`);
+      throw err;
+    }
     if (vp.tier) {
       const now = await page.evaluate(() => window.__chicago4d.detail);
       if (now !== vp.tier) await page.evaluate((t) => window.__chicago4d.setDetail(t), vp.tier);
