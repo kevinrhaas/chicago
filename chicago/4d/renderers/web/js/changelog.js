@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3659, ts: '2026-12-08T19:12:10.480Z', date: 'Dec 8, 2026, 1:12 PM CT', title: 'Nothing to see yet: four more interior surfaces textured', kind: 'chore',
+    items: [
+      'Pine boards, lime plaster, wallpaper ground and grained wood now have photo-scanned textures, each checked against its brightness range.',
+      'Window glass still waits for a suitable public-domain scan.',
+    ] },
   { v: 3658, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Wings, lighthouse and root houses walked into', kind: 'change',
     items: [
       'Taverns with wings, the Cobweb Castle, Wolf Point, Wabansia and Lee\'s Place now have rooms in every wing.',
