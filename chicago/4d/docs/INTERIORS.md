@@ -737,8 +737,8 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   `interiors/lib/daylight.mjs sunPatches` carries each pane along the sun's direction onto those
   surfaces and clips it to them, so a room's sunlight comes in by its windows. It draws no
   shadow of the furniture, a partition of an L-shaped room or the buildings across the street.
-  The page does not draw the patches yet: drawing them needs the rooms kept from the sun's
-  light but by their windows, a change to the renderer's lighting left for its own ticket.
+  The page draws the patches with the rooms' own light (T-4072, `interiors/lib/lit.mjs`), and
+  the probe grid takes their flux into its rooms' bounce: one daylight path, not two.
 - **Both sides.** `windowViews` in `interiors/lib/critic.mjs` reads each window from the street
   (the painted opening) and from the room (the window `assemble.mjs` drew), and `checkAnchors`
   lists at each anchor the windows of the rooms it stands in and looks into, and refuses a
@@ -935,6 +935,83 @@ draws more ranges but on average 18 % of a commercial_6's triangles (23 to 78 % 
 of more than one room), and those are what furniture, textures and lamps will multiply. The GPU's
 share is not measured here (no browser).
 
+## Interior light (T-4072)
+
+The ticket: "A LightProbeGrid baked over a few frames at load; gas jets or oil lamps by room
+kind; one box-projected reflection probe per room; one tone mapper and LUT shared with the
+street." `interiors/lib/light.mjs` bakes and composes a building's light (pure, no three);
+`interiors/lib/lit.mjs` draws it; `interior-entry.js` runs it a slice a frame for each prepared
+building; `interiors/light/lamps.json` is the lamp kit.
+
+- **The lamps.** The plan's lamps (T-4073 `spreadLamps`; spread here too when a plan is not
+  furnished) burn by their kind in `lamps.json`: a gas pendant or bracket, an oil lamp, desk lamp
+  or bracket, a lantern, a candlestick, a hearth. Each kind's fuel is graded and cited as the
+  furnishing kit's are: gas from Chicago's gaslight of 1850 (an open flame before 1890, a mantle
+  from 1890, both from the Chicago Public Library's account), kerosene from Gesner's patent of
+  1854, electric from Edison's of 1880; candles, whale oil and firelight cite nothing and are
+  `reconstructed`. A lamp whose fuel is outside its years falls to `reconstructed`; in 1871 every
+  lamp is gas or kerosene, and the anachronism gate keeps the incandescent lamp out. Each kind's
+  candela and colour temperature are ours (a fishtail jet about 24 cd at 2000 K, an oil lamp
+  about 8 cd), no record read here giving them.
+- **The grid.** Probes stand a metre apart across and 1.2 m up inside the rooms (the spacing
+  grows in a large building, at most 2,048 probes), each holding nine spherical-harmonic
+  coefficients. The bake, once a building, projects each lamp onto its probes and each window,
+  by its lites and their sub-panes near and whole from afar, as the sky above the probe and the
+  street below it, seen through glass of 0.85 transmittance; a room's outline that is not
+  convex hides what is round its corner. Each hour then composes the coefficients from the
+  street's own light (`world.js interiorDaylight`: the key, the sky fill, the ground), adds the
+  sun's patches (T-4071 `daylight.mjs sunPatches`, drawn: below), and adds each room's bounce,
+  an integrating sphere of its finishes with the light borrowed through its doorways and stair
+  wells. Point sources are de-rung (Lanczos' sigma factors) so a lamp casts no black lobe.
+- **The lamplighter (ours).** A room's lamps burn when the daylight it has, its own and its
+  neighbours', is less than they would give; lamps and sky are in lux scaled between the
+  street's day and night keys, so a lit room at dusk reads against the street as it should.
+- **The page.** The patched materials (one copy of each class's material a building, under one
+  program a class) read their diffuse light from the grid by three's own LightProbeGrid maths
+  and their specular light from the room's box-projected reflection probe, blended to the
+  diffuse light as the finish roughens; the street's direct lights and sky fill are taken off
+  them. No LightProbeGrid is put in the scene, which would light the whole town. The sun's
+  patches are their surface's material lit by the key too, drawn over it, so the patch is the
+  surface lit and tone-mapped once. Tone mapper, exposure and grade are the street's (ACES
+  Filmic); there is no LUT here or in the street, so there is none of the interior's own.
+- **The eye's adaptation (a liberty, ours).** `world.js setIndoorStops` eases the street's
+  exposure by the stops `meterStops` reads from the eye's room and the rooms it sees: its key to
+  mid-grey, no window seen past sRGB 252 and no surface under sRGB 2. A daylit back room holds
+  12 to 13 stops between its window and its darkest wainscot, more than the tone mapper's 11, and
+  a lamplit room at night more than that between flame and corner. Where a room's range is more
+  than the tone mapper holds, its shadows are lifted, light from every way at once, just enough to
+  read at the stops of the brightest room it is seen from. This is a presentation choice, not
+  evidence: the eye's local adaptation, which one exposure cannot do.
+- **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
+  for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
+  are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
+  textures, then the patches built hidden a class and level a frame, then shown together).
+
+`tools/test_interiors_light.mjs`, 2026-12-08, on 35 buildings (two of every enterable 1871 kit and
+the slice): the bake and relight take a median of 27 to 33 ms and at most 74 ms at the phone
+stand-in's 4x throttle (three runs), over at most 75 frames; a frame's light work is 1.2 ms at 4x (`SLICE_MS` and a unit
+at the 95th percentile) against the frame governor's 18.3 ms. The largest building holds 146 KiB
+on the GPU (the grid, RGBA half floats, and the reflection probes, 4x4 texels a face) and 538 KiB
+on the CPU (the bake's transfer, and the textures' sources three keeps); the two buildings held at
+once, 1.34 MiB of the 6.3 MiB the 1871 phone profile has under its ceiling. At the nine critic
+anchors at 10:00, 13:00, the scene's 16:00, 17:20 and 21:00, a frame shaded as the page shades and
+tone-mapped as the street does has no pixel at sRGB 0 and no window pixel above 252. Not measured
+here: the GPU's share of the frame and a real phone's (no browser); the textures' look in a
+browser; the bake on a worker (it runs on the main thread, a slice a frame).
+
+**One daylight path (with T-4071).** The grid's window light is baked from the same panes
+`assemble.mjs daylight` gives `daylight.mjs`, and its sun is the flux of `sunPatches` over them
+(the key, times each patch's area and cosine, through the glass): the test holds the sun each room
+takes into its bounce to its patches' own, and the patches the page draws (`patchBuffers`) to the
+same sunlit area. Over 140 sunlit building-hours the patches carry a median 0.99 of what the
+panes pass (the rest leaves by inner doors or falls past the floors and walls); in 7 of 625
+room-hours a notched room's patches carry up to 1.10 of it, daylight.mjs's stated simplification
+(no shadow of a room's own inner corner), held under 1.15.
+
+**Memory against T-4070.** The light is held from install (40 m out), so it counts outside as
+well as in: with two buildings held, 1.34 MiB on top of the 1871 phone profile's 918.7 MiB is
+920.0 MiB of its 925 MiB ceiling. Inside, T-4070 lets go 0 to 12.9 MiB of the street's pictures
+by stand; at the stands where it lets go nothing (the front rooms) the light's 1.34 MiB still fits.
 ## The street through openings (T-4070)
 
 The ticket: "Draw the street only through windows and open doors; release distant exterior

@@ -9765,6 +9765,11 @@ step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
 # drawn; no ray from the floors meets a room culled, and the draws stay under the I02 ceiling.
 step "Only the rooms seen through open portals are drawn, nothing in view culled, under the I02 ceiling (T-4069)" \
   node --test tools/test_interiors_cells.mjs
+# T-4072: interior light: a probe grid baked a slice a frame, lamps by room kind and date, one
+# box-projected reflection probe a room, the street's tone mapper; no clipped blacks or blown
+# windows at the critic anchors, and the bake's time and memory on the phone profile.
+step "Interior light from a probe grid, lamps and reflection probes; no clipped blacks or blown windows at the critic anchors (T-4072)" \
+  node --test tools/test_interiors_light.mjs
 # T-4070: inside, the street is drawn only through the windows and open doors (nothing seen through
 # them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
 step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \

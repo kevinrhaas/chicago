@@ -95,9 +95,13 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
     json(new URL(kitPath, dataBase).href), json(at(`library/rooms-${year}.json`)),
     import(at('lib/cells.mjs')),   // T-4069: portal culling
   ]);
+  // T-4072: the rooms' own light (light.mjs bakes it, lit.mjs draws it, daylight.mjs's sun patches), and the lamp kit
+  const [light, lit, daylight, lamps] = await Promise.all([
+    import(at('lib/light.mjs')), import(at('lib/lit.mjs')), import(at('lib/daylight.mjs')), json(at('light/lamps.json')),
+  ]);
   // T-4070: the street through openings (optional: without it the street is drawn whole)
   const outlook = await import(at('lib/outlook.mjs')).catch(() => null);
-  return { door, job, batched, kit, library, cells, outlook };
+  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, outlook };
 }
 
 /**
@@ -269,6 +273,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     for (const d of res.bake.doors) hang(entry, d);
     group.updateMatrixWorld(true);
     scene.add(group);
+    lightUp(entry);   // T-4072: its light baked from here on, a slice a frame
     entries.set(r.id, entry);
     census.installed++;
     census.installMs.push(now() - t0);
@@ -364,6 +369,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     scene.remove(x.group);
     x.group.traverse((o) => { if (o.geometry) o.geometry.dispose?.(); if (o.isBatchedMesh) o.dispose?.(); });
     for (const id of x.things) interactions?.remove(id);
+    x.light?.dispose();   // T-4072
     census.released++;
   }
 
@@ -390,6 +396,125 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     census.drawnMax = Math.max(census.drawnMax, drawn);
     census.cullMsMax = Math.max(census.cullMsMax, now() - t0);
+  }
+
+  // --- T-4072: the rooms' own light -------------------------------------------------------------
+  // From the moment a building is installed (40 m out) its probe grid is baked a slice a frame
+  // (interiors/lib/light.mjs createLightBake); then the hour's light is composed into it, packed
+  // for the GPU and read into its reflection probes, a slice a frame again (relighting), and put on
+  // its rooms (interiors/lib/lit.mjs) with the sun's patches through its windows (daylight.mjs,
+  // T-4071). The street's light is read from world.js interiorDaylight() and the work redone when
+  // it moves. Every frame the room the eye stands in is metered (light.mjs meterStops) and
+  // world.js setIndoorStops eased to it over ADAPT_S. At most SLICE_MS of work a frame, all told.
+  // Without the libraries (a test's own libs) nothing here runs and the rooms keep the street's light.
+  const LI = libs.light ?? null, LT = libs.lit ?? null, DL = libs.daylight ?? null;
+  const lightOn = !!(LI && LT && libs.lamps);
+  const lightFinishes = lightOn ? LI.finishesOf(library) : null;
+  census.light = { bakes: 0, baked: 0, bakeMs: [], bakeSlices: [], relights: 0, relightMs: [], relightSlices: [],
+    sliceMsMax: 0, sliceMs: [], meterMsMax: 0, probes: 0, gpuBytes: 0, stops: null };
+  let stopsNow = null;
+  function lightUp(entry) {
+    if (!lightOn) return;
+    const plan = entry.res.plan, panes = entry.res.mesh.daylight?.panes ?? [];
+    const bake = LI.createLightBake({ plan, panes, kit: libs.lamps, finishes: lightFinishes });
+    const draw = LT.createEntryLight({ THREE, group: entry.group, batches: entry.batches, glassT: LI.GLASS_T });
+    entry.light = { bake, draw, job: null, sig: null, value: null, panes, dispose() { draw.dispose(); } };
+    census.light.bakes++;
+    census.light.probes = Math.max(census.light.probes, bake.layout.count);
+  }
+  /** The street's light now, and a signature that moves when it moves enough to relight. */
+  function daylightNow() {
+    const d = world?.interiorDaylight?.();
+    if (!d) return null;
+    const q = (v, s) => Math.round(v / s);
+    const sig = [...d.keyDir.map((v) => q(v, 0.01)), q(Math.log2(1e-6 + LI.luminance(d.key)), 0.05),
+      q(Math.log2(1e-6 + LI.luminance(d.fillUp)), 0.05), q(d.sunK, 0.02)].join(',');
+    return { d, sig };
+  }
+  function* relightWork(x, d) {
+    const keyPlan = LI.toPlanDir(x.frame, d.keyDir);
+    const daylight = x.res.mesh.daylight;
+    const sun = DL && d.sunK > 0 && daylight;
+    // the sun's patches a pane at a time (daylight.mjs sunPatches over the one pane and its
+    // room's receivers), so no frame clips a whole building's
+    const patches = [];
+    if (sun) {
+      const into = keyPlan.map((v) => -v), byRoom = new Map();
+      for (const r of daylight.receivers) { if (!byRoom.has(r.room)) byRoom.set(r.room, []); byRoom.get(r.room).push(r); }
+      for (const pane of daylight.panes) {
+        yield;
+        patches.push(...DL.sunPatches({ panes: [pane], receivers: byRoom.get(pane.room) ?? [] }, into));
+      }
+    }
+    yield;
+    const value = yield* LI.relighting(x.light.bake, x.res.plan, { daylight: { ...d, keyPlan }, patches, finishes: lightFinishes, panes: x.light.panes });
+    // the hour's light on the page, a piece a frame: the textures and materials, then the sun's
+    // patches built hidden a class and level a frame, then shown in the last hour's place
+    yield;
+    const L = x.light;
+    L.value = { ...value, sh: null };   // the coefficients are packed: the meter is all the page keeps
+    L.draw.apply(value, L.bake.layout);
+    const levels = sun && patches.length ? [...new Set(patches.map((p) => p.level))] : [];
+    for (const level of levels) {
+      yield;
+      for (const g of DL.patchBuffers(patches.filter((p) => p.level === level))) { yield; L.draw.stageSun(g, keyPlan, d.key); }
+    }
+    yield;
+    L.draw.commitSun();
+    return value;
+  }
+  function relight(dt) {
+    if (!lightOn) return;
+    const t0 = now();
+    const day = daylightNow();
+    // the nearest building's work first, all of them within one budget
+    const s = visitor();
+    const order = live().filter((x) => x.light).sort((a, b) => {
+      const [ae, an] = frontOf(a.r), [be, bn] = frontOf(b.r);
+      return Math.hypot(ae - s.e, an - s.n) - Math.hypot(be - s.e, bn - s.n);
+    });
+    let worked = false;
+    for (const x of order) {
+      const left = LI.SLICE_MS - (now() - t0);
+      if (left <= 0) break;
+      const L = x.light;
+      if (!L.bake.done) {
+        worked = true;
+        if (L.bake.step(left)) { census.light.baked++; census.light.bakeMs.push(L.bake.ms); census.light.bakeSlices.push(L.bake.slices); }
+        continue;
+      }
+      if (!L.job && day && day.sig !== L.sig) { L.job = LI.job(relightWork(x, day.d), now); L.sig = day.sig; }
+      if (L.job) worked = true;
+      if (L.job && L.job.step(left)) {
+        L.job = null;
+        census.light.relights++;
+        census.light.gpuBytes = Math.max(census.light.gpuBytes, L.draw.bytes);
+      }
+      if (L.draw.lit) L.draw.showSun(!!x.view && (x.view.rooms?.size ?? 0) > 0);
+    }
+    const t1 = now();
+    census.light.sliceMsMax = Math.max(census.light.sliceMsMax, t1 - t0);
+    if (worked && census.light.sliceMs.length < 4096) census.light.sliceMs.push(t1 - t0);   // the frames that baked or relit
+    meter(dt, day?.d);
+    census.light.meterMsMax = Math.max(census.light.meterMsMax, now() - t1);
+  }
+  /** The eye's room metered, and the exposure eased toward it (eye adaptation). */
+  function meter(dt, d) {
+    if (!world?.setIndoorStops || !d) return;
+    const s = visitor();
+    let target = null;
+    for (const x of live()) {
+      const v = x.light?.value;
+      if (!v || s.flying || !D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
+      const start = Array.isArray(x.view?.start) ? x.view.start : null;
+      const reading = start?.length ? LI.meterView(v.meter, start[0], x.view.rooms ?? [start[0]]) : null;
+      if (reading) target = LI.meterStops(reading, d.exposure);
+      break;
+    }
+    if (target === null) return;
+    stopsNow = stopsNow === null ? target : stopsNow + (target - stopsNow) * (1 - Math.exp(-Math.max(0, dt) / LI.ADAPT_S));
+    census.light.stops = stopsNow;
+    world.setIndoorStops(Math.round(stopsNow * 100) / 100);
   }
 
   // --- T-4070: the street through openings, and the exterior's pictures let go inside ---------
@@ -495,6 +620,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       cull();
       outlookNow(dt);    // T-4070
       releaseNow(dt);
+      relight(dt);   // T-4072
       return mix;
     },
     /**
@@ -530,6 +656,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       walker.setSubsurface(prior);
       walker.setContextFootprints((e, n) => near(e, n));
       world?.setIndoor?.(0);
+      world?.setIndoorStops?.(null);   // T-4072
     },
   };
 }
