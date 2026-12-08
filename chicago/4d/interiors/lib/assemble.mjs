@@ -220,11 +220,14 @@ function breaksAlong(regions, p, d, len) {
 // --- the buffers being built ------------------------------------------------------------
 
 class Builder {
-  constructor(debug) { this.parts = new Map(); this.debug = debug; }
+  // T-4069: with `byCell`, a part is a level's ROOM (its index in plan.rooms, set in `cell` as
+  // each room and flight is emitted), so portal culling (cells.mjs) can hide a room whole.
+  constructor(debug, byCell = false) { this.parts = new Map(); this.debug = debug; this.byCell = byCell; this.cell = -1; }
   part(cls, level) {
-    const key = `${cls}|${level}`;
+    const cell = this.byCell ? this.cell : -1;
+    const key = `${cls}|${level}|${cell}`;
     let p = this.parts.get(key);
-    if (!p) this.parts.set(key, (p = { cls, level, pos: [], nor: [], uv: [], idx: [], tag: [] }));
+    if (!p) this.parts.set(key, (p = { cls, level, cell, pos: [], nor: [], uv: [], idx: [], tag: [] }));
     return p;
   }
   /** A convex polygon of 3D points facing `normal`, drawn as a fan. */
@@ -264,7 +267,7 @@ class Builder {
   finish() {
     const classes = [];
     for (const cls of MATERIAL_CLASSES) {
-      const parts = [...this.parts.values()].filter((p) => p.cls === cls && p.idx.length).sort((a, b) => a.level - b.level);
+      const parts = [...this.parts.values()].filter((p) => p.cls === cls && p.idx.length).sort((a, b) => a.level - b.level || a.cell - b.cell);
       if (!parts.length) continue;
       const nv = parts.reduce((s, p) => s + p.pos.length / 3, 0);
       const ni = parts.reduce((s, p) => s + p.idx.length, 0);
@@ -284,6 +287,7 @@ class Builder {
       });
       const c = { material: cls, position, normal, uv, index, parts: table };
       if (tags) c.tags = tags;
+      if (this.byCell) c.cells = Uint16Array.from(parts, (p) => p.cell);   // T-4069: the room of each part
       classes.push(c);
     }
     return classes;
@@ -447,9 +451,13 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
  *             a level under the roof; without it such a ceiling is drawn flat.
  *   finishes  { kind: { floor, walls, ceiling } } from the room library (finishesOf).
  *   debug     also answer a surface tag per triangle (TAG), for the tests.
+ *   cells     T-4069: one part per room rather than per level, each class answering `cells`
+ *             (the room's index in plan.rooms, per part), so a room can be hidden whole (portal
+ *             culling, cells.mjs). A flight and its well's slab are its foot room's.
  */
-export function assembleInterior({ plan, template = null, finishes = {}, debug = false }) {
-  const B = new Builder(debug);
+export function assembleInterior({ plan, template = null, finishes = {}, debug = false, cells = false }) {
+  const B = new Builder(debug, cells);
+  const roomIndex = new Map(plan.rooms.map((r, i) => [r.id, i]));
   const levels = plan.levels;
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
   const stairs = plan.stairs ?? [];
@@ -464,6 +472,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
 
   for (const r of plan.rooms) {
     const lv = levels[r.level], L = r.level, y0 = lv.floor_m;
+    B.cell = roomIndex.get(r.id);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;
@@ -538,6 +547,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   for (const s of stairs) {
     const below = rooms.get(s.from?.room), above = rooms.get(s.to?.room);
     if (!below || !above) { notes.push(`stair ${s.id}: names a room the plan does not have`); continue; }
+    B.cell = roomIndex.get(below.id);
     emitFlight(B, s, below, above, levels, stairs);
     if (below.ceiling?.form === 'void') continue;
     const regions = regionsOf.get(below.id);
@@ -564,7 +574,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
 export function statsOf(classes) {
   const s = { drawCalls: classes.length, entries: 0, triangles: 0, vertices: 0, bytes: 0, byClass: {} };
   for (const c of classes) {
-    const bytes = c.position.byteLength + c.normal.byteLength + c.uv.byteLength + c.index.byteLength + c.parts.byteLength;
+    const bytes = c.position.byteLength + c.normal.byteLength + c.uv.byteLength + c.index.byteLength + c.parts.byteLength
+      + (c.cells?.byteLength ?? 0);
     s.entries += c.parts.length / 5;
     s.triangles += c.index.length / 3;
     s.vertices += c.position.length / 3;
