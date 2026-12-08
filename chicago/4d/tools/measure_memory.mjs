@@ -955,6 +955,56 @@ for (const year of YEARS) {
     const gl = await page.evaluate(() => window.__memoryMeter());
     const canvas2d = await page.evaluate(() => window.__canvasMeter?.() ?? null);
     const scene = await page.evaluate(readLayers);
+    // DIAG (temporary, not for merge): where 1871's phone bytes sit.
+    if (year === '1871') {
+      const diag = await page.evaluate(() => {
+        const a = window.__chicago4d; const out = {};
+        const b = a.buildings;
+        if (b) {
+          out.census = { shadowTwinV: b.farShadow?.twinVertices, shadowTwinT: b.farShadow?.twinTriangles,
+            colourTwinV: b.farColour?.twinVertices, colourTwinT: b.farColour?.twinTriangles,
+            coarseT: b.farColour?.coarseTriangles, groupIdx: b.farShadow?.groupIndices };
+          const perId = new Map(); const batches = [];
+          for (const batch of b.batches || []) {
+            const g = batch.geometry; let bpv = 0;
+            for (const [k, at] of Object.entries(g.attributes)) bpv += (at.itemSize || 1) * (at.array?.BYTES_PER_ELEMENT ?? 4);
+            const vcount = g.attributes.position?.count ?? 0;
+            const icount = g.index?.count ?? 0;
+            batches.push({ name: batch.name, v: vcount, i: icount, bpv, attrs: Object.keys(g.attributes).join(',') });
+            const infos = batch._geometryInfo || []; const inst = batch._instanceInfo || [];
+            inst.forEach((ii, id) => {
+              const sid = batch.userData.batchIndex?.[id]; const gi = infos[ii?.geometryIndex];
+              if (!sid || !gi) return;
+              const cur = perId.get(sid) || { v: 0, i: 0, n: 0 };
+              cur.v += gi.reservedVertexCount ?? gi.vertexCount ?? 0; cur.i += gi.reservedIndexCount ?? gi.indexCount ?? 0; cur.n += 1;
+              perId.set(sid, cur);
+            });
+          }
+          out.batches = batches;
+          out.perId = [...perId].sort((x, y) => y[1].v - x[1].v).slice(0, 30);
+          out.ids = perId.size;
+          out.totalV = [...perId.values()].reduce((s, x) => s + x.v, 0);
+        }
+        const groups = new Map();
+        const layer = a.scene3d.children.find((c) => c.name === 'context:1871');
+        const seen = new Set();
+        layer?.traverse((o) => {
+          const g = o.geometry; if (!g || seen.has(g)) return; seen.add(g);
+          const key = (o.name || o.type).replace(/[0-9.,-]+/g, '#');
+          const cur = groups.get(key) || { n: 0, cpu: 0, pending: 0, vis: 0 };
+          cur.n += 1; if (o.visible) cur.vis += 1;
+          for (const at of [...Object.values(g.attributes || {}), g.index].filter(Boolean)) {
+            const d = at.isInterleavedBufferAttribute ? at.data : at;
+            const n = d.array?.byteLength ?? 0;
+            cur.cpu += n; if (d.userData?.uploadReleased) cur.pending += n;
+          }
+          groups.set(key, cur);
+        });
+        out.context = [...groups].sort((x, y) => y[1].cpu - x[1].cpu).slice(0, 25);
+        return out;
+      });
+      console.log('DIAG ' + JSON.stringify(diag));
+    }
     // T-3675: who the boot chose to be and what it still draws at spawn, so a diet row is
     // read beside the people, horses, carriages and wagons it must keep (owner, 2026-11-10).
     const device = await page.evaluate(() => {
