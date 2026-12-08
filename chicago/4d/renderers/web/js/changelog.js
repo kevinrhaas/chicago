@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3639, ts: '2026-12-08T03:42:46.605Z', date: 'Dec 7, 2026, 9:42 PM CT', title: 'Faster walking on low-power computers', kind: 'improvement',
+    items: [
+      'On computers using Fast pacing, walking runs about a sixth faster: the still sun\'s shadow is redrawn less often while you move.',
+      'People a little way off are posed less often there, as their drawn size allows; everyone still moves every frame.',
+      'People coming into view no longer cause a brief hitch while their clothes are fitted.',
+    ] },
   { v: 3638, ts: '2026-12-08T02:59:53.475Z', date: 'Dec 7, 2026, 8:59 PM CT', title: 'The public site catches up with the app', kind: 'change',
     items: [
       '1871 is The Great Fire on every page, with its jaunts in the catalogue.',
