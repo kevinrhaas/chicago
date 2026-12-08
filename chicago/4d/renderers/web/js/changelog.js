@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3661, ts: '2026-12-08T20:07:55.816Z', date: 'Dec 8, 2026, 2:07 PM CT', title: 'Nothing to see yet: building interiors can be walked', kind: 'chore',
+    items: [
+      'Floors, stairs and landings of a planned interior now carry a visitor, room to room and floor to floor.',
+      'Nowhere too low to stand in can be walked, and every building has a door from the street.',
+    ] },
   { v: 3660, ts: '2026-12-08T20:04:09.458Z', date: 'Dec 8, 2026, 2:04 PM CT', title: 'Nothing to see yet: 1868-9 insurance maps back interiors', kind: 'chore',
     items: [
       'Footprints were read off three 1868-9 insurance map sheets: storeys, brick or frame, and names like hotels.',
