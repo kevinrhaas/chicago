@@ -1,0 +1,26 @@
+{
+  "id": "commission_chicago_landmarks_clarke_house",
+  "type": "book",
+  "citation": "Commission on Chicago Landmarks, with Prairie Avenue House Museums. Clarke House: Chicago's Oldest Building. Research by Marion Knoblauch Franc and Elaine Harrington; text by Elaine Harrington. Chicago, 1983; revised 1996.",
+  "author": "Elaine Harrington and Marion Knoblauch Franc (1983); Michael Soet, revision editor (1996)",
+  "date": "1983; revised 1996",
+  "describes_date": "the house of about 1836, its rooms restored to 1836-1860",
+  "repository": "City of Chicago, Department of Planning and Development (Historic Preservation publications), PDF",
+  "url": "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Clarke-Ford_House_1993_reprint.pdf",
+  "locator": "Front door, p. 5; the hall, staircase and double parlour with sliding doors, and the grained mantels, p. 6; the parlour ceiling and the six bedrooms upstairs, p. 7; the restoration and its period (1836 to Caroline Clarke's death in 1860), pp. 7 and 12.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "A modern municipal booklet with modern photographs; cited in words only, nothing reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058) through a fetch of the PDF; the statements used are on the pages named. The file is named for a 1993 reprint; the title page gives 1983 and a 1996 revision.",
+  "note": "The Clarke House (1827 S. Indiana Avenue since 1977) survived the fire and is the city's oldest building; its rooms are the nearest surviving Chicago house interior older than 1871. They are a restoration, not untouched survivals.",
+  "what_it_supplies": [
+    "a surviving Chicago house plan of the 1830s: centre hall and stair, a double parlour divided by sliding doors, six bedrooms upstairs",
+    "finishes restored to 1836-1860: grained imitation-marble mantels, walnut stair rail, wallpaper printed like cut stone"
+  ],
+  "what_it_does_not_supply": [
+    "how the house was furnished in 1871 (the restoration stops at 1860)",
+    "a house built in the 1860s"
+  ]
+}

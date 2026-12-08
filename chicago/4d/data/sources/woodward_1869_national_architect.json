@@ -1,0 +1,24 @@
+{
+  "id": "woodward_1869_national_architect",
+  "type": "book",
+  "citation": "Woodward, George E., and Edward G. Thompson. Woodward's National Architect; Containing ... Original Designs, Plans and Details, to Working Scale, ... Vol. 1. New York: G. E. Woodward, 1869.",
+  "author": "George Evertson Woodward and Edward G. Thompson",
+  "date": "1869",
+  "describes_date": "1869",
+  "repository": "HathiTrust, from the University of Illinois at Urbana-Champaign copies (uiuo.ark:/13960/t9h46tw43; uiug.30112114045674)",
+  "url": "https://catalog.hathitrust.org/Record/101826634",
+  "locator": "Vol. 1 (1869), the whole: house plans and working-scale details. No plate has been cited yet. Vol. 2 (New York: American News Co.) is later and not meant here.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1869 in the United States; public domain. HathiTrust rights code 'pd', full view, for both copies.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058): HathiTrust's volume record for OCLC 6546887 (record 101826634; MARC 260 'New York, G. E. Woodward, [1869-77]'; publishDates 1869; two v.1 items, rights pd). The page images were not opened. The title is cut where the catalogue cuts it.",
+  "note": "A pattern book: working-scale details of the joinery, stairs, mantels and finish a builder of 1869 could order or copy.",
+  "what_it_supplies": [
+    "plans of houses and working-scale details of doors, windows, stairs, mantels and trim offered to builders in 1869"
+  ],
+  "what_it_does_not_supply": [
+    "proof that any Chicago building used a given design"
+  ]
+}
