@@ -2967,8 +2967,19 @@ async function boot() {
       const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
       const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase),
         dataBase: layerBase('context') ?? bases.dataBase, kitPath: contextCity.doc?.kit_definition ?? 'context/1871/kit.json' });
+      // T-4070: inside, the street drawn only through the openings, and the context town's pictures
+      // that nothing seen draws let go until they are wanted (street-through.js).
+      const streetThrough = await import('./street-through.js');
+      const street = {
+        cull: streetThrough.createStreetCull({ scene: scene3d, keep: (o) => !!o.userData?.streetKeep,
+          shadows: () => !!renderer.shadowMap?.enabled }),
+        release: streetThrough.createExteriorRelease({ THREE, renderer, roots: () => [contextCity?.group], problems,
+          uploadBytesPerFrame: (detailLevel === 'light' ? 4 : 16) * 1048576 }),
+        sphere: streetThrough.worldSphere,
+        residency: () => api.textureResidency,
+      };
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
-        interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems,
+        interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null });
     } catch (error) { problems.push(`interiors: ${error.message}`); }
   }
@@ -11154,7 +11165,9 @@ async function boot() {
       // T-2646: `renderer.render(scene3d, camera)`, and — only while a grade is
       // ghosted with the Confidence view on — that grade drawn see-through, last,
       // in a pass of its own (confidence.js § render).
+      api.interiorEntry?.beforeRender?.();   // T-4070: inside, the street only through the openings
       confidence.render(renderer, scene3d, camera);
+      api.interiorEntry?.afterRender?.();
       if (sharpenWanted({ enabled: sharpenOn, scale: governor.scale, xr: renderer.xr.isPresenting })) sharpen.apply();
       else sharpen.release();
       bootController.frameRendered();

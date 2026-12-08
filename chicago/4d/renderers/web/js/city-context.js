@@ -565,6 +565,29 @@ function capKitTextures(root, max) {
   });
 }
 
+/** T-4070: mark every texture of a parsed GLB with the GLB's url and its image's index (`userData.glbPicture`). */
+function markGlbPictures(gltf, url, cap) {
+  const parser = gltf?.parser, json = parser?.json;
+  if (!json?.textures || !parser.associations) return;
+  const imageOf = new Map();
+  for (const [object, ref] of parser.associations) {
+    if (!object?.isTexture || !Number.isInteger(ref?.textures)) continue;
+    const def = json.textures[ref.textures];
+    const image = def?.source ?? def?.extensions?.EXT_texture_webp?.source ?? def?.extensions?.KHR_texture_basisu?.source;
+    if (Number.isInteger(image) && object.source) imageOf.set(object.source, image);
+  }
+  gltf.scene.traverse((o) => {
+    for (const m of [o.material].flat()) {
+      for (const v of Object.values(m ?? {})) {
+        if (!v?.isTexture || !imageOf.has(v.source) || v.userData.glbPicture) continue;
+        // its size as drawn (capped), kept for when a phone swaps the page's copy for one texel
+        const d = v.source.data, size = d?.width > 1 ? [d.width, d.height] : null;
+        v.userData.glbPicture = { url, image: imageOf.get(v.source), cap, size };
+      }
+    }
+  });
+}
+
 // T-4102: where a building's id falls in [0, 1), for a kit variant drawn on a share of its
 // buildings (interiors/lib/exterior.mjs idShare: FNV-1a over 'share:' and the id).
 function idShare(id){
@@ -602,6 +625,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // had been 5 MB ones). Light detail (a phone's boot) draws them at 1024, as before that
   // round: the same picture, softer close up; Balanced and Full keep the 2048 sheets.
   if (detail === 'light') capKitTextures(kit.scene, 1024);
+  // T-4070: each kit picture marked with its GLB and image (and the cap it was drawn at), so
+  // street-through.js can let it go inside a building and bring it back from the file.
+  markGlbPictures(kit, new URL(doc.kit_glb ?? 'context/1871/kit.glb', dataBase).href, detail === 'light' ? 1024 : null);
   // T-3686: the jaunt stops' detail rings. Optional: without them every front
   // keeps its instanced stand-in.
   let rings=null;

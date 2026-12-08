@@ -270,7 +270,7 @@ export function createTextureResidency({ group, renderer, tier = 'full', closeIm
     tier, ...cfg, sources: entries.size, resident: entries.size, residentBytes: 0,
     allBytes: 0, peakResidentBytes: 0, pending: 0, uploads: 0, evictions: 0, redecodes: 0,
     standIns: 0, standInBytes: 0, encodedBytes: 0, wantedBytes: 0, overBudget: 0, problems,
-    released: 0, releasedBytes: 0, retranscodes: 0,
+    released: 0, releasedBytes: 0, retranscodes: 0, outlook: false, outlookHeld: 0,
   };
   for (const entry of entries.values()) {
     state.allBytes += entry.bytes;
@@ -431,6 +431,15 @@ export function createTextureResidency({ group, renderer, tier = 'full', closeIm
 
   let frame = 0;
   let override = null;
+  // T-4070: inside a building, a picture is wanted only where something drawing it can be seen
+  // through the building's openings (street-through.js, interiors/lib/outlook.mjs): (x, y, z, r)
+  // of a world sphere => seen. Null on the street.
+  let outlookTest = null;
+  const seenEntry = (entry) => {
+    const s = entry.spheres;
+    for (let i = 0; i < s.length; i += 4) if (outlookTest(s[i], s[i + 1], s[i + 2], s[i + 3])) return true;
+    return false;
+  };
   const lastEye = new THREE.Vector3(Infinity, Infinity, Infinity);
   let queue = [];
 
@@ -440,9 +449,15 @@ export function createTextureResidency({ group, renderer, tier = 'full', closeIm
    */
   function evaluate(eye, flat = false) {
     for (const entry of entries.values()) entry.distance = distanceOf(entry, eye, flat);
-    const wanted = [...entries.values()]
+    let wanted = [...entries.values()]
       .filter((e) => e.distance < (e.state === 'resident' ? cfg.leaveM : cfg.enterM))
       .sort((a, b) => a.distance - b.distance);
+    if (outlookTest) {
+      // T-4070: in reach but seen through no opening: distant while the visitor is inside
+      const seen = wanted.filter(seenEntry);
+      state.outlookHeld = wanted.length - seen.length;
+      wanted = seen;
+    } else state.outlookHeld = 0;
     const keep = new Set();
     let sum = 0;
     // What the reach asks for, and how many of those the budget turned away, at this
@@ -519,6 +534,16 @@ export function createTextureResidency({ group, renderer, tier = 'full', closeIm
       if (queue.length) pump(false);
       if (holding.size) releaseLevels();
       tally();
+    },
+    /**
+     * T-4070: inside a building, `test(x, y, z, r)` (a world sphere) says what can be seen through
+     * its openings, and a picture nothing seen draws goes distant; null (the street) brings the
+     * reach back. Decided again at the next tick.
+     */
+    setOutlook(test) {
+      outlookTest = typeof test === 'function' ? test : null;
+      state.outlook = !!outlookTest;
+      lastEye.set(Infinity, Infinity, Infinity);
     },
     /** The detail tier changed: its reach and budget apply from the next frame. */
     setTier(next) {
