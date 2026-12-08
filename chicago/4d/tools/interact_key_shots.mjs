@@ -11,6 +11,7 @@
 //   page      R on the pick: their own page
 //   away      the visitor turned away: the pick let go
 //   coachman  Charles Nelson by the Glessner brougham: his page
+//   brougham-list / brougham-page  the brougham listed once, its actions on its page
 //   settings  Settings › Display (Nearby people)
 //   weather   Settings › Show › Weather, in Expert mode
 import fs from 'node:fs';
@@ -203,6 +204,30 @@ try {
   });
   say(`coachman page: ${JSON.stringify(coach)}`);
   await shot('coachman');
+  await page.evaluate(() => window.__chicago4d.nearbyMenu.close());
+  await wait(600);
+  // 3c. The brougham beside him (Kevin 2026-12-07, "these seem duplicative"): listed once, its
+  // door on its own page with its other actions, the long ones read whole.
+  const brougham = await page.evaluate(async () => {
+    const api = window.__chicago4d;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const rows = () => [...document.querySelectorAll('.nearby-menu [data-choice]')].map((b) => b.textContent.trim().replace(/\s+/g, ' '));
+    const car = (api.interactions?.list ?? []).find((t) => /brougham/i.test(t.name ?? '') && t.at);
+    if (car) { api.walker.teleport({ local_e: car.at[0] + 1.6, local_n: car.at[1], yaw_deg: 270, pitch_deg: -6 }); await sleep(3000); }
+    api.nearbyMenu.open(); await sleep(3000);
+    const list = rows();
+    return { car: car?.name ?? null, list };
+  });
+  say(`brougham list: ${JSON.stringify(brougham)}`);
+  await shot('brougham-list');
+  const broughamPage = await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const row = [...document.querySelectorAll('.nearby-menu [data-choice]')].find((b) => /brougham/i.test(b.textContent));
+    row?.click(); await sleep(1500);
+    return [...document.querySelectorAll('.nearby-menu [data-choice]')].map((b) => b.textContent.trim().replace(/\s+/g, ' '));
+  });
+  say(`brougham page: ${JSON.stringify(broughamPage)}`);
+  await shot('brougham-page');
   await page.evaluate(() => window.__chicago4d.nearbyMenu.close());
   await wait(600);
   // 4. Settings.

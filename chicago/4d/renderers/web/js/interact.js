@@ -39,10 +39,10 @@
  * 1, 2, 3 … while open. Escape closes the list. Single actions stay direct.
  *
  * The KEY sits in the quick column (index.html `#btn-interact`; the Inspect key above it was
- * folded into the Nearby menu's Examine rows, Kevin 2026-12-07, E still inspects). With one
- * thing in reach and one thing to do there it names it ("Open gate") and R does it; with
- * more it reads Interact and opens the Nearby menu once; a person picked by a click or a tap
- * it names, and opens their own page, until the visitor walks off or looks away. Nothing here knows THREE or the
+ * folded into the Nearby menu's Examine rows, Kevin 2026-12-07, E still inspects). It reads
+ * Interact and R opens the Nearby list, one thing in reach or many, where a thing with one
+ * action is that action ("Mount saddle horse"); a person picked by a click or a tap it names,
+ * and opens their own page, until the visitor walks off or looks away. Nothing here knows THREE or the
  * DOM beyond the elements it is handed: tools/test_fort_gates.mjs drives it with fakes.
  */
 
@@ -284,8 +284,13 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
   let expanded = false;
   const menu = (o) => !!(moreEl && o?.more?.length && !o.busy && !o.waiting);
   const valid = (t) => !!t && interactions.get(t.id) === t && !!t.at && !!interactions.offer(t);
-  /** Kevin 2026-12-07: one press does it when one thing has one thing to do (or a step waits). */
-  const single = (t) => { const o = t && interactions.offer(t); return !!o && (o.busy || o.waiting || !o.more?.length); };
+  /**
+   * Kevin 2026-12-07, after first trying one press doing a lone action: "the interact menu should
+   * be the list of things you can interact with ... this way if there are multiple things or not
+   * in the area its a consistent behavior". So R always opens the list; only a step already under
+   * way that waits on the visitor ("Press R to …") is let go by R itself, as it is not a choice.
+   */
+  const waitingOn = (t) => { const o = t && interactions.offer(t); return !!o?.waiting; };
   /**
    * Kevin 2026-12-07: "you can select something and look at it and walk away and its still
    * selected". A pick lasts while its target stays near and in view: it lets go once they are
@@ -385,9 +390,9 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     shown = o && !o.busy && !o.waiting ? actions(o) : [];
     if (keyEl && onChoose) {
       keyEl.hidden = !enabled();
-      // Kevin 2026-12-07: one thing in reach with one thing to do, the key says it and does it;
+      // Kevin 2026-12-07: the key is Interact and opens the Nearby list, whatever is in reach;
       // a person picked by a click or a tap, the key names them and opens their own short page;
-      // otherwise it is Interact, and opens the Nearby menu once.
+      // a step already under way that waits on the visitor, the key says its prompt.
       const direct = near && near !== selected ? o?.label ?? null : null;
       const label = direct ?? (selected ? selected.name : 'Interact');
       keyEl.toggleAttribute('data-nearby-idle', !near && !inReachCount);
@@ -432,7 +437,7 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
       if (here && !here.flying) {
         const list = interactions.nearby(here.e, here.n, here.bearing);
         inReachCount = list.length + (Number(others(list)) || 0);
-        next = selected ?? (inReachCount === 1 && list.length === 1 && single(list[0]) ? list[0] : null);
+        next = selected ?? list.find(waitingOn) ?? null;
         lead = selected ?? list[0] ?? null;
       }
       if (next !== near) { expand(false); near = next; }
@@ -478,7 +483,7 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
   function toggle() {
     refresh();
     if (onChoose) {
-      // One thing with one thing to do: done at once. A pick: its own page. Else the menu.
+      // A step waiting on the visitor: let it go. A pick: its own page. Else, always, the list.
       if (near && !selected && !menuUp()) { press(); return; }
       if (onChoose(selected)) return;
     }
