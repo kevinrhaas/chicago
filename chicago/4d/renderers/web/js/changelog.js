@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3644, ts: '2026-12-08T17:32:16.119Z', date: 'Dec 8, 2026, 11:32 AM CT', title: '1871 fits phone and Chromebook memory again', kind: 'fix',
+    items: [
+      'The far-off 1871 city takes less memory, so phones and Chromebooks stay within their budget. It looks the same.',
+    ] },
   { v: 3643, ts: '2026-12-08T13:55:28.575Z', date: 'Dec 8, 2026, 7:55 AM CT', title: 'Take a Jaunt through the 1893 world’s fair', kind: 'feature',
     items: [
       'Fly into the Midway and visit ten viewpoints around the World’s Columbian Exposition.',
