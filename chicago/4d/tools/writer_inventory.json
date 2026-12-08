@@ -2681,6 +2681,13 @@
       "measured": "2026-12-01",
       "finding": "Cannot rebuild in the tree: the bare write reads the CC0 originals kept outside the repository ($PHOTO_1871_ORIGINALS, the evidence tree), so a clean clone has nothing to rebuild from; --check only re-hashes the committed maps against the SHA-256 their material.json records, and writes nothing. T-3951."
     },
+    "interior_materials.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: two bare writes rewrote assets/textures/interiors_cc0/ (six KTX2 sheets and manifest.json) with identical bytes and changed no other file; interiors_trim_basecolor.ktx2 cut to its first 3000 bytes made --check exit 1 and the bare write restored the same bytes (--check then passed). --check writes nothing. --derive DIR is a second, separate write: it reads 1K CC0 originals kept outside the repository (as photo_1871_textures.py does) and writes assets/textures/interiors_cc0/masters/; no material names a derivable source yet, so it writes nothing from the tree as committed. T-4063.",
+      "placed": "Reads interiors/materials/library.json and the live materials' maps in assets/textures/photo_1871_cc0/ (photo_1871_textures.py's not-derivable output), and needs the pinned KTX-Software 4.3.2 `ktx` ktx2_sheets.py fetches; writes assets/textures/interiors_cc0/, which nothing else derives from yet. Its slot is after photo_1871_textures.py; settle that order, and whether the content build may fetch `ktx` for it, before it joins the manifest (T-4063)."
+    },
     "build_goto_places.mjs": {
       "placement": "pending",
       "write_mode": "(bare)",
