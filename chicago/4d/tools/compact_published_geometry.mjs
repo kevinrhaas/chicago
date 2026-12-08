@@ -7,10 +7,14 @@ import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIELDS = new Map([
+  ['data/frontage/town_street_edge.json', ['walks', 'fences', 'posts', 'fittings']],
+  ['data/railway/1904_context.json', ['tracks', 'right_of_way', 'lake_edge']],
+  ['data/enclosures/1812/worn_trails_1812.json', ['ground']],
   ['data/yard/town_kept_ground.json', ['lots']],
 ]);
 export const COMPACT_GEOMETRY_PATHS = [...FIELDS.keys()];
 export const COMPACT_GEOMETRY_FILES = new RegExp(`^(?:${COMPACT_GEOMETRY_PATHS.map(file => file.replaceAll('.', '\\.')).join('|')})$`);
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 export function compactGeometry(source, relative) {
   const fields = FIELDS.get(relative);
@@ -36,8 +40,6 @@ export function compactGeometry(source, relative) {
     const token = match[0];
     if (token === '[' || token === '{') {
       if (depth === 1 && fields.includes(field)) {
-        if (seen.has(field)) throw new Error(`${relative}: repeated geometry field ${field}`);
-        seen.add(field);
         start = match.index;
       }
       depth++;
@@ -52,6 +54,10 @@ export function compactGeometry(source, relative) {
       }
     } else if (depth === 1 && /^[ \t\r\n]*:/.test(source.slice(match.index + token.length))) {
       field = JSON.parse(token);
+      if (fields.includes(field)) {
+        if (seen.has(field)) throw new Error(`${relative}: repeated geometry field ${field}`);
+        seen.add(field);
+      }
     }
   }
   if (seen.size !== fields.length) throw new Error(`${relative}: did not find every declared geometry span`);
@@ -59,12 +65,12 @@ export function compactGeometry(source, relative) {
 }
 
 export function verifyCompactedGeometry(sourceRoot, siteRoot, relative) {
-  const source = readFileSync(path.join(sourceRoot, relative), 'utf8');
-  const published = readFileSync(path.join(siteRoot, relative), 'utf8');
-  if (!isDeepStrictEqual(JSON.parse(published), JSON.parse(source))) {
+  const source = utf8.decode(readFileSync(path.join(sourceRoot, relative)));
+  const published = readFileSync(path.join(siteRoot, relative));
+  if (!isDeepStrictEqual(JSON.parse(utf8.decode(published)), JSON.parse(source))) {
     return `${relative}: published geometry changes a source JSON value`;
   }
-  if (published !== compactGeometry(source, relative)) {
+  if (!published.equals(Buffer.from(compactGeometry(source, relative)))) {
     return `${relative}: published bytes differ outside the prescribed geometry whitespace change`;
   }
   return null;
@@ -83,8 +89,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!stat.isFile() || stat.nlink !== 1 || target !== realpathSync(target)) {
       throw new Error(`${relative}: expected a private regular file in the mirror`);
     }
-    const source = readFileSync(path.join(root, relative), 'utf8');
-    if (readFileSync(target, 'utf8') !== source) throw new Error(`${relative}: canonical copy differs before compaction`);
+    const bytes = readFileSync(path.join(root, relative));
+    if (!readFileSync(target).equals(bytes)) throw new Error(`${relative}: canonical copy differs before compaction`);
+    const source = utf8.decode(bytes);
     return { relative, target, source, compact: compactGeometry(source, relative) };
   });
   for (const { relative, target, source, compact } of outputs) {

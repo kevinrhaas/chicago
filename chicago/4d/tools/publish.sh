@@ -1083,7 +1083,7 @@ rm -rf "$SITE/data/prebuilt"
 # them (yards.js § THE YARDS, PREBUILT).
 # Keep the source formatting while compacting the published geometry values.
 node tools/compact_published_geometry.mjs "$SITE"
-node tools/prebuild_layers.mjs --out "$SITE/data/prebuilt" --build "$BUILD_VERSION" --gzip --layer frontage,ground,base,streets,yards
+node tools/prebuild_layers.mjs --out "$SITE/data/prebuilt" --build "$BUILD_VERSION" --gzip --published-geometry --layer frontage,ground,base,streets,yards
 
 echo "   build $BUILD_VERSION  $BUILD_CT"
 

@@ -28762,3 +28762,7 @@ The isolated published build verified the exact packed heightfield and both web 
 ### 1933 Burnham Park approaches (T-4042)
 
 1933 Burnham Park has 40 route sections in 235 dry segments. The routes include Leif Eriksen Drive, the western approaches through Prairie Avenue, the Illinois Central corridor and the Oakwood lakeside approach. The period maps supply the alignments. The preview supplies the widths and grades. [Context research and reconstruction notes](RESEARCH/century_progress_1933_context.md)
+
+## 1933 Prairie Avenue exteriors (T-4044)
+
+The Shortall–Gregory, Osborn Keith and Glessner houses have dated exteriors along the 1933 street context. The scene selects the retained 25,556-byte Glessner shell. [Building dates and placement](RESEARCH/century_progress_1933_prairie_reuse.md)

@@ -37,6 +37,15 @@ carry one:
 The layout and the label rule live in one place, `generators/common/versions.py`, which
 every tool below imports.
 
+## A scene's starting model
+
+A scene with explicit `structure_ids` can use `structure_versions` to select an existing
+version of one or more of those buildings at first open. The compiler checks the version
+against the scene date and puts its assets and evidence in the ordinary scene sidecar and
+boot index. For Burnham Park in July 1933, this lets Prairie Avenue show the smaller
+Glessner exterior while the Prairie Avenue scene for 1904 still opens on its detailed
+model. The comparison links can still select another dated version when requested.
+
 ## The rules, and where each is enforced
 
 - **A version is never less honest than the default.** `tools/validate.py`

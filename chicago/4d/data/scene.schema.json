@@ -22,6 +22,12 @@
       },
       "description": "Optional explicit membership for named structure records. Omission preserves date-only resolution for existing scenes. An empty array selects no named structures; generic scene context may still render. Every named id must exist and have exactly one phase covering target_date. A broad phase date range alone does not authorize importing another scene's reconstruction."
     },
+    "structure_versions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+      "additionalProperties": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 24 },
+      "description": "Optional default version labels for individual IDs listed in structure_ids. Each must refer to an existing non-fixture version with a phase covering target_date. Other scenes keep their own default models."
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9_]+$"

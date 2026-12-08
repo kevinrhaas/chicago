@@ -598,7 +598,7 @@ if (unmapped.length) {
 // and the sandboxes that publish one file (test_ticket_mirror.mjs) have none.
 if (existsSync(path.join(SITE, 'data/prebuilt'))) {
   const { stale, PREBUILT_LAYERS } = await import('./prebuild_layers.mjs');
-  for (const why of PREBUILT_LAYERS.flatMap((layer) => stale(path.join(SITE, 'data/prebuilt'), layer))) {
+  for (const why of PREBUILT_LAYERS.flatMap((layer) => stale(path.join(SITE, 'data/prebuilt'), layer, { publishedGeometry: !!compactGeometry }))) {
     problems.push(`data/prebuilt is stale — ${why}. publish.sh rebuilds it; a stale prebuild would hand `
       + 'the page timber built from other records or other code.');
   }
