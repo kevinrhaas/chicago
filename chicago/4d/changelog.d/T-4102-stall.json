@@ -1,8 +1,0 @@
-{
-  "title": "1871 loads again after the jump stalled",
-  "kind": "fix",
-  "items": [
-    "The jump to 1871 stalled on every device: the city looked for its new building sizes under names its model loader had changed.",
-    "It now finds them under either name, and a check holds every building form against the model file."
-  ]
-}

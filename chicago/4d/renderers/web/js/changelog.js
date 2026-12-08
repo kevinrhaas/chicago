@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3670, ts: '2026-12-08T23:49:47.196Z', date: 'Dec 8, 2026, 5:49 PM CT', title: 'Nothing to see yet: rooms lit by their own lamps', kind: 'chore',
+    items: [
+      'Each building\'s rooms take their light from a probe grid baked a slice a frame, from their windows and lamps.',
+      'Lamps burn gas or kerosene in 1871, graded and cited; each room gets one box-projected reflection probe.',
+      'Exposure follows the eye\'s room, with no clipped blacks or blown windows at the critic anchors.',
+    ] },
+  { v: 3669, ts: '2026-12-08T23:49:47.196Z', date: 'Dec 8, 2026, 5:49 PM CT', title: '1871 loads again after the jump stalled', kind: 'fix',
+    items: [
+      'The jump to 1871 stalled on every device: the city looked for its new building sizes under names its model loader had changed.',
+      'It now finds them under either name, and a check holds every building form against the model file.',
+    ] },
   { v: 3668, ts: '2026-12-08T23:09:42.120Z', date: 'Dec 8, 2026, 5:09 PM CT', title: 'Nothing to see yet: the street only through windows', kind: 'chore',
     items: [
       'Inside a building, the street is drawn only where a window or open door shows it.',
