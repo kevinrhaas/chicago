@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3663, ts: '2026-12-08T20:57:17.147Z', date: 'Dec 8, 2026, 2:57 PM CT', title: 'Nothing to see yet: stepping through doors into rooms', kind: 'chore',
+    items: [
+      'With ?interiors=1 in 1871, a door within 40 m is made ready before you reach it.',
+      'Climb the stoop, open the door, and the light eases from street to room in a second.',
+    ] },
+  { v: 3662, ts: '2026-12-08T20:57:17.147Z', date: 'Dec 8, 2026, 2:57 PM CT', title: 'Nothing to see yet: camera stands for judging interiors', kind: 'chore',
+    items: [
+      'Six fixed camera stands inside the Lake Street test building, checked to stand clear of walls and stairs and to look into the room.',
+      'A set of period pictures to judge rooms against, each tied to its source and its rights.',
+    ] },
   { v: 3661, ts: '2026-12-08T20:07:55.816Z', date: 'Dec 8, 2026, 2:07 PM CT', title: 'Nothing to see yet: building interiors can be walked', kind: 'chore',
     items: [
       'Floors, stairs and landings of a planned interior now carry a visitor, room to room and floor to floor.',
