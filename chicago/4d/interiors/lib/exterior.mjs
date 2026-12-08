@@ -46,13 +46,52 @@ export function bayKind(t, side, floor, bay, cols) {
   return fam === 'timber' ? 'window2' : 'window';
 }
 
-/** Floor levels (metres above the base) for a building of eave height h. */
+// T-4102: a house's principal floor stands at its stoop's or porch's landing, and its storeys
+// run from there to the eave (LANDING and landing() in generators/city_context_emit.py, template
+// metres, scaled with the building). Shops, warehouses and works stand at grade.
+export const LANDING = {
+  brick_rowhouse: 1.36, brick_mansard: 1.19, villa_hip: 1.02, brick_cottage: 0.51,
+  timber_cottage: 0.34, timber_house: 0.51, timber_hip: 0.34,
+};
+export function landing(t) {
+  if (t.shop || t.warehouse || t.factory) return 0;
+  return LANDING[t.id] ?? 0.34;
+}
+
+/** Floor levels (metres above the base) for a building of eave height h: the principal
+ *  floor first (at the landing), then each storey's, up to the eave (storey_levels). */
 export function levels(t, eave_m) {
   const bands = storeyBands(t);
   const sum = bands.reduce((a, b) => a + b, 0);
-  const out = [0];
-  for (const b of bands) out.push(out[out.length - 1] + (eave_m * b) / sum);
+  const base = landing(t) * eave_m / t.eave_m;
+  const out = [base];
+  for (const b of bands) out.push(out[out.length - 1] + ((eave_m - base) * b) / sum);
   return out;
+}
+
+/**
+ * T-4102: the template form the town draws a building with: the first of the template's size
+ * variants (kit.json `variants`) whose `when` bounds the building is under, else the template
+ * itself. city-context.js chooses the same way.
+ */
+const WHEN = { eave_below_m: 'eave_m', width_below_m: 'width_m' };
+export function formOf(t, b) {
+  for (const v of t?.variants ?? []) {
+    if (Object.entries(v.when ?? {}).every(([k, x]) => b[WHEN[k]] < x)) return v;
+  }
+  return t;
+}
+
+// T-4102: a walked door's leaf in its atlas cell (DOOR_CELL in city_context_emit.py): the face
+// of a door bay shows the cell from lower down where its storey is too short for the leaf to
+// reach the door's head, no lower than the frame's top; this is the head it then draws.
+const DOOR_CELL = {
+  door: { frame_top: 0.24 - 4 / 128, leaf_top: 0.24 + 1 / 8 },
+  loading: { frame_top: 0.22 - 4 / 128, leaf_top: 0.22 + 1 / 8 },
+};
+export function drawnHead(kind, head, storey) {
+  const c = DOOR_CELL[kind];
+  return Math.min(head, storey * (1 - c.leaf_top) / (1 - c.frame_top));
 }
 
 // Opening sizes inside each bay at the template's own size: width (m), sill and head above
@@ -102,7 +141,9 @@ export function exteriorOpenings(t, { width_m, depth_m, eave_m, attached = false
           [p[0] + (q[0] - p[0]) * (1 - f), p[1] + (q[1] - p[1]) * (1 - f)],
         ].map(([x, z]) => [round(x * sx), round(z * sz)]);
         const blind = attached && side >= 2;
-        const head = storefront ? storey - 0.4 : (size.head ?? Math.min(storey - 0.45, 3.6));
+        const head = storefront ? storey - 0.4
+          : (floor === 0 && DOOR_CELL[kind] && !t.shop) ? drawnHead(kind, size.head, storey)
+            : (size.head ?? Math.min(storey - 0.45, 3.6));
         out.push({
           side, floor, bay, kind: blind ? 'blind' : kind,
           portal: blind ? 'blind' : size.portal,

@@ -12,7 +12,7 @@
 // The seed is the building's id; a plan that fails its check is drawn again from the next
 // seed. Frame as in lib/generate.mjs.
 
-import { exteriorOpenings, levels as storeyLevels, round } from './exterior.mjs';
+import { exteriorOpenings, levels as storeyLevels, round, formOf } from './exterior.mjs';
 import { validatePlan, SCHEMA } from './plan.mjs';
 import { segmentOnEdge, rect, area, interiorPoint } from './geometry.mjs';
 import { hashSeed, rng } from './generate.mjs';
@@ -173,6 +173,7 @@ function layout(building, t, library, year, seed) {
  */
 export function generateWorksPlan(building, t, library, { year = library.year, tries = 8, sourceIds } = {}) {
   if (!plans(t)) return { ok: false, plan: null, attempts: 0, errors: [`${t.id} is not a stable, shed, warehouse or works`] };
+  t = formOf(t, building);   // T-4102: the size variant the town draws it with
   let errors = [];
   for (let k = 0; k < tries; k++) {
     const seed = hashSeed(k === 0 ? building.id : `${building.id}:${k}`);

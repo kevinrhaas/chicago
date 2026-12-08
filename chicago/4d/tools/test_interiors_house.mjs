@@ -4,12 +4,12 @@
 // brick_cottage, brick_rowhouse, brick_mansard, villa_hip) is planned and checked against
 // the contract and its own outside here, and the failure rate per kit is printed.
 //
-// Two kinds of house cannot be planned because of how the outside draws them, and the
-// test names them rather than hiding them: a house whose storeys are drawn under 2.5 m
-// floor to floor (most brick_rowhouses, three storeys in walls of 6.6 to 7.7 m), and a
-// front door drawn under 0.58 m (four narrow villa_hips, a 13 m template scaled to 5 m).
-// Any other failure fails the test, and the four frame kits and the brick cottage must
-// all plan.
+// A house whose storeys are drawn under 2.5 m floor to floor, or whose front door is drawn
+// under 0.58 m, cannot be planned, and the test names it rather than hiding it. Since
+// T-4102 the outside draws none: low brick_rowhouses get two storeys over a raised
+// basement and narrow villa_hips three bays (size variants in the kit), so every house
+// plans. Any other failure fails the test, and the four frame kits and the brick cottage
+// must all plan.
 //
 // T-4082: a house whose drawn roof can hold a room has one, with its flight up from the top
 // storey; a roof drawn too low to stand a flight under (roofTooLow) has none, and the
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { generateHousePlan, plans, lampFor } from '../interiors/lib/house.mjs';
 import { plans as shopPlans } from '../interiors/lib/generate.mjs';
 import { validatePlan, PORTALS } from '../interiors/lib/plan.mjs';
-import { exteriorOpenings, levels as storeyLevels, roofHeight } from '../interiors/lib/exterior.mjs';
+import { formOf, exteriorOpenings, levels as storeyLevels, roofHeight } from '../interiors/lib/exterior.mjs';
 import { roofTooLow, ROOF_M, KNEE_M, STAIR_CLEAR_M, NO_FLIGHT } from '../interiors/lib/roof.mjs';
 import { anachronisms } from '../interiors/lib/anachronism.mjs';
 import { area, contains } from '../interiors/lib/geometry.mjs';
@@ -42,6 +42,7 @@ const MUST_ALL_PLAN = ['timber_cottage', 'timber_house', 'timber_hip', 'brick_co
 
 /** Why the outside, as drawn, leaves no plan possible; null when it does not. */
 function drawnUnplannable(t, b) {
+  t = formOf(t, b);
   const lv = storeyLevels(t, b.eave_m);
   if (lv.some((z, i) => i > 0 && z - lv[i - 1] < 2.5)) return 'storeys drawn under 2.5 m';
   const ex = exteriorOpenings(t, { width_m: b.width_m, depth_m: b.depth_m, eave_m: b.eave_m });
@@ -73,8 +74,9 @@ test('the same house always gets the same plan, with both plans in use', () => {
 
 test('a house has a parlor and a kitchen on the ground, its stair in a hall, and chambers above', () => {
   for (const id of ['timber_house', 'brick_mansard', 'villa_hip', 'timber_cottage']) {
-    const t = template(id);
+    const kitT = template(id);
     for (const b of buildings.filter((x) => x.kit === id).slice(0, 200)) {
+      const t = formOf(kitT, b);   // T-4102: the size variant the town draws it with
       const r = generateHousePlan(b, t, library);
       if (!r.ok) continue;
       const g = r.plan.rooms.filter((x) => x.level === 0);
@@ -98,9 +100,10 @@ test('a house has a parlor and a kitchen on the ground, its stair in a hall, and
 
 test('a room under the roof stands under the roof as drawn, and its flight under 2 m of it (T-4082)', () => {
   for (const id of ['timber_house', 'timber_cottage', 'timber_hip', 'brick_mansard', 'villa_hip']) {
-    const t = template(id);
+    const kitT = template(id);
     let roofed = 0;
     for (const b of buildings.filter((x) => x.kit === id).slice(0, 150)) {
+      const t = formOf(kitT, b);   // T-4102: the size variant the town draws it with
       const r = generateHousePlan(b, t, library);
       if (!r.ok) continue;
       const lv = r.plan.levels.at(-1);
@@ -123,7 +126,7 @@ test('a room under the roof stands under the roof as drawn, and its flight under
         // its ceiling is the roof's highest clear over it, read on a 5 cm grid over its box
         // and on the ridge line and cross line where they cross it
         const xs = x.polygon.map((p) => p[0]), zs = x.polygon.map((p) => p[1]);
-        const grid = (vs) => { const out = []; const a = Math.min(...vs), z = Math.max(...vs); for (let u = a; u <= z + 1e-9; u += 0.05) out.push(u); if (a < 0 && z > 0) out.push(0); return out; };
+        const grid = (vs) => { const out = []; const a = Math.min(...vs), z = Math.max(...vs); for (let u = a; u <= z + 1e-9; u += 0.05) out.push(u); out.push(z); if (a < 0 && z > 0) out.push(0); return out; };   // T-4102: and its far side, which a 5 cm step can miss
         let peak = 0;
         for (const u of grid(xs)) for (const v of grid(zs)) peak = Math.max(peak, clear([u, v]));
         assert.ok(x.ceiling.height_m <= peak + 0.02, `${b.id}: ${x.id} ceiling ${x.ceiling.height_m} above the roof's ${peak.toFixed(2)} m`);
@@ -157,11 +160,12 @@ test('a mansard roof\'s dormers are answered from the attic chambers, and a leve
 test('every house of 1871 is planned, reachable, stair-safe and answers its outside', () => {
   const report = [];
   for (const id of HOUSES) {
-    const t = template(id);
+    const kitT = template(id);
     const bs = buildings.filter((b) => b.kit === id);
     let ok = 0, roofed = 0, low = 0, noFlight = 0;
     const drawn = new Map();
     for (const b of bs) {
+      const t = formOf(kitT, b);   // T-4102: the size variant the town draws it with
       const r = generateHousePlan(b, t, library, { sourceIds });
       if (!r.ok) {
         const why = drawnUnplannable(t, b);
@@ -180,7 +184,7 @@ test('every house of 1871 is planned, reachable, stair-safe and answers its outs
     if (MUST_ALL_PLAN.includes(id)) assert.equal(failed, 0, `${id}: ${failed} failed`);
     assert.ok(noFlight <= 0.01 * (roofed + noFlight), `${id}: ${noFlight} roofs that could hold a room have no flight up`);
     report.push(`${id}: ${ok} of ${bs.length} planned (${(100 * failed / Math.max(bs.length, 1)).toFixed(1)} % failed)`
-      + (t.roof === 'flat' ? '' : `, ${roofed} with a room under the roof, ${low} with a roof drawn too low to stand in`
+      + (kitT.roof === 'flat' ? '' : `, ${roofed} with a room under the roof, ${low} with a roof drawn too low to stand in`
         + (noFlight ? `, ${noFlight} with no room below for its flight` : ''))
       + [...drawn].map(([why, n]) => `\n    ${n} × ${why}, as the outside draws them`).join(''));
   }

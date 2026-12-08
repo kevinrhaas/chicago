@@ -20,7 +20,7 @@
 // fails its check is drawn again from the next seed. Frame as in lib/generate.mjs: x across
 // the width (+X), z from the front at -depth/2 to the back at +depth/2.
 
-import { exteriorOpenings, levels as storeyLevels, round, dormers } from './exterior.mjs';
+import { exteriorOpenings, levels as storeyLevels, round, formOf, dormers } from './exterior.mjs';
 import { layoutRoof } from './roof.mjs';
 import { validatePlan, SCHEMA } from './plan.mjs';
 import { segmentOnEdge, rect, area, interiorPoint } from './geometry.mjs';
@@ -360,6 +360,7 @@ function layout(building, t, library, year, seed, { garret = true } = {}) {
  */
 export function generateHousePlan(building, t, library, { year = library.year, tries = 16, sourceIds } = {}) {
   if (!plans(t)) return { ok: false, plan: null, attempts: 0, errors: [`${t.id} is not a house`] };
+  t = formOf(t, building);   // T-4102: the size variant the town draws it with
   let errors = [];
   for (let k = 0; k < tries; k++) {
     const seed = hashSeed(k === 0 ? building.id : `${building.id}:${k}`);
