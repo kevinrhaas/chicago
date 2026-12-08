@@ -34,7 +34,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 46552,
-      "inputs_sha256": "89cd4fb666183ca660040e80378f1272e07fa40cc1fa504dd758102fdc604563",
+      "inputs_sha256": "48e955d3a1687066a7f2b4f88a6e0b45451a55c106c1b6b692df4b22fca04ebd",
       "kind": "generated",
       "phase_id": "log_1830",
       "structure_id": "agency_striker_log_house"
@@ -200,7 +200,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48416,
-      "inputs_sha256": "0d7fde109c26e22c2552f33f94cde3022a3b3e201bdf37a19e7de2e5de8351ec",
+      "inputs_sha256": "8c70ae32d26c2846ce3ecdc7b1c74fb6d0c3c062ec23215f492fbea2ab7825bc",
       "kind": "generated",
       "phase_id": "log_1823",
       "structure_id": "blacksmith_shop_state_st"
@@ -258,7 +258,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 56736,
-      "inputs_sha256": "037132ccc33228764e6ab4486d84067872fd384b26cc3729537bd6e5819e8384",
+      "inputs_sha256": "fa1fabc11b497e0cfd388426d4e5ef81148b2d148d1fd291dede1b508318b38f",
       "kind": "generated",
       "phase_id": "documented_1835",
       "structure_id": "brown_boarding_house"
@@ -297,7 +297,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48096,
-      "inputs_sha256": "3f976e22d39d90ca76ba7e4bda9e8ee1b67024b9b29d14fd6ae0fc1113dd51ea",
+      "inputs_sha256": "478877f25c8a7b69d9eedef2bf06d5eb12c41c8ba0b5918fd9a01e25a8828c01",
       "kind": "generated",
       "phase_id": "burns_1812",
       "structure_id": "burns_house_1812"
@@ -306,7 +306,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48436,
-      "inputs_sha256": "241330e70bebcf68769698d9172177b4a533619d7aa000558700b14beafa1521",
+      "inputs_sha256": "0a051c9b3aee77e06bbf35cbab7bcf0f2016967185025b0fb40d5370d0d1b6c8",
       "kind": "generated",
       "phase_id": "log_1830",
       "structure_id": "caldwell_agency_log_house"
@@ -404,7 +404,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49864,
-      "inputs_sha256": "e64dd080fbbd172cdbbdcab531e28283b42e46742ecb72e88ae1f7f539241f1b",
+      "inputs_sha256": "73c7f8cb89530b6cd60d9e14c44294c951d44b6e7ed4fc019a3b8514bea0d6d1",
       "kind": "generated",
       "phase_id": "log_1833",
       "structure_id": "chappel_infant_school"
@@ -450,8 +450,8 @@
     "chicago_lighthouse_1832__tower_1832.glb": {
       "archetype": "fort_structure",
       "baked_ao": false,
-      "bytes": 881200,
-      "inputs_sha256": "aaccee55f32bd88d682a6eca77617e4194426911fc93bcbd1221f91909b9348d",
+      "bytes": 886100,
+      "inputs_sha256": "18d5da9414a69616c8264cf13b0061b2567216f26fa5febc4f7565ba59700233",
       "kind": "generated",
       "phase_id": "tower_1832",
       "structure_id": "chicago_lighthouse_1832"
@@ -559,7 +559,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49608,
-      "inputs_sha256": "c3e2b7d134aa46ce66f133e6442c20b22413183d2e5e577ef5ebb7b7ec7febd1",
+      "inputs_sha256": "6e3ab72effa4e3abf09dd869ced140ac19ca0dd0a118f10e889973d9ee01f4eb",
       "kind": "generated",
       "phase_id": "log_1824",
       "structure_id": "clybourn_cabins"
@@ -586,8 +586,8 @@
     "cobweb_castle__log_1820.glb": {
       "archetype": "log_dwelling",
       "baked_ao": false,
-      "bytes": 195392,
-      "inputs_sha256": "1b89d9432a92a74f6d529d340405fbc625f336e00555ccdb9bc10114d0855217",
+      "bytes": 201652,
+      "inputs_sha256": "80da9e457b90897efc7a3a67e1257ff21f735f89bf06d0bfba15ebf1940c0d04",
       "kind": "generated",
       "phase_id": "log_1820",
       "structure_id": "cobweb_castle"
@@ -666,7 +666,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49316,
-      "inputs_sha256": "af716392f43fa76b2e64d4a176fb00f21b716f62edf0f7ee962205535c85bd01",
+      "inputs_sha256": "e896cd4d184ee1537d51e34950330c5c57aab4684c604e27f567031443b16407",
       "kind": "generated",
       "phase_id": "log_1834",
       "structure_id": "council_house"
@@ -1153,7 +1153,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 123452,
-      "inputs_sha256": "d3794b1ead949d3f6fa4eef043ff94f619ce9a276db3fa3bf5e9cc8ad9e0b388",
+      "inputs_sha256": "9e1e2efc42f54ff1d3227690756ec3707bc14e55fc6d37d1285e29f8a84c4e51",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_blockhouse_nw"
@@ -1162,7 +1162,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 118844,
-      "inputs_sha256": "d7bab70a218f89d77a2d3e77a9453cfbb8265b85569bf0ef88a4390c35a6e008",
+      "inputs_sha256": "e4cfe7fd84fa023f8009b9ce5889888459bec7c3858f5f875fbb0f1436d1eda6",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_blockhouse_se"
@@ -1171,7 +1171,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 372780,
-      "inputs_sha256": "86c2788e691494ab9bf4462bb343d57b2e4f2dd828cd9c70718503c20a9016bd",
+      "inputs_sha256": "cb2845b80101c152f446a6040e6efe980387ede6233b317e97fe302897425ed3",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_commanding_officers_barracks"
@@ -1180,7 +1180,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 3088,
-      "inputs_sha256": "4974f3989945b1402e5e6ca219a446020a0b9bc927bf7ef1ff62650edec21e5e",
+      "inputs_sha256": "e294e55e726db720f4e3dcc93c5f18434db6c0e74b12ef6b030722745ecaed38",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_flagstaff"
@@ -1189,7 +1189,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 167912,
-      "inputs_sha256": "26e128dd492b979dd3f660ab31ab1db86a93ea57aeebe174008ecc5304901daa",
+      "inputs_sha256": "23c3e3159e5ba94e469d2e226ab346fc6bfd5fc42ac56c9252a36fedfd1dd52b",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_magazine"
@@ -1198,7 +1198,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 348412,
-      "inputs_sha256": "8294880574474767b2c9804ea7bac6ede0af392ca0e7170063b6b62501594147",
+      "inputs_sha256": "0095ba9342c5226a872460bb3f563ca9c8aaa4f8aa0dc8286bcf48d12b76b519",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_north_range"
@@ -1207,7 +1207,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 427232,
-      "inputs_sha256": "eb8aafd6da2cbd42387f8950fdff1e8f333e08bc2c9390e49eca2e8d75b782bc",
+      "inputs_sha256": "e8d8eb4e548a948fdc5388e7ca309b026420f80fb80c17dfb40bf8219eb6e4f5",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_officers_barracks"
@@ -1216,7 +1216,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 2244,
-      "inputs_sha256": "b8f7f6fdae2c0ef76bdec6c5925b1e2913eb42b979f9f3e645fa6cfdc35dda4b",
+      "inputs_sha256": "d1c7dbc336567afa3fbbf610acea098790ed196ecd0cd0d3ee538e36a78b99f8",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_parade"
@@ -1261,7 +1261,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 344980,
-      "inputs_sha256": "ee8b32afea8900edbab032a404e23aff46a2e9fe33a4b3070da6b3b8829cfcd3",
+      "inputs_sha256": "df5f829768aaeb42e0d986302305a8731e3b117abdd02ece6c215cbdf4693cf7",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_soldiers_barracks_se"
@@ -1270,7 +1270,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 342536,
-      "inputs_sha256": "5ccf482fa667b79894b394d9ee80b82c00c82947b51aef5c5b58c717f0e461ec",
+      "inputs_sha256": "258f7dde2bd1c14bff33cde434b2cb98403dcbc9af586701623e1bd5c066addd",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_dearborn_soldiers_barracks_sw"
@@ -1279,7 +1279,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 83204,
-      "inputs_sha256": "b27fdabfa998f6cb33a68d8e076f4faf44519c754b202d807a637ab34bf416c1",
+      "inputs_sha256": "d9a24aa7eeca18a012576c508e1204895bfdcbe830092cf359efce4ca8eb02a4",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_outer_agents_house"
@@ -1306,7 +1306,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 83860,
-      "inputs_sha256": "0b404f8a22a76f7495979c4e7f910369ab1bcb239ac00f38a829590de7bf552e",
+      "inputs_sha256": "134f7b2e4d5af6da3f9cd849a89be9bd197e9c1080a8e33fded27f9da83cd343",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_outer_factory"
@@ -1315,7 +1315,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 84188,
-      "inputs_sha256": "ee35d15785ef0e0f2a313392d787c8377ee93a5e2eb142e612cefd1007b49ce8",
+      "inputs_sha256": "568f4118e044be1b4aa472abc96b85d301b756ecd4b46424ec98e5c6ea6e9286",
       "kind": "generated",
       "phase_id": "first_fort_1803",
       "structure_id": "first_fort_outer_interpreters_house"
@@ -1475,7 +1475,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 47824,
-      "inputs_sha256": "8e3bdb4c6f569dc6baa324563d978a8654bf7c06bf1ce583112fc05d065302bf",
+      "inputs_sha256": "5d4a70b2a6b6689b4f8262e569d56d447741cb71a49d6be7668a7f2445403d16",
       "kind": "generated",
       "phase_id": "clark_1812",
       "structure_id": "forks_house_clark_1812"
@@ -1484,7 +1484,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48136,
-      "inputs_sha256": "1e2220e9a774a2fa18a924e6ce61b5a375b7cb2ea1777a3122044036c4e74656",
+      "inputs_sha256": "20c56a461f125928958c5063e38375ac90962350563086f00d7d41c6fe1877dc",
       "kind": "generated",
       "phase_id": "soldier_1812",
       "structure_id": "forks_house_soldier_1812"
@@ -1503,7 +1503,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 67976,
-      "inputs_sha256": "82851168ba5e0cf8863c1d53dc6ec80dcf3b86c67df44de94d681d0ee91431b8",
+      "inputs_sha256": "3eff938cc0b8b7543c1db66c02926f85abcc0275e808b02597d10021e2223836",
       "kind": "generated",
       "phase_id": "log_1816",
       "structure_id": "fort_dearborn_artillery_house"
@@ -1512,7 +1512,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 385076,
-      "inputs_sha256": "547ec014e9121a42939b090adafc7ff315fe447f657caab3e2804913083e2769",
+      "inputs_sha256": "4a8a3b26b3288e130c4a0417911dfc89340a64738e9ca344b0e901ef3e20d73b",
       "kind": "generated",
       "phase_id": "log_1816",
       "structure_id": "fort_dearborn_barracks"
@@ -1530,7 +1530,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 133092,
-      "inputs_sha256": "f67fd84d019d2eea0b72ec3b597cc7b3f9425e08ce0f82182e60c2dcde30d07e",
+      "inputs_sha256": "5f21f96658dee8b31fae1dbc85f73865214e178fcca5af493438c9f01d4e06f3",
       "kind": "generated",
       "phase_id": "log_1816",
       "structure_id": "fort_dearborn_blockhouse"
@@ -1539,7 +1539,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 361588,
-      "inputs_sha256": "f238bfdf3de5ff963d1a91b42a3a1a06b0ca9f1309df67843730302bf08845d9",
+      "inputs_sha256": "1177b5a50615ffce34bc7ba7e65ca9706a3e75bdfe86c62e35abbe99f4425cd0",
       "kind": "generated",
       "phase_id": "brick_1816",
       "structure_id": "fort_dearborn_commandants_quarters"
@@ -1548,7 +1548,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 3064,
-      "inputs_sha256": "1781c850d603d5db6565b2227f5a0cc7a488981c18d6b178e5fbcfb099e29a9e",
+      "inputs_sha256": "0a4a2888ed882d06a74e22f55622362e36f390df9f55fdec271066268ede91ba",
       "kind": "generated",
       "phase_id": "staff_1833_37",
       "structure_id": "fort_dearborn_flagstaff"
@@ -1566,7 +1566,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 198076,
-      "inputs_sha256": "f9417149864a685bf4749a157e37b48174f020b99818f33a66ccd2db57a83e18",
+      "inputs_sha256": "4e9fdfd623c6a31916c7156721bb59bff2cfbc50dd91c553afb2a6bf96cf74ea",
       "kind": "generated",
       "phase_id": "log_1816",
       "structure_id": "fort_dearborn_guard_house"
@@ -1575,7 +1575,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 138532,
-      "inputs_sha256": "e90f2354b0d81a80eaf8aa79f6c45ca7b8bfb054041cb4d7f312713e5828fe99",
+      "inputs_sha256": "682e7cd367fda1071d6d85fdeb09d2d1b4d47b07b30fef9b08349f7f88ad9233",
       "kind": "generated",
       "phase_id": "brick_1816",
       "structure_id": "fort_dearborn_magazine"
@@ -1594,7 +1594,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 490020,
-      "inputs_sha256": "2a8c76367fc7cae33ad97c5537dbfa39491f9d24195382c3bf007b2aa1fb0028",
+      "inputs_sha256": "42ab25732a53e28406b579f61e5ed95f9ffd768e8f89610054e22ba6b400af2f",
       "kind": "generated",
       "phase_id": "log_1816",
       "structure_id": "fort_dearborn_officers_quarters"
@@ -1630,7 +1630,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 5500,
-      "inputs_sha256": "17730c4bcc737127c40763437f7c40362b235710d14194fa373f58030b30a3d1",
+      "inputs_sha256": "1cc4458333eea015152f7c1871c29d78d363766c967fe19ec8094613ee8526a7",
       "kind": "generated",
       "phase_id": "parade_1816",
       "structure_id": "fort_dearborn_parade"
@@ -1638,8 +1638,8 @@
     "fort_dearborn_root_house__cellar_1816.glb": {
       "archetype": "fort_structure",
       "baked_ao": false,
-      "bytes": 4488,
-      "inputs_sha256": "f025bd22f66256018bdbabfc7166baa1b17e182b495d8ac998d877cab2a9beee",
+      "bytes": 4472,
+      "inputs_sha256": "762e72d9dee913b39aad5ce167e8448475fea18ee740cbfdc259a53e73dc4d56",
       "kind": "generated",
       "phase_id": "cellar_1816",
       "structure_id": "fort_dearborn_root_house"
@@ -1647,8 +1647,8 @@
     "fort_dearborn_root_house_b__cellar_1816_b.glb": {
       "archetype": "fort_structure",
       "baked_ao": false,
-      "bytes": 4500,
-      "inputs_sha256": "ff1675a29ca0854307020f8c0c8429de8b423ff6593bd6e19186aee95d182ee5",
+      "bytes": 4484,
+      "inputs_sha256": "825b8a4162e4f4e11d1d2cab4722c0d1636c27c5cd7f7d751337e066ed00ebc6",
       "kind": "generated",
       "phase_id": "cellar_1816_b",
       "structure_id": "fort_dearborn_root_house_b"
@@ -1666,7 +1666,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 81416,
-      "inputs_sha256": "e43537ab8421e615febbef06b6e9877ffce74fcc9eef3ac06b1ca642c42a385c",
+      "inputs_sha256": "a4ce9e68249ff439fb98c56de000276f15dc5fab80e42d1abc9058f6c4b4fd6b",
       "kind": "generated",
       "phase_id": "log_1816",
       "structure_id": "fort_dearborn_store_house"
@@ -1675,7 +1675,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 210280,
-      "inputs_sha256": "f6f4420a67f7b2073586f6c027f30837bf2eb64f98e9460e3d6791812be231d2",
+      "inputs_sha256": "f49d3ebd686c13b3384cf7b77e4a2412437c171afea73cb36b6d93ab83a06b3a",
       "kind": "generated",
       "phase_id": "log_1816",
       "structure_id": "fort_dearborn_sutlers_store"
@@ -1684,7 +1684,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 85800,
-      "inputs_sha256": "eb2ea241c62a15fd397aecd57e66f50c8e1bd5811ae42a0ff62db80aaf3f77d3",
+      "inputs_sha256": "bb4e75554c789a38ed75bdd914bea54e01bf23422c1d5d77708dd8292e601b31",
       "kind": "generated",
       "phase_id": "us_factors_house_1818",
       "structure_id": "fort_dearborn_us_factors_house"
@@ -1978,7 +1978,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51732,
-      "inputs_sha256": "67ffe9039694254528b9d69729d706ee12a2eb5f1ca835f2f2763391574e8bb8",
+      "inputs_sha256": "487c0bb735f3a8c25a1b2be142847209c2a5135fc50ae68e7b5eeda599c3d038",
       "kind": "generated",
       "phase_id": "documented_1835",
       "structure_id": "harmon_log_cabin"
@@ -2095,7 +2095,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 50452,
-      "inputs_sha256": "4521341287aa8bf12fa10aeb0e8687a1016b3b5f44ba57a915f6f1222ab2c5a2",
+      "inputs_sha256": "c02fc2891ccd1cf643811a5cf662bfdd0fb043a51f7752c9ee301b1552af15af",
       "kind": "generated",
       "phase_id": "log_1831",
       "structure_id": "hogan_store"
@@ -4099,7 +4099,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51740,
-      "inputs_sha256": "bbcd00569178b6670b7d76b6a0f44282e7262afa8ba95de65ecbde4148782dba",
+      "inputs_sha256": "ccaf78285d6d4867e19e5c095835944fd81cf22aa24762c13139631b9624972b",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "inf_boatman_cabin_north"
@@ -4324,7 +4324,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49316,
-      "inputs_sha256": "c517f0bd8d4bce65dcd09aede63b2dfe83779e056b20920d42723610b3557b70",
+      "inputs_sha256": "ea18ce4b9daf0eb148fa2652466e6fa794e070615a60622ed88bc9b6fd0c2b71",
       "kind": "generated",
       "phase_id": "dwelling_1830",
       "structure_id": "james_kinzie_house"
@@ -4333,7 +4333,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 102744,
-      "inputs_sha256": "951ec0b6f176d214144f0949fdcef839685de4b700c2b37301c5b716c0fcc1f8",
+      "inputs_sha256": "8966ebe250c2334c013fef9bf987a95885d6c4ee7817ee4b5d9966bb6e0875fb",
       "kind": "generated",
       "phase_id": "log_1822",
       "structure_id": "jb_beaubien_homestead"
@@ -4478,7 +4478,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 45172,
-      "inputs_sha256": "64de0569dfce45d389090ce46a37acabdd2a8db8f44fde7244a1607154bffa87",
+      "inputs_sha256": "10e4a302bd67e96c08443ad0a5b0f555c60165fdec83542bfc0ca9301b6ef24a",
       "kind": "generated",
       "phase_id": "kinzie_1804",
       "structure_id": "kinzie_bake_house_1812"
@@ -4514,7 +4514,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 123772,
-      "inputs_sha256": "c09c195779f324cb256151d5c651b5d16b8032d35422a4e23c955d71e80e9965",
+      "inputs_sha256": "f2f589d8521e4c16877900050f92598cd4b27c93f18c0b63c31f0141b92be783",
       "kind": "generated",
       "phase_id": "kinzie_1804",
       "structure_id": "kinzie_house_1812"
@@ -4541,7 +4541,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 42040,
-      "inputs_sha256": "3056599c7fb61b014cad39d4deab00a1f092db7af27c59da26b62f808ab62484",
+      "inputs_sha256": "cc5eeac4d7953598802996da124b1deb7d296c4f75fca92068256a96d2b3e6c3",
       "kind": "generated",
       "phase_id": "kinzie_1804",
       "structure_id": "kinzie_lodging_house_1812"
@@ -4560,7 +4560,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 47068,
-      "inputs_sha256": "a9f74838f1b9c55def4019d8d2775ba06e38df970a9fbc4103fc98d75a5b3a22",
+      "inputs_sha256": "00dec1b111df3ed920c5698a162064194d3499fab608c36d888835071bc391fe",
       "kind": "generated",
       "phase_id": "kinzie_1804",
       "structure_id": "kinzie_stable_1812"
@@ -4579,7 +4579,7 @@
       "archetype": "fort_structure",
       "baked_ao": false,
       "bytes": 196408,
-      "inputs_sha256": "7f359e2bceffbdb44cc509d58c0e2ae4183ff276c185af39548bf61f1496b061",
+      "inputs_sha256": "381df18f21a7a32bb90a54ee7df3d8f45e5335b19782899a1f39ab138d93d1b1",
       "kind": "generated",
       "phase_id": "shell_1835",
       "structure_id": "lake_house_construction"
@@ -4598,7 +4598,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48412,
-      "inputs_sha256": "b180f48cb31579613786bb2ba84e81933d8e654025417390c1da3c04f2c662fa",
+      "inputs_sha256": "b60424038424854d085f7dad4442e1fe2f75a390bb5a5a56a6a568fb050145e9",
       "kind": "generated",
       "phase_id": "lalime_1812",
       "structure_id": "lalime_house_1812"
@@ -4683,7 +4683,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49928,
-      "inputs_sha256": "9a5a0fe9a162fa5500c0b7b3413ca13e5418c7df58c1a7de5972ab28e7413732",
+      "inputs_sha256": "5707367e7e7a72e36eabdd3d3d8fa3bf0b39da3d57c2cd4233881d784c69c9f1",
       "kind": "generated",
       "phase_id": "lee_1812",
       "structure_id": "lee_house_1812"
@@ -4692,7 +4692,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 78332,
-      "inputs_sha256": "720a00dc54e9ba1b8e6cc457ea435082873a561476c8ae78fce24f342d8ad264",
+      "inputs_sha256": "c9f80720c5f8b6cef8c5cb6f288d693d74f460f9a271d31e60df47cd464dc788",
       "kind": "generated",
       "phase_id": "lees_place_1812",
       "structure_id": "lees_place_cabin_1812"
@@ -4750,7 +4750,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48732,
-      "inputs_sha256": "2b0ae7fef15720c4a7d594c7a0b1eaec28d8ac2b91027cab8df181eb4d9f0591",
+      "inputs_sha256": "1519e587d2792f179066487968eff3411fd4a78f3b8fe1f7e44f2fe133cd33c6",
       "kind": "generated",
       "phase_id": "lemai_1812",
       "structure_id": "lemai_house_1812"
@@ -4887,7 +4887,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49340,
-      "inputs_sha256": "c3ee71a764a2abc4beddae4dc252562b2fc50a164368065e0ccc43d47024f2ca",
+      "inputs_sha256": "527560fabe1ad3068818db4f07dae46c852ab68b7c0f8cf20ae31f5e1ccb9490",
       "kind": "generated",
       "phase_id": "log_1831",
       "structure_id": "madore_beaubien_house"
@@ -4906,7 +4906,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 67560,
-      "inputs_sha256": "1d7d0ea2e11e029eb48a956094a703d188fdc203f099fd4f9f38f870a9dac3c1",
+      "inputs_sha256": "40d530ffe6be223cdc75d25cacc66b0241e5f8f20b884610e25a8d6d05f343ff",
       "kind": "generated",
       "phase_id": "log_frame_1833",
       "structure_id": "mansion_house"
@@ -5063,7 +5063,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48416,
-      "inputs_sha256": "853c16314596f19df14a30870e9305f80c82826a3f69df9c80eda7594371fa2d",
+      "inputs_sha256": "5315f4f8df4d7b017d4ac35f5b8eeb575c9bf22ecba5bf7104c8dd6a6f37ab6f",
       "kind": "generated",
       "phase_id": "log_1823",
       "structure_id": "mckee_log_house"
@@ -5152,7 +5152,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 211932,
-      "inputs_sha256": "f38791d5468d666111f547cfc9a55cb884cd99bb40112b0aad4ed6e522e10042",
+      "inputs_sha256": "38375feedf46a0b3971573fc6d566857f52a28f8bb6b54ac5d5050d7cc745e38",
       "kind": "generated",
       "phase_id": "log_frame_1827",
       "structure_id": "miller_house"
@@ -5161,7 +5161,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49292,
-      "inputs_sha256": "5d86cfa7b31fe9c8f5990ab9b3f5e78b1f0be75aebf4c6175777008624d82170",
+      "inputs_sha256": "f86a58d171cb5ac51cae8c557a93b501383d4b24d3ee555b87375092e7ac5d58",
       "kind": "generated",
       "phase_id": "log_1831",
       "structure_id": "miller_tannery"
@@ -5495,7 +5495,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49640,
-      "inputs_sha256": "a1d573330cfa48ec02bd9223cf6f0010373c691ef1cce7a3bed35e8108b9c4d5",
+      "inputs_sha256": "0617211f5bfc5e46ee9cc6d710560648c4a77910c02890e740adb2f538a326d6",
       "kind": "generated",
       "phase_id": "log_1833",
       "structure_id": "north_side_school_1833"
@@ -5602,7 +5602,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 42836,
-      "inputs_sha256": "b557458642412c7c098873d4ef9273d34d346abcfd9f0103d621f457900c568a",
+      "inputs_sha256": "e8ddfd4eb4bb0b57f587b4f6ef36e59effb32834cc49e6426777c45e3a7a6652",
       "kind": "generated",
       "phase_id": "ouilmette_1812",
       "structure_id": "ouilmette_house_1812"
@@ -5670,7 +5670,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48472,
-      "inputs_sha256": "e3d7e2418d1dc9c0f1a466d71d4df23991f9850cef107d8c09620d5249d87d0d",
+      "inputs_sha256": "62fa959fe2341e5005a87a21ea60c758e3ec263e65b0afb4f1ecb2e6451ac616",
       "kind": "generated",
       "phase_id": "log_1832",
       "structure_id": "philo_carpenter_log_shop"
@@ -6286,7 +6286,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 53648,
-      "inputs_sha256": "92be0b95454bbb2bcd1ed80eb08949c82021f401d6a9a1252baa9933420ca671",
+      "inputs_sha256": "398bcaf994e555cc4a73cbbe474648af663e997bdd2894c7d906ff1496a7c07a",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_lake_franklin_d1_02"
@@ -6322,7 +6322,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52396,
-      "inputs_sha256": "2a885889f4e2143011f0cdc231992a5f7b9c19c0cf570d3cdafa46000d6314e0",
+      "inputs_sha256": "9767d964e0faaa099006609ae06f03889f65634662a58bb8b80a2989a695fb8f",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_lake_market_d1_05"
@@ -6385,7 +6385,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52088,
-      "inputs_sha256": "40d72874d70a16b52c9472372a80204de1339fa6d9c4e8d2ad887fa6fc75bbec",
+      "inputs_sha256": "3e3d4c59cf316eb43d972a61e0b626ffe25bc69ade1f9dafc4664f38232f8f5f",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_randolph_clark_d1_06"
@@ -6493,7 +6493,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52096,
-      "inputs_sha256": "859d9234beaa2717d1ada1d2aefab60116480aac6e1e2632197634286b7ec9bf",
+      "inputs_sha256": "c1e72903f06d8f44167074c6d0645ef57af86bf45f0824efe7e7520f33e587c0",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_randolph_clinton_d1_03"
@@ -6601,7 +6601,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52104,
-      "inputs_sha256": "3be31a5ccf3219fb3824c6f5438ccbd2601a5f852adb2f3e07b26b590d1f9727",
+      "inputs_sha256": "41b23f3fb2309e9cb196d2fabe3f8365afd7f141d12cf4846db028fe534fe03c",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_randolph_dearborn_d1_04"
@@ -6610,7 +6610,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51792,
-      "inputs_sha256": "c461c33e9df005cc1d76ea1c6cd8c0a09a1a9577127ba6be9bc0dc39b69d3c22",
+      "inputs_sha256": "f76b2af841a237c8aeb722218d11c604fbe9ae0f3c5e05b396858d003f85d5b0",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_randolph_dearborn_d1_12"
@@ -6619,7 +6619,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51788,
-      "inputs_sha256": "fed6f69b537447616b239c8ccd0600e95861c53bf5902b17f74335959c1c0f10",
+      "inputs_sha256": "09b0e0f9e46f3f9bbd4aae1224a7dfbc9550e0d25019f3abce781e39322ee060",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_randolph_dearborn_d1_16"
@@ -6727,7 +6727,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51796,
-      "inputs_sha256": "3eff694dc4f54fbd8a0d97924eb84b7253f53787d55f9c865634ba249098b928",
+      "inputs_sha256": "ca474d9960fef7526643da9fb78afe05adf9ef6339cf33fab479d67534096a42",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_randolph_franklin_d1_06"
@@ -6790,7 +6790,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51472,
-      "inputs_sha256": "9cf82a7b252b3517fd1f6cb7f5bb4201db8c8cd4f17dfee8ff7d8b2b27b788eb",
+      "inputs_sha256": "886f06ffeddaa880afcb280cd53891c2c1391b309fe2f2ec81b9d66c104e43e8",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_randolph_market_d1_10"
@@ -6916,7 +6916,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52084,
-      "inputs_sha256": "5b8ce5049dc4cc279d7199bc3b1f52c5b9f1526c88a3c9b3abdd2835bea2610c",
+      "inputs_sha256": "4d9ea43ffe3f4ad825ed4bd4fef19be583a96dcadb1ddae5b4df877874a20609",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_randolph_wells_d1_06"
@@ -7168,7 +7168,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52428,
-      "inputs_sha256": "886cce06a3c2d275ad7b688399d1e4a22ef2ff0472bfebd7aa087b658bd90611",
+      "inputs_sha256": "34f76a7ac9dfbe3bb0e7c9df6ac161cd2d02a8056e96868dc20bcfd06160c376",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_school_section_tier_82_d1_05"
@@ -7375,7 +7375,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52104,
-      "inputs_sha256": "607527e15a53a7795ea6914c53761e64f1f21f66e24017e5e7f88631193b2108",
+      "inputs_sha256": "25ae3cc77dc426190b9c69627fac9db863a743822f954bfc012c4bcc2dea8554",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_south_water_clark_d1_04"
@@ -7474,7 +7474,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52408,
-      "inputs_sha256": "40eb265378a5f4623bab7c43d76773d01af155b81c64fd1b0f74040027ca3cbf",
+      "inputs_sha256": "c14b6a729aad7772b3c4102703775791221fb9e80d72f599630419c163d7e1a9",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_south_water_dearborn_d1_05"
@@ -7573,7 +7573,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52428,
-      "inputs_sha256": "a0280aeb336a68115edb0af6dcbd55711b38d9140a4107d61ba6af4cabef4d70",
+      "inputs_sha256": "6441b93433b3700b76b8c464fc7e5c96ae79eb9516bcdb396743aba31f7e52a0",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_south_water_franklin_d1_04"
@@ -7690,7 +7690,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51488,
-      "inputs_sha256": "8fa451f0b2eebbfff677a071d21a35f8835d8de11fe42f9177ed0d1f8f0beb8b",
+      "inputs_sha256": "3de3aa9358e2fc45827f951f674baad139101167918743bd8667120fd5f61da1",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_south_water_lasalle_d1_04"
@@ -7825,7 +7825,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52092,
-      "inputs_sha256": "e90c2826556f99ed7f5188608bdd9f4e1810b31682c3a135df61f48867efeb92",
+      "inputs_sha256": "b2dfe8e5b7ce1218b55fabec3ac87299e3ad02bb48133cebc8c8d9f1d90eb729",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_south_water_wells_d1_05"
@@ -7834,7 +7834,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51792,
-      "inputs_sha256": "2607eafba9e268f64649d1a537ccea36dc91fd9a86f450fb7d1630e6fa779bc4",
+      "inputs_sha256": "86ca0544d0c4b82b0a85d2e4635b5e155c74005c31d3f830c67d08fca522981f",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_blk_south_water_wells_d1_07"
@@ -9868,7 +9868,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51744,
-      "inputs_sha256": "da1dd9a53b3b7758484494bcfc144b13d265180308bd4b6cccfe9d31dca46b4a",
+      "inputs_sha256": "7c3337e09c2d92c670682972629c1882b48fbb1987f87ed2fe0e02c0d4266f8f",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_north_d1_001"
@@ -9877,7 +9877,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 53612,
-      "inputs_sha256": "0265651ec0b1dd64f99345cfed7383a24429da116d3193431be1611ab5a1b093",
+      "inputs_sha256": "f6f278e86e8ebf1cae6e5cbbef3414ea8101e60eda518386e8d934ebff479a86",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_north_d1_013"
@@ -9886,7 +9886,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51740,
-      "inputs_sha256": "8c59877584ecac94f7c41304b57699511cdb4f4fa752a2be477452f35b71baad",
+      "inputs_sha256": "b9adf920083e97b5bcb286c08cb91032e284acb839b971d03f49abc75fb9adfb",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_north_d1_023"
@@ -9895,7 +9895,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 54244,
-      "inputs_sha256": "7764c7691bee76dc57f2534277d79d2d5d399a2e2362689a8e23183578f65569",
+      "inputs_sha256": "0bb949f7ad733e1ce2982a3cba006fb7271d845ca0e46253bcbbc5abc24dd248",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_north_d1_053"
@@ -9904,7 +9904,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52056,
-      "inputs_sha256": "41954d59ba8a61159c379397dfa8258230e360289b6b8e967aca3dd19af99d1f",
+      "inputs_sha256": "5dbbde3ebea0ba9a9c03409250b94ef6e0ac456ff1f5f747f57b845c9d6da7e9",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_north_d1_054"
@@ -9913,7 +9913,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51740,
-      "inputs_sha256": "a2516e83656dc054dce90b16a6fb5aa83893026d5d3b886e188f54b206eca431",
+      "inputs_sha256": "c0acd5e0cad126157737b5ca0c780e8339f7c2e6b0ff2ddaff41b75180888205",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_north_d1_060"
@@ -10651,7 +10651,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52056,
-      "inputs_sha256": "f35713ad843c3f33fcb100ffec68212270ef131690156c65c193d09d7274a2cf",
+      "inputs_sha256": "aa0a7aed58c25051ca2b13aa18fd2ffad71c7c7803318a13f28a7c52574935d3",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_south_d1_003"
@@ -10660,7 +10660,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52368,
-      "inputs_sha256": "c0edd03a9ac2da878436e1cceafced8a3083249eb0b60f45569ceb39fd77db78",
+      "inputs_sha256": "5daecb3b7792e2490c72599ac2517e2200c7ce7b538da55087199117c3d485a7",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_south_d1_010"
@@ -10669,7 +10669,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51432,
-      "inputs_sha256": "95e2682a1a19b36a08cd6c85339b21aa21fe7a6a5fc98bed522adcff824a02de",
+      "inputs_sha256": "8adf22be3bb82d791337fbbb9bdbbe38b3235f798cbe50e5679f76c003bba309",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_south_d1_018"
@@ -10678,7 +10678,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51748,
-      "inputs_sha256": "09e6236d8b72fe373288c834d5111a1fb40ad38ec483888d808796d7644de185",
+      "inputs_sha256": "c7d21481e437f28122c58513a60886f9a4b8cf327d257966de775fb0c30046f3",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_south_d1_021"
@@ -10687,7 +10687,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51748,
-      "inputs_sha256": "0f7df91b3ce88ab0fd52d61e49b6c1f27ba28e285e6af98ada09a81786711a40",
+      "inputs_sha256": "3097a342e510ee4b4dbaca28350b3c7ade4a1f033a9b37b1638c1b4f28a83485",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_south_d1_032"
@@ -10696,7 +10696,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51424,
-      "inputs_sha256": "1703ae952f03983ea2552b858c72ba01ed166bc7e86cf8a601eb33ef0882155c",
+      "inputs_sha256": "b9692add2ff4e845d77dc92ea9b0783be14ff05e1ea60c367ffe6aaf1001794d",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_south_d1_033"
@@ -10984,7 +10984,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52044,
-      "inputs_sha256": "583892562ee7ca660c103147a559229a515c8da78f3f92ef9acfe211da6d1c85",
+      "inputs_sha256": "3cf15d87220bb252055ca853c0e5bfb66316bb1d151f9c57bab31be19c9671c7",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_001"
@@ -11101,7 +11101,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52040,
-      "inputs_sha256": "61788d1c839840f6d56553a478c09d0be2ce4c429e8a2f2d8cc57aa2758c2d90",
+      "inputs_sha256": "911ddcef30315433b87447ef86db9b31cf8bec63bb27a98a0afba9f95ab756cf",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_014"
@@ -11209,7 +11209,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51416,
-      "inputs_sha256": "d8892d0301970e40342d22485110d5d1d80c37d2ed454a28e7a875db270b0558",
+      "inputs_sha256": "ccdde04e3d2d935f718709e9a6d720c10c05abec0e5588fc0c74403b4819bf93",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_026"
@@ -11218,7 +11218,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51420,
-      "inputs_sha256": "c0d3885f9140ad2f4a3f39fa2c925c2c7c98fcfefe9a7002d8bfe1ef16ca3fa9",
+      "inputs_sha256": "373546845c4a78b5d9e3ee346493bb6e9b699966cddbec536d1657d3b80bfbe4",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_027"
@@ -11317,7 +11317,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 53292,
-      "inputs_sha256": "98a842d5b00b81bba03216be0039c8d1c04e5f7ef199cc1e10611cb07634b7df",
+      "inputs_sha256": "b3ee2167551e99be8a481ea555cee3b73d0e9cb34c1e0c881d7be9584ea2b6e5",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_038"
@@ -11326,7 +11326,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 53296,
-      "inputs_sha256": "face63ed8715e1106d88dc38c64afad0051783b58fe4ff860345e3a3a4eb271f",
+      "inputs_sha256": "5003dc58f52c21f92e891da67f9fd69ebeef17af6626ba19eec28f6817cf99c9",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_039"
@@ -11335,7 +11335,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52044,
-      "inputs_sha256": "b09ba457cb82e3f68024fb42fc21fcad705f7f7cb08fcb5426dceda1d6c00606",
+      "inputs_sha256": "aefd859d5eff9c9e11610baa9ec845e3e29fde9248c25883494159ba6d28d11d",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_040"
@@ -11407,7 +11407,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 52356,
-      "inputs_sha256": "dabacffbd2f32fb7bc184f241871f5022c34ecf256fd978428ab78b61ba9e717",
+      "inputs_sha256": "3b5bead5ca595b9b5f3b78e34135ffb48f73f224bceaea60f6ac6fa38373602b",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_048"
@@ -11416,7 +11416,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51416,
-      "inputs_sha256": "8b037581dc8b511f41e78ba0b7f79a17146a65e0617135ff8caf2f66488b702f",
+      "inputs_sha256": "b6db484dc9351fe3e97815449fbd9a93d23bd0d766fc42bbfca854e4a4ac52b7",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_049"
@@ -11425,7 +11425,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51412,
-      "inputs_sha256": "309852b1d3839ac31495c22410e9fde0d66296d97ff4b466c15d490bd0ff1349",
+      "inputs_sha256": "35646ea6927fbf44b17bf0b056e90acf7083c2193ded793f08766db22b9deb33",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_050"
@@ -11434,7 +11434,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 51420,
-      "inputs_sha256": "a8454c5f2ea3818fce08df2b44dfa70409befcfbce1208429394f34023a2a497",
+      "inputs_sha256": "eaf4c936900ccc677f9787309c07e3064644dcf03badd468d42ab2611dcf232a",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_051"
@@ -11443,7 +11443,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 54228,
-      "inputs_sha256": "2d158696402defb55443f1ab136ba564934db13222df917c3067631a456c40ff",
+      "inputs_sha256": "909d61a69556ac336f87059b85da4a2685325174c4a53fd77ff0080efea3fbbb",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_052"
@@ -11461,7 +11461,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 53604,
-      "inputs_sha256": "f1d8a7d5017bb2989d0e65b79b39710a8c710e9729071fc2a4819bf94c846357",
+      "inputs_sha256": "68ffca1e7c7c611cde0967c6fd94f000a61c450286d2f9a4974472eb30b369f7",
       "kind": "generated",
       "phase_id": "inferred_1835",
       "structure_id": "recon_1835_west_054"
@@ -11569,7 +11569,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49628,
-      "inputs_sha256": "7832343ebbd27cef356870e04b2ba71feb4bebca2fa3ccfa32612552b52a8eb4",
+      "inputs_sha256": "0aea31bb487963d10232344f5a95a7cacc1c4bc0b5d5ef5db442d8dde1b1a4a6",
       "kind": "generated",
       "phase_id": "store_1830",
       "structure_id": "robert_kinzie_store"
@@ -11578,7 +11578,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 48104,
-      "inputs_sha256": "22b845b8838fcc81af380ccfe3ab0cd7328673791fe5fcb1b30478246c8e92dd",
+      "inputs_sha256": "23855d88673c234c9f143b3a2d2ba3ad94ba6af02cb571525e16e8c902c790a8",
       "kind": "generated",
       "phase_id": "log_1831",
       "structure_id": "robinson_caldwell_cabins"
@@ -12703,7 +12703,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 49624,
-      "inputs_sha256": "c6368d6f772583b7c2b130d012aadae36ad462247eacbbf92aac15dbeacf1246",
+      "inputs_sha256": "4775075782d09ea37be8aa37328361a1a0264cf3555a97a23e658cb8adf6763e",
       "kind": "generated",
       "phase_id": "log_1831",
       "structure_id": "walker_meeting_house"
@@ -12982,7 +12982,7 @@
       "archetype": "log_dwelling",
       "baked_ao": false,
       "bytes": 143600,
-      "inputs_sha256": "937271aa68f9778f5d63afdf112f6473912b6417efc3c82ec2f30014760f94ad",
+      "inputs_sha256": "8f512c9239e658a1dbecbedaeb4b36de1515139c517e517518e6f938a0cd6fa8",
       "kind": "generated",
       "phase_id": "log_frame_1828",
       "structure_id": "wolf_point_tavern"
