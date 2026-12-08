@@ -1198,7 +1198,9 @@ ${SKY_COMPOSITE_GLSL}
   let keyElevation = sun.elevationDeg;
   // T-4068: how far in from the street the eye is (0 street .. 1 room), set by setIndoor.
   let indoor = 0;
-  const indoorExposure = () => (indoor > 0 ? 2 ** (indoor * INDOOR_EXPOSURE_STOPS) : 1);
+  // T-4072: the stops the room's own light meters (interior-light: setIndoorStops), else T-4068's.
+  let indoorStops = null;
+  const indoorExposure = () => (indoor > 0 ? 2 ** (indoor * (indoorStops ?? INDOOR_EXPOSURE_STOPS)) : 1);
   const indoorFill = () => (indoor > 0 ? 1 + (INDOOR_FILL - 1) * indoor : 1);
   const exposureNow = () => BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt * indoorExposure();
   // T-3428: the aid's fill lift, and what the sky and the haze are scaled by so they
@@ -1449,6 +1451,37 @@ ${SKY_COMPOSITE_GLSL}
       return m;
     },
     get indoor() { return indoor; },
+    /**
+     * T-4072: how many stops the eye opens by inside, metered from the room's own light
+     * (interiors/lib/light.mjs meterStops); null goes back to T-4068's fixed INDOOR_EXPOSURE_STOPS.
+     * One uniform, so it is cheap every frame.
+     */
+    setIndoorStops(stops) {
+      const s = stops === null || stops === undefined || !Number.isFinite(Number(stops)) ? null : Number(stops);
+      if (s === indoorStops) return s;
+      indoorStops = s;
+      if (indoor > 0) renderer.toneMappingExposure = exposureNow();
+      return s;
+    },
+    get indoorStops() { return indoorStops ?? INDOOR_EXPOSURE_STOPS; },
+    /**
+     * T-4072: the street's light as a room's windows see it, for interiors/lib/light.mjs, all
+     * linear rgb in scene units: key (the sun's or the night key's irradiance square to it) and
+     * keyDir (toward it, [east, north, up]), fillUp (the sky's on a level surface, the fill as
+     * world.js installs it, before setIndoor's), ground (the street's radiance), exposure (the
+     * street's, before setIndoor's), sunK and nightK (time-of-day.js's grade).
+     */
+    interiorDaylight() {
+      const k = light.intensity;
+      return {
+        key: [light.color.r * k, light.color.g * k, light.color.b * k],
+        keyDir: [dir.x, -dir.z, dir.y],
+        fillUp: FILL_UP.map((v) => v * grade.fillK * grade.envBoost * fillLift()),
+        ground: [groundMat.color.r, groundMat.color.g, groundMat.color.b],
+        exposure: BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt,
+        sunK: grade.sunK, nightK: grade.nightK,
+      };
+    },
     /** The calibrated position, named so the HUD does not restate the number. */
     baseExposure: BASE_EXPOSURE,
     maxBrightnessStops: MAX_BRIGHTNESS_STOPS,
