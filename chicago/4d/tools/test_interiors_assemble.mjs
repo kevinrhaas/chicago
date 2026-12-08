@@ -231,7 +231,7 @@ function faultsOf(plan, mesh) {
 function tightFlights(plan) {
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
   return plan.stairs.filter((s) => {
-    const fd = flightDirection(s, rooms.get(s.from.room), rooms.get(s.to.room));
+    const fd = flightDirection(s, rooms.get(s.from.room), rooms.get(s.to.room), plan.stairs);
     const head = fd.dir > 0 ? (fd.alongX ? fd.box[2] : fd.box[3]) : (fd.alongX ? fd.box[0] : fd.box[1]);
     const mid = fd.alongX ? (fd.box[1] + fd.box[3]) / 2 : (fd.box[0] + fd.box[2]) / 2;
     const beyond = fd.alongX ? [head + fd.dir * 0.3, mid] : [mid, head + fd.dir * 0.3];

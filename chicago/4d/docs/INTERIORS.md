@@ -442,8 +442,10 @@ copy of the plan. The same plan gives the same bytes on either path.
   is one part per level, an entry of its multi-draw, which `showLevels` hides whole; a GL
   without multi-draw issues one draw per entry, so entries are held to the budget too.
 - **A flight's direction.** The contract does not say which end of a flight is its foot, so
-  the assembler climbs toward the end with more floor beyond it in the room above. T-4067
-  (walking) should put the foot in the contract.
+  the assembler climbs toward the end with more floor beyond it in the room above. Since
+  T-4067, where only one way up can be walked (free floor, clear of every other flight,
+  0.3 m beyond or beside both its foot and its head), that way is drawn; the contract still
+  names no foot (see "Walking a plan").
 
 **The budget.** T-4056 has not priced I02 yet; until it does, its starting proposal is the
 budget: at most 60 draw calls inside and 25 MiB for one building.
@@ -457,6 +459,47 @@ about 10 ms to assemble; the largest of any kit, a six-storey commercial_6, is 6
 (30 entries) and 206 KiB. Geometry is a small part of a building's 25 MiB: textures (T-4063)
 and furniture (T-4073) will spend the rest. A tall building's entries grow with its levels, so
 a hotel's floors (T-4089) will want portal culling (T-4069) to draw only the levels in view.
+## Walking a plan (T-4067)
+
+`interiors/lib/walk.mjs` bakes a plan into the walk grid the Places bake writes for a scanned
+interior (`placesRecord` gives a layer in places.js `walkGrid`'s own record), one grid a
+level (and a part), all in one frame, at 0.05 m cells. A cell is walkable where a visitor's
+centre stands 0.2 m clear of every wall, the near plane's reach at 390 x 780 and 1280 x 800
+being 0.16 m, and at least 1.82 m under the ceiling or the roof (the owner, 2026-12-08:
+"nothing too low to stand in should be possible all buildings should be able to be walked
+into"). Walls are every room edge but a walked portal; a drop of more than 0.45 m between
+two cells is a balustrade, held off the same way. Each flight is laid tread by tread as
+`assemble.mjs` draws it, in the room at its foot and in the room its well is cut in, and every
+street door gets a 0.6 m landing outside at its room's floor.
+
+`interiorWalk(bake, frame)` is the walker's provider (`walker.js setSubsurface`, the tunnels'
+pattern): `floorAt` answers the floor of the level the visitor is on, so a floor overhead is
+never stepped onto, and `clamp` keeps every move, however long the frame, on walkable cells and
+across no wall. `contextFrame` places a plan as `city-context.js` places its building. Wiring it
+into the page at the door is T-4068's.
+
+The slice building's grid is 172 x 632 cells over three levels, about 90 ms to bake and 50 ms
+to walk through from its doors. `tools/test_interiors_walk.mjs` walks the real walker in from
+the street through all 12 rooms, up and down both flights and out of both doors at 390 x 780
+and 1280 x 800, failing if the eye's path or the near plane passes through any wall, glass,
+well, flight, floor or ceiling of the assembled interior; batters it at random sprints in
+frames up to 0.1 s; and reads every layer back through `walkGrid`.
+
+**Not yet walkable throughout.** Of 102 plans sampled across every 1871 kit (6 a kit), 3 have
+rooms or flights a visitor cannot reach; of 408 (24 a kit), 28. The test holds the sample's
+count and must only fall. Each is the planners', not the walk's:
+
+- **Dog-leg halls** (`generate.mjs`, commercial_3 to commercial_6, and some brick rowhouses):
+  every flight stands at one end of the hall in two lanes 0.15 m apart, so an upper flight's
+  foot or head ends on a 0.15 m strip beside the next flight's well.
+- **A door onto a well.** A room's door opens over the high end of a flight's well, leaving
+  0.15-0.2 m of floor beside it (brick rowhouses, mansards).
+- **A garret's well across its standing strip** (`roof.mjs`, timber and brick cottages and
+  houses): the well is cut where the ridge gives standing height, cutting off the rest.
+
+Putting the foot in the contract (a `from` end on each flight) would let the planners state
+the way up rather than the assembler guess it.
+
 ## The 1904 Prairie Avenue houses (T-4100)
 
 The houses the 1904 doors lead into are not kit templates: each K01 frontage house is drawn

@@ -9730,6 +9730,10 @@ step "Every 1835 and 1812 building that can be entered gets a plan with rooms of
 # main thread as its fallback (the same bytes either way), held to T-4056's proposed budget.
 step "Interior plans assemble into batched meshes within the interior budget, openings cut (T-4066)" \
   node --test tools/test_interiors_assemble.mjs
+# T-4067: a plan's floors, stairs and landings are walker decks; the real walker tours the slice
+# building's rooms and flights at 390 x 780 and 1280 x 800 through no wall, nothing too low walked.
+step "A plan's floors and stairs are walked room to room and floor to floor, through no wall (T-4067)" \
+  node --test tools/test_interiors_walk.mjs
 # T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
