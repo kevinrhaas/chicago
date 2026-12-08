@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3637, ts: '2026-12-08T02:44:55.971Z', date: 'Dec 7, 2026, 8:44 PM CT', title: 'Interact always opens the list of what is nearby', kind: 'change',
+    items: [
+      'R opens the Nearby list every time; a thing with one action reads as it, like Mount saddle horse.',
+      'Each thing is listed once: a carriage\'s door sits on its own page with its other actions.',
+      'Long actions read whole, on two lines.',
+    ] },
   { v: 3636, ts: '2026-12-08T00:33:52.083Z', date: 'Dec 7, 2026, 6:33 PM CT', title: 'Your own question\'s answer shows, and greetings are answered', kind: 'fix',
     items: [
       'Asking your own question brings the record\'s answer into view under the five questions.',
