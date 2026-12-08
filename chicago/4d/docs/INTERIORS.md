@@ -476,7 +476,7 @@ street door gets a 0.6 m landing outside at its room's floor.
 pattern): `floorAt` answers the floor of the level the visitor is on, so a floor overhead is
 never stepped onto, and `clamp` keeps every move, however long the frame, on walkable cells and
 across no wall. `contextFrame` places a plan as `city-context.js` places its building. Wiring it
-into the page at the door is T-4068's.
+into the page at the door is T-4068's (below).
 
 The slice building's grid is 172 x 632 cells over three levels, about 90 ms to bake and 50 ms
 to walk through from its doors. `tools/test_interiors_walk.mjs` walks the real walker in from
@@ -499,6 +499,51 @@ count and must only fall. Each is the planners', not the walk's:
 
 Putting the foot in the contract (a `from` end on each flight) would let the planners state
 the way up rather than the assembler guess it.
+
+## The door transition (T-4068)
+
+The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
+pattern); the visitor walks through while exposure and grade ease from street to room over
+about a second. No fade, no loading screen." On the 1871 town behind `?interiors=1` until the
+interiors are signed off (T-4075); without it nothing loads and the page is what it was.
+
+- **Prefetch.** `renderers/web/js/interior-entry.js` reads the context town round the visitor
+  four times a second; the nearest building with a planner whose front door is within 40 m is
+  prepared on a worker (`interiors/lib/entry-job.mjs`, `entry-worker.mjs`, falling back to the
+  main thread as `assemble-job.mjs` does): its plan, walk, mesh and stoop in one job
+  (`door.mjs prepareEntry`). At most two are held; one the visitor is not in is let go past 60 m.
+  No job starts and nothing is built while the visitor is at a prepared door, on its stoop or
+  inside, so the crossing's frames carry only the walk.
+- **The stoop.** `door.mjs stoopOf` ports `entrance()` in `generators/city_context_emit.py`,
+  front and back, scaled as the town scales the building, so the walker climbs the treads it
+  sees to a raised floor (a mansard's at 1.2-1.3 m).
+- **The door.** A leaf hangs on one jamb of each street door (ours: nothing records which) and
+  Interact swings it inward through 90 degrees in 1.6 s; it will not close on a visitor in its
+  sweep, and shut it is a wall held 0.2 m off from either side. The town paints its doors on the
+  front, so a mask the door's size, 2 cm proud of the wall, is drawn into the depth buffer only,
+  after the rooms and the leaf and before the town: from the street the painted door gives way to
+  the leaf and the open leaf to the room. From inside it faces away and is not drawn. The
+  building's own footprint leaves the walker's push-out while it is prepared; its walls hold.
+- **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
+  a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to
+  0.6, so a room keeps about its light while the street seen back through the door reads
+  brighter. Ours, not a record; 0 is the calibrated frame exactly.
+
+`tools/test_interiors_door.mjs` holds the stoop to the generator's boxes, walks the real walker
+from the street to every street door of two buildings of every 1871 kit, held at the shut leaf,
+in through the open one and back down, and drives the crossing through the page's own module at
+a walking pace: prepared 40 m out, nothing prepared or built near the door, the leaf open in
+1.6 s, the ease a second long. At 2026-12-08 the crossing's own work in a frame (the walker's
+step, the module and Interact) is under 0.2 ms at the phone stand-in's 4x CPU throttle against
+the frame governor's 18.3 ms budget; the build 40 m out is about 4 ms at 4x warm and up to about 20 ms the
+first time (three's first BatchedMesh), outside the crossing, and the job, 25-90 ms
+here, is the worker's. The GPU's share of those frames is not measured here (no browser).
+
+**A door off its stoop.** A four-bay villa (`villa_hip` at 8 m wide and over, 223 of the town's
+257) has its front door drawn in its third bay and its stoop under the middle of the front, so
+the door stands over no landing and cannot be climbed to; its back door takes the visitor in.
+The test names it and lets no other kind through; centring the stoop under the door is the
+generator's to do.
 
 ## The 1904 Prairie Avenue houses (T-4100)
 
