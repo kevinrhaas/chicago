@@ -1,0 +1,24 @@
+{
+  "id": "holy_family_parish_architectural_notes_fittings",
+  "type": "website",
+  "citation": "Holy Family Church, Chicago, 'Architectural notes' (the parish's web page): the church's fittings and their dates.",
+  "author": "Holy Family Church, Chicago",
+  "date": "2026",
+  "describes_date": "1857-1907",
+  "repository": "the parish's website",
+  "url": "https://19111.sites.ecatholic.com/architectural-notes",
+  "locator": "'The main altar, 52 feet of elaborate wood carving, with 13 sculpted wooden statues, was dedicated in 1865' (Anthony Boucher); 'The intricately carved walnut communion rail (1866) is the work of Louis Wisner'; 'In 1870, the great Mitchell Organ' with the 'orchestra' of wooden angels carved by Charles Oliver Dauphin; 'The 12 round stained glass windows in the clerestory were made by the W.H. Carse Co. of Chicago in 1860'; Mary's and St. Joseph's altars dedicated in 1873; the Von Gerichten windows installed in 1907.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058) through a fetch of the page; the statements used are the ones quoted. The same page's exterior statements are source holy_family_parish_architectural_notes. No archived copy could be made from this runner (the Wayback Machine refused it).",
+  "note": "The fittings that stood in the church in October 1871 are the high altar (1865), the communion rail (1866), the organ and its angels (1870) and the clerestory windows (1860). The side altars (1873) and the large windows (1907) came later.",
+  "what_it_supplies": [
+    "which of the church's present fittings were in place in 1871, with makers and dates"
+  ],
+  "what_it_does_not_supply": [
+    "the fittings' dimensions or placement",
+    "the pews, pulpit or lighting of 1871"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "vaux_1857_villas_and_cottages",
+  "type": "book",
+  "citation": "Vaux, Calvert. Villas and Cottages. A Series of Designs Prepared for Execution in the United States. New York: Harper & Brothers, 1857.",
+  "author": "Calvert Vaux",
+  "date": "1857",
+  "describes_date": "1850s",
+  "repository": "Internet Archive, from the University of California Libraries copy",
+  "url": "https://archive.org/details/villascottagesse00vauxrich",
+  "locator": "The whole: designs with plans and the author's text on arranging and finishing rooms. No page has been cited yet.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1857 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058): the Internet Archive item page (title, Calvert Vaux, Harper & Brothers, New York, 1857, '2 p.l., xii, [13]-318, [1] p.'). The scan was not downloaded. A second edition appeared in 1864.",
+  "note": "Fourteen years before the fire, so it shows houses a Chicagoan of 1871 could have built in the 1850s and 1860s, not the newest fashion.",
+  "what_it_supplies": [
+    "villa and cottage plans and room arrangements of the 1850s, with the reasons for them"
+  ],
+  "what_it_does_not_supply": [
+    "any Chicago building",
+    "the fashions of 1871"
+  ]
+}
