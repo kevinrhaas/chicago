@@ -1,0 +1,55 @@
+{
+  "id": "grained_wood",
+  "library": "interiors_cc0",
+  "ticket": "T-4063",
+  "role": "woodwork painted in imitation of oak, walnut or mahogany (graining): doors, casings, skirtings, stair rails",
+  "tile_m": [
+    2.0,
+    2.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "dark_wood",
+    "url": "https://polyhaven.com/a/dark_wood",
+    "license": "CC0 1.0",
+    "name": "Dark Wood",
+    "authors": [
+      "Dario Barresi",
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "originals_sha256": {
+      "dark_wood_diff_1k.jpg": "d68da31655bf47024af893156a6a01a6c95bb60f55d97e2dc9bdd47be320e5b5",
+      "dark_wood_nor_gl_1k.jpg": "c42541f1bda0a14b39f120c24407eeba699af8ac85b371c7cef98ffd7d7b13bf",
+      "dark_wood_rough_1k.jpg": "47ea12dbf649109b02eaa164dde9732a74e839957f29ad0ec7f5266b575d1835"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.0, gain 1.1, contrast flattened 0.35, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "grained_wood_basecolor.jpg",
+      "bytes": 164614,
+      "sha256": "ac62be3383a656fea5acaee37f145f0b9a0b5d95a9893d7bf86d988197c8a84b"
+    },
+    "normal_gl": {
+      "file": "grained_wood_normal_gl.jpg",
+      "bytes": 65578,
+      "sha256": "464fba28b0690cefb921f3727b45277d1e6d22792029ca1e83c690fdef18ba13"
+    },
+    "roughness": {
+      "file": "grained_wood_roughness.jpg",
+      "bytes": 42404,
+      "sha256": "a17080d3102fb19c07ee776aa40b933f2f0ff2bc8efe1b509c271fe066cc69e2"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

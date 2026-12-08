@@ -1,8 +1,12 @@
 {
   "library": "interiors_cc0",
   "ticket": "T-4063",
-  "library_sha256": "8aa92f908d48af20f7876b64eed5b44f8d874330452aff3aaba9dbafccf3f861",
+  "library_sha256": "d4484e9acfaf1786d38ae228bffafddf3d57b43b54013bfde870900a82662f55",
   "layers": [
+    "pine_boards",
+    "lime_plaster",
+    "wallpaper_ground",
+    "grained_wood",
     "brick",
     "cast_iron"
   ],
@@ -14,8 +18,11 @@
         0.75,
         1.0
       ],
-      "placeholder": true,
-      "strip_m": null
+      "placeholder": false,
+      "strip_m": [
+        2.0,
+        0.5
+      ]
     },
     {
       "material": "grained_wood",
@@ -24,8 +31,11 @@
         0.5625,
         0.75
       ],
-      "placeholder": true,
-      "strip_m": null
+      "placeholder": false,
+      "strip_m": [
+        2.0,
+        0.375
+      ]
     },
     {
       "material": "lime_plaster",
@@ -34,8 +44,11 @@
         0.375,
         0.5625
       ],
-      "placeholder": true,
-      "strip_m": null
+      "placeholder": false,
+      "strip_m": [
+        2.0,
+        0.375
+      ]
     },
     {
       "material": "wallpaper_ground",
@@ -44,8 +57,11 @@
         0.25,
         0.375
       ],
-      "placeholder": true,
-      "strip_m": null
+      "placeholder": false,
+      "strip_m": [
+        3.0,
+        0.375
+      ]
     },
     {
       "material": "brick",
@@ -87,81 +103,141 @@
   "files": {
     "interiors_basecolor_array.ktx2": {
       "px": 1024,
-      "layers": 2,
-      "bytes": 340237,
-      "sha256": "211cd31c7095803d231a2cbfa5948eb0a2ef8285b553202a14472be02aeebea7"
+      "layers": 6,
+      "bytes": 882242,
+      "sha256": "d998deb5a92e89c81637d0b008e3834c386c2e5239ce05c88fb9abba2a4f8a2b"
     },
     "interiors_normal_array.ktx2": {
       "px": 512,
-      "layers": 2,
-      "bytes": 492846,
-      "sha256": "72ed74ea2a1ada30941bda621871e6c155d9efd7443f446055c9ab8ff9f206ba"
+      "layers": 6,
+      "bytes": 1005036,
+      "sha256": "3fe13d052e6314a1a33682737298026c14b77cfacb2bb80df2c5e9af83701acd"
     },
     "interiors_roughness_array.ktx2": {
       "px": 512,
-      "layers": 2,
-      "bytes": 103353,
-      "sha256": "d5857449dde85484f54caede9311895b2a9f7ece0ff999e699eb644abda1e649"
+      "layers": 6,
+      "bytes": 213361,
+      "sha256": "9237a318c3687b2b54f56aea765643b1f038a111122fc60f2b2d7844b1af2ce0"
     },
     "interiors_trim_basecolor.ktx2": {
       "px": 1024,
       "layers": 1,
-      "bytes": 46642,
-      "sha256": "bfa356647ddfa5d6f28bc6d81af9d5771398ce728647b81b5b5a3547d64c6164"
+      "bytes": 154601,
+      "sha256": "1ea55ce59d1c314f9f55cd4f7ff50aa88159980a9936844bbbcb953b9efe2e25"
     },
     "interiors_trim_normal.ktx2": {
       "px": 512,
       "layers": 1,
-      "bytes": 53049,
-      "sha256": "91e4f204effbdfacf2abd15d9ac0c10d0affad3ec888e06517f364ce60ccfaae"
+      "bytes": 161031,
+      "sha256": "a82883e29d2e7ee2ca36a8580be0315b1b7649bb8e83978caccda956a7e2c850"
     },
     "interiors_trim_roughness.ktx2": {
       "px": 512,
       "layers": 1,
-      "bytes": 10157,
-      "sha256": "566d1977bbd94f55b6593e0862e91e23935e03a298742c7f066c02863e7bcea8"
+      "bytes": 42294,
+      "sha256": "767925fcd0ae0d1e48c4a52f3ada72be366d1859ae81f8dbd155c1f129260286"
     }
   },
   "materials": {
     "pine_boards": {
-      "status": "pending",
+      "status": "live",
       "class": "dielectric",
       "albedo_range": [
         0.18,
         0.45
       ],
       "verified": false,
-      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build."
+      "source": "https://polyhaven.com/a/wood_floor_worn",
+      "measured": {
+        "mean_linear_rgb": [
+          0.400911,
+          0.200103,
+          0.089599
+        ],
+        "mean_linear_luma": 0.234817,
+        "p0_5_linear_luma": 0.103927,
+        "p99_5_linear_luma": 0.354415
+      },
+      "masters_sha256": {
+        "basecolor": "b5efb0da46a6182d4f04474f693c665796f4e994cad22d8f39832483adf9ba0d",
+        "normal_gl": "d61b4938e896360f3265c43c4f88f04e4947832f66fc2abf64951f1c278c26a6",
+        "roughness": "192551b6e2aa9db2d5d2edabf15c0756806778413003e227243987bd3bc83b2b"
+      }
     },
     "lime_plaster": {
-      "status": "pending",
+      "status": "live",
       "class": "dielectric",
       "albedo_range": [
         0.5,
         0.82
       ],
       "verified": false,
-      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build."
+      "source": "https://polyhaven.com/a/white_stucco",
+      "measured": {
+        "mean_linear_rgb": [
+          0.683699,
+          0.650734,
+          0.630099
+        ],
+        "mean_linear_luma": 0.656252,
+        "p0_5_linear_luma": 0.563841,
+        "p99_5_linear_luma": 0.714682
+      },
+      "masters_sha256": {
+        "basecolor": "c880be011338f67940165605377dde15c0e8b7a525f5d22418e38e8b33cd4b46",
+        "normal_gl": "ae0843b69de03b8378654704e2d62b9b52d6bbbcd86a96d57a6cf5405fead3a6",
+        "roughness": "d49536f415ed26b70c11741140cfa82433a47733b3c9db564bd060dc62620ade"
+      }
     },
     "wallpaper_ground": {
-      "status": "pending",
+      "status": "live",
       "class": "dielectric",
       "albedo_range": [
         0.1,
         0.75
       ],
       "verified": false,
-      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build."
+      "source": "https://polyhaven.com/a/beige_wall_001",
+      "measured": {
+        "mean_linear_rgb": [
+          0.340437,
+          0.262246,
+          0.187855
+        ],
+        "mean_linear_luma": 0.273499,
+        "p0_5_linear_luma": 0.264535,
+        "p99_5_linear_luma": 0.282247
+      },
+      "masters_sha256": {
+        "basecolor": "b8a1a8f3a5170112fba6c5e05f4de00fd95a0ac87bf88c424f8b68cdac5b963f",
+        "normal_gl": "fa35e96d5dbda196831ea20883313becea72e8097c56f96efe059ef5971372d7",
+        "roughness": "d87f0d93ed3b4fbe76765e6b0271b6639c1a3e4fc7a370c24356183c9c44fcdf"
+      }
     },
     "grained_wood": {
-      "status": "pending",
+      "status": "live",
       "class": "dielectric",
       "albedo_range": [
         0.03,
         0.3
       ],
       "verified": false,
-      "pending": "A CC0 photo-scan is chosen (the candidate below: 1K originals fetched from dl.polyhaven.org, derived and measured inside its range on 2026-12-08), but its asset page could not be read to confirm the licence, so no map of it is committed. Once the page is read: make the candidate the source, name its masters under assets/textures/interiors_cc0/masters/, run --derive on the originals, then the bare build."
+      "source": "https://polyhaven.com/a/dark_wood",
+      "measured": {
+        "mean_linear_rgb": [
+          0.135759,
+          0.029074,
+          0.010747
+        ],
+        "mean_linear_luma": 0.050432,
+        "p0_5_linear_luma": 0.019064,
+        "p99_5_linear_luma": 0.093728
+      },
+      "masters_sha256": {
+        "basecolor": "ac62be3383a656fea5acaee37f145f0b9a0b5d95a9893d7bf86d988197c8a84b",
+        "normal_gl": "464fba28b0690cefb921f3727b45277d1e6d22792029ca1e83c690fdef18ba13",
+        "roughness": "a17080d3102fb19c07ee776aa40b933f2f0ff2bc8efe1b509c271fe066cc69e2"
+      }
     },
     "brick": {
       "status": "live",
@@ -170,7 +246,7 @@
         0.08,
         0.4
       ],
-      "verified": false,
+      "verified": true,
       "source": "https://polyhaven.com/a/red_brick",
       "measured": {
         "mean_linear_rgb": [
@@ -221,7 +297,7 @@
         0.87
       ],
       "verified": false,
-      "pending": "No CC0 photo-scan of window glass was found that could be fetched on 2026-12-08: Poly Haven has no glass set, and ambientCG's only near sets (Smear, SurfaceImperfections, Fingerprints: smudge overlays, not glass) download from a host the session's egress proxy refused. Bring in a 1K set and name it here."
+      "pending": "No CC0 photo-scan of window glass was found. Searched again on 2026-12-08 with ambientCG reachable: Poly Haven has no glass set; ambientCG's glass-tagged sets are modern skyscraper facades (Facade001 to Facade025), not a pane; its smear and dirt sets (Smear001 to Smear008, SurfaceImperfections, Fingerprints) are decal masks laid over another material by opacity, and the Fingerprints and most SurfaceImperfections sets are procedural, not scans. Three were downloaded and measured (Smear001, Smear005, SurfaceImperfections004): their Color maps are near black, mean linear luminance 0.006 to 0.03, far under this range and the transmissive band, so using one would mean inventing the glass tint beneath it. Bring in a 1K CC0 scan of window glass, or give the library a way to lay a measured smear mask over a recorded tint, and name it here."
     }
   }
 }

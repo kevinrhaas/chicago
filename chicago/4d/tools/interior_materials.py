@@ -23,7 +23,10 @@ CC0 photo-scan each one's maps come from, and the albedo range its base colour m
 material is `live` when its maps are on disk and `pending`, with the reason, until a CC0
 photo-scan of it is brought in. Brick and cast iron are live from the Poly Haven and
 ambientCG sets the 1871 photographic library already carries (T-3951), read where they stand
-in assets/textures/photo_1871_cc0/ and not copied.
+in assets/textures/photo_1871_cc0/ and not copied. Pine boards, lime plaster, wallpaper
+ground and grained wood are live from Poly Haven sets derived here into masters/ (each
+licence read on its asset page, 2026-12-08). Glass is pending: no CC0 scan of window glass
+has been found.
 
 A NEW photo-scan comes in the way tools/photo_1871_textures.py brings its own: the 1K JPG
 originals are downloaded outside the repository (DIR/polyhaven/<asset>_{diff,nor_gl,rough}_1k.jpg

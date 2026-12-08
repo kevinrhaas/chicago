@@ -1,0 +1,53 @@
+{
+  "id": "lime_plaster",
+  "library": "interiors_cc0",
+  "ticket": "T-4063",
+  "role": "lime plaster walls and ceilings, limewashed or distempered white and aged",
+  "tile_m": [
+    2.0,
+    2.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "white_stucco",
+    "url": "https://polyhaven.com/a/white_stucco",
+    "license": "CC0 1.0",
+    "name": "White Stucco",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "dimensions_mm": [
+      1998,
+      1998
+    ],
+    "originals_sha256": {
+      "white_stucco_diff_1k.jpg": "5f2d11f5675ffe679155d8e38ed8eaa9b9972126675641e4977c8a4f905f276b",
+      "white_stucco_nor_gl_1k.jpg": "f0d4f34b30093ceca5e58d5168fc06c2f0cd0b81289708aa3eac7d0801bd069d",
+      "white_stucco_rough_1k.jpg": "04866e5a27a96148a744c526babad0abc27fe8c1b4c0c7edae65583d1ed6afb1"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.0, gain 1.0, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "lime_plaster_basecolor.jpg",
+      "bytes": 123515,
+      "sha256": "c880be011338f67940165605377dde15c0e8b7a525f5d22418e38e8b33cd4b46"
+    },
+    "normal_gl": {
+      "file": "lime_plaster_normal_gl.jpg",
+      "bytes": 289087,
+      "sha256": "ae0843b69de03b8378654704e2d62b9b52d6bbbcd86a96d57a6cf5405fead3a6"
+    },
+    "roughness": {
+      "file": "lime_plaster_roughness.jpg",
+      "bytes": 14258,
+      "sha256": "d49536f415ed26b70c11741140cfa82433a47733b3c9db564bd060dc62620ade"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}
