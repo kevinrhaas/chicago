@@ -1,8 +1,4 @@
 export const CHANGELOG = [ // newest first
-  { v: 3640, ts: '2026-12-08T05:13:02.225Z', date: 'Dec 7, 2026, 11:13 PM CT', title: 'Tour the 1933 Century of Progress', kind: 'feature',
-    items: [
-      'Follow ten stops from the Field Museum to Oakwood, with a flyover opening and written history at each stop.',
-    ] },
   { v: 3639, ts: '2026-12-08T03:42:46.605Z', date: 'Dec 7, 2026, 9:42 PM CT', title: 'Faster walking on low-power computers', kind: 'improvement',
     items: [
       'On computers using Fast pacing, walking runs about a sixth faster: the still sun\'s shadow is redrawn less often while you move.',

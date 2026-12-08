@@ -58,46 +58,6 @@
       "local_e": 3152.17,
       "local_n": -6857.98,
       "yaw_deg": 90
-    },
-    {
-      "id": "jaunt_adler_approach",
-      "label": "Adler Planetarium approach",
-      "short": "Adler approach",
-      "local_e": 2510.32,
-      "local_n": -2289.97,
-      "yaw_deg": 80
-    },
-    {
-      "id": "jaunt_sky_ride_west",
-      "label": "Sky Ride west approach",
-      "short": "Sky Ride west",
-      "local_e": 1891.28,
-      "local_n": -2932.14,
-      "yaw_deg": 312
-    },
-    {
-      "id": "jaunt_hall_of_science_court",
-      "label": "Hall of Science court",
-      "short": "Hall of Science",
-      "local_e": 2047.66,
-      "local_n": -3003.34,
-      "yaw_deg": 76
-    },
-    {
-      "id": "jaunt_house_of_tomorrow_view",
-      "label": "House of Tomorrow site",
-      "short": "House of Tomorrow",
-      "local_e": 2339.68,
-      "local_n": -4877.71,
-      "yaw_deg": 48
-    },
-    {
-      "id": "jaunt_travel_and_transport_view",
-      "label": "Travel and Transport approach",
-      "short": "Travel and Transport",
-      "local_e": 2595.23,
-      "local_n": -5753.34,
-      "yaw_deg": 289
     }
   ],
   "note": "Start on the mainland lagoon bank and explore the 1933 terrain from Roosevelt Road to Oakwood Boulevard. Evidence shows the period maps and the working July lake stage."
