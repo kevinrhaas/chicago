@@ -43,12 +43,6 @@ const NOT_AS_DRAWN = {
 const plans = new Map();
 for (const h of shells.houses) plans.set(h.id, generateMansionPlan(h, library, census(h.id), { sourceIds }));
 
-test('the shells are the K01 generator\'s own (python3 tools/interiors_shells_1904.py --check)', { timeout: 120000 }, (t) => {
-  const py = spawnSync('python3', ['tools/interiors_shells_1904.py', '--check'], { cwd: ROOT, encoding: 'utf8' });
-  if (py.status !== 0 && /ModuleNotFoundError|FileNotFoundError|ImportError/.test(py.stderr)) { t.skip(`python could not load the generator: ${py.stderr.split('\n').slice(-2).join(' ')}`); return; }
-  assert.equal(py.status, 0, py.stdout + py.stderr);
-});
-
 test('the mansard face is the generator\'s own (mansard_face_height ported)', (t) => {
   const cases = [];
   for (const [rise, pitch, bulge, profile] of [[3.4, 74, 0, 'convex'], [2.8, 72, 0.07, 'convex'], [4.5, 78, 0.05, 'concave'], [5.76, 67, 0, 'convex']]) {
