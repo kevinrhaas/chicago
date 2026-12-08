@@ -2583,6 +2583,13 @@
       "measured": "2026-11-28",
       "finding": "Run bare it is its --check: it reads background_census.json, the sheet censuses (edges_census_s*.json), background_rulings.json and the names in data/structures/, and writes nothing (git status --porcelain identical before and after, bare and --self-test, whose fixtures are in memory). It declares no write mode: background_rulings.json is authored (T-3840)."
     },
+    "site_jaunt_catalogue.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: a bare write rewrote site/jaunts/index.html with identical bytes (sha256 unchanged); a deliberately perturbed card title failed --check, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads data/jaunts/*.json (each jaunt's own file and which of its -grades-/-adults tellings exist); writes only the #jcat cards in site/jaunts/index.html, which nothing derives from. Its slot is after any jaunt writer (versions.py, smooth.py) and before publish; settle that order before it joins the manifest (T-4104)."
+    },
     "build_landmarks.py": {
       "placement": "pending",
       "write_mode": "(bare)",

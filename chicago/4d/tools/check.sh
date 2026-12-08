@@ -5425,6 +5425,11 @@ step "cloud play drag look: ?look=drag turns by dragging, asks for no lock (T-37
 step "public site films: films.js, site-films/ and the posters agree (T-3611)" \
   node tools/site_films_ingest.mjs --check
 
+# The public site's jaunt catalogue (T-4104) is written from data/jaunts, one card per jaunt;
+# a jaunt added, retitled or held for review shows on the page only after the writer runs.
+step "public site jaunt catalogue matches data/jaunts (T-4104)" \
+  python3 tools/site_jaunt_catalogue.py --check
+
 step "shared destinations and safe stand-offs (T-1277)" \
   node tools/test_destinations.mjs
 
