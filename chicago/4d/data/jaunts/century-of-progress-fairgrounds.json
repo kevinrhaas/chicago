@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "id": "century-of-progress-fairgrounds",
+  "title": "A Century of Progress",
+  "premise": "Follow Chicago's 1933 world's fair from the north gate to Oakwood Boulevard. Cross the lagoon and find the sites of the Sky Ride, the Hall of Science and the House of Tomorrow.",
+  "category": "World's fair",
+  "scene": "1933",
+  "menu_group": "Places",
+  "grade_band": "6-8",
+  "featured": true,
+  "menu_rank": 1,
+  "opening": {
+    "text": "It is July 1, 1933. This year Chicago marks one hundred years since it became a town. The world's fair fills miles of lakefront. Start by the Field Museum, cross to Northerly Island, then follow the shore south. The land and water show where to look. The fair's maps and guide tell us what stood there.",
+    "read_s": 20
+  },
+  "default_mode": "fly",
+  "allowed_modes": ["fly", "instantly"],
+  "stops": [
+    {
+      "id": "field-museum",
+      "destination": {"kind": "anchor", "id": "field_museum_grounds_dry"},
+      "text": "The Field Museum stood just west of the fair's north gate. The Shedd Aquarium was close by, too. Both were here before the fair. Beyond them, the fair stretched south along the shore. Start with the part that made room for it all.",
+      "read_s": 15,
+      "evidence": ["north-gate"],
+      "next": "mainland-lagoon"
+    },
+    {
+      "id": "mainland-lagoon",
+      "destination": {"kind": "anchor", "id": "mainland_lagoon_bank"},
+      "text": "This bank looks across the water to Northerly Island. The fair guide describes grounds made from lake fill. The April map still shows an open channel between the mainland and the island, crossed by wooden bridges. The shore gives us our route.",
+      "read_s": 15,
+      "evidence": ["lake-fill", "north-lagoon"],
+      "next": "adler"
+    },
+    {
+      "id": "adler",
+      "destination": {"kind": "anchor", "id": "jaunt_adler_approach"},
+      "text": "The Adler Planetarium stood at the north end of the island. Inside, a Zeiss projector cast stars onto a dome. Its operator could show a sky from years past or years to come. Back out here, the lake set the far horizon.",
+      "read_s": 15,
+      "evidence": ["adler-projector"],
+      "next": "electrical-group"
+    },
+    {
+      "id": "electrical-group",
+      "destination": {"kind": "anchor", "id": "northerly_island_dry"},
+      "text": "The fair's Electrical Group stood along this part of Northerly Island. Its exhibits showed ways to use electric power. The guide also points out the Edison Memorial beside the lagoon. Here the fair put a story about electric light next to open water.",
+      "read_s": 15,
+      "evidence": ["electrical-group"],
+      "next": "sky-ride"
+    },
+    {
+      "id": "sky-ride",
+      "destination": {"kind": "anchor", "id": "jaunt_sky_ride_west"},
+      "text": "The Sky Ride linked two tall steel towers. Visitors rode in cars hung under a cable, about two hundred feet above the grounds. From the mainland tower, the cable ran across the lagoon to the island. The ride turned the space between the banks into part of the fair.",
+      "read_s": 17,
+      "evidence": ["sky-ride-span"],
+      "next": "hall-of-science"
+    },
+    {
+      "id": "hall-of-science",
+      "destination": {"kind": "anchor", "id": "jaunt_hall_of_science_court"},
+      "text": "The Hall of Science reached from the drive toward the water. Paul Cret's design used two long wings to frame this court. Inside were exhibits about math, physics and medicine. The fair put the ways people asked questions on display, as well as their inventions.",
+      "read_s": 16,
+      "evidence": ["science-hall"],
+      "next": "house-of-tomorrow"
+    },
+    {
+      "id": "house-of-tomorrow",
+      "destination": {"kind": "anchor", "id": "jaunt_house_of_tomorrow_view"},
+      "text": "The House of Tomorrow stood beside this drive. George Fred Keck wrapped it in glass and ran pipes and wires through a central shaft. It even had room for a plane beside the garage. The fair asked visitors what a future home could be.",
+      "read_s": 16,
+      "evidence": ["glass-house"],
+      "next": "travel-and-transport"
+    },
+    {
+      "id": "travel-and-transport",
+      "destination": {"kind": "anchor", "id": "jaunt_travel_and_transport_view"},
+      "text": "The Travel and Transport Building had a dome held up by cables from twelve steel towers. That left room on the floor for large exhibits. Across the drive, a show called Wings of a Century used old trains and wagons to tell the story of how travel changed.",
+      "read_s": 17,
+      "evidence": ["transport-dome", "wings-pageant"],
+      "next": "south-fairgrounds"
+    },
+    {
+      "id": "south-fairgrounds",
+      "destination": {"kind": "anchor", "id": "burnham_park_south_dry"},
+      "text": "The fair depended on its own transport, too. The guide describes buses that used a fenced lane to run between the north and south entrances. We are near the south end of the drive, where the April plan marks the gate and nearby rail tracks.",
+      "read_s": 16,
+      "evidence": ["fair-buses", "south-gate"],
+      "next": "oakwood"
+    },
+    {
+      "id": "oakwood",
+      "destination": {"kind": "anchor", "id": "oakwood_lakeside_approach_dry"},
+      "text": "South of the gate, the coast bends toward Oakwood Boulevard. The July harbor chart shows the road turning close to the lake after it crossed the railroad. From here, the long, narrow shape of the grounds is easier to picture. The fair made the shore part of the show.",
+      "read_s": 17,
+      "evidence": ["oakwood-approach"],
+      "next": "$end"
+    }
+  ],
+  "legs": [
+    {
+      "from": "field-museum", "to": "mainland-lagoon", "mode": "instantly",
+      "note": "The fair's north gate stood close to the lagoon.",
+      "evidence": ["north-gate", "north-lagoon"]
+    },
+    {
+      "from": "adler", "to": "electrical-group", "mode": "instantly",
+      "note": "The island path connects the Adler grounds and the Electrical Group.",
+      "evidence": ["adler-projector", "electrical-group"]
+    },
+    {
+      "from": "hall-of-science", "to": "house-of-tomorrow", "mode": "instantly",
+      "note": "The mainland drive continued past the Midway to the model homes.",
+      "evidence": ["science-hall", "glass-house"]
+    },
+    {
+      "from": "house-of-tomorrow", "to": "travel-and-transport", "mode": "instantly",
+      "note": "The model homes and the transport exhibits lined the same lakefront drive.",
+      "evidence": ["glass-house", "transport-dome"]
+    },
+    {
+      "from": "travel-and-transport", "to": "south-fairgrounds", "mode": "instantly",
+      "note": "The park drive continued past the transport exhibits to the South Entrance.",
+      "evidence": ["wings-pageant", "south-gate"]
+    },
+    {
+      "from": "south-fairgrounds", "to": "oakwood", "mode": "instantly",
+      "note": "Oakwood Boulevard turned near the shore south of the fair gate.",
+      "evidence": ["south-gate", "oakwood-approach"]
+    }
+  ],
+  "endings": [
+    {
+      "id": "along-the-water",
+      "text": "From the Field Museum to Oakwood, the fair followed the line between land and water. Remember one view as you leave. It might be the island across the lagoon or the long drive between the lake and the railroad.",
+      "read_s": 14,
+      "completion_eligible": true,
+      "default": true
+    }
+  ],
+  "keepsake": {
+    "family": "Wayfinding",
+    "id": "century-of-progress-shore-note",
+    "title": "A fair along the shore",
+    "text": "A made-up route card with the north gate, the lagoon and the turn at Oakwood marked on it."
+  },
+  "evidence": [
+    {
+      "id": "north-gate",
+      "text": "The Field Museum was just west of the North Entrance, with the Shedd Aquarium nearby. The fair ran south along the lakefront.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide", "sanborn_1933_century_progress"],
+      "locator": "Official Guide, printed pages 30 and 43–44, The Basic Sciences, The Field Museum of Natural History and The John G. Shedd Aquarium. April Sanborn, image 1, Field Museum, aquarium and North Entrance plaza."
+    },
+    {
+      "id": "lake-fill",
+      "text": "The official guide describes the fair site as land made from fill taken from Lake Michigan.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide"],
+      "locator": "Official Guide, printed page 30, opening of The Basic Sciences. Compare the landscaping section, scan leaf 88."
+    },
+    {
+      "id": "north-lagoon",
+      "text": "The fair plan shows the channel between the mainland and Northerly Island with an opening to the lake and wooden bridge crossings.",
+      "confidence": "attested",
+      "sources": ["sanborn_1933_century_progress"],
+      "locator": "April Sanborn, images 1–2, wooden bridges near the aquarium and Hall of Science."
+    },
+    {
+      "id": "adler-projector",
+      "text": "The Adler Planetarium stood at the north end of Northerly Island. Its Zeiss projector could show the stars in the dome as they would appear at different times.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide", "sanborn_1933_century_progress"],
+      "locator": "Official Guide, printed pages 42–43, The Adler Planetarium. April Sanborn, image 1, Adler Planetarium outline."
+    },
+    {
+      "id": "electrical-group",
+      "text": "The Electrical Group on Northerly Island presented uses of electricity. The Edison Memorial adjoined the exhibits on the lagoon side.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide", "sanborn_1933_century_progress"],
+      "locator": "Official Guide, printed pages 55–58, electrical exhibits and The Edison Memorial. April Sanborn, image 2, Electrical Group and lagoon-side Edison Memorial."
+    },
+    {
+      "id": "sky-ride-span",
+      "text": "The Sky Ride suspended cars from a cable about 200 feet up, between steel towers on the mainland and the island.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide", "sanborn_1933_century_progress"],
+      "locator": "Official Guide, printed page 121, The Towering Sky-Ride. April Sanborn, images 1–2, tower footprints beside Soldier Field and on the island."
+    },
+    {
+      "id": "science-hall",
+      "text": "Paul Cret designed the Hall of Science with two wings that enclosed a court by the lagoon. Its exhibits included mathematics, physics and medicine.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide", "sanborn_1933_century_progress"],
+      "locator": "Official Guide, printed page 30, The Basic Sciences. April Sanborn, image 2, Hall of Science footprint and court."
+    },
+    {
+      "id": "glass-house",
+      "text": "George Fred Keck designed the glass House of Tomorrow, one of the model homes south of the Midway. It had a central service shaft and room for an airplane next to the garage.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide", "sanborn_1933_century_progress"],
+      "locator": "Official Guide, printed pages 69–70, House of Tomorrow. April Sanborn, images 3–4, Leif Eriksen Drive south of the Midway and House of Tomorrow footprint marked From Plans."
+    },
+    {
+      "id": "transport-dome",
+      "text": "Cables fixed to twelve steel towers held up the Travel and Transport dome to leave an open floor for exhibits.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide", "sanborn_1933_century_progress"],
+      "locator": "Official Guide, printed pages 47–48, description of the suspended Travel and Transport dome. April Sanborn, images 4–5, Travel and Transport Building."
+    },
+    {
+      "id": "wings-pageant",
+      "text": "The Wings of a Century pageant used trains and wagons to illustrate changes in transportation. Its grounds lay across the drive from the Travel and Transport Building.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide", "sanborn_1933_century_progress"],
+      "locator": "Official Guide, printed page 46, A Colorful Pageant. April Sanborn, images 4–5, Pageant of Transportation and Travel and Transport Building."
+    },
+    {
+      "id": "fair-buses",
+      "text": "Fair buses ran in a fenced lane for through service between the North and South entrances.",
+      "confidence": "attested",
+      "sources": ["century_of_progress_1933_official_guide"],
+      "locator": "Official Guide, printed pages 143–144, Parking and Conveniences Within the Grounds."
+    },
+    {
+      "id": "south-gate",
+      "text": "The April fair plan marks the South Entrance across the park drive, with rail sidings beside the grounds.",
+      "confidence": "attested",
+      "sources": ["sanborn_1933_century_progress"],
+      "locator": "April Sanborn, image 5, South Entrance, Leif Eriksen Drive and railroad sidings."
+    },
+    {
+      "id": "oakwood-approach",
+      "text": "Period maps show Oakwood Boulevard crossing the railroad and turning near the lake south of the fair gate.",
+      "confidence": "attested",
+      "sources": ["us_lake_survey_chicago_harbor_july_1933", "rand_mcnally_century_progress_road_map_1933"],
+      "locator": "U.S. Lake Survey chart 752, July 1933 issue, Oakwood bend by the railway south of 41°50′ N. Rand McNally downtown inset, Oakwood road and southern entrance."
+    }
+  ],
+  "review_required": false,
+  "liberties": []
+}
