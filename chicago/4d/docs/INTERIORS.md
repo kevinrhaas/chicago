@@ -555,6 +555,91 @@ as before, checked with a bake of its own.
 **Open.** The 1833 ordinance has wooden buildings heated by stoves, while the 1835 library
 names fireplaces for some rooms; the kit keeps the library's rooms and gives 1835 stove groups
 the ordinance as their basis.
+
+## Dressing a room (T-4074)
+
+The ticket: "Full dressing, not a few pieces against the walls: textiles, things on the walls,
+lamps, small objects, wear and decals, by room kind." Its acceptance: no bare room in the slice
+at the critic anchors; every object carries a grade and passes the anachronism gate.
+
+`interiors/lib/dress.mjs` lays a furnished plan's dressing into its `fittings[]`, the
+contract's place for what a room holds beyond its furniture: the anachronism gate reads their
+tags, and the portal culling (`heldIn`, T-4069) keeps them with their room. They come from the
+dressing kit, `interiors/furniture/dressing-kit.json`: 65 pieces in four layers.
+
+- **Textiles**: a carpet square or rag rug under the room's table, a rug before the hearth or
+  the bed, a mat inside the street door, a runner or painted floorcloth down a hall, a cover on
+  the table, a coverlet or blanket on the bed, curtains or a shade at each window, a towel on
+  the washstand, sacking over the goods, bolts of cloth on a shop's shelves, a coat on a peg.
+- **On the walls**: prints, a looking glass over the washstand, bureau or sideboard, a sampler,
+  an almanac, printed notices, a map, a clock, a school's maps and scripture texts.
+- **Small objects**: books, crockery, a pitcher and basin, a ledger, goods on the shelves, scale
+  weights, tools on the bench, a kettle on the stove, a globe and hymn books, a potted plant;
+  and on the floor beside a piece a spittoon, a coal scuttle or a firewood basket, a broom.
+- **Wear and decals**: boards worn from the door, a scuffed threshold at each door, soot on the
+  wall over a stove or fireplace, water before the washstand or sink, grease before the range,
+  the floor worn where a clerk stands at a desk or counter, straw litter in a stable.
+
+Lamps are the generators', spread by furnishing (T-4073); dressing adds no light, only an unlit
+candlestick on a table where the year allows one.
+
+`dressPlan(plan, { kit, library, bake })` answers the plan with its fittings and a report. A
+room's kind names one of 23 families (`kinds`, read through `by_year`: an 1871 business block's
+stair hall and upper rooms are an office hall and a workroom, not a house's). An entry applies
+inside its own years and its piece's (a coal scuttle from 1840, a firewood basket to 1870, a
+potted plant in 1904), and on the floors it allows: no rug on earth, brick or tile, no carpet
+square where the library already lays carpet or rugs. A room left without a layer takes that
+layer's fallback (a coat on a peg, an almanac, a broom, a worn patch), so no room is bare.
+
+Each fitting: `id`, `room`, `layer`, `piece`, `place`, `at` [x, z], `floor_m`, `base_m` (above
+the room's floor: 0 on it, a table's top, a shelf's height, a wall piece's foot), `facing_deg`
+(as a slot's), `footprint`, `height_m`, `on` (the slot or window it goes with), `blocks`,
+`tags`, `grade`, `basis`, `sources`, and `material` or `wants`.
+
+**Graded and sourced.** Every piece is graded `reconstructed` and cites its basis only inside
+the years it speaks for, as the furniture does. The bases, each a record in `data/sources/`:
+the Tremont House letter (`chicagology_prefire021`, the Tribune of 2 February 1874 as
+transcribed) for the 1830s chamber's rug before the bed and no whole carpet ("none of the rooms
+were entirely carpeted, little pieces in front of the bed being considered sufficient");
+Eliza Chappell's school (`drloih_chappell`) for the 1830s school room's maps, scripture texts,
+globe and hymn books; the Chicago Democrat of 26 November 1833 for a store's dry goods,
+crockery and hardware; Artistic Houses (1884) on Marshall Field's conservatory for the 1904
+houses' plants; and the household guides (Beecher and Stowe 1869, Vaux 1857) for an 1857-1872
+dwelling room's carpet, covers, curtains and pictures. The guides are cited as their catalogue
+records only: no page of either could be read here (their scans did not come through the
+proxy), so what they cover is still `reconstructed`, and reading their pages is the way to
+raise it. Everything else cites nothing. The Relief and Aid Society's report is not used: it
+describes what was given after the fire, not rooms before it.
+
+**Materials.** The materials library (T-4063) holds no textile. A piece drawn in one of its
+live materials names it (`grained_wood` frames, `cast_iron` scuttles and kettles, `pine_boards`
+wear, `lime_plaster` soot); the rest name what they want (`wants`, listed in
+`materials_wanted`): wool, cotton rag and muslin, linen, coir and rush, painted canvas, sacking,
+printed paper, brass, earthenware, porcelain, leather, tinplate, willow, straw, slate, foliage,
+a mirror's glass and bottle glass. The library's window glass is pending and is not a mirror.
+
+**Clear routes.** A flat piece lies on its own room's floor, off every flight and on no other
+flat piece; wear lies under no standing furniture. A wall piece hangs clear of every window and
+door and of the furniture against that wall, with its own room's floor before it. A small thing
+standing on the floor keeps the furniture's clear (1.0 m inside a door, a flight's foot, head
+and sides, a sunk room's steps), and the plan is walked again with the furniture and it held
+off as walls are: every room and flight the furnished plan reached is reached still and no
+floor it walked is cut off, or it is taken out again, the last first. `holdDressing(bake, plan)`
+gives the walker that bake.
+
+The slice building dresses in about 0.2 s: 12 rooms, 157 fittings (38 textiles, 35 on the
+walls, 44 small objects, 40 wear), every room in all four layers, the rooms the six critic
+anchors see among them. `tools/test_interiors_dress.mjs` holds the kit to the room libraries,
+the materials library, the furniture kit and the anachronism lists, and dresses the slice, 2
+plans of every 1871 kit, every 12th 1835 building, every 1812 building and every 13th 1904
+house and outbuilding (143 plans, 838 rooms, about 10,000 fittings): no bare room, every fitting
+graded and past the gate with its sources inside their years, nothing outside its room or across
+an opening, nothing standing in a door, on a flight or on another piece, every route walked as
+before; 830 rooms carry all four layers and all of them three or more.
+
+**Open.** Nothing is drawn yet: the fittings are data for the assembler, as the furniture's
+slots are, until models and the wanted materials come.
+
 ## The door transition (T-4068)
 
 The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js

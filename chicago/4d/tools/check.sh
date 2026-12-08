@@ -9743,6 +9743,11 @@ step "A plan's floors and stairs are walked room to room and floor to floor, thr
 # walk grid stay clear (every room and flight still reached), every piece graded and sourced.
 step "Every room kind is furnished by rule, routes walked clear, every piece graded (T-4073)" \
   node --test tools/test_interiors_furnish.mjs
+# T-4074: every room is dressed (textiles, wall pieces, small objects, wear) from the dressing
+# kit: no bare room, the slice's anchor rooms in all four layers, every fitting graded and past
+# the anachronism gate, every route walked as the furnished plan walked it.
+step "Every room is dressed with textiles, wall pieces, small objects and wear, none bare (T-4074)" \
+  node --test tools/test_interiors_dress.mjs
 # T-4068: the door transition: a building prepared on a worker 40 m out, its stoop climbed, its
 # leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
 step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
