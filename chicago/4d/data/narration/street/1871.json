@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scene": "1871",
-  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1871.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1871.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. Reconstructed speech, not quotation (L-street-talk-3812).",
   "liberty": "L-street-talk-3812",
   "voices": [
     "mannered_boy",
@@ -15495,5 +15495,6 @@
     "hh_1871_west_madison_102_1": "cook",
     "hh_1871_west_madison_103_1": "gent"
   },
-  "own": []
+  "own": [],
+  "own_greet": {}
 }

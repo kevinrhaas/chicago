@@ -5037,7 +5037,8 @@ async function boot() {
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
           // A story or an answer told aloud ('tell') is told while its card is open, and only then.
-          busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
+          // Kevin 2026-12-07: a greeting the visitor asked for is answered beside an open card.
+          busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && kind !== 'greet' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
             || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
           host: (id) => !!api.jauntHosts?.active?.includes?.(id),
           onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
@@ -9288,7 +9289,7 @@ async function boot() {
   // T-3812: someone greeted answers aloud, where their scene has street talk (1904). After the
   // story's extension, so Tell me a story's own wave (Greet's first beat) stays silent.
   interactions.extend?.((thing, actions) => (thing?.kind !== 'person' || !Array.isArray(actions) ? actions : actions.map((a) => (a.id !== 'greet' ? a : {
-    ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) api.streetTalk?.greet(thing.personId ?? thing.actor?.personId); } })) }))));
+    ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) api.streetTalk?.greet(thing.personId ?? thing.actor?.personId, thing.actor ?? null); } })) }))));
   function inReach(thing) {
     const { e, n, flying } = walker.state;
     if (flying) return false;

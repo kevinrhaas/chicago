@@ -678,9 +678,23 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   const config = { ...loadConfig(), street: ['1904'], street_variants: [] };
   const street = (await scriptsFor(config, { only: 'street-1904' }));
   const doc = JSON.parse(fs.readFileSync(B.outPath('1904'), 'utf8'));
-  assert.equal(street.length, doc.lines.length);
-  assert.ok(street.every(s => s.part === 'street' && s.speaker.startsWith('street:') && s.key.endsWith(`@${s.speaker}`)));
+  // Kevin 2026-12-07 (Greet on Charles Nelson said nothing): the Glessner household, who speak in
+  // voices of their own, say their kind's greetings in them too (street `own_greet`), and nothing else.
+  const owns = street.filter(s => !s.speaker.startsWith('street:'));
+  assert.equal(street.length - owns.length, doc.lines.length);
+  assert.ok(street.every(s => s.part === 'street' && s.key.endsWith(`@${s.speaker}`)));
   assert.equal(new Set(street.map(s => s.key)).size, street.length, 'every line its own clip');
+  assert.ok(doc.own.includes('pa1904_glessner_john_j_c1900_charles_nelson') && doc.own_greet.pa1904_glessner_john_j_c1900_charles_nelson === 'manservant/swedish');
+  assert.deepEqual(Object.keys(doc.own_greet).sort(), [...doc.own].sort(), 'everyone with a voice of their own greets in it');
+  assert.ok(owns.length > 0 && owns.every(s => doc.own.includes(s.speaker) && doc.lines.find(l => `${l.id}@${s.speaker}` === s.id)?.kind === 'greet'));
+  {
+    const charles = owns.filter(s => s.speaker === 'pa1904_glessner_john_j_c1900_charles_nelson');
+    const want = doc.lines.filter(l => l.kind === 'greet' && l.voice === 'manservant' && (!l.origin || l.origin === 'swedish'));
+    assert.equal(charles.length, want.length); assert.ok(charles.length > 0);
+    assert.equal(charles[0].key, ST.sayKey(await textKey(charles[0].text), 'pa1904_glessner_john_j_c1900_charles_nelson'));
+    assert.deepEqual(ST.ownGreeter(doc, 'pa1904_glessner_john_j_c1900_charles_nelson'), { voice: 'manservant', origin: 'swedish', own: 'pa1904_glessner_john_j_c1900_charles_nelson' });
+    assert.equal(ST.personVoice(doc, 'pa1904_glessner_john_j_c1900_charles_nelson'), null, 'never cast in a stock voice: no conversations');
+  }
   // T-3553 (1904 accents): each line of a voice with variants is voiced again in each, keyed by
   // the variant; who speaks in which follows their birthplace, else a second voice by id.
   {
@@ -688,7 +702,8 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     const all = await scriptsFor(cv, { only: 'street-1904' });
     const doc = JSON.parse(fs.readFileSync(B.outPath('1904'), 'utf8'));
     const extra = doc.lines.reduce((n, l) => n + streetVariants(cv, l.voice).length, 0);
-    assert.ok(extra > 0); assert.equal(all.length, doc.lines.length + extra);
+    const ownGreets = all.filter(s => !s.speaker.startsWith('street:')).length;
+    assert.ok(extra > 0); assert.equal(all.length, doc.lines.length + extra + ownGreets);
     assert.deepEqual(streetVariants(cv, 'manservant'), ['british', 'german', 'irish', 'swedish']);
     const ir = all.find(s => s.speaker === 'street:maid@irish');
     assert.equal(ir.spoken, `[Irish accent] ${ir.text}`); assert.equal(ir.key, ST.streetKey(await textKey(ir.text), 'maid@irish'));
@@ -1038,6 +1053,31 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     audible = false; assert.equal(t.greet('m'), false, 'with Narration off nobody answers aloud'); audible = true;
     assert.equal(t.greet('m'), true, 'a greeting is answered');
     assert.equal(el1.src, 'https://media.test/narration/g.mp3');
+    // Kevin 2026-12-07 (Greet on Charles Nelson said nothing): someone with a voice of their own
+    // greets in it, with their kind's greetings, even where the actor their day registered is not
+    // the figure greeted (a coachman drawn by his team); a greeting the visitor asked for is asked
+    // of busy() as 'greet' (main.js answers it beside an open card).
+    {
+      const own = { ...lib3, own: ['o'], own_greet: { o: 'maid' } };
+      const ownClips = { ...clips, [ST.sayKey(kg, 'o')]: { text_sha256: kg, file: 'narration/g-o.mp3' } };
+      const files2 = { 'https://data.test/street/1904.json': own, 'https://media.test/narration/index.json': { version: 1, clips: ownClips } };
+      const fetch2 = async (u) => new Response(JSON.stringify(files2[String(u)] ?? null), { status: files2[String(u)] ? 200 : 404 });
+      const hidden = { ...mk('o', 2), root: { visible: false } }, drawn = { ...mk('anon', 2), root: { visible: true } };
+      hidden.actions.owner = hidden; drawn.actions.owner = drawn;
+      const asked = []; let el4 = null;
+      const t4 = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher: fetch2, location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+        humans: { actors: [hidden], get: (id) => (id === 'o' ? hidden : null) }, visitor: () => at, hour: () => 8,
+        speech: () => ({ ctx, bus: 'bus', audible: true }), busy: (kind) => { asked.push(kind); return kind !== 'greet'; },
+        media: () => (el4 = new FakeAudio()), random: () => 0 });
+      await t4.load();
+      assert.equal(t4.greet('o'), false, 'the hidden actor of their day does not answer');
+      assert.equal(t4.greet('o', drawn), true, 'the figure greeted answers, beside a card (busy for anything but a greeting)');
+      assert.equal(el4.src, 'https://media.test/narration/g-o.mp3', 'in their own voice, not the maid\'s');
+      assert.ok(asked.includes('greet'));
+      t4.update(0.1); assert.notEqual(t4.state.speaking, null, 'and is not hushed by the card while saying it');
+      chats = []; t4.update(5); assert.equal(t4.state.talk, null);
+      t4.dispose();
+    }
   }
 }
 
