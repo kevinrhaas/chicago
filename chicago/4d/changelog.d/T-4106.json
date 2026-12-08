@@ -1,0 +1,9 @@
+{
+  "title": "Faster walking on low-power computers",
+  "kind": "improvement",
+  "items": [
+    "On computers using Fast pacing, walking runs about a sixth faster: the still sun's shadow is redrawn less often while you move.",
+    "People a little way off are posed less often there, as their drawn size allows; everyone still moves every frame.",
+    "People coming into view no longer cause a brief hitch while their clothes are fitted."
+  ]
+}

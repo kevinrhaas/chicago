@@ -127,7 +127,7 @@ import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
 import { hasLandingDeck, insideDeck } from './deck-surface.js';
-import { mountHumans, useFightMotions } from './humans.js';
+import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
@@ -11269,6 +11269,8 @@ async function boot() {
   function applyGovernor() {
     applySharpness();
     renderer.shadowMap.autoUpdate = governor.shadowFresh;
+    // T-4106: a weak computer's people are posed to the pixels this frame is drawn at (humans.js).
+    setHumanPixelScale(governor.fast && governor.enabled ? governor.scale : 1);
   }
   // T-2826: what the visitor has open, as a step in the black box when it changes.
   let seenCard = null, seenNav = null;
