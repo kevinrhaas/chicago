@@ -970,6 +970,11 @@ def _standing(p: "LogDwellingParams") -> None:
                     for f, k, u0, u1, z0, z1 in opening)
             parts.append((r, roof, axis, opening))
         p.compound_parts = type(p.compound_parts)(parts)
+    if p.compound_eave_heights_m is not None and p.roof_type == "gable":
+        # T-4108: each room of a compound open to its own gable at standing height inside
+        # its wall line, as a one-storey house is below (the Cobweb Castle's 2.0 m wings)
+        rise = 0.25 * math.tan(math.radians(p.roof_pitch_deg))
+        p.compound_eave_heights_m = tuple(max(h, round(2.25 - rise, 3)) for h in p.compound_eave_heights_m)
     if p.stories == 1 and not p.loft and p.roof_type == "gable":
         # one storey open to its gable: 2.1 m clear inside the wall line, under 0.15 m
         # of rafter and board, where the roof stands 0.25 m of overhang over the wall head

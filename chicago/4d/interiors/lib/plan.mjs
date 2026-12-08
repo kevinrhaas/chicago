@@ -5,6 +5,7 @@
 import {
   area, isSimple, overlap, segmentOnEdge, contains, length, onSegment, insideOrOn,
 } from './geometry.mjs';
+import { validateParts } from './parts.mjs';
 
 export const SCHEMA = 'interior-plan/1';
 export const GRADES = ['attested', 'inferred', 'reconstructed'];
@@ -52,6 +53,8 @@ export function validatePlan(plan, opts = {}) {
   const errors = [];
   const E = (m) => errors.push(m);
   if (!plan || typeof plan !== 'object') return { ok: false, errors: ['plan is not an object'] };
+  // a building of several parts (T-4108) is checked part by part, and across its parts
+  if (Array.isArray(plan.parts)) return validateParts(plan, opts);
   if (plan.schema !== SCHEMA) E(`schema must be "${SCHEMA}"`);
   if (!Number.isInteger(plan.year)) E('year must be an integer scene year');
   for (const k of ['building', 'kit', 'library']) if (typeof plan[k] !== 'string' || !plan[k]) E(`${k} must be a non-empty string`);

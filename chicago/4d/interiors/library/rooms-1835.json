@@ -466,6 +466,40 @@
    "sources": [],
    "note": "The front entry and stair of a frame house or tavern, or the passage between its rooms."
   },
+  "store_closet": {
+   "label": "Store closet",
+   "levels": "ground",
+   "area_m2": [
+    1.2,
+    6
+   ],
+   "min_width_m": 0.9,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "puncheon_or_boards",
+    "walls": "hewn_logs_chinked",
+    "ceiling": "joists_and_loft_boards"
+   },
+   "furnishing": [
+    "wall_shelving",
+    "barrels_and_boxes"
+   ],
+   "lamps": [
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A small room opening off a larger one, for stores: the Cobweb Castle's rear tails, 1.5 by 1.0 m (T-4108)."
+  },
   "shanty_room": {
    "label": "Shanty",
    "levels": "ground",
@@ -1178,6 +1212,74 @@
    "grade": "reconstructed",
    "sources": [],
    "note": "A garrison's provision or quartermaster's store."
+  },
+  "root_cellar": {
+   "label": "Root cellar",
+   "levels": "ground",
+   "area_m2": [
+    4,
+    60
+   ],
+   "min_width_m": 2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "earth",
+    "walls": "plank_cribbing",
+    "ceiling": "plank_and_earth"
+   },
+   "furnishing": [
+    "barrels",
+    "stored_goods"
+   ],
+   "lamps": [
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.015
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "The garrison's root house: a room under a bank of earth, its roots and barrels kept from frost, entered by a plank door in its end (T-4108)."
+  },
+  "tower_foot": {
+   "label": "Lighthouse foot",
+   "levels": "ground",
+   "area_m2": [
+    1.5,
+    20
+   ],
+   "min_width_m": 1.2,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "stone_flags",
+    "walls": "rubble_stone",
+    "ceiling": "open_to_the_stair"
+   },
+   "furnishing": [
+    "stair_rail",
+    "barrels"
+   ],
+   "lamps": [
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.05
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "The foot of the 1832 lighthouse, inside its stone wall, where the keeper's stair climbs to the lantern: its oil casks and the stair's foot (T-4108)."
   },
   "gun_shed": {
    "label": "Gun house",
