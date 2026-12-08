@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-/** Copy-side storage transform for the two bounded fair heightfields. */
+/** Copy-side storage transform for the bounded fair and downtown heightfields. */
 import { existsSync, lstatSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { HEIGHTFIELD_RUNS, heightfieldRunSampleCount, unpackHeightfield } from '../renderers/web/js/heightfield-storage.js';
 
-const FAIR_EPOCHS = ['e1893_jackson_park', 'e1933_burnham_park'];
+const FAIR_EPOCHS = ['e1893_jackson_park', 'e1893_downtown', 'e1933_burnham_park'];
 const EPOCH_ROOT = 'data/terrain/epochs';
 export const PACKED_HEIGHTFIELD_FILES = new RegExp(`^${EPOCH_ROOT}/(?:${FAIR_EPOCHS.join('|')})/heightfield\\.(?:json|bin)$`);
 

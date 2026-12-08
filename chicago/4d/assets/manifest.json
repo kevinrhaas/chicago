@@ -12428,6 +12428,14 @@
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
+    "terrain__e1893_downtown.glb": {
+      "baked_ao": false,
+      "bytes": 7641264,
+      "generator": "generators/downtown_1893_emit.py",
+      "inputs_sha256": "95155c491d1dab9942df90f9b70b519997f680a6fc304804e05b4d49afa31f04",
+      "kind": "generated",
+      "terrain_epoch": "e1893_downtown"
+    },
     "terrain__e1893_jackson_park.glb": {
       "baked_ao": false,
       "bytes": 13855128,
@@ -12805,6 +12813,14 @@
       "inputs_sha256": "05787ca9c66f38d6eb93847f4803bdf29a878b233203f294aa5df685d5f772fe",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
+    },
+    "water__e1893_downtown.glb": {
+      "baked_ao": false,
+      "bytes": 1464,
+      "generator": "generators/downtown_1893_emit.py",
+      "inputs_sha256": "95155c491d1dab9942df90f9b70b519997f680a6fc304804e05b4d49afa31f04",
+      "kind": "generated",
+      "terrain_epoch": "e1893_downtown"
     },
     "water__e1893_jackson_park.glb": {
       "baked_ao": false,

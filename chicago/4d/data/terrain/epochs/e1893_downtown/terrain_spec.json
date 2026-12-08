@@ -1,0 +1,163 @@
+{
+  "epoch": "e1893_downtown",
+  "describes": "1893-07-01",
+  "generator": "generators/downtown_1893_emit.py",
+  "liberty": "L-1893-downtown-ground",
+  "scope": "Downtown from Congress to the Main Stem and lakefront, including the Illinois Central docks and Lake Park.",
+  "critical_caveat": "River and dock positions are approximate. Dry land elevations, bank slopes and the wet bed are reconstructed.",
+  "vertical": {
+    "datum": "July regional mean stage from Milwaukee gage 7058, transformed near downtown with NOAA VDatum. The project interprets its 580 ft working zero as NAVD88.",
+    "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
+  },
+  "grid": {
+    "e_min_m": 650.0,
+    "e_max_m": 2206.0,
+    "n_min_m": -1300.0,
+    "n_max_m": 344.0,
+    "cell_m": 4.0,
+    "note": "The grid covers the downtown river, lakefront and Congress approach. Its outer apron supplies horizon scenery."
+  },
+  "reconstruction": {
+    "water_surface_m": 0.192,
+    "scale_m": 0.01,
+    "bed_depth_m": 2.0,
+    "bank_transition_m": 8.0,
+    "grade_softening_radius_m": 30.0
+  },
+  "lake_surface": {
+    "label": "July 1893 water stage",
+    "confidence": "reconstructed",
+    "sources": [
+      "noaa_milwaukee_igld85_historical_levels",
+      "noaa_vdatum_downtown_1893"
+    ],
+    "note": "The Milwaukee monthly mean and NOAA transform give the working +0.192 m lake and river surface."
+  },
+  "graded_ground": {
+    "label": "South Water to Congress",
+    "confidence": "reconstructed",
+    "sources": [
+      "greeley_carlson_1891_92_volume_1",
+      "census_1890_first_ward",
+      "cpl_chicago_elevation"
+    ],
+    "note": "Fourteen atlas grades of fourteen or fifteen feet in Chicago City Datum constrain this interpolated surface. The dry fill and piers borrow the nearby street grades for this first pass."
+  },
+  "bank": {
+    "label": "Main Stem and rail waterfront",
+    "confidence": "reconstructed",
+    "sources": [
+      "rm_1892_chicago_ne",
+      "greeley_carlson_1891_92_volume_1",
+      "tribune_1893_souvenir"
+    ],
+    "note": "The bank and rail embankment use the registered maps. Atlas plates 6 and 7 supply dock and slip shapes. An eight metre transition joins dry ground and the wet profiles."
+  },
+  "lake_shelf": {
+    "label": "Submerged Main Stem and Lake Michigan",
+    "confidence": "reconstructed",
+    "sources": [
+      "rm_1892_chicago_ne",
+      "greeley_carlson_1891_92_volume_1"
+    ],
+    "note": "The traced planform and a modeled two metre depth define the continuous submerged surface."
+  },
+  "controls": [
+    {
+      "id": "dearborn_south_bank_land",
+      "local_e": 710,
+      "local_n": 0,
+      "surface": "dry"
+    },
+    {
+      "id": "main_stem_dearborn_water",
+      "local_e": 710,
+      "local_n": 86,
+      "surface": "wet"
+    },
+    {
+      "id": "main_stem_dearborn_north_bank",
+      "local_e": 710,
+      "local_n": 200,
+      "surface": "dry"
+    },
+    {
+      "id": "slip_a_water",
+      "local_e": 1346,
+      "local_n": 95,
+      "surface": "wet"
+    },
+    {
+      "id": "slip_b_water",
+      "local_e": 1418,
+      "local_n": 93,
+      "surface": "wet"
+    },
+    {
+      "id": "slip_c_water",
+      "local_e": 1530,
+      "local_n": 0,
+      "surface": "wet"
+    },
+    {
+      "id": "pier_1_land",
+      "local_e": 1810,
+      "local_n": 75,
+      "surface": "dry"
+    },
+    {
+      "id": "slip_1_water",
+      "local_e": 1810,
+      "local_n": 12,
+      "surface": "wet"
+    },
+    {
+      "id": "pier_2_land",
+      "local_e": 1810,
+      "local_n": -60,
+      "surface": "dry"
+    },
+    {
+      "id": "slip_2_water",
+      "local_e": 1810,
+      "local_n": -138,
+      "surface": "wet"
+    },
+    {
+      "id": "pier_3_land",
+      "local_e": 1810,
+      "local_n": -229,
+      "surface": "dry"
+    },
+    {
+      "id": "lake_park",
+      "local_e": 1200,
+      "local_n": -700,
+      "surface": "dry"
+    },
+    {
+      "id": "off_lake_park",
+      "local_e": 1550,
+      "local_n": -700,
+      "surface": "wet"
+    },
+    {
+      "id": "off_dock_lake_michigan",
+      "local_e": 2060,
+      "local_n": -120,
+      "surface": "wet"
+    },
+    {
+      "id": "congress_alley_elevated_approach",
+      "local_e": 874.88,
+      "local_n": -1235.04,
+      "surface": "dry"
+    },
+    {
+      "id": "state_south_water",
+      "local_e": 830,
+      "local_n": 18,
+      "surface": "dry"
+    }
+  ]
+}
