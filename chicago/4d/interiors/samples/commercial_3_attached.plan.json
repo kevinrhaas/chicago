@@ -719,16 +719,16 @@
    ],
    "edge": [
     [
-     -4.33,
+     -4.329,
      -11
     ],
     [
-     -1.67,
+     -1.671,
      -11
     ]
    ],
-   "sill_m": 0.45,
-   "head_m": 4.091,
+   "sill_m": 0.726,
+   "head_m": 3.439,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -775,16 +775,16 @@
    ],
    "edge": [
     [
-     1.67,
+     1.671,
      -11
     ],
     [
-     4.33,
+     4.329,
      -11
     ]
    ],
-   "sill_m": 0.45,
-   "head_m": 4.091,
+   "sill_m": 0.726,
+   "head_m": 3.439,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -803,16 +803,16 @@
    ],
    "edge": [
     [
-     -3.5,
+     -3.628,
      -11
     ],
     [
-     -2.5,
+     -2.348,
      -11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.708,
+   "head_m": 2.857,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -831,16 +831,16 @@
    ],
    "edge": [
     [
-     -0.5,
+     -0.628,
      -11
     ],
     [
-     0.5,
+     0.652,
      -11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.708,
+   "head_m": 2.857,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -859,16 +859,16 @@
    ],
    "edge": [
     [
-     2.5,
+     2.372,
      -11
     ],
     [
-     3.5,
+     3.652,
      -11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.708,
+   "head_m": 2.857,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -887,16 +887,16 @@
    ],
    "edge": [
     [
-     -3.5,
+     -3.652,
      -11
     ],
     [
-     -2.5,
+     -2.323,
      -11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.646,
+   "head_m": 2.758,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -915,16 +915,16 @@
    ],
    "edge": [
     [
-     -0.5,
+     -0.652,
      -11
     ],
     [
-     0.5,
+     0.677,
      -11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.646,
+   "head_m": 2.758,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -943,16 +943,16 @@
    ],
    "edge": [
     [
-     2.5,
+     2.348,
      -11
     ],
     [
-     3.5,
+     3.677,
      -11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.646,
+   "head_m": 2.758,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -971,16 +971,16 @@
    ],
    "edge": [
     [
-     3.5,
+     3.652,
      11
     ],
     [
-     2.5,
+     2.323,
      11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.907,
+   "head_m": 3.873,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -1027,16 +1027,16 @@
    ],
    "edge": [
     [
-     -2.5,
+     -2.348,
      11
     ],
     [
-     -3.5,
+     -3.677,
      11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.907,
+   "head_m": 3.873,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -1055,16 +1055,16 @@
    ],
    "edge": [
     [
-     3.5,
+     3.652,
      11
     ],
     [
-     2.5,
+     2.323,
      11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.77,
+   "head_m": 3.286,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -1111,16 +1111,16 @@
    ],
    "edge": [
     [
-     -2.5,
+     -2.348,
      11
     ],
     [
-     -3.5,
+     -3.677,
      11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.77,
+   "head_m": 3.286,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -1139,16 +1139,16 @@
    ],
    "edge": [
     [
-     3.5,
+     3.652,
      11
     ],
     [
-     2.5,
+     2.323,
      11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.646,
+   "head_m": 2.758,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
@@ -1195,16 +1195,16 @@
    ],
    "edge": [
     [
-     -2.5,
+     -2.348,
      11
     ],
     [
-     -3.5,
+     -3.677,
      11
     ]
    ],
-   "sill_m": 0.85,
-   "head_m": 2.55,
+   "sill_m": 0.646,
+   "head_m": 2.758,
    "state": "fixed",
    "grade": "reconstructed",
    "sources": [],
