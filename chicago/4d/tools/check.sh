@@ -9679,7 +9679,7 @@ step "1933 Sanborn registration and shore traces rederive from the dated reading
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \
   python3 tools/register_sanborn_1868_9.py --check
-step "1868-9 Sanborn registration recovers a known fit and refuses uncleared or bad sheets (T-4060)" \
+selftest "1868-9 Sanborn registration recovers a known fit and refuses uncleared or bad sheets (T-4060)" \
   python3 tools/register_sanborn_1868_9.py --self-test
 
 check_summary
