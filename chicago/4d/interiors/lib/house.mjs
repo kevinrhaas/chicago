@@ -46,7 +46,7 @@ export function lampFor(kind, material) {
  * below; a hall too short for that takes a dog-leg in two half-width strips.
  * xFlight: the strip a straight flight takes; dog: [stripA, stripB] for a dog-leg.
  */
-function placeFlights(levels, zLo, zHi, xFlight, dog, R) {
+export function placeFlights(levels, zLo, zHi, xFlight, dog, R) {
   const n = levels.length;
   const len = zHi - zLo;
   const flights = [];

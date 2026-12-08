@@ -3,7 +3,7 @@
   "id": "rooms-1871",
   "year": 1871,
   "serves": [1871],
-  "note": "Room library v1 (T-4062, T-4081): the rooms of a business block with a shop below (frame_shop and commercial_2 to commercial_6, planned by interiors/lib/generate.mjs) and of a house or cottage (hall, parlor, sitting room, dining room, kitchen and chamber, planned by interiors/lib/house.mjs). Every kind is a recipe the generators read: where it may stand, how big it may be, how its ceiling sits, what lights it and what furnishes it. All are graded reconstructed: their sizes come from the building around them, and the source records that would date a finish, a fitting or a lamp (T-4058) are not yet registered, so no kind claims one. Furnishing groups are named here and placed by T-4073.",
+  "note": "Room library v1 (T-4062, T-4081, T-4084): the rooms of a business block with a shop below (frame_shop and commercial_2 to commercial_6, planned by interiors/lib/generate.mjs), of a house or cottage (hall, parlor, sitting room, dining room, kitchen and chamber, planned by interiors/lib/house.mjs), and of a stable, shed, warehouse or works (stable, harness room, workshop and warehouse floor, planned by interiors/lib/works.mjs). Every kind is a recipe the generators read: where it may stand, how big it may be, how its ceiling sits, what lights it and what furnishes it. All are graded reconstructed: their sizes come from the building around them, and the source records that would date a finish, a fitting or a lamp (T-4058) are not yet registered, so no kind claims one. Furnishing groups are named here and placed by T-4073.",
   "grade": "reconstructed",
   "sources": [],
   "kinds": {
@@ -189,6 +189,58 @@
       "grade": "reconstructed",
       "sources": [],
       "note": "A bedroom, as the period called one. A cottage often has one on the ground floor."
+    },
+    "stable_floor": {
+      "label": "Stable",
+      "levels": "ground",
+      "area_m2": [8, 900],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "plank_and_earth", "walls": "rough_boards", "ceiling": "joists" },
+      "furnishing": ["horse_stalls", "manger", "feed_bin", "harness_pegs"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "tack_room": {
+      "label": "Harness room",
+      "levels": "ground",
+      "area_m2": [3, 40],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "joists" },
+      "furnishing": ["harness_pegs", "saddle_rack", "bench", "stove"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.03 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "work_floor": {
+      "label": "Workshop",
+      "levels": "any",
+      "area_m2": [8, 1500],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "joists" },
+      "furnishing": ["workbench", "tool_rack", "stock_pile", "stove"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.012, "materials": ["brick", "stone"] },
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.012 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "A frame workshop, a shed's floor, or a storey of a brick works driven by line shafting from its engine."
+    },
+    "warehouse_floor": {
+      "label": "Warehouse floor",
+      "levels": "any",
+      "area_m2": [20, 1500],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
+      "furnishing": ["crates_and_barrels", "rack_shelving", "platform_scale", "hand_truck"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.008 }],
+      "grade": "reconstructed",
+      "sources": []
     }
   }
 }
