@@ -326,3 +326,46 @@ Lee's lean-to door is 1.90 m to its head (was 1.80). A building of one rectangle
 planned byte for byte as before: `tools/test_interiors_early.mjs` holds the digests of the
 725 plans of 1835 and the 32 of 1812 from before T-4108, and of the 1871 shops, works and
 every eighth house.
+## Drawing a plan (T-4066)
+
+`interiors/lib/assemble.mjs` builds a plan into the arrays of **one BatchedMesh per material
+class**, and `interiors/lib/batched.mjs` turns them into three.js objects (three is handed in,
+so neither module needs the import map). It is a job kernel in the street renderer's sense
+(`renderers/web/js/jobs/`): plain data in, typed arrays out, no bare imports. It runs on a
+module worker (`assemble-worker.mjs`, the job pool's `{ id, kind, payload }` protocol, its
+arrays sent home by transfer), and `assemble-job.mjs` falls back to the main thread with no
+Worker, with `?jobs=0`, or when the worker fails, re-running a dropped job there from its own
+copy of the plan. The same plan gives the same bytes on either path.
+
+- **What is drawn.** Each room's floor, with the well of a flight arriving in it cut out; its
+  ceiling, open over a flight leaving it; and a wall face along every edge of its outline,
+  looking into the room, with every door, window, archway and open bay cut through from sill
+  to head. A partition is two faces back to back, one per room; an outer wall is its inside
+  face only. A window is glazed; each flight has risers, treads, strings and a soffit; the
+  slab's edge lines each well from the ceiling below to the floor above.
+- **Rooms under the roof.** A garret's ceiling is the roof the outside draws less its 0.15 m
+  of rafters (`roofHeight`), capped at the room's ceiling height, cut exactly into its planes;
+  a mansard's dormers have their own flat ceilings, with the step where they meet the roof.
+- **Materials.** A room's finishes in the room library pick the class: `pine_boards`,
+  `lime_plaster`, `wallpaper_ground`, `grained_wood` (stairs, and a counting room's wainscot to
+  0.9 m), `brick`, `glass` (`cast_iron` waits for shop-front columns). These are T-4063's
+  library ids; the colours and textures are T-4063's.
+- **Draw calls.** One per class present, so four to six a building. Each class's geometry
+  is one part per level, an entry of its multi-draw, which `showLevels` hides whole; a GL
+  without multi-draw issues one draw per entry, so entries are held to the budget too.
+- **A flight's direction.** The contract does not say which end of a flight is its foot, so
+  the assembler climbs toward the end with more floor beyond it in the room above. T-4067
+  (walking) should put the foot in the contract.
+
+**The budget.** T-4056 has not priced I02 yet; until it does, its starting proposal is the
+budget: at most 60 draw calls inside and 25 MiB for one building.
+`tools/test_interiors_assemble.mjs` assembles the slice building (T-4075 names no building;
+`context1871_core_0108_006_n_r03`, a three-storey attached commercial_3 on the north side of
+Lake Street between State and Dearborn, stands for it), every other shop block fronting Lake
+Street, and 24 buildings of every 1871 kit, and holds each to that budget, to its openings
+cut, its wells open and its floors' area, and the worker to the main thread's bytes.
+At 2026-12-08 the slice building is 6 draw calls (15 entries), 764 triangles and 59 KiB,
+about 10 ms to assemble; the largest of any kit, a six-storey commercial_6, is 6 draw calls
+(30 entries) and 206 KiB. Geometry is a small part of a building's 25 MiB: textures (T-4063)
+and furniture (T-4073) will spend the rest. A tall building's entries grow with its levels, so
+a hotel's floors (T-4089) will want portal culling (T-4069) to draw only the levels in view.

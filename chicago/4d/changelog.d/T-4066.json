@@ -1,0 +1,8 @@
+{
+  "title": "Nothing to see yet: interior rooms built as meshes",
+  "kind": "chore",
+  "items": [
+    "A building's planned rooms are now built into floors, walls with doors and windows cut, ceilings and stairs, off the main thread.",
+    "Each building draws in at most six batches, one per material, well inside the proposed interior budget."
+  ]
+}

@@ -9709,6 +9709,10 @@ step "The 1812 interiors' exteriors file is what the archetype generators draw t
   python3 tools/interiors_exteriors.py --year 1812 --check
 step "Every 1835 and 1812 building that can be entered gets a plan with rooms of its own year (T-4099)" \
   node --test tools/test_interiors_early.mjs
+# T-4066: a plan is assembled into one BatchedMesh per material class, on a worker with the
+# main thread as its fallback (the same bytes either way), held to T-4056's proposed budget.
+step "Interior plans assemble into batched meshes within the interior budget, openings cut (T-4066)" \
+  node --test tools/test_interiors_assemble.mjs
 
 check_summary
 exit $CHECK_FAILED
