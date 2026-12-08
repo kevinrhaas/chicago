@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3636, ts: '2026-12-08T00:33:52.083Z', date: 'Dec 7, 2026, 6:33 PM CT', title: 'Your own question\'s answer shows, and greetings are answered', kind: 'fix',
+    items: [
+      'Asking your own question brings the record\'s answer into view under the five questions.',
+      'The Glessner household answer Greet in their own voices, and Greet is answered with a question card open.',
+      'Run an errand, Take a walk and Show courtyard have a basket, footprints and open gates.',
+    ] },
   { v: 3635, ts: '2026-12-08T00:26:32.212Z', date: 'Dec 7, 2026, 6:26 PM CT', title: 'Weather set by hand now shows during jaunts', kind: 'fix',
     items: [
       'Rain or snow you set by hand falls at once, in a jaunt too.',
