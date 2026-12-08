@@ -232,6 +232,19 @@ async function talkScripts(config, out, { root, only }) {
           key: streetKey(text_sha256, `${line.voice}@${v}`) });
       }
     }
+    // Kevin 2026-12-07 (Greet on Charles Nelson said nothing): someone with a voice of their own
+    // (the Glessner household) says their kind's greetings in it (street `own_greet`; street-talk.js
+    // greet). Only greetings, each once in each such voice.
+    for (const [personId, row] of Object.entries(doc.own_greet ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+      const [voice, origin = null] = String(row).split('/');
+      for (const line of doc.lines) {
+        if (line.kind !== 'greet' || line.voice !== voice || (line.origin && line.origin !== origin)) continue;
+        const text_sha256 = await textKey(line.text);
+        out.push({ part: 'street', id: `${line.id}@${personId}`, speaker: personId, text: line.text, jaunt: id, scene,
+          text_sha256, ...said(line.text), directed: false, narrator: null,
+          key: sayKey(text_sha256, personId) });
+      }
+    }
   }
   // T-3553 (the owner, 2026-11-30: "voice answers and stories from everyone"): the stories and
   // answers of each scene voices.json `tales` lists, each paragraph in the voice of everyone who may

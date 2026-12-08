@@ -70,12 +70,19 @@ export function actionStyle(action) {
   if (action.id === 'greet') return { icon: 'greet', tone: 'social', order: 0 };
   if (action.id === 'tale') return { icon: 'story', tone: 'social', order: 0 };
   if (action.id === 'ask') return { icon: 'chat', tone: 'social', order: 0 };
+  // Kevin 2026-12-07: the Walk boot (a travel mode's) read as a lab flask here; an errand has a
+  // market basket, a courtyard shown its gates swung open, an arch its arch, any other walk footprints
+  // (below). By the label: the detail is the day's own words, which may name a garden or a horse.
+  if (/errand/i.test(action.label ?? '')) return { icon: 'errand', tone: 'move', order: 0 };
+  if (/courtyard|\bcourt\b/i.test(action.label ?? '')) return { icon: 'court-gates', tone: 'move', order: 0 };
+  if (/\barch\b/i.test(action.label ?? '')) return { icon: 'arch', tone: 'move', order: 0 };
+  if (/\bwalk\b|stroll/i.test(action.label ?? '')) return { icon: 'stroll', tone: 'move', order: 0 };
   const text = `${action.label ?? ''} ${action.detail ?? ''}`;
   if (/chat|talk|discuss|conversation/i.test(text)) return { icon: 'chat', tone: 'social', order: 0 };
   if (/garden|plant|flower/i.test(text)) return { icon: 'garden', tone: 'task', order: 0 };
   if (/food|cook|meal|hearth/i.test(text)) return { icon: 'food', tone: 'task', order: 0 };
   if (/horse|stable/i.test(text)) return { icon: 'horse', tone: 'task', order: 0 };
-  if (/walk|round|stroll|visit|show|patrol/i.test(text)) return { icon: 'walk', tone: 'move', order: 0 };
+  if (/walk|round|stroll|visit|show|patrol/i.test(text)) return { icon: 'stroll', tone: 'move', order: 0 };
   return { icon: action.iconName ?? 'chore', tone: 'task', order: 0 };
 }
 
