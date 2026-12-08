@@ -125,13 +125,24 @@ SIDES = ("front", "back", "left", "right")
 # What has to get through the doorway. This is the parameter the archetype exists to
 # get right: a stable whose door is a person's door is a shed with a horse painted on
 # it. Widths are the clear opening.
+# T-4099: the least eave a visitor stands under, inside, everywhere (see __post_init__).
+STANDING_EAVE_M = 2.25
+
 DOOR_KINDS = ("none", "man", "stable", "wagon", "cargo")
 DOOR_SIZE_M = {
-    "man": (0.86, 1.88),      # one person, a barrow, an armful of wood
+    "man": (0.86, 1.90),      # one person, a barrow, an armful of wood; T-4099 below
     "stable": (1.35, 2.30),   # a horse led through in hand, single leaf
     "wagon": (2.90, 3.00),    # a loaded wagon and its team, double leaf
     "cargo": (2.20, 2.35),    # goods handed in off a wagon bed or a boat
 }
+
+# THE MAN DOOR IS 1.90 m CLEAR, NOT 1.88 (T-4099). It was 1.88 m, two centimetres
+# under the 1.9 m head the interior contract (docs/INTERIORS.md) holds every door a
+# visitor walks through to, so 137 sheds, privies, smokehouses and barns of 1835 and
+# 1812 could be seen but never entered. The owner answered on 2026-12-08: "nothing too
+# low to stand in should be possible all buildings should be able to be walked into".
+# The door is redrawn at the contract's head; every wall that carries one already
+# stands at least 2.05 m, over the 1.98 m the header check below asks of it.
 
 # WHY `cargo` EXISTS, AND WHY IT IS NOT A NARROW WAGON DOOR (T-1662).
 #
@@ -505,6 +516,11 @@ class OutbuildingParams:
             self.roof_pitch_deg = default_roof_pitch_deg(self.roof_type)
         if self.wall_height_m is None:
             self.wall_height_m = default_wall_height_m(self.width_m, self.depth_m)
+        # T-4099: a visitor stands everywhere inside, under the eave too: 2.1 m clear
+        # under 0.15 m of rafter and board. The owner, 2026-12-08: "nothing too low to
+        # stand in should be possible all buildings should be able to be walked into".
+        if float(self.wall_height_m) < STANDING_EAVE_M:
+            self.wall_height_m = STANDING_EAVE_M
         self.open_sides = tuple(sorted(set(self.open_sides)))
 
     # ------------------------------------------------------------------ confidence

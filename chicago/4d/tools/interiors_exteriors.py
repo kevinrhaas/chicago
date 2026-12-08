@@ -187,6 +187,22 @@ def _log_gable(b, p, x0, y0, x1, y1, eave_z, conf):
 
 _log._roof = _log_gable
 
+# A fort's gable is laid by its own `_gable_roof`, through the wall head at the wall line
+# and on down past it (fort_structure._gable_roof): recorded from the ridge it returns,
+# with no overhang above the wall line (T-4099, the 1835 magazine).
+_fort = _ARCH["fort_structure"][1]
+_fort_gable_roof = _fort._gable_roof
+
+
+def _fort_gable(b, p, x0, y0, x1, y1, eave_z, t, conf, c_wall, grid0):
+    ridge = _fort_gable_roof(b, p, x0, y0, x1, y1, eave_z, t, conf, c_wall, grid0)
+    _ROOFS.append((x0, y0, x1, y1, eave_z, float(p.roof_pitch_deg), 0.0,
+                   (x1 - x0) >= (y1 - y0), ridge))
+    return ridge
+
+
+_fort._gable_roof = _fort_gable
+
 r3 = lambda v: round(float(v), 3)  # noqa: E731
 
 
@@ -207,7 +223,10 @@ def _levels(arch, p):
     if arch == "frame_tavern":
         first = p.first_story_height_m or H / full
         rest = (H - first) / (full - 1) if full > 1 else 0.0
-        return [0.0] + [first + i * rest for i in range(full - 1)], H, None
+        # a raised entrance (the Tremont's 0.6 m platforms) opens onto a ground floor
+        # at its threshold: the first storey is counted from there (T-4099)
+        raise_m = float(getattr(p, "entry_raise_m", 0.0) or 0.0)
+        return [raise_m] + [first + i * rest for i in range(full - 1)], H, None
     if arch == "fort_structure":
         return [i * p.storey_height_m for i in range(full)], H, None
     return [i * H / full for i in range(full)], H, None
@@ -247,15 +266,16 @@ def _merge(rects):
     return out
 
 
-def _kind(m):
-    """The opening's kind, and the portal the contract answers it with."""
+def _kind(m, ground=0.0):
+    """The opening's kind, and the portal the contract answers it with. A door is a
+    street door where its sill stands at the ground floor (`ground` over the base)."""
     k = m["kinds"]
     if "open_bay" in k:
         return "open_bay", "street_door"
     doorish = k & {"door", "loft_door"} or ("surround" in k and "shutter" not in k
                                              and m["z0"] < 0.3 and m["z1"] - m["z0"] > 1.5)
     if doorish:
-        return ("door", "street_door") if m["z0"] <= 0.25 else ("loft_door", "hoist_door")
+        return ("door", "street_door") if m["z0"] - ground <= 0.25 else ("loft_door", "hoist_door")
     if "vent" in k:
         return "vent", "window"
     if "show_window" in k:
@@ -280,6 +300,11 @@ def _roof(p, poly_box):
         best = ((x0, y0, x1, y1, H) if p.ridge_along_x else (x0, y0, x1, y1, H)) + (
             float(p.roof_pitch_deg), 0.0, bool(p.ridge_along_x), float(p.apex_z_m))
         del run
+    if best is None and rt in ("shed", "pyramid") and hasattr(p, "apex_z_m"):
+        # an outbuilding's single slope or four-sided cap rises from every wall's head
+        # (outbuilding._roof): the least clear inside is under the eave, the most under
+        # the high side or the apex
+        return {"form": rt, "eave_m": r3(p.wall_height_m), "top_m": r3(p.apex_z_m)}
     if best is None and rt == "gable":
         return {"form": "gable", "under": "no gable over the footprint's middle was read"}
     if best is None or rt not in ("gable", None):
@@ -349,7 +374,7 @@ def read_building(sc, rec):
 
     opened, any_roof_opening = [], False
     for m in _merge(_rects(arch, p)):
-        kind, portal = _kind(m)
+        kind, portal = _kind(m, floors[0])
         o = {"kind": kind, "portal": portal, "sill_m": r3(m["z0"]), "head_m": r3(m["z1"])}
         e = min((e for e in edges if e[0] == m["axis"] and abs(e[1] - m["plane"]) <= SNAP_M
                  and e[2] - 0.05 <= m["u0"] and m["u1"] <= e[3] + 0.05),

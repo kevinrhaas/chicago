@@ -233,22 +233,40 @@ quarters, guard room, store and blockhouse floors. A partition stands only where
 an outer wall clear of the openings drawn there; a layout that cannot is traded for the
 next simpler one. Every plan is reconstructed, with no sources.
 
+- **Nothing too low to stand in** (the owner, 2026-12-08: "nothing too low to stand in
+  should be possible all buildings should be able to be walked into"). Every room and
+  landing stands at 2.1 m clear or more, every storey is 2.5 m floor to floor, every walked
+  door is 1.9 m to its head. The archetype generators draw the outside to that: the
+  outbuilding man door is 1.90 m clear (was 1.88), the magazine door 1.90 m (was 1.83),
+  a log door stated lower is drawn at 1.88 m clear over its sill with log above it, no
+  outbuilding eave stands under 2.25 m, a half storey's floor stands 2.5 m up (its knee
+  wall is what the eave leaves, so the outline does not move), and a building of two or
+  three storeys whose eave cannot carry them at 2.5 m each has its eave raised to. These
+  floors live in the `*_params.py` modules, under the record's stated values.
+  `tools/test_interiors_early.mjs` fails if any planned room, landing or doorway of 1835 or
+  1812 stands lower, or if any door of the two scenes is drawn under 1.9 m.
 - **Under the roof.** A gable that clears 2.25 m over the top storey gets a garret, as in
-  1871 (T-4082), when a flight fits under 2 m of it; otherwise the roof stays unfloored.
+  1871 (T-4082), when a flight fits under 2 m of it; its rooms stand only where the roof
+  clears 2.1 m, at least 1.2 m across the ridge (not to a 1 m knee wall as in 1871);
+  otherwise the roof stays unfloored.
 - **Open to the roof.** A one-storey log house or outbuilding drawn too low to floor a loft
   over (walls under 2.5 m, or a light or hay door in a gable too low to floor), or whose
   loft holds no flight, is one level under its gable: its rooms ceiled by the rafters,
-  its gable openings seen from the room below. A frame house with a half storey is not
-  opened this way.
-- **Named, not planned.** A door drawn under 1.9 m (every outbuilding door, 1.88 m; the
-  powder magazines, 1.85 m; the Kinzie stable, 1.77 m); a storey under 2.5 m floor to
-  floor (26 half-storey frame houses, the 1835 officers' quarters, three two-storey
-  log houses of 1812); a wing drawn outside the record's footprint (the h3 boarding
-  houses, the Sauganash, the Green Tree); an L-shaped footprint; the flagstaffs, parades,
-  root cellars, lighthouse and the Lake House frame.
+  its gable openings seen from the room below. A shed's single slope or a pyramid's cap
+  is the same, its rooms ceiled at the eave's clear. A frame house with a half storey is
+  not opened this way. A raised entrance (the Tremont's 0.6 m platforms) sets the ground
+  floor at its threshold.
+- **Named, not planned.** A wing drawn outside the record's footprint (the ten h3
+  boarding houses, the Sauganash, the Green Tree, the Mansion House, Lee's Place); an
+  L-shaped footprint (Cobweb Castle, the Beaubien homestead, Wabansia, the Western Hotel,
+  Wolf Point): the plan contract holds one rectangle a building. Peck's store, whose
+  gable light is over a floor that clears 2.1 m on a strip 1.19 m wide. The flagstaffs,
+  parades, root cellars (an earth mound with a 1.37 m hatch), the lighthouse (drawn with
+  no door) and the Lake House frame.
 
-Of 750 buildings read in 1835 (2026-12-08), 566 plan: every storefront, 245 of 272 frame
-houses, 63 of 67 log houses, 104 of 234 outbuildings, 12 of 27 taverns and 7 of 15 fort
-structures; 344 have a garret and 102 are open to the roof. Of 35 in 1812, 18 plan,
-among them the fort's barracks, officers' and commanding officer's quarters and both
-blockhouses, and the Kinzie house.
+Of 750 buildings read in 1835 (2026-12-08), 725 plan: every outbuilding, 134 of 135
+storefronts, 271 of 272 frame houses, 63 of 67 log houses, 14 of 27 taverns and 9 of 15
+fort structures; 294 have a garret and 230 are open to the roof. Of 35 in 1812, 32 plan:
+every outbuilding, 14 of 15 log houses and the fort's eight buildings, among them the
+barracks, the officers' and commanding officer's quarters, both blockhouses and the
+magazine, and the Kinzie house.

@@ -26,7 +26,8 @@
 //   stairs        a straight flight against an outer wall, clear of the street doors, each
 //                 storey's flight where the flight below is not; the flight to the level under
 //                 the roof runs along the ridge under 2 m of roof (lib/roof.mjs's rule).
-//   rooms         under the roof stand where the roof clears a 1 m knee wall, along the ridge,
+//   rooms         under the roof stand where the roof clears 2.1 m, a visitor's standing height
+//                 (owner, 2026-12-08: nothing too low to stand in), along the ridge,
 //                 from one gable wall to the other, so the gable lights open from them. A
 //                 gable that clears 2.25 m over the top storey is floored as a garret, as
 //                 the 1871 houses' are (T-4082), where a flight fits; a one-storey log house
@@ -43,10 +44,10 @@ export const GENERATOR = 'early-town/1';
 export const ARCHETYPES = ['frame_dwelling', 'frame_storefront', 'frame_tavern', 'log_dwelling', 'outbuilding', 'fort_structure'];
 const SLAB_M = 0.3;
 const ROOF_M = 0.15;
-const KNEE_M = 1.0;
 const STAIR_CLEAR_M = 2.0;
 const WALK_HEAD_M = 1.9;
 const MIN_STOREY_M = 2.5;
+const STAND_M = 2.1;         // the clear a visitor stands in, everywhere a room or landing is (owner, 2026-12-08)
 const GAP_M = 0.15;          // a flight keeps this far from the corner it starts in
 const CLEAR_M = 0.1;         // a partition keeps this far from an opening's edge
 const LANDING_M = 0.9;       // the floor kept clear inside a door
@@ -80,11 +81,13 @@ export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
   if (off.length) return { reason: `${off.length} opening${off.length > 1 ? 's' : ''} drawn on a wing outside the record's footprint` };
   const doors = ex.openings.filter((o) => o.portal === 'street_door');
   if (!doors.length) return { reason: 'no door drawn at the ground' };
-  const walkable = (o) => seglen(o.edge) >= PORTALS.street_door.min_w - 1e-9 && o.head_m >= WALK_HEAD_M && o.sill_m <= 0.25;
+  // sill and head over the ground floor, which a raised entrance's threshold sets
+  const g = ex.levels[0]?.floor_m ?? 0;
+  const walkable = (o) => seglen(o.edge) >= PORTALS.street_door.min_w - 1e-9 && o.head_m - g >= WALK_HEAD_M - 1e-9 && o.sill_m - g <= 0.25;
   const small = doors.filter((o) => !walkable(o));
   if (small.length) {
     const o = small[0];
-    return { reason: `a door drawn ${o.head_m.toFixed(2)} m high and ${seglen(o.edge).toFixed(2)} m wide, under the ${WALK_HEAD_M} m by ${PORTALS.street_door.min_w} m a visitor walks through` };
+    return { reason: `a door drawn ${(o.head_m - g).toFixed(2)} m high and ${seglen(o.edge).toFixed(2)} m wide, under the ${WALK_HEAD_M} m by ${PORTALS.street_door.min_w} m a visitor walks through` };
   }
   const storeys = ex.levels.filter((l) => !l.roof);
   const under = ex.levels.find((l) => l.roof);
@@ -97,9 +100,20 @@ export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
   // open to the roof, loft or no loft read in its gable
   const opens = storeys.length === 1 && (forceOpen ? !!under
     : (!under || OPEN_LOFT.includes(ex.archetype)) && (low(storeys[0]) || unfloored.length > 0));
-  if (opens) {
+  let ceiling = null;
+  if (opens && ex.roof.form !== 'gable') {
+    // a shed's single slope or a pyramid's cap rises from every wall head: the storey is
+    // open to it, as high as its top, ceiled by the rafters at the least clear, the eave's
     const h = storeys[0].height_m.toFixed(2);
-    if (ex.roof.form !== 'gable') return { reason: `one storey drawn ${h} m high under a ${ex.roof.form} roof: too low for a ceiling, with no gable to open it to` };
+    if (!(ex.roof.top_m > 0)) return { reason: `one storey drawn ${h} m high under a ${ex.roof.form} roof: too low for a ceiling, with no slope to open it to` };
+    ceiling = round(Math.min(ex.roof.eave_m - ROOF_M, ex.roof.top_m - SLAB_M));
+    if (ceiling < STAND_M - 1e-9 || ex.roof.top_m < MIN_STOREY_M - SNAP_M) {
+      return { reason: `one storey drawn ${h} m high under a ${ex.roof.form} roof ${ex.roof.top_m.toFixed(2)} m at its top: under ${STAND_M} m clear inside` };
+    }
+    levels = [{ index: 0, floor_m: 0, height_m: round(Math.max(ex.roof.top_m, MIN_STOREY_M)) }];
+    open = true;
+  } else if (opens) {
+    const h = storeys[0].height_m.toFixed(2);
     if (!(ex.roof.ridge_m >= 2.1 + ROOF_M)) {
       return { reason: ex.roof.ridge_m ? `one storey drawn ${h} m high under a ridge ${ex.roof.ridge_m.toFixed(2)} m up: too low for a ceiling, open to the roof or not` : `one storey drawn ${h} m high under a gable the reader could not measure` };
     }
@@ -119,6 +133,20 @@ export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
       levels.push({ index: levels.length, floor_m: floor, height_m: round(ex.roof.ridge_m - floor), roof: 'gable' });
     }
   }
+  // a floor under the gable stands a room only where a visitor stands: a strip under the
+  // ridge clearing 2.1 m, at least 1.2 m across (a room's least width)
+  const top = levels[levels.length - 1];
+  // (a one-storey log house or outbuilding is opened to its roof instead, by its caller)
+  const opensInstead = !forceOpen && storeys.length === 1 && OPEN_LOFT.includes(ex.archetype);
+  if (top.roof && !open && !opensInstead) {
+    const across = 2 * (ex.roof.ridge_m - top.floor_m - ROOF_M - STAND_M) / Math.tan((ex.roof.pitch_deg * Math.PI) / 180);
+    if (across < 1.2) {
+      const lit = ex.openings.filter((o) => o.floor === top.index).length;
+      return { reason: lit
+        ? `${lit} opening${lit > 1 ? 's' : ''} in a gable over a floor that clears ${STAND_M} m over a strip ${Math.max(0, across).toFixed(2)} m across: too narrow to stand a room in`
+        : 'a roof too low to stand in' };
+    }
+  }
   const openings = ex.openings.map((o) => {
     const floor = open ? 0 : o.floor ?? 0;
     const f = levels[floor].floor_m;
@@ -134,7 +162,7 @@ export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
     os.sort((a, b) => (a.edge[0][0] + a.edge[1][0]) - (b.edge[0][0] + b.edge[1][0]) || (a.edge[0][1] + a.edge[1][1]) - (b.edge[0][1] + b.edge[1][1]));
     os.forEach((o, i) => { o.bay = i; });
   }
-  return { levels, open, openings };
+  return { levels, open, openings, ceiling };
 }
 
 /** The roof's outer height above the base of the walls over a plan point. */
@@ -460,11 +488,13 @@ function layout(ex, P, lib, year, seed) {
     if (T.t === 'garret') {
       // along the ridge where the roof clears the knee wall, gable wall to gable wall
       const t = Math.tan((roof.pitch_deg * Math.PI) / 180);
-      const reach = roof.half_span_m - (levels[L].floor_m + KNEE_M + ROOF_M - roof.eave_m) / t;
+      // a room stands only where a visitor stands: the knee wall is at standing height
+      // (a millimetre inside it, so the rounded outline stays where a visitor stands)
+      const reach = roof.half_span_m - (levels[L].floor_m + STAND_M + ROOF_M - roof.eave_m) / t - 0.002;
       if (reach <= 0) return null;
       const along = roof.ridge === 'x';
       const lo = Math.max(along ? Z0 : X0, roof.centre - reach), hi = Math.min(along ? Z1 : X1, roof.centre + reach);
-      if (hi - lo < 1.5) return null;
+      if (hi - lo < 1.2) return null;
       const b = along ? { x0: X0, x1: X1, z0: lo, z1: hi } : { x0: lo, x1: hi, z0: Z0, z1: Z1 };
       const long = along ? W : D;
       if (long >= 6.5 && R.chance(0.7)) {
@@ -494,6 +524,7 @@ function layout(ex, P, lib, year, seed) {
     grade: 'reconstructed', sources: [], ...extra,
   });
   const ceilingOf = (L, kind, b) => {
+    if (P.ceiling) return { form: 'sloped', height_m: P.ceiling };
     if (levels[L].roof) {
       // the highest clear over the room: at its point nearest the ridge
       const cx = roof.ridge === 'z' ? Math.max(b.x0, Math.min(b.x1, roof.centre)) : (b.x0 + b.x1) / 2;

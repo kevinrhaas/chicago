@@ -848,9 +848,13 @@ def _openings(b: MeshBuilder, p: FortStructureParams, lower_z: float,
 
 def _magazine_door(b: MeshBuilder, p: FortStructureParams, conf: float) -> None:
     """A powder magazine has one door and no windows. That is not a simplification;
-    it is the defining fact about the building type."""
+    it is the defining fact about the building type.
+
+    Its head is 1.92 m over a 0.02 m sill, 1.90 m clear (T-4099): it was 1.85 m, under
+    the 1.9 m the interior contract holds a walked door to, and the owner answered on
+    2026-12-08 that every building should be able to be walked into."""
     xm = p.width_m / 2.0
-    _opening(b, "y", p.depth_m, xm - 0.45, xm + 0.45, 0.02, 1.85, 1, conf,
+    _opening(b, "y", p.depth_m, xm - 0.45, xm + 0.45, 0.02, 1.92, 1, conf,
              kind="magazine")
 
 

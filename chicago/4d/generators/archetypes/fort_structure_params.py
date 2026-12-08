@@ -609,6 +609,21 @@ def period_brick_of(value, construction: str, chimneys: int) -> dict | None:
     return out
 
 
+# T-4099. NOTHING TOO LOW TO STAND IN. The owner answered on 2026-12-08: "nothing too
+# low to stand in should be possible all buildings should be able to be walked into".
+# A storey a visitor walks is at least 2.5 m floor to floor (2.2 m clear under a 0.3 m
+# floor, the interior contract's figure in docs/INTERIORS.md), so a record whose eave
+# cannot carry its storeys at that is drawn with the eave that can. Stated values stay
+# in the record; this is the drawing's floor under them, applied before validation.
+STANDING_STOREY_M = 2.5
+
+
+def _standing(p: "FortStructureParams") -> None:
+    """A garrison building of more than one storey stands 2.5 m a storey. A blockhouse,
+    a magazine and a one-storey range are left as drawn: the interior reads them."""
+    if p.stories >= 2 and p.kind in ("quarters", "barracks", "store", "guard", "sutler"):
+        p.wall_height_m = max(p.wall_height_m, STANDING_STOREY_M * int(p.stories))
+
 def from_phase(phase: dict, record: dict | None = None) -> FortStructureParams:
     """Resolve one structure phase into generator parameters.
 
@@ -688,6 +703,7 @@ def from_phase(phase: dict, record: dict | None = None) -> FortStructureParams:
                                      int(val("chimneys", 0))),
         confidence=confidences,
     )
+    _standing(p)
     p.validate()
     return p
 
