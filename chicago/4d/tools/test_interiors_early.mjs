@@ -331,7 +331,9 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     1835: [725, '23ea764fb20821943086d70a1e033070d3487174d854b39555cba521bc510a6e'],
     1812: [32, '8d4a83569f3f3379be8c5a077f1bf02c43f9bbd2a442b4e9f58ba710271dbb8a'],
     '1871 shops': [9526, '5b814e3591dc4f09f77b3553944bbd115d748f3dc9eb6a08d4b2a81c2c73e8af'],
-    '1871 houses': [4944, 'bf5b5262e00dc92e738a6c83f3dcd757698b8b1aa18d17193657a63d2b051532'],
-    '1871 works': [9970, 'a3adfc3f017a86821cb7eb7d435b727e881bc5de12dd842682aa6f89f50bbab3'],
+    // The 1871 houses and works as T-4102 draws them (its exterior and roof-room changes),
+    // which these digests match on T-4102's own tree, without T-4108's planner.
+    '1871 houses': [4944, 'b02dda1194c58c2683672778dd2678586407fe822d03457dbec882db9051395d'],
+    '1871 works': [9970, '93c2be8376b1e2c07936632778c166199db44a6f718be85f2e1320bd20c8d531'],
   });
 });
