@@ -22,10 +22,11 @@
 
 import { triangulate, signedArea, onSegment, strictlyInside } from './geometry.mjs';
 import { dormers } from './exterior.mjs';
+import { drawWindow, windowsOf, PLAIN } from './window.mjs';
 
 export const MESH_SCHEMA = 'interior-mesh/1';
 /** The material classes of the interior kit (T-4063's library ids), in draw order. */
-export const MATERIAL_CLASSES = ['pine_boards', 'lime_plaster', 'wallpaper_ground', 'grained_wood', 'brick', 'cast_iron', 'glass'];
+export const MATERIAL_CLASSES = ['pine_boards', 'lime_plaster', 'wallpaper_ground', 'grained_wood', 'brick', 'cast_iron', 'textile', 'glass'];
 /** A room-library finish (rooms-1871.json kinds[].finishes) to its material class. */
 export const FINISH_CLASS = {
   pine_boards: 'pine_boards', carpet_on_pine: 'pine_boards', plank_and_earth: 'pine_boards',
@@ -44,7 +45,9 @@ export const WAINSCOT_M = 0.9;
 export const STAIR_CLASS = 'grained_wood';
 export const WELL_CLASS = 'lime_plaster';
 /** Surface kinds, written per triangle only when a job asks for `debug` (the tests). */
-export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6 };
+export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6, sash: 7, dressing: 8, trim: 9 };
+/** T-4071: the walls of a finished room, which take a casing and a stool round a window. */
+const FINE_WALLS = new Set(['lime_plaster', 'lime_plaster_painted', 'wallpaper', 'grained_wainscot_plaster']);
 
 const ROOF_M = 0.15;      // roof.mjs ROOF_M: rafters and boards under a roof's outer surface
 const OVER_M = 0.34;      // exterior.mjs: the roof overhangs every wall by this much
@@ -449,7 +452,11 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
  * Assemble one plan. payload: { plan, template, finishes, debug }.
  *   template  the building's kit template (data/context/<year>/kit.json), for the roof over
  *             a level under the roof; without it such a ceiling is drawn flat.
- *   finishes  { kind: { floor, walls, ceiling } } from the room library (finishesOf).
+ *   finishes  { kind: { floor, walls, ceiling, windows } } from the room library (finishesOf).
+ * Answers also `daylight` (T-4071): the panes of every outside window and the floors and walls
+ * of the rooms they light, for daylight.mjs; null where no room has an outside window. And
+ * `windows`: each outside window as drawn (its edge, sill, spring and crown, head, lights,
+ * meeting rail, the panes its bars make and its dressing), which the critic reads.
  *   debug     also answer a surface tag per triangle (TAG), for the tests.
  *   cells     T-4069: one part per room rather than per level, each class answering `cells`
  *             (the room's index in plan.rooms, per part), so a room can be hidden whole (portal
@@ -464,6 +471,10 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   const portals = (plan.portals ?? []).filter((p) => p.kind !== 'blind' && p.kind !== 'stair_well' && p.kind !== 'void');
   const notes = [];
   const regionsOf = new Map();
+  // T-4071: each outside window's glazing as the town paints it, and what the sun can reach
+  const glazings = windowsOf(plan, template);
+  const daylight = { panes: [], receivers: [] };
+  const windows = [];
   for (const r of plan.rooms) {
     const lv = levels[r.level];
     if (lv.roof !== undefined && !template) notes.push(`room ${r.id}: no template given, its ceiling under the roof is drawn flat`);
@@ -479,6 +490,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     for (const s of stairs) if (s.to?.room === r.id) floor = subtract(floor, s.polygon);
     const fc = classOf(finishes, r.kind, 'floor');
     for (const poly of floor) B.poly(fc, L, poly.map(([x, z]) => [x, y0, z]), poly, [0, 1, 0], TAG.floor);
+    for (const poly of floor) daylight.receivers.push({ room: r.id, level: L, cls: fc, floor: true, y0, poly });
     // the ceiling, open over every flight that leaves this room
     const regions = regionsOf.get(r.id);
     if (r.ceiling?.form !== 'void') {
@@ -520,8 +532,32 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         const ub = (o.edge[1][0] - p[0]) * d[0] + (o.edge[1][1] - p[1]) * d[1];
         const u0 = Math.max(0, Math.min(ua, ub)), u1 = Math.min(len, Math.max(ua, ub));
         const v0 = o.kind === 'open' ? -1 : o.sill_m, v1 = o.kind === 'open' ? 1e4 : o.head_m;
+        // T-4071: a window to the outside, drawn as the town paints it (window.mjs)
+        if (o.kind === 'window' && o.rooms.includes('outside')) {
+          const g = regionAt(regions, ...at((u0 + u1) / 2));
+          const top = Math.min(valueIn(g, ...at(u0)), valueIn(g, ...at(u1)));
+          const ex = o.exterior ? glazings.get(`${o.exterior.side}/${o.exterior.floor}/${o.exterior.bay}`) : null;
+          const wf = finishes?.[r.kind]?.walls;
+          const w = drawWindow({
+            put: (cls, pts, uvs, nrm, tag) => B.poly(cls, L, pts, uvs, nrm, tag),
+            p, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
+            wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
+            sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
+            dressing: finishes?.[r.kind]?.windows ?? null, seed: `${plan.building ?? ''}/${o.id}`,
+            tags: { sash: TAG.sash, trim: TAG.trim, dressing: TAG.dressing, glass: TAG.glass, wall: TAG.wall },
+            clear: clearOf(plan.slots, r.id, p, d, inward, y0),
+          });
+          strips = subtractConvex(strips, w.cut);
+          windows.push({ portal: o.id, room: r.id, level: L, exterior: o.exterior ?? null, kind: ex?.kind ?? 'plain',
+            edge: [at(u0), at(u1)].map(([x, z]) => [round3(x), round3(z)]), sill_m: round3(w.form.sill), crown_m: round3(w.form.crown),
+            spring_m: round3(w.form.spring), head: w.form.head, lights: w.form.lights, meeting: w.form.meeting, panes: w.lights,
+            dressed: w.dressed });
+          for (const pane of w.panes) daylight.panes.push({ room: r.id, level: L, window: o.id, n: inward,
+            pts: pane.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }) });
+          continue;
+        }
         strips = subtractConvex(strips, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
-        // glass in a window, once, facing the first room it opens from
+        // glass in a window between two rooms, once, facing the first room it opens from
         if (o.kind === 'window' && o.rooms.find((x) => x !== 'outside') === r.id) {
           const g = regionAt(regions, ...at((u0 + u1) / 2));
           const top = Math.min(v1, valueIn(g, ...at(u0)), valueIn(g, ...at(u1)));
@@ -534,6 +570,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       const put = (cls, poly) => B.poly(cls, L, poly.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }),
         poly, [inward[0], 0, inward[1]], TAG.wall);
       for (const s of strips) {
+        if (s.length >= 3 && area2(s) > AREA_EPS) daylight.receivers.push({ room: r.id, level: L, cls: wc, floor: false, y0, p, d, n: inward, poly: s });
         if (wc === 'wainscot') {
           const lo = clip(s, [0, -1, WAINSCOT_M]), hi = clip(s, [0, 1, -WAINSCOT_M]);
           if (lo.length && area2(lo) > AREA_EPS) put('grained_wood', lo);
@@ -567,7 +604,39 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   }
 
   const classes = B.finish();
-  return { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes };
+  // the daylight's panes and receivers only where a window lets the sun in (daylight.mjs)
+  const sun = daylight.panes.length ? { panes: daylight.panes, receivers: daylight.receivers.filter((x) => daylight.panes.some((q) => q.room === x.room)) } : null;
+  return { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes, daylight: sun, windows };
+}
+
+const round3 = (v) => Math.round(v * 1000) / 1000 + 0;
+
+/**
+ * T-4071: whether a box along a wall is clear of the furniture of a room (T-4073's slots), for
+ * window.mjs. The wall runs from `p` along `d`, `n` into the room, its floor at y0; the box is u
+ * from ua to ub along it, v from va to vb up it, and from the wall to w out from it. A standing
+ * piece fills its footprint from its floor to its height; a hung one is taken to fill its
+ * height either side of where it is mounted, since the kit does not say which point that is.
+ * A flat piece (a mat) is never in the way.
+ */
+export function clearOf(slots, roomId, p, d, n, y0) {
+  const boxes = [];
+  for (const s of slots ?? []) {
+    if (s.room !== roomId || !(s.height_m > 0.03) || !s.footprint) continue;
+    const f = (s.facing_deg * Math.PI) / 180, fn = [Math.cos(f), Math.sin(f)], fu = [-fn[1], fn[0]];
+    const [w, dd] = s.footprint, us = [], ws = [];
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x = s.at[0] + fu[0] * a * w / 2 + fn[0] * b * dd / 2, z = s.at[1] + fu[1] * a * w / 2 + fn[1] * b * dd / 2;
+      us.push((x - p[0]) * d[0] + (z - p[1]) * d[1]);
+      ws.push((x - p[0]) * n[0] + (z - p[1]) * n[1]);
+    }
+    const base = (s.floor_m ?? y0) - y0;
+    const v = s.anchor === 'hung' ? [base + (s.mount_m ?? 1.5) - s.height_m, base + (s.mount_m ?? 1.5) + s.height_m] : [base, base + s.height_m];
+    boxes.push({ u: [Math.min(...us), Math.max(...us)], w: [Math.min(...ws), Math.max(...ws)], v });
+  }
+  const E = 1e-3;
+  return (ua, ub, va, vb, w) => !boxes.some((b) => b.u[0] < ub - E && b.u[1] > ua + E && b.v[0] < vb - E && b.v[1] > va + E
+    && b.w[0] < w - E && b.w[1] > E);
 }
 
 /** Draw calls, multi-draw entries, triangles, vertices and bytes of an assembled interior. */
@@ -588,7 +657,10 @@ export function statsOf(classes) {
 /** { kind: { floor, walls, ceiling } } from a room library, all a job needs of it. */
 export function finishesOf(library) {
   const out = {};
-  for (const [kind, k] of Object.entries(library.kinds ?? {})) out[kind] = { ...k.finishes };
+  for (const [kind, k] of Object.entries(library.kinds ?? {})) {
+    out[kind] = { ...k.finishes };
+    if (k.windows) out[kind].windows = k.windows;   // T-4071: the room's window dressing
+  }
   return out;
 }
 

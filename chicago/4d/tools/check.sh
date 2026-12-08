@@ -9743,6 +9743,11 @@ step "A plan's floors and stairs are walked room to room and floor to floor, thr
 # walk grid stay clear (every room and flight still reached), every piece graded and sourced.
 step "Every room kind is furnished by rule, routes walked clear, every piece graded (T-4073)" \
   node --test tools/test_interiors_furnish.mjs
+# T-4071: windows from inside: the glass the plan answers is the glass the town paints; every
+# window of the slice is cut, sashed and barred inside where the street sees it; its dressing
+# stands clear of the furniture; the sun through its panes falls in its rooms.
+step "Every window of the slice reads alike from the street and the room, its dressing clear (T-4071)" \
+  node --test tools/test_interiors_windows.mjs
 # T-4074: every room is dressed (textiles, wall pieces, small objects, wear) from the dressing
 # kit: no bare room, the slice's anchor rooms in all four layers, every fitting graded and past
 # the anachronism gate, every route walked as the furnished plan walked it.
@@ -9765,6 +9770,10 @@ step "Only the rooms seen through open portals are drawn, nothing in view culled
 # windows at the critic anchors, and the bake's time and memory on the phone profile.
 step "Interior light from a probe grid, lamps and reflection probes; no clipped blacks or blown windows at the critic anchors (T-4072)" \
   node --test tools/test_interiors_light.mjs
+# T-4070: inside, the street is drawn only through the windows and open doors (nothing seen through
+# them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
+step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \
+  node --test tools/test_interiors_outlook.mjs
 # T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \

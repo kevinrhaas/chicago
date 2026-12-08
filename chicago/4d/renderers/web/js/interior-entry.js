@@ -42,6 +42,13 @@
  *     mesh is one part per room, assemble.mjs `cells`). From the street that is the rooms seen
  *     through a street door whose leaf is off its frame, and none while every leaf is shut.
  *
+ *   - THE STREET THROUGH OPENINGS (T-4070). Inside, the street is drawn only where the eye can see
+ *     it through the windows, hoist doors and open street doors of the rooms in view
+ *     (interiors/lib/outlook.mjs; street-through.js hides the rest just before the frame is drawn
+ *     and shows it again just after), and the exterior's pictures that nothing seen from within a
+ *     step or two of the eye draws are let go and brought back as the view opens (street-through.js
+ *     createExteriorRelease; texture-residency.js setOutlook for the landmarks' pictures).
+ *
  * What a frame of the crossing costs here is one walker step against a 0.05 m grid and the ease:
  * tools/test_interiors_door.mjs drives the crossing frame by frame and holds that work, at the
  * phone stand-in's 4x CPU throttle, far under the governor's 18.3 ms budget, and holds every
@@ -61,9 +68,13 @@ export const HELD = 2;
 
 // The rooms' finishes as flat colours until T-4063's textures are bound (sRGB, inside each
 // material's albedo band in interiors/materials/library.json).
+// T-4071: `textile` (a window's holland blind and curtains) is not in the material library;
+// it is a flat unbleached linen until a cloth is licensed. Glass stays a flat, faintly green,
+// translucent placeholder: T-4063's glass is pending its licence, and nothing is invented for
+// it, so a window reads from inside by its sash, bars, head and dressing, not by its glass.
 const FINISH = {
   pine_boards: 0xb48d5c, lime_plaster: 0xe2dccd, wallpaper_ground: 0xb5a98f, grained_wood: 0x6e4c30,
-  brick: 0x9a5c46, cast_iron: 0xcac6bc,
+  brick: 0x9a5c46, cast_iron: 0xcac6bc, textile: 0xc8ba9a,
 };
 const LEAF_COLOUR = 0x4b3626;
 /** The rooms and the leaves are drawn first, then the door masks, then the town (see the header). */
@@ -88,7 +99,9 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   const [light, lit, daylight, lamps] = await Promise.all([
     import(at('lib/light.mjs')), import(at('lib/lit.mjs')), import(at('lib/daylight.mjs')), json(at('light/lamps.json')),
   ]);
-  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps };
+  // T-4070: the street through openings (optional: without it the street is drawn whole)
+  const outlook = await import(at('lib/outlook.mjs')).catch(() => null);
+  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, outlook };
 }
 
 /**
@@ -105,9 +118,12 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  * @param {(e,n,refY)=>number|null} [o.ground]  the town's own floor (a raised plank walk)
  * @param {string[]} [o.problems]
  * @param {(payload)=>Promise} [o.prepare]  the job runner (default: entry-job.mjs prepareOffThread)
+ * @param {object} [o.street]     T-4070: { cull, release, sphere, residency } (street-through.js
+ *                                createStreetCull, createExteriorRelease, worldSphere, and a getter for
+ *                                texture residency); without it the street is drawn whole
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
-  libs, ground = null, problems = [], prepare = null }) {
+  libs, ground = null, problems = [], prepare = null, street = null }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -241,6 +257,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const frame = D.contextFrame(building);
     const group = new THREE.Group();
     group.name = `interior:${r.id}`;
+    group.userData.streetKeep = true;    // T-4070: drawn by its own cull, never the street's
     group.position.set(frame.e, frame.y, -frame.n);
     group.quaternion.setFromAxisAngle(up, -(building.bearing_deg ?? 0) * Math.PI / 180);
     const batches = B.toBatchedMeshes(THREE, res.mesh, materialFor);
@@ -500,6 +517,77 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     world.setIndoorStops(Math.round(stopsNow * 100) / 100);
   }
 
+  // --- T-4070: the street through openings, and the exterior's pictures let go inside ---------
+  const O = libs.outlook ?? null;
+  const ST = O && street ? street : null;
+  // now: the street as the eye sees it this frame; near: as it is seen from within a step or two
+  // (outlook.mjs nearOutlook), which decides the pictures kept; both in the building's frame
+  const look = { at: null, now: null, near: null, draw: null, keep: null, nearAt: null, since: Infinity, key: '' };
+  census.street = { insideFrames: 0, some: 0, none: 0, outlookMsMax: 0, nearMsMax: 0, refreshes: 0 };
+  const spheres = new WeakMap();
+  const sphereOf = (o) => {
+    let s = spheres.get(o);
+    if (s === undefined) { s = ST.sphere(o); spheres.set(o, s); }
+    return s;
+  };
+  const keepWorld = (x, y, z, r) => (look.keep ? look.keep(x, y, z, r) : true);
+  const residency = () => (typeof ST?.residency === 'function' ? ST.residency() : ST?.residency ?? null);
+  function outside() {
+    if (!look.at) return;
+    look.at = look.now = look.near = look.draw = look.keep = look.nowAt = look.drawn = look.kept = null;
+    look.key = ''; look.since = Infinity;
+    residency()?.setOutlook?.(null);
+  }
+  /** What of the street the eye sees, and what it would see a step or two on. */
+  function outlookNow(dt) {
+    if (!ST) return;
+    let at = null;
+    for (const x of live()) if (x.graph && x.view && !x.view.all && Array.isArray(x.view.start) && x.view.start.length) { at = x; break; }
+    if (!at) { outside(); return; }
+    const eye = eyeOf(), [px, pz] = D.toPlan(at.frame, eye.e, eye.n), p = { x: px, y: eye.y - at.frame.y, z: pz };
+    const shut = (id) => { const d = at.doors.get(id); return !!d && !(d.thing.swing > 0); };
+    let doorKey = '';
+    for (const d of at.doors.values()) doorKey += d.thing.swing > 0 ? '1' : '0';
+    const t0 = now();
+    // the same eye (within a centimetre), the same doors: the same street, and what each mesh showed
+    if (look.at !== at || look.doorKey !== doorKey || !look.nowAt || Math.hypot(p.x - look.nowAt.x, p.y - look.nowAt.y, p.z - look.nowAt.z) > 0.01) {
+      look.now = O.outlook(at.graph, p, { shut, view: at.view });
+      look.draw = look.now.street === 'all' ? null : O.worldTest(look.now, at.frame);
+      look.drawn = new WeakMap(); look.nowAt = p; look.doorKey = doorKey;
+    }
+    const t1 = now();
+    census.street.outlookMsMax = Math.max(census.street.outlookMsMax, t1 - t0);
+    census.street.insideFrames++;
+    if (look.now.street === 'some') census.street.some++; else if (look.now.street === 'none') census.street.none++;
+    look.since += Math.max(0, dt);
+    const moved = !look.nearAt || Math.hypot(p.x - look.nearAt.x, p.y - look.nearAt.y, p.z - look.nearAt.z) > 0.25;
+    if (look.at !== at || moved || look.since >= SCAN_S) {
+      look.near = O.nearOutlook(at.graph, p, { shut });
+      look.keep = look.near.street === 'all' ? null : O.worldTest(look.near, at.frame);
+      look.kept = new WeakMap();
+      look.nearAt = p; look.since = 0;
+      census.street.nearMsMax = Math.max(census.street.nearMsMax, now() - t1);
+      const key = `${at.id}|${O.openingsOf(look.near)}|${Math.round(p.x * 2)},${Math.round(p.z * 2)},${Math.round(p.y)}`;
+      const first = look.at !== at;
+      look.at = at;
+      // the landmarks' pictures (texture residency) are decided again when what is seen changes
+      if (first || key !== look.key) { look.key = key; census.street.refreshes++; residency()?.setOutlook?.(keepWorld); }
+    }
+  }
+  /** One frame of the exterior's pictures: what nothing seen draws goes, what is wanted comes back. */
+  function releaseNow(dt) {
+    if (!ST?.release) return;
+    ST.release.update(dt, look.at ? (mesh) => {
+      let k = look.kept?.get(mesh);
+      if (k === undefined) {
+        const s = sphereOf(mesh);
+        k = !s || keepWorld(s[0], s[1], s[2], s[3]);
+        look.kept?.set(mesh, k);
+      }
+      return k;
+    } : null);
+  }
+
   return {
     census, entries, crossing, subsurface, footprints,
     get pending() { return pending?.promise ?? null; },
@@ -530,9 +618,32 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const mix = crossing.update(dt, inside);
       if (mix !== lastMix) { lastMix = mix; world?.setIndoor?.(mix); }
       cull();
+      outlookNow(dt);    // T-4070
+      releaseNow(dt);
       relight(dt);   // T-4072
       return mix;
     },
+    /**
+     * T-4070: just before the frame is drawn, hide what of the street the eye cannot see through
+     * the openings (and anything whose picture is on its way back); afterRender() shows it again.
+     * Returns how many were hidden.
+     */
+    beforeRender() {
+      if (!ST?.cull) return 0;
+      const draw = look.at ? look.draw : null, rel = ST.release ?? null;
+      const pending = !!rel && rel.census.released > 0;
+      if (!draw && !pending) return 0;
+      const memo = look.drawn;
+      const drawn = (o, x, y, z, r) => {
+        let k = memo?.get(o);
+        if (k === undefined) { k = draw(x, y, z, r); memo?.set(o, k); }
+        return k;
+      };
+      return ST.cull.hide((o, x, y, z, r) => !(pending && rel.pending(o)) && (!draw || drawn(o, x, y, z, r)));
+    },
+    afterRender() { ST?.cull?.restore(); },
+    /** T-4070: the street as the eye sees it now (outlook.mjs), or null on the street. */
+    get outlook() { return look.at ? look.now : null; },
     /** The street doors of the prepared buildings: { id (interact), building, portal, state, swing }. */
     doors() {
       const out = [];
@@ -540,6 +651,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       return out;
     },
     dispose() {
+      ST?.cull?.restore(); outside(); ST?.release?.dispose?.();   // T-4070
       for (const x of live()) release(x);
       walker.setSubsurface(prior);
       walker.setContextFootprints((e, n) => near(e, n));

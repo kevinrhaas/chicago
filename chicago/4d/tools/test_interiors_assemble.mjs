@@ -311,6 +311,10 @@ test('the slice building assembles within the I02 budget, the same bytes every t
   }
   if (g.plan.stairs.length) want.add('grained_wood');
   if (g.plan.portals.some((p) => p.kind === 'window')) want.add('glass');
+  // T-4071: a blind or curtains in a room with a window to the street that is not the shop's glass
+  const kindOf = new Map(g.plan.rooms.map((r) => [r.id, r.kind]));
+  if (g.plan.portals.some((p) => p.kind === 'window' && p.rooms.includes('outside') && p.exterior && !(p.exterior.side === 0 && p.exterior.floor === 0)
+    && p.rooms.some((id) => { const w = finishes[kindOf.get(id)]?.windows; return w && (w.blind || w.curtains); }))) want.add('textile');
   assert.deepEqual(mesh.classes.map((c) => c.material).sort(), [...want].sort());
   assert.equal(mesh.stats.drawCalls, want.size);
   assert.deepEqual(bytesOf(assembleInterior(payloadOf(g.plan))), bytesOf(mesh));
@@ -414,7 +418,7 @@ test('one BatchedMesh per material class, one geometry per level, levels hidden 
   const THREE = await import(pathToFileURL(path.join(ROOT, 'renderers/web/vendor/three-0.185.1/three.module.js')).href);
   // flat placeholder colours until T-4063's material library lands
   const PLACEHOLDER = { pine_boards: 0xb08850, lime_plaster: 0xe8e2d4, wallpaper_ground: 0xc9b98f, grained_wood: 0x7a4e2a,
-    brick: 0x9c4a32, cast_iron: 0x2e2e30, glass: 0x9fb8c0 };
+    brick: 0x9c4a32, cast_iron: 0x2e2e30, textile: 0xc8ba9a, glass: 0x9fb8c0 };
   const b = buildings.find((x) => x.id === SLICE);
   const mesh = assembleInterior(payloadOf(planFor(b).plan));
   const batches = toBatchedMeshes(THREE, mesh, (id) => new THREE.MeshBasicMaterial({ color: PLACEHOLDER[id] }));
