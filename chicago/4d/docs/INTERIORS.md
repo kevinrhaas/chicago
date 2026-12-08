@@ -38,6 +38,7 @@ building (GLB-CONTRACT.md: placement comes from the sidecar).
 | `levels[]` | ground first: `index`, `floor_m` (above the base), `height_m` (floor to floor). Storey heights follow the exterior's own `storey_bands` |
 | `rooms[]` | `id`, `level`, `kind` (a room-library kind), `polygon` (simple, either winding, inside the footprint; L-shapes, bays and alcoves are polygons, not boxes), `ceiling` {`form`: flat, coved, sloped, mansard, vaulted, open_joists or void; `height_m`}, `spans_levels` for a double-height room |
 | `portals[]` | `id`, `kind`, `rooms` (two ids, or one and `"outside"`), `edge` (two points along a wall of each room), `sill_m`, `head_m`, `state` (open, closed, ajar, fixed), and `exterior` {`side`, `floor`, `bay`} when it answers an opening drawn outside |
+| `rooms[].sunk_m`, `rooms[].steps` | a room whose floor lies `sunk_m` (up to 2 m) under its level's, and the steps that climb out of it {`polygon`, `risers`, `tread_m`, `width_m`}, inside the room, along the edge of each walked portal to the higher floor (T-4100) |
 | `stairs[]` | `id`, `from` and `to` {`level`, `room`}, `polygon` (the flight's outline, inside the room at its foot and the room at its head, where the well is cut), `width_m`, `risers`, `tread_m` |
 | `slots[]`, `lamps[]`, `fittings[]` | what stands in a room: `id`, `room`, `at`, and `tags`, which the anachronism gate reads |
 | `grade`, `sources` | on the plan and on every room, portal and stair: `attested`, `inferred` or `reconstructed`; anything above `reconstructed` names sources that resolve in `data/sources/` |
@@ -53,7 +54,9 @@ street door; a portal that is not along a wall of each room it joins, or narrowe
 kind allows; a walked portal with a sill over 0.25 m or a head under 1.9 m; a stair that
 does not climb exactly one level, whose risers fall outside 0.14-0.22 m or treads outside
 0.22-0.34 m, whose run does not fit its outline, or whose foot or head is not inside its
-rooms; a flight standing over the flight below (headroom); a grade above `reconstructed`
+rooms; a flight standing over the flight below (headroom); a room under a sunk floor, steps
+that do not climb its drop or a walked portal between two floors that no steps meet (a
+portal's sill and head are measured over the higher floor); a grade above `reconstructed`
 with no source; and, given the building's exterior, an opening drawn outside with no
 portal inside, or a portal that is not where the opening is drawn.
 
@@ -369,3 +372,93 @@ about 10 ms to assemble; the largest of any kit, a six-storey commercial_6, is 6
 (30 entries) and 206 KiB. Geometry is a small part of a building's 25 MiB: textures (T-4063)
 and furniture (T-4073) will spend the rest. A tall building's entries grow with its levels, so
 a hotel's floors (T-4089) will want portal culling (T-4069) to draw only the levels in view.
+## The 1904 Prairie Avenue houses (T-4100)
+
+The houses the 1904 doors lead into are not kit templates: each K01 frontage house is drawn
+by its own record. `tools/interiors_shells_1904.py` reads every one through the generator
+(`generators/archetypes/k01_frontage_params.py`, the phase standing on 1 July 1904) and
+writes `interiors/shells/1904.json`: the main body's outline and floors, each wing's
+outline, floors and joint, every window and door with its sill and head, the back door
+from `data/back_yards/1904.json`, and the roof. `--check` holds the file to the generator;
+`tools/test_interiors_1904.mjs` runs it. A building of several parts gives the contract
+`footprint.parts` (`{ id, polygon, levels }`): a room stands inside a part on its level, and
+an outside opening on a part's wall that no other part on that level stands against.
+
+`interiors/lib/mansion.mjs` plans each shell with `interiors/library/rooms-1904.json`:
+
+- **Levels.** A basement under a principal floor raised 1 m or more (at least 2.5 m, its
+  floor at grade or below): furnace room, laundry, cellars. Then the main body's storeys,
+  and rooms under a mansard where its lower face (`mansardFaceHeight()`, the generator's
+  `mansard_face_height` ported and held to it) clears a 1 m knee wall. A top storey drawn
+  under 2.5 m is left unfloored and its windows counted.
+- **Hall and stairs.** A hall strip from the front door to the back: at the side when the
+  door stands within 3.2 m of a flank, otherwise round the door, its walls between the
+  windows. The main stair climbs in it from the principal floor to the top storey; over
+  the vestibule upstairs is a bathroom. Where the house is deep enough the strip's rear is
+  a back stair, two flights a storey, from the basement to the roof; otherwise the hall's
+  flights run the whole height.
+- **Rooms.** Beside the hall the main body is cut between its windows into rooms: parlor,
+  library, sitting rooms and dining room on the principal floor, bedrooms and a nursery
+  above, servants' rooms on the top storey or attic rooms under the mansard. A wing is
+  entered through its joint where its floor lies within 6 cm of a storey of the main body;
+  its principal storey is the kitchen, with a butler's pantry by the joint where it is
+  long enough. Light is gas and electric, both of 1904.
+- **The census.** Every person `data/humans/inside_1904.json` places in the house (care
+  infants included) is given a room to sleep in (`household`): servants in servants' and
+  attic rooms first, infants in the nursery, the family in bedrooms. A plan in which
+  anyone has no bed fails and is drawn again.
+- **Counted, not hidden.** `unanswered` lists the openings no room answers and why: a wing
+  storey not level with the main body, a door no floor inside walks out of, a window off
+  its wall or facing another part, a bay against a solid wall, a dormer.
+
+- **A front door below the floor.** Where a front door's sill stands more than a step under
+  the principal floor (Goodman, 1612, 1.15 m under it; Sears/Meeker, 1815, through the 1902
+  entrance block at grade, 1.65 m under it), it opens on a vestibule sunk to the door's own
+  floor, whose inner flight climbs the rest across the hall, as both records describe; the
+  floor is moved to meet the door, not the door to meet the floor. The shell tool exports
+  1815's entrance block as a part of its own (`entrance`), with a lobby on its floor.
+
+**K16 frame houses.** A `k16_timber` house whose record lays a `frame_house` is read from its
+blocks: the block its street door stands in is the main body, the floors over the door's
+are read from the window sills, and the blocks it shares a wall with are wings joined to it.
+The plans need one rectangular main body, so a house whose street door stands in a smaller
+front block before a larger body (2000 and 2010) is named and left; Walker (1720) plans.
+
+**Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
+and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
+and lean-to, the stable basement), the district draft (its boxes and the glass and doors
+painted on them, read through the draft's own mesh calls) or the K16 frame kit. Each is
+planned with:
+
+- **The ground.** The carriage room behind the widest carriage door; where the building is
+  long enough, a stable beside it cut off between openings, a gangway before a row of
+  stalls 2.4-3.6 m deep against the back wall, the stall nearest the carriage room a harness
+  room and the next a feed room. With no stable beside, the stalls stand across the back of
+  the carriage room (or one half of it, to leave a wall for the stair). A stall whose wall
+  holds a door is left open as a bay of the stable.
+- **The stair.** One straight flight a storey against a wall of the carriage room or stable,
+  clear of the space inside every door (3 m inside a carriage door) and, under a roof, with
+  2 m clear over its walking line.
+- **Above.** A coachman's room at an end clear of the stair and the hatch, cut off between
+  windows, and the hay loft; a storey whose walls stand under 2.5 m is floored as the room
+  under its roof where the roof gives 2.25 m and a 1 m knee wall, and is otherwise left
+  unfloored with its openings counted. Other parts (a range, lean-to or wing) are a room on
+  each storey level with the main body's and high enough to stand in.
+
+**Standing height** (the owner, 2026-12-08: "nothing too low to stand in should be possible
+all buildings should be able to be walked into"). `tools/test_interiors_1904.mjs` fails if a
+planned 1904 house or carriage house has a storey under 2.5 m (2.25 m under a roof), a room
+under 2.1 m, a walked door under 1.9 m clear or with a sill over 0.25 m, steps that do not
+climb their sunk floor, or a flight off the contract's rise and going; and if a building the
+1904 scene sends people into (`data/humans/doors_1904.json`) has no plan and is not named
+with why.
+
+On 2026-12-08, all 65 K01 houses and one of the four K16 houses plan, with 378 of the
+census's 402 people in them; 96 of the 98 carriage houses plan (the draft draws no door on
+two Indiana Avenue coach houses, 2011 and 2017). Left, each named in the test: Glessner House
+(authored), the K16 houses 2000 and 2010 (their street doors in a front block), the K16
+cottage at 1638 (a form whose openings are not read yet) and the Robbins house, 2126, whose
+district draft draws no door on its walls. The 1904 anachronism list
+(`interiors/anachronisms/1904.json`) keeps out fluorescent tubes, television, radio sets,
+electric vacuum cleaners and Bakelite, each dated by a patent read on Google Patents; no
+style after 1904 is listed yet, for want of a source read that dates one.

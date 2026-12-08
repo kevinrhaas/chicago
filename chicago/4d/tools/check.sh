@@ -9696,6 +9696,11 @@ step "Every 1871 shop block gets a plan that is reachable, stair-safe and answer
 step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
   node --test tools/test_interiors_house.mjs
 
+# T-4100: the 1904 Prairie Avenue houses are planned from shells the K01 generator still
+# draws as committed.
+step "The 1904 interiors' shells are what the K01 generator draws today (T-4100)" \
+  python3 tools/interiors_shells_1904.py --check
+
 # T-4084: every 1871 stable, shed, warehouse and works is planned as open floors with an
 # open stair, and every kit is planned by exactly one generator.
 step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
@@ -9713,6 +9718,10 @@ step "Every 1835 and 1812 building that can be entered gets a plan with rooms of
 # main thread as its fallback (the same bytes either way), held to T-4056's proposed budget.
 step "Interior plans assemble into batched meshes within the interior budget, openings cut (T-4066)" \
   node --test tools/test_interiors_assemble.mjs
+# T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
+# planned with its census; the houses that cannot be planned as drawn are named.
+step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
+  node --test tools/test_interiors_1904.mjs
 
 check_summary
 exit $CHECK_FAILED
