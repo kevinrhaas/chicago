@@ -109,7 +109,7 @@ and storeys, drawing its room kinds from `interiors/library/rooms-1871.json`.
 
 `tools/test_interiors_generate.mjs` plans every 1871 shop block, checks each plan again
 against its building's own openings, and prints the failure rate (none failed at
-2026-12-07). Furnishing (T-4073), drawing a plan (T-4066) and walking it (T-4067) come next.
+2026-12-07). Drawing a plan is T-4066, walking it T-4067 and furnishing it T-4073, below.
 
 ## The house generator (T-4081)
 
@@ -499,6 +499,62 @@ count and must only fall. Each is the planners', not the walk's:
 
 Putting the foot in the contract (a `from` end on each flight) would let the planners state
 the way up rather than the assembler guess it.
+
+## Furnishing a plan (T-4073)
+
+`interiors/lib/furnish.mjs` fills a generated plan's `slots[]` from the room library's
+`furnishing` groups and the period kit, `interiors/furniture/period-kit.json`. The kit extends
+the Places catalog (`places/furniture/catalog.json`): each of its 147 pieces carries the
+catalog's fields (`id`, `name`, `category`, `footprint`, `height`, `model` and so on) and an
+anchor (against a wall, in a corner, in the middle, around a table, hung, at the door). Every
+library group, 155 of them across 1812 to 1904, names its pieces in the kit, with overrides by
+room kind (an office's two office chairs, a school room's benches) and by year (an 1835 stove).
+
+`furnishPlan(plan, { library, kit, template })` answers the furnished plan, its bake and a
+report. Each slot adds to the plan's `id`, `room`, `at`, `tags`: `group`, `piece`, `anchor`,
+`floor_m`, `facing_deg` (degrees counterclockwise from +X in the x-z plane, the way the
+piece's front faces), `footprint` [width, depth], `height_m`, `mount_m` for a hung piece,
+`blocks`, `grade`, `basis` and `sources`.
+
+**Graded and sourced.** Every piece is graded `reconstructed`: the kit's rules are read from
+period guides, not from an inventory of the room. Its `basis` names the guides it follows,
+and the slot cites them only inside the years they speak for; outside them the basis is
+`reconstructed` with no source. The bases are the household guides (Beecher and Stowe 1869,
+Vaux 1857), the pattern books (Woodward 1869, Cummings and Miller 1865, Bicknell 1872), the
+Clarke House booklet's hall, staircase and double parlour, the 1833 ordinance on wooden
+buildings' stoves, and Chappell's school, whose pupils brought their own chairs. The guides
+are cited as records: no page of them could be read here, so a piece they cover is still
+`reconstructed`, and reading their plates is the way to raise it.
+
+**Clear routes.** No piece stands in a doorway's 1.0 m, a hoist's 1.5 m, a flight's foot or
+head (1.0 m) or beside it (0.3 m), or a sunk step's 0.6 m; nothing stands in front of a
+window it would blind but a low piece (a stall, a manger). A wall piece runs only along wall,
+never across an opening. A blocking piece is held off 0.2 m as a wall is, and the plan is
+walked again: every room and flight reached before furnishing must still be reached, and no
+cell walked before may be cut off. Where one is, the room's pieces come out last first until
+it walks. `holdFurniture(bake, plan)` gives the walker a bake with the furniture held off.
+
+**Lamps.** The generators give a room's lamps one point; furnishing spreads them. Hung lamps
+go on a grid over the room (one over a middle table), brackets and lanterns along the walls,
+a hearth fire to its hearth, stove or forge, and standing lamps along a table or counter.
+Each lamp keeps its id, kind and tags. The slice's sales room's six gas pendants, once at one
+point, hang 4.1 m apart.
+
+**Every room furnished.** A room whose groups find no place gets the kit's fallback, a peg
+rail. Of the 1904 sample (115 plans, 2,180 rooms) 256 rooms take it: back stairs, cellar
+passages and attic halls, which the library gives no furniture, and one stair hall.
+
+The slice building furnishes in about 0.3 s: 12 rooms, 48 pieces and 22 lamps.
+`tools/test_interiors_furnish.mjs` holds the kit to the Places catalog, the library and the
+anachronism lists, and furnishes the slice, 3 plans of every 1871 kit, every 12th 1835
+building, every 1812 building and every 13th 1904 house and outbuilding: no room unfurnished,
+every piece graded with its sources resolving inside their years, nothing outside its room,
+on a flight, in a door or on another piece, no two lamps at one point, and every route walked
+as before, checked with a bake of its own.
+
+**Open.** The 1833 ordinance has wooden buildings heated by stoves, while the 1835 library
+names fireplaces for some rooms; the kit keeps the library's rooms and gives 1835 stove groups
+the ordinance as their basis.
 
 ## The 1904 Prairie Avenue houses (T-4100)
 

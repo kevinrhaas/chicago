@@ -9734,6 +9734,10 @@ step "Interior plans assemble into batched meshes within the interior budget, op
 # building's rooms and flights at 390 x 780 and 1280 x 800 through no wall, nothing too low walked.
 step "A plan's floors and stairs are walked room to room and floor to floor, through no wall (T-4067)" \
   node --test tools/test_interiors_walk.mjs
+# T-4073: every room kind is furnished by rule from the period kit; doors, flights and the
+# walk grid stay clear (every room and flight still reached), every piece graded and sourced.
+step "Every room kind is furnished by rule, routes walked clear, every piece graded (T-4073)" \
+  node --test tools/test_interiors_furnish.mjs
 # T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
