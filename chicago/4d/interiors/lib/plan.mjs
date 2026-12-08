@@ -112,7 +112,12 @@ export function validatePlan(plan, opts = {}) {
     if (!CEILINGS.includes(c.form)) E(`${L}: ceiling.form must be one of ${CEILINGS.join(', ')}`);
     const lv = levels[r.level];
     const over = c.form === 'void' ? 0 : lv?.roof !== undefined ? ROOF_M : SLAB_M;
-    if (lv && (!isNum(c.height_m) || c.height_m < 2.1 || c.height_m > lv.height_m - over + (r.spans_levels ?? 0) * lv.height_m + 0.01)) {
+    // T-4100: a room whose floor stands `sunk_m` below its level's (a vestibule at the head of
+    // a stoop that stops short of the principal floor) is as much taller, and climbs to the
+    // level's floor by its own `steps` (checked below with the portals they meet).
+    const sunk = r.sunk_m ?? 0;
+    if (r.sunk_m !== undefined && (!isNum(sunk) || sunk <= 0 || sunk > 2.0)) E(`${L}: sunk_m must be over 0 and at most 2 m`);
+    if (lv && (!isNum(c.height_m) || c.height_m < 2.1 || c.height_m > lv.height_m - over + (isNum(sunk) ? sunk : 0) + (r.spans_levels ?? 0) * lv.height_m + 0.01)) {
       E(`${L}: ceiling.height_m ${c.height_m} must be at least 2.1 m and fit inside its storey`);
     }
     gradeFaults(r, L, errors, opts.sourceIds);
@@ -122,6 +127,37 @@ export function validatePlan(plan, opts = {}) {
   for (const [lvl, rs] of byLevel) {
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
       if (overlap(rs[i].polygon, rs[j].polygon)) E(`rooms ${rs[i].id} and ${rs[j].id} overlap on level ${lvl}`);
+    }
+  }
+
+  // Sunk rooms (T-4100): steps within the room climbing sunk_m to the level's floor, and no
+  // room of the level below standing under its floor
+  const floorOf = (r) => (levels[r.level]?.floor_m ?? 0) - (isNum(r.sunk_m) ? r.sunk_m : 0);
+  for (const r of rooms.values()) {
+    if (r._bad || !isNum(r.sunk_m) || r.sunk_m <= 0) continue;
+    const L = `room ${r.id}`;
+    const st = r.steps;
+    if (st) {
+      if (!Array.isArray(st.polygon) || !st.polygon.every(isPt) || !isSimple(st.polygon)) E(`${L}: steps.polygon must be a simple outline`);
+      else {
+        if (!contains(r.polygon, st.polygon)) E(`${L}: its steps leave the room`);
+        if (!Number.isInteger(st.risers) || st.risers < 2) E(`${L}: steps.risers must be a whole number of at least 2`);
+        else {
+          const rr = r.sunk_m / st.risers;
+          if (rr < RISER[0] || rr > RISER[1]) E(`${L}: a ${rr.toFixed(3)} m riser on its steps is outside ${RISER[0]}-${RISER[1]} m`);
+          if (!isNum(st.tread_m) || st.tread_m < TREAD[0] || st.tread_m > TREAD[1]) E(`${L}: steps.tread_m must be ${TREAD[0]}-${TREAD[1]} m`);
+          else {
+            const xs = st.polygon.map((q) => q[0]), zs = st.polygon.map((q) => q[1]);
+            const long = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+            if ((st.risers - 1) * st.tread_m > long + 0.05) E(`${L}: its steps' ${((st.risers - 1) * st.tread_m).toFixed(2)} m run does not fit their outline`);
+          }
+        }
+        if (!isNum(st.width_m) || st.width_m < 0.75) E(`${L}: steps.width_m must be at least 0.75 m`);
+      }
+    }
+    for (const b of byLevel.get(r.level - 1) ?? []) {
+      if (!overlap(r.polygon, b.polygon)) continue;
+      if (floorOf(b) + (b.ceiling?.height_m ?? 0) + SLAB_M > floorOf(r) + 0.01) E(`room ${b.id} stands under the sunk floor of room ${r.id}`);
     }
   }
 
@@ -151,8 +187,17 @@ export function validatePlan(plan, opts = {}) {
     }
     if (outside && isNum(w) && !onOuterWall(p.edge, inner[0]?.level)) E(`${L}: an outside opening must lie on the outer wall`);
     if (p.kind !== 'blind') {
+      // sill and head are over the higher floor of the rooms joined (a door out, its room's)
       if (!isNum(p.sill_m) || !isNum(p.head_m) || p.head_m <= p.sill_m) E(`${L}: sill_m and head_m are required, head above sill`);
       else if (spec.walk && (p.sill_m > 0.25 || p.head_m < 1.9)) E(`${L}: a ${p.kind} needs a sill no higher than 0.25 m and a head of at least 1.9 m`);
+    }
+    // a walked portal between floors at different heights is met by the lower room's steps
+    if (spec.walk && inner.length === 2 && inner.every((r) => !r._bad) && Math.abs(floorOf(inner[0]) - floorOf(inner[1])) > 0.01) {
+      const low = floorOf(inner[0]) < floorOf(inner[1]) ? inner[0] : inner[1];
+      const hi = low === inner[0] ? inner[1] : inner[0];
+      if (!low.steps || !Array.isArray(low.steps.polygon) || Math.abs(floorOf(low) + low.sunk_m - floorOf(hi)) > 0.01 || !segmentOnEdge(p.edge, low.steps.polygon, 0.02)) {
+        E(`${L}: joins floors ${floorOf(low).toFixed(2)} and ${floorOf(hi).toFixed(2)} m with no steps in room ${low.id} arriving at it`);
+      }
     }
     if (!['open', 'closed', 'ajar', 'fixed'].includes(p.state ?? 'fixed')) E(`${L}: state must be open, closed, ajar or fixed`);
     gradeFaults(p, L, errors, opts.sourceIds);

@@ -34194,6 +34194,22 @@
      "part": "rear_range",
      "to_m": 12.4,
      "wall": "k01.wall.rear_service"
+    },
+    {
+     "edge": [
+      [
+       -4.86,
+       -7.77
+      ],
+      [
+       -4.86,
+       -8.73
+      ]
+     ],
+     "host": "main",
+     "part": "entrance",
+     "to_m": 2.62,
+     "wall": "k01.wall.side.south"
     }
    ],
    "material": "stone",
@@ -34424,18 +34440,18 @@
      "edge": [
       [
        -6.225,
-       -8.73
+       -8.93
       ],
       [
        -4.895,
-       -8.73
+       -8.93
       ]
      ],
      "head_m": 2.15,
-     "part": "main",
+     "part": "entrance",
      "portal": "street_door",
      "sill_m": 0.15,
-     "wall": "k01.wall.street_front"
+     "wall": "k01.bay.north_entry.face"
     },
     {
      "component": "k01.opening.area_light",
@@ -34907,6 +34923,42 @@
      ],
      "roof": "flat",
      "top_m": 12.1
+    },
+    {
+     "entrance": true,
+     "floors_m": [
+      0.15
+     ],
+     "host": "main",
+     "id": "entrance",
+     "outline": [
+      [
+       -6.81,
+       -8.93
+      ],
+      [
+       -4.4,
+       -8.93
+      ],
+      [
+       -4.4,
+       -8.73
+      ],
+      [
+       -4.86,
+       -8.73
+      ],
+      [
+       -4.86,
+       -7.77
+      ],
+      [
+       -6.81,
+       -7.77
+      ]
+     ],
+     "roof": "flat",
+     "top_m": 2.62
     }
    ],
    "phase": "as_mapped_1904",

@@ -180,6 +180,28 @@ def shell(st: dict, placement: dict | None, back: dict | None) -> dict:
         O, R, _, _ = frames[wall]
         return [F.xz(*F.along(O, R, s0)), F.xz(*F.along(O, R, s1))]
 
+    # T-4100: a set-out entrance block that is a room (k01_frontage_params, `set_out_back_m`:
+    # 1815's 1902 block, whose arched door stands at grade beside the front) is a part of its
+    # own: the strip before the front and the stretch carried back beside the main body, its
+    # floor the door's and its top the block's. Its door is cut in the block's face.
+    entrance = None
+    eb = p.entrance_block()
+    bo = ((eb or {}).get("variant") or {}).get("back_over") or {}
+    if eb and bo.get("back_m"):
+        s0, s1 = eb["span_m"]
+        c = (s0 + s1) / 2
+        b0, b1 = c + bo["x"][0], c + bo["x"][1]
+        proud = max(z for _, z in eb["variant"]["plan"]["points"])
+        bk = float(bo["back_m"])
+        if eb["wall"] != "k01.wall.street_front" or abs(b0 - s0) > 1e-6 or not (b1 <= 1e-6 or b0 >= W - 1e-6):
+            raise SystemExit(f"{st['id']}: an entrance block this tool cannot outline ({eb['id']})")
+        ring = ([(D + proud, s0), (D + proud, s1), (D, s1), (D, b1), (D - bk, b1), (D - bk, b0)] if b1 <= 1e-6
+                else [(D + proud, s0), (D + proud, s1), (D - bk, s1), (D - bk, b0), (D, b0), (D, s0)])
+        entrance = {"id": "entrance", "outline": [F.xz(u, v) for u, v in ring], "floors_m": [r4(p.door_floor_m)],
+                    "top_m": r4(bo["y"][1]), "host": "main", "roof": "flat", "entrance": True,
+                    "face_u": D + proud, "span": (s0, s1)}
+        parts.append({k: v for k, v in entrance.items() if k not in ("face_u", "span")})
+
     # where a wing (or the rear section) stands on its host, the host wall is not drawn (k01_frontage stops())
     joins = [{"part": w["id"], "host": frames[w["host_wall"]][3], "wall": w["host_wall"],
               "edge": edge(w["host_wall"], *w["host_span_m"]), "to_m": r4(w["deck_m"])} for w in p.rear_wings]
@@ -188,12 +210,26 @@ def shell(st: dict, placement: dict | None, back: dict | None) -> dict:
                       "edge": edge(p.rear_section["host_wall"], *p.rear_section["host_span_m"]),
                       "to_m": r4(p.rear_section["eave_m"])})
 
+    if entrance:   # the block stands against the main body's flank where it is carried back
+        (_, s1), (u0, v0) = entrance["span"], (D - float(bo["back_m"]), 0.0 if b1 <= 1e-6 else W)
+        joins.append({"part": "entrance", "host": "main",
+                      "wall": "k01.wall.side.south" if v0 == 0.0 else "k01.wall.side.north",
+                      "edge": [F.xz(u0, v0), F.xz(D, v0)], "to_m": entrance["top_m"]})
+
     openings = []
     ops = list(p.openings) + [o for w in p.rear_wings for o in w["openings"]] \
         + list((p.rear_section or {}).get("openings", ()))
     for o in ops:
         if o.wall not in frames:
             raise SystemExit(f"{st['id']}: opening on {o.wall}, a wall this tool has no frame for")
+        if entrance and o.component == "k01.opening.door_leaf" and o.wall == "k01.wall.street_front" \
+                and not 0.0 < o.s_m < W and entrance["span"][0] <= o.s_m <= entrance["span"][1]:
+            openings.append({"part": "entrance", "wall": f"k01.bay.{eb['id']}.face",
+                             "edge": [F.xz(entrance["face_u"], o.s_m - o.width_m / 2),
+                                      F.xz(entrance["face_u"], o.s_m + o.width_m / 2)],
+                             "sill_m": r4(o.sill_m), "head_m": r4(o.head_m), "component": o.component,
+                             "portal": WALKED.get(o.component, "window")})
+            continue
         openings.append({"part": frames[o.wall][3], "wall": o.wall,
                          "edge": edge(o.wall, o.s_m - o.width_m / 2, o.s_m + o.width_m / 2),
                          "sill_m": r4(o.sill_m), "head_m": r4(o.head_m), "component": o.component,

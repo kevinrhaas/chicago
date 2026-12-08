@@ -40,6 +40,8 @@ const BASEMENT_M = 2.5;        // the least storey a basement is given
 const EDGE_GAP_M = 0.15;
 const VESTIBULE_M = 2.2;       // the hall's flights stand this far back from the front wall
 const STEP_DOWN_M = 1.3;       // a door may stand this far below its floor (steps up inside)
+const SUNK_MAX_M = 2.0;        // a vestibule's floor may stand this far below the principal floor
+const STEP_RISER_M = 0.19, STEP_TREAD_M = 0.28;   // a vestibule's inner flight
 const DOOR_W = 0.9;
 const round = (v) => Math.round(v * 1000) / 1000;
 
@@ -257,7 +259,7 @@ export function layout(house, library, people, year, seed) {
   const partLevels = new Map([['main', LV.map((l) => l.index)]]);
   const why = new Map();
   for (const p of house.parts) {
-    if (p.id === 'main') continue;
+    if (p.id === 'main' || p.entrance) continue;   // an entrance block is the vestibule's (below)
     const ls = [];
     p.floors_m.forEach((f, i) => {
       const top = i + 1 < p.floors_m.length ? p.floors_m[i + 1] : p.top_m;
@@ -270,7 +272,7 @@ export function layout(house, library, people, year, seed) {
   }
 
   // The levels each part stands on, for the footprint's outer walls
-  const stands = new Map(house.parts.map((p) => [p.id, p.id === 'main' ? LV.map((l) => l.index)
+  const stands = new Map(house.parts.map((p) => [p.id, p.id === 'main' ? LV.map((l) => l.index) : p.entrance ? [P]
     : LV.filter((l) => p.floors_m[0] <= l.floor_m + 1.0 && p.top_m >= l.floor_m + 1.0).map((l) => l.index)]));
   const outerAt = (e, L) => {
     const ps = house.parts.filter((p) => stands.get(p.id).includes(L));
@@ -283,9 +285,27 @@ export function layout(house, library, people, year, seed) {
   // Openings, each given its level, or counted unanswered with a reason
   const unanswered = [];
   const ops = [];
+  // T-4100: a front door whose stoop stops short of the principal floor (its sill more than
+  // a step below it, and its head too low over it to walk in on that floor) opens on a
+  // vestibule at the door's own floor, sunk below the principal floor, whose inner flight
+  // climbs the rest: in the main body's front wall (1612's), or in the face of an entrance
+  // block beside it (1815's), the block's floor being the door's.
+  const sunkDrop = (o) => {
+    if (o.portal !== 'street_door' || P < 0) return null;
+    const part = house.parts.find((q) => q.id === o.part);
+    const onFront = o.part === 'main' && Math.abs(o.edge[0][1] - B.z0) < 0.02 && Math.abs(o.edge[1][1] - B.z0) < 0.02;
+    if (!part?.entrance && !onFront) return null;
+    if (onFront && levelFor(o, LV).level) return null;
+    const drop = round(LV[P].floor_m - o.sill_m);
+    return drop > 0.25 && drop <= SUNK_MAX_M && o.head_m - o.sill_m >= 1.9 ? drop : null;
+  };
+  let sunkTaken = false;
   house.openings.forEach((o, i) => {
     const part = house.parts.find((p) => p.id === o.part);
     if (!part || !segmentOnEdge(o.edge, part.outline, 0.02)) { unanswered.push({ opening: i, why: 'drawn off its part\'s wall' }); return; }
+    const drop = sunkTaken ? null : sunkDrop(o);
+    if (drop !== null && outerAt(o.edge, P)) { sunkTaken = true; ops.push({ ...o, i, L: P, sunk: drop }); return; }
+    if (part.entrance) { unanswered.push({ opening: i, why: 'in an entrance block whose floor no vestibule meets' }); return; }
     const lvl = levelFor(o, LV.filter((l) => partLevels.get(o.part)?.includes(l.index)));
     if (!lvl.level) {
       const any = levelFor(o, LV);
@@ -308,8 +328,8 @@ export function layout(house, library, people, year, seed) {
     }
   }
   const mainOps = ops.filter((o) => o.part === 'main');
-  const front = mainOps.filter((o) => o.portal === 'street_door' && o.i !== 'back_door'
-    && Math.abs(o.edge[0][1] - B.z0) < 0.02 && Math.abs(o.edge[1][1] - B.z0) < 0.02);
+  const front = [...mainOps.filter((o) => o.portal === 'street_door' && o.i !== 'back_door' && o.sunk === undefined
+    && Math.abs(o.edge[0][1] - B.z0) < 0.02 && Math.abs(o.edge[1][1] - B.z0) < 0.02), ...ops.filter((o) => o.sunk !== undefined)];
   if (!front.length) return { reason: 'no front door on the main body\'s front wall that a floor inside walks out of', fatal: true };
   const door = front[0];
   const dx0 = Math.min(door.edge[0][0], door.edge[1][0]), dx1 = Math.max(door.edge[0][0], door.edge[1][0]);
@@ -336,6 +356,26 @@ export function layout(house, library, people, year, seed) {
   if (hx0 === B.x0 && hx1 === B.x1) return { reason: 'the main body is too narrow for a hall beside its rooms' };
   const sw = round(hx1 - hx0);
 
+  // The vestibule of a sunk front door: across the hall strip from the front wall, a landing
+  // inside the door (or past the entrance block's joint) and the flight up to the hall
+  let vest = null;
+  if (door.sunk !== undefined) {
+    const drop = door.sunk;
+    const risers = Math.max(2, Math.ceil(drop / STEP_RISER_M - 1e-9));
+    const run = round((risers - 1) * STEP_TREAD_M);
+    let land = 1.0, joint = null;
+    if (door.part !== 'main') {
+      joint = house.joins.find((j) => j.part === door.part && j.host === 'main');
+      if (!joint || Math.abs(joint.edge[0][0] - joint.edge[1][0]) > 0.01) return { reason: 'an entrance block with no joint along the main body\'s flank', fatal: true };
+      land = Math.max(joint.edge[0][1], joint.edge[1][1]) - B.z0 + 0.2;
+    }
+    const zEnd = round(B.z0 + land + run);
+    if (zEnd > B.z0 + 0.4 * (B.z1 - B.z0)) return { reason: 'the vestibule and its flight do not fit the main body', fatal: true };
+    const x0 = round(hx0 + 0.05), x1 = round(hx1 - 0.05);
+    vest = { drop, risers, run, zEnd, joint, steps: { polygon: rect(x0, round(zEnd - run), x1, zEnd), risers, tread_m: STEP_TREAD_M, width_m: round(x1 - x0) } };
+  }
+  const vestZ = round(Math.max(B.z0 + VESTIBULE_M, vest ? vest.zEnd + 0.9 : -Infinity));
+
   // Attic zone
   const zone = attic ? { x0: B.x0 + attic.inset_m, x1: B.x1 - attic.inset_m, z0: B.z0 + attic.inset_m + attic.front_extra_m, z1: B.z1 - attic.inset_m } : null;
   const levelBox = (L) => (L === A ? zone : B);
@@ -356,7 +396,7 @@ export function layout(house, library, people, year, seed) {
     for (const len of [5.6, 5.2, 4.8, 4.4]) {
       const f = flightFor(maxRise, len - 2 * EDGE_GAP_M - 0.8);
       if (!f) continue;
-      const z = bestCut('z', round(B.z1 - len), B.z0 + VESTIBULE_M + Math.max(3.2, hallNeed), B.z1 - (f.run_m + 2 * EDGE_GAP_M + 0.8), hx0, hx1, mainOps);
+      const z = bestCut('z', round(B.z1 - len), vestZ + Math.max(3.2, hallNeed), B.z1 - (f.run_m + 2 * EDGE_GAP_M + 0.8), hx0, hx1, mainOps);
       if (z === null || (zone && zone.z1 - z < f.run_m + 2 * EDGE_GAP_M + 0.8)) continue;
       zb = z; back = { z0: z }; break;
     }
@@ -365,7 +405,7 @@ export function layout(house, library, people, year, seed) {
   const hallZ1 = round(zb);
   let hallFlights = [];
   if (mainSet.length > 1) {
-    const zLo = round(Math.max(B.z0 + VESTIBULE_M, mainSet.some((l) => l.index === A) ? zone.z0 + 0.05 : -Infinity));
+    const zLo = round(Math.max(vestZ, mainSet.some((l) => l.index === A) ? zone.z0 + 0.05 : -Infinity));
     const zHi = round(Math.min(hallZ1 - 0.05, mainSet.some((l) => l.index === A) ? zone.z1 - 0.05 : Infinity));
     const fw = round(Math.min(1.1, fsw - 0.95));
     if (fw < 0.75 && fwBack < 0.75) return { reason: `a ${sw} m hall holds no flight beside its passage` };
@@ -432,10 +472,31 @@ export function layout(house, library, people, year, seed) {
       }
     }
     const hz1 = back ? Math.min(zb, box.z1) : box.z1;
+    // the vestibule takes the strip's front on the principal floor, and nothing stands under it
+    if (vest && L <= P) hz0 = Math.max(hz0, vest.zEnd);
     const hallKind = l.kind === 'basement' ? 'cellar_passage' : l.kind === 'principal' ? 'reception_hall' : l.kind === 'attic' ? 'attic_hall' : 'stair_hall';
     const hp = clipMain({ x0: sx0, z0: hz0, x1: sx1, z1: hz1 }, L);
     if (!hp) return { reason: `no hall on level ${L}` };
     hallIds.set(L, room(`l${L}_hall`, L, hallKind, hp).id);
+    if (vest && L === P) {
+      const sunk = (r, ceil) => { r.sunk_m = vest.drop; r.ceiling.height_m = round(ceil); return r; };
+      const vp = clipMain({ x0: sx0, z0: box.z0, x1: sx1, z1: vest.zEnd }, L);
+      if (!vp) return { reason: 'no vestibule in the hall strip' };
+      const v = sunk(room(`l${L}_vestibule`, L, 'vestibule', vp), l.height_m - SLAB_M + vest.drop);
+      v.steps = { ...vest.steps, grade: 'reconstructed', sources: [] };
+      const c = round((sx0 + sx1) / 2);
+      portal('doorway', v.id, hallIds.get(L), [[c - DOOR_W / 2, vest.zEnd], [c + DOOR_W / 2, vest.zEnd]]);
+      if (vest.joint) {
+        // the entrance block: one room at the door's floor, under the block's own roof, opening
+        // through the main body's flank on the vestibule's landing
+        const ep = house.parts.find((q) => q.id === door.part);
+        const e = sunk(room(`l${L}_entry`, L, 'vestibule', ep.outline.map(([x, z]) => [round(x), round(z)]), ep.id), ep.top_m - ep.floors_m[0] - ROOF_M);
+        const [ja, jb] = vest.joint.edge;
+        const jz0 = Math.min(ja[1], jb[1]), jz1 = Math.max(ja[1], jb[1]);
+        const w = round(Math.min(DOOR_W, jz1 - jz0 - 0.06)), zc = round((jz0 + jz1) / 2);
+        portal('doorway', e.id, v.id, [[ja[0], round(zc - w / 2)], [ja[0], round(zc + w / 2)]], { head_m: round(Math.min(2.1, e.ceiling.height_m)) });
+      }
+    }
     const bath = rooms.find((r) => r.id === `l${L}_bath`);
     if (bath) portal('doorway', bath.id, hallIds.get(L), bath._door);
     if (back) {
@@ -467,7 +528,7 @@ export function layout(house, library, people, year, seed) {
   // Wings
   const wingRooms = [];
   for (const p of house.parts) {
-    if (p.id === 'main') continue;
+    if (p.id === 'main' || p.entrance) continue;
     for (const L of partLevels.get(p.id)) {
       const poly = p.outline.map(([x, z]) => [round(x), round(z)]);
       if (area(poly) < 2.5) { why.set(`${p.id}@${L}`, 'too small to stand in'); continue; }
@@ -640,7 +701,7 @@ export function layout(house, library, people, year, seed) {
       if (dropped.size && o.part !== 'main') { unanswered.push({ opening: o.i, why: `on a storey of ${o.part} no room stands in` }); continue; }
       return { reason: `no room on level ${o.L} stands behind opening ${o.i} (${o.component})` };
     }
-    const f = LV[o.L].floor_m;
+    const f = LV[o.L].floor_m - (r.sunk_m ?? 0);
     const extra = { sill_m: round(o.sill_m - f), head_m: round(o.head_m - f), state: o.portal === 'window' ? 'fixed' : 'closed', exterior: { side: `${o.part}|${o.wall}`, floor: o.L, bay: String(o.i) } };
     if (o.portal === 'street_door' && o.sill_m < f - 0.01) extra.steps_up_m = round(f - o.sill_m);
     portal(o.portal, r.id, 'outside', o.edge, extra);
@@ -673,7 +734,7 @@ export function layout(house, library, people, year, seed) {
       const count = Math.max(1, Math.round(area(r.polygon) * recipe.per_m2));
       const [cx, cz] = interiorPoint(r.polygon);
       const y = /chandelier|pendant|drop/.test(recipe.kind) ? r.ceiling.height_m - 0.6 : /bracket/.test(recipe.kind) ? 1.8 : 0.8;
-      for (let i = 0; i < count; i++) lamps.push({ id: `${r.id}_${recipe.kind}${i + 1}`, room: r.id, kind: recipe.kind, at: [round(cx), round(LV[r.level].floor_m + y), round(cz)], tags: recipe.tags });
+      for (let i = 0; i < count; i++) lamps.push({ id: `${r.id}_${recipe.kind}${i + 1}`, room: r.id, kind: recipe.kind, at: [round(cx), round(LV[r.level].floor_m - (r.sunk_m ?? 0) + y), round(cz)], tags: recipe.tags });
     }
   }
   for (const r of kept) { delete r._via; delete r._viaDoor; delete r._fixed; delete r._box; delete r._side; delete r._hallX; delete r._door; }

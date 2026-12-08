@@ -34,11 +34,10 @@ const census = (id) => [...inside.people, ...inside.care].filter((p) => p.home =
 }));
 
 // Houses the outside draws so that no plan can walk in, each with why (the test fails if
-// one of them plans, so the list cannot go stale).
-const NOT_AS_DRAWN = {
-  goodman_house_1612_prairie: 'its front door stands 1.15 m below the principal floor with its head 1.55 m above it: the vestibule and its inner flight between the two are not drawn',
-  sears_meeker_house_1815_prairie: 'its front door is drawn at grade on an entrance block beside the main body, off its walls: the block, its vestibule and the flight up to the principal floor are not drawn',
-};
+// one of them plans, so the list cannot go stale). Empty since 2026-12-08: Goodman (1612) and
+// Sears/Meeker (1815), whose front doors stand below the principal floor, open on a sunk
+// vestibule whose inner flight climbs the rest, as their records describe.
+const NOT_AS_DRAWN = {};
 
 const plans = new Map();
 for (const h of shells.houses) plans.set(h.id, generateMansionPlan(h, library, census(h.id), { sourceIds }));

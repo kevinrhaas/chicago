@@ -5,7 +5,7 @@
  "serves": [
   1904
  ],
- "note": "Room library for 1904 (T-4100): the rooms of a Prairie Avenue house (reception hall, parlor, library, dining room, butler's pantry, kitchen, back stair, bedrooms, nursery, bathrooms, servants' rooms, a basement's laundry, furnace room and cellar, and rooms under a mansard), planned by interiors/lib/mansion.mjs, and of a carriage house (stall, coach room, harness room, coachman's quarters), which no generator plans yet. Light is gas and electric together, both of the period, often in one combination fixture. Every kind is graded reconstructed: no source naming a room, a finish or a fixture in these houses has been read for it, so none is cited.",
+ "note": "Room library for 1904 (T-4100): the rooms of a Prairie Avenue house (reception hall, parlor, library, dining room, butler's pantry, kitchen, back stair, bedrooms, nursery, bathrooms, servants' rooms, a basement's laundry, furnace room and cellar, and rooms under a mansard), planned by interiors/lib/mansion.mjs, and of a carriage house (stall, coach room, harness room, feed room, hay loft, coachman's quarters), planned by interiors/lib/coach.mjs. Light is gas and electric together, both of the period, often in one combination fixture. Every kind is graded reconstructed: no source naming a room, a finish or a fixture in these houses has been read for it, so none is cited.",
  "grade": "reconstructed",
  "sources": [],
  "kinds": {
@@ -847,6 +847,101 @@
      "per_m2": 0.05
     }
    ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "vestibule": {
+   "label": "Vestibule",
+   "levels": "principal",
+   "area_m2": [
+    1.5,
+    20
+   ],
+   "min_width_m": 1.0,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "marble_tile",
+    "walls": "oak_panelling",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "door_mat",
+    "umbrella_stand"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_electric_pendant",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.1
+    }
+   ],
+   "note": "Between the street door and the hall: where the stoop stops short of the principal floor, its floor is the door's and an inner flight climbs the rest (T-4100).",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "feed_room": {
+   "label": "Feed room",
+   "levels": "carriage_house",
+   "area_m2": [
+    2,
+    14
+   ],
+   "min_width_m": 1.2,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "boarded_partitions",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "oat_bin",
+    "feed_box"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "hay_loft": {
+   "label": "Hay loft",
+   "levels": "carriage_house_upper",
+   "area_m2": [
+    6,
+    400
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "brick_or_boards",
+    "ceiling": "rafters"
+   },
+   "furnishing": [
+    "hay",
+    "straw",
+    "hay_chute"
+   ],
+   "lamps": [],
+   "note": "No light is lit in a hay loft; it is lit through its hatch and sash.",
    "grade": "reconstructed",
    "sources": []
   }
