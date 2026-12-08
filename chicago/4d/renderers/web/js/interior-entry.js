@@ -37,6 +37,10 @@
  *   - THE CROSSING. Stepping off the threshold into a room, the ease runs to 1 over EASE_S (a
  *     second): world.js setIndoor raises the exposure and lowers the sky's fill; stepping out,
  *     it runs back. Two uniforms a frame. No fade, no loading screen.
+ *   - THE ROOMS IN VIEW (T-4069). Every frame each prepared building is drawn only the room the
+ *     eye is in and the rooms seen from it through open portals (interiors/lib/cells.mjs; its
+ *     mesh is one part per room, assemble.mjs `cells`). From the street that is the rooms seen
+ *     through a street door whose leaf is off its frame, and none while every leaf is shut.
  *
  * What a frame of the crossing costs here is one walker step against a 0.05 m grid and the ease:
  * tools/test_interiors_door.mjs drives the crossing frame by frame and holds that work, at the
@@ -79,11 +83,12 @@ const MASK_PROUD_M = 0.02;
 export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'context/1871/kit.json', year = 1871 }) {
   const at = (p) => new URL(p, interiorsBase).href;
   const json = async (url) => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw Error(`${r.status} ${url}`); return r.json(); };
-  const [door, job, batched, kit, library] = await Promise.all([
+  const [door, job, batched, kit, library, cells] = await Promise.all([
     import(at('lib/door.mjs')), import(at('lib/entry-job.mjs')), import(at('lib/batched.mjs')),
     json(new URL(kitPath, dataBase).href), json(at(`library/rooms-${year}.json`)),
+    import(at('lib/cells.mjs')),   // T-4069: portal culling
   ]);
-  return { door, job, batched, kit, library };
+  return { door, job, batched, kit, library, cells };
 }
 
 /**
@@ -104,6 +109,7 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
   libs, ground = null, problems = [], prepare = null }) {
   const { door: D, batched: B, kit, library } = libs;
+  const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
   const run = prepare ?? libs.job.prepareOffThread;
   const templates = new Map(kit.templates.map((t) => [t.id, t]));
@@ -115,7 +121,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const crossing = D.createCrossing();
   let lastMix = 0;
   const census = { jobs: 0, installed: 0, released: 0, failed: 0, jobMs: [], installMs: [], scans: 0,
-    jobsInReach: 0, installsInReach: 0 };
+    jobsInReach: 0, installsInReach: 0,
+    // T-4069: the most entries (one per room and class; a GL without multi-draw issues one draw each) drawn in a frame
+    drawnMax: 0, cullMsMax: 0 };
   const up = new THREE.Vector3(0, 1, 0);
   const materials = new Map();
   const materialFor = (id) => {
@@ -238,6 +246,12 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const batches = B.toBatchedMeshes(THREE, res.mesh, materialFor);
     for (const b of batches) { b.renderOrder = ROOM_ORDER; b.castShadow = false; b.receiveShadow = true; group.add(b); }
     const entry = { id: r.id, r, res, frame, group, batches, doors: new Map(), things: [] };
+    // T-4069: the rooms as cells, and the portals between them; shown nothing until the first cull
+    if (C && res.mesh.classes.some((c) => c.cells)) {
+      entry.graph = C.cellGraph(res.plan);
+      for (const b of batches) B.drawRuns(b);   // neighbouring rooms in view drawn as one range
+      B.showRooms(batches, new Set());
+    }
     entry.walk = D.entryWalk(res, frame, { isOpen: (id) => entry.doors.get(id)?.isOpen() ?? false, ground });
     for (const d of res.bake.doors) hang(entry, d);
     group.updateMatrixWorld(true);
@@ -342,9 +356,34 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
 
   const now = () => (globalThis.performance?.now ? performance.now() : Date.now());
 
+  // --- T-4069: the rooms in view --------------------------------------------------------------
+  /** The eye where walker.js apply() puts the camera (its bob and step ease included). */
+  function eyeOf() {
+    const s = visitor();
+    return { e: s.e, n: s.n, y: (s.eyeY ?? s.groundY) + (s.bob ?? 0) + (s.flying ? 0 : (s.stepEase ?? 0)) };
+  }
+  /** Draw each prepared building's rooms in view from the eye, and no other. */
+  function cull() {
+    if (!C) return;
+    const t0 = now(), eye = eyeOf();
+    let drawn = 0;
+    for (const x of live()) {
+      if (!x.graph) continue;
+      const [px, pz] = D.toPlan(x.frame, eye.e, eye.n);
+      // a street door's leaf, drawn shut, closes it; every other portal is an opening
+      const shut = (id) => { const d = x.doors.get(id); return !!d && !(d.thing.swing > 0); };
+      x.view = C.visibleRooms(x.graph, { x: px, y: eye.y - x.frame.y, z: pz }, { shut });
+      drawn += B.showRooms(x.batches, x.view.rooms);
+    }
+    census.drawnMax = Math.max(census.drawnMax, drawn);
+    census.cullMsMax = Math.max(census.cullMsMax, now() - t0);
+  }
+
   return {
     census, entries, crossing, subsurface, footprints,
     get pending() { return pending?.promise ?? null; },
+    /** T-4069: draw the rooms in view now (update() does it every frame). */
+    cull,
     /** Read the town round the visitor now (the tests; update() does it on its own clock). */
     scan,
     /** One frame: choose and prepare, let go, and ease the crossing. */
@@ -369,6 +408,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       if (!s.flying) for (const x of live()) if (D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) { inside = true; break; }
       const mix = crossing.update(dt, inside);
       if (mix !== lastMix) { lastMix = mix; world?.setIndoor?.(mix); }
+      cull();
       return mix;
     },
     /** The street doors of the prepared buildings: { id (interact), building, portal, state, swing }. */

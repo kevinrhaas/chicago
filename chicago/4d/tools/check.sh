@@ -9748,6 +9748,11 @@ step "Every room kind is furnished by rule, routes walked clear, every piece gra
 # stands clear of the furniture; the sun through its panes falls in its rooms.
 step "Every window of the slice reads alike from the street and the room, its dressing clear (T-4071)" \
   node --test tools/test_interiors_windows.mjs
+# T-4074: every room is dressed (textiles, wall pieces, small objects, wear) from the dressing
+# kit: no bare room, the slice's anchor rooms in all four layers, every fitting graded and past
+# the anachronism gate, every route walked as the furnished plan walked it.
+step "Every room is dressed with textiles, wall pieces, small objects and wear, none bare (T-4074)" \
+  node --test tools/test_interiors_dress.mjs
 # T-4068: the door transition: a building prepared on a worker 40 m out, its stoop climbed, its
 # leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
 step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
@@ -9756,6 +9761,10 @@ step "From the street up the stoop, through the door and into the room, every fr
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
   node --test tools/test_interiors_1904.mjs
+# T-4069: portal culling: only the room the eye is in and the rooms seen through open portals are
+# drawn; no ray from the floors meets a room culled, and the draws stay under the I02 ceiling.
+step "Only the rooms seen through open portals are drawn, nothing in view culled, under the I02 ceiling (T-4069)" \
+  node --test tools/test_interiors_cells.mjs
 # T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \

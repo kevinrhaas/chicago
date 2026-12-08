@@ -124,7 +124,8 @@ export function prepareEntry({ building, template, library }) {
   if (!bake.doors.length) return { ok: false, building: building.id, errors: bake.notes };
   // a flight's profile carries its height function; what goes home from a worker is data only
   for (const f of bake.flights) { const { at, ...profile } = f.profile; f.profile = profile; }
-  const mesh = assembleInterior({ plan: g.plan, template: form, finishes: finishesOf(library) });
+  // T-4069: one part per room, so the page draws only the rooms in view (cells.mjs)
+  const mesh = assembleInterior({ plan: g.plan, template: form, finishes: finishesOf(library), cells: true });
   return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), ms: Date.now() - t0 };
 }
 export { transferablesOf, contextFrame, toPlan, toWorld };
