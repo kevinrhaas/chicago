@@ -42,6 +42,7 @@ building (GLB-CONTRACT.md: placement comes from the sidecar).
 | `stairs[]` | `id`, `from` and `to` {`level`, `room`}, `polygon` (the flight's outline, inside the room at its foot and the room at its head, where the well is cut), `width_m`, `risers`, `tread_m` |
 | `slots[]`, `lamps[]`, `fittings[]` | what stands in a room: `id`, `room`, `at`, and `tags`, which the anachronism gate reads |
 | `grade`, `sources` | on the plan and on every room, portal and stair: `attested`, `inferred` or `reconstructed`; anything above `reconstructed` names sources that resolve in `data/sources/` |
+| `evidence` | on a plan a source lifts: the `source`, the `reading` and `sheet` it was read from, the date the source `describes` beside the `scene` year, and what it read (T-4085) |
 
 **Portal kinds.** `doorway`, `archway`, `sliding_doors` and `open` join rooms on one level
 and can be walked through; `street_door` is walked in from outside; `window` and
@@ -170,6 +171,40 @@ entered and is not planned. Until T-4102 that was 1,218 low stables (door heads 
 1.58 m), 812 narrow industrial_sheds (loading doors drawn from 0.49 m), one warehouse and
 two factories; they are now drawn from size variants of their kits, and all 9,970 plan.
 With the houses above, all 59,045 of the town's buildings plan (2026-12-08).
+
+## The 1868-9 Sanborn sheets (T-4085)
+
+`interiors/lib/sanborn.mjs` lifts a generated 1871 interior from `reconstructed` to
+`inferred` where a registered sheet of D.A. Sanborn's 1868-9 insurance atlas
+(`sanborn_1868_9_chicago_insurance_map`) draws its building. Sheets 9, 10 and 14 are
+registered (T-4060); their footprints are read in `data/traces/sanborn_1868_9/inputs.json`
+and projected by `tools/register_sanborn_1868_9.py` into `readings.json`: 396 footprints,
+each with the storeys, construction (from the key's colours) and use the sheet prints. A
+footprint's outline is the block the sheet's solid walls close around one 1871 building's
+centre, read on the full-resolution scan; where the sheet leaves that point open (a street,
+a yard, the Court House square) there is no reading.
+
+A generated building whose centre falls inside a footprint is planned with the readings'
+index (`sanborn` on `generatePlan`, `generateHousePlan` and `generateWorksPlan`). Its plan
+is lifted only where the sheet agrees with the building the town draws: the same
+construction (brick or stone against the sheet's brick, which includes its stone fronts;
+timber against its frame), the same whole number of storeys, and a use the program draws (a
+stable for the works generator; a bakery or billiard hall for a shop block; none lettered
+for anything). The outside is not changed, so the interior must still fit it: a sheet that
+disagrees lifts nothing and is counted instead. A lifted plan names the atlas and carries
+`evidence` with the survey's date (1868-1869) beside the scene's (1871), so the reading is
+never presented as certain for 1871 and never lifts anything to `attested`. Its rooms,
+portals and stairs stay `reconstructed`, since an insurance map draws no partitions.
+
+The census (`tools/test_interiors_sanborn_lift.mjs`), 2026-12-08: 430 generated buildings
+stand inside a footprint, and 68 moved from reconstructed to inferred (commercial_3 15,
+commercial_4 29, commercial_5 22, brick_mansard 1, villa_hip 1). The rest stay
+reconstructed: 97 where the sheet shows more storeys than the town draws, 88 fewer, 79 frame
+where the town draws masonry (44 of them on sheet 14, south of Monroe), 78 with no storey figure
+legible, 12 with a half storey and 8 with a use the generators do not plan (two hotels,
+a theatre, the Tribune, an engine house, marble works and the Custom House). Whether the 1871 town's downtown exteriors should
+follow the sheets, so those interiors can follow them too, is the owner's to decide; this
+ticket changes no kit, lot or exterior.
 
 ## Rooms under the roof (T-4082)
 

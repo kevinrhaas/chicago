@@ -1867,7 +1867,7 @@
       "placement": "manifest",
       "write_mode": "(bare)",
       "measured": "2026-12-08",
-      "finding": "Reproduces: the bare command rewrote registration.json with no changed byte. The read-only check rejected a deliberately stale registration.json, and the bare command restored it byte-for-byte. readings.json is not written while no footprint is read.",
+      "finding": "Reproduces: the bare command rewrote registration.json with no changed byte. The read-only check rejected a deliberately stale registration.json, and the bare command restored it byte-for-byte. readings.json is not written while no footprint is read; since T-4085 (2026-12-08) sheets 9, 10 and 14 carry footprints and the bare command writes readings.json too, byte-for-byte what --check expects.",
       "placed": "It reads authored Sanborn 1868-9 pixel readings, the 1871 plan's streets and the 1871 sidecars' placements, none of them rebuilt by a manifest step; it sits with the 1933 Sanborn registration among the map readings."
     },
     "repair_ocr_turkish_alphabet.py": {
