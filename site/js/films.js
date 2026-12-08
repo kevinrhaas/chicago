@@ -58,12 +58,12 @@ window.CHICAGO_FILMS = {
     "1904-stoops": "1904-stoops.1e52cb1c.mp4",
     "1904-today-walk": "1904-today-walk.b6dec143.mp4",
     "1904-winter": "1904-winter.cf6103e1.mp4",
-    "hero": "hero.e600fd7c.mp4",
+    "hero": "hero.97e9a20c.mp4",
     "long-1812": "long-1812.ccaf6100.mp4",
     "long-1835": "long-1835.3dce3c8d.mp4",
     "long-1871": "long-1871.9551efae.mp4",
     "long-1904": "long-1904.64b6ea94.mp4",
     "long-walk": "long-walk.aafa384c.mp4",
-    "reel": "reel.81a83d3b.mp4"
+    "reel": "reel.548637e5.mp4"
   }
 };
