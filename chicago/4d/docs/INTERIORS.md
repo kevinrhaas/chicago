@@ -138,18 +138,15 @@ frame house, every kitchen and every chamber by an oil lamp.
 A side hall entered from the street needs a front door in a flank bay, which the outside
 does not draw; that plan waits for it. Rooms under the roof are below (T-4082).
 
-Two kinds of house cannot be planned as the outside draws them, and
-`tools/test_interiors_house.mjs` names them: most brick_rowhouses (566 of 768) are drawn
-with three storeys in walls of 6.6 to 7.7 m, under 2.5 m floor to floor, and four narrow
-villa_hips have a front door scaled to under 0.58 m. A street door may be as narrow as a
-narrow house front draws it (0.58 m; 0.59 m is the narrowest a timber_hip is drawn with).
-Every other house plans (2026-12-07).
+A house whose storeys are drawn under 2.5 m floor to floor, or whose front door is drawn
+under 0.58 m, cannot be planned, and `tools/test_interiors_house.mjs` would name it. Until
+T-4102 the outside drew 566 brick_rowhouses and four narrow villa_hips so; it now draws
+none, and every house plans (2026-12-08). A street door may be as narrow as a narrow house
+front draws it (0.58 m; 0.59 m is the narrowest a timber_hip is drawn with).
 
-A house's ground floor stands at grade, as its front door is drawn: the outside paints the
-door from the ground up, then builds a stoop or porch in front of it to a landing 0.34 to
-1.36 m high (`entrance()` in `generators/city_context_emit.py`). The landing and the door
-disagree outside, so the plan follows the door; raising the principal floor is an exterior
-change, and the back door has no steps drawn either way.
+A house's principal floor stands at its stoop's or porch's landing, 0.34 to 1.36 m up (T-4102,
+below): the outside draws the front door from the landing and the walls over a stone
+foundation, and steps up to the back door.
 
 ## Stables, sheds, warehouses and works (T-4084)
 
@@ -169,11 +166,10 @@ holds that.
 it answers whatever the outside draws, down to the 0.27 m windows of a narrow shed. A door
 a visitor walks through must be at least 0.58 m wide with a head of at least 1.9 m.
 Where the outside draws a building's doors smaller than that, the building cannot be
-entered and is not planned (2026-12-07): 1,218 low stables (eaves of 2.8 to 3.4 m, door
-heads drawn from 1.58 m), 812 narrow industrial_sheds (an 18 m template scaled to 5 to 6.5 m,
-loading doors drawn from 0.49 m), one warehouse and two factories. With the houses above,
-56,442 of the town's 59,045 buildings plan; the 2,603 that do not are all drawn too small
-to walk into.
+entered and is not planned. Until T-4102 that was 1,218 low stables (door heads drawn from
+1.58 m), 812 narrow industrial_sheds (loading doors drawn from 0.49 m), one warehouse and
+two factories; they are now drawn from size variants of their kits, and all 9,970 plan.
+With the houses above, all 59,045 of the town's buildings plan (2026-12-08).
 
 ## Rooms under the roof (T-4082)
 
@@ -198,19 +194,73 @@ height rather than the 0.3 m of a floor slab.
   or 0.8 m wide, along the ridge or across it, in any top-storey room but the parlor; in a
   hall it leaves a 0.9 m passage beside it. A door its foot would block slides along its
   wall, or is walled up where every room stays reachable without it.
-- **No room.** A flat roof has none. Nor has a roof drawn too low to stand in, under 2.25 m
-  at the ridge or without a strip 0.75 m wide under 2 m of clear (`roofTooLow()`); the plan
-  says why in `under_roof`. Where no room below holds the flight on any draw, the last draw
-  leaves the roof unfloored and says so; `tools/test_interiors_house.mjs` allows that for
-  under 1 % of a kit's roofs.
+- **No room.** A flat roof has none. Nor has a roof drawn too low to stand in (`roofTooLow()`):
+  under 2.25 m at the ridge, without a floor 0.5 m wide and 1.2 m² in all under 2.1 m of
+  clear (T-4102: the contract's least ceiling and least room, so a ridge just over 2.1 m
+  does not make a room), or without a strip 0.75 m wide under 2 m of clear for the flight.
+  The plan says why in `under_roof`, and it has no level under the roof and no flight up. A
+  wall across the roof stands only where both rooms keep such a floor. Where no room below
+  holds the flight on any draw, the last draw leaves the roof unfloored and says so;
+  `tools/test_interiors_house.mjs` allows that for under 1 % of a kit's roofs.
 
-Of the 38,979 houses that plan (2026-12-07), 21,230 have rooms under the roof: every
-timber_house, brick_mansard and villa_hip but two timber_houses, and about a third of
-the timber_cottages, timber_hips and brick_cottages. Twelve keep their roof unfloored for
-want of a room below to hold the flight (seven timber_hips, three timber_cottages, two
-timber_houses). The other 17,535 cottages and timber_hips are drawn with roofs too low to
-stand in: most under 2 m of clear over any strip 0.75 m wide, the rest under 2.25 m at the
-ridge. Raising them is an exterior change. The flat-roofed brick_rowhouse has none.
+Of the 39,549 houses (all of which plan, 2026-12-08), 25,979 have rooms under the roof:
+every timber_house, brick_mansard and villa_hip but one timber_house, every frame cottage
+drawn at one and a half storeys (below), and about a third of the other timber_cottages,
+timber_hips and brick_cottages. Four keep their roof unfloored for want of a room below to
+hold the flight (two timber_hips, one timber_cottage, one timber_house). The other 12,798
+(5,339 one-storey timber_cottages, 7,072 timber_hips and 387 brick_cottages) are drawn with
+roofs too low to stand in, and have no room or stair there. The flat-roofed brick_rowhouse
+has none.
+
+**Nothing too low to stand in (T-4102).** The owner, 2026-12-08: "nothing too low to stand in
+should be possible all buildings should be able to be walked into". `tools/test_interiors_house.mjs`
+(`tooLowToStand`) holds every planned house to the contract's least heights, read from the
+roof as drawn where a room is under it: every storey 2.1 m clear, every room a 2.1 m ceiling
+and, under the roof, a floor 0.5 m wide and 1.2 m² under 2.1 m of clear; every walked
+doorway a 1.9 m head, with that much roof over both jambs; every flight 2.0 m of roof over
+the whole of its outline, where it lands.
+
+## Drawn to be entered (T-4102)
+
+The outside (`generators/city_context_emit.py`, `data/context/1871/kit-recipe.json`) now
+draws every building so its plan can be walked:
+
+- **Size variants.** A kit may carry `variants`: a full template used for the buildings
+  under a bound (`eave_below_m` or `width_below_m`), or on a share of the kit's buildings
+  chosen by id (`share_by_id`, the cottages of one and a half storeys below), the first that fits. The renderer,
+  the street furniture laying and the planners pick it by the same rule (`formOf()` in
+  `interiors/lib/exterior.mjs`). Low stables (eave under 3.6 m) are drawn from a 3.1 m
+  stable; brick_rowhouses under 10 m from a two-storey house over a raised basement;
+  narrow villa_hips (under 8 m) with three bays; narrow industrial_sheds (under 9 m) with
+  two bays, and narrow warehouses and factories (under 12 m) with two and three. Each
+  keeps its footprint, its height and its roof as drawn before.
+- **The landing.** A house's storeys run from its stoop's or porch's landing to the eave,
+  over a stone foundation band, so the front door opens off the landing and the principal
+  floor follows it. A back landing with steps is drawn at the back door. The timber_hip's
+  landing is now 0.34 m, as its stoop was drawn.
+- **Door heads.** A ground-storey door or loading door in a short storey is shown from
+  lower in its cell, so its leaf is never drawn under the head the plan answers (2.45 m
+  for a door, 2.6 m for a loading door, or less where the storey is lower), and never
+  under 1.9 m. The cell's fanlight is a little shorter for every door.
+
+`tools/test_interiors_plan.mjs` builds each variant's mesh and checks the door heads, the
+landing and the variant rule against the port.
+
+**Cottages of one and a half storeys.** The Commission on Chicago Landmarks says the city's
+worker's cottages "could be either one or one-and-a-half stories", the half-storey lit by a
+window in the front gable (Claremont Cottage District report, pp. 17-18; Martin Schnitzius
+Cottage report, p. 9). The owner, 2026-12-08: "Yes cottages at one and a half are ok". No
+source in the repo gives the share, so the two are drawn equally often: the timber_cottage
+kit's `half` variant (`data/context/1871/kit-recipe.json`, `when: {share_by_id: 0.5}`) takes
+the cottages whose id falls in the lower half (`idShare()` in `interiors/lib/exterior.mjs`:
+FNV-1a over `share:` and the id, over 2^32; city-context.js, the street furniture and
+`tools/kit_street_view.py` compute the same). It keeps the walls and draws a 45-degree gable
+(rise 3.9 m at the template's size, 2.6 m before) with a window in the front gable
+(`gableWindows()`), which the garret answers. 7,776 of the 15,904 frame cottages are drawn
+so, and every one has a garret; a cottage that must floor its half storey lays its middle
+rooms two bays long after half its draws, so the flight up fits. The timber_hip is a
+two-storey house whose Italianate roof is low-pitched, and the brick cottage is not a frame
+cottage, so neither changed: where their roofs are too low, they have no room under them.
 
 ## The 1835 town and the 1812 fort and settlement (T-4099)
 

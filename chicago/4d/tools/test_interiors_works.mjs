@@ -6,7 +6,8 @@
 // printed. A building whose outside draws a walk-in door too small to walk through (under
 // 0.58 m wide, as a narrow shed's scaled loading doors are, or under 1.9 m high, as a low
 // stable's are) cannot be entered and is not planned; the test names those and fails on
-// any other failure.
+// any other failure. Since T-4102 the outside draws none such: low stables and narrow
+// sheds, warehouses and works are drawn from size variants of their kits, and every one plans.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ import { generateWorksPlan, plans } from '../interiors/lib/works.mjs';
 import { plans as shopPlans } from '../interiors/lib/generate.mjs';
 import { plans as housePlans } from '../interiors/lib/house.mjs';
 import { validatePlan, PORTALS } from '../interiors/lib/plan.mjs';
-import { exteriorOpenings, levels as storeyLevels } from '../interiors/lib/exterior.mjs';
+import { formOf, exteriorOpenings, levels as storeyLevels } from '../interiors/lib/exterior.mjs';
 import { anachronisms } from '../interiors/lib/anachronism.mjs';
 import { contains } from '../interiors/lib/geometry.mjs';
 
@@ -33,6 +34,7 @@ const WORKS = ['stable', 'industrial_shed', 'warehouse', 'factory'];
 
 /** Why the outside, as drawn, leaves no way in; null when it does not. */
 function drawnUnenterable(t, b) {
+  t = formOf(t, b);
   const lv = storeyLevels(t, b.eave_m);
   if (lv.some((z, i) => i > 0 && z - lv[i - 1] < 2.5)) return 'storeys drawn under 2.5 m';
   const ex = exteriorOpenings(t, { width_m: b.width_m, depth_m: b.depth_m, eave_m: b.eave_m });
@@ -53,8 +55,9 @@ test('every kit is planned by exactly one generator', () => {
 
 test('a storeyed building climbs by an open stair, one flight a storey, none over another', () => {
   for (const id of ['warehouse', 'factory']) {
-    const t = template(id);
+    const kitT = template(id);
     for (const b of buildings.filter((x) => x.kit === id).slice(0, 60)) {
+      const t = formOf(kitT, b);   // T-4102: the size variant the town draws it with
       const r = generateWorksPlan(b, t, library);
       if (!r.ok) continue;
       assert.equal(r.plan.stairs.length, t.storeys - 1, b.id);
@@ -79,11 +82,12 @@ test('a frame stable is drawn as a stable or a workshop, the same one every time
 test('every stable, shed, warehouse and works of 1871 that can be entered is planned', () => {
   const report = [];
   for (const id of WORKS) {
-    const t = template(id);
+    const kitT = template(id);
     const bs = buildings.filter((b) => b.kit === id);
     let ok = 0;
     const drawn = new Map();
     for (const b of bs) {
+      const t = formOf(kitT, b);   // T-4102: the size variant the town draws it with
       const r = generateWorksPlan(b, t, library, { sourceIds });
       if (!r.ok) {
         const why = drawnUnenterable(t, b);

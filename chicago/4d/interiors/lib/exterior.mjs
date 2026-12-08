@@ -46,13 +46,66 @@ export function bayKind(t, side, floor, bay, cols) {
   return fam === 'timber' ? 'window2' : 'window';
 }
 
-/** Floor levels (metres above the base) for a building of eave height h. */
+// T-4102: a house's principal floor stands at its stoop's or porch's landing, and its storeys
+// run from there to the eave (LANDING and landing() in generators/city_context_emit.py, template
+// metres, scaled with the building). Shops, warehouses and works stand at grade.
+export const LANDING = {
+  brick_rowhouse: 1.36, brick_mansard: 1.19, villa_hip: 1.02, brick_cottage: 0.51,
+  timber_cottage: 0.34, timber_house: 0.51, timber_hip: 0.34,
+};
+export function landing(t) {
+  if (t.shop || t.warehouse || t.factory) return 0;
+  return LANDING[t.id] ?? 0.34;
+}
+
+/** Floor levels (metres above the base) for a building of eave height h: the principal
+ *  floor first (at the landing), then each storey's, up to the eave (storey_levels). */
 export function levels(t, eave_m) {
   const bands = storeyBands(t);
   const sum = bands.reduce((a, b) => a + b, 0);
-  const out = [0];
-  for (const b of bands) out.push(out[out.length - 1] + (eave_m * b) / sum);
+  const base = landing(t) * eave_m / t.eave_m;
+  const out = [base];
+  for (const b of bands) out.push(out[out.length - 1] + ((eave_m - base) * b) / sum);
   return out;
+}
+
+/**
+ * T-4102: the template form the town draws a building with: the first of the template's size
+ * variants (kit.json `variants`) whose `when` bounds the building is under, else the template
+ * itself. city-context.js chooses the same way.
+ */
+const WHEN = { eave_below_m: 'eave_m', width_below_m: 'width_m' };
+export function formOf(t, b) {
+  for (const v of t?.variants ?? []) {
+    if (Object.entries(v.when ?? {}).every(([k, x]) => (k === 'share_by_id' ? idShare(b?.id) < x : b[WHEN[k]] < x))) return v;
+  }
+  return t;
+}
+
+/**
+ * T-4102: where a building's id falls in [0, 1), for a variant drawn on a share of a kit's
+ * buildings (`when: {share_by_id}`): FNV-1a over `share:` and the id, over 2^32. The same id
+ * always falls in the same place; city-context.js, tools/lay_1871_street_furniture.py and
+ * tools/kit_street_view.py compute it the same way. A building with no id is in no share.
+ */
+export function idShare(id) {
+  if (typeof id !== 'string') return 1;
+  const s = `share:${id}`;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0) / 4294967296;
+}
+
+// T-4102: a walked door's leaf in its atlas cell (DOOR_CELL in city_context_emit.py): the face
+// of a door bay shows the cell from lower down where its storey is too short for the leaf to
+// reach the door's head, no lower than the frame's top; this is the head it then draws.
+const DOOR_CELL = {
+  door: { frame_top: 0.24 - 4 / 128, leaf_top: 0.24 + 1 / 8 },
+  loading: { frame_top: 0.22 - 4 / 128, leaf_top: 0.22 + 1 / 8 },
+};
+export function drawnHead(kind, head, storey) {
+  const c = DOOR_CELL[kind];
+  return Math.min(head, storey * (1 - c.leaf_top) / (1 - c.frame_top));
 }
 
 // Opening sizes inside each bay at the template's own size: width (m), sill and head above
@@ -102,7 +155,9 @@ export function exteriorOpenings(t, { width_m, depth_m, eave_m, attached = false
           [p[0] + (q[0] - p[0]) * (1 - f), p[1] + (q[1] - p[1]) * (1 - f)],
         ].map(([x, z]) => [round(x * sx), round(z * sz)]);
         const blind = attached && side >= 2;
-        const head = storefront ? storey - 0.4 : (size.head ?? Math.min(storey - 0.45, 3.6));
+        const head = storefront ? storey - 0.4
+          : (floor === 0 && DOOR_CELL[kind] && !t.shop) ? drawnHead(kind, size.head, storey)
+            : (size.head ?? Math.min(storey - 0.45, 3.6));
         out.push({
           side, floor, bay, kind: blind ? 'blind' : kind,
           portal: blind ? 'blind' : size.portal,
@@ -148,6 +203,19 @@ export function roofHeight(t, { width_m, depth_m, eave_m } = {}) {
   return null;
 }
 
+/**
+ * T-4102: the window in the front gable of a cottage of one and a half storeys (a form with
+ * `gable_window`), which lights its half storey, as build_mesh draws it: a face standing
+ * GABLE_WINDOW_OUT_M proud of the gable, boxed as a dormer is, in the template frame.
+ */
+const GABLE_WINDOW = { half_w: 0.65, y: [0.35, 2.05] };
+const GABLE_WINDOW_OUT_M = 0.03;
+export function gableWindows(t) {
+  if (!t.gable_window || t.roof !== 'gable') return [];
+  const z = -t.depth_m / 2 - GABLE_WINDOW_OUT_M;
+  return [{ x: [-GABLE_WINDOW.half_w, GABLE_WINDOW.half_w], y: [t.eave_m + GABLE_WINDOW.y[0], t.eave_m + GABLE_WINDOW.y[1]], z: [z, z] }];
+}
+
 /** A mansard's two front dormers as build_mesh draws them: boxes in the template frame. */
 export function dormers(t) {
   if (t.roof !== 'mansard') return [];
@@ -161,18 +229,19 @@ export function dormers(t) {
 const GLASS = { x: [0.29, 0.71], top: 0.20, bottom: 0.78 };
 
 /**
- * The openings drawn in the roof: a mansard's dormer windows, each answered from the room
- * under the roof (storey `t.storeys`). The dormer stands 0.22 m proud of the front wall as
- * drawn; its window is placed in the wall line, where the room under it meets the front.
+ * The openings drawn in the roof: a mansard's dormer windows and a cottage's gable window
+ * (T-4102), each answered from the room under the roof (storey `t.storeys`). The dormer stands
+ * 0.22 m proud of the front wall as drawn; its window is placed in the wall line, where the
+ * room under it meets the front.
  */
 export function roofOpenings(t, { width_m, depth_m, eave_m } = {}) {
   const sx = (width_m ?? t.width_m) / t.width_m, sy = (eave_m ?? t.eave_m) / t.eave_m;
   const zf = round(-(depth_m ?? t.depth_m) / 2);
-  return dormers(t).map((dm, bay) => {
+  return [...dormers(t), ...gableWindows(t)].map((dm, bay) => {
     const fw = dm.x[1] - dm.x[0], fh = dm.y[1] - dm.y[0];
     const xa = dm.x[0] + fw * GLASS.x[0], xb = dm.x[0] + fw * GLASS.x[1];
     return {
-      side: 0, floor: t.storeys, bay, kind: 'dormer', portal: 'window',
+      side: 0, floor: t.storeys, bay, kind: t.roof === 'mansard' ? 'dormer' : 'gable_window', portal: 'window',
       edge: [[round(xa * sx), zf], [round(xb * sx), zf]],
       sill_m: round((dm.y[1] - fh * GLASS.bottom - t.eave_m) * sy),
       head_m: round((dm.y[1] - fh * GLASS.top - t.eave_m) * sy),
