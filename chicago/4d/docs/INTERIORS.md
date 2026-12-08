@@ -673,3 +673,48 @@ No frame has been captured or scored yet: the interiors are not drawn in the tow
 can be walked (T-4067), and the scored pass is T-4075's. A pose gives `local_e`, `local_n` and a
 compass yaw as `tools/critic_shots.mjs` stands its sweep stations, and the eye's height above the
 building's base, for a walker that stands on interior floors.
+
+## Portal culling (T-4069)
+
+The ticket: "Draw the current room and rooms seen through open portals; a building is one
+walkable space and rooms are cells for drawing and lighting." `interiors/lib/cells.mjs` turns a
+plan into cells, one a room, joined by every portal that can be seen through (doorways,
+archways, sliding doors, open bays and windows between two rooms) and by each flight's well;
+`visibleRooms` answers the rooms seen from the eye.
+
+- **The test.** From the eye's point, each portal is the arc of plan directions through it, the
+  plan distances at which they pass it and the slopes that meet it between its sill and head (a
+  well: between the ceiling below and the floor above, the slab taken as 0.4 m). A room is seen
+  along the directions and slopes that pass every portal on the way, each portal no nearer than
+  the one before. A straight sightline meets each opening in that order at a height inside it,
+  so no room in view is culled; the ranges are taken whole across each portal, so a few rooms
+  out of view may be drawn. A portal within 0.35 m of the eye (in plan and height: a visitor in
+  a doorway, on a flight) opens every way, and both its rooms are the eye's. An eye in the
+  building but in no room is drawn every room; a plan of several parts (T-4108) is drawn whole
+  until its parts share one frame here.
+- **From the street.** Only an open street door shows a room (the town paints its windows); a
+  door whose leaf is shut is a wall, so from the street a building whose doors are shut draws no
+  room at all. Every other portal is drawn as an opening (no leaf hangs in it), so it is open.
+- **What is drawn.** `assembleInterior(..., cells: true)` makes each class's parts a level's rooms
+  rather than its levels (a flight and its well's slab are its foot room's), with `cells` naming
+  each part's room; `door.mjs prepareEntry` asks for it. `batched.mjs showRooms` hides the rooms
+  out of view, and `drawRuns` draws the rooms in view that lie next to each other in the buffer
+  as one range, so a GL without multi-draw issues one draw a run, not one a room; three's
+  per-part frustum test, which would break the runs, is off. `heldIn` keeps the slots, lamps and
+  fittings (T-4073) of the rooms in view, so whatever a room holds is drawn and lit with it.
+- **The page.** `interior-entry.js` culls every prepared building each frame from where
+  `walker.js apply()` puts the eye.
+
+`tools/test_interiors_cells.mjs`, 2026-12-08: from 490 eyes on the floors of 35 buildings (two of
+every 1871 kit and the slice), 181,608 rays through every portal and well and all round meet,
+first, a room drawn; from the street, rays through each of 104 open street doors do too; 1,008
+doorways, 10 archways and 74 sliding doors are each seen through both ways. From every 0.4 m of
+floor of six buildings of every kit and all 59 commercial_6 blocks, the vendored three issues at
+most 35 draws for the rooms in view (a commercial_6 standing in its dog-leg stair hall, seeing up
+and down all six storeys; a mean of 2 to 9 a kit), against the I02 ceiling of 60, and at most one
+a class, seven, with multi-draw. The cull and its draw lists take about 15 µs a building at the
+median and 60 µs at the 99th percentile, about 0.24 ms at the phone stand-in's 4x throttle against
+the frame governor's 18.3 ms. Drawn whole, a building is one range a class (six draws); culled, it
+draws more ranges but on average 18 % of a commercial_6's triangles (23 to 78 % in the other kits
+of more than one room), and those are what furniture, textures and lamps will multiply. The GPU's
+share is not measured here (no browser).
