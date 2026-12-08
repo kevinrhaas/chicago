@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3638, ts: '2026-12-08T02:59:53.475Z', date: 'Dec 7, 2026, 8:59 PM CT', title: 'The public site catches up with the app', kind: 'change',
+    items: [
+      '1871 is The Great Fire on every page, with its jaunts in the catalogue.',
+      'New films: lakefront trains, the helm, the 1812 battle, the firemen, snow and night.',
+      'New pictures of the character creator, weather, map ring, Guide me and the papers.',
+    ] },
   { v: 3637, ts: '2026-12-08T02:44:55.971Z', date: 'Dec 7, 2026, 8:44 PM CT', title: 'Interact always opens the list of what is nearby', kind: 'change',
     items: [
       'R opens the Nearby list every time; a thing with one action reads as it, like Mount saddle horse.',
