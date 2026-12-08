@@ -120,10 +120,23 @@ export const ANIMATE_M = 70;
  * are staggered by their id, so a crowd's posing is spread over the frames, not bunched.
  */
 export const ANIMATE_STRIDE_M = Object.freeze([Object.freeze([30, 2]), Object.freeze([50, 3])]);
+/**
+ * T-4106 (the owner, 2026-12-07: "frame rate should be higher"). Both distances above, the
+ * stride's and CLOTH_HANDS_M, are pixel bounds: where a person is so many pixels tall, where a
+ * finger is under one. A weak computer on Fast pacing draws its frames at the governor's scale
+ * (0.55 of the Sharpness ratio moving, 0.67 still), so a person reaches those pixel sizes that
+ * much nearer: the bounds are multiplied by this, which main.js sets each frame from the
+ * governor (1 everywhere else, and for every capture, which the governor draws at 1). Measured
+ * on the owner's UHD 630 test PC in 1812 by the fort, fast walk, alternating in one page: the
+ * people's update 14.4 to about 8-10 ms a frame. Every figure is still drawn, placed and moved
+ * every frame; only its pose is taken less often, as past 30 m before.
+ */
+let pixelScale = 1;
+export function setHumanPixelScale(s) { pixelScale = Number.isFinite(s) && s > 0 && s < 1 ? s : 1; }
 /** Frames between poses at `distance` metres (1 = every frame). */
 export function animateEvery(distance) {
   let every = 1;
-  for (const [m, n] of ANIMATE_STRIDE_M) if (distance >= m) every = n;
+  for (const [m, n] of ANIMATE_STRIDE_M) if (distance >= m * pixelScale) every = n;
   return every;
 }
 export const DRAW_M = 140;
@@ -2356,7 +2369,7 @@ export class HumanActor {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
         this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands(),
-          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M ? this.skirt.depth : null, grasp: this.distance < CLOTH_HANDS_M });
+          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M * pixelScale ? this.skirt.depth : null, grasp: this.distance < CLOTH_HANDS_M * pixelScale });
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
       if (this.taskState?.kind) this.placeTaskThings(clipDt);
