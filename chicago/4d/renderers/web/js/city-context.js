@@ -4,6 +4,7 @@
  * Distance changes only the GLB tier, keeping every district and roof silhouette.
  */
 import * as THREE from 'three';
+import { onesAttribute } from './shared-ones.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { compactStreams } from './compact-streams.js';
@@ -871,6 +872,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     infrastructureMeshes.splice(i,1,...made);
   }
   out.census.infrastructureMeshes=infrastructureMeshes.length;
+  // The owner's iPhone, 2026-12-08 (1871 over the phone's memory): the streets, walks, kerbs,
+  // crossings, bridges and viaduct are drawn and walked by their data (floors, decks), never read
+  // back: no pick raycasts them and the fire burns none of them (city-fire.js reads the near, far
+  // and detail tiers only). A phone lets their page copies go once uploaded, as it does the
+  // rest of a layer's (upload-release.js); the bounds it culls by are kept.
+  for (const m of infrastructureMeshes) m.geometry.userData.releaseKeep=[];
   // T-4001: the thin edges `light` draws only near the eye (update, below)
   const edgeMeshes=infrastructureMeshes.filter(m=>(m.userData.layers ?? []).length && m.userData.layers.every(l=>LIGHT_EDGE_LAYERS.has(l)));
   for (const m of edgeMeshes) if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
@@ -1282,7 +1289,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
       geometry.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));
       geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-      geometry.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
+      geometry.setAttribute('_confidence',onesAttribute(p.length/3));
       geometry.setIndex(idx); geometry.computeBoundingSphere(); geometry.computeBoundingBox();
       geometries.add(geometry);
       const mesh=new THREE.Mesh(geometry,walkMaterial);
@@ -1293,6 +1300,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // differently, so where they overlap the walk's own boards always show.
       mesh.renderOrder=STREET_DECAL_ORDER.walks-APRON_BEFORE_WALK;
       mesh.userData={layer:'infrastructure',confidence:'reconstructed',triangles:idx.length/3};
+      geometry.userData.releaseKeep=[];   // drawn, never read back (see the streets' note above)
       apronMeshes.push(mesh); group.add(mesh);
     }
   }
