@@ -449,8 +449,8 @@ copy of the plan. The same plan gives the same bytes on either path.
   0.3 m beyond or beside both its foot and its head), that way is drawn; the contract still
   names no foot (see "Walking a plan").
 
-**The budget.** T-4056 has not priced I02 yet; until it does, its starting proposal is the
-budget: at most 60 draw calls inside and 25 MiB for one building.
+**The budget.** T-4056 priced it (see "The ceilings" below; `tools/memory_ceilings.json`
+`interiors`): at most 60 draw calls inside and 25 MiB for one building, the phone's tier.
 `tools/test_interiors_assemble.mjs` assembles the slice building (T-4075 names no building;
 `context1871_core_0108_006_n_r03`, a three-storey attached commercial_3 on the north side of
 Lake Street between State and Dearborn, stands for it), every other shop block fronting Lake
@@ -1063,3 +1063,38 @@ stand-in's 4x throttle, against the frame governor's 18.3 ms. The test has no br
 bytes are counted as resident-estimate.js counts them, the decode is the JPEG's own size, and the
 phone's real heap and the GPU's own saving are not measured here. A painted sign page (a canvas)
 is not let go: there is nothing to make it again from.
+
+## The ceilings (T-4056)
+
+What one walkable interior may cost, per 1871 device tier, before any interior ships. The
+numbers and their argument are `tools/memory_ceilings.json` `interiors`; the rendering side is
+RENDERING.md "Interior ceilings (T-4056)". The device's 1871 total stays the memory gate's:
+these ceilings fit under it or they say by how much they do not.
+
+| tier | one building | shared kit | draws inside | triangles inside |
+|---|---|---|---|---|
+| phone (light) | 25 MiB | 40 MiB | 60 | 150,000 |
+| Chromebook, shared | 25 MiB | 40 MiB | 60 | 300,000 |
+| desktop | 25 MiB | 80 MiB | 60 | 500,000 |
+
+Two buildings are held at once (interior-entry.js `HELD`: the one walked and the next), and the
+kit is resident before a door opens, so outside = street + 2 x building + kit.
+
+**Modelled** (Node, `tools/test_interiors_ceilings.mjs`, every kit's largest building installed
+and lit by the page's own module): the slice building holds 5.2 MiB empty, 3.4 of it the walk
+grid; the largest, a commercial_6, 23.0 MiB, 17.7 of it the walk grid (0.05 m cells, about 11
+bytes a cell a level), and 24,576 triangles. The kit's textures (T-4063) are 14.0 M texels: 14.0
+MiB block-compressed, 3.5 at Light; the image fallback (RGBA8, no block format or `?ktx2=0`) is
+56.0 MiB at Full, over the Chromebook's and shared's 40.
+
+**Measured** (a browser, `tools/measure_interior_memory.mjs --gate`, the same GL meter as
+`measure_memory.mjs`): the slice at 390 x 780 and 1280 x 800, with and without `?interiors=1`,
+at the street stand, the open door, each critic anchor and out again. CI's frame-time workflow
+runs it (job `interior-memory`) and its readings go to `docs/measurements/T-4056-interior-*.json`.
+
+**They do not fit.** On the PR 2779 readings no 1871 tier holds two buildings and the kit under
+its own ceiling: short by 84 MiB on the phone, 76 on the Chromebook, 88 shared and 317 on the
+desktop (which already reads 187 over). Even empty, the phone cannot: its headroom is 2.3 to 6.3
+MiB and the slice alone is 5.2. Raising a device ceiling is the owner's call, and the question is
+recorded in `memory_ceilings.json` `interiors.question`. The first saving either way is a compact
+walk grid.

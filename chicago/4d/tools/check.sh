@@ -9774,6 +9774,11 @@ step "Interior light from a probe grid, lamps and reflection probes; no clipped 
 # them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
 step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \
   node --test tools/test_interiors_outlook.mjs
+# T-4056: one walkable interior's ceilings per 1871 device tier (memory_ceilings.json `interiors`):
+# every kit's largest building, installed and lit, under its building and triangle ceilings, the
+# kit's textures under the kit's, the fit onto the street's reading argued, the browser reading held.
+step "One walkable interior is priced per 1871 tier: building, kit, draws and triangles (T-4056)" \
+  node --test tools/test_interiors_ceilings.mjs
 # T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \
