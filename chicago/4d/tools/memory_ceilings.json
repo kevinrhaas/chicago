@@ -922,7 +922,52 @@
       "empty_fit": "Even empty (no furniture, no dressing), the phone cannot hold one: its headroom under 925 MiB is 6.3 MiB on the PR 2779 spawn reading and 2.3 on the CI reading of 2026-12-08 (922.7). The slice alone is 5.2 MiB and the kit's textures at Light 3.5; two commercial_6 buildings held are 46.0 and the kit 3.5. On the Chromebook (14.0 MiB under 1275) the slice and the kit fit, two of the largest do not; shared (1.9) and desktop (already 187 over) hold none.",
       "note": "T-4072's 1.34 MiB for two buildings counted the light alone; the walk grid T-4067 bakes at 0.05 m cells (about 11 bytes a cell a level) is three quarters and more of an empty building: 3.4 MiB of the slice's 5.2, 17.7 of a commercial_6's 23.0."
     },
-    "measured": {},
+    "measured": {
+      "mobile": {
+        "reading": "docs/measurements/T-4056-interior-mobile.json",
+        "on": "2026-12-09",
+        "how": "tools/measure_interior_memory.mjs --gate --only mobile on CI (frame-time workflow, job interior-memory, run 48193400156, commit b45e0020f): /1871/ at 390 x 780 dpr 3, booted with ?interiors=1 and again without (the control); after two forced GCs and as it stands.",
+        "slice_bytes": 7763968,
+        "held_bytes": 19181568,
+        "draws_inside_max": 37,
+        "triangles_inside_max": 29324,
+        "spawn_mb": {
+          "with": 942.5,
+          "without": 926.7
+        },
+        "street_mb": {
+          "with": 1011.2,
+          "without": 952.2
+        },
+        "inside_max_mb": {
+          "after_gc": 1052.4,
+          "as_it_stands": 1075.5
+        },
+        "note": "Measured, empty. At the street stand the switch costs 59.0 MiB after GC (two buildings held, 18.3 MiB of them, the libraries, the worker's results and the light); inside reads at most 1,052.4 after GC, 127.4 over the phone's 925, against the control's own 952.2 at the street stand (27.2 over without any interior). The page plans the slice as commercial_5 (24 rooms, 7.4 MiB); the Node model reads the context's commercial_3 (5.2 MiB). Which kit the page should give it is not checked here."
+      },
+      "desktop": {
+        "reading": "docs/measurements/T-4056-interior-desktop.json",
+        "on": "2026-12-09",
+        "partial": true,
+        "how": "tools/measure_interior_memory.mjs --gate --only desktop on CI (run 48193400156, commit b45e0020f): /1871/ at 1280 x 800, booted with ?interiors=1. PARTIAL: software GL at Full took 355 s to prepare the slice and ~5 min an anchor, and the job's 60-minute limit cancelled it after 5 of 9 anchors, before the control boot; the job's limit is now 150 minutes.",
+        "slice_bytes": 7763968,
+        "held_bytes": 19181568,
+        "draws_inside_max": 33,
+        "triangles_inside_max": 11952,
+        "spawn_mb": {
+          "with": 1918.0,
+          "without_same_run_memory_job": 1862.2
+        },
+        "street_mb": {
+          "with": 2089.3
+        },
+        "inside_max_mb": {
+          "after_gc": 2223.6,
+          "as_it_stands": 2231.5
+        },
+        "note": "The same slice and held pair as the phone (7.4 and 18.3 MiB: no LOD). Inside reads at most 2,223.6 MiB after GC over the first five anchors, 548.6 over the desktop's 1,675, which the street alone already overruns (1,862.2 in the same run's memory job)."
+      }
+    },
     "tiers": {
       "mobile": {
         "tier": "light",
@@ -1005,6 +1050,6 @@
         "why": "A desktop at Full. The building is the phone's. Kit 80 MiB: every mip and the RGBA8 fallback (56 MiB) with room for the models. Triangles 500,000: 10 % of 1871's Full ceiling (5,015,000, T-3971)."
       }
     },
-    "question": "No 1871 tier holds a walkable interior under its existing ceiling, even an empty one on the phone. Raise each 1871 device ceiling by an interiors allowance (two held buildings plus the kit: phone +90 MiB to 1,015, Chromebook +80 to 1,355, shared +90 to 1,365, desktop to be set with its own overrun), or keep the ceilings and hold ?interiors=1 off until the street gives the room back (T-4070 lets a phone's street pictures go only inside, 0 to 12.9 MiB, and outside, where both buildings and the kit are held, nothing)? Either way a compact walk grid (three quarters of an empty building) is the first saving."
+    "question": "No 1871 tier holds a walkable interior under its existing ceiling, even an empty one on the phone. Raise each 1871 device ceiling by an interiors allowance (two held buildings plus the kit, modelled: phone +90 MiB to 1,015, though the phone measured 1,052 MiB inside, empty, after GC, Chromebook +80 to 1,355, shared +90 to 1,365, desktop to be set with its own overrun), or keep the ceilings and hold ?interiors=1 off until the street gives the room back (T-4070 lets a phone's street pictures go only inside, 0 to 12.9 MiB, and outside, where both buildings and the kit are held, nothing)? Either way a compact walk grid (three quarters of an empty building) is the first saving."
   }
 }

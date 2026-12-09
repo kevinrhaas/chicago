@@ -1091,6 +1091,13 @@ MiB block-compressed, 3.5 at Light; the image fallback (RGBA8, no block format o
 `measure_memory.mjs`): the slice at 390 x 780 and 1280 x 800, with and without `?interiors=1`,
 at the street stand, the open door, each critic anchor and out again. CI's frame-time workflow
 runs it (job `interior-memory`) and its readings go to `docs/measurements/T-4056-interior-*.json`.
+On the phone (2026-12-09): the slice 7.4 MiB as the page plans it (commercial_5, 24 rooms), two
+held 18.3; at most 37 draws and 29,324 triangles of its own inside; every anchor stood in its
+room. The switch costs 59.0 MiB at the street stand after GC (1,011.2 against the control's
+952.2), and inside reads at most 1,052.4 after GC, 1,075.5 as it stands, against the phone's 925.
+On the desktop the reading is partial: the job's limit cancelled it after five of nine anchors
+(now 150 minutes). The same slice and pair (no LOD); at most 33 draws and 11,952 triangles of its
+own; 2,223.6 MiB inside after GC, against 1,675 the street alone already overruns (1,862.2).
 
 **They do not fit.** On the PR 2779 readings no 1871 tier holds two buildings and the kit under
 its own ceiling: short by 84 MiB on the phone, 76 on the Chromebook, 88 shared and 317 on the

@@ -201,9 +201,11 @@ jobs:
     # T-4056: one walkable interior's ceilings (memory_ceilings.json `interiors`), measured: the
     # 1871 slice building, empty, with and without ?interiors=1, at the street stand, the open
     # door, each critic anchor and out again, by the memory gate's own GL meter. A phone at
-    # 390 x 780 and a desktop at 1280 x 800; 1871 boots slowest, twice here.
+    # 390 x 780 and a desktop at 1280 x 800; 1871 boots slowest, twice here. The desktop at Full
+    # under software GL took 355 s to prepare the slice and ~5 min an anchor (run 48193400156:
+    # cancelled at 60 minutes after 5 of 9 anchors), so the limit is 150.
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
