@@ -28,6 +28,7 @@
  * the detail level and never from high in the air, as the detailed fronts are.
  */
 import * as THREE from 'three';
+import { onesAttribute } from './shared-ones.js';
 import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { compactStreams } from './compact-streams.js';
@@ -179,7 +180,7 @@ class Buf {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', compactNormals(this.n));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.vertices).fill(1), 1));
+    g.setAttribute('_confidence', onesAttribute(this.vertices));
     if (this.g.some((v, i) => i % 4 === 3 && v >= 16)) g.setAttribute('aGoods', new THREE.Float32BufferAttribute(this.g, 4));
     g.setIndex(this.vertices > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
@@ -515,6 +516,9 @@ export function buildRiverFront({ decks = [], props = null, detail = 'full', con
       mesh.userData = name === 'goods'
         ? { contextTier: 'detail', triangles, confidence: 'reconstructed', ranges: cell.ranges, part: 'river-goods', liberty: 'L-1871-river-front-3947' }
         : { layer: 'docks', triangles, confidence: 'reconstructed', liberty: 'L-1871-river-front-3947' };
+      // The owner's iPhone, 2026-12-08: the docks' cribs and posts are not picked and do not burn (only
+      // the goods do, as a detail tier), so a phone lets their page copies go once uploaded.
+      if (name === 'docks') mesh.geometry.userData.releaseKeep = [];
       census.triangles += triangles;
       cell.meshes.push(mesh); meshes.push(mesh);
     }

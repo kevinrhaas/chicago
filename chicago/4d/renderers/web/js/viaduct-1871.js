@@ -26,6 +26,7 @@
  * Pure geometry here; city-context.js mounts it. Local east/north metres; three.js x = e, z = -n.
  */
 import * as THREE from 'three';
+import { onesAttribute } from './shared-ones.js';
 
 const TIMBER = [0.5, 0.42, 0.33];
 const DECK = [0.62, 0.55, 0.45];
@@ -74,7 +75,7 @@ class Mesher {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.p.length / 3).fill(1), 1));
+    g.setAttribute('_confidence', onesAttribute(this.p.length / 3));
     g.setIndex(this.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
     g.computeBoundingBox(); g.computeBoundingSphere();
     return g;

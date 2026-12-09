@@ -21,6 +21,7 @@
  * the better record), and the context city's own stand-ins give way to each landmark drawn.
  */
 import * as THREE from 'three';
+import { onesAttribute } from './shared-ones.js';
 import { patchSeason } from './season.js';
 import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
@@ -718,7 +719,7 @@ function indexedGround(pos, col, lay) {
   geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(normal, 4, true));
   geo.setAttribute('color', new THREE.BufferAttribute(color, 4, true));
-  geo.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(u).fill(1), 1));
+  geo.setAttribute('_confidence', onesAttribute(u));
   geo.setAttribute('aPhoto', new THREE.BufferAttribute(layer, 1));
   return geo;
 }
@@ -1171,7 +1172,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(cn, 3));
     geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
-    geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(verts).fill(1), 1));
+    geometry.setAttribute('_confidence', onesAttribute(verts));
     geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
     geometry.setIndex(new THREE.BufferAttribute(ci, 1));
     geometry.computeBoundingSphere(); geometry.computeBoundingBox();
@@ -1215,7 +1216,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(cn, 3));
     geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
-    geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(verts).fill(1), 1));
+    geometry.setAttribute('_confidence', onesAttribute(verts));
     geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
     geometry.setIndex(new THREE.BufferAttribute(ci, 1));
     geometry.computeBoundingSphere(); geometry.computeBoundingBox();
