@@ -31,6 +31,7 @@
  * beneath keep drawing, so a hidden cell costs nothing but its memory.
  */
 import * as THREE from 'three';
+import { onesAttribute } from './shared-ones.js';
 import { gateBoxes } from './gates.js';
 import { compactStreams } from './compact-streams.js';
 
@@ -137,7 +138,7 @@ class Buffer {
     g.setAttribute('normal', compactNormals(this.n));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.vertices).fill(1), 1));
+    g.setAttribute('_confidence', onesAttribute(this.vertices));
     g.setIndex(this.vertices > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;

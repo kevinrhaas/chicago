@@ -55,6 +55,7 @@
  * Lake and Clark streets), not copied from them.
  */
 import * as THREE from 'three';
+import { onesAttribute } from './shared-ones.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
 
@@ -992,7 +993,7 @@ function sinkGeometry(sink, { upward = false } = {}) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(sink.pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(sink.nrm, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(sink.uv, 2));
-  g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(count).fill(1), 1));
+  g.setAttribute('_confidence', onesAttribute(count));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;

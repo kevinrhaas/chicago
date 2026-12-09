@@ -570,6 +570,8 @@ step "1871 context shadows use the same confidence controls as their surfaces (T
   node tools/test_city_context_depth.mjs
 step "every 1871 kit node kit.json names is found as three loads kit.glb, dotted variants too" \
   node tools/test_city_context_kit_names.mjs
+step "every 1871 confidence channel of 1s shares one page buffer on a phone" \
+  node tools/test_shared_ones.mjs
 selftest "1871 grounds stay over the terrain and under the streets; walks are one surface a spot (T-3951)" \
   node tools/test_ground_layers_1871.mjs --self-test
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
