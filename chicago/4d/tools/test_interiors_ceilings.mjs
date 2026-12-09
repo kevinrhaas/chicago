@@ -24,6 +24,8 @@
  *      at each tier's texture path under the kit ceiling; the image (RGBA8) fallback at Light too.
  *   5. The measured reading (docs/measurements/T-4056-interior-*.json, when committed) agrees:
  *      the slice building's bytes, draws and triangles under each tier's ceiling.
+ *   6. T-4114: what one interior adds on the phone over the same stand without it (docs/measurements/
+ *      T-4114-interior-mobile.json) is under held x building + kit, as memory_ceilings.json records it.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -285,4 +287,24 @@ test('MEASURED: the browser\'s empty-interior reading at 390 x 780 and 1280 x 80
     n++;
   }
   if (!n) t.skip('no measured reading committed yet');
+});
+
+// --- T-4114: what one interior adds at the same stand ----------------------------------------------
+
+test('MEASURED (T-4114): what one interior adds on the phone at the same stand is under held x building + kit', (t) => {
+  const rel = 'docs/measurements/T-4114-interior-mobile.json';
+  if (!fs.existsSync(path.join(ROOT, rel))) { t.skip('no same-stand reading committed yet'); return; }
+  const reading = read(rel), s = reading.after.summary, c = I.tiers.mobile, rec = I.same_stand;
+  assert.ok(rec && rec.reading === rel, 'memory_ceilings.json interiors records the same-stand reading');
+  const allowance = (I.held * c.building_bytes + c.kit_bytes) / MiB;
+  assert.equal(rec.allowance_mb.held_x_building_plus_kit, allowance);
+  const most = Math.max(s.added_street_mb, s.added_inside_max_mb, s.added_out_again_mb, s.held_out_again_let_go_mb);
+  assert.ok(most <= allowance, `the interiors add ${most} MiB at the same stand, over ${allowance}`);
+  for (const [k, v] of Object.entries({ added_street: s.added_street_mb, added_inside_max: s.added_inside_max_mb,
+    added_out_again: s.added_out_again_mb, held_let_go_out_again: s.held_out_again_let_go_mb })) {
+    assert.equal(rec.after_mb[k], v, `memory_ceilings.json same_stand.after_mb.${k} is the reading's`);
+  }
+  // the town's own overage is named, not hidden by the interior figures
+  assert.equal(rec.street_alone_mb.most_over_the_visit, s.without_max_mb, 'the street alone, over the same visit, as read');
+  assert.equal(rec.inside_most_mb, s.with_inside_max_mb, 'inside with the interior, as read');
 });

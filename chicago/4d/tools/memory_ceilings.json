@@ -969,6 +969,36 @@
         "note": "The same slice and held pair as the phone (7.4 and 18.3 MiB: no LOD). Inside reads at most 2,223.6 MiB after GC over the first five anchors, 548.6 over the desktop's 1,675, which the street alone already overruns (1,862.2 in the same run's memory job)."
       }
     },
+    "same_stand": {
+      "ticket": "T-4114",
+      "reading": "docs/measurements/T-4114-interior-mobile.json",
+      "how": "tools/measure_interior_memory.mjs --gate --only mobile on CI, the control standing where the visit stood (the street as long as the building took to prepare, each critic anchor's eye flown to, out again); each stand's after-GC difference is what the interiors add there, and at the last stand they are let go on the page and read again. The phone's gate holds the most of these to held x building + kit.",
+      "before_mb": {
+        "added_street": 43.7,
+        "added_inside_max": 42.4,
+        "added_out_again": 34.1,
+        "held_let_go_out_again": 21.3,
+        "held_buildings": 18.3
+      },
+      "after_mb": {
+        "added_street": 30.2,
+        "added_inside_max": 25.6,
+        "added_out_again": 9.0,
+        "held_let_go_out_again": 9.0,
+        "held_buildings": 10.2
+      },
+      "allowance_mb": {
+        "held_x_building_plus_kit": 90.0,
+        "one_building_plus_kit": 65.0
+      },
+      "street_alone_mb": {
+        "street_stand": 954.3,
+        "most_over_the_visit": 1031.0,
+        "at": "out-again"
+      },
+      "inside_most_mb": 1031.7,
+      "note": "What one interior adds at the same stand is under the ceilings' allowance, and under one building + kit: 30.2 MiB at most (the street stand), 25.6 inside. The phone's total is not: the downtown street alone reads 954.3 MiB at the stand and 1,031.0 over the same visit without any interior (106.0 over 925; T-4009 holds the downtown phone walk), and 1,031.7 inside with it. The T-4056 figures (1,011.2 against 952.2) compared a street held for a building's preparation with one held three seconds; the town goes on streaming round a stand."
+    },
     "tiers": {
       "mobile": {
         "tier": "light",

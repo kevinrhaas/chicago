@@ -567,6 +567,7 @@ for (const row of rows) {
     heldBytes: (at('street')?.inventory ?? []).reduce((a, x) => a + x.total, 0),
     deviceCeiling: device?.total_bytes ?? null,
   };
+  const s = row.summary;
   // T-4114: what the interiors add, after GC, over the control at the same stand (the control
   // stood where the visit stood: VIEWPORTS sameStands), and what they held at the last stand,
   // read on the page itself by letting them go there
@@ -603,6 +604,11 @@ for (const row of rows) {
     if (c?.gc && device?.total_bytes) {
       console.log(`  T-4114 the street itself, without interiors: ${line(c.gc)} after GC at the street stand (held ${((row.control?.streetHoldMs ?? 0) / 1000).toFixed(0)} s), `
         + `${MB(c.gc.total - device.total_bytes)} MB ${c.gc.total > device.total_bytes ? 'over' : 'under'} the device's 1871 ceiling of ${MB(device.total_bytes)}`);
+      const worst = (row.control?.stands ?? []).filter((x) => x.gc).reduce((a, b) => (b.gc.total > a.gc.total ? b : a), c);
+      s.streetControlMost = worst.gc.total;
+      s.streetControlMostAt = worst.stand;
+      console.log(`  T-4114 the street itself, without interiors, at most ${line(worst.gc)} after GC (${worst.stand}), `
+        + `${MB(worst.gc.total - device.total_bytes)} MB ${worst.gc.total > device.total_bytes ? 'over' : 'under'} the device's 1871 ceiling`);
     }
     // the whole reading in the log, compact (the artifact host is not reachable from every reader)
     const compact = (list) => (list ?? []).map((x) => ({ stand: x.stand, natural: x.natural?.total ?? null,

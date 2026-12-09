@@ -1105,6 +1105,36 @@ desktop (which already reads 187 over). Even empty, the phone cannot: its headro
 MiB and the slice alone is 5.2. Raising a device ceiling is the owner's call, and the question is
 recorded in `memory_ceilings.json` `interiors.question`. The first saving either way is a compact
 walk grid.
+
+### Fitting the phone (T-4114)
+
+**What one interior adds, at the same stand.** T-4056's control stood at the street three seconds;
+the visit stood there as long as the building took to prepare (87 to 202 s on CI), and the town
+goes on streaming round a stand, so the control read low. The phone's control now stands where the
+visit stood: the street as long, each critic anchor's eye (flown to: the town's push-out keeps a
+walker out of a footprint), out again. At the last stand the interiors are let go on the page and
+read again. The phone's gate holds the most added to held x building + kit (90 MiB).
+
+**The cuts.** The page holds the walk packed (walk.mjs `packWalk`, from door.mjs `prepareEntry`):
+the bake's ceiling heights, read once by the headroom rule, are dropped and the room index is a
+byte: 6 bytes a cell a layer, not 11, with the same floors, walkable cells, rooms and flights
+(tools/test_interiors_walk.mjs compares them for every kit). The page lets a building's prepared
+vertex arrays go once its batches hold their own. Modelled: the slice 5.2 to 3.2 MiB, the largest
+23.0 to 13.3. Measured: the slice 7.4 to 4.4 MiB, the two held 18.3 to 10.2.
+
+**Measured on the phone** (`docs/measurements/T-4114-interior-mobile.json`, after GC):
+
+| | before | after |
+|---|---|---|
+| added at the street stand | 43.7 MiB | 30.2 |
+| added inside, at most | 42.4 | 25.6 |
+| added out again | 34.1 | 9.0 |
+| held at out-again, let go on the page | 21.3 | 9.0 |
+
+What one interior adds is under one building + kit (65 MiB), let alone two and the kit. **The
+phone's total does not fit, and it is the street's.** Without any interior the downtown street
+reads 954.3 MiB at the stand and 1,031.0 at most over the same visit, 106.0 over 925; with the
+interior, inside reads at most 1,031.7. The downtown phone walk is T-4009's. No ceiling is raised.
 ## Signing off the slice (T-4075)
 
 The ticket: "One sign-off run on the slice building." Its acceptance, stated before the work and
