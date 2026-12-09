@@ -188,6 +188,8 @@ const KEEP_GEOMETRY = SELF_TEST || has('--keep-geometry');
 // the before to the KTX2 after, read by the same meter in the same build.
 const KTX2_OFF = has('--ktx2-off');
 const SNAPSHOT = !GATE && !SELF_TEST && !WALK && !has('--no-snapshot');
+// DIAG (temporary, not for merge): a snapshot on the 1871 phone gate too.
+const DIAG_SNAP = (year, vp) => year === '1871' && vp === 'mobile';
 
 const VIEWPORTS = [
   { id: 'desktop', label: 'desktop 1280x800', width: 1280, height: 800, dsf: 1, mobile: false, tier: 'full' },
@@ -690,6 +692,68 @@ function retainersFrom(snap, top = 10) {
     top: [...groups.values()].sort((x, y) => y.bytes - x.bytes).slice(0, top) };
 }
 
+// DIAG (temporary): the JS heap's self sizes, by constructor and by the path that holds them.
+function heapFrom(snap, top = 40) {
+  const { meta, nodes, edges, strings } = snap;
+  const NF = meta.node_fields.length; const EF = meta.edge_fields.length;
+  const nType = meta.node_fields.indexOf('type'); const nName = meta.node_fields.indexOf('name');
+  const nSize = meta.node_fields.indexOf('self_size'); const nEdges = meta.node_fields.indexOf('edge_count');
+  const eType = meta.edge_fields.indexOf('type'); const eName = meta.edge_fields.indexOf('name_or_index');
+  const eTo = meta.edge_fields.indexOf('to_node');
+  const NT = meta.node_types[0]; const ET = meta.edge_types[0];
+  const count = nodes.length / NF;
+  const firstEdge = new Uint32Array(count + 1);
+  for (let i = 0, e = 0; i < count; i += 1) { firstEdge[i] = e; e += nodes[i * NF + nEdges] * EF; firstEdge[i + 1] = e; }
+  const WEAK = ET.indexOf('weak'); const SHORTCUT = ET.indexOf('shortcut');
+  const ELEMENT = ET.indexOf('element'); const HIDDEN = ET.indexOf('hidden');
+  const dist = new Int32Array(count).fill(-1); const parentEdge = new Int32Array(count).fill(-1);
+  const parentNode = new Int32Array(count).fill(-1);
+  const queue = new Uint32Array(count); let qh = 0; let qt = 0;
+  dist[0] = 0; queue[qt++] = 0;
+  while (qh < qt) {
+    const n = queue[qh++];
+    for (let e = firstEdge[n]; e < firstEdge[n + 1]; e += EF) {
+      const t = edges[e + eType];
+      if (t === WEAK || t === SHORTCUT) continue;
+      const to = edges[e + eTo] / NF;
+      if (dist[to] !== -1) continue;
+      dist[to] = dist[n] + 1; parentEdge[to] = e; parentNode[to] = n; queue[qt++] = to;
+    }
+  }
+  const nameOf = (n) => strings[nodes[n * NF + nName]];
+  const edgeLabel = (e) => {
+    const t = edges[e + eType];
+    if (t === ELEMENT || t === HIDDEN) return '[]';
+    const s = strings[edges[e + eName]];
+    return ET[t] === 'context' ? `(scope).${s}` : String(s);
+  };
+  const byCtor = new Map(); const byPath = new Map(); let total = 0;
+  for (let n = 0; n < count; n += 1) {
+    const type = NT[nodes[n * NF + nType]]; const nm = nameOf(n);
+    if (nm === 'system / JSArrayBufferData') continue;
+    const bytes = nodes[n * NF + nSize]; total += bytes;
+    const ck = `${type}:${type === 'object' || type === 'closure' || type === 'native' || type === 'hidden' ? String(nm).slice(0, 50) : ''}`;
+    byCtor.set(ck, (byCtor.get(ck) ?? 0) + bytes);
+    if (dist[n] < 0 || bytes === 0) continue;
+    // the holder: the nearest ancestor that is not an array, a string or internal, with its edge
+    const hops = []; let cur = n; let guard = 0;
+    while (parentNode[cur] > 0 && guard < 60 && hops.length < 5) {
+      const p = parentNode[cur]; const e = parentEdge[cur];
+      const pt = NT[nodes[p * NF + nType]];
+      const label = edgeLabel(e);
+      if (pt === 'object' || pt === 'closure') {
+        const pn = String(nameOf(p)).split(' ')[0].slice(0, 30);
+        if (label !== '[]' || hops.length === 0) hops.push(`${pn}.${label}`);
+      }
+      cur = p; guard += 1;
+    }
+    const key = hops.slice(0, 4).join(' ← ');
+    const g = byPath.get(key) || { bytes: 0, count: 0 }; g.bytes += bytes; g.count += 1; byPath.set(key, g);
+  }
+  return { total, byCtor: [...byCtor].sort((a, b) => b[1] - a[1]).slice(0, top),
+    byPath: [...byPath].sort((a, b) => b[1].bytes - a[1].bytes).slice(0, top) };
+}
+
 async function takeSnapshot(cdp, file) {
   const out = fs.openSync(file, 'w');
   const onChunk = ({ chunk }) => fs.writeSync(out, chunk);
@@ -984,11 +1048,19 @@ for (const year of YEARS) {
       uploadRelease: scene.uploadRelease, canvasRelease: await page.evaluate(() => window.__chicago4d.canvasRelease ?? null),
       residency: spawnResidency, ktx2: await page.evaluate(() => window.__chicago4d.ktx2 ?? null), errors, seconds: { boot: Math.round((Date.now() - t0) / 1000) } };
     if (heap.backingStorageSize === undefined) row.note = 'this Chromium reports no backingStorageSize; arraybuffers read 0';
-    if (SNAPSHOT) {
+    if (SNAPSHOT || DIAG_SNAP(year, vp.id)) {
       const ts = Date.now();
       const file = path.join(os.tmpdir(), `memory-${year}-${vp.id}-${process.pid}.heapsnapshot`);
       await takeSnapshot(cdp, file);
-      const r = retainersFrom(parseSnapshot(file), Number(argAt('--retainers') || 10));
+      const snapParsed = parseSnapshot(file);
+      const r = retainersFrom(snapParsed, DIAG_SNAP(year, vp.id) ? 30 : Number(argAt('--retainers') || 10));
+      if (DIAG_SNAP(year, vp.id)) {
+        const h = heapFrom(snapParsed);
+        console.log(`DIAG heap self total ${(h.total / 1048576).toFixed(1)} MB`);
+        for (const [k, b] of h.byCtor) console.log(`DIAG ctor ${(b / 1048576).toFixed(1).padStart(7)} MB  ${k}`);
+        for (const [k, g] of h.byPath) console.log(`DIAG path ${(g.bytes / 1048576).toFixed(1).padStart(7)} MB  x${g.count}  ${k}`);
+        for (const x of r.top) console.log(`DIAG ab ${(x.bytes / 1048576).toFixed(1).padStart(7)} MB  x${x.count}  ${x.path}`);
+      }
       fs.rmSync(file, { force: true });
       row.snapshot = { arrayBufferBytes: r.arrayBufferBytes, arrayBuffers: r.arrayBuffers };
       row.retainers = r.top;
