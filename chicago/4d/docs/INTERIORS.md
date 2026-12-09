@@ -1063,3 +1063,44 @@ stand-in's 4x throttle, against the frame governor's 18.3 ms. The test has no br
 bytes are counted as resident-estimate.js counts them, the decode is the JPEG's own size, and the
 phone's real heap and the GPU's own saving are not measured here. A painted sign page (a canvas)
 is not let go: there is nothing to make it again from.
+
+## Signing off the slice (T-4075)
+
+The ticket: "One sign-off run on the slice building." Its acceptance, stated before the work and
+never weakened to pass: critic mean at least 8.0 with no axis under 7; phone and desktop memory
+and frame gates green; new smoke assertions at both viewports. The slice is
+`context1871_core_0108_006_n_r03` (above, "Drawing a plan").
+
+- **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
+  390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
+  prepare it, opens its front door with Interact, walks the real walker in, and stands at each of
+  the nine critic anchors in the frame the page placed the building with. It asserts
+  (`interiors/lib/signoff.mjs judgeRun`): no interiors problem on the page; the page plans the
+  slice as the critic sheet does; at each anchor the visitor on that room's floor, inside, the
+  room drawn, at most 60 room entries drawn and a lit frame. It saves each anchor's frame with its
+  sha256 and writes a score sheet per viewport with them, for an independent critic
+  (`critic_interiors.mjs --score`), and reads Chromium's JS heap and array buffers at the street
+  stand and each anchor beside the 1871 ceiling (the GPU not counted: the memory gate is
+  `measure_memory.mjs`). The interiors are not in the published mirror (`publish.sh` does not copy
+  `interiors/`), so the run serves them from the checkout and says so.
+- **The verdict** (`signoff.mjs acceptance`): each line is `met`, `short` or `unmeasured`, and
+  the ticket is met only when every line is met. `tools/test_interiors_critic.mjs` holds it.
+
+**Where it stands, 2026-12-08: not met.** Measured here without a browser:
+
+| line | status | reading |
+|---|---|---|
+| critic | unmeasured | no frame has been captured (no browser here) and no independent critic has scored one |
+| memory, phone | unmeasured | modelled, not read: two buildings' light puts the 1871 phone profile at 920.0 of its 925 MiB (T-4072) |
+| memory, desktop | short | the town alone reads about 1862 MiB against the 1675 MiB ceiling, about 190 MiB over before any interior (reported to this ticket, not re-read here); no interior can make it green |
+| frames, phone and desktop | unmeasured in a browser | the interiors' CPU work a frame at the phone stand-in's 4x throttle: the crossing 0.11 ms, the light 1.18 ms at the 95th percentile (one unit 28.3 ms with a collector's pause), against the governor's 18.3 ms; the GPU's share is not measured |
+| smoke, phone and desktop | unmeasured | the assertions are written; they have not run (no browser here) |
+
+What a critic would see at the anchors today, which no fix within this ticket changes: the rooms'
+finishes are flat colours on the page (`interior-entry.js FINISH`; T-4063's six live textures
+are not bound, and binding them costs GPU memory the phone profile has about 5 MiB of); none of
+the period kit's 147 pieces has a model, so the furniture (T-4073) and the dressing (T-4074) are
+data and are not drawn; the glass is the placeholder pending its licence; the dressing wants 22
+materials the library does not hold, textiles among them. T-4056 is pricing the interior memory,
+draw-call and triangle ceilings; where its ceilings differ from I02's 60 draws and the 1871
+ceilings above, the run's draw check and these lines are read again against them.
