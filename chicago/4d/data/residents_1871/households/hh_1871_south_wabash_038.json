@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_038",
  "scene": "1871",
- "name": "The Parker household at 288 State",
+ "name": "The Green household at 42 Harrison",
  "head": "hh_1871_south_wabash_038_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_025_s_r05",
+   "place_or_structure_id": "context1871_core_0088_001_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Parker at 288 State (p. 702); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints David Green at 42 Harrison (p. 372); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 702",
-   "claim": "The head of the household as the alphabetical directory prints them: Parker William, druggist, r. 288 State. The rest of the household is reconstructed."
+   "locator": "p. 372",
+   "claim": "The head of the household as the alphabetical directory prints them: Green David, clerk P, O, r. 42 Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_038_1",
-   "name": "William Parker",
+   "name": "David Green",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "druggist",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 702."
+    "note": "As Edwards' 1871 directory prints the calling, p. 372."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 702: printed 'Parker William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 372: printed 'Green David', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 702)",
+     "value": "As Edwards' 1871 directory prints it (p. 372)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "288 State",
+     "value": "42 Harrison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Druggist",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A drug store at 280 Clark",
+     "value": "A clothing store at 93 Wabash av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 702",
-     "claim": "Parker William, druggist, r. 288 State"
+     "locator": "p. 372",
+     "claim": "Green David, clerk P, O, r. 42 Harrison"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Parker, druggist, living at 288 State (p. 702). He was born about 1823 in New Hampshire and came to Chicago about 1849. He works as a druggist, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a drug store at 280 Clark. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints David Green, clerk, living at 42 Harrison (p. 372). He was born about 1823 in New Hampshire and came to Chicago about 1849. He works as a clerk, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a clothing store at 93 Wabash av.. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_038_2",
-   "name": "Caroline Parker",
+   "name": "Caroline Green",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in New Hampshire and came to Chicago about 1849. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1827 in New Hampshire and came to Chicago about 1849. She keeps house for her husband David and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_038_3",
-   "name": "Albert Parker",
+   "name": "Albert Green",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_south_wabash_038_4",
-   "name": "Mary Parker",
+   "name": "Mary Green",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

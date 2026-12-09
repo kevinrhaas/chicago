@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_045",
  "scene": "1871",
- "name": "The Butler household at 170 Monroe",
+ "name": "The Tyler household at 144 Wabash av.",
  "head": "hh_1871_state_madison_045_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0130_018_n_r06",
+   "place_or_structure_id": "context1871_wabash_0209_091",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Butler at 170 Monroe (p. 172); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles M. Tyler at 144 Wabash av. (p. 901); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 172",
-   "claim": "The head of the household as the alphabetical directory prints them: Butler Charles, stonecutter, r. 170 Monroe. The rest of the household is reconstructed."
+   "locator": "p. 901",
+   "claim": "The head of the household as the alphabetical directory prints them: Tyler Charles M. Rev., pastor. South Congregational Church, r. 144 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_045_1",
-   "name": "Charles Butler",
+   "name": "Charles M. Tyler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "stonecutter",
+    "value": "pastor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 172."
+    "note": "As Edwards' 1871 directory prints the calling, p. 901."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 172: printed 'Butler Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 901: printed 'Tyler Charles M. Rev.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 172)",
+     "value": "As Edwards' 1871 directory prints it (p. 901)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "170 Monroe",
+     "value": "144 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Stonecutter",
+     "value": "Pastor",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 378 5th av.",
+     "value": "A printing office on LaSalle Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 172",
-     "claim": "Butler Charles, stonecutter, r. 170 Monroe"
+     "locator": "p. 901",
+     "claim": "Tyler Charles M. Rev., pastor. South Congregational Church, r. 144 Wabash av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Butler, stonecutter, living at 170 Monroe (p. 172). He was born about 1813 in Mecklenburg and came to Chicago about 1865. He works as a stonecutter, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at works at 378 5th av.. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles M. Tyler, pastor, living at 144 Wabash av. (p. 901). He was born about 1813 in Mecklenburg and came to Chicago about 1865. He works as a pastor, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a printing office on LaSalle Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_045_2",
-   "name": "Johanna Butler",
+   "name": "Johanna Tyler",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_state_madison_045_3",
-   "name": "Johanna Butler",
+   "name": "Johanna Tyler",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_state_madison_045_4",
-   "name": "Conrad Butler",
+   "name": "Conrad Tyler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

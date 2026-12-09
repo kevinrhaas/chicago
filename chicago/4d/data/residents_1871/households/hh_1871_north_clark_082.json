@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_082",
  "scene": "1871",
- "name": "The Gade household at 239 Rush",
+ "name": "The Williams household at 248 N. Dearborn",
  "head": "hh_1871_north_clark_082_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0167_012_n_04",
+   "place_or_structure_id": "context1871_core_0135_010_s_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Gade at 239 Rush (p. 342); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George S. Williams at 248 N. Dearborn (p. 953); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 342",
-   "claim": "The head of the household as the alphabetical directory prints them: Gade William, tailor, r. 239 Rush. The rest of the household is reconstructed."
+   "locator": "p. 953",
+   "claim": "The head of the household as the alphabetical directory prints them: Williams George S., bookkeeper W.N. Stnrges, r. 248 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_082_1",
-   "name": "William Gade",
+   "name": "George S. Williams",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "tailor",
+    "value": "bookkeeper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 342."
+    "note": "As Edwards' 1871 directory prints the calling, p. 953."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 342: printed 'Gade William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 953: printed 'Williams George S.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 342)",
+     "value": "As Edwards' 1871 directory prints it (p. 953)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "239 Rush",
+     "value": "248 N. Dearborn",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Tailor",
+     "value": "Bookkeeper",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 5 Lake",
+     "value": "An office at 242 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 342",
-     "claim": "Gade William, tailor, r. 239 Rush"
+     "locator": "p. 953",
+     "claim": "Williams George S., bookkeeper W.N. Stnrges, r. 248 N. Dearborn"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Gade, tailor, living at 239 Rush (p. 342). He was born about 1840 in Pennsylvania and came to Chicago about 1869. He works as a tailor, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at works at 5 Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints George S. Williams, bookkeeper, living at 248 N. Dearborn (p. 953). He was born about 1840 in Pennsylvania and came to Chicago about 1869. He works as a bookkeeper, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at an office at 242 Kinzie. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_082_2",
-   "name": "Louisa Gade",
+   "name": "Louisa Williams",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Pennsylvania and came to Chicago about 1869. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1846 in Pennsylvania and came to Chicago about 1869. She keeps house for her husband George and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_082_3",
-   "name": "Clara Gade",
+   "name": "Clara Williams",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_082_4",
-   "name": "Jane Gade",
+   "name": "Jane Williams",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_north_clark_082_5",
-   "name": "Elizabeth Gade",
+   "name": "Elizabeth Williams",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

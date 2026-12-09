@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_015",
  "scene": "1871",
- "name": "The Samuels household at 217 Randolph",
+ "name": "The Siebert household at 3 Clark",
  "head": "hh_1871_court_house_015_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_013_n_r03",
+   "place_or_structure_id": "context1871_core_0052_041_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Morris Samuels at 217 Randolph (p. 782); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Siebert at 3 Clark (p. 824); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 782",
-   "claim": "The head of the household as the alphabetical directory prints them: Samuels Morris, clerk S. Witkowsky, r. 217 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 824",
+   "claim": "The head of the household as the alphabetical directory prints them: Siebert George, clerk Buck .'c Rayner, r. 3 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_015_1",
-   "name": "Morris Samuels",
+   "name": "George Siebert",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 782."
+    "note": "As Edwards' 1871 directory prints the calling, p. 824."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 782: printed 'Samuels Morris', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 824: printed 'Siebert George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 782)",
+     "value": "As Edwards' 1871 directory prints it (p. 824)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "217 Randolph",
+     "value": "3 Clark",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 51 W. Randolph",
+     "value": "A boot and shoe store at 316 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 782",
-     "claim": "Samuels Morris, clerk S. Witkowsky, r. 217 Randolph"
+     "locator": "p. 824",
+     "claim": "Siebert George, clerk Buck .'c Rayner, r. 3 Clark"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Morris Samuels, clerk, living at 217 Randolph (p. 782). He was born about 1812 in Scotland and came to Chicago about 1857. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a hardware and stove store at 51 W. Randolph. The family's church is St. James's."
+     "Edwards' 1871 directory prints George Siebert, clerk, living at 3 Clark (p. 824). He was born about 1812 in Scotland and came to Chicago about 1857. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a boot and shoe store at 316 Clark. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_015_2",
-   "name": "Isabella Samuels",
+   "name": "Isabella Siebert",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1813 in Scotland and came to Chicago about 1857. She keeps house for her husband Morris and their family near the Court House square. The family's church is St. James's."
+     "She was born about 1813 in Scotland and came to Chicago about 1857. She keeps house for her husband George and their family near the Court House square. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_015_3",
-   "name": "Christina Samuels",
+   "name": "Christina Siebert",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_court_house_015_4",
-   "name": "John Samuels",
+   "name": "John Siebert",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_court_house_015_5",
-   "name": "James Samuels",
+   "name": "James Siebert",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

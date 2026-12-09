@@ -58,7 +58,7 @@ const LT = await import('../interiors/lib/lit.mjs');
 const DL = await import('../interiors/lib/daylight.mjs');
 const D = await import('../interiors/lib/door.mjs');
 const { assembleInterior, finishesOf } = await import('../interiors/lib/assemble.mjs');
-const { formOf } = await import('../interiors/lib/exterior.mjs');
+const { formOf, idShare } = await import('../interiors/lib/exterior.mjs');
 const { yawDirection } = await import('../interiors/lib/critic.mjs');
 const C = await import('../interiors/lib/cells.mjs');
 const { gradeAt, moonlitGrade } = await import('../renderers/web/js/time-of-day.js');
@@ -243,8 +243,10 @@ test("lit.mjs's patch takes the street's light off the rooms, and only theirs", 
 
 /** Up to n buildings of a kit that plan, spread across the town. */
 function sampleKit(id, n) {
-  const all = buildings.filter((b) => b.kit === id);
-  const step = Math.max(1, Math.floor(all.length / (n * 2)));
+  // T-4113: taken in the order of the buildings' ids' hashes (exterior.mjs idShare), so a
+  // change to other buildings of the kit (a sheet redrawing some) does not move the sample
+  const all = buildings.filter((b) => b.kit === id).sort((a, b) => idShare(a.id) - idShare(b.id));
+  const step = 1;
   const out = [];
   for (let i = 0; i < all.length && out.length < n; i += step) { const p = prepared(all[i]); if (p) out.push(p); }
   return out;

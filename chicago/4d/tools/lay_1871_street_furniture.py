@@ -1221,7 +1221,8 @@ def form_of(tpl, b):
     (interiors/lib/exterior.mjs formOf, city-context.js)."""
     dims = {"eave_below_m": "eave_m", "width_below_m": "width_m"}
     for v in tpl.get("variants", []):
-        if all((id_share(b.get("id")) < x) if k == "share_by_id" else (b[dims[k]] < x) for k, x in v.get("when", {}).items()):
+        # T-4113: `sheet_storeys` is met only by a building the 1868-9 Sanborn sheet reads at that many storeys
+        if all((id_share(b.get("id")) < x) if k == "share_by_id" else (b.get("sheet_storeys") == x) if k == "sheet_storeys" else (b[dims[k]] < x) for k, x in v.get("when", {}).items()):
             return v
     return tpl
 

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_031",
  "scene": "1871",
- "name": "The Meyer household at 120 Ohio",
+ "name": "The Mueller household at 180 Erie",
  "head": "hh_1871_north_clark_031_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0155_047_n_08",
+   "place_or_structure_id": "context1871_core_0071_016_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Martin Meyer at 120 Ohio (p. 625); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob Mueller at 180 Erie (p. 648); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 625",
-   "claim": "The head of the household as the alphabetical directory prints them: Meyer Martin, agent, r. 120 Ohio. The rest of the household is reconstructed."
+   "locator": "p. 648",
+   "claim": "The head of the household as the alphabetical directory prints them: Mueller Jacob, laborer, r. 180 Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_031_1",
-   "name": "Martin Meyer",
+   "name": "Jacob Mueller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "agent",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 625."
+    "note": "As Edwards' 1871 directory prints the calling, p. 648."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 625: printed 'Meyer Martin', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 648: printed 'Mueller Jacob', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 625)",
+     "value": "As Edwards' 1871 directory prints it (p. 648)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "120 Ohio",
+     "value": "180 Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Agent",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A brick building going up by the North Branch near Kinzie Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 625",
-     "claim": "Meyer Martin, agent, r. 120 Ohio"
+     "locator": "p. 648",
+     "claim": "Mueller Jacob, laborer, r. 180 Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Martin Meyer, agent, living at 120 Ohio (p. 625). He was born about 1819 in Hesse-Darmstadt and came to Chicago about 1866. He works as a agent, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob Mueller, laborer, living at 180 Erie (p. 648). He was born about 1819 in Hesse-Darmstadt and came to Chicago about 1866. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a brick building going up by the North Branch near Kinzie Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_031_2",
-   "name": "Friederike Meyer",
+   "name": "Friederike Mueller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Hesse-Darmstadt and came to Chicago about 1866. She keeps house for her husband Martin and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1822 in Hesse-Darmstadt and came to Chicago about 1866. She keeps house for her husband Jacob and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_031_3",
-   "name": "Theresa Meyer",
+   "name": "Theresa Mueller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -946,7 +946,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // storeys) takes the buildings whose id falls under the share (exterior.mjs idShare).
     const rowId=value(row,'id',null);
     const sized={eave_below_m:h,width_below_m:w,share_by_id:idShare(rowId)};
-    const t=(kitT.variants ?? []).find(v=>Object.entries(v.when ?? {}).every(([k,x])=>sized[k]<x)) ?? kitT;
+    // T-4113: a form drawn for a building the 1868-9 Sanborn sheet reads at its storeys
+    // (`sheet_storeys`) is met by that reading exactly, and by no other building.
+    const sheet=value(row,'sheet_storeys',null);
+    const t=(kitT.variants ?? []).find(v=>Object.entries(v.when ?? {}).every(([k,x])=>k==='sheet_storeys' ? sheet===x : sized[k]<x)) ?? kitT;
     const bearing=+value(row,'bearing_deg',0), radians=-bearing*Math.PI/180;
     if (![e,n,w,d,h,bearing].every(Number.isFinite) || Math.min(w,d,h)<=0) throw Error('1871 context: invalid placement dimensions');
     const base=+value(row,'base_m',terrain.surfaceHeight(e,n));

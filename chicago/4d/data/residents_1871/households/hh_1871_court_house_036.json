@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_036",
  "scene": "1871",
- "name": "The Cameron household at 122 LaSalle",
+ "name": "The Cook household at 215 Randolph",
  "head": "hh_1871_court_house_036_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0107_005_s_r01",
+   "place_or_structure_id": "context1871_core_0165_013_n_r05",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Cameron at 122 LaSalle (p. 178); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Cook at 215 Randolph (p. 222); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 178",
-   "claim": "The head of the household as the alphabetical directory prints them: Cameron John, bkpi . W. Warren, r. 122 LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 222",
+   "claim": "The head of the household as the alphabetical directory prints them: Cook John, liquor dealer, 243 Randolph, r. 215 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_036_1",
-   "name": "John Cameron",
+   "name": "John Cook",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 178: printed 'Cameron John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 222: printed 'Cook John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 178)",
+     "value": "As Edwards' 1871 directory prints it (p. 222)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "122 LaSalle",
+     "value": "215 Randolph",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "243 Randolph",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 178",
-     "claim": "Cameron John, bkpi . W. Warren, r. 122 LaSalle"
+     "locator": "p. 222",
+     "claim": "Cook John, liquor dealer, 243 Randolph, r. 215 Randolph"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Cameron living at 122 LaSalle (p. 178). He was born about 1817 in Illinois. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Cook living at 215 Randolph (p. 222). He was born about 1817 in Illinois. On a working day he leaves home in the morning for work at 243 Randolph (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_036_2",
-   "name": "Martha Cameron",
+   "name": "Martha Cook",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +207,7 @@
   },
   {
    "id": "hh_1871_court_house_036_3",
-   "name": "Emma Cameron",
+   "name": "Emma Cook",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +276,7 @@
   },
   {
    "id": "hh_1871_court_house_036_4",
-   "name": "Walter Cameron",
+   "name": "Walter Cook",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

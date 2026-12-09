@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generatePlan, plans, hashSeed, flightFor } from '../interiors/lib/generate.mjs';
 import { validatePlan, CEILINGS } from '../interiors/lib/plan.mjs';
-import { exteriorOpenings, levels as storeyLevels, round } from '../interiors/lib/exterior.mjs';
+import { exteriorOpenings, levels as storeyLevels, round, formOf } from '../interiors/lib/exterior.mjs';
 import { anachronisms, checkList } from '../interiors/lib/anachronism.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -87,7 +87,8 @@ test('every shop block of 1871 is planned, reachable, stair-safe and answers its
       if (r.attempts > 1) reseeded++;
       // checked once in generatePlan; checked again here against the building's own
       // openings, so a generator that skipped its check could not pass
-      const ex = exteriorOpenings(t, { width_m: b.width_m, depth_m: b.depth_m, eave_m: b.eave_m, attached: b.row === 'attached' });
+      // (T-4113: against the form the town draws it with, a sheet's form where it has one)
+      const ex = exteriorOpenings(formOf(t, b), { width_m: b.width_m, depth_m: b.depth_m, eave_m: b.eave_m, attached: b.row === 'attached' });
       const v = validatePlan(r.plan, { openings: ex.openings, sourceIds });
       assert.deepEqual(v.errors, [], `${b.id}`);
     }

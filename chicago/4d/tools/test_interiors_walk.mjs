@@ -40,7 +40,7 @@ const { walkGrid } = await import('../renderers/web/js/places.js');
 const { generatePlan, plans: shopPlans } = await import('../interiors/lib/generate.mjs');
 const { generateHousePlan, plans: housePlans } = await import('../interiors/lib/house.mjs');
 const { generateWorksPlan, plans: worksPlans } = await import('../interiors/lib/works.mjs');
-const { formOf } = await import('../interiors/lib/exterior.mjs');
+const { formOf, idShare } = await import('../interiors/lib/exterior.mjs');
 const { assembleInterior, finishesOf, TAG } = await import('../interiors/lib/assemble.mjs');
 const W = await import('../interiors/lib/walk.mjs');
 
@@ -392,9 +392,10 @@ test(`every 1871 kit, ${PER_KIT} a kit: a way in, nothing walkable too low, the 
   const stranded = [];
   let n = 0;
   for (const t of kit.templates) {
-    const all = buildings.filter((b) => b.kit === t.id);
-    const step = Math.max(1, Math.floor(all.length / (PER_KIT * 2)));
-    for (let i = 0, got = 0; i < all.length && got < PER_KIT; i += step) {
+    // T-4113: taken in the order of the buildings' ids' hashes (exterior.mjs idShare), so a
+    // change to other buildings of the kit (a sheet redrawing some) does not move the sample
+    const all = buildings.filter((b) => b.kit === t.id).sort((a, b) => idShare(a.id) - idShare(b.id));
+    for (let i = 0, got = 0; i < all.length && got < PER_KIT; i++) {
       const g = planFor(all[i]);
       if (!g.ok) continue;
       got++; n++;
@@ -415,4 +416,36 @@ test(`every 1871 kit, ${PER_KIT} a kit: a way in, nothing walkable too low, the 
   if (stranded.length) console.log(`# ${stranded.length} of ${n} plans not walkable throughout:\n# ${stranded.join('\n# ')}`);
   assert.ok(n > 100, `${n} plans sampled`);
   assert.ok(stranded.length <= STRANDED_MAX, `${stranded.length} plans stranded, the ratchet holds ${STRANDED_MAX}`);
+});
+
+const STRANDED_SHEET_MAX = 2;
+test('T-4113: every building drawn with a sheet\'s form has a way in, nothing walkable too low, every room walked', () => {
+  // The forms drawn only where an 1868-9 Sanborn sheet reads a building's storeys (kit-recipe.json
+  // `when: {sheet_storeys}`): one-storey stores, a three-storey frame store, the half storeys
+  // under a gable, a four-storey town house. All of them, not a sample.
+  let n = 0;
+  const stranded = [];
+  for (const b of buildings) {
+    const t = template(b.kit), form = formOf(t, b);
+    if (form.when?.sheet_storeys == null) continue;
+    const g = planFor(b);
+    assert.ok(g.ok, `${b.id}: not planned (${g.errors?.[0]})`);
+    n++;
+    const bake = W.bakeWalk(g.plan, { template: form });
+    assert.ok(bake.doors.length >= 1, `${b.id}: no street door, no way in`);
+    for (const L of bake.layers) {
+      for (let c = 0; c < L.kind.length; c++) {
+        if (L.kind[c] === 1 && L.ceil[c] - L.h[c] < W.HEADROOM_M - 1e-6) assert.fail(`${b.id} ${L.key}: walkable under ${W.HEADROOM_M} m`);
+      }
+    }
+    const rc = W.reach(bake);
+    const rooms = g.plan.rooms.filter((r) => !rc.rooms.has(r.id)).map((r) => r.id);
+    const flights = g.plan.stairs.filter((x) => !rc.flights.has(x.id)).map((x) => x.id);
+    if (rooms.length || flights.length) stranded.push(`${b.id} (${b.kit}.${form.variant}): rooms ${rooms.join(' ') || '-'}, flights ${flights.join(' ') || '-'}`);
+  }
+  if (stranded.length) console.log(`# ${stranded.length} of ${n} sheet forms not walkable throughout:\n# ${stranded.join('\n# ')}`);
+  assert.ok(n > 60, `${n} buildings drawn with a sheet's form`);
+  // the planners' own faults that STRANDED_MAX holds for the sample (a dog-leg hall's upper
+  // flights): a ratchet too, lowered as the planners are mended, never raised
+  assert.ok(stranded.length <= STRANDED_SHEET_MAX, `${stranded.length} sheet forms stranded, the ratchet holds ${STRANDED_SHEET_MAX}`);
 });

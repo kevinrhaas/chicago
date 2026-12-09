@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_031",
  "scene": "1871",
- "name": "The Hansen household at 51 Illinois",
+ "name": "The Hansen household at 50 Indiana",
  "head": "hh_1871_kilgubbin_031_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0096_028_n_13",
+   "place_or_structure_id": "context1871_core_0098_008_s_13",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Hansen at 51 Illinois (p. 398); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Hansen at 50 Indiana (p. 398); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -37,13 +37,13 @@
   {
    "source_id": "edwards_chicago_directory_1871",
    "locator": "p. 398",
-   "claim": "The head of the household as the alphabetical directory prints them: Hansen Peter, cabinetnikr, r. 51 Illinois. The rest of the household is reconstructed."
+   "claim": "The head of the household as the alphabetical directory prints them: Hansen Joseph, rag nier, r. 50 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_031_1",
-   "name": "Peter Hansen",
+   "name": "Joseph Hansen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,7 +75,7 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 398: printed 'Hansen Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 398: printed 'Hansen Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
@@ -85,7 +85,7 @@
     },
     {
      "label": "Lives at",
-     "value": "51 Illinois",
+     "value": "50 Indiana",
      "grade": "attested"
     },
     {
@@ -113,7 +113,7 @@
     {
      "source_id": "edwards_chicago_directory_1871",
      "locator": "p. 398",
-     "claim": "Hansen Peter, cabinetnikr, r. 51 Illinois"
+     "claim": "Hansen Joseph, rag nier, r. 50 Indiana"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Hansen living at 51 Illinois (p. 398). He was born about 1824 in Denmark and came to Chicago about 1855. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Joseph Hansen living at 50 Indiana (p. 398). He was born about 1824 in Denmark and came to Chicago about 1855. The family's church is Our Saviour's."
     ]
    }
   },
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Denmark and came to Chicago about 1855. She keeps house for her husband Peter and their family by the North Branch near Kinzie Street. The family's church is Our Saviour's."
+     "She was born about 1827 in Denmark and came to Chicago about 1855. She keeps house for her husband Joseph and their family by the North Branch near Kinzie Street. The family's church is Our Saviour's."
     ]
    }
   },

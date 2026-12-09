@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_003",
  "scene": "1871",
- "name": "The Busch household at Lake",
+ "name": "The Klein household at 15 N. Clark",
  "head": "hh_1871_lake_street_003_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_006_s_r07",
+   "place_or_structure_id": "context1871_core_0133_000_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Valentine Busch at Lake (p. 171); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Klein at 15 N. Clark (p. 511); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 171",
-   "claim": "The head of the household as the alphabetical directory prints them: Busch Valentine, (Busch & Brand), r. Lake. The rest of the household is reconstructed."
+   "locator": "p. 511",
+   "claim": "The head of the household as the alphabetical directory prints them: Klein Edward, (Nagel & Klein), r. 15 N. Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_003_1",
-   "name": "Valentine Busch",
+   "name": "Edward Klein",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 171: printed 'Busch Valentine', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 511: printed 'Klein Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 171)",
+     "value": "As Edwards' 1871 directory prints it (p. 511)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Lake",
+     "value": "15 N. Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 171",
-     "claim": "Busch Valentine, (Busch & Brand), r. Lake"
+     "locator": "p. 511",
+     "claim": "Klein Edward, (Nagel & Klein), r. 15 N. Clark"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Valentine Busch living at Lake (p. 171). He was born about 1827 in Holstein and came to Chicago about 1855. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Edward Klein living at 15 N. Clark (p. 511). He was born about 1827 in Holstein and came to Chicago about 1855. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_003_2",
-   "name": "Catharina Busch",
+   "name": "Catharina Klein",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Holstein and came to Chicago about 1855. She keeps house for her husband Valentine and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is St. Michael's."
+     "She was born about 1831 in Holstein and came to Chicago about 1855. She keeps house for her husband Edward and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_003_3",
-   "name": "Anna Busch",
+   "name": "Anna Klein",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -349,7 +349,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in County Tipperary, Ireland. She is the hired girl of the Busch household, living in, and has Sunday afternoons to herself."
+     "She was born about 1849 in County Tipperary, Ireland. She is the hired girl of the Klein household, living in, and has Sunday afternoons to herself."
     ]
    }
   }
