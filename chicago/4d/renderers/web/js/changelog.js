@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3671, ts: '2026-12-09T00:59:21.358Z', date: 'Dec 8, 2026, 6:59 PM CT', title: '1871 asks less of a phone\'s memory', kind: 'fix',
+    items: [
+      'The 1871 city keeps fewer copies of what it has already drawn, so phones are less likely to reload the page.',
+    ] },
   { v: 3670, ts: '2026-12-08T23:49:47.196Z', date: 'Dec 8, 2026, 5:49 PM CT', title: 'Nothing to see yet: rooms lit by their own lamps', kind: 'chore',
     items: [
       'Each building\'s rooms take their light from a probe grid baked a slice a frame, from their windows and lamps.',

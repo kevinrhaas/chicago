@@ -1,7 +1,0 @@
-{
-  "title": "1871 asks less of a phone's memory",
-  "kind": "fix",
-  "items": [
-    "The 1871 city keeps fewer copies of what it has already drawn, so phones are less likely to reload the page."
-  ]
-}
