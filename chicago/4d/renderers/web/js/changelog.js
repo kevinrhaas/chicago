@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3672, ts: '2026-12-09T01:43:40.862Z', date: 'Dec 8, 2026, 7:43 PM CT', title: 'Nothing to see yet: a sign-off run for one shop', kind: 'chore',
+    items: [
+      'A browser smoke walks into the Lake Street slice building and stands at its nine critic camera spots on phone and desktop.',
+      'It checks each spot\'s floor, room and draw count, and saves a frame of each for an independent critic.',
+      'The sign-off\'s acceptance is read line by line, and nothing unmeasured counts as passed.',
+    ] },
   { v: 3671, ts: '2026-12-09T00:59:21.358Z', date: 'Dec 8, 2026, 6:59 PM CT', title: '1871 asks less of a phone\'s memory', kind: 'fix',
     items: [
       'The 1871 city keeps fewer copies of what it has already drawn, so phones are less likely to reload the page.',
