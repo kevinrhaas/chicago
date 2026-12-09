@@ -45,6 +45,14 @@
  * are not read here. The GL meter counts what the page asked of WebGL, so the totals are a floor
  * on what a phone pays, as the memory gate's are. Nothing here is a real phone.
  *
+ * T-4114: WHAT THE INTERIORS ADD, AT THE SAME STAND. On the phone the control stands where the visit
+ * stood: the street for as long as the visit held it while the building prepared (the town goes
+ * on streaming round a stand, so a three-second control reads low), each anchor's eye, flown
+ * there, its bearing and pitch, and out again. Each stand's after-GC difference is what the
+ * interiors add there; and at the last stand they are let go on the page itself (released,
+ * the walker given back) and read again, the same street history either side. The phone's
+ * gate holds the most of these to the ceilings' own allowance: held x building + kit.
+ *
  * `--gate` fails only on the interiors' own figures against `memory_ceilings.json` `interiors`
  * (one building's bytes, draws and triangles in view), on a building that never prepares, on
  * an anchor the eye cannot stand in, and on a page error. The whole tab's total is held by the
@@ -78,8 +86,11 @@ const CEILINGS = JSON.parse(fs.readFileSync(path.join(HERE, 'memory_ceilings.jso
 const STREET_M = 8;   // the street stand: this far out from the front door, looking at it
 
 const VIEWPORTS = [
-  { id: 'mobile', label: 'phone 390x780 dpr3', width: 390, height: 780, dsf: 3, mobile: true, tier: null, device: 'mobile' },
-  { id: 'desktop', label: 'desktop 1280x800', width: 1280, height: 800, dsf: 1, mobile: false, tier: 'full', device: 'desktop' },
+  // T-4114: `sameStands` has the control stand where the visit stood (the street for as long as the
+  // building took to prepare, each anchor's eye, out again), so "what the interior adds" is read at
+  // the same stand; the desktop's software GL at Full takes minutes a stand, so it keeps the short control
+  { id: 'mobile', label: 'phone 390x780 dpr3', width: 390, height: 780, dsf: 3, mobile: true, tier: null, device: 'mobile', sameStands: true },
+  { id: 'desktop', label: 'desktop 1280x800', width: 1280, height: 800, dsf: 1, mobile: false, tier: 'full', device: 'desktop', sameStands: false },
 ].filter((v) => ONLY.includes(v.id));
 
 // ---------------------------------------------------------------- the meters
@@ -359,7 +370,7 @@ async function readStand(page, cdp, label, { interiors, draws = interiors }) {
   const inv = interiors ? await page.evaluate(() => window.__interiorProbe.inventory()) : null;
   const gc = await resident(page, cdp, true);
   const r = { stand: label, settle, natural, gc, draws: d, inventory: inv };
-  console.log(`  ${label}: natural ${line(natural)}; after GC ${MB(gc.total)} MB`);
+  console.log(`  ${label}: natural ${line(natural)}; after GC ${line(gc)}`);
   if (d) console.log(`    frame ${d.frame.draws} draws (${d.frame.calls} GL calls) ${d.frame.tris} triangles; `
     + `the interiors' own ${d.interior.draws} draws (${d.interior.calls} calls) ${d.interior.tris} triangles; page meter ${d.page.drawCalls} draws, drawnMax ${d.census.drawnMax}`);
   for (const x of inv ?? []) {
@@ -406,6 +417,7 @@ for (const vp of VIEWPORTS) {
           jobMs: a.interiorEntry.census.jobMs, installMs: a.interiorEntry.census.installMs, light: { ...a.interiorEntry.census.light, sliceMs: undefined } } };
     }, { at: where.street, id: BUILDING });
     row.prepare = prep;
+    row.visit = [];
     console.log(`  prepared ${BUILDING}: installed ${prep.installed}, lit ${prep.lit}, in ${(prep.ms / 1000).toFixed(1)} s; held ${prep.held.join(', ')}`);
     if (!prep.installed) throw new Error(`${BUILDING} was not prepared from the street stand`);
     row.stands.push({ ...(await readStand(page, cdp, 'street', { interiors: true })), held: prep.held });
@@ -448,6 +460,7 @@ for (const vp of VIEWPORTS) {
       const r = await readStand(page, cdp, `inside:${anchor.id}`, { interiors: true });
       r.anchor = { id: anchor.id, room: anchor.room, level: anchor.level, ...stood };
       row.stands.push(r);
+      row.visit.push({ stand: r.stand, e: stood.e, n: stood.n, bearing: stood.bearing, pitch: anchor.pitch_deg ?? 0, rise: stood.floorY - where.frame.y });
       console.log(`    stood in ${anchor.room} (level ${anchor.level}): in a room ${stood.inRoom}, ${stood.off.toFixed(2)} m off, floor ${(stood.groundY - stood.floorY).toFixed(2)} m off; `
         + `rooms in view ${stood.view?.rooms?.length ?? '?'}, street ${stood.outlook}`);
     }
@@ -460,6 +473,15 @@ for (const vp of VIEWPORTS) {
       while (Date.now() - t0 < 3000) await P.frame();
     }, { at: { ...where.street, groundY: where.frame.y } });
     row.stands.push(await readStand(page, cdp, 'out-again', { interiors: true }));
+    // T-4114: the same stand, the same street history, the interiors let go (every building
+    // released, the walker's subsurface given back, the pictures back): what they held there
+    await page.evaluate(async () => {
+      const a = window.__chicago4d, P = window.__interiorProbe, x = a.interiorEntry;
+      a.interiorEntry = null;
+      x?.dispose();
+      for (let i = 0; i < 10; i++) await P.frame();
+    });
+    row.stands.push(await readStand(page, cdp, 'out-again, interiors let go', { interiors: false, draws: false }));
     row.problems = await page.evaluate(() => (window.__chicago4d.problems ?? []).filter((p) => /interior/i.test(String(p))).slice(0, 20));
   } catch (error) {
     row.failure = String(error?.message ?? error);
@@ -475,13 +497,38 @@ for (const vp of VIEWPORTS) {
       const control = { stands: [], errors: c.errors, seconds: { boot: c.bootS } };
       control.stands.push(await readStand(c.page, c.cdp, 'spawn', { interiors: false }));
       {
+        // the street stand, held as long as the visit held it while the building prepared (T-4114:
+        // the town goes on streaming round a stand, so a short control reads low)
+        const holdMs = vp.sameStands ? Math.max(3000, row.prepare?.ms ?? 0) : 3000;
+        control.streetHoldMs = holdMs;
+        await c.page.evaluate(async ({ at, holdMs }) => {
+          const a = window.__chicago4d, P = window.__interiorProbe;
+          a.walker.teleport(at);
+          const t0 = Date.now();
+          while (Date.now() - t0 < holdMs) await P.frame();
+        }, { at: WHERE.street, holdMs });
+        control.stands.push(await readStand(c.page, c.cdp, 'street', { interiors: false }));
+      }
+      if (vp.sameStands && row.visit?.length) {
+        // each anchor's eye, without the interiors: flown there (the town's own push-out keeps a
+        // walker out of the footprint), its bearing and pitch, the same second and a half
+        for (const v of row.visit) {
+          await c.page.evaluate(async (v) => {
+            const a = window.__chicago4d, P = window.__interiorProbe;
+            a.walker.teleport({ local_e: v.e, local_n: v.n, yaw_deg: v.bearing, pitch_deg: v.pitch, altitude_m: Math.max(0, v.rise) + 1.6 });
+            const t0 = Date.now();
+            let frames = 0;
+            while (Date.now() - t0 < 1500 || frames < 20) { await P.frame(); frames++; }
+          }, v);
+          control.stands.push(await readStand(c.page, c.cdp, v.stand, { interiors: false }));
+        }
         await c.page.evaluate(async ({ at }) => {
           const a = window.__chicago4d, P = window.__interiorProbe;
           a.walker.teleport(at);
           const t0 = Date.now();
           while (Date.now() - t0 < 3000) await P.frame();
         }, { at: WHERE.street });
-        control.stands.push(await readStand(c.page, c.cdp, 'street', { interiors: false }));
+        control.stands.push(await readStand(c.page, c.cdp, 'out-again', { interiors: false }));
       }
       row.control = control;
     } catch (error) {
@@ -520,7 +567,50 @@ for (const row of rows) {
     heldBytes: (at('street')?.inventory ?? []).reduce((a, x) => a + x.total, 0),
     deviceCeiling: device?.total_bytes ?? null,
   };
-  const s = row.summary;
+  // T-4114: what the interiors add, after GC, over the control at the same stand (the control
+  // stood where the visit stood: VIEWPORTS sameStands), and what they held at the last stand,
+  // read on the page itself by letting them go there
+  {
+    const added = [];
+    for (const st of row.stands) {
+      const c = ctl(st.stand);
+      if (c?.gc && st.gc) {
+        added.push({ stand: st.stand, bytes: st.gc.total - c.gc.total,
+          parts: Object.fromEntries(['jsHeap', 'arrayBuffers', 'gpuBuffers', 'gpuTextures'].map((k) => [k, st.gc[k] - c.gc[k]])) });
+      }
+    }
+    const of = (pre) => added.filter((a) => a.stand.startsWith(pre));
+    const most = (list) => (list.length ? list.reduce((a, b) => (b.bytes > a.bytes ? b : a)) : null);
+    const letGo = at('out-again, interiors let go'), out = at('out-again');
+    s.added = added;
+    s.addedStreet = most(of('street'))?.bytes ?? null;
+    s.addedInsideMax = most(of('inside:'))?.bytes ?? null;
+    s.addedInsideMaxAt = most(of('inside:'))?.stand ?? null;
+    s.addedOutAgain = added.find((a) => a.stand === 'out-again')?.bytes ?? null;
+    s.heldOutAgain = out?.gc && letGo?.gc ? out.gc.total - letGo.gc.total : null;
+    s.sameStands = !!row.control?.stands?.some((x) => x.stand.startsWith('inside:'));
+    s.allowance = tierCeil ? (ceil.held ?? 1) * tierCeil.building_bytes + tierCeil.kit_bytes : null;
+    s.allowanceOne = tierCeil ? tierCeil.building_bytes + tierCeil.kit_bytes : null;
+    s.addedMost = Math.max(...[s.addedStreet, s.addedInsideMax, s.addedOutAgain, s.heldOutAgain].filter(Number.isFinite));
+    const mb = (b) => (Number.isFinite(b) ? MB(b) : '?');
+    console.log(`  T-4114 added over the same stand without interiors (after GC): street ${mb(s.addedStreet)} MB, inside at most `
+      + `${mb(s.addedInsideMax)} (${s.addedInsideMaxAt ?? '?'}), out again ${mb(s.addedOutAgain)}; held at out-again, let go on the page: `
+      + `${mb(s.heldOutAgain)} MB; the ceilings' allowance ${mb(s.allowance)} MB (${ceil?.held ?? 1} x building + kit; one building + kit ${mb(s.allowanceOne)})`);
+    for (const a of added) {
+      console.log(`    ${a.stand}: ${mb(a.bytes)} MB = heap ${mb(a.parts.jsHeap)} + arraybuffers ${mb(a.parts.arrayBuffers)} + gpu buffers ${mb(a.parts.gpuBuffers)} + gpu textures ${mb(a.parts.gpuTextures)}`);
+    }
+    const c = ctl('street');
+    if (c?.gc && device?.total_bytes) {
+      console.log(`  T-4114 the street itself, without interiors: ${line(c.gc)} after GC at the street stand (held ${((row.control?.streetHoldMs ?? 0) / 1000).toFixed(0)} s), `
+        + `${MB(c.gc.total - device.total_bytes)} MB ${c.gc.total > device.total_bytes ? 'over' : 'under'} the device's 1871 ceiling of ${MB(device.total_bytes)}`);
+    }
+    // the whole reading in the log, compact (the artifact host is not reachable from every reader)
+    const compact = (list) => (list ?? []).map((x) => ({ stand: x.stand, natural: x.natural?.total ?? null,
+      gc: x.gc ? { total: x.gc.total, heap: x.gc.jsHeap, ab: x.gc.arrayBuffers, gpub: x.gc.gpuBuffers, gput: x.gc.gpuTextures } : null,
+      held: (x.inventory ?? []).map((i) => ({ id: i.id, kit: i.kit, total: i.total, cpu: i.cpu?.arrays })) }));
+    console.log(`T4114-READING ${JSON.stringify({ viewport: row.viewport, with: compact(row.stands), without: compact(row.control?.stands),
+      prepare: row.prepare ? { ms: row.prepare.ms, held: row.prepare.held } : null, streetHoldMs: row.control?.streetHoldMs ?? null })}`);
+  }
   console.log(`\n${row.viewport}: spawn ${MB(s.spawnGc ?? 0)} MB with the switch, ${MB(s.spawnGcControl ?? 0)} without; `
     + `street ${MB(s.streetGc ?? 0)} with, ${MB(s.streetGcControl ?? 0)} without (after GC); inside at most ${MB(s.insideGcMax ?? 0)} after GC, `
     + `${MB(s.insideNaturalMax ?? 0)} as it stands; the device's 1871 ceiling ${MB(s.deviceCeiling ?? 0)} MB`);
@@ -536,6 +626,11 @@ for (const row of rows) {
   if (s.buildingBytes > tierCeil.building_bytes) fail(`the slice building holds ${KB(s.buildingBytes)} KiB, over its ceiling of ${KB(tierCeil.building_bytes)} KiB`);
   if (s.insideDrawsMax > tierCeil.draws_inside) fail(`${s.insideDrawsMax} draws inside, over the ceiling of ${tierCeil.draws_inside}`);
   if (s.insideTrianglesMax > tierCeil.triangles_inside) fail(`${s.insideTrianglesMax} triangles inside, over the ceiling of ${tierCeil.triangles_inside}`);
+  // T-4114: where the control stood where the visit stood, what the interiors add is held to the
+  // ceilings' own allowance (held x one building + the kit); the town's own total is the memory gate's
+  if (s.sameStands && Number.isFinite(s.addedMost) && s.addedMost > s.allowance) {
+    fail(`the interiors add ${MB(s.addedMost)} MB over the same stand without them, over the ceilings' allowance of ${MB(s.allowance)} MB (${ceil.held} x building + kit)`);
+  }
 }
 
 const reading = {
