@@ -237,14 +237,14 @@
         "dormers": [
           {
             "face": "street",
-            "along_m": 8.7,
+            "along_m": 4.1,
             "sash": {
               "variant": "k06.opening.sash_2over2_flat",
-              "width_m": 0.9,
-              "height_m": 1.6,
+              "width_m": 0.85,
+              "height_m": 1.8,
               "sill_m": 0.15
             },
-            "surround_m": 0.3,
+            "surround_m": 0.25,
             "face_setback_m": 0.05,
             "head": "gable",
             "gable_pitch_deg": 60,
@@ -256,6 +256,79 @@
               },
               "crockets": {
                 "count": 3,
+                "size_m": 0.15
+              },
+              "pinnacles": {
+                "shaft_m": 0.2,
+                "rise_m": 0.6,
+                "cap_m": 0.1,
+                "spire_m": 0.5
+              },
+              "finial": {
+                "height_m": 0.8,
+                "radius_m": 0.1
+              }
+            }
+          },
+          {
+            "face": "street",
+            "along_m": 7.1,
+            "sash": {
+              "variant": "k06.opening.sash_2over2_flat",
+              "width_m": 1.2,
+              "height_m": 1.65,
+              "sill_m": 0.15
+            },
+            "surround_m": 0.4,
+            "face_setback_m": 0.05,
+            "head": "gable",
+            "gable_pitch_deg": 60,
+            "ornament": {
+              "coping": {
+                "width_m": 0.2,
+                "proud_m": 0.06,
+                "back_m": 0.25
+              },
+              "crockets": {
+                "count": 4,
+                "size_m": 0.15
+              },
+              "pinnacles": {
+                "shaft_m": 0.2,
+                "rise_m": 0.6,
+                "cap_m": 0.1,
+                "spire_m": 0.5
+              },
+              "finial": {
+                "height_m": 0.8,
+                "radius_m": 0.1
+              }
+            },
+            "over_curb": {
+              "back_m": 1.0
+            }
+          },
+          {
+            "face": "street",
+            "along_m": 9.75,
+            "sash": {
+              "variant": "k06.opening.sash_2over2_flat",
+              "width_m": 0.75,
+              "height_m": 1.2,
+              "sill_m": 0.15
+            },
+            "surround_m": 0.25,
+            "face_setback_m": 0.05,
+            "head": "gable",
+            "gable_pitch_deg": 60,
+            "ornament": {
+              "coping": {
+                "width_m": 0.2,
+                "proud_m": 0.06,
+                "back_m": 0.25
+              },
+              "crockets": {
+                "count": 2,
                 "size_m": 0.15
               },
               "pinnacles": {
@@ -326,9 +399,10 @@
       "confidence": "inferred",
       "sources": [
         "chicagology_2140_photo_a",
-        "chicagology_2140_photo_b"
+        "chicagology_2140_photo_b",
+        "aic_quarter_century_1898_tucker_residence"
       ],
-      "note": "The mansard's lower faces rise about 3.8 m at about 75 degrees in both photographs (the second's curb at about y 345 px over the cornice at about y 610 px between the towers). Its dormers are read where both pictures put them: one over the Prairie front's light column north of the entrance (8.7 m), one over its north bay (17.2 m) and one over the 22nd Street flank's light column (7.2 m from the rear), each under a steep gable. T-3771: the gables as both photographs draw them (the second's street dormer x 1080-1200 px, y 230-520 px): pitched steeply, about 60 degrees, a stone coping up each rake with crockets along its back, a square pinnacle engaged at each edge of the face, and a cross-topped finial at the apex (built as K01's turned finial). Iron cresting round the deck in the second photograph. T-3801: the square tower's crown stands 1.0 m over the main curb (was 0.4 m), where the Van Osdel print puts its deck (y about 142 px, the build's within about 1 px) and the 1898 plate its cresting's foot (y about 300 px); print B reads it about 0.25 m higher still."
+      "note": "The mansard's lower faces rise about 3.8 m at about 75 degrees in both photographs (the second's curb at about y 345 px over the cornice at about y 610 px between the towers). Its dormers are read where both pictures put them: one over the Prairie front's light column north of the entrance (8.7 m), one over its north bay (17.2 m) and one over the 22nd Street flank's light column (7.2 m from the rear), each under a steep gable. T-3771: the gables as both photographs draw them (the second's street dormer x 1080-1200 px, y 230-520 px): pitched steeply, about 60 degrees, a stone coping up each rake with crockets along its back, a square pinnacle engaged at each edge of the face, and a cross-topped finial at the apex (built as K01's turned finial). Iron cresting round the deck in the second photograph. T-3801: the square tower's crown stands 1.0 m over the main curb (was 0.4 m), where the Van Osdel print puts its deck (y about 142 px, the build's within about 1 px) and the 1898 plate its cresting's foot (y about 300 px); print B reads it about 0.25 m higher still. T-3801 (the front's gables): the Prairie front's mansard carries THREE gabled dormers between the round tower and the square tower, where the build stood one at 8.7 m. Read on the 1898 plate (south to north: a narrow gable just past the round tower's pinnacle, its light tall, x about 753-794 px; a broad, steep gable, x about 816-885 px, its apex at about y 316 px; a smaller, lower gable, x about 903-940 px, apex at about y 355 px, against the square tower) and on print B (the narrow one mostly behind the round tower's cap and pinnacle; the broad one x about 1067-1192 px with a tall light; the smaller one beside it, its apex about 1 m under the broad one's). Placed along the front through each picture's own camera: the narrow one at 4.1 m, the broad one at 7.1 m, the smaller one at 9.75 m (its face ends 0.7 m short of the square tower's crown, as on the plate). The broad one is built as wide as K01's single light allows (1.2 m light in a 0.4 m surround, 2.0 m across) and its pediment carried 1.0 m back over the curb, its apex about 0.3 m over it; the plate prints its apex about 0.6 m under the build's and print B about 0.55 m over it, so the build stands between the two cameras. Its face reads about 0.3-0.5 m wider in both pictures, with a narrower round-headed light (open in the match records)."
     },
     "roof_covering": {
       "value": {
@@ -1018,6 +1092,23 @@
   },
   "residents": [],
   "citations": [
+    {
+      "source_id": "aic_quarter_century_1898_tucker_residence",
+      "citation": "'Residence erected for Wm. F. Tucker, Prairie Avenue and Twenty-second Street.' Halftone plate in A Quarter Century of Chicago Architecture (Chicago, 1898), p. 13; photograph undated. Art Institute of Chicago, Ryerson and Burnham Libraries, 720.973 I290cv.",
+      "url": "https://artic.contentdm.oclc.org/digital/collection/mqc/id/16039",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the house's form before 1890: the three towers' flat crested crowns, the round tower's concave cap and dormer, the gabled dormers and the front's central gable",
+        "the low iron fence and piers round the corner lot"
+      ],
+      "what_it_does_not_supply": [
+        "a date for the photograph",
+        "colour",
+        "the house in 1904"
+      ]
+    },
     {
       "source_id": "chicagology_2140_photo_a",
       "citation": "[2140 S. Prairie Ave. (Tucker / Smith house).] Photograph from the south-east corner of Prairie Avenue and 22nd Street, looking north-west across the crossing; unknown photographer, undated (after 1890). Reproduced on chicagology.com, Prairie Avenue, 2140 S. Prairie (file '2140prairie1880').",
