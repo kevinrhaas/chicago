@@ -20,6 +20,7 @@ const momentPanels = new WeakMap();
  */
 const ROAM_WORDS = { before: ['afterfire.before', null], fire: ['afterfire.fire', 'afterfire.fireNight'],
   after: ['afterfire.welcome', 'afterfire.welcomeSub'] };
+const ROAM_CHAPTER = { before: 1, fire: 2, after: 3 };
 function choiceKey(doc, head, sub) {
   const b = doc.createElement('button');
   b.type = 'button'; b.className = 'nav-choice';
@@ -51,6 +52,13 @@ function paintChoices(el, ctx) {
       const b = choiceKey(doc, t(head, null, r.id), r.sub ?? (sub ? t(sub) : ''));
       b.classList.add('nav-choice-roam');
       b.dataset.roam = r.id;
+      // T-4118: the three 1871 roams are Chapters 1, 2 and 3 (before, during, after the fire).
+      const chapter = ROAM_CHAPTER[r.id];
+      if (chapter) {
+        const ch = doc.createElement('small'); ch.className = 'roam-chapter';
+        ch.textContent = t('afterfire.chapter', { n: chapter });
+        b.prepend(ch);
+      }
       if (r.current) {
         b.classList.add('is-on'); b.setAttribute('aria-current', 'true');
         const now = doc.createElement('em'); now.className = 'nav-roam-now'; now.textContent = t('afterfire.now');

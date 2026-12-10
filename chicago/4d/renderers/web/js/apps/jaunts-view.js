@@ -152,6 +152,7 @@ function mountGoto(el, ctx) {
 // ---- Roam -----------------------------------------------------------------------------------
 const ROAM_WORDS = { before: ['afterfire.before', 'afterfire.beforeSub'], fire: ['afterfire.fire', 'afterfire.fireSub'],
   after: ['afterfire.welcome', 'afterfire.welcomeSub'] };
+const ROAM_CHAPTER = { before: 1, fire: 2, after: 3 };
 const ROAM_LINE = 'Pocket the Navigator and wander the town on your own.';
 
 function mountRoam(el, ctx) {
@@ -182,6 +183,9 @@ function mountRoam(el, ctx) {
       b.dataset.roam = r.id;
       const [head, sub] = ROAM_WORDS[r.id] ?? [r.id, ''];
       // T-3863: a roam may name its own day (Before the fire: the visitor's Season's day).
+      // T-4118: the three 1871 roams are Chapters 1, 2 and 3 (before, during, after the fire).
+      const chapter = ROAM_CHAPTER[r.id];
+      if (chapter) b.append(make(doc, 'small', 'roam-chapter', t('afterfire.chapter', { n: chapter })));
       b.append(make(doc, 'strong', '', t(head)), make(doc, 'span', '', r.sub ?? (sub ? t(sub) : '')));
       if (r.current) {
         b.classList.add('is-on'); b.setAttribute('aria-current', 'true');

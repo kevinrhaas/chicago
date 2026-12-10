@@ -7935,6 +7935,15 @@ async function boot() {
           if (!fireBtn.querySelector('.menu-icon')) fireBtn.insertAdjacentHTML('afterbegin', iconSvg('night', 22));
           if (!afterBtn.querySelector('.menu-icon')) afterBtn.insertAdjacentHTML('afterbegin', iconSvg('day', 22));
           words(afterBtn, t('afterfire.welcome'), t('afterfire.welcomeSub'));
+          // T-4118 (the owner, 2026-12-09: "can you call them chapter 1 2 3 also to give people some
+          // structure to the narrative"): each roam card carries its chapter above its name.
+          [roamBtn, fireBtn, afterBtn].forEach((btn, i) => {
+            const title = btn?.querySelector('strong');
+            if (!title || btn.querySelector('.roam-chapter')) return;
+            const ch = document.createElement('small');
+            ch.className = 'roam-chapter'; ch.textContent = t('afterfire.chapter', { n: i + 1 });
+            title.before(ch);
+          });
           if (head) head.textContent = t('afterfire.roams');
         }).catch(() => {});
         // T-3863: Before the fire from Home is that roam: a fire or after-fire roam still open closes.

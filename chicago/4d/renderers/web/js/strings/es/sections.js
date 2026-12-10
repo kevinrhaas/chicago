@@ -1149,6 +1149,7 @@ export default {
   "fireStartAt": "El Gran Incendio empieza en",
   "afterStartAt": "Después del incendio empieza en",
   "roamTab": "Explorar",
+  "chapter": "Capítulo {n}",
   "roamLine": "Elige un recorrido: la ciudad antes del incendio, la noche en que ardió o el distrito quemado después.",
   "now": "Ahora",
   "leave": "Salir del distrito quemado",
