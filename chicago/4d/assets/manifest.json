@@ -12579,6 +12579,16 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "tucker_smith_house_2140_prairie"
     },
+    "tucker_smith_house_2140_prairie_alley_building__as_standing_1904.glb": {
+      "archetype": "k12_coach_house",
+      "baked_ao": false,
+      "bytes": 165172,
+      "generator": "generators/k12_emit.py",
+      "inputs_sha256": "c16e1dcdcbb7e811d1af20c195a2402d57979aff95d6bf66ec692a6640c73f84",
+      "kind": "generated",
+      "phase_id": "as_standing_1904",
+      "structure_id": "tucker_smith_house_2140_prairie_alley_building"
+    },
     "tucker_smith_house_2140_prairie_alley_building__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,
