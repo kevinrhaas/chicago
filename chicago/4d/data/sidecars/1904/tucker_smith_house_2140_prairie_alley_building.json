@@ -1,12 +1,13 @@
 {
   "id": "tucker_smith_house_2140_prairie_alley_building",
-  "phase": "draft_1904",
-  "name": "2140 S. Prairie Avenue — the three-storey building on the alley behind 2140 (district draft; refined by T-1937)",
+  "phase": "as_standing_1904",
+  "name": "2140 Prairie Avenue: the three-storey brick building on the alley at 22nd Street, K12",
   "aka": [
-    "2140 S. Prairie Avenue"
+    "2140 S. Prairie Avenue",
+    "220 E. 22nd Street (old 76), the alley building behind 2140 Prairie"
   ],
-  "archetype": "prairie_draft",
-  "asset": "gltf/tucker_smith_house_2140_prairie_alley_building__draft_1904.glb",
+  "archetype": "k12_coach_house",
+  "asset": "gltf/tucker_smith_house_2140_prairie_alley_building__as_standing_1904.glb",
   "scene": "1904",
   "target_date": "1904-07-01",
   "grade": {
@@ -26,15 +27,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 1342.02,
-    "local_n": -3746.959,
+    "local_e": 1341.837,
+    "local_n": -3734.468,
     "rotation_deg": -0.751,
     "position_confidence": "inferred",
     "position_sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "position_note": "The rear corner of the main body's rectangle (lot frame u 0.000, v -13.750 m from the middle of the rear lot line), through the T-1250 fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.751 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-    "symbolic_location": "2140 S. Prairie Avenue, parcel prairie_2140 (data/street_grid/1904.json), west side of Prairie Avenue, Prairie Avenue, 20th to 22nd Street (Sanborn 1911 vol. 3 sheet 35).",
+    "position_note": "The middle of the building's alley (west) wall at grade, read off the committed sheet 35 raster through the sheet's fitted similarity (data/traces/gcp/sanborn_1911_v3_sheet_35_gcps.json): the alley wall line by darkness centroid over the clear rows from 1560 to 1620 and 1675 to 1695 (the window mark's, the elevator's and the iron trapezoids' rows left out), median column 474.58; the north wall line at row 1551.16 and the south wall line at row 1700.78, medians of the centroids over columns 478 to 511. The middle row is 1625.97: local E 1341.837, N -3734.468, plus the datum origin (data/datum.json, 447072.700, 4637395.800). The bearing is the parcel's (prairie_2140, the draft's -0.751 degrees). Good to about a pixel (0.19 m) plus the fit's 0.05 m RMS.",
+    "symbolic_location": "220 E. 22nd Street (old 76), the alley end of parcel prairie_2140 (data/street_grid/1904.json) at 2140 S. Prairie Avenue: its alley wall on the alley's east line, its south wall on the 22nd Street line, 6.74 m west of 2140's yard stable (Sanborn 1911 vol. 3 sheet 35).",
     "uncertainty_m": 20,
     "placement_provisional": false,
     "vertical_anchor": "terrain",
@@ -44,26 +45,26 @@
     "polygon": [
       [
         0.0,
-        0.0
+        -13.905
       ],
       [
-        6.25,
-        0.0
+        7.28,
+        -13.905
       ],
       [
-        6.25,
-        17.5
+        7.28,
+        13.905
       ],
       [
         0.0,
-        17.5
+        13.905
       ]
     ],
     "confidence": "inferred",
     "sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan."
+    "note": "About the middle of the alley wall, u east (toward 2140's yard) and v north. Depth 7.28 m: the alley wall line (column 474.58) to the yard wall line (513.76), 39.18 pixels at the sheet's 0.185854 m a pixel. Length 27.81 m: the sheet's own north and south wall lines, 149.62 pixels apart (rows 1551.16 and 1700.78). A plain rectangle: 202.5 m2 against the draft's fitted 109.4 m2 main body and 19.7 m2 'wing'."
   },
   "attributes": {
     "stories": {
@@ -72,106 +73,242 @@
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "The census reading '3-storey brick building at the alley corner, numbered 220 (old 76) East 22nd Street and lettered CATERER and PORTABLE STEEL OVENS 1ST, with an elevator': 3 storeys."
+      "geometry": "simplified",
+      "note": "'3' lettered in the stone strip at the building's south-west corner, and the census reading quoted under function: three storeys. Built as the kit's 3.6 m ground storey with its walls carried 6.4 m higher (loft_m) for two more storeys of about 3.2 m, to a flat roof 10.0 m over grade behind a 0.45 m parapet. Those heights are RECONSTRUCTED; the sheet gives the count."
     },
     "construction": {
       "value": "brick",
-      "confidence": "inferred",
+      "confidence": "attested",
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "The trace's fabric colour on the main part: brick."
+      "geometry": "simplified",
+      "note": "Drawn pink, the sheet's colour for brick, on the whole rectangle, with the key's blue stone-front strip across the 22nd Street face and '16' (inches) lettered three times inside each long wall. The kit builds its own 13-inch walls in its own brick; the stone front is not built (see the coach_house note)."
     },
-    "draft_plan": {
+    "coach_house": {
       "value": {
-        "parts": [
+        "id": "k12.coach_house.prairie_2140_alley",
+        "kind": "coach_house",
+        "class": "coach_house",
+        "alley_side": "west",
+        "width_m": 27.81,
+        "depth_m": 7.28,
+        "roof_form": "flat",
+        "loft_m": 6.4,
+        "ventilator": false,
+        "ramp": null,
+        "stair": null,
+        "lean_to": null,
+        "wing": null,
+        "workyard": null,
+        "confidence": "reconstructed",
+        "note": "Everything but the plan, the three storeys, the brick and the places of the sheet's three window marks is RECONSTRUCTED from the K12 kit (L-k12-coach-house-kit-2320), recorded as L-k12-2140-alley-building-1937. The sheet draws ONE brick rectangle on the alley line, 27.81 m along it and 7.28 m deep, three storeys, its south face on 22nd Street. The kit's flat roof (roof_form flat, T-1937) stands over it: the sheet draws no roof line on it, and a three-storey brick building on a street corner is read here, as 2108 and 2110's is, with level wall heads behind a parapet. The kit's walls are carried 6.4 m over its ground storey (loft_m) for the two upper storeys. It is no one's stable or coach house: the kit is used for its shell, and its hatch and hoist are not asked for. OPENINGS, three tiers of the kit's sash (sills 1.0, 4.4 and 7.6 m): on the alley wall (s from the north wall's outer face) a door at the fire escape's foot, a column of sash at the sheet's window mark 6.1 m in, and near the south end a wagon door 3.0 m clear (the kit's carriage bay, without its hatch and hoist) with a sash over it in each upper storey; nothing between 13 and 22 m, where the sheet draws the iron trapezoids it does not letter legibly. On the 22nd Street face (s from the alley face) three bays, a door in the middle one at the ground with a sash either side, and three sash in each upper storey: the building has a street number on 22nd Street, so its door is read there. On the yard wall (s from the south wall's outer face) a column of sash at each of the sheet's two window marks, 5.35 and 18.36 m from the south wall. The north end is blank. WHERE THE KIT DIFFERS FROM THE SHEET: the stone front across the 22nd Street face is not built (the kit lays a stone face on its yard wall only), so that face stands in the kit's brick; the three iron trapezoids, the elevator's head house, the fire escape and the ovens are not built; the walls are the kit's 13-inch, not the '16' the sheet letters. The opening sizes, places other than the marks, storey heights, parapet and roof are the kit's.",
+        "openings": [
           {
-            "id": "r1",
-            "role": "main",
-            "storeys": 3,
-            "roof": "gable",
-            "rect": [
-              0.0,
-              0.0,
-              6.25,
-              17.5
-            ],
-            "from": "s35fp-2140-b3 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 70% of its fill"
+            "id": "alley_door",
+            "wall": "alley",
+            "kind": "door",
+            "s0": 2.0,
+            "s1": 2.95,
+            "sill": 0.0,
+            "head": 2.4
           },
           {
-            "id": "r2",
-            "role": "wing",
-            "storeys": 1,
-            "roof": "flat",
-            "rect": [
-              0.75,
-              17.5,
-              3.0,
-              26.25
-            ],
-            "from": "s35fp-2140-b3 outline (main, brick), rectangle 2 of that part; the part's rectangles cover 70% of its fill"
+            "id": "alley_mark_sash_1",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 5.6,
+            "s1": 6.6,
+            "sill": 1.0,
+            "head": 2.6
+          },
+          {
+            "id": "alley_mark_sash_2",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 5.65,
+            "s1": 6.55,
+            "sill": 4.4,
+            "head": 6.0
+          },
+          {
+            "id": "alley_mark_sash_3",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 5.7,
+            "s1": 6.5,
+            "sill": 7.6,
+            "head": 9.2
+          },
+          {
+            "id": "alley_carriage",
+            "wall": "alley",
+            "kind": "carriage",
+            "s0": 23.0,
+            "s1": 26.0,
+            "sill": 0.0,
+            "head": 3.0
+          },
+          {
+            "id": "alley_south_sash_2",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 24.05,
+            "s1": 24.95,
+            "sill": 4.4,
+            "head": 6.0
+          },
+          {
+            "id": "alley_south_sash_3",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 24.1,
+            "s1": 24.9,
+            "sill": 7.6,
+            "head": 9.2
+          },
+          {
+            "id": "street_sash_w_1",
+            "wall": "end_east",
+            "kind": "sash",
+            "s0": 1.0,
+            "s1": 2.0,
+            "sill": 1.0,
+            "head": 2.6
+          },
+          {
+            "id": "street_door",
+            "wall": "end_east",
+            "kind": "door",
+            "s0": 3.15,
+            "s1": 4.15,
+            "sill": 0.05,
+            "head": 2.6
+          },
+          {
+            "id": "street_sash_e_1",
+            "wall": "end_east",
+            "kind": "sash",
+            "s0": 5.25,
+            "s1": 6.25,
+            "sill": 1.0,
+            "head": 2.6
+          },
+          {
+            "id": "street_sash_2_1",
+            "wall": "end_east",
+            "kind": "sash",
+            "s0": 1.05,
+            "s1": 1.95,
+            "sill": 4.4,
+            "head": 6.0
+          },
+          {
+            "id": "street_sash_2_2",
+            "wall": "end_east",
+            "kind": "sash",
+            "s0": 3.2,
+            "s1": 4.1,
+            "sill": 4.4,
+            "head": 6.0
+          },
+          {
+            "id": "street_sash_2_3",
+            "wall": "end_east",
+            "kind": "sash",
+            "s0": 5.3,
+            "s1": 6.2,
+            "sill": 4.4,
+            "head": 6.0
+          },
+          {
+            "id": "street_sash_3_1",
+            "wall": "end_east",
+            "kind": "sash",
+            "s0": 1.1,
+            "s1": 1.9,
+            "sill": 7.6,
+            "head": 9.2
+          },
+          {
+            "id": "street_sash_3_2",
+            "wall": "end_east",
+            "kind": "sash",
+            "s0": 3.25,
+            "s1": 4.05,
+            "sill": 7.6,
+            "head": 9.2
+          },
+          {
+            "id": "street_sash_3_3",
+            "wall": "end_east",
+            "kind": "sash",
+            "s0": 5.35,
+            "s1": 6.15,
+            "sill": 7.6,
+            "head": 9.2
+          },
+          {
+            "id": "yard_mark_south_sash_1",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 4.85,
+            "s1": 5.85,
+            "sill": 1.0,
+            "head": 2.6
+          },
+          {
+            "id": "yard_mark_south_sash_2",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 4.9,
+            "s1": 5.8,
+            "sill": 4.4,
+            "head": 6.0
+          },
+          {
+            "id": "yard_mark_south_sash_3",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 4.95,
+            "s1": 5.75,
+            "sill": 7.6,
+            "head": 9.2
+          },
+          {
+            "id": "yard_mark_north_sash_1",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 17.85,
+            "s1": 18.85,
+            "sill": 1.0,
+            "head": 2.6
+          },
+          {
+            "id": "yard_mark_north_sash_2",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 17.9,
+            "s1": 18.8,
+            "sill": 4.4,
+            "head": 6.0
+          },
+          {
+            "id": "yard_mark_north_sash_3",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 17.95,
+            "s1": 18.75,
+            "sill": 7.6,
+            "head": 9.2
           }
-        ],
-        "lot_v": [
-          -1.63,
-          29.13
-        ],
-        "street_u": 55.015
+        ]
       },
-      "confidence": "inferred",
+      "confidence": "reconstructed",
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2140-b3 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 70% of its fill; s35fp-2140-b3 outline (main, brick), rectangle 2 of that part; the part's rectangles cover 70% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed)."
-    },
-    "draft_elevation": {
-      "value": {
-        "kind": "service",
-        "seed": 3166452188,
-        "principal_floor_m": 0.0,
-        "storey_heights_m": [
-          3.4,
-          2.8,
-          2.6
-        ],
-        "roof_pitch_deg": 40,
-        "mansard_lower_m": 3.0,
-        "front_bays": 6,
-        "entrance": "south",
-        "side_spacing_m": 2.6,
-        "chimneys": 0,
-        "brackets": false,
-        "attic_dormers": false,
-        "stone": "stone",
-        "features": [],
-        "draft_label": {
-          "pass": "T-2351",
-          "refined_by": [
-            "T-1937"
-          ]
-        }
-      },
-      "confidence": "reconstructed",
-      "note": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The Tucker/Smith house (Van Osdel, 1876), Byron L. Smith's in 1904: the register's 'mansard/dormers, tall stacks' over the 3S.B. brick body and the sheet's round bay at the 22nd Street corner as a round tower. ONE ROOF STATE, as the register requires: its towers are drawn FLAT-TOPPED AND CRESTED, the house's first state (the pre-1881 stereo, under Tucker's name), because the conical spires are dated only by a 1928 photograph and nothing puts them on the house by 1904; a dated view showing spires by July 1904 replaces this state (T-1928, T-1929). The three-storey building at the alley corner is no one's stable: its 1911 use (CATERER) is not carried back, and it stands as an outbuilding. Heights are the rules' starting values inside RECONSTRUCTION-RULES.md's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 3166452188 only tints the fabric inside +-6 %. Liberty L-draft-prairie-20-22-west-2351."
-    },
-    "draft": {
-      "value": {
-        "pass": "T-2351",
-        "liberty": "L-draft-prairie-20-22-west-2351",
-        "register_row": "frontage-35-071",
-        "census_ids": [
-          "s35-2140-alley"
-        ],
-        "trace_building": "s35fp-2140-b3",
-        "seed": 3166452188,
-        "replaceable_by": [
-          "T-1937"
-        ],
-        "card": "District draft — refined by T-1937."
-      },
-      "confidence": "reconstructed",
-      "note": "The draft's own provenance: the pass that wrote it, the rows it read and the tickets that replace it attribute by attribute under this id.",
-      "geometry": "record_only"
+      "note": "The K12 kit's shell under its flat roof, on the plan, storeys, brick and window marks the 1911 sheet draws; see the value's note."
     },
     "function": {
       "value": "outbuilding",
@@ -179,7 +316,7 @@
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "The 1911 sheet reads '3-storey brick building at the alley corner, numbered 220 (old 76) East 22nd Street and lettered CATERER and PORTABLE STEEL OVENS 1ST, with an elevator'. The caterer is a 1911 use (study ruling 11). For 1904 it stands as a three-storey brick building on the rear of the corner lot; its use, and whether it was let apart from the house, are not read. Carried to 1904 on the T-1842 census ruling (present_as_mapped). The T-2340 trace assigned this building s35-2140-rear; read again on the raster, it is the three-storey building along the alley lettered CATERER and numbered 3, and the draft gives it s35-2140-alley (block 35's census_fix)."
+      "note": "The 1911 sheet reads '3-storey brick building at the alley corner, numbered 220 (old 76) East 22nd Street and lettered CATERER and PORTABLE STEEL OVENS 1ST, with an elevator'. The caterer is a 1911 use (study ruling 11). For 1904 it stands as a three-storey brick building on the rear of the corner lot; its use, and whether it was let apart from the house, are not read. Carried to 1904 on the T-1842 census ruling (present_as_mapped). The T-2340 trace assigned this building s35-2140-rear; read again on the raster, it is the three-storey building along the alley lettered CATERER and numbered 3, and the draft gave it s35-2140-alley (block 35's census_fix). T-1937 keeps the outbuilding: nothing read here says what it was in 1904, and the caterer is not carried back."
     }
   },
   "residents": [],
@@ -204,8 +341,8 @@
       ]
     }
   ],
-  "research_note": "A DISTRICT DRAFT (T-2351, the owner's district pass of 2026-10-08): a serviceable first model, complete from the street, the walks, the alley and the air, that T-1937 refines in place under this same id. Written by tools/draft_prairie_1904.py from the sheet 35 trace (s35fp-2140-b3), the T-1842 census (s35-2140-alley) and the T-1837 register row frontage-35-071; every height, roof, opening and feature is the draft rules' reconstruction (data/components/prairie_1904/draft_prairie_1904.json; liberty L-draft-prairie-20-22-west-2351).",
+  "research_note": "T-1937 refines the district draft (T-2351) in place under the same id onto the K12 coach-house kit, the kit the alley buildings of this block stand on, under its flat roof. The sheet census (row s35-2140-alley) carries the building into 1904; the draft rules now skip that row. Read afresh off the committed sheet 35 raster (chicago/reference/prairie-avenue/sanborn-1911-and-robinson-1886/sanborn_1911_vol3_sheet_35.jpg) by the method 2130's and 2140's stable records state: each wall line the darkness centroid of its one-pixel ink line (the three pixels about the darkest, less the window's median) at every clear row or column, the median kept. The alley wall at column 474.58 (the line 2120's, 2130's and 2140's stable records read at 474.43 to 474.58), the yard wall at column 513.76 (2140's stable record's figure for this wall), the north wall at row 1551.16 and the south wall, on the 22nd Street line, at row 1700.78. The sheet draws ONE long rectangle on the alley's east line from 22nd Street north, 27.81 m along the alley and 7.28 m deep, coloured pink (brick), with the key's blue stone-front strip 0.72 m deep (its inner line at row 1696.93) across its whole south face on 22nd Street; '3' storeys lettered in that strip; '220 (76)' printed under it, its East 22nd Street number; 'CATERER' lettered along it and 'PORTABLE STEEL OVENS 1ST' inside its north end, with two small squares (the ovens) and a third further south; the key's elevator box ('E') inside the alley wall about 9 m from the north end; '16' lettered three times inside each long wall about half-way (wall thicknesses in inches, storey by storey); a fire escape drawn outside the alley wall near its north end; one of the key's window marks on the alley wall 6.1 m from the north wall and two on the yard wall 5.35 m and 18.36 m from the south wall. No dashed roof line, no wing and no porch: the draft's one-storey 'wing' rectangle was its fit of the lettering, not a part the sheet draws. NOT READ, and not built: three grey (iron) trapezoids standing outside the alley wall between about 13 and 22 m from the north wall, each with a figure lettered beside it that this copy does not resolve; a figure lettered in the stone strip after the '3' ('35'' or '38''); a filled dot inside the strip's east end; a grey ring at the building's south-west corner, on the street. T-1937's image gate does not name this building and no picture of it is known; no camera is solved.",
   "research_doc": "",
   "review_required": false,
-  "called": "2140 S. Prairie Avenue — the three-storey building on the alley behind 2140"
+  "called": "2140 Prairie Avenue: the three-storey brick building on the alley at 22nd Street"
 }

@@ -1681,9 +1681,9 @@
     },
     {
       "id": "tucker_smith_house_2140_prairie_alley_building",
-      "name": "2140 S. Prairie Avenue — the three-storey building on the alley behind 2140 (district draft; refined by T-1937)",
+      "name": "2140 Prairie Avenue: the three-storey brick building on the alley at 22nd Street, K12",
       "sidecar": "sidecars/1904/tucker_smith_house_2140_prairie_alley_building.json",
-      "asset": "gltf/tucker_smith_house_2140_prairie_alley_building__draft_1904.glb"
+      "asset": "gltf/tucker_smith_house_2140_prairie_alley_building__as_standing_1904.glb"
     },
     {
       "id": "tucker_smith_house_2140_prairie_coach_house",
