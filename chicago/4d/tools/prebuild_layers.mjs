@@ -147,13 +147,13 @@ async function pageModules() {
     dataRead.add(file);
     return new Response(fs.readFileSync(file), { status: 200 });
   };
-  const { Heightfield, loadGlbMesh, conformGroundToField, tileGround, groundTileGrid, groundTiling,
+  const { Heightfield, loadGlbMesh, conformGroundToField, splitGroundForDepth, tileGround, groundTileGrid, groundTiling,
     distantBaseGeometry, footprintsKey, prebuiltPieceSpans } = await import(pathToFileURL(path.join(WEB, 'js/terrain.js')).href);
   const { streetSurfaces, streetLayoutOf } = await import(pathToFileURL(path.join(WEB, 'js/streets.js')).href);
   const { createFrontage } = await import(pathToFileURL(path.join(WEB, 'js/frontage.js')).href);
   const { spatialPieces, spatialBatch, batchPieces } =
     await import(pathToFileURL(path.join(WEB, 'js/spatial-batch.js')).href);
-  loaded = { Heightfield, createFrontage, loadGlbMesh, conformGroundToField, tileGround, groundTileGrid,
+  loaded = { Heightfield, createFrontage, loadGlbMesh, conformGroundToField, splitGroundForDepth, tileGround, groundTileGrid,
     groundTiling, distantBaseGeometry, footprintsKey, prebuiltPieceSpans, streetSurfaces, streetLayoutOf, spatialPieces, spatialBatch, batchPieces };
   return loaded;
 }
@@ -370,6 +370,8 @@ export async function buildGround(scene) {
   // The page's confidence.ensureAttribute ADDS a zero attribute to a ground that has
   // none. That is not copied here: such a ground is refused, and no epoch is one.
   if (!ground.geometry.getAttribute('_confidence')) throw new Error(`ground ${year}: ${groundPath} has no _CONFIDENCE`);
+  // The page's own cut of the long ground triangles (terrain.js splitGroundForDepth), first.
+  ground.geometry = m.splitGroundForDepth(ground.geometry, hf, meta.water_surface_m ?? 0);
   const fit = m.conformGroundToField(ground.geometry, hf);
   if (fit && fit.residual_max_m > 1e-5) throw new Error(`ground ${year}: ${fit.residual_max_m} m off the field after conforming`);
   const source = m.tileGround(ground, m.groundTileGrid);

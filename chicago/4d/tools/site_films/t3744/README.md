@@ -4,6 +4,8 @@ Plans for `tools/site_films.mjs` servers, fed by `run_plan.py PLAN CTL`:
 
 - `plan-1812.json`: the column marching out on 15 August 1812 (battle jaunt, `river-mouth` stop),
   filmed as a dolly down its side and a rise over it (`column-track.js`).
+- `plan-1812-fort-fly.json`: the 1812 overhead (T-4125): sunset, a rise from over the river west
+  of the Kinzie house toward the fort, over the rounded bend (`--year 1812 --view 1600x900 --detail full`).
 - `plan-1904.json`: the Prairie Avenue walk (Glessner, Kimball, Coleman, back past Pullman, east on
   Eighteenth to the conservatory, ending on the Pullman and Kimball corner), the then-and-now stills
   for the Educators page, and a walk behind a person with name cards (`people-track.js`).

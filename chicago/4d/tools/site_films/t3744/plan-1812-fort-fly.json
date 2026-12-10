@@ -1,0 +1,18 @@
+[
+ {
+  "type": "eval",
+  "js": "await api.timeOfDay.set('sunset'); for (let i = 0; i < 20; i++) { api.step?.(); await new Promise(r => setTimeout(r, 100)); } return api.timeOfDay.current;"
+ },
+ {
+  "type": "film",
+  "id": "1812-fort-fly",
+  "seconds": 6,
+  "fps": 24,
+  "crf": 22,
+  "keys": [
+   { "t": 0, "e": 850, "n": 150, "alt": 34, "look": [1175, 275, 0] },
+   { "t": 0.45, "e": 880, "n": 170, "alt": 45, "look": [1180, 270, 0] },
+   { "t": 1, "e": 990, "n": 215, "alt": 62, "look": [1210, 255, 0] }
+  ]
+ }
+]

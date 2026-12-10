@@ -1,0 +1,9 @@
+{
+  "title": "Steadier waterlines and ground, and a rounder 1812 river",
+  "kind": "fix",
+  "items": [
+    "The water's edge no longer saws and flashes as you walk along a bank or pier.",
+    "Ground near the eye and the rail yard north of the ball park stop flickering.",
+    "The 1812 river and lake shore curve at their bends instead of turning on sharp corners."
+  ]
+}
