@@ -283,14 +283,14 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "buckingham_house_2036_prairie"
     },
-    "buckingham_house_2036_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
+    "buckingham_house_2036_prairie_coach_house__as_standing_1904.glb": {
+      "archetype": "k12_coach_house",
       "baked_ao": false,
-      "bytes": 84212,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3d3b7ef7266366182ae548f9c36f43645f9edfbb54b8e477eef9fb57dc402a0a",
+      "bytes": 165416,
+      "generator": "generators/k12_emit.py",
+      "inputs_sha256": "9ede4d3d34a15cb40c49af7667829d6e47e2e42cf503fe580a5c349ce51546fe",
       "kind": "generated",
-      "phase_id": "draft_1904",
+      "phase_id": "as_standing_1904",
       "structure_id": "buckingham_house_2036_prairie_coach_house"
     },
     "burns_house_1812__burns_1812.glb": {
