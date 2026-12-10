@@ -944,6 +944,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3947: the river lots are kit rows like any other (the same templates, burning with the city).
   for (const b of riverDoc?.buildings ?? []) wallRows.push({...b});
   out.census.riverLots=riverDoc?.buildings?.length ?? 0;
+  // T-3553: the docks' goods and drays, for the people to keep out of (town-1871.js standingThings1871).
+  out.riverProps=riverDoc?.props ?? null;
   const lotFootprints=[];
   for (const row of wallRows) {
     const name = enumValue('kit', value(row, 'kit'));
