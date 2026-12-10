@@ -43,7 +43,7 @@ export const TRAIN_DRIVE = Object.freeze({ vmax_m_s: 12.5, reverse_m_s: 3.5, acc
 export const RIDE_S = Object.freeze({ board: 2.2, cab: 1.8, alight: 1.8, stop: 150 });
 /** Where the eye is aboard, in the car's frame (x to the car's left, y up from the rail head, z forward), and how far
  *  right of the way the car faces the visitor looks on sitting down (degrees). */
-export const SEATS = Object.freeze({ coach: { x: -0.6, y: 2.42, look: 12 }, loco: { x: -1.38, y: 3.3, z: -3.75, look: 4 } });
+export const SEATS = Object.freeze({ coach: { x: -0.6, y: 2.42, look: 12 }, loco: { x: -1.3, y: 3.0, z: -3.55, look: 4 } });
 export const MPH = 2.23694;
 
 const DEG = Math.PI / 180;
@@ -81,11 +81,13 @@ export function benchRows(length = 16.4) {
 export function boardingKeys(kind, length, side, end, seatZ = null) {
   if (kind === 'loco') {
     const s = SEATS.loco;
-    // in at the back of the cab, from the footplate between the engine and its tender
+    // T-4121: up the step and the grab irons into the doorway at the back of the cab's side (train-stock-1871.js
+    // LOCO.cab -4.74..-3.08, its floor 1.62 over the rail), then to the engineer's seat box, his head out at the window
     return [
-      { x: side * 2.15, z: -5.5, ground: true },
-      { x: side * 0.6, y: 3.15, z: -5.15 },
-      { x: side * 0.25, y: 3.25, z: -4.35 },
+      { x: side * 2.15, z: -4.4, ground: true },
+      { x: side * 1.5, y: 2.35, z: -4.4 },
+      { x: side * 0.7, y: 3.2, z: -4.35 },
+      { x: s.x + 0.45, y: 3.1, z: -3.95 },
       { x: s.x, y: s.y, z: s.z },
     ];
   }
@@ -293,7 +295,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
   /** Where the visitor gets down to: clear ground beside the car (their own side first), off every track and car. */
   function findStand(c, k) {
     const zp = c.length / 2 - 0.25;
-    const ends = k.kind === 'loco' ? [-5.3, -2, 2] : [k.end * zp, 0, -k.end * zp];
+    const ends = k.kind === 'loco' ? [-4.4, -2, 2] : [k.end * zp, 0, -k.end * zp];
     for (const side of [k.side, -k.side]) for (const z of ends) for (const off of [2.7, 3.3, 4, 5, 6.5, 8, 10, 12.5]) {
       const p = carToWorld(c, side * off, 0, z, {});
       if (!standable(p.e, p.n)) continue;

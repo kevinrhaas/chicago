@@ -1,0 +1,254 @@
+{
+  "background_massing": {
+    "id": "auditorium_massing_1893",
+    "label": "Auditorium Building massing",
+    "note": "A simplified exterior at Michigan and Congress. The atlas supplies the stepped plan. The 1893 Chicago guide supplies the frontages, the 145-foot main block and the 270-foot tower. The tower position and exterior shape are approximate.",
+    "confidence": "reconstructed",
+    "liberty": "L-1893-downtown-auditorium-massing",
+    "source_ids": [
+      "greeley_carlson_1891_92_volume_1",
+      "rand_mcnally_1893_guide_chicago"
+    ],
+    "color": "#a39d8c",
+    "masses": [
+      {
+        "e": 1054.331,
+        "n": -1201.452,
+        "w": 49.073,
+        "d": 110.338,
+        "bearing_deg": 269.100547,
+        "height_m": 44.196
+      },
+      {
+        "e": 1082.337,
+        "n": -1172.535,
+        "w": 7.975,
+        "d": 53.423,
+        "bearing_deg": 269.100547,
+        "height_m": 44.196
+      },
+      {
+        "e": 1069.618,
+        "n": -1216.71,
+        "w": 17.219,
+        "d": 20.061,
+        "bearing_deg": 269.100547,
+        "height_m": 82.296
+      }
+    ]
+  },
+  "target_date": "1893-07-01",
+  "plate_reading": {
+    "target_date": "1893-07-01",
+    "source": "greeley_carlson_1891_92_volume_1",
+    "atlas_plate": 9,
+    "atlas_block": 9,
+    "crop_url": "https://iiif.dc.library.northwestern.edu/iiif/3/18bcb916-2d41-4a33-a616-c8d2d6281ed3/4399,3244,4471,7352/!1860,3060/0/default.jpg",
+    "crop_sha256": "7c9d4c7b41fcc323186dc59c9180371b0efee2d53530f7e7527b7a42806909d2",
+    "crop_dimensions_px": [
+      1860,
+      3059
+    ],
+    "fit": {
+      "wabash_van_buren": {
+        "pixel": [
+          977,
+          2176
+        ],
+        "context_en_m": [
+          981.1,
+          -1085.1
+        ]
+      },
+      "michigan_van_buren": {
+        "pixel": [
+          1738,
+          2171
+        ],
+        "context_en_m": [
+          1126.98,
+          -1085.64
+        ]
+      },
+      "wabash_congress": {
+        "pixel": [
+          988,
+          2953
+        ],
+        "context_en_m": [
+          984.27,
+          -1237.54
+        ]
+      },
+      "michigan_congress": {
+        "pixel": [
+          1754,
+          2943
+        ],
+        "context_en_m": [
+          1128.77,
+          -1233.85
+        ]
+      }
+    },
+    "withheld": {
+      "wabash_jackson": {
+        "pixel": [
+          958,
+          1417
+        ],
+        "context_en_m": [
+          979.35,
+          -948.07
+        ]
+      },
+      "michigan_jackson": {
+        "pixel": [
+          1720,
+          1414
+        ],
+        "context_en_m": [
+          1125.22,
+          -947.21
+        ]
+      },
+      "wabash_adams": {
+        "pixel": [
+          946,
+          650
+        ],
+        "context_en_m": [
+          978.97,
+          -811.08
+        ]
+      },
+      "michigan_adams": {
+        "pixel": [
+          1706,
+          650
+        ],
+        "context_en_m": [
+          1124.86,
+          -815.81
+        ]
+      }
+    },
+    "outline_px": [
+      [
+        1047,
+        2642
+      ],
+      [
+        1363,
+        2638
+      ],
+      [
+        1364,
+        2592
+      ],
+      [
+        1667,
+        2588
+      ],
+      [
+        1671,
+        2895
+      ],
+      [
+        1052,
+        2904
+      ]
+    ],
+    "interpretation": "The main Auditorium occupies the block end between Wabash and Michigan on Congress. The Giles Building bounds its west side on the north and the hatched lot 17/18 line bounds the longer Michigan front. Atlas lot dimensions and the independent guide agree on the stepped sides. The ties use street centerlines between plotted fronts. Use the locally registered outline to place the plain masses and the period guide for their facade lengths and heights.",
+    "reused_project_object": "auditorium_1904",
+    "dimensions_source": "rand_mcnally_1893_guide_chicago",
+    "dimensions_locator": "Printed page 64 (PDF page 76), Views of Chicago, no. 2, The Auditorium. The Auditorium dedication is also noted on printed p. 50 (PDF p. 62).",
+    "dimensions_url": "https://libsysdigi.library.illinois.edu/oca/Books2007-09/randmcnallycosbi00lawr/randmcnallycosbi00lawr.pdf#page=76",
+    "frontages_ft": {
+      "Congress": 362,
+      "Michigan": 187,
+      "Wabash": 161
+    },
+    "height_ft": {
+      "main": 145,
+      "tower": 270
+    }
+  },
+  "registration": {
+    "locator": "Greeley–Carlson plate 9, block 9, Auditorium Building, northwest of Michigan and Congress",
+    "fit_errors_m": {
+      "wabash_van_buren": 1.002,
+      "michigan_van_buren": 1.008,
+      "wabash_congress": 0.995,
+      "michigan_congress": 1.002
+    },
+    "withheld_errors_m": {
+      "wabash_jackson": 9.551,
+      "michigan_jackson": 9.571,
+      "wabash_adams": 21.573,
+      "michigan_adams": 26.579
+    },
+    "axis_scale_m_per_px": [
+      0.19016,
+      0.1941
+    ],
+    "transform": [
+      [
+        0.1901575765,
+        0.000163272
+      ],
+      [
+        -0.0001076853,
+        -0.1941025319
+      ],
+      [
+        796.1332813492,
+        -663.7071853296
+      ]
+    ],
+    "outline_en": [
+      [
+        994.944,
+        -1176.355
+      ],
+      [
+        1055.034,
+        -1175.527
+      ],
+      [
+        1055.229,
+        -1166.598
+      ],
+      [
+        1112.847,
+        -1165.772
+      ],
+      [
+        1113.575,
+        -1225.361
+      ],
+      [
+        995.866,
+        -1227.209
+      ]
+    ],
+    "outline_area_m2": 6498.55,
+    "modeled_plan_area_m2": 5837.98,
+    "reuse_scale_across": 0.861,
+    "congress_frontage_registered_m": 117.723,
+    "modeled_frontages_m": {
+      "Congress": 110.338,
+      "Michigan": 56.998,
+      "Wabash": 49.073
+    },
+    "reuse_scale_along": 1.003,
+    "closest_street": "Congress Street",
+    "closest_street_band_m": 3.96,
+    "shoreline_clearance_m": 208.913,
+    "above_water_m": [
+      4.04,
+      4.12
+    ],
+    "tested_grid_nodes": 464
+  }
+}

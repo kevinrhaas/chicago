@@ -19,7 +19,7 @@
  *   4. The draw calls: from every 0.4 m of walkable floor of six buildings of every kit and of
  *      every six-storey commercial_6, the draws the vendored three issues for the rooms in view
  *      (one a run of neighbouring rooms on a GL without multi-draw; one a class with it) are at
- *      or under the I02 ceiling (assemble.mjs BUDGET: T-4056's starting proposal, 60).
+ *      or under the I02 ceiling (assemble.mjs BUDGET: T-4056's priced ceiling, 60).
  *   5. The cull's own work in a frame, at the phone stand-in's 4x CPU throttle, is far under the
  *      frame governor's budget.
  *   6. The page: a prepared building draws no room from the street while its leaves are shut,

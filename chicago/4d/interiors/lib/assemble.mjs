@@ -37,10 +37,12 @@ export const FINISH_CLASS = {
   grained_wainscot_plaster: 'wainscot',   // grained_wood to WAINSCOT_M, lime_plaster above
 };
 /**
- * The I02 ceilings this assembly is held to. T-4056 has not priced them yet; these are its
- * starting proposal (one building at most 25 MiB, at most 60 draw calls inside).
+ * The I02 ceilings this assembly is held to: T-4056's, priced in tools/memory_ceilings.json
+ * `interiors` (the phone's, the tightest tier): one building at most 25 MiB, at most 60 draws and
+ * 150,000 triangles of rooms in view inside. tools/test_interiors_ceilings.mjs holds these to it.
  */
-export const BUDGET = { drawCalls: 60, bytes: 25 * 1024 * 1024, priced: false, source: 'T-4056 starting proposal' };
+export const BUDGET = { drawCalls: 60, bytes: 25 * 1024 * 1024, triangles: 150000, priced: true,
+  source: 'T-4056 tools/memory_ceilings.json interiors.tiers.mobile' };
 export const WAINSCOT_M = 0.9;
 export const STAIR_CLASS = 'grained_wood';
 export const WELL_CLASS = 'lime_plaster';

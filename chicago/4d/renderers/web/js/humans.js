@@ -1562,6 +1562,15 @@ export class HumanActor {
     return y;
   }
 
+  /**
+   * The ground under him moved rigidly by `m` (Matrix4, world to world): a hull's deck under way
+   * (fleet-helm.js). Kept until the gait is next posed, which carries its planted feet with it.
+   */
+  carry(m) {
+    if (!m?.isMatrix4) return;
+    if (this.carried) this.carried.premultiply(m); else this.carried = m.clone();
+  }
+
   /** stepGround's last foot, kept in one object per figure (place() runs every frame). */
   keepStep(e, n, y) {
     const s = this.stepGroundAt || (this.stepGroundAt = { e: 0, n: 0, y: 0 });
@@ -2357,7 +2366,7 @@ export class HumanActor {
       b.mixer.update(clipDt);
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
-      if (gait) gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped, turned: this.animTurned || 0 });
+      if (gait) { gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped, turned: this.animTurned || 0, carried: this.carried ?? null }); this.carried = null; }
       this.animTurned = 0;
       // Life rides the clip's own clock, so a held clip holds it too.
       if (this.life?.bound && !b.oneShot) this.life.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, posture: this.posture });

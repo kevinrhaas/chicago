@@ -12,8 +12,9 @@
  * has got to. Board is offered while the car passes, crawls in or stands; the horse cars and the
  * omnibuses (boarded on the move in their day) at any pace, a train up to BOARD_MAX_M_S. Aboard,
  * the eye goes where a passenger stood or sat (`seat` from the car's own module: a train's coach
- * platform, a freight's engine cab, a horse car's back platform beside the conductor, the
- * omnibus's box beside the driver), turning with the car while the visitor looks about freely.
+ * platform, a freight's engine cab, the horse car platform they stepped onto, across from its
+ * crewman and kept through a line end, the omnibus's box beside the driver), turning with the car
+ * while the visitor looks about freely.
  * Get off puts them down beside the car on ground they can stand on; a car that leaves the town
  * (a train running out past the city's drawn track, a horse car whose hours end) sets them down
  * first, with a word.

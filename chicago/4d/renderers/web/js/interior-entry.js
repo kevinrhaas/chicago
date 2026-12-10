@@ -85,7 +85,7 @@ const MASK_PROUD_M = 0.02;
 
 /**
  * Load the interiors' code and data (dev tree: chicago/4d/interiors/ beside data/).
- * @returns {Promise<{door, job, batched, kit, library}>}
+ * @returns {Promise<{door, job, batched, kit, library, ...}>}
  */
 export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'context/1871/kit.json', year = 1871 }) {
   const at = (p) => new URL(p, interiorsBase).href;
@@ -101,7 +101,12 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   ]);
   // T-4070: the street through openings (optional: without it the street is drawn whole)
   const outlook = await import(at('lib/outlook.mjs')).catch(() => null);
-  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, outlook };
+  // T-4116: the furniture and dressing, and the models they are drawn with (optional: without them the rooms stand empty)
+  const furnishing = await Promise.all([import(at('lib/furniture-draw.mjs')), json(at('furniture/period-kit.json')),
+    json(at('furniture/dressing-kit.json')), json(at('furniture/models.json'))]).catch(() => null);
+  const furniture = furnishing?.[0] ?? null;
+  const kits = furnishing ? { period: furnishing[1], dressing: furnishing[2], models: furnishing[3] } : null;
+  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, outlook, furniture, kits };
 }
 
 /**
@@ -139,7 +144,13 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const census = { jobs: 0, installed: 0, released: 0, failed: 0, jobMs: [], installMs: [], scans: 0,
     jobsInReach: 0, installsInReach: 0,
     // T-4069: the most entries (one per room and class; a GL without multi-draw issues one draw each) drawn in a frame
-    drawnMax: 0, cullMsMax: 0 };
+    drawnMax: 0, cullMsMax: 0,
+    // T-4116: the most furniture draws a building made in a frame, and the most it left out to keep under the ceiling
+    furnitureMax: 0, furnitureDroppedMax: 0 };
+  // T-4116: the shared model kit (built a model at a time as buildings need them), when the libs carry the kits
+  const FD = libs.furniture && libs.kits ? libs.furniture : null;
+  let modelKit = null;
+  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models));
   const up = new THREE.Vector3(0, 1, 0);
   const materials = new Map();
   const materialFor = (id) => {
@@ -222,7 +233,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     census.jobs++;
     if (inReachOf(r)) census.jobsInReach++;
     const t0 = now();
-    const promise = Promise.resolve().then(() => run({ building, template, library }));
+    const promise = Promise.resolve().then(() => run({ building, template, library, kits: FD ? libs.kits : null }));
     pending = { id: r.id, promise };
     promise.then((res) => {
       if (pending?.id === r.id) pending = null;
@@ -262,12 +273,21 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     group.quaternion.setFromAxisAngle(up, -(building.bearing_deg ?? 0) * Math.PI / 180);
     const batches = B.toBatchedMeshes(THREE, res.mesh, materialFor);
     for (const b of batches) { b.renderOrder = ROOM_ORDER; b.castShadow = false; b.receiveShadow = true; group.add(b); }
+    // T-4114: the batches hold their own copy of every vertex; the prepared copy is let go (each
+    // class keeps its parts and rooms, which the cull and the census read, and the daylight's panes)
+    for (const c of res.mesh.classes) { c.position = c.normal = c.uv = c.index = null; }
     const entry = { id: r.id, r, res, frame, group, batches, doors: new Map(), things: [] };
     // T-4069: the rooms as cells, and the portals between them; shown nothing until the first cull
     if (C && res.mesh.classes.some((c) => c.cells)) {
       entry.graph = C.cellGraph(res.plan);
       for (const b of batches) B.drawRuns(b);   // neighbouring rooms in view drawn as one range
       B.showRooms(batches, new Set());
+    }
+    // T-4116: its furniture and dressing, instanced from the shared kit (none drawn until the first cull, as the rooms)
+    if (FD && res.furniture?.draws?.length) {
+      entry.furniture = FD.furnitureOf(THREE, modelKitOf(), res.furniture, materialFor, ROOM_ORDER);
+      for (const m of entry.furniture.meshes) group.add(m);
+      if (entry.graph) entry.furniture.show(new Set());
     }
     entry.walk = D.entryWalk(res, frame, { isOpen: (id) => entry.doors.get(id)?.isOpen() ?? false, ground });
     for (const d of res.bake.doors) hang(entry, d);
@@ -367,7 +387,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   function release(x) {
     entries.delete(x.id);
     scene.remove(x.group);
-    x.group.traverse((o) => { if (o.geometry) o.geometry.dispose?.(); if (o.isBatchedMesh) o.dispose?.(); });
+    // T-4116: the shared model kit's geometry is no building's to dispose
+    x.group.traverse((o) => { if (o.geometry && !o.geometry.userData?.sharedKit) o.geometry.dispose?.(); if (o.isBatchedMesh) o.dispose?.(); });
+    x.furniture?.dispose();
     for (const id of x.things) interactions?.remove(id);
     x.light?.dispose();   // T-4072
     census.released++;
@@ -392,7 +414,15 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // a street door's leaf, drawn shut, closes it; every other portal is an opening
       const shut = (id) => { const d = x.doors.get(id); return !!d && !(d.thing.swing > 0); };
       x.view = C.visibleRooms(x.graph, { x: px, y: eye.y - x.frame.y, z: pz }, { shut });
-      drawn += B.showRooms(x.batches, x.view.rooms);
+      const rooms = B.showRooms(x.batches, x.view.rooms);
+      drawn += rooms;
+      // T-4116: the furniture of the rooms in view, within what the rooms leave of the interior's draws
+      if (x.furniture) {
+        const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], FD.DRAWS_INSIDE - rooms);
+        drawn += made;
+        census.furnitureMax = Math.max(census.furnitureMax, made);
+        census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
+      }
     }
     census.drawnMax = Math.max(census.drawnMax, drawn);
     census.cullMsMax = Math.max(census.cullMsMax, now() - t0);
@@ -417,7 +447,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (!lightOn) return;
     const plan = entry.res.plan, panes = entry.res.mesh.daylight?.panes ?? [];
     const bake = LI.createLightBake({ plan, panes, kit: libs.lamps, finishes: lightFinishes });
-    const draw = LT.createEntryLight({ THREE, group: entry.group, batches: entry.batches, glassT: LI.GLASS_T });
+    const draw = LT.createEntryLight({ THREE, group: entry.group, batches: [...entry.batches, ...(entry.furniture?.meshes ?? [])], glassT: LI.GLASS_T });
     entry.light = { bake, draw, job: null, sig: null, value: null, panes, dispose() { draw.dispose(); } };
     census.light.bakes++;
     census.light.probes = Math.max(census.light.probes, bake.layout.count);
