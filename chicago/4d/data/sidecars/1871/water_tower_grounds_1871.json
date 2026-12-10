@@ -1350,5 +1350,8 @@
   ],
   "research_note": "THE WATER TOWER'S GROUNDS, built by T-3689 for the 1871 scene: the open, planted ground the tower stood on, west of Pine Street between Chicago Avenue and Pearson Street. Kurz's lithograph of the works (Jevne & Almini, 1866-67) shows the tower alone on open ground, a lawn with shrub beds before it and young trees to its west, walks and kerbs along Chicago Avenue and Pine Street, and no house between the tower and Chicago Avenue. Greene's stereograph of the tower after the fire shows an iron railing on a stone kerb across its west side, and a photograph of about 1890 shows the same grounds as a fenced lawn. The grounds are laid inside today's Water Tower park (between Chicago Avenue, Pearson Street, Michigan Avenue and the lane on its west side); that the park keeps the city's 1860s lot is inferred, not documented. T-3870: C. R. Clark's photograph of the works and the tower from Chicago Avenue (the Newberry Library, about 1869; newberry_clark_c1869_water_works), the one picture of the ground from before the fire that has been read, shows it graded and bare, not grassed: flat made ground behind the stone kerb, dressed stone blocks lying at the kerb, steps to the doors and a few young trees. Kurz's lithograph showed the grounds as planned, and the photograph of about 1890 a later lawn; the scene now draws the ground as Clark's photograph shows it (street-surfaces-1871.js WORKS_GROUND; L-1871-water-works-ground-3870).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/water_tower_grounds_1871__grounds_1867_1871.light.glb"
+  }
 }

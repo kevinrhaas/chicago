@@ -318,5 +318,8 @@
   ],
   "research_note": "SOUTH BRANCH POLICE SUB-STATION, ARCHER AVENUE, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). South Branch sub-station: Ed. W. Wood, sergeant; 10 patrolmen. No. 589 Archer Avenue. Read in: City and County Record, 'Police Department', 'Stations and Precincts' (printed p. 34; djvu.txt lines 2257-2294); vol. 2, 'Police', precincts and stations 1863-1871 (pp. 84-86). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/south_branch_police_station_1871__police_station_1871.light.glb"
+  }
 }

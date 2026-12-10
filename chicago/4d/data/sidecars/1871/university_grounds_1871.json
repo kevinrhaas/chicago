@@ -825,5 +825,8 @@
   ],
   "research_note": "THE UNIVERSITY OF CHICAGO'S GROUNDS, T-3888, on Kevin's 2026-11-29 ask that the University have 'more campus there' with 'paths and such'. In 1871 the University was this one building and its observatory on a block of about ten acres Douglas gave (Andreas; the engraving's caption) — there was no second college building to add. So the campus is the block itself: fenced, laid to lawn, with young trees and walks, as the photographs of the 1860s and the engraving show it (apf2-05358: thin young trees along the front, lawn, a walk curving in at the right; the engraving: walks converging on the tower's door, lawn beds, trees at the sides). The walks are ground in data/landmarks/research.json (`university_grounds_walks_1871`); the trees are the 1871 plan's hand-planted trees (data/context/1871/plan.json `hand_trees`).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/university_grounds_1871__grounds_1866_1871.light.glb"
+  }
 }

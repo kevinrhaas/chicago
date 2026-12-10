@@ -954,5 +954,8 @@
   ],
   "research_note": "TRINITY CHURCH (EPISCOPAL), built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 and Sheahan's letterpress: on Jackson Street between Wabash and Michigan avenues, fronting north, 71 by 150 ft, its front and twin domed towers of Athens stone, its windowless sides of brick. Burned in the fire; the parish rebuilt at Michigan Avenue and Twenty-sixth Street in 1873-74 (a different building, trinity_episcopal_michigan_26th).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/trinity_episcopal_church_1871__church_1861_1871.light.glb"
+  }
 }

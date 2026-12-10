@@ -368,5 +368,8 @@
   ],
   "research_note": "ST. PAUL'S CHURCH, built by T-3831 for the 1871 scene: the Catholic parish church at the north-east corner of Clinton and Mather Streets, founded in 1868 by members from St. Francis of Assisi (a German parish). 'The church-edifice cost $15,000, the priest's residence $3,000, and the parish school $5,000' (Andreas vol. 2, p. 406); 'St. Paul's Church, 100 by 40 feet' (Sheahan and Upton, 1871). It was of wood (Andreas p. 717). At about a quarter to ten on the night of the fire a brand 'went whirling through the air for more than three blocks, alighting on the cupola' (Richard Riley, Andreas pp. 715-716); three engines worked on it until it was consumed, and by ten 'the church had gone down in ruins'. No picture of it is known. T-3953 (2026-12-01) looked again for a picture of it and found none (the Clark album's 'St. Paul's Church, Wabash Ave.' prints are the Universalist church on the South Side, not this one): the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_pauls_church_1871__church_1868_1871.light.glb"
+  }
 }

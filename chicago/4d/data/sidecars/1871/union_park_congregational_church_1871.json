@@ -993,5 +993,8 @@
   ],
   "research_note": "UNION PARK CONGREGATIONAL CHURCH, built by T-4005 for the 1871 scene: Gurdon P. Randall's church on the south-west corner of Ashland Avenue and Washington Street, facing Union Park, begun in August 1869 after the old frame church burned and dedicated 12 November 1871, seating two thousand and costing about $125,000 (Andreas vol. 2, pp. 430-431, who calls its stone Lake Superior sandstone; the National Register nomination, rusticated Lemont limestone). It stands today as the First Baptist Congregational Church. It replaces the landmark massing union_park_congregational_1871, which stood across Washington Street. A photograph by C. R. Clark that the Newberry catalogues as 'Mn. Park Congregational Church' (newberry_clark_union_park_congregational_prefire, found by T-4024) shows it from Union Park, east across Ashland Avenue: the front's gable with its cross, the small spire at its south corner, and the tower on its north corner with the rose window, the paired louvred lancets and the tall spire with gabled lucarnes the nomination describes, the park's music stand in front. That it is this church is read from the title, the park and that match. T-4024 solved a camera on it and rebuilt the church to it (data/reference_views/union_park_congregational_church_1871/).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/union_park_congregational_church_1871__church_1871.light.glb"
+  }
 }

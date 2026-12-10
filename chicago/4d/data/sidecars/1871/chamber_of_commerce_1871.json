@@ -831,5 +831,8 @@
   ],
   "research_note": "THE CHAMBER OF COMMERCE, built by T-3688 for the 1871 scene (the fire's South Side landmarks). Its two street fronts are built from Carbutt's stereograph (No. 140) and Jevne & Almini's lithograph, which agree element by element; its size, height and place are the lithograph's letterpress. The east wall on Exchange Place is built like the LaSalle side and the south wall blank, neither seen in any picture found (docs/LIBERTIES.md, T-3688).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/chamber_of_commerce_1871__chamber_1865_1871.light.glb"
+  }
 }

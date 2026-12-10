@@ -644,5 +644,8 @@
   ],
   "research_note": "BAKER'S BLOCK, the three-storey front from the Clark Street corner to Wood's Museum on Randolph Street's north side, built by T-3955 to the plate 'Col. Wood's Museum' in Chicago Illustrated (1866-1867), whose letterpress puts the Pittsburgh, Fort Wayne & Chicago ticket office at the Clark Street corner. Its storeys, windows, cornice and boards are read through the museum's solved camera. The occupants are the plate's of 1866 and may have changed by 1871.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/randolph_front_west_of_woods_museum_1871__front_1866_1871.light.glb"
+  }
 }

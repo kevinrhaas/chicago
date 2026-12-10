@@ -288,5 +288,8 @@
   ],
   "research_note": "DENNIS SULLIVAN'S HOUSE, built by T-3689 for the 1871 scene: the house across DeKoven Street from the O'Learys, at No. 134. Sullivan, sitting by the fence in front of it, was the first to see the fire in the barn across the street and ran to it (Andreas vol. 2, p. 708). The fire ran north and east and the houses on the south side of the street stood.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/sullivan_house_1871__house_1871.light.glb"
+  }
 }

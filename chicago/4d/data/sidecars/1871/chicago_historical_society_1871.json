@@ -599,5 +599,8 @@
   ],
   "research_note": "THE CHICAGO HISTORICAL SOCIETY, rebuilt by T-3888 on Kevin's 2026-11-29 ruling that the 1871 landmarks read as photographic matches. Andreas: 'Three lots had been purchased on the northwest corner of Dearborn Avenue and Ontario Street, and a building erected, intended to be but the west wing of the structure. It was a large, one-story brick building, with a deep basement, forty-two by ninety feet in size.' His engraving 'Ruins, Historical Society' (vol. 2, p. 514) shows what stood after the fire: low rock-faced walls with round-headed windows and one tall gable end with pilasters. The hall's height, its windows and the gable are read from that engraving; its front on Dearborn Avenue is the earlier massing's choice, kept. T-3953 (2026-12-01): the C. R. Clark album's photograph of the ruins ('Chicago Fire of 1871: Historical Building', the Newberry, NL111HIT) was matched through a solved camera; it shows the hall's walls of rock-faced stone with tall round-arched windows, and one gable at the east end carried up far above the eaves with pilasters, so the hall was rebuilt in stone, its walls to 12.4 m, with that high gable.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/chicago_historical_society_1871__society_1868_1871.light.glb"
+  }
 }

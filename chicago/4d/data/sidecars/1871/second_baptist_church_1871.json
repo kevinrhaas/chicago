@@ -671,5 +671,8 @@
   ],
   "research_note": "SECOND BAPTIST CHURCH, built by T-3955 for the 1871 scene to the plate 'Second Baptist Church' in Jevne & Almini's Chicago Illustrated (1866-1867) and Sheahan's letterpress to it: 'located at the south-west corner of South Morgan and Monroe Streets', the view 'taken from the corner of Sangamon and Monroe Streets, looking west', 'of red brick, with stone trimmings, and in size measures 64 by 103 feet', 'the basement story, all of which is over ground'. The 1871 directory still lists it at Monroe corner Morgan. The front faces east to Morgan Street and the long side runs along Monroe Street, as the plate draws them. It supersedes the massing block second_baptist_1871 in data/landmarks/research.json, which stood it on the north-east corner with its front to the south.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/second_baptist_church_1871__church_1864_1871.light.glb"
+  }
 }

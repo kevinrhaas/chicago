@@ -875,5 +875,8 @@
   ],
   "research_note": "THE WABASH AVENUE METHODIST CHURCH, built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 and Sheahan's letterpress: stone, Gothic, 65 ft on Wabash Avenue by 100 ft on Harrison Street, with corner turrets 100 ft high. The fire's southern edge stopped at it; it survived and housed the Post Office from Christmas 1871.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/wabash_avenue_methodist_church_1871__church_1857_1871.light.glb"
+  }
 }

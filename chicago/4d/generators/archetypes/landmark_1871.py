@@ -62,7 +62,7 @@ BRICK = ROOT / "assets" / "textures" / "prairie_1904_brick"   # K03
 SHEETS = ROOT / "assets" / "textures" / "landmark_1871_sheets"   # T-3888: painted lettering
 
 CONF = {"attested": 0.0, "inferred": 0.5, "reconstructed": 1.0}
-#: T-4110 (the owner's phone, 2026-12-10): build the phone's lighter twin of a landmark. The
+#: T-4009 (the owner's phone, 2026-12-10): build the phone's lighter twin of a landmark. The
 #: same record, envelope, openings and confidence; it leaves out what a phone cannot spend
 #: memory on: the sash bars and frames inside the glass, the stone's course lines, every
 #: other cornice bracket and dentil, an iron railing's every other bar, and the faces of a
@@ -72,7 +72,7 @@ _LIGHT = False
 
 def _BACK():
     """The face a box laid against the wall keeps behind it (its side 2, at d0): left out of
-    the light twin, where it is inside the wall (T-4110)."""
+    the light twin, where it is inside the wall (T-4009)."""
     return (2,) if _LIGHT else ()
 
 #: name -> (library, fabric or None, linear colour, roughness, fire role, extra)
@@ -488,7 +488,7 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
         bar = 0.05 if kind != "store" else 0.09
         bars = []
         if _LIGHT and kind != "store":
-            pass   # T-4110: the light twin's glass is the glass alone, over its backing
+            pass   # T-4009: the light twin's glass is the glass alone, over its backing
         elif kind == "store":
             n = max(1, round((b - a) / 1.6))
             for k in range(1, n):
@@ -517,7 +517,7 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
     if kind not in ("store", "door_round", "door_flat", "door_pointed", "oculus"):
         fr.fbox(m, trim, a - 0.1, b + 0.1, zs - 0.12, zs, -0.02, 0.09, conf, skip=("bottom",) + _BACK())
     hood = o.get("hood", "none")
-    if hood == "cornice" and _LIGHT:   # T-4110: the hood's frieze and cap as one block
+    if hood == "cornice" and _LIGHT:   # T-4009: the hood's frieze and cap as one block
         fr.fbox(m, trim, a - 0.22, b + 0.22, zh + 0.05, zh + 0.44, -0.02, 0.12, conf, skip=_BACK())
     elif hood == "cornice":
         fr.fbox(m, trim, a - 0.12, b + 0.12, zh + 0.05, zh + 0.30, -0.02, 0.06, conf, skip=("bottom",))
@@ -538,7 +538,7 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
             m.quad(trim, fr.p(p0[0], p0[1], 0.07), fr.p(q0[0], q0[1], 0.07),
                    fr.p(q1[0], q1[1], 0.07), fr.p(p1[0], p1[1], 0.07), conf, fr.out)
             if _LIGHT:
-                continue   # T-4110: the band's face alone; its 7 cm edge is seen edge-on
+                continue   # T-4009: the band's face alone; its 7 cm edge is seen edge-on
             m.quad(trim, fr.p(q0[0], q0[1], 0.0), fr.p(q1[0], q1[1], 0.0),
                    fr.p(q1[0], q1[1], 0.07), fr.p(q0[0], q0[1], 0.07), conf,
                    (fr.t[0] * ((q0[0] + q1[0]) / 2 - cxz[0]), fr.t[1] * ((q0[0] + q1[0]) / 2 - cxz[0]),
@@ -781,7 +781,7 @@ def urn(m: Mesh, at, h, conf, mat="stone_trim"):
     sides = 6 if _LIGHT else 8
     prof = [(0.22, 0.0), (0.22, 0.12), (0.10, 0.18), (0.10, 0.28), (0.26, 0.42), (0.30, 0.6),
             (0.24, 0.78), (0.12, 0.86), (0.07, 0.92), (0.07, 1.0)]
-    if _LIGHT:   # T-4110: the foot, the swell and the knob, six-sided
+    if _LIGHT:   # T-4009: the foot, the swell and the knob, six-sided
         prof = [(0.22, 0.0), (0.22, 0.12), (0.10, 0.28), (0.30, 0.6), (0.12, 0.86), (0.07, 1.0)]
     for (ra, ta), (rb, tb) in zip(prof, prof[1:]):
         ring_a = [(x + ra * h / 1.1 * math.cos(2 * math.pi * k / sides), y + ra * h / 1.1 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
@@ -1150,7 +1150,7 @@ def railing(m: Mesh, fr: Frame, a, b, z, h, conf, kind="iron", d=0.0, along="s")
     mat = "iron" if iron else "stone_trim"
     rail, bar, gap, post, every = (0.06, 0.025, 0.2, 0.08, 3.0) if iron else (0.16, 0.13, 0.32, 0.36, 3.2)
     if _LIGHT and iron:
-        gap *= 2   # T-4110: the light twin's railing has every other bar
+        gap *= 2   # T-4009: the light twin's railing has every other bar
     plinth = 0.04 if iron else 0.16
     t = 0.05 if iron else 0.3   # the rails' depth
 
@@ -1751,7 +1751,7 @@ def face_line(blocks, p):
 
 
 def build(params: LandmarkParams, light: bool = False) -> Mesh:
-    """The landmark's mesh; `light` builds the phone's lighter twin (T-4110, `_LIGHT`)."""
+    """The landmark's mesh; `light` builds the phone's lighter twin (T-4009, `_LIGHT`)."""
     global _LIGHT
     _LIGHT = bool(light)
     try:
@@ -1832,12 +1832,14 @@ def _pad(b: bytes, fill: bytes = b"\x00") -> bytes:
     return b + fill * ((4 - len(b) % 4) % 4)
 
 
-def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | None = None) -> bytes:
+def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | None = None,
+        light: bool = False) -> bytes:
     # The shell this building left: the composition's own `fire` block unless one is passed.
     src = fire if fire is not None else (params.composition.get("fire") or {})
     shell = {k: src[k] for k in ("fate", "left", "time") if k in src}
-    """The structure's GLB, glTF y-up: the frame's (x, y, z) is written as (x, z, -y)."""
-    m = build(params)
+    """The structure's GLB, glTF y-up: the frame's (x, y, z) is written as (x, z, -y).
+    `light` writes the phone's twin (T-4009): the same node, record and phase, lighter."""
+    m = build(params, light=light)
     tint = params.composition.get("tint") or {}
     bin_ = bytearray()
     views, accessors = [], []
@@ -1906,7 +1908,8 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
     name = f"{structure_id}__{phase_id}"
     extras = {"structure_id": structure_id, "phase_id": phase_id,
               "fire": {"roles": roles, **({"shell": shell} if shell else {})},
-              **({"flags": m.flags} if m.flags else {})}
+              **({"flags": m.flags} if m.flags else {}),
+              **({"detail": "light"} if light else {})}
     gltf = {"asset": {"version": "2.0", "generator": GENERATOR}, "scene": 0, "scenes": [{"nodes": [0]}],
             "nodes": [{"name": name, "mesh": 0, "extras": extras}],
             "meshes": [{"name": name, "primitives": primitives}], "materials": materials,

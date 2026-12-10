@@ -621,5 +621,8 @@
   ],
   "research_note": "ST. IGNATIUS COLLEGE, built by T-4005 for the 1871 scene: the Jesuits' college beside the Church of the Holy Family, begun in 1869, its classes organized in September 1870 (Andreas vol. 2, p. 403), a Second Empire building by Toussaint Menard and John P. Huber that stands today, its west addition built in 1874 (City of Chicago landmark designation). Read off the engraving of the church and college in Andreas vol. 2, p. 401. Not in the scene before.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_ignatius_college_1871__college_1870_1871.light.glb"
+  }
 }

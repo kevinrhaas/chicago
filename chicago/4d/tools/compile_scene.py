@@ -3404,6 +3404,10 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
             sidecar = build_sidecar(st, phase)
             if st["id"] == "glessner_house" and phase.get("form", {}).get("detail_profile", {}).get("value") == "glessner_v4":
                 sidecar["asset_lods"] = {"light": "gltf/glessner_house__as_built_1887.light.glb"}
+            elif sidecar.get("asset") and (ROOT / "assets" / sidecar["asset"].replace(".glb", ".light.glb")).is_file():
+                # T-4009: the phone twin its generator writes beside the master (the 1871
+                # landmarks): the same record and phase, lighter, loaded only at Light.
+                sidecar["asset_lods"] = {"light": sidecar["asset"].replace(".glb", ".light.glb")}
         emit(outdir / f"{st['id']}.json", sidecar)
         resolved[st["id"]] = phase
         index.append({"id": st["id"], "name": st["name"],

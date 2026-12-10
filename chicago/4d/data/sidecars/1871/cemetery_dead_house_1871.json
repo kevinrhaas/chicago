@@ -224,5 +224,8 @@
   ],
   "research_note": "THE DEAD-HOUSE OF THE OLD CITY CEMETERY, built by T-3689 for the 1871 scene: the cemetery's receiving house, which caught fire on Monday evening among the refugees, 'a shudder of horror runs through the multitude. It defies the extinguishers. It burns until it is consumed. But it was, happily, tenantless' (a writer in the New York World, quoted by Colbert and Chamberlin, p. 267). Its size, form and place are reconstructed: a small board house.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/cemetery_dead_house_1871__dead_house_1860_1871.light.glb"
+  }
 }

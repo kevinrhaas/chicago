@@ -374,5 +374,8 @@
   ],
   "research_note": "UNITED STATES MARINE HOSPITAL, MICHIGAN AVENUE, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). The United States Marine Hospital for sick seamen (Dr. Niles T. Quales, surgeon). Nos. 6-20 Michigan Avenue. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); alphabetical directory, 'Marine Hospital'; vol. 2, the harbour and the lake front (pp. 70-71): 'the old United States Marine Hospital, sold in 1864'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/marine_hospital_1871__hospital_1871.light.glb"
+  }
 }

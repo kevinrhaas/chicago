@@ -479,5 +479,8 @@
   ],
   "research_note": "THE CHICAGO ACADEMY OF DESIGN, built by T-3920 for the 1871 scene: the 'new and beautiful marble-front building on Adams Street, between State and Dearborn' that Jonathan Clark built for the Academy, 80 feet front by 75 deep, of Cleveland stone, stores below and four floors of galleries, school rooms and studios above, opened 22 March 1870 (Andreas vol. 2, p. 558), at 66 and 68 Adams (Edwards 1871). Built to Andreas's engraving of it (p. 558).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/academy_of_design_1871__academy_1870_1871.light.glb"
+  }
 }

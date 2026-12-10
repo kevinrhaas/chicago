@@ -230,5 +230,8 @@
   ],
   "research_note": "A three-storey front on the south side of Madison Street next west of the block on the Dearborn corner, built by T-3925 from Andreas's engraving of McVicker's Theatre (vol. 2, p. 598), where it shows beside the corner block, half hidden by a tree. The engraving shows the 1857-66 setting; its standing in 1871 is reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/madison_front_west_of_corner_block_1871__front_by_1871.light.glb"
+  }
 }

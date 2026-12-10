@@ -830,5 +830,8 @@
   ],
   "research_note": "ROCK ISLAND ELEVATOR A, built by T-3946 for the 1871 scene. Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Rock Island Elevator A, Flint, Thompson & Co., receiving from the C., R. I. & P. R. R. and Canal, nominal capacity 750,000 bushels. 'Rock Island Elevator \"A\", with a capacity for 750,000 bushels, was completed in 1856' (Andreas vol. 2, p. 375). No picture of it is known; it is built in the form the pictures of the Central and North-Western elevators show. Every elevator in Chicago had 'one side fronting navigable water, the other adjoining their tracks' (Andreas vol. 2, p. 373): the marine legs and spouts on its river face, the siding and car doors on its land side, the engine house and stack at one end.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/rock_island_elevator_a_1871__elevator_1871.light.glb"
+  }
 }
