@@ -1641,6 +1641,27 @@ class Entrance(Opening):
                                      else (arch(o0_), arch(o1_)) if o1_ <= oa_ + 1e-9 else (-R, -R))
         else:
             foot = lambda o0_, o1_: (-R, -R)
+        # T-3791: a square-headed doorway in the cheek's outer face beside the landing (2008
+        # Calumet's south cheek, the 1883 Inland Architect plate): its jambs `width_m` apart about
+        # `out_m` from the wall, from grade to a head `head_m` over grade, and a void `depth_m`
+        # into the cheek closed by the kit's dark backing (the plate hatches it dark)
+        dw = sw.get("door") if (sw.get("door") or {}).get("side") == side else None
+        if dw:
+            hw_ = dw["width_m"] / 2
+            d0, d1, yh = dw["out_m"] - hw_, dw["out_m"] + hw_, -R + dw["head_m"]
+            if start >= L or ar or rl or (sw.get("wing") or {}).get("side") == side:
+                raise ValueError("a cheek's doorway stands in a plain cheek beside its own landing: not beside a "
+                                 "terrace, an arch, a wing or under a rail")
+            if not (0.15 - 1e-9 <= d0 and d1 <= L - 0.15 + 1e-9):
+                raise ValueError(f"a cheek's {dw['width_m']} m doorway at {dw['out_m']} m out does not stand beside "
+                                 f"the {L} m landing with 0.15 m of cheek each side")
+            if not (0.6 <= dw["head_m"] and yh <= h0 - 0.2 + 1e-9):
+                raise ValueError(f"a cheek's doorway head ({dw['head_m']} m over grade) does not stand 0.2 m under "
+                                 f"the cheek's top ({h0 + R:.3f} m over grade)")
+            if not 0.05 <= dw["depth_m"] <= (so - si) * sgn - 0.02:
+                raise ValueError(f"a cheek's doorway void ({dw['depth_m']} m) does not stand in its "
+                                 f"{(so - si) * sgn:.2f} m cheek")
+            cuts = sorted({round(x, 9) for x in cuts} | {round(d0, 9), round(d1, 9)})
         if start >= L:   # T-2952: beside a terrace its back end stands on the terrace's front edge
             self.quad("cheek", [(si, -R, L), (so, -R, L), (so, h0, L), (si, h0, L)], (0.0, 0.0, -1.0))
         for k in range(1, 1 if rl else n):   # the nosing of tread k stands at L + (k-1)g, -k r: and k g further out
@@ -1657,8 +1678,12 @@ class Entrance(Opening):
             # an opening may span several strips (a nosing's line can fall inside it)
             hole = next(((h0_, h1_) for h0_, h1_ in holes if h0_ - 1e-6 <= a and b <= h1_ + 1e-6), None)
             fa, fb = foot(a, b)
+            under = dw and d0 - 1e-6 <= a and b <= d1 + 1e-6
             for x, hx in ((si, -sgn), (so, sgn)):
                 nrm = (hx * (b - a), 0.0, -hx * (db - da))
+                if under and x == so:   # T-3791: the outer face over the doorway's head
+                    self.quad("cheek", [(x + da, yh, a), (x + db, yh, b), (x + db, yb, b), (x + da, ya, a)], nrm)
+                    continue
                 if not hole:
                     self.quad("cheek", [(x + da, fa, a), (x + db, fb, b), (x + db, yb, b), (x + da, ya, a)], nrm)
                     continue
@@ -1690,6 +1715,17 @@ class Entrance(Opening):
         if ar:
             self._arched_void(si, so, sgn, far, L, p0, R, ys_, sp, [o for o in cuts if L - 1e-9 <= o <= oa_ + 1e-9],
                               arch, ar)
+        if dw:   # T-3791: the doorway's jambs, head and the dark behind it
+            xb = so - sgn * dw["depth_m"]
+            X0, X1 = sorted((so, xb))
+            self.quad("arch_reveal", [(X0, -R, d0), (X1, -R, d0), (X1, yh, d0), (X0, yh, d0)], (0.0, 0.0, 1.0))
+            self.quad("arch_reveal", [(X0, -R, d1), (X1, -R, d1), (X1, yh, d1), (X0, yh, d1)], (0.0, 0.0, -1.0))
+            self.quad("arch_reveal", [(X0, yh, d0), (X1, yh, d0), (X1, yh, d1), (X0, yh, d1)], (0.0, -1.0, 0.0))
+            self.quad("arch_back", [(xb, -R, d0), (xb, -R, d1), (xb, yh, d1), (xb, yh, d0)], (sgn, 0.0, 0.0))
+            self.probe(xb, (-R + yh) / 2, dw["out_m"], ("arch_back",), "the dark behind the cheek's doorway")
+            self.probe(so, (yh + h0) / 2, dw["out_m"], ("cheek",), "the cheek over its doorway's head")
+            self.meta["cheek_door"] = {"side": side, "out_m": dw["out_m"], "width_m": dw["width_m"],
+                                       "head_m": dw["head_m"], "depth_m": dw["depth_m"]}
         cv = (self.v.get("loggia") or {}).get("carving")
         if cv:   # T-2923: the foot block's carved faces (the Taylor photograph's)
             self._carved_block(si, so, sgn, o1, F, -R, yF, cv["foot_blocks"]["proud_m"])

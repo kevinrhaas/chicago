@@ -2,11 +2,11 @@
   "structure_id": "hanford_house_2008_calumet",
   "view": "inland_architect_plate",
   "glb": "assets/gltf/hanford_house_2008_calumet__as_mapped_1904.glb",
-  "glb_sha256": "bc21a7bd4d033899e71b0e7bd28cfc839046d609b3db1ae9bde163196ca22d29",
+  "glb_sha256": "d5c461d66a7721251a6d135d6225ee1987dc23e0509d504598f2fd45d534f768",
   "camera_sha256": "a16bbe2f494d98edde080f82f3880a68d5bf0f2696c32279458368b46f20a59b",
   "photo_sha256": "342efa2d6fe8dec844f726a69e558c26e26ab9053cd93cd6b232049c34842847",
   "side_by_side": "docs/RESEARCH/photo-match/hanford_house_2008_calumet/inland_architect_plate-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "the south flank's projecting bay (T-3791): T-3790 built it with one light a storey under a flat top and a roof dormer over it; the plate's leftmost block (x 622-752 px) has three lights between mullions on each main storey and rises past the main cornice into an attic of three short lights under a coped stone gable whose apex stands at about 13.0 m (x 690, y 670 px). Now built so: the gable's apex renders at about x 685, y 645 px",
@@ -45,7 +45,7 @@
       "status": "fixed"
     },
     {
-      "what": "The pointed roof now spans the pavilion and the recessed middle bay from v 0.0 to 6.9 m. Its apex projects to approximately x 1270, y 366 on the original plate, compared with x 1280–1285, y 365–369 in the engraving. This is within the fitted camera's 26 px RMS. Both gabled dormers stay on its own faces.",
+      "what": "The pointed roof now spans the pavilion and the recessed middle bay from v 0.0 to 6.9 m. Its apex projects to approximately x 1270, y 366 on the original plate, compared with x 1280\u20131285, y 365\u2013369 in the engraving. This is within the fitted camera's 26 px RMS. Both gabled dormers stay on its own faces.",
       "status": "fixed"
     },
     {
@@ -89,9 +89,9 @@
       "status": "not shown"
     },
     {
-      "what": "The south face below the porch landing has a dark, square-headed opening in the engraving (about x 1547–1583, y 1225–1305 on the full plate). The model has solid stone there. The opening reads roughly 0.6 m wide and more than 1 m tall. Its depth and use are uncertain.",
-      "status": "open"
+      "what": "The south face below the porch landing has a dark, square-headed opening in the engraving (about x 1547\u20131583, y 1225\u20131305 on the full plate). The model has solid stone there. The opening reads roughly 0.6 m wide and more than 1 m tall. Its depth and use are uncertain. Fixed by T-3791 (2026-12-10): K07's swept cheek now carries a doorway (`cheek_form.door`), built in the south cheek's outer face 0.7 m wide about 1.88 m out from the front, from grade to a 1.25 m head, over a dark void 0.25 m deep; the render puts its jambs and head within about 10 px of the plate's.",
+      "status": "fixed"
     }
   ],
-  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }
