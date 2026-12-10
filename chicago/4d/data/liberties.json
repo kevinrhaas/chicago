@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1432,
+  "count": 1433,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -123,7 +123,7 @@
     },
     {
       "id": "buckingham_house_2036_prairie_coach_house",
-      "name": "2036 S. Prairie Avenue — the alley building of the house at 2036"
+      "name": "2036 Prairie Avenue: the brick stable on the alley at 21st Street (222 East 21st Street)"
     },
     {
       "id": "burns_house_1812",
@@ -36865,18 +36865,6 @@
       "covers": [
         {
           "domain": "structure",
-          "structure": "buckingham_house_2036_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "buckingham_house_2036_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
           "structure": "house_2000_prairie_coach_house",
           "phase": "draft_1904",
           "aspect": "form.draft"
@@ -36953,7 +36941,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`"
+          "text": "`house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -37018,6 +37006,10 @@
         {
           "label": "Retired in part",
           "text": "2140's three-storey alley building at 22nd Street, by earlier work, which refined it in place on the K12 coach-house kit's shell under `“The three-storey brick building on the alley behind 2140 Prairie at 22nd Street, refined from the district draft onto the K12 shell on the plan the 1911 sheet draws”`, under the same id 2140 Prairie Avenue: the three-storey brick building on the alley at 22nd Street, as one brick rectangle on the alley line, three storeys under a flat roof, on the outline and window marks the sheet draws; its draft attributes are gone."
+        },
+        {
+          "label": "Retired in part",
+          "text": "2036's alley stable at the 21st Street corner, by earlier work, which refined it in place on the K12 coach-house kit under `“The brick stable on the alley behind 2036 Prairie at the 21st Street corner, refined from the district draft onto the K12 coach-house kit on the plan the 1911 sheet draws”`, under the same id 2036 Prairie Avenue: the brick stable on the alley at 21st Street (222 East 21st Street), as one two-storey brick rectangle on the alley line from the lot's north line to 21st Street, under the hipped roof and deck the sheet draws, on the outline and window mark the sheet draws; its draft attributes are gone."
         },
         {
           "label": "Review",
@@ -89520,6 +89512,67 @@
         {
           "label": "Covers",
           "text": "`tucker_smith_house_2140_prairie_alley_building.as_standing_1904.form.coach_house`, `tucker_smith_house_2140_prairie_alley_building.as_standing_1904.form.stories`, `tucker_smith_house_2140_prairie_alley_building.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-1937)."
+        }
+      ],
+      "work_refs": [
+        "T-1937",
+        "T-1842"
+      ]
+    },
+    {
+      "id": "L-k12-2036-stable-1937",
+      "title": "The brick stable on the alley behind 2036 Prairie at the 21st Street corner, refined from the district draft onto the K12 coach-house kit on the plan the 1911 sheet draws",
+      "section": "per_subject",
+      "subjects": [
+        "buckingham_house_2036_prairie",
+        "buckingham_house_2036_prairie_coach_house"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "buckingham_house_2036_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "buckingham_house_2036_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "buckingham_house_2036_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work refines the district draft's alley building behind 2036 Prairie in place, under its existing id 2036 Prairie Avenue: the brick stable on the alley at 21st Street (222 East 21st Street), onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”) under the kit's hip deck roof. Sheet 35 of the 1911 Sanborn and the census carry one two-storey brick stable on the alley line at the 21st Street corner (lettered '222', its number on East 21st Street) into the 1904 scene. The committed raster gives an 18.71 m by 9.19 m brick rectangle filling the lot's width at the alley, crossed (the key's stable), '2' storeys, a dashed deck line 1.47 to 1.93 m inside its alley, yard and south walls and meeting its north wall, and one of the key's window marks on its alley wall 10.91 m south of the north wall. The draft's 7.25 x 12.75 m gabled body and 3.75 m flat 'wing' were its rectangle fit of the dashed roof line, and are gone."
+        },
+        {
+          "label": "What is invented",
+          "text": "no picture, permit or 1904 description gives the elevation; the two pictures this work's image gate names for it show only house fronts on Prairie Avenue. The kit supplies the storey heights (a 3.6 m carriage room and a 2.7 m loft to the eave), the 40-degree hips, the deck's single inset of 1.70 m (the mean of the sheet's three), the brick, slate and felt colours, and every door, sash, the carriage bay, the loft hatch and hoist; only the window mark places an opening. The street door and sash on the 21st Street wall are placed by the kit; the sheet's '222' says the building had a number on the street, not where its door stood. WHERE THE KIT DIFFERS FROM THE SHEET: the sheet draws no hip on the north, where its deck runs to the wall on the lot line; the kit hips all four sides, so a north hip stands there. The walls are the kit's thirteen-inch, not the sheet's '18'. The mark lettered across the north wall is not read."
+        },
+        {
+          "label": "What is not invented",
+          "text": "the sheet supplies the rectangle's position and dimensions, brick construction, two storeys, the stable's crossing, the roof's deck-and-hip plan on three sides, the street number and the window mark's place. Those readings and the raster measurement method remain in the structure record."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph, elevation, building permit or contemporary description of the stable can replace the kit's elevations, heights, openings and roof; a K12 hip deck option leaving one end unhipped can build the north end as the sheet draws it; a sharper copy of sheet 35 can letter the north wall's mark."
+        },
+        {
+          "label": "Covers",
+          "text": "`buckingham_house_2036_prairie_coach_house.as_standing_1904.form.coach_house`, `buckingham_house_2036_prairie_coach_house.as_standing_1904.form.stories`, `buckingham_house_2036_prairie_coach_house.as_standing_1904.form.construction`"
         },
         {
           "label": "Recorded",
