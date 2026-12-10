@@ -2,7 +2,7 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_220",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91",
+  "glb_sha256": "57c9a1e2ad2c1c0073f291f7d7ec9760923ff8126654e617fa9478554ff74d08",
   "camera_sha256": "6ee66d6b3c35760df09b95e87bbccd49691cd27514dbafd506f2c9e5e5fd82ff",
   "photo_sha256": "4569021f0831576e55873f2a96690a7fa7c48b41db1641322207fc4ba2a044bd",
   "rendered_members": [
@@ -23,7 +23,7 @@
         0
       ],
       "rotation_y": 0,
-      "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91"
+      "glb_sha256": "57c9a1e2ad2c1c0073f291f7d7ec9760923ff8126654e617fa9478554ff74d08"
     },
     {
       "structure_id": "house_215_e20th",
@@ -64,9 +64,9 @@
       "glb_sha256": "48b1e071f9d3d3780583a4a06bd7c1bbe41c56343ecdad668a2b6a014ffc5034"
     }
   ],
-  "group_sha256": "b06a8d3fe58b52bd146b17698b3925892cf06ba9a836a28dc5a7afd4bfb4d66a",
+  "group_sha256": "4b413e00db6c45eb346b20647dc25401b59755c167700cb2bfd7654a84246ad6",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_220-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "the east flank's window column: its lights now stand 1.15 m across (the photograph's about 1.2 m) and the second storey's sill is down at 4.5 m, 0.6 m lower, where this camera reads it; the third storey's head is raised 0.3 m (106 holds what is left of it open) (T-3783)",
@@ -81,8 +81,8 @@
       "status": "fixed"
     },
     {
-      "what": "the oriel's copper underside: the photograph's green bowl runs about 0.7 m under the lower tier's lights, down to about 3.4 m; the build turns the floor under on the kit's 0.12 m round apron (106 holds it open) (T-3783, 2026-12-10)",
-      "status": "open"
+      "what": "the oriel's copper underside: the photograph's green bowl runs about 0.7-0.85 m under the lower tier's lights, down to about 3.4 m; the build turns the floor under on a round apron of 0.6 m to a foot at 3.75 m, 0.7 m under its sill (T-3783, 2026-12-10: the kit's round apron took 0.5 m at most until then); this level camera reads the photograph's foot about 0.35 m under the build's, the same 0.2-0.4 m by which it reads the whole oriel lower than photograph 106 does (its lights 4.25 m against 106's 3.85 m), so the bowl's own depth stands within about 0.15 m of this photograph's",
+      "status": "fixed"
     },
     {
       "what": "the street front's two round-headed ground lights under the oriel's copper apron, the front's west end and 213's cornice beyond: where the photograph puts them",

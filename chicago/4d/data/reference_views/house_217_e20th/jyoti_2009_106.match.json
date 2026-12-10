@@ -2,7 +2,7 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_106",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91",
+  "glb_sha256": "57c9a1e2ad2c1c0073f291f7d7ec9760923ff8126654e617fa9478554ff74d08",
   "camera_sha256": "0aa16eb558515463f690bc2a6dc01e6f8b61dd95eb4870a15b3e7b01ad5b45cb",
   "photo_sha256": "cd7323700ceea151af9a48c85b62fd5ddbf41723a7fba68ff8770910500431d0",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_106-side-by-side.jpg",
@@ -49,8 +49,8 @@
       "status": "fixed"
     },
     {
-      "what": "the oriel's copper underside: the photograph's is a deep copper bowl, about 0.7 m from the lower tier's sill to its foot; the build turns its floor under on the kit's round apron of 0.12 m (K01 takes a round apron of 0.1-0.5 m and no deeper) (T-3783, 2026-12-10)",
-      "status": "open"
+      "what": "the oriel's copper underside: the photograph's is a deep copper bowl, about 0.7 m from the lower tier's sill to its foot; the build now turns its floor under on a round apron of 0.6 m, from the floor at 4.35 m to a foot at 3.75 m, 0.7 m under the sill (the kit's round apron, 0.5 m at most until T-3783 took it to 0.8 m), and through this camera the two bowls stand about 26-27 px deep alike; the photograph's reads as a copper drum with a lip at its foot where the build's is a quarter round, the same depth and the same outline against the brick under it (T-3783, 2026-12-10)",
+      "status": "fixed"
     },
     {
       "what": "the east flank's ground-storey light: now round-headed, 1.15 m across, its crown 3.6 m over grade where the photograph's stands (T-3783)",
