@@ -240,6 +240,84 @@ ok(pick.record.sidecar.attributes.fire.confidence === 'attested', 'her loss is n
 }
 layer.dispose();
 
+// --- 4a. the railways' river crossings swing too (T-4117; Kevin 2026-12-09, at the bark Fontenelle's
+// helm by Kinzie and Kingsbury: "it penetrated went through the tracks ... if we run into a bridge we
+// should stop and not penetrate, it should raise if the bridge correctly was raised in the era") -----
+{
+  const { createBoatPilot, blockedAt } = await import('../renderers/web/js/boat-pilot.js');
+  const { railSwingRows, TRAIN_NEAR_M } = await import('../renderers/web/js/swing-bridges-1871.js');
+  const cityDoc = read('data/context/1871.json');
+  const railDoc = read('data/railway/1871.json');
+  const city = { doc: cityDoc, group: new THREE.Group() };
+  // A railway group as railway.js makes one: a mesh of ties under the Kinzie crossing.
+  const railGroup = new THREE.Group();
+  const tieMat = new THREE.MeshStandardMaterial();
+  const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.12, 0.2), tieMat, 1);
+  ties.position.set(-80, 3.3, -202); railGroup.add(ties);
+  let trainAt = null;   // a train's body at (e, n), or none
+  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []) };
+  const probs = [];
+  const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
+    hour: () => 16, season: () => 'summer', fire: () => null, city: () => city, pilot: () => pilot,
+    rail: () => ({ doc: railDoc, group: railGroup, trains }) });
+  const pilot = createBoatPilot({ nav: () => fleet.nav, ground: (e, n) => fleet.bed(e, n), hulls: () => fleet.hulls(),
+    standable: () => true, say: (t) => heard.push(t) });
+  const heard = [];
+  const helm = fleet.helm;
+  const railRows = helm.bridges.rows.filter((r) => r.rail);
+  const decks = railDoc.tracks.flatMap((t) => (t.deck ?? []).filter((d) => d.kind === 'bridge').map((d) => `${t.line}`));
+  ok(railRows.length >= 4 && helm.bridges.rows.length === cityDoc.bridges.length + railRows.length,
+    `the railways' swing bridges: ${railRows.length} for ${decks.length} decks over water`);
+  // Every railway deck over the river has a span; a double track's two decks are one bridge.
+  for (const t of railDoc.tracks) for (const d of (t.deck ?? []).filter((x) => x.kind === 'bridge')) {
+    ok(railRows.some((r) => r.rail.tracks.includes(t.id)), `${t.id}'s river crossing has no swing span`);
+  }
+  const kinzie = railRows.find((r) => r.rail.tracks.includes('cnw_wells_a'));
+  ok(kinzie && kinzie.rail.tracks.includes('cnw_wells_b') && kinzie.span > 30 && kinzie.span <= 70,
+    `the North-Western's Kinzie Street crossing: ${kinzie?.rail.tracks} span ${kinzie?.span}`);
+  // On dry land nothing swings: a heightfield all land gives no rows.
+  ok(railSwingRows(railDoc, () => 3).length === 0, 'a railway on dry land made a swing bridge');
+  // A closed railway bridge stops her; she never passes through its deck.
+  // The bark moored in the North Branch just below the crossing.
+  const v = fleet.vessels.find((x) => x.id === 'v1871_north_branch_057') ?? fleet.vessels.find((x) => x.kind === 'bark');
+  const craft = fleet.craftOf(v.id);
+  // Up the North Branch from the south (Kinzie Street's own bridge stands just north of it).
+  const across = { e: kinzie.c[0], n: kinzie.c[1], bearing: (Math.atan2(kinzie.ue, kinzie.un) / DEG - 90 + 360) % 360 };
+  const obst = () => helm.bridges.obstaclesNear(across.e, across.n, 80);
+  ok(blockedAt({ ...fleet.nav, obstacles: obst() }, craft, across.e, across.n, across.bearing, { ground: () => -3, depth: false })
+    === 'the bridge is closed', 'a closed railway bridge did not stop her');
+  // Put her 90 m off and steaming for it: while a train is on the bridge it stays shut and she is held short.
+  ok(pilot.take(craft), 'the bark was not taken');
+  const step = (k, dt = 0.1) => { for (let i = 0; i < k; i++) { pilot.update(dt); fleet.update(dt, cam); } };
+  const put = (d) => { v.pose.e = across.e - Math.sin(across.bearing * DEG) * d; v.pose.n = across.n - Math.cos(across.bearing * DEG) * d; v.pose.bearing = across.bearing; };
+  put(65);
+  trainAt = [kinzie.c[0] + kinzie.ue * 40, kinzie.c[1] + kinzie.un * 40];
+  pilot.drive({ forward: 1, strafe: 0 });
+  step(400);
+  const reach = Math.hypot(v.pose.e - across.e, v.pose.n - across.n);
+  ok(kinzie.target === 0 && kinzie.angle === 0 && helm.bridges.waiting(kinzie.id) === 'a train',
+    `the railway bridge swung with a train on it (target ${kinzie.target}, angle ${kinzie.angle})`);
+  ok(reach > craft.beam / 2 && reach < 30 && heard.includes('Held: the bridge is closed'), `she went through the railway bridge or never reached it (${reach.toFixed(1)} m off, heard ${heard.join(' / ')})`);
+  // The train gone, the bridge opens for her; she passes beside the pivot pier.
+  trainAt = null;
+  put(65);
+  step(220);
+  ok(kinzie.target === 90 && kinzie.angle === 90, `the railway bridge did not open for her (${kinzie.angle})`);
+  ok(helm.bridges.census.swinging >= 1 && kinzie.mesh?.visible, 'no swung span drawn');
+  ok(tieMat.userData.swingCut === true, 'the railway\'s own deck is not cut where the span is turned');
+  const side = (k) => [across.e + kinzie.ue * kinzie.span * 0.3 * k, across.n + kinzie.un * kinzie.span * 0.3 * k];
+  for (const k of [-1, 1]) ok(!blockedAt({ ...fleet.nav, obstacles: obst() }, craft, ...side(k), across.bearing, { ground: () => -3, depth: false }),
+    'the open railway bridge still stops her');
+  // A train coming while she is clear of the sweep: the span closes for it.
+  put(400);
+  trainAt = [kinzie.c[0] + kinzie.ue * (TRAIN_NEAR_M - 20), kinzie.c[1] + kinzie.un * (TRAIN_NEAR_M - 20)];
+  pilot.leave({ land: false });
+  helm.bridges.ask(craft); step(220);
+  ok(kinzie.angle === 0, `the railway bridge stayed open for the train (${kinzie.angle})`);
+  ok(probs.length === 0, `problems: ${probs.join('; ')}`);
+  fleet.dispose();
+}
+
 // --- 4b. at a schooner's helm, her deck holds still (Kevin 2026-12-06: "the people looked like they
 // were jumping up and down and the surfaces on the boat were moving as the boat moved") -----------
 // Her wear is keyed to her, not to where she lies; her heel comes and goes slowly as the wind crosses

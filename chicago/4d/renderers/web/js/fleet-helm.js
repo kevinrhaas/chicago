@@ -17,7 +17,7 @@
  *  - THE NAVIGATION RULES, made here from the scene as it stands (no file): the bed under her
  *    (the e1871 heightfield, water below 0), the context city's quay decks and bridge decks, the
  *    landmarks' piers, breakwaters and sheds, and the other hulls. The swing bridges open for her
- *    (swing-bridges-1871.js).
+ *    (swing-bridges-1871.js), the railways' too (T-4117): a closed one stops her short, never through it.
  *  - HER HANDS. Every hull moored at a quay has her own hands in the town's day (town_people_1871.py,
  *    L-river-work-1871-3553), standing and working on her deck by fleet-decks.js. Taken out, she
  *    takes the hands who are aboard with her: each is handed from the town's day to a figure of
@@ -109,8 +109,9 @@ const insidePoly = (e, n, pts) => {
  *   fire () → minutes or null
  */
 export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city = () => null, people = () => null,
-  confidence = null, problems = [], season = () => 'summer' } = {}) {
-  const bridges = createSwingBridges({ city, confidence, problems });
+  rail = () => null, confidence = null, problems = [], season = () => 'summer' } = {}) {
+  // The street bridges and (T-4117) the railways' river crossings, which swing for her as the streets' do.
+  const bridges = createSwingBridges({ city, rail, bed: (e, n) => bed(e, n), confidence, problems });
   /** The hands she carries, drawn with her. */
   const figures = new THREE.Group();
   figures.name = 'fleet-helm-hands';

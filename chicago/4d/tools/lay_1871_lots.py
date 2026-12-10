@@ -132,7 +132,7 @@ KIND_NOTES = {
     "fence.board_tall": "A tall fence of upright boards between and behind the lots, as Mountford's photograph of the O'Leary cottages shows.",
     "fence.board_tall_white": "The same board fence, whitewashed.",
     "fence.iron": "A cast-iron railing on a stone coping before a house of means, as the Court House square's railing in the cupola view.",
-    "fence.hedge": "A clipped hedge along the front of a fine lot.",
+    "fence.hedge": "A clipped hedge along the front of a fine or comfortable lot, turning back along the front garden's sides to the house.",
     "fence.lath": "A lath run for the hens.",
     "item.privy": "A privy at the back of the lot, by the alley where the vault was emptied.",
     "item.woodshed": "A lean-to woodshed along the side fence.",
@@ -418,11 +418,19 @@ DISTRICT_LEAN = {"south_residential": {"genteel": 1.8, "trade": 1.0, "labour": .
                  "river_industry": {"genteel": .2, "trade": .7, "labour": 1.6},
                  "outer_settlement": {"genteel": .3, "trade": .8, "labour": 1.4},
                  "central_business": {"genteel": .6, "trade": 1.4, "labour": .8}}
+# T-4117 (the owner, 2026-12-09: "I like the hedges! And there should be more of them ... Lots of
+# things would have had greenery hedges along in front of buildings"): a clipped hedge before about a
+# quarter of the fine houses and a few of the comfortable ones (it was 12 % of the fine and none of
+# the rest); never before a working family's cottage. Reconstructed, L-1871-lots-3895.
 FRONT_FENCE = {
-    "genteel": {"iron": .42, "picket_white": .3, "hedge": .12, None: .16},
-    "trade": {"picket_white": .4, "picket_raw": .25, "board_low": .08, "post_rail": .04, None: .23},
+    "genteel": {"iron": .36, "picket_white": .22, "hedge": .26, None: .16},
+    "trade": {"picket_white": .36, "picket_raw": .23, "hedge": .07, "board_low": .07, "post_rail": .04, None: .23},
     "labour": {"picket_raw": .28, "board_low": .17, "post_rail": .15, "picket_white": .05, None: .35},
 }
+# How a district takes to a clipped hedge before the house (T-4117): none along the river's working
+# faces, fewer downtown and on the outer streets, more on the South Side's residential avenues.
+DISTRICT_HEDGE = {"river_industry": 0, "central_business": .5, "outer_settlement": .6, "south_residential": 1.25,
+                  "north_residential": 1.1}
 BACK_FENCE = {
     "genteel": {"board_tall_white": .45, "board_tall": .35, "picket_white": .12, None: .08},
     "trade": {"board_tall": .5, "board_tall_white": .12, "picket_raw": .2, "post_rail": .04, None: .14},
@@ -836,12 +844,24 @@ class Lots:
             table = dict(FRONT_FENCE[cls])
             if district == "outer_settlement":
                 table["post_rail"] = table.get("post_rail", 0) + .2
+            if "hedge" in table:
+                table["hedge"] *= DISTRICT_HEDGE.get(district, 1)
             front_kind = pick(table, lid, "front")
             fy = y1 - FENCE_INSET_M
             g0, g1 = door_x - GATE_W_M / 2 - x0, door_x + GATE_W_M / 2 - x0
             fronted = float(b.get("yard_m", 0) or 0) >= 2      # city-fronts.js's own condition
             if front_kind == "hedge":
                 fence("hedge", x0 + .2, fy - .3, x1 - .2, fy - .3, gate=(g0, g1), front=fronted)
+                # T-4117: the hedge turns at the corners and runs back along the front garden's
+                # sides to the line of the house front, as a hedged front garden was enclosed;
+                # the board side fence then starts there (below). The left return only where
+                # no lot stands beside it, as the side fence's own rule. Inside the rings, where
+                # city-fronts.js fences the front itself, the returns give way with the front.
+                hy1 = fy - .7
+                if hy1 - (d / 2 + .3) >= 1.2:
+                    fence("hedge", x1 - .2, hy1, x1 - .2, d / 2 + .3, front=fronted)
+                    if x0 < -hw - SIDE_DEFAULT_M + .01 or h01(lid, "leftfence") < .15:
+                        fence("hedge", x0 + .2, hy1, x0 + .2, d / 2 + .3, front=fronted)
             else:
                 fence(front_kind, x0, fy, x1, fy, gate=(g0, g1), front=fronted)
             # The walk to the door.
@@ -873,6 +893,8 @@ class Lots:
         side_kind = back_kind
         # The right-hand fence is this lot's; the left one only where no lot stands beside it.
         side_from = (y1 - FENCE_INSET_M) if front_kind else (d / 2 - 1.0)
+        if front_kind == "hedge":
+            side_from = d / 2 + .3      # the hedge's side returns enclose the front garden
         fence(side_kind, x1, side_from, x1, y0)
         if x0 < -hw - SIDE_DEFAULT_M + .01 or h01(lid, "leftfence") < .15:
             fence(side_kind, x0, side_from, x0, y0)
