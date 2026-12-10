@@ -5153,6 +5153,10 @@ step "1871 city, infrastructure and terrain are reproducible" \
   bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
+step "July 1893 downtown ground rederives from dated readings" \
+  python3 generators/downtown_1893_emit.py --check
+step "July 1893 downtown context rederives from dated readings" \
+  python3 tools/build_fair_context_1893_downtown.py --check
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the

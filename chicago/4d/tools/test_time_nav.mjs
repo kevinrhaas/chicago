@@ -82,7 +82,7 @@ ok(chip.indexOf('badge-sub') < chip.indexOf('badge-time') && chip.indexOf('badge
 ok(/href="\.\/css\/time-nav\.css"/.test(html) && /<kbd>T<\/kbd><\/dt><dd>the time/.test(html), 'its stylesheet, and T in the keys');
 const main = read('renderers/web/js/main.js');
 ok(/getElementById\('year-badge'\)\?\.addEventListener\('click', \(\) => \{ api\.timeNav\?\.toggle\(\); \}\)/.test(main), 'a tap on the chip opens the time navigator');
-ok(/year: \{ label: String\(YEAR\), open: \(\) => \{ void navigatorUi\?\.select\('jump', \{ focus: true \}\); \} \}/.test(main), 'its Other years opens Jump');
+ok(/year: \{ label: String\(CIVIL_YEAR \?\? YEAR\), open: \(\) => \{ void navigatorUi\?\.select\('jump', \{ focus: true \}\); \} \}/.test(main), 'its Other years opens Jump');
 ok(/clock: fireRoam\.control = \{/.test(main) && /clock: afterRoam\.control = \{/.test(main), 'the fire roams\' bars drive the control the navigator drives: one clock');
 ok(/holdTownClock\(\{ keep: false \}\);\n\s*applyTime\(value\);/.test(main), 'a Time of day picked in Settings holds the running clock');
 ok(/if \(timeState\.transient \|\| jauntHolds\(\) \|\| fireRoam\.bar \|\| afterRoam\.bar\) holdTownClock/.test(main), 'a jaunt or a fire roam takes the hour from the running town clock');

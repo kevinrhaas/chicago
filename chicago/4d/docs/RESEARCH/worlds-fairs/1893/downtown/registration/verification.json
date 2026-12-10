@@ -1,0 +1,181 @@
+{
+  "wet_dry_samples": [
+    {
+      "id": "dearborn_south_bank_land",
+      "local_en_m": [
+        710,
+        0
+      ],
+      "scene_ground_z_m": 4.1,
+      "water": false
+    },
+    {
+      "id": "main_stem_dearborn_water",
+      "local_en_m": [
+        710,
+        86
+      ],
+      "scene_ground_z_m": -2.0,
+      "water": true
+    },
+    {
+      "id": "main_stem_dearborn_north_bank",
+      "local_en_m": [
+        710,
+        200
+      ],
+      "scene_ground_z_m": 4.09,
+      "water": false
+    },
+    {
+      "id": "slip_a_water",
+      "local_en_m": [
+        1346,
+        95
+      ],
+      "scene_ground_z_m": -2.0,
+      "water": true
+    },
+    {
+      "id": "slip_b_water",
+      "local_en_m": [
+        1418,
+        93
+      ],
+      "scene_ground_z_m": -2.0,
+      "water": true
+    },
+    {
+      "id": "slip_c_water",
+      "local_en_m": [
+        1530,
+        0
+      ],
+      "scene_ground_z_m": -2.0,
+      "water": true
+    },
+    {
+      "id": "pier_1_land",
+      "local_en_m": [
+        1810,
+        75
+      ],
+      "scene_ground_z_m": 4.08,
+      "water": false
+    },
+    {
+      "id": "slip_1_water",
+      "local_en_m": [
+        1810,
+        12
+      ],
+      "scene_ground_z_m": -2.0,
+      "water": true
+    },
+    {
+      "id": "pier_2_land",
+      "local_en_m": [
+        1810,
+        -60
+      ],
+      "scene_ground_z_m": 4.08,
+      "water": false
+    },
+    {
+      "id": "slip_2_water",
+      "local_en_m": [
+        1810,
+        -138
+      ],
+      "scene_ground_z_m": -2.0,
+      "water": true
+    },
+    {
+      "id": "pier_3_land",
+      "local_en_m": [
+        1810,
+        -229
+      ],
+      "scene_ground_z_m": 4.08,
+      "water": false
+    },
+    {
+      "id": "lake_park",
+      "local_en_m": [
+        1200,
+        -700
+      ],
+      "scene_ground_z_m": 4.1,
+      "water": false
+    },
+    {
+      "id": "off_lake_park",
+      "local_en_m": [
+        1550,
+        -700
+      ],
+      "scene_ground_z_m": -2.0,
+      "water": true
+    },
+    {
+      "id": "off_dock_lake_michigan",
+      "local_en_m": [
+        2060,
+        -120
+      ],
+      "scene_ground_z_m": -2.0,
+      "water": true
+    }
+  ],
+  "added_dry_streets": [
+    {
+      "id": "state_van_buren_congress_join",
+      "checked_samples": 39,
+      "minimum_scene_z_m": 3.85
+    },
+    {
+      "id": "wabash_van_buren_congress_join",
+      "checked_samples": 40,
+      "minimum_scene_z_m": 4.026
+    },
+    {
+      "id": "michigan_van_buren_congress_join",
+      "checked_samples": 39,
+      "minimum_scene_z_m": 4.11
+    },
+    {
+      "id": "south_water_street",
+      "checked_samples": 103,
+      "minimum_scene_z_m": 4.1
+    },
+    {
+      "id": "dearborn_lake_south_water_join",
+      "checked_samples": 36,
+      "minimum_scene_z_m": 4.1
+    },
+    {
+      "id": "state_lake_south_water_join",
+      "checked_samples": 36,
+      "minimum_scene_z_m": 4.11
+    },
+    {
+      "id": "wabash_lake_south_water_join",
+      "checked_samples": 36,
+      "minimum_scene_z_m": 4.12
+    },
+    {
+      "id": "michigan_lake_south_water_join",
+      "checked_samples": 34,
+      "minimum_scene_z_m": 4.113
+    }
+  ],
+  "grade_maximum_abs_residual_m": 0.029,
+  "walk": {
+    "samples": 150,
+    "distance_m": 595.4,
+    "minimum_scene_z_m": 3.85,
+    "maximum_scene_z_m": 4.11,
+    "start_scene_z_m": 3.872,
+    "minimum_distance_to_shore_m": 334.08
+  }
+}

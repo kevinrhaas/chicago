@@ -439,7 +439,12 @@ class Compiler:
         if hit:
             return hit
         if kind == 'context':
-            return f"{str(eid).rsplit('/', 1)[-1]} city context"
+            scene_id = str(eid).rsplit('/', 1)[-1]
+            if not scene_id.isdecimal():
+                title = read(self.data / 'scenes' / f'{scene_id}.json', {}).get('title')
+                if title:
+                    return self.say(title)
+            return f'{rt.words(scene_id)} city context'
         if kind == 'terrain':
             return rt.words(str(eid).split('.')[-1])
         return rt.words(str(eid))
