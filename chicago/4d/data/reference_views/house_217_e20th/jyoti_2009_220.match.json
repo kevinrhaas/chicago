@@ -2,7 +2,7 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_220",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "d6c808e1d2aed101048ae2b6afeaa01154112fd24fcecafa83aff3ce9bf65d7e",
+  "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91",
   "camera_sha256": "6ee66d6b3c35760df09b95e87bbccd49691cd27514dbafd506f2c9e5e5fd82ff",
   "photo_sha256": "4569021f0831576e55873f2a96690a7fa7c48b41db1641322207fc4ba2a044bd",
   "rendered_members": [
@@ -23,7 +23,7 @@
         0
       ],
       "rotation_y": 0,
-      "glb_sha256": "d6c808e1d2aed101048ae2b6afeaa01154112fd24fcecafa83aff3ce9bf65d7e"
+      "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91"
     },
     {
       "structure_id": "house_215_e20th",
@@ -64,7 +64,7 @@
       "glb_sha256": "48b1e071f9d3d3780583a4a06bd7c1bbe41c56343ecdad668a2b6a014ffc5034"
     }
   ],
-  "group_sha256": "1deda24341c3c0511d0dc02e91ac783b9d07c9e9967a183045e41c3ced79ff1d",
+  "group_sha256": "b06a8d3fe58b52bd146b17698b3925892cf06ba9a836a28dc5a7afd4bfb4d66a",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_220-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
@@ -77,8 +77,12 @@
       "status": "fixed"
     },
     {
-      "what": "the oriel: it wraps the north-east corner from the flank's face, its first light facing this camera across the corner, as the photograph shows it: now a round oriel set across the corner, 0.3 m out of the flank, its walls carried to the eave (its top out of this frame) (T-3783)",
+      "what": "the oriel: rebuilt (T-3783, 2026-12-10) on a ring 1.02 m in radius that springs from the corner and stands about 1.4 m out of the front, its first light facing this camera across the corner as the photograph's does; its silhouette now runs x 115-162 against the photograph's 118-159/164 (this camera was fitted with the corner at x 118, where the copper begins). As first built it ran x 77-161, lapping back over the flank. Its lower tier's lights 4.45-6.65 m over grade, where this level camera reads about 4.25-6.7 m",
       "status": "fixed"
+    },
+    {
+      "what": "the oriel's copper underside: the photograph's green bowl runs about 0.7 m under the lower tier's lights, down to about 3.4 m; the build turns the floor under on the kit's 0.12 m round apron (106 holds it open) (T-3783, 2026-12-10)",
+      "status": "open"
     },
     {
       "what": "the street front's two round-headed ground lights under the oriel's copper apron, the front's west end and 213's cornice beyond: where the photograph puts them",

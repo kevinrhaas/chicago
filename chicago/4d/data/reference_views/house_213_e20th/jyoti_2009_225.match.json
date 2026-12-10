@@ -61,10 +61,10 @@
         14.222786390456768
       ],
       "rotation_y": 0,
-      "glb_sha256": "521dd560ce37cc788ee299d596a3fe388c373731d971562826e1f24ace4959c5"
+      "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91"
     }
   ],
-  "group_sha256": "bb579712af69703f183aa48883ab8da69213d757a95c11369aaa77da3866b161",
+  "group_sha256": "1fc66e0374157c100b0e89fe921733d4e37fe7e3dca410144944e02b71ddfd6b",
   "side_by_side": "docs/RESEARCH/photo-match/house_213_e20th/jyoti_2009_225-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
@@ -85,7 +85,7 @@
       "status": "not shown"
     },
     {
-      "what": "the lower two storeys, the door and its hood (photograph 222 reads them), and 215 and 217: behind the trees (217's corner oriel, rebuilt across its corner by T-3783, stands at the render's left edge where the photograph has the trees' crowns)",
+      "what": "the lower two storeys, the door and its hood (photograph 222 reads them), and 215 and 217: behind the trees (217's corner oriel, rebuilt across its corner by T-3783 and resized to its photographs on 2026-12-10, stands at the render's left edge where the photograph has the trees' crowns)",
       "status": "not shown"
     },
     {
