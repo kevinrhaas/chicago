@@ -98,7 +98,8 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
      */
     show({ teller, personId, tale, own = false, life = false, persona: p = null, manner = '' }) {
       showing = { teller, personId, tale, own, life };
-      who.textContent = life ? `${teller || 'Someone'} tells you about themselves` : `${teller || 'Someone'} tells you a story`;
+      const self = { m: 'himself', f: 'herself' }[p?.sex] ?? 'themselves';
+      who.textContent = life ? `${teller || 'Someone'} tells you about ${self}` : `${teller || 'Someone'} tells you a story`;
       tag.textContent = life ? 'Their story' : 'Story';
       againKey.hidden = life;
       persona.textContent = [p?.label, p?.who].filter(Boolean).join('. ').replace(/\.\./g, '.');
