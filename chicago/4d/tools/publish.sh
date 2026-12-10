@@ -766,6 +766,13 @@ if [ -f data/tunnels/1871.json ]; then
   cp -a data/tunnels/1871.json "$SITE/data/tunnels/"
 fi
 
+# T-4123: the treks, game-like walks with goals (renderers/web/js/treks-host.js reads
+# data/treks/<year>.json).
+if [ -d data/treks ]; then
+  rm -rf "$SITE/data/treks"
+  cp -a data/treks "$SITE/data/treks"
+fi
+
 # The Great Fire's map and clock (T-3687): where and when the 1871 city burned, read by
 # renderers/web/js/city-fire.js the first time a jaunt stop (or api.fire.set) names an hour.
 if [ -d data/fire ]; then

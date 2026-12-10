@@ -105,9 +105,16 @@ function mountJaunts(el, ctx) {
   // T-3672: the teacher's route, if one is open, leads the Jaunts screen.
   const routeHost = make(doc, 'div', 'nav-route-host');
   routeHost.hidden = true;
-  el.append(routeHost, holder);
+  // T-4123: the year's treks, above the jaunts (ctx.actions.treks; null in a year with none).
+  const trekHost = make(doc, 'div', 'nav-trek-host');
+  el.append(routeHost, trekHost, holder);
   routePanel?.destroy();
   routePanel = mountRoutePanel(routeHost, ctx);
+  const showTreks = () => {
+    const treks = ctx.actions?.treks?.() ?? null;
+    if (!treks) return;
+    if (!trekHost.firstChild) treks.mountList(trekHost); else treks.refreshList();
+  };
   // T-3780: a student's class: Go with my teacher, Walk with my class, above everything.
   togetherPanel?.destroy();
   togetherPanel = null;
@@ -120,6 +127,7 @@ function mountJaunts(el, ctx) {
   return {
     el,
     show() {
+      showTreks();
       lend(doc.getElementById('welcome-jaunts-content'), holder);
       ctx.actions?.jauntList?.();
     },

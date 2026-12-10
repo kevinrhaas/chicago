@@ -31,6 +31,8 @@ const FIRE_ROAM_FROM = '1871-10-08T20:50';
 const AFTER_ROAM_START = '1871-10-11T10:00';
 /** The fire roam's clock ends here (fire-clock.js CLOCK_TO); a later fire time is After the fire's. */
 const FIRE_ROAM_TO = '1871-10-10T04:00';
+/** T-4123: the years with treks (data/treks/<year>.json); the module loads only in these. */
+const TREK_YEARS = new Set(['1871']);
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -6239,6 +6241,38 @@ async function boot() {
     e.preventDefault();
     guideMe.cancel('escape');
   }, { capture: true });
+  // T-4123 — Treks (js/treks-host.js; Kevin, 2026-12-09): short walks with goals, read from
+  // data/treks/<year>.json. The visitor walks; the trek gives street-name directions, keeps the
+  // time and the stars, and asks "End trek?" on Esc. Loaded after the town, in a year with treks.
+  api.treks = null;
+  if (TREK_YEARS.has(String(YEAR))) {
+    import('./treks-host.js').then(({ mountTreks }) => mountTreks({
+      dataBase: bases.dataBase, year: String(YEAR), walker, router, scene: scene3d,
+      say: (text) => hud.say(text), units: () => hud.settings.units, streetLines: contextStreetLines,
+      groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
+      // The switching engine on North Water Street (trains_1871.json locals): aboard it, and where it is.
+      vehicles: () => ({ switching_engine: !!api.trainRide?.active && api.trainRide.car?.tripId === 'cnw_north_water' }),
+      vehicleAt: (kind) => (kind === 'switching_engine'
+        ? api.trains1871?.snapshot?.().shown?.find((x) => x.id === 'cnw_north_water')?.at ?? null : null),
+      busy: () => gateOpen || travel.state.phase !== 'idle',
+      othersOpen: (e) => !!(gateOpen || document.querySelector('dialog[open], .pic-viewer:not([hidden]), .trek-modal')
+        || popup.openId || hud.panelOpen() || navigation.fullOpen || (navigatorUi?.level ?? 0) > 0
+        || nearbyMenu?.active || e.target?.closest?.('#jaunt-panel, .nearby-menu, .tale-card, #navigator')),
+      // A trek takes the town as it stands before the fire: a ride, Guide me, a jaunt and a roam give way.
+      beforeStart: () => {
+        travel.stop('replaced'); guideMe.cancel('replaced'); navigatorUi?.dock();
+        if (jauntRuntime?.state?.jaunt && jauntRuntime.state.phase !== 'outcome') jauntRuntime.explore();
+        fireRoam.bar?.close(); afterRoam.bar?.close();
+      },
+      // The keepsake goes in the year's Daybook, beside the jaunts' (Wayfinding).
+      award: (jaunt) => api.jaunts.daybook().then((book) => book?.award?.(jaunt, { completion_eligible: true })),
+      setRoute: (points) => navigation.setGuide(points ?? (guideMe.active ? guideMe.routeAhead() : null)),
+    })).then((treks) => {
+      api.treks = treks;
+      const id = new URLSearchParams(location.search).get('trek');
+      if (treks && id) void treks.start(id, { jump: true });
+    }).catch((error) => { problems.push(`treks: ${error.message}`); });
+  }
   // The stored pace and travel mode, through the one function that writes WALK
   // (the slider values used to be copied into WALK by hand a few lines up).
   travel.setMode(hud.travelModeNow ?? hud.settings.travelMode); // T-4118: Fly over is Expert's
@@ -7785,6 +7819,7 @@ async function boot() {
   // A jaunt starting (or resumed) takes the clock: any roam open closes first, its season left to the jaunt.
   let roamsYield = false;
   function roamsYieldToJaunt() {
+    void api.treks?.end({ quiet: true }); // T-4123: and a trek under way ends
     if (!fireRoam.bar && !afterRoam.bar) return;
     roamsYield = true;
     try { fireRoam.bar?.close(); afterRoam.bar?.close(); } finally { roamsYield = false; }
@@ -10420,6 +10455,8 @@ async function boot() {
         jaunts: () => { api.welcome.show(); api.welcome.enter('jaunts'); },
         // T-2630: what the Navigator's Jaunts app asks of the page.
         jauntList: () => openJauntList(),
+        // T-4123: the year's treks, listed above the jaunts (null in a year with none).
+        treks: () => api.treks ?? null,
         gotoList: () => api.welcome.refresh?.(),
         freeRoam: () => { navigatorUi?.dock(); roamTip.show({ touch: backends.name === 'touch' }); },
         // T-3863 (the owner, 2026-11-29: "once you have started a roam i did not see a way to
@@ -11203,6 +11240,8 @@ async function boot() {
       if (travel.state.phase !== 'idle') guideMe.cancel('replaced');
       else guideMe.update(frameDt);
     }
+    // T-4123: a trek reads where the visitor stands, its light and its banner follow.
+    api.treks?.update(frameDt, camera, { hideEdge: gateOpen || navigation.fullOpen });
     if (heldStick) Object.assign(intent, heldStick);
     // T-3510: while a crossing runs, the visitor sits in the boat whatever the walk did.
     visitorCarried = !!crossings.holdVisitor(walker, WALK);
