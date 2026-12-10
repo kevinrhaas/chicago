@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_023",
  "scene": "1871",
- "name": "The Sands household at 87 Illinois",
+ "name": "The Stewart household at 115 Illinois",
  "head": "hh_1871_kilgubbin_023_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0096_027_n_13",
+   "place_or_structure_id": "context1871_core_0096_027_n_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Kate Sands at 87 Illinois (p. 783); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Mary J. Stewart at 115 Illinois (p. 858); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 783",
-   "claim": "The head of the household as the alphabetical directory prints them: Sands Kate Mrs, no calling printed, r. 87 Illinois. The rest of the household is reconstructed."
+   "locator": "p. 858",
+   "claim": "The head of the household as the alphabetical directory prints them: Stewart Mary J. Mrs., dressmaker, r. 115 Illinois. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_023_1",
-   "name": "Mrs. Kate Sands",
+   "name": "Mrs. Mary J. Stewart",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 61,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "dressmaker",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 858."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 783: printed 'Sands Kate Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 858: printed 'Stewart Mary J. Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 783)",
+     "value": "As Edwards' 1871 directory prints it (p. 858)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "87 Illinois",
+     "value": "115 Illinois",
      "grade": "attested"
     },
     {
@@ -94,9 +100,9 @@
      "grade": "reconstructed"
     },
     {
-     "label": "Work",
-     "value": "Keeping house",
-     "grade": "reconstructed"
+     "label": "Calling",
+     "value": "Dressmaker",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -117,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 783",
-     "claim": "Sands Kate Mrs, no calling printed, r. 87 Illinois"
+     "locator": "p. 858",
+     "claim": "Stewart Mary J. Mrs., dressmaker, r. 115 Illinois"
     }
    ],
    "history": {
@@ -127,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Kate Sands living at 87 Illinois (p. 783). She was born about 1810 in County Kerry, Ireland and came to Chicago about 1858. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Mary J. Stewart, dressmaker, living at 115 Illinois (p. 858). She was born about 1810 in County Kerry, Ireland and came to Chicago about 1858. She works as a dressmaker, and the household lives by the North Branch near Kinzie Street. The family's church is Holy Family."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_045",
  "scene": "1871",
- "name": "The Jones household at 10 Clark",
+ "name": "The Pick household at Lake",
  "head": "hh_1871_court_house_045_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_041_s_r02",
+   "place_or_structure_id": "context1871_core_0108_010_s_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Samuel Jones at 10 Clark (p. 482); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Pick at Lake (p. 717); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 482",
-   "claim": "The head of the household as the alphabetical directory prints them: Jones Samuel, clerk 5 Clark, r. 10 Clark. The rest of the household is reconstructed."
+   "locator": "p. 717",
+   "claim": "The head of the household as the alphabetical directory prints them: Pick Charles, crockery and glassware, 212 Randolph, r. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_045_1",
-   "name": "Samuel Jones",
+   "name": "Charles Pick",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 41,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "clerk",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 482."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 482: printed 'Jones Samuel', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 717: printed 'Pick Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 482)",
+     "value": "As Edwards' 1871 directory prints it (p. 717)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "10 Clark",
+     "value": "Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Clerk",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "5 Clark",
+     "value": "212 Randolph",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 482",
-     "claim": "Jones Samuel, clerk 5 Clark, r. 10 Clark"
+     "locator": "p. 717",
+     "claim": "Pick Charles, crockery and glassware, 212 Randolph, r. Lake"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Samuel Jones, clerk, living at 10 Clark (p. 482). He was born about 1830 in Massachusetts and came to Chicago about 1853. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at 5 Clark (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles Pick living at Lake (p. 717). He was born about 1830 in Massachusetts and came to Chicago about 1853. On a working day he leaves home in the morning for work at 212 Randolph (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_045_2",
-   "name": "Ellen Jones",
+   "name": "Ellen Pick",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Massachusetts and came to Chicago about 1853. She keeps house for her husband Samuel and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1835 in Massachusetts and came to Chicago about 1853. She keeps house for her husband Charles and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_045_3",
-   "name": "William Jones",
+   "name": "William Pick",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +291,7 @@
   },
   {
    "id": "hh_1871_court_house_045_4",
-   "name": "Elizabeth Jones",
+   "name": "Elizabeth Pick",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +360,7 @@
   },
   {
    "id": "hh_1871_court_house_045_5",
-   "name": "Frances Jones",
+   "name": "Frances Pick",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

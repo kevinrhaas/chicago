@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_047",
  "scene": "1871",
- "name": "James Wheeler's lodging at 381 N. Dearborn",
+ "name": "Louis Hartmann's lodging at 129 N. LaSalle",
  "head": "hh_1871_north_clark_047_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0135_018_n_04",
+   "place_or_structure_id": "context1871_core_0141_007_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Wheeler at 381 N. Dearborn (p. 942); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Louis Hartmann at 129 N. LaSalle (p. 406); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 942",
-   "claim": "The head of the household as the alphabetical directory prints them: Wheeler James, coachman, O. Jackson, r. 381 N. Dearborn. The rest of the household is reconstructed."
+   "locator": "p. 406",
+   "claim": "The head of the household as the alphabetical directory prints them: Hartmann Louis, no calling printed, r. 129 N. LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_047_1",
-   "name": "James Wheeler",
+   "name": "Louis Hartmann",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 38,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "coachman",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 942."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 942: printed 'Wheeler James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 406: printed 'Hartmann Louis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 942)",
+     "value": "As Edwards' 1871 directory prints it (p. 406)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "381 N. Dearborn",
+     "value": "129 N. LaSalle",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Coachman",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 942",
-     "claim": "Wheeler James, coachman, O. Jackson, r. 381 N. Dearborn"
+     "locator": "p. 406",
+     "claim": "Hartmann Louis, no calling printed, r. 129 N. LaSalle"
     }
    ],
    "history": {
@@ -133,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Wheeler, coachman, living at 381 N. Dearborn (p. 942). He was born about 1833 in Prussia and came to Chicago about 1866. He works as a coachman, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Louis Hartmann living at 129 N. LaSalle (p. 406). He was born about 1833 in Prussia and came to Chicago about 1866. The family's church is St. Michael's."
     ]
    }
   }

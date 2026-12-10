@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_13_008",
  "scene": "1871",
- "name": "The Schultz household at 186 S. Jefferson",
+ "name": "The Salzer household at 267 S. Canal",
  "head": "hh_1871_city_13_008_1",
  "division": "city_13",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_032_n_09",
+   "place_or_structure_id": "context1871_core_0176_050_n_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Schultz at 186 S. Jefferson (p. 802); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Heinrich Salzer at 267 S. Canal (p. 782); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 802",
-   "claim": "The head of the household as the alphabetical directory prints them: Schultz Frederick, porter, Marston & Peck Bros, r. 186 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 782",
+   "claim": "The head of the household as the alphabetical directory prints them: Salzer Heinrich, caliinetmkr, r. 267 S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_13_008_1",
-   "name": "Frederick Schultz",
+   "name": "Heinrich Salzer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,18 +58,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "porter",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 802."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 802: printed 'Schultz Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 782: printed 'Salzer Heinrich', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 802)",
+     "value": "As Edwards' 1871 directory prints it (p. 782)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "186 S. Jefferson",
+     "value": "267 S. Canal",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Porter",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -118,18 +107,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "Marston & Peck Bros, 53 Michigan av.",
-     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 802",
-     "claim": "Schultz Frederick, porter, Marston & Peck Bros, r. 186 S. Jefferson"
+     "locator": "p. 782",
+     "claim": "Salzer Heinrich, caliinetmkr, r. 267 S. Canal"
     }
    ],
    "history": {
@@ -138,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Schultz, porter, living at 186 S. Jefferson (p. 802). He was born about 1844 in Holstein and came to Chicago about 1867. He works as a porter, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at Marston & Peck Bros, 53 Michigan av. (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Heinrich Salzer living at 267 S. Canal (p. 782). He was born about 1844 in Holstein and came to Chicago about 1867. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_13_008_2",
-   "name": "Barbara Schultz",
+   "name": "Barbara Salzer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in Holstein and came to Chicago about 1867. She keeps house for her husband Frederick and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1844 in Holstein and came to Chicago about 1867. She keeps house for her husband Heinrich and their family in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_13_008_3",
-   "name": "Christina Schultz",
+   "name": "Christina Salzer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +276,7 @@
   },
   {
    "id": "hh_1871_city_13_008_4",
-   "name": "Louise Schultz",
+   "name": "Louise Salzer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +350,7 @@
   },
   {
    "id": "hh_1871_city_13_008_5",
-   "name": "Maria Schultz",
+   "name": "Maria Salzer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -435,80 +419,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1865 in Holstein and came to Chicago about 1867."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_city_13_008_6",
-   "name": "Caroline Schultz",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "4-4",
-    "low": 4,
-    "high": 4,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 4",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Holstein",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At home",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1867 in Holstein and came to Chicago about 1867."
     ]
    }
   }

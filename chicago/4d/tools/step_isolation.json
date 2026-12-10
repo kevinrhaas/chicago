@@ -2644,6 +2644,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_storefront_names.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_1871_street_walls.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7214,6 +7218,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_logbook.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_lots_1871_wind.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7323,6 +7331,10 @@
       "wrote_ignored": []
     },
     "tools/test_pacing_read.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_pack.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7646,6 +7658,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_sign_closeups_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_sign_in.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7711,6 +7727,10 @@
       "wrote_ignored": []
     },
     "tools/test_street_canopy_t3885.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_tree_boxes_t4117.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

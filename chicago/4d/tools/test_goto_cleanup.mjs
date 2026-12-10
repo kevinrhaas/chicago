@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// T-2632 (NAV-403): Go to cleanup — filters All · Places · People · Shops & work ·
+// T-2632 (NAV-403): Go to cleanup — filters All · Places · Stops · People · Businesses ·
 // Viewpoints, no chip for a kind the scene has none of (QA-14: no "Corners 0" in 1904),
 // long names on two lines, and every row's distance and bearing from where you stand.
 // Reads the real destinations inventory over fixtures and the CSS; the smoke (part 13)
@@ -18,7 +18,9 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 // ---- the filters -------------------------------------------------------------------------
 // T-3436 adds Photos, offered once the pictures file is read (test_goto_photos_t3436.mjs), and
 // Viewpoints is "Views", so the row keeps Photos in sight beside the order.
-assert.deepEqual(GO_TO_KINDS.map(([, l]) => l), ['All', 'Places', 'People', 'Shops & work', 'Views', 'Photos']);
+// T-4118: Stops (every transit stop and station) and Businesses (was Shops & work: the directory's
+// firms by firm, trade or old address, which the Map's Business listings used to find).
+assert.deepEqual(GO_TO_KINDS.map(([, l]) => l), ['All', 'Places', 'Stops', 'People', 'Businesses', 'Views', 'Photos']);
 const terrain = { surfaceHeight: () => 2, isWater: () => false };
 const record = (name, fn, e, n) => ({ sidecar: { name, attributes: { function: { value: fn } }, documented_range: { confidence: 'attested' },
   placement: { local_e: e, local_n: n, position_confidence: 'attested' } } });
@@ -27,7 +29,7 @@ const houses = createDestinations({ terrain, router: null, people: null, index: 
   scene: { anchors: [{ id: 'prairie', label: 'Prairie Avenue', local_e: 0, local_n: 0, yaw_deg: 0 }] },
   registry: new Map([['glessner_house', record('Glessner House', 'house', 30, 40)]]) });
 const offered = offeredKinds(houses).map(([, l]) => l);
-assert(!offered.includes('People') && !offered.includes('Shops & work'), `no chip for a kind with nothing in it: ${offered}`);
+assert(!offered.includes('People') && !offered.includes('Businesses') && !offered.includes('Stops'), `no chip for a kind with nothing in it: ${offered}`);
 assert(offered.includes('All') && offered.includes('Places') && offered.includes('Views'));
 assert(!GO_TO_KINDS.some(([, l]) => l === 'Corners'), 'no Corners chip at all; corners stay in All');
 // A town with everything offers all five.

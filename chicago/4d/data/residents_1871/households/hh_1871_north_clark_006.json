@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_006",
  "scene": "1871",
- "name": "The Burdick household at 147 Huron",
+ "name": "The Gilmore household at 122 N. State",
  "head": "hh_1871_north_clark_006_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_015_s_05",
+   "place_or_structure_id": "context1871_core_0143_014_n_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Burdick at 147 Huron (p. 164); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Walter Gilmore at 122 N. State (p. 357); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 164",
-   "claim": "The head of the household as the alphabetical directory prints them: Burdick William, cashier, r. 147 Huron. The rest of the household is reconstructed."
+   "locator": "p. 357",
+   "claim": "The head of the household as the alphabetical directory prints them: Gilmore Walter, clerk auditor, C, B. & I. R. R, r. 122 N. State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_006_1",
-   "name": "William Burdick",
+   "name": "Walter Gilmore",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 30,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "cashier",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 164."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 164: printed 'Burdick William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 357: printed 'Gilmore Walter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 164)",
+     "value": "As Edwards' 1871 directory prints it (p. 357)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "147 Huron",
+     "value": "122 N. State",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Cashier",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at Dearborn",
+     "value": "A clothing store at 121 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 164",
-     "claim": "Burdick William, cashier, r. 147 Huron"
+     "locator": "p. 357",
+     "claim": "Gilmore Walter, clerk auditor, C, B. & I. R. R, r. 122 N. State"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Burdick, cashier, living at 147 Huron (p. 164). He was born about 1841 in New Hampshire and came to Chicago about 1855. He works as a cashier, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at an office at Dearborn. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Walter Gilmore living at 122 N. State (p. 357). He was born about 1841 in New Hampshire and came to Chicago about 1855. On a working day he leaves home in the morning for work at a clothing store at 121 5th av.. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_006_2",
-   "name": "Elizabeth Burdick",
+   "name": "Elizabeth Gilmore",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in New Hampshire and came to Chicago about 1855. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1845 in New Hampshire and came to Chicago about 1855. She keeps house for her husband Walter and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_006_3",
-   "name": "Helen Burdick",
+   "name": "Helen Gilmore",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

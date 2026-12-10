@@ -181,6 +181,25 @@ console.log('transport boarding: all six driven rows carry a measured passenger 
   assert.deepEqual(actor.calls.at(-1), ['takeReins']);
   assert.equal(ride.driving, true);
   assert.deepEqual(ids(h.thing), ['hand-back', 'get-down']);
+  // T-4118: with the reins, V steps the camera: the box, behind and above, overhead; never under
+  // the street; back on the box at once when the reins go back (checked below with handBack).
+  {
+    const seat = actor.seat();
+    const glide = () => { const t0 = Date.now(); while (Date.now() - t0 < 520) { /* the view glides 0.45 s */ } ride.hold(walker, { eyeHeight: 1.6 }); };
+    assert.equal(ride.view, 'helm');
+    ride.hold(walker, { eyeHeight: 1.6 });
+    assert(Math.hypot(walker.state.e - seat.e, walker.state.n - seat.n) < 1e-6, 'from the box first');
+    assert.equal(ride.cycleView(), 'chase');
+    ride.hold(walker, { eyeHeight: 1.6 }); glide();
+    assert(walker.state.n < seat.n - 8 && walker.state.eyeY > 3.5 && walker.state.pitch < 0, `from behind the team (heading north) and above: ${JSON.stringify(walker.state)}`);
+    assert.equal(ride.cycleView(), 'overhead');
+    ride.hold(walker, { eyeHeight: 1.6 }); glide();
+    assert(walker.state.altitude >= 6 && walker.state.altitude <= 10.5 && walker.state.pitch < -1.0 /* T-4118: on land, under the street trees' crowns */, `from above: ${walker.state.eyeY}`);
+    assert.equal(ride.cycleView(), 'helm');
+    ride.hold(walker, { eyeHeight: 1.6 }); glide();
+    assert(Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) < 1e-6 && walker.state.altitude === 0, 'and round to the box');
+    assert.equal(ride.cycleView(), 'chase');
+  }
   // Taking the reins of a team on its round does not brake it: it walks on at its pace (1.3 of
   // the 1.5 m/s cap) until told otherwise.
   ride.drive({ forward: 0, strafe: 0 });
@@ -229,6 +248,29 @@ console.log('transport boarding: all six driven rows carry a measured passenger 
   engine.update(0);
   assert.deepEqual(actor.calls.at(-1), ['handBack']);
   assert.deepEqual(ids(h.thing), ['take-reins', 'get-down'], 'while the driver takes it back, the reins can be taken again');
+  ride.hold(walker, { eyeHeight: 1.6 });
+  assert(ride.view === 'helm' && walker.state.pitch === 0
+    && Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) < 1e-6, 'T-4118: reins handed back, the eye is on the box again, level');
+  // T-4118 (Kevin, 2026-12-09: "anything you can get on and ride"): a passenger on the box steps
+  // the views too; the reins changing hands start a new stint, on the box.
+  {
+    const W = { eyeHeight: 1.6 };
+    const glide = () => { const t0 = Date.now(); while (Date.now() - t0 < 520) { /* the view glides 0.45 s */ } ride.hold(walker, W); };
+    assert.equal(ride.driving, false);
+    assert.equal(ride.cycleView(), 'chase', 'a passenger steps the view');
+    ride.hold(walker, W); glide();
+    assert(walker.state.eyeY > 3.5 && walker.state.pitch < 0 && Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) > 8,
+      `a passenger, from behind the team and above: ${JSON.stringify(walker.state)}`);
+    assert.equal(ride.cycleView(), 'overhead');
+    ride.hold(walker, W); glide();
+    assert(walker.state.altitude >= 6 && walker.state.altitude <= 10.5 && walker.state.pitch < -1.0, 'a passenger, from above (T-4118: under the street trees)');
+    const was = actor.mode;
+    actor.mode = 'reins'; ride.hold(walker, W);
+    assert(ride.view === 'helm' && walker.state.pitch === 0 && Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) < 1e-6,
+      'the reins taken from a view overhead: a new stint, on the box, level');
+    actor.mode = was; ride.hold(walker, W);
+    assert.equal(ride.view, 'helm', 'handed back again: on the box');
+  }
   actor.mode = 'route';
 
   // 4. Get down from under the reins: the team is pulled up first, then the visitor lands

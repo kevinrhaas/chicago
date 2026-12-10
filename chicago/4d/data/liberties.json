@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1424,
+  "count": 1431,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -77791,6 +77791,44 @@
       ]
     },
     {
+      "id": "L-life-stories-3553",
+      "title": "Tell me your story: a person's own life, cut together from segments that fit them",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-09 (Chicago App Next, pp. 20-21): everyone in every year can be greeted, asked and told stories as in 1904, and a new Tell me your story, where a person no record tells of gets a story assembled from a reusable library of voiced segments (who they are, where from, work, family, goals) cut together seamlessly. He approved the plan on 2026-12-10, added *\"The stories are age and gender dependent yes, like I doubt a lot of old women lumberers\"*, and asked for the voiced pilot that day. A person's own story runs in four slots, roots, work, family, hopes (the research notes on life, built by the tales generator into the <scene> data `life`). Which segment fills a slot is read from the person's own card facts: where they were born (their community and birthplace), the calling the 1871 directory prints or their card gives, who else lives in their house (a wife, children, or none; a boarder; a son at home), and their age (16 to 29, 30 to 49, 50 and over). Where a slot's class holds two segments, a hash of the person picks, so they tell it the same way every time. A segment written for a sex or an age is never given anyone outside it (the tales test). Someone with no segment for a slot yet tells a story of the town instead. The hopes end with the fire: after 8 October 1871 nobody tells the hopes they had before it."
+        },
+        {
+          "label": "The pilot (2026-12-10)",
+          "text": "the men of 1871, sixteen and over, born in the eastern or western states, Ireland, the German lands, Britain or Canada, or of the city's Black community: 25 segments, about 1,700 men. They are recorded in the street's gentleman's voice only (the voices data `life`), so every cut is the same voice and the gap between them is a breath; a man voiced otherwise reads his story on the card."
+        },
+        {
+          "label": "Not invented",
+          "text": "the facts that choose the segments (each carries its own grade on the person's card); the city's common knowledge the segments speak of (the railroads reaching the lake, steerage crossings, the German North Side, the Black churches of a city of about 3,700 Black residents in 1870, the lake closing to shipping in winter, the river turned to flow from the lake through the deepened canal in July 1871)."
+        },
+        {
+          "label": "Invented",
+          "text": "every segment's words, and their particulars (a wage, two rooms, the chophouse on the corner): believable for the kind of life, not a claim about the person. A man whose card's birthplace or household is itself reconstructed tells a reconstructed life on a reconstructed fact. The card says so."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a record of a person's own life that their assembled story contradicts (they get their own); a person, sex, age or community the library has no segment for (women, children and Scandinavian, Bohemian and French Canadian men are next)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
       "id": "L-tales-3553",
       "title": "Tell me a story: everyone in town tells stories in their own voice",
       "section": "per_subject",
@@ -84137,7 +84175,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-12-10",
       "fields": [
         {
           "label": "Decision",
@@ -84166,6 +84204,10 @@
         {
           "label": "Recorded",
           "text": "2026-11-27 (T-3803)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-10 (T-4120, Kevin's testing notes of 2026-12-09: too many signs read only \"Saloon\"; a \"baking powder\" store). A front no directory firm stands on now takes, where the 1871 occupancy (T-4007) found a classified listing at that building's number, that listing's proprietor and trade (`tools/build_1871_storefront_names.py`, `data/context/1871/storefront_names.json`, page and line on the card; the building is inferred from its street's numbering, as above), and the classified listings on a directory face's number span that no firm sign carried are set on the face's free numbers the same way. A front with no listing keeps a trade word, now in the varied wording of the period's signs (\"SAMPLE ROOM\", \"LAGER BEER SALOON\", \"WINES, LIQUORS & CIGARS\"; reconstructed). A few classified headings too narrow to be a shop's sign by themselves are lettered as the trade that sold them (\"Baking Powder\" as GROCERIES & PROVISIONS, \"Neck Ties\" as GENTS' FURNISHING GOODS); hotels and banks are never lettered without a name. Each board's weathering (its age, frame, board ends, sanded ground, chips and streaks) is reconstructed, seeded per board; the boards near the eye are lettered again at the screen's resolution with the same lettering."
         }
       ],
       "work_refs": [
@@ -85600,7 +85642,7 @@
         },
         {
           "label": "How to resolve",
-          "text": "motion capture of the period's handwork, reviewed in the town; a record naming the tool or the work outright. **Revised 2026-11-30 (owner, of a boy and a girl at play on an 1871 plank walk: \"he does not appear to be sitting on anything\").** A crouch (a child's play, a kettle stirred) is set from each body's own thigh and shin, so a child's short legs fold as far as a grown body's instead of holding a seat with nothing under it, and a child's hands reach only as far before the feet as their legs allow. A child at play has a game on the ground before them: a few pebbles or clay marbles, the shooter nearer the hand (invented: the game, the number, the make and the places). A woman out on a walk with the children no longer sits down on the walk to sew at its stops."
+          "text": "motion capture of the period's handwork, reviewed in the town; a record naming the tool or the work outright. **Revised 2026-11-30 (owner, of a boy and a girl at play on an 1871 plank walk: \"he does not appear to be sitting on anything\").** A crouch (a child's play, a kettle stirred) is set from each body's own thigh and shin, so a child's short legs fold as far as a grown body's instead of holding a seat with nothing under it, and a child's hands reach only as far before the feet as their legs allow. A child at play has a game on the ground before them: a few pebbles or clay marbles, the shooter nearer the hand (invented: the game, the number, the make and the places). A woman out on a walk with the children no longer sits down on the walk to sew at its stops. **Revised 2026-12-09 (owner, of four children at play in 1871: \"There were 4 kids crouched together... I think there is supposed to be some marble playing, but its kind of not natural looking, they maybe are supposed to be sitting or kneeling but they look odd\"; and \"In 1871 scene I saw a person standing in a cart, they broke the whole cart and walked through it\").** A child at marbles no longer crouches: each kneels, on one knee with the other foot set flat to knuckle down, or on both knees sitting back on the heels between shots and leaning in to shoot, sometimes on the left knee, and the players do not shoot together (the walkthrough's human tasks code `playBody`); a girl in a full skirt kneels on both knees. The children of one 1871 household play at one ring scratched in chalk on the walk before their door, about 0.6 m across, a few marbles in it: they kneel round it a seat's distance from its middle, turned to it and a body's width apart, five to a ring and a second ring along the walk for more, and their play stays there (the walkthrough's town 1871 code `ringChildren`). Grown people's places in the 1871 town (before a door, at the work, at a dock's pile or yard, on a quay) are moved out of the parked vehicles and the river front's drays, freight and goods on the walks onto the nearest clear ground, and those things are walls the walkers keep out of and go round (`standingThings1871`). Invented: the game, the ring, the chalk, the poses and their timing, the ring's place and spacing, and the keep-out margins round each vehicle and pile; nothing is read."
         },
         {
           "label": "Recorded",
@@ -85608,7 +85650,7 @@
         },
         {
           "label": "Revised",
-          "text": "2026-11-30."
+          "text": "2026-11-30, 2026-12-09."
         }
       ],
       "work_refs": [
@@ -87014,7 +87056,7 @@
         },
         {
           "label": "Reconstructed",
-          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter. The garden rows, flower rows and bushes sway on the town's shared gust from a fixed foot, with the same reconstructed stalk flexibility as the 1835 and 1904 kitchen gardens; no source records how a particular plant moved."
+          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none; since, on the owner's 2026-12-09 *\"I like the hedges! And there should be more of them\"*, a hedge before about a quarter of the fine houses and a few of the comfortable ones, none along the river's working faces and never before a working family's cottage, turning back along the front garden's sides to the house front, and drawn near the eye as a clipped hedge's battered, round-shouldered, crowned shape rather than a box; no 1871 source names a hedged lot), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter. The garden rows, flower rows and bushes sway on the town's shared gust from a fixed foot, with the same reconstructed stalk flexibility as the 1835 and 1904 kitchen gardens; no source records how a particular plant moved."
         },
         {
           "label": "Left out",
@@ -87030,6 +87072,7 @@
         }
       ],
       "work_refs": [
+        "T-4117",
         "T-3930",
         "T-3895"
       ]
@@ -93943,6 +93986,210 @@
       ],
       "work_refs": [
         "T-4123"
+      ]
+    },
+    {
+      "id": "L-1871-tree-walls-4117",
+      "title": "Street trees clear of the walls, and the tree's box drawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, standing on State Street between Harmon Court and Twelfth Street, saw \"trees breaking the building wall\" and trees intersecting the walkways. The reconstructed 1871 planting keeps its identities, spacing, age mix and species proxies, with two changes. First, every walk tree's trunk now stands at least 2.5 m from any wall: a context building, a landmark or a scene structure. A tree whose grown crown would reach a wall taller than its first limbs is planted smaller, so the crown clears the wall. The crown is taken as about 6.8 m across per unit of scale and its first limbs as about 8 m up, read off the grown elm's own proportions. No tree is planted below 0.45 of full size. Where even that does not fit, the tree moves along its walk, at most 4.2 m, as it does for a gate; otherwise the place stands empty. Second, the box each tree stands in is drawn near the eye: a low plank frame, about 3 ft square and 0.14 m high, round a square of dark earth cut in the walk, turned square to its file. The box's size comes from the planting's existing 0.9 m tree-box envelope. Its low form and finish are this project's, not a measured or pictured 1871 tree box: many period boxes were tall slatted guards, and no source here shows the ones on these streets."
+        },
+        {
+          "label": "Evidence",
+          "text": "in the core planting, 70 stems are dropped, 29 are shifted and 599 are planted smaller (median 0.65 of their size). That leaves 9,518 of 9,588. In the outer streets, 91 of 71,924 walk stems are dropped, 32 are shifted and 251 are planted smaller. At the owner's spot, the five trees before the ice company's depot and Henry Willets's works now clear their walls. No species, district density or source changes. The basis remains “The 1871 streetscape: fronts on the walk, lamps, telegraph poles, hitching posts, street trees and the Clark Street hack stand” and “The 1871 house streets beyond the business district planted with street trees, and the downtown fronts outside the stops given their name boards”."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated view or planting record of a block's trees and boxes could replace the general rule there."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-rail-swing-bridges-4117",
+      "title": "The railway bridges over the river swing for boats",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, steered a boat up the river into the North-Western's crossing at Kinzie Street and it passed through the railway deck. The 1871 Public Works report (p. 48) describes the city's street bridges as pivot bridges that swing for vessels; the railway decks drawn under “the 1871 railways laid track by track: their alignments, yards, decks, the Great Central Depot, the lake edge's crib wall and where each track ends” had no such behaviour. Each railway deck over water now swings on a centre pier for a boat you steer, as the street bridges do, and a closed bridge, street or railway, stops the boat instead of letting it pass through. A railway span stays shut while a train is within 220 m of it. The pivot, the span (the water's width plus 6 m, no more than 70 m), one bridge for a double track, the pier and the 220 m rule are this project's reconstruction, not a measured bridge."
+        },
+        {
+          "label": "Evidence",
+          "text": "six railway spans swing, the North-Western's at Kinzie Street (56 m) among them. Wikipedia's account of the Kinzie Street railroad bridge notes that an 1857 view appears to show a swing bridge there."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a railway company's record or a dated view of each crossing (the Palmatary 1857 view among them) could set its form, span and pier."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-streets-tracks-4117",
+      "title": "Horse-car tracks on drawn streets, fences off the tracks and carriageways",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, found fences across streets and tracks, a horse-car line running into a building, and a double track that met a single one untidily. Four changes follow. First, the Milwaukee Avenue cars now come up Canal Street from Lake Street and turn along Kinzie Street to the avenue. The 1870 map starts Milwaukee Avenue at Kinzie Street and draws the horse railway up Canal Street to it; before, the track cut straight across the blocks south of Kinzie. Second, Archer Road is drawn across the 250 m between its two drawn stretches south-west of Twenty-second Street, on the map's printed line, and State Street is carried south of Thirty-first Street to the city limit at Egan Avenue on today's line. The State Street cars still stop at Thirty-first Street, and the stable that stood across the end of their track is gone. State Street's line south of Thirty-first is not read from any source. Third, no lot fence, privy or other thing in a lot stands on a railway track (2.6 m each side of its centre), on a horse-car track (1.4 m), or out in a carriageway (more than 0.4 m inside its edge). Fourth, where a single line leaves the end of a double one, both tracks run on to it by a 12 m switch."
+        },
+        {
+          "label": "Evidence",
+          "text": "fences across railway tracks fell from 159 to 0, across horse-car tracks from 23 to 0, and across carriageways from 13 to 0. The horse-car tracks no longer cross any house."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the Chicago City and West Division companies' own track plans, or a dated view of a junction or a street south of Thirty-first, could replace these reconstructions where they speak."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-locomotive-4121",
+      "title": "The 1871 engines rebuilt as American-type 4-4-0s from the photographs of No. 119 and Jupiter, their motion working, coal or wood by road",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-10 (his testing notes \"Chicago App Next\"): rebuild the Illinois Central's engine \"using documented period photographs and engineering drawings of American 4-4-0 steam locomotives in service by 1871\", with accurate proportions, four small leading wheels and four large spoked drivers, functional pistons, rods and crankpins, a stack for its fuel, an oil headlamp, brass bell, whistle, steam and sand domes, a wooden cab with framed windows, overhanging roof and visible interior, a slatted pilot, a tender with fuel, tank, rivets, trucks and lettering, painted iron, polished brass, wood, pinstriping and wear, the wheels and pistons moving together with pulsing smoke and escaping steam, and period wooden cars. This amends “The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct”, which stands as written for everything else. the walkthrough's train stock 1871 code builds every engine, tender and car; the engine's side view is laid out to the National Park Service's photographs of the two 1868 engines rebuilt at Golden Spike, the Union Pacific's No. 119 (Rogers) and the Central Pacific's Jupiter (Schenectady), read with 5 ft drivers: the drivers 2.44 m apart under the firebox's front, the truck 6 m ahead of the rear driver, the pilot's point 8.6 m ahead of it, the boiler's top about 2.5 m, the stack's top 4.5 m and the cab's roof 3.5 m over the rail. The spec's engine is 9.9 m over its pilot and drawbar (was 10.6) and its tender 6.8 m (was 7.2). Each side's crankpins turn a quarter apart and carry the side rod; the main rod runs from the crosshead, sliding in its guides, to the rear driver; the piston rod goes in and out with it, all from how far the wheels have rolled. The stack beats four times a turn of the drivers, coal smoke dark and wood smoke grey; starting away the cylinder cocks blow steam at each beat, and standing the blower smokes lazily and the safety valves lift now and then. Past 90 m (Balanced 65 m, Light 45 m) a car standing in a yard is drawn in a plain middle-distance shape with its wheels cast in; a moving train keeps its turning wheels to the old near distance."
+        },
+        {
+          "label": "Not invented",
+          "text": "the American type's layout and the two engines' proportions as their photographs show them (NPS, Golden Spike NHP, \"Everlasting Steam: The Story of Jupiter and No. 119\", nps.gov; that the Illinois Central had twenty-one coal-burning engines in use by April 1858 (Scientific American, \"Coal-Burning Locomotives\", 17 April 1858); that most major lines gave up wood burners in the fifteen years after the mid-1850s (American Heritage, \"Wood Burn\")."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every dimension the photographs do not show (the cab's inside, the backhead's fittings, the tender's tank and coal heap, the cars' trucks and underframes); that the Burlington's engines burn coal and every other road's wood in October 1871 (no 1871 roster was read); that every road's engine is the same Rogers-type engine in its road's colour, with the straight stack for coal and the balloon stack for wood; the crank throw (12 in, a 24 in stroke), the main rod's length and the guides' place; the smoke's beat, colour, rise and drift and the steam's timing; the light middle-distance shapes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a builder's photograph, lithograph or drawing of an Illinois Central, Burlington or other Chicago road's engine of 1865-1871; the roads' 1871 locomotive rosters (fuel, builder, driver size); an 1871 view of a Chicago train in the yards."
+        },
+        {
+          "label": "Review",
+          "text": "node the loco views 1871 tool <out> --before <old the walkthrough's trains 1871 code> and compare its side view with the NPS photograph of No. 119; node the trains 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4121)."
+        }
+      ],
+      "work_refs": [
+        "T-4121"
+      ]
+    },
+    {
+      "id": "L-1871-engine-sound-4121",
+      "title": "The 1871 engines heard: each exhaust beat, the cylinder cocks' jets, a whistle starting away, and the safety valves blowing on a standing engine",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-10 (his testing notes \"Chicago App Next\"): the rebuilt engine wants \"synchronized wheel and piston animation, pulsing smoke, escaping steam and mechanical sounds\". the walkthrough's trains 1871 code marks each sound where the engine draws it (`heard`), and the walkthrough's city audio code plays it there: a chuff at every exhaust beat (four to a turn of the drivers, louder as the engine works), a hiss at each jet of the cylinder cocks while the engine starts away under about 3 m/s, one long whistle when an engine that has stood a while starts off, and a safety valve blowing from the nearest standing engine while its valves lift as drawn. Each beat sounds a fixed 0.3 s after it is drawn, so the rhythm holds though the scene is read four times a second. Four CC0 recordings (the intake model, engine-*-1871) are the proxies: a single steam-locomotive chuff, a steam whistle, a short steam hiss and a safety valve blowing."
+        },
+        {
+          "label": "Not invented",
+          "text": "that an American-type engine's exhaust beats four times to a turn of its drivers (two double-acting cylinders), that it carried a steam whistle and safety valves on its dome, as No. 119 and Jupiter do (NPS, Golden Spike NHP, \"Everlasting Steam: The Story of Jupiter and No. 119\", nps.gov."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every recording is of some later or unnamed engine or boiler, not an 1871 Chicago engine; the levels, reaches and top-cut with distance; the one long blast on starting away (no 1871 whistle code of a Chicago road was read); when the valves lift; the 0.3 s placement."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an 1871 Chicago road's book of rules (its whistle signals); a recording of a restored engine of the period (No. 119's or Jupiter's replica, or another 4-4-0 in steam) to replace the proxies."
+        },
+        {
+          "label": "Review",
+          "text": "node --test the city audio 1871 test; node the trains 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4121)."
+        }
+      ],
+      "work_refs": [
+        "T-4121"
+      ]
+    },
+    {
+      "id": "L-1812-shore-rounded",
+      "title": "The 1812 river and lake waterline rounded at its corners",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-10, of the 1812 overhead shot: *\"the shoreline in that shot is very angular and does not look realistic, so... fix the shore so its not so angular\"*. The traced banks are straight strokes between a surveyor's points, and the mouth and the spit's neck are laid over them as polygons, so the finished ground turned hard at every vertex. the terrain gen e1830 generator round waterline now rounds the finished 1812 field's waterline: the wide water is blurred by a 25 m Gaussian and cut again at half, so each convex corner is shaved and each concave corner filled by a few metres, and within 12 m of the new line the bank is eased onto a smooth slope as steep as the traced bank's own at its waterline."
+        },
+        {
+          "label": "What is attested",
+          "text": "every traced vertex of the river, the shoreline and the sloughs, unchanged in river.geojson and shoreline.geojson; the confidence grades stand."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the waterline's course between the surveyed points at each corner (about 5,100 of the field's 2.5 m cells change side, 0.3% of the box), and the bank's slope in the 12 m either side of the new line. Channels narrower than 35 m (the South Branch's arms, the sloughs, the creeks) keep their traced line, and so does the bank under and within 15 m of every structure standing on 15 August 1812 (the first fort's wharf and covered way are seated on the traced waterline by the whistler 1808 reader); the rounding fades out over the next 20 m."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a survey or plat that draws the banks' curves between the points the traced lines join would replace the blur with the drawn line."
+        },
+        {
+          "label": "Review",
+          "text": "fly over the bend north of the fort, where the north bank meets the spit's neck, and compare the bank with the traced line in the Evidence panel."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4125)."
+        }
+      ],
+      "work_refs": [
+        "T-4125"
       ]
     },
     {

@@ -27,7 +27,9 @@ function fakeLine({ kind = 'omnibus', speed = 2.5, length = 5, width = 2 } = {})
 }
 function fakeWalker(e, n) {
   const state = { e, n, eyeY: 1.6, groundY: 0, pitch: 0, yaw: 0, flying: false, altitude: 0 };
-  return { state, bearingDeg: 0, apply() {}, teleport({ local_e, local_n }) { state.e = local_e; state.n = local_n; } };
+  return { state, bearingDeg: 0, apply() {}, teleport({ local_e, local_n, pitch_deg }) {
+    state.e = local_e; state.n = local_n; if (Number.isFinite(pitch_deg)) state.pitch = pitch_deg * Math.PI / 180;
+  } };
 }
 
 check('a car\'s flank is measured from its side, wherever along it the visitor stands', () => {
@@ -92,6 +94,35 @@ check('a car that leaves (out of service, out past the city) sets the visitor do
     assert.equal(ride.aboard, null, how);
     assert.ok(said.at(-1).includes('step down'), said.at(-1));
   }
+});
+
+check('aboard, V steps the view: the platform, behind and above, overhead, never under the street; off, level and on the seat next time', () => {
+  // T-4118 (Kevin, 2026-12-09: "anything you can get on and ride"). Reduced motion: each change at once.
+  const line = fakeLine({ kind: 'horsecar', speed: 2 });
+  const seat0 = line.seat;
+  line.seat = (id) => { const s = seat0(id); return s && { ...s, body: { e: line.car.e, n: line.car.n, length: 5 } }; };
+  const ride = createTransitRide({ sources: [line], reducedMotion: () => true, groundAt: (e, n) => (n < -5 ? 4 : 0) });
+  const interactions = createInteractions(); interactions.add(ride.thing);
+  const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+  assert.equal(ride.cycleView(), null, 'on foot, no view to step');
+  ride.aim(2.5, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+  ride.hold(walker, W);
+  assert.equal(ride.view, 'helm');
+  assert.equal(ride.aboard.seated, false, 'a horse car\'s back platform: standing');
+  assert.ok(Math.abs(walker.state.eyeY - 2.3) < 1e-9 && walker.state.altitude === 0, 'on the platform first');
+  assert.equal(ride.cycleView(), 'chase');
+  ride.hold(walker, W);
+  assert.ok(walker.state.n < line.car.n - 8 && walker.state.pitch < 0, `from behind the car: ${JSON.stringify(walker.state)}`);
+  assert.ok(walker.state.eyeY >= 4 + 1.5, 'and never under the raised street behind it');
+  assert.equal(ride.cycleView(), 'overhead');
+  ride.hold(walker, W);
+  assert.ok(walker.state.altitude >= 6 && walker.state.altitude <= 10.5 && walker.state.pitch < -1.0 /* T-4118: on land, under the street trees' crowns */, `from above: ${walker.state.eyeY}`);
+  line.step(1); ride.hold(walker, W);
+  assert.ok(Math.abs(walker.state.n - line.car.n) < 8, 'overhead, the eye goes along with the car');
+  interactions.act(ride.thing, 'alight'); interactions.update(0.1);
+  ride.hold(walker, W);
+  assert.equal(walker.state.pitch, 0, 'off from above: looking level again');
+  assert.equal(ride.view, 'helm', 'and the next ride starts on its seat');
 });
 
 check('a train faster than a crawl is not boarded, nor left; a horse car or an omnibus is, at its pace', () => {

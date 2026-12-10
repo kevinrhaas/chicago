@@ -487,6 +487,10 @@ step "A frame that throws is dropped, never the frame loop: the town never stand
   node tools/test_frame_faults.mjs
 step "People met and places found count only talks and footsteps in town, per year, bounded and local (T-3673)" \
   node tools/test_met_found.mjs
+step "The Log book reviews each year from records kept on this device only, and takes a trek's Recognition once (T-4118)" \
+  node tools/test_logbook.mjs
+step "Every Pack item rests on a held record, is taken only beside its seller or posted sheet, and each Use does what it says (T-4118)" \
+  node tools/test_pack.mjs
 step "The arrival clock forecasts downloads and never sits still on a slow link (T-2164)" \
   node tools/test_boot_forecast.mjs
 step "The welcome draws the town only when the town changed (T-2113)" \
@@ -590,6 +594,8 @@ step "1871 context trees retain dimensions, cards and the live forest through se
   node tools/test_1871_tree_handoff.mjs
 step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws the wood's own crowns, and goes bare where the fire has been (T-3885)" \
   node tools/test_street_canopy_t3885.mjs
+step "1871 walk trees stand in a plank box near the eye, clear of building walls (T-4117)" \
+  node tools/test_street_tree_boxes_t4117.mjs
 step "A Season chosen in town re-grows the woods, parkway trees and front yards on the in-town 40 ms budget (T-3867)" \
   node tools/test_season_regrow_budget.mjs
 step "a visitor walks into Fort Dearborn through a gate Interact opens, 1835 and 1812 (T-3319)" \
@@ -5218,6 +5224,15 @@ step "1871 frontage evidence resolves to the cited listings and sources (T-3990)
 # names them, each on a listed face, every source resolving.
 step "1871 block names are their listings' and stand on listed faces" \
   python3 -I tools/build_1871_block_names.py --check
+# T-4120 (Kevin's testing notes, 2026-12-09: many signs just "Saloon"): the fronts the directory
+# firms leave unnamed take a proprietor from Edwards' 1871 classified list where the occupancy
+# found one at that building, each with its page and line, rebuilt byte for byte from the inputs.
+step "1871 storefront names are classified listings with page and line, reproduced from their inputs (T-4120)" \
+  python3 -I tools/build_1871_storefront_names.py --check
+selftest "1871 storefront names refuse a misread, an agent's line and a lower-case name (T-4120)" \
+  python3 -I tools/build_1871_storefront_names.py --self-test
+step "1871 shop boards near the eye are lettered sharp, hide their atlas copy, and give it back (T-4120)" \
+  node tools/test_sign_closeups_1871.mjs
 
 # T-4007. Every 1871 shop, business block and works carries a use: the business Edwards' 1871
 # classified directory lists at its number, or an estimated trade from its street's listings.
@@ -9790,6 +9805,11 @@ step "Interior light from a probe grid, lamps and reflection probes; no clipped 
 # them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
 step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \
   node --test tools/test_interiors_outlook.mjs
+# T-4115: every surface the page draws takes base colour, normal and roughness from the materials
+# library's layer (KTX2 arrays, or the masters as images), the window glass a period glass, and the
+# textures inside T-4056's kit allowance at every tier.
+step "Interior surfaces from the materials library at every tier, period glass, inside the kit allowance (T-4115)" \
+  node --test tools/test_interiors_surfaces.mjs
 # T-4056: one walkable interior's ceilings per 1871 device tier (memory_ceilings.json `interiors`):
 # every kit's largest building, installed and lit, under its building and triangle ceilings, the
 # kit's textures under the kit's, the fit onto the street's reading argued, the browser reading held.

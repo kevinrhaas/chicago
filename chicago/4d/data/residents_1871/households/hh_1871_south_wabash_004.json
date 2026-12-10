@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_004",
  "scene": "1871",
- "name": "The Sinclair household at 366 State",
+ "name": "The Bailey household at 513 Wabash av.",
  "head": "hh_1871_south_wabash_004_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_021_s_12",
+   "place_or_structure_id": "context1871_core_0209_011_s_08",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles E. Sinclair at 366 State (p. 827); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Bailey at 513 Wabash av. (p. 92); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 827",
-   "claim": "The head of the household as the alphabetical directory prints them: Sinclair Charles E., (Sinclair & Blair), r. 366 State. The rest of the household is reconstructed."
+   "locator": "p. 92",
+   "claim": "The head of the household as the alphabetical directory prints them: Bailey Thomas, bookkeeper, r. 513 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_004_1",
-   "name": "Charles E. Sinclair",
+   "name": "Thomas Bailey",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 50,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "bookkeeper",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 92."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 827: printed 'Sinclair Charles E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 92: printed 'Bailey Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 827)",
+     "value": "As Edwards' 1871 directory prints it (p. 92)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "366 State",
+     "value": "513 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
      "grade": "inferred"
+    },
+    {
+     "label": "Calling",
+     "value": "Bookkeeper",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 15 N. May",
+     "value": "An office at 17 N. Peoria",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 827",
-     "claim": "Sinclair Charles E., (Sinclair & Blair), r. 366 State"
+     "locator": "p. 92",
+     "claim": "Bailey Thomas, bookkeeper, r. 513 Wabash av."
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles E. Sinclair living at 366 State (p. 827). He was born about 1821 in New York and came to Chicago about 1862. On a working day he leaves home in the morning for work at an office at 15 N. May. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Bailey, bookkeeper, living at 513 Wabash av. (p. 92). He was born about 1821 in New York and came to Chicago about 1862. He works as a bookkeeper, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at an office at 17 N. Peoria. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_004_2",
-   "name": "Elizabeth Sinclair",
+   "name": "Elizabeth Bailey",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in New York and came to Chicago about 1862. She keeps house for her husband Charles and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a store on Randolph Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1826 in New York and came to Chicago about 1862. She keeps house for her husband Thomas and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_004_3",
-   "name": "Francis Sinclair",
+   "name": "Francis Bailey",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,85 +297,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1854 in New York and came to Chicago about 1862. He lives at home and works as an errand boy. On a working day he goes down town to a boot and shoe store on Washington Street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_south_wabash_004_9",
-   "name": "Bridget Murphy",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "21-21",
-    "low": 21,
-    "high": 21,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 21",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Mayo, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1850 in County Mayo, Ireland. She is the hired girl of the Sinclair household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_029",
  "scene": "1871",
- "name": "The Dickson household at W. Lake",
+ "name": "The Han household at W. Monroe",
  "head": "hh_1871_union_park_029_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0660_009_s_05",
+   "place_or_structure_id": "context1871_core_0663_009_n_12",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Matilda Dickson at W. Lake (p. 261); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Elizabeth Han at W. Monroe (p. 404); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 261",
-   "claim": "The head of the household as the alphabetical directory prints them: Dickson Matilda. Mrs, no calling printed, r. W. Lake. The rest of the household is reconstructed."
+   "locator": "p. 404",
+   "claim": "The head of the household as the alphabetical directory prints them: Han Elizabeth, widow of Henry, r. W. Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_029_1",
-   "name": "Mrs. Matilda Dickson",
+   "name": "Elizabeth Han",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 45,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "widow",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 404."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 261: printed 'Dickson Matilda. Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 404: printed 'Han Elizabeth', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 261)",
+     "value": "As Edwards' 1871 directory prints it (p. 404)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. Lake",
+     "value": "W. Monroe",
      "grade": "attested"
     },
     {
@@ -94,9 +100,9 @@
      "grade": "reconstructed"
     },
     {
-     "label": "Work",
-     "value": "Keeping house",
-     "grade": "reconstructed"
+     "label": "Calling",
+     "value": "Widow",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -117,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 261",
-     "claim": "Dickson Matilda. Mrs, no calling printed, r. W. Lake"
+     "locator": "p. 404",
+     "claim": "Han Elizabeth, widow of Henry, r. W. Monroe"
     }
    ],
    "history": {
@@ -127,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Matilda Dickson living at W. Lake (p. 261). She was born about 1826 in Mecklenburg and came to Chicago about 1864. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Elizabeth Han, widow, living at W. Monroe (p. 404). She was born about 1826 in Mecklenburg and came to Chicago about 1864. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_029_3",
-   "name": "Catharina Dickson",
+   "name": "Catharina Han",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

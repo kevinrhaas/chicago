@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_008",
  "scene": "1871",
- "name": "James Anderson's lodging at Lake",
+ "name": "John Johnson's lodging at ws. Lake av.",
  "head": "hh_1871_lake_street_008_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_002_n_r04",
+   "place_or_structure_id": "context1871_core_0108_005_n_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Anderson at Lake (p. 79); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Johnson at ws. Lake av. (p. 475); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 79",
-   "claim": "The head of the household as the alphabetical directory prints them: Anderson James, blksmilh, r. Lake. The rest of the household is reconstructed."
+   "locator": "p. 475",
+   "claim": "The head of the household as the alphabetical directory prints them: Johnson John, gardener, W. B. Farrell, r. ws. Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_008_1",
-   "name": "James Anderson",
+   "name": "John Johnson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 37,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "gardener",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 475."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 79: printed 'Anderson James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 475: printed 'Johnson John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 79)",
+     "value": "As Edwards' 1871 directory prints it (p. 475)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Lake",
+     "value": "ws. Lake av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Gardener",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 79",
-     "claim": "Anderson James, blksmilh, r. Lake"
+     "locator": "p. 475",
+     "claim": "Johnson John, gardener, W. B. Farrell, r. ws. Lake av."
     }
    ],
    "history": {
@@ -122,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Anderson living at Lake (p. 79). He was born about 1834 in Massachusetts and came to Chicago about 1852. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Johnson, gardener, living at ws. Lake av. (p. 475). He was born about 1834 in Massachusetts and came to Chicago about 1852. He works as a gardener, and the household lives near Lake Street and the river. The family's church is Second Presbyterian."
     ]
    }
   }

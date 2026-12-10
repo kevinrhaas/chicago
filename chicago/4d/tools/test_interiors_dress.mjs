@@ -188,6 +188,7 @@ test('the kit: every room kind has a family, every piece a layer, a place, a gra
     assert.ok(Array.isArray(p.years) && p.years[0] <= p.years[1], `piece ${p.id}: years`);
     assert.ok(p.material || p.wants?.length, `piece ${p.id}: names no material`);
     if (p.material) assert.ok(live.has(p.material), `piece ${p.id}: material ${p.material} is not live in the materials library`);
+    for (const m of p.also ?? []) assert.ok(live.has(m), `piece ${p.id}: also ${m}, which is not live in the materials library`);  // T-4115
     for (const w of p.wants ?? []) assert.ok(dk.materials_wanted[w], `piece ${p.id}: wants ${w}, which materials_wanted does not name`);
     for (const w of p.wants ?? []) assert.ok(!live.has(w), `piece ${p.id}: wants ${w}, which the library already holds`);
     if (['on', 'cover', 'front', 'beside'].includes(p.place)) assert.ok(p.hosts?.length, `piece ${p.id}: ${p.place} needs hosts`);

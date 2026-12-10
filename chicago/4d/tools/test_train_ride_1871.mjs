@@ -83,10 +83,25 @@ assert.ok(snap.inside, 'seated, the coach is drawn from inside');
 const c0 = layer.poseOf({ standing: yardCoach }, {});
 const local = R.worldToCar(c0, state.e, state.n, state.eyeY, {});
 assert.ok(Math.abs(local.x) < 1.4 && Math.abs(local.z) < c0.length / 2 && local.y > 2, `the eye is in the coach: ${JSON.stringify(local)}`);
+// T-4118 (Kevin, 2026-12-09: "anything you can get on and ride"): a passenger steps the views too:
+// the seat, behind and above (the coach then drawn from outside), overhead; off, the seat's again.
+{
+  const glide = () => { const t0 = Date.now(); while (Date.now() - t0 < 520) { /* the view glides 0.45 s */ } frame(); frame(); };
+  assert.equal(ride.view, 'helm');
+  assert.equal(ride.cycleView(), 'chase', 'a passenger steps the view');
+  frame(); glide();
+  const l = R.worldToCar(c0, state.e, state.n, state.eyeY, {});
+  assert.ok(Math.abs(l.z) > c0.length / 2 && l.y > 3.5 && state.pitch < 0, `from behind the coach and above: ${JSON.stringify(l)}`);
+  assert.ok(!ride.snapshot().inside, 'from outside, the coach is drawn from outside');
+  assert.equal(ride.cycleView(), 'overhead');
+  frame(); glide();
+  assert.ok(state.altitude >= 6 && state.altitude <= 16 && state.pitch < -1.0 /* T-4118: on land, low; the ground under a trestle lies further down */, `from above: ${state.eyeY} (${state.altitude})`);
+}
 assert.equal(interactions.offer(ride.things[1]).label, 'Get off');
 press('train:aboard', 'get-off');
 run(R.RIDE_S.alight + 0.5);
 assert.ok(!ride.active, 'off again');
+assert.equal(ride.view, 'helm', 'T-4118: off the train, the next ride starts in its seat');
 assert.ok(walker.teleported && offTrack(...walker.teleported), 'put down off the track');
 
 // 2. a train made up at its platform: it leaves soon after the visitor sits down, carrying them

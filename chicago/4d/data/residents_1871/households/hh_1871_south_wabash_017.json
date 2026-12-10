@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_017",
  "scene": "1871",
- "name": "David Weiser's lodging at 363 Clark",
+ "name": "Edward J. Low's lodging at 296 State",
  "head": "hh_1871_south_wabash_017_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_024_n_r03",
+   "place_or_structure_id": "context1871_core_0193_025_s_r06",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints David Weiser at 363 Clark (p. 934); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward J. Low at 296 State (p. 564); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 934",
-   "claim": "The head of the household as the alphabetical directory prints them: Weiser David, machinist, r. 363 Clark. The rest of the household is reconstructed."
+   "locator": "p. 564",
+   "claim": "The head of the household as the alphabetical directory prints them: Low Edward J., salesman, Hamlin, Hale & Co, r. 296 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_017_1",
-   "name": "David Weiser",
+   "name": "Edward J. Low",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "machinist",
+    "value": "salesman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 934."
+    "note": "As Edwards' 1871 directory prints the calling, p. 564."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 934: printed 'Weiser David', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 564: printed 'Low Edward J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 934)",
+     "value": "As Edwards' 1871 directory prints it (p. 564)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "363 Clark",
+     "value": "296 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Machinist",
+     "value": "Salesman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 2 Michigan",
+     "value": "A commission house at 193 Washington",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 934",
-     "claim": "Weiser David, machinist, r. 363 Clark"
+     "locator": "p. 564",
+     "claim": "Low Edward J., salesman, Hamlin, Hale & Co, r. 296 State"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints David Weiser, machinist, living at 363 Clark (p. 934). He was born about 1838 in Vermont and came to Chicago about 1862. He works as a machinist, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at works at 2 Michigan. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Edward J. Low, salesman, living at 296 State (p. 564). He was born about 1838 in Vermont and came to Chicago about 1862. He works as a salesman, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a commission house at 193 Washington. The family's church is Second Presbyterian."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_030",
  "scene": "1871",
- "name": "The Clark household at 184 Madison",
+ "name": "The Cleaver household at 156 Lake av.",
  "head": "hh_1871_court_house_030_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_009_s_r05",
+   "place_or_structure_id": "context1871_core_0108_009_n_r03",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Clark at 184 Madison (p. 202); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Cleaver at 156 Lake av. (p. 205); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 202",
-   "claim": "The head of the household as the alphabetical directory prints them: Clark Frank, clerk Western ISews Co, r. 184 Madison. The rest of the household is reconstructed."
+   "locator": "p. 205",
+   "claim": "The head of the household as the alphabetical directory prints them: Cleaver William, groc(^r, r. 156 Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_030_1",
-   "name": "Frank Clark",
+   "name": "William Cleaver",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 29,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "clerk",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 202."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 202: printed 'Clark Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 205: printed 'Cleaver William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 202)",
+     "value": "As Edwards' 1871 directory prints it (p. 205)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "184 Madison",
+     "value": "156 Lake av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
-    },
-    {
-     "label": "Calling",
-     "value": "Clerk",
-     "grade": "attested"
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A boot and shoe store at 643 S. Canal",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 202",
-     "claim": "Clark Frank, clerk Western ISews Co, r. 184 Madison"
+     "locator": "p. 205",
+     "claim": "Cleaver William, groc(^r, r. 156 Lake av."
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Clark, clerk, living at 184 Madison (p. 202). He was born about 1842 in New York and came to Chicago about 1863. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a boot and shoe store at 643 S. Canal. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Cleaver living at 156 Lake av. (p. 205). He was born about 1842 in New York and came to Chicago about 1863. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_030_2",
-   "name": "Martha Clark",
+   "name": "Martha Cleaver",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in New York and came to Chicago about 1863. She keeps house for her husband Frank and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1844 in New York and came to Chicago about 1863. She keeps house for her husband William and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_030_3",
-   "name": "Mary Clark",
+   "name": "Mary Cleaver",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +281,7 @@
   },
   {
    "id": "hh_1871_court_house_030_4",
-   "name": "Benjamin Clark",
+   "name": "Benjamin Cleaver",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -465,7 +465,7 @@ copy of the plan. The same plan gives the same bytes on either path.
   `lime_plaster`, `wallpaper_ground`, `grained_wood` (stairs, and a counting room's wainscot to
   0.9 m), `brick`, `glass` (`cast_iron` waits for shop-front columns). These are T-4063's
   library ids; the colours and textures are T-4063's. `textile` (a window's blind and
-  curtains, T-4071) is not in that library yet and is drawn a flat linen colour.
+  curtains, T-4071) is drawn as the library's linen (T-4115, below).
 - **Draw calls.** One per class present, so four to six a building. Each class's geometry
   is one part per level, an entry of its multi-draw, which `showLevels` hides whole; a GL
   without multi-draw issues one draw per entry, so entries are held to the budget too.
@@ -640,12 +640,13 @@ proxy), so what they cover is still `reconstructed`, and reading their pages is 
 raise it. Everything else cites nothing. The Relief and Aid Society's report is not used: it
 describes what was given after the fire, not rooms before it.
 
-**Materials.** The materials library (T-4063) holds no textile. A piece drawn in one of its
-live materials names it (`grained_wood` frames, `cast_iron` scuttles and kettles, `pine_boards`
-wear, `lime_plaster` soot); the rest name what they want (`wants`, listed in
-`materials_wanted`): wool, cotton rag and muslin, linen, coir and rush, painted canvas, sacking,
-printed paper, brass, earthenware, porcelain, leather, tinplate, willow, straw, slate, foliage,
-a mirror's glass and bottle glass. The library's window glass is pending and is not a mirror.
+**Materials.** Every piece names a live material of the library (`material`), and the further
+ones it is made of (`also`): `grained_wood` frames, `cast_iron` scuttles and kettles,
+`pine_boards` wear, `lime_plaster` soot. Until T-4115 the library held no textile, and the rest
+named what they wanted (`wants`, listed in `materials_wanted`). T-4115 added each of them, textiles
+first: wool, cotton rag and muslin, linen, coir and rush, painted canvas, sacking, printed paper,
+brass, earthenware, porcelain, leather, tinplate, willow, straw, slate, foliage, a mirror's glass
+and bottle glass. A mirror's silvered plate is its own material, not the window glass.
 
 **Clear routes.** A flat piece lies on its own room's floor, off every flight and on no other
 flat piece; wear lies under no standing furniture. A wall piece hangs clear of every window and
@@ -799,10 +800,12 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   beside one), the dressing and trim yield: the stool and apron are left off, curtains stop at
   the sill or are not hung, a blind or shutters are not drawn. Only the window itself stands
   where a stall or manger does.
-- **Glass.** T-4063's glass is pending its licence (no CC0 scan of window glass has been found),
-  so the `glass` class stays the flat, faintly green, translucent placeholder T-4068 draws, and
-  nothing is invented for it. A window reads from inside by its sash, bars, head and dressing,
-  not by its glass; the street beyond is the town itself, seen through it.
+- **Glass.** No CC0 scan of window glass was found (T-4063), so T-4115 paints one
+  (`tools/interior_procedural.py`, recorded as original procedural output): a period sheet,
+  drawn from inside with a slight green tint in what it lets through, a waviness that moves the
+  room's reflection in it, and the room's box-projected reflection probe (T-4072) seen in it
+  (The rooms' surfaces, below). The street beyond is the town itself, seen through it, not
+  refracted.
 - **Daylight.** `assemble.mjs` answers `daylight`: the glass between the bars and under the
   blind of every outside window, and the floors and walls of the rooms they light.
   `interiors/lib/daylight.mjs sunPatches` carries each pane along the sun's direction onto those
@@ -1005,6 +1008,44 @@ the frame governor's 18.3 ms. Drawn whole, a building is one range a class (six 
 draws more ranges but on average 18 % of a commercial_6's triangles (23 to 78 % in the other kits
 of more than one room), and those are what furniture, textures and lamps will multiply. The GPU's
 share is not measured here (no browser).
+
+## The rooms' surfaces (T-4115)
+
+Every material class the page draws (`assemble.mjs MATERIAL_CLASSES`) takes its base colour,
+normal and roughness from the materials library (`interiors/materials/library.json`, written by
+`tools/interior_materials.py` to `assets/textures/interiors_cc0/`), by `interiors/lib/surfaces.mjs`:
+
+- **The arrays.** The library's room materials are one layer each of three array textures
+  (`interiors_{basecolor,normal,roughness}_array.ktx2`, 1024, 512 and 512 px, eight layers:
+  pine boards, lime plaster, wallpaper ground, grained wood, brick, cast iron, glass and linen).
+  A class reads its layer by its own UVs, which are metres, repeating every `tile_m`; `textile`
+  is linen (the manifest's `classes`). One program serves every class; the layer is a uniform.
+- **The tiers.** The KTX2 arrays come through the exterior's one KTX2 loader (`ktx2.js
+  loadCompressed`), which drops the top mip on the light texture tier (a phone). Where that path
+  cannot serve, the image fallback packs the masters (JPEG) into RGBA8 arrays at half the
+  arrays' size, a quarter on the light tier; where neither arrives, the flat finishes, which are
+  the layers' measured means and what `light.mjs` bakes the bounce with.
+- **The shader.** A patched `MeshStandardMaterial`: the base colour multiplies a white diffuse,
+  the roughness map a roughness of 1, and the normal perturbs the normal in a tangent frame from
+  the screen derivatives (the batches carry no tangents). `lit.mjs` chains the patch before its
+  own, so the rooms' light is read with the relief's normal.
+- **The glass.** Near-polished (roughness 0.05), with the glass layer's normal map as its
+  waviness, so the reflection probe's ray, and the room seen in the pane, waver. The street
+  through it keeps `light.mjs`'s share (`1 - GLASS_OPACITY`), tinted by the glass layer's mean
+  colour (its brightest channel 1: it takes light out, never adds it); the film over it is the
+  old 0xcfe2dc on average; the reflection is not dimmed by the film's coverage.
+- **What it costs.** The page-bound arrays are 16.8 M texels: at most 16.0 MiB at Full and 4.0
+  MiB at Light compressed (a byte a texel), and 16.0 and 4.0 MiB as the image fallback, against
+  T-4056's kit allowance of 40 MiB (phone, Chromebook, shared) and 80 (desktop), which nothing
+  here raises (`tools/test_interiors_surfaces.mjs`). The trim sheet and the dressing arrays are
+  not loaded by the page.
+- **The dressing's materials.** Every material the dressing kit names is in the library: the
+  21 it wanted, textiles first, are painted (`tools/interior_procedural.py`, deterministic,
+  seeded, graded reconstructed, under `textures/camp_1812_pbr/`'s project terms) and held to
+  their albedo bands by the gate, in their own arrays (`interiors_dressing_*_array.ktx2`, 512,
+  256 and 256 px), which no page loads until the dressing is drawn. No recorded CC0 source fits
+  them: the camp's cattail mat and hay and photo_1871's slate roofing are named in the library
+  with why not.
 
 ## Interior light (T-4072)
 
@@ -1238,11 +1279,10 @@ and frame gates green; new smoke assertions at both viewports. The slice is
 | frames, phone and desktop | unmeasured in a browser | the interiors' CPU work a frame at the phone stand-in's 4x throttle: the crossing 0.11 ms, the light 1.18 ms at the 95th percentile (one unit 28.3 ms with a collector's pause), against the governor's 18.3 ms; the GPU's share is not measured |
 | smoke, phone and desktop | unmeasured | the assertions are written; they have not run (no browser here) |
 
-What a critic would see at the anchors today, which no fix within this ticket changes: the rooms'
-finishes are flat colours on the page (`interior-entry.js FINISH`; T-4063's six live textures
-are not bound, and binding them costs GPU memory the phone profile has about 5 MiB of); none of
+What a critic would see at the anchors today, which no fix within this ticket changes: none of
 the period kit's 147 pieces has a model, so the furniture (T-4073) and the dressing (T-4074) are
-data and are not drawn; the glass is the placeholder pending its licence; the dressing wants 22
-materials the library does not hold, textiles among them. T-4056 is pricing the interior memory,
+data and are not drawn. (When this was written the rooms' finishes were flat colours, the glass a
+placeholder and the dressing wanted 22 materials the library lacked; T-4115 binds the library's
+textures, paints the glass and adds the 22: The rooms' surfaces, below.) T-4056 is pricing the interior memory,
 draw-call and triangle ceilings; where its ceilings differ from I02's 60 draws and the 1871
 ceilings above, the run's draw check and these lines are read again against them.

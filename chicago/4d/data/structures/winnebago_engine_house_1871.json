@@ -35,16 +35,16 @@
     "note": "Standing by 1867 (inferred) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 447950.206,
-    "utm_n": 4632048.69,
-    "rotation_deg": 268.96,
+    "utm_e": 447936.277,
+    "utm_n": 4632027.47,
+    "rotation_deg": 270.27,
     "symbolic_location": "Thirty-first Street at State Street.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "Andreas: organised in December 1867 'and located on the corner of State and Thirty-first streets'; the 1871 directory gives 'corner Thirty-first and Burnside street', a street the scene does not draw. Set at the State Street corner Andreas names; the corner of the four is reconstructed. Its middle stands at local E 877.5 N -5347.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "Andreas: organised in December 1867 'and located on the corner of State and Thirty-first streets'; the 1871 directory gives 'corner Thirty-first and Burnside street', a street the scene does not draw. Set at the State Street corner Andreas names; the corner of the four is reconstructed. Its middle stands at local E 863.6 N -5368.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

@@ -66,15 +66,16 @@ export const SCAN_M = 2;
 /** At most this many buildings prepared at once: the one being walked and the next. */
 export const HELD = 2;
 
-// The rooms' finishes as flat colours until T-4063's textures are bound (sRGB, inside each
-// material's albedo band in interiors/materials/library.json).
-// T-4071: `textile` (a window's holland blind and curtains) is not in the material library;
-// it is a flat unbleached linen until a cloth is licensed. Glass stays a flat, faintly green,
-// translucent placeholder: T-4063's glass is pending its licence, and nothing is invented for
-// it, so a window reads from inside by its sash, bars, head and dressing, not by its glass.
+// T-4115: every class is drawn from the materials library (interiors/lib/surfaces.mjs: the KTX2
+// arrays, or the image fallback, base colour, normal and roughness by the class's layer), and the
+// window glass is a period glass (a slight tint, a waviness and the room's reflection probe in
+// it). These flat colours are the library's measured means (manifest.json `mean_linear_rgb`, as
+// sRGB; `textile` is linen, the manifest's `classes`): what light.mjs bakes the rooms' bounce
+// with (FINISH_SRGB, held equal by tools/test_interiors_light.mjs), and what the page draws where
+// neither the arrays nor the masters arrive.
 const FINISH = {
-  pine_boards: 0xb48d5c, lime_plaster: 0xe2dccd, wallpaper_ground: 0xb5a98f, grained_wood: 0x6e4c30,
-  brick: 0x9a5c46, cast_iron: 0xcac6bc, textile: 0xc8ba9a,
+  pine_boards: 0xaa7c54, lime_plaster: 0xd8d3d0, wallpaper_ground: 0x9e8c78, grained_wood: 0x67301b,
+  brick: 0x8b6957, cast_iron: 0xd5d5d5, textile: 0xc5b79c,
 };
 const LEAF_COLOUR = 0x4b3626;
 /** The rooms and the leaves are drawn first, then the door masks, then the town (see the header). */
@@ -87,7 +88,8 @@ const MASK_PROUD_M = 0.02;
  * Load the interiors' code and data (dev tree: chicago/4d/interiors/ beside data/).
  * @returns {Promise<{door, job, batched, kit, library, ...}>}
  */
-export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'context/1871/kit.json', year = 1871 }) {
+export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'context/1871/kit.json', year = 1871,
+  textures = null, THREE = null, problems = [] }) {
   const at = (p) => new URL(p, interiorsBase).href;
   const json = async (url) => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw Error(`${r.status} ${url}`); return r.json(); };
   const [door, job, batched, kit, library, cells] = await Promise.all([
@@ -101,12 +103,23 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   ]);
   // T-4070: the street through openings (optional: without it the street is drawn whole)
   const outlook = await import(at('lib/outlook.mjs')).catch(() => null);
+  // T-4115: the rooms' surfaces from the materials library, loaded before a door is prepared (the
+  // kit is resident before a door opens: no loading screen). `textures` is the page's: the
+  // library's directory and ktx2.js's loader; without it (or THREE) the rooms keep flat finishes.
+  let surfaces = null;
+  if (textures?.base && THREE) {
+    const S = await import(at('lib/surfaces.mjs'));
+    surfaces = await S.loadSurfaces({ THREE, ...textures, problems }).catch((error) => {
+      problems.push(`interior surfaces: ${error.message}`);
+      return null;
+    });
+  }
   // T-4116: the furniture and dressing, and the models they are drawn with (optional: without them the rooms stand empty)
   const furnishing = await Promise.all([import(at('lib/furniture-draw.mjs')), json(at('furniture/period-kit.json')),
     json(at('furniture/dressing-kit.json')), json(at('furniture/models.json'))]).catch(() => null);
   const furniture = furnishing?.[0] ?? null;
   const kits = furnishing ? { period: furnishing[1], dressing: furnishing[2], models: furnishing[3] } : null;
-  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, outlook, furniture, kits };
+  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, outlook, surfaces, furniture, kits };
 }
 
 /**
@@ -153,12 +166,15 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models));
   const up = new THREE.Vector3(0, 1, 0);
   const materials = new Map();
+  const surfaces = libs.surfaces ?? null;   // T-4115: the materials library's layers (surfaces.mjs)
+  census.surfaces = surfaces ? { kind: surfaces.kind, bytes: surfaces.bytes, layers: surfaces.manifest.layers.length } : null;
   const materialFor = (id) => {
     if (!materials.has(id)) {
       const m = id === 'glass'
         ? new THREE.MeshStandardMaterial({ color: 0xcfe2dc, roughness: 0.1, transparent: true, opacity: 0.22, depthWrite: false })
         : new THREE.MeshStandardMaterial({ color: FINISH[id] ?? 0xb0aaa0, roughness: 0.85 });
       m.name = `interior_${id}`;
+      surfaces?.apply(m, id);
       materials.set(id, m);
     }
     return materials.get(id);
@@ -620,6 +636,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
 
   return {
     census, entries, crossing, subsurface, footprints,
+    /** T-4115: the material a class is drawn in (the library's layer where the surfaces loaded). */
+    materialFor,
     get pending() { return pending?.promise ?? null; },
     /** T-4069: draw the rooms in view now (update() does it every frame). */
     cull,

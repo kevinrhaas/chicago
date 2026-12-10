@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_034",
  "scene": "1871",
- "name": "Ann Fitzpatrick's lodging at 209 Huron",
+ "name": "Mrs. Catherine Campbell's lodging at rear 71 Hinsdale",
  "head": "hh_1871_north_clark_034_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_013_s_06",
+   "place_or_structure_id": "context1871_core_0090_000_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Ann Fitzpatrick at 209 Huron (p. 319); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Catherine Campbell at rear 71 Hinsdale (p. 178); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 319",
-   "claim": "The head of the household as the alphabetical directory prints them: Fitzpatrick Ann, widow of John, r. 209 Huron. The rest of the household is reconstructed."
+   "locator": "p. 178",
+   "claim": "The head of the household as the alphabetical directory prints them: Campbell Catherine Mrs., washerwoman, r. rear 71 Hinsdale. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_034_1",
-   "name": "Ann Fitzpatrick",
+   "name": "Mrs. Catherine Campbell",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "widow",
+    "value": "washerwoman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 319."
+    "note": "As Edwards' 1871 directory prints the calling, p. 178."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzpatrick Ann', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 178: printed 'Campbell Catherine Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 319)",
+     "value": "As Edwards' 1871 directory prints it (p. 178)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "209 Huron",
+     "value": "rear 71 Hinsdale",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Widow",
+     "value": "Washerwoman",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 319",
-     "claim": "Fitzpatrick Ann, widow of John, r. 209 Huron"
+     "locator": "p. 178",
+     "claim": "Campbell Catherine Mrs., washerwoman, r. rear 71 Hinsdale"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Ann Fitzpatrick, widow, living at 209 Huron (p. 319). She was born about 1849 in the North of Ireland and came to Chicago about 1850. The family's church is St. James's."
+     "Edwards' 1871 directory prints Mrs. Catherine Campbell, washerwoman, living at rear 71 Hinsdale (p. 178). She was born about 1849 in the North of Ireland and came to Chicago about 1850. She works as a washerwoman, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day she takes in washing and does it at the tub by her door. The family's church is St. James's."
     ]
    }
   }

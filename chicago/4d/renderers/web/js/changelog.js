@@ -1,4 +1,52 @@
 export const CHANGELOG = [ // newest first
+  { v: 3686, ts: '2026-12-10T12:06:14.174Z', date: 'Dec 10, 2026, 6:06 AM CT', title: 'Hear the 1871 engines working', kind: 'feature',
+    items: [
+      'Each engine chuffs with every beat of its smoke, harder as it works.',
+      'Starting away it hisses from its cylinder cocks and whistles once.',
+      'Standing engines blow off steam from their safety valves now and then.',
+    ] },
+  { v: 3685, ts: '2026-12-10T10:51:37.164Z', date: 'Dec 10, 2026, 4:51 AM CT', title: 'Jaunts, Go to, Roam, Log book and Pack menus', kind: 'feature',
+    items: [
+      'Home keeps the year\'s start choices; 1871\'s roams are Chapters 1, 2 and 3; Go to finds every stop and business.',
+      'Interact turns you to face what you pick; flying is in Expert mode, with an Expert key on the map ring.',
+      'Press V while driving or riding for views from behind or above; building cards tell more.',
+    ] },
+  { v: 3684, ts: '2026-12-10T10:51:37.164Z', date: 'Dec 10, 2026, 4:51 AM CT', title: 'Steadier waterlines and ground, and a rounder 1812 river', kind: 'fix',
+    items: [
+      'The water\'s edge no longer saws and flashes as you walk along a bank or pier.',
+      'Ground near the eye and the rail yard north of the ball park stop flickering.',
+      'The 1812 river and lake shore curve at their bends instead of turning on sharp corners.',
+    ] },
+  { v: 3683, ts: '2026-12-10T10:19:50.260Z', date: 'Dec 10, 2026, 4:19 AM CT', title: 'Tell me your story: 1871 townsmen tell their own lives', kind: 'feature',
+    items: [
+      'New after Greet: where they were born, their work, their family and their hopes.',
+      'About 1,700 men of 1871 tell a life fitting their birthplace, calling, household and age.',
+      '875 say it aloud; the rest show it on the card for now.',
+    ] },
+  { v: 3682, ts: '2026-12-10T10:19:50.260Z', date: 'Dec 10, 2026, 4:19 AM CT', title: 'Great Fire crowds can be greeted and asked now', kind: 'feature',
+    items: [
+      'Fire-night refugees and the sightseers after the fire answer Greet, Tell me a story and Ask a question.',
+      'They greet you in voices of their own kind, and their stories of the fire night and the ruins are written out for now.',
+      '1871 children and women have more questions to answer.',
+    ] },
+  { v: 3681, ts: '2026-12-10T09:11:43.863Z', date: 'Dec 10, 2026, 3:11 AM CT', title: '1871 shop signs read sharp up close, with real names', kind: 'improvement',
+    items: [
+      'Boards near you, including the narrow ones by the doors, are lettered crisply at your screen\'s resolution.',
+      'Hundreds more shops carry their 1871 proprietor; the rest use period wording, not just "Saloon".',
+      'Each board weathers differently: faded, chipped, framed or plain.',
+    ] },
+  { v: 3680, ts: '2026-12-10T08:37:25.596Z', date: 'Dec 10, 2026, 2:37 AM CT', title: '1871 engines rebuilt as period 4-4-0s with working motion', kind: 'feature',
+    items: [
+      'Engines follow No. 119 and Jupiter: drivers, rods, crossheads and pistons turn together, with bell, domes, headlamp and slatted pilot.',
+      'Illinois Central and Burlington engines burn coal, the rest cordwood. Smoke puffs with each beat and steam blows off.',
+      'Tenders, coaches and freight cars have rivets, trucks and lettering; cabs have framed windows and fittings.',
+    ] },
+  { v: 3679, ts: '2026-12-10T08:37:25.596Z', date: 'Dec 10, 2026, 2:37 AM CT', title: '1871: steadier horse cars and decks, kids at marbles', kind: 'fix',
+    items: [
+      'Deck hands stand still on a ship under way, and children kneel round a marbles ring.',
+      'Horse-car crews change ends without passing through you or the walls; cars keep their distance, ride smoothly, and wagons pull up for them.',
+      'Nobody stands in carts; every townsperson in Nearby opens their card, and outlines follow your setting.',
+    ] },
   { v: 3678, ts: '2026-12-10T06:23:23.378Z', date: 'Dec 10, 2026, 12:23 AM CT', title: 'Nothing to see yet: furniture models for the rooms', kind: 'chore',
     items: [
       'Every piece of furniture and dressing the rooms are given now has a simple model, dated to the years it serves.',

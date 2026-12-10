@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_041",
  "scene": "1871",
- "name": "The Clay household at 325 Clark",
+ "name": "The Groves household at 43 Harmon ct.",
  "head": "hh_1871_south_wabash_041_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_025_n_r11",
+   "place_or_structure_id": "context1871_core_0086_001_s_03",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William H. Clay at 325 Clark (p. 205); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Groves at 43 Harmon ct. (p. 379); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 205",
-   "claim": "The head of the household as the alphabetical directory prints them: Clay William H., ina^on, r. 325 Clark. The rest of the household is reconstructed."
+   "locator": "p. 379",
+   "claim": "The head of the household as the alphabetical directory prints them: Groves John, scavenger, r. 43 Harmon ct.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_041_1",
-   "name": "William H. Clay",
+   "name": "John Groves",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 205: printed 'Clay William H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 379: printed 'Groves John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 205)",
+     "value": "As Edwards' 1871 directory prints it (p. 379)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "325 Clark",
+     "value": "43 Harmon ct.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 205",
-     "claim": "Clay William H., ina^on, r. 325 Clark"
+     "locator": "p. 379",
+     "claim": "Groves John, scavenger, r. 43 Harmon ct."
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William H. Clay living at 325 Clark (p. 205). He was born about 1830 in Indiana and came to Chicago about 1855. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Groves living at 43 Harmon ct. (p. 379). He was born about 1830 in Indiana and came to Chicago about 1855. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_041_2",
-   "name": "Caroline Clay",
+   "name": "Caroline Groves",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in Indiana and came to Chicago about 1855. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1833 in Indiana and came to Chicago about 1855. She keeps house for her husband John and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   }

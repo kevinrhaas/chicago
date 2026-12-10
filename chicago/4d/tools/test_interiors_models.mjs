@@ -117,7 +117,9 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
   for (const p of dk.pieces) for (const e of mk.kinds[p.id]) {
     const roles = Object.keys(mk.models[e.model].materials);
     const body = M.partMaterial(mk, e.model, roles.includes('body') ? 'body' : roles[0], e);
-    if (p.material) assert.equal(body.cls, p.material, `${p.id}: the kit names ${p.material}`);
+    // T-4115 names the dressing's materials in the library (its dressing arrays), which the page does not
+    // bind yet: until it does, a piece drawn in the stand-in wants the very material its kit names.
+    if (p.material) assert.equal(body.cls === M.STAND_IN ? body.wants : body.cls, p.material, `${p.id}: the kit names ${p.material}`);
     else assert.ok(p.wants.includes(body.wants), `${p.id}: the kit wants ${p.wants}, its model ${body.wants ?? body.cls}`);
   }
 });

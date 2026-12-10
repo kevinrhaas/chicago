@@ -32,7 +32,7 @@ try {
   await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 600000, polling: 1000 });
   await page.waitForFunction(() => window.__chicago4d?.welcome?.state === 'welcome', null, { timeout: 600000, polling: 1000 });
   await page.evaluate(() => { const a = __chicago4d; a.welcome.enter('spawn'); document.exitPointerLock?.(); document.getElementById('control-help-gotit')?.click(); a.renderer.setAnimationLoop(null); a.step(); });
-  await page.evaluate(async () => { const a = __chicago4d; await a.navigator.select('jaunts'); a.jauntsApp.segment('goto'); document.activeElement?.blur?.(); a.step(); });
+  await page.evaluate(async () => { const a = __chicago4d; await a.navigator.select('goto'); document.activeElement?.blur?.(); a.step(); });
   await page.waitForTimeout(500);
   const viewRows = await page.evaluate(() => [...document.querySelectorAll('.welcome-quick-start')].map((b) => b.textContent.trim()));
   console.log('tiles', JSON.stringify(viewRows));
@@ -42,7 +42,7 @@ try {
   const at140 = await page.evaluate(async () => {
     const sel = document.getElementById('s-text-size'); const set = (v) => { sel.value = String(v); sel.dispatchEvent(new Event('change', { bubbles: true })); };
     set(1.4); await new Promise((r) => setTimeout(r, 400)); __chicago4d.step();
-    const box = document.querySelector('#nav-app-jaunts')?.getBoundingClientRect();
+    const box = document.querySelector('#nav-app-goto')?.getBoundingClientRect();
     const tiles = [...document.querySelectorAll('.welcome-quick-start')].map((b) => b.getBoundingClientRect());
     return { rows: new Set(tiles.map((r) => Math.round(r.top))).size, past: tiles.filter((r) => r.right > box.right + 1 || r.left < box.left - 1).length };
   });

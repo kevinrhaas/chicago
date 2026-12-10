@@ -149,6 +149,8 @@ export function nearest(from, rects, dir) {
 const KEYS = {
   interact: { key: 'r', code: 'KeyR' },
   fly: { key: 'f', code: 'KeyF' },
+  // T-4118: the view while driving or riding anything (V).
+  view: { key: 'v', code: 'KeyV' },
   map: { key: 'm', code: 'KeyM' },
   navigator: { key: 'n', code: 'KeyN' },
   goTo: { key: 'g', code: 'KeyG' },
@@ -181,6 +183,8 @@ export function createGamepadBackend({
   /** What changes when Esc did something: compared after B to know whether to hand back. */
   signature = () => '',
   say = () => {},
+  /** T-4118: driving (a helm, the reins, a throttle) or riding (a saddle, a seat aboard): the Fly key changes the view. */
+  driving = () => false,
 } = {}) {
   let pads = 0;
   let enabled = false;
@@ -391,7 +395,7 @@ export function createGamepadBackend({
     if (down[BUTTON.A]) { intent.interactPoint = null; intent.interactSource = 'key'; intent.interact = true; }
     if (down[BUTTON.B]) back();
     if (down[BUTTON.X]) press('interact');
-    if (down[BUTTON.Y]) press('fly');
+    if (down[BUTTON.Y]) press(driving() ? 'view' : 'fly');
     if (down[BUTTON.VIEW]) press('map');
     if (down[BUTTON.MENU]) press('navigator');
     if (down[BUTTON.DOWN]) press('goTo');

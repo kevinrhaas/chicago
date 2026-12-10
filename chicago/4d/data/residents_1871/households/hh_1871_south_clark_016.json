@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_clark_016",
  "scene": "1871",
- "name": "The Gillard household at Harrison",
+ "name": "The Smith household at 280 Clark",
  "head": "hh_1871_south_clark_016_1",
  "division": "south_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0087_007_n_02",
+   "place_or_structure_id": "context1871_core_0052_027_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Gillard at Harrison (p. 356); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Smith at 280 Clark (p. 835); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 356",
-   "claim": "The head of the household as the alphabetical directory prints them: Gillard James, laborer, r. Harrison. The rest of the household is reconstructed."
+   "locator": "p. 835",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith John, laborer, r. 280 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_clark_016_1",
-   "name": "James Gillard",
+   "name": "John Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 356."
+    "note": "As Edwards' 1871 directory prints the calling, p. 835."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 356: printed 'Gillard James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 835: printed 'Smith John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 356)",
+     "value": "As Edwards' 1871 directory prints it (p. 835)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Harrison",
+     "value": "280 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "The yard of South Side Gas Works",
+     "value": "The yard of McCormick's Reaper Works",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 356",
-     "claim": "Gillard James, laborer, r. Harrison"
+     "locator": "p. 835",
+     "claim": "Smith John, laborer, r. 280 Clark"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Gillard, laborer, living at Harrison (p. 356). He was born about 1829 in Scotland and came to Chicago about 1862. He works as a laborer, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at the yard of South Side Gas Works. The family's church is St. James's."
+     "Edwards' 1871 directory prints John Smith, laborer, living at 280 Clark (p. 835). He was born about 1829 in Scotland and came to Chicago about 1862. He works as a laborer, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at the yard of McCormick's Reaper Works. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_south_clark_016_2",
-   "name": "Ellen Gillard",
+   "name": "Ellen Smith",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Scotland and came to Chicago about 1862. She keeps house for her husband James and their family on the South Side near Clark Street. The family's church is St. James's."
+     "She was born about 1832 in Scotland and came to Chicago about 1862. She keeps house for her husband John and their family on the South Side near Clark Street. The family's church is St. James's."
     ]
    }
   }

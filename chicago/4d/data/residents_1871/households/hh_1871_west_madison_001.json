@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_001",
  "scene": "1871",
- "name": "The Simmer household at 83 W. Madison",
+ "name": "The Kaler household at 123 W. Randolph",
  "head": "hh_1871_west_madison_001_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0229_006_s_r10",
+   "place_or_structure_id": "context1871_core_0236_004_n_r11",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Nicholas Simmer at 83 W. Madison (p. 823); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John L. Kaler at 123 W. Randolph (p. 486); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 823",
-   "claim": "The head of the household as the alphabetical directory prints them: Simmer Nicholas, clgarmkr, r. 83 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 486",
+   "claim": "The head of the household as the alphabetical directory prints them: Kaler John L, no calling printed, r. 123 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_001_1",
-   "name": "Nicholas Simmer",
+   "name": "John L. Kaler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 823: printed 'Simmer Nicholas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 486: printed 'Kaler John L', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 823)",
+     "value": "As Edwards' 1871 directory prints it (p. 486)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "83 W. Madison",
+     "value": "123 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 823",
-     "claim": "Simmer Nicholas, clgarmkr, r. 83 W. Madison"
+     "locator": "p. 486",
+     "claim": "Kaler John L, no calling printed, r. 123 W. Randolph"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Nicholas Simmer living at 83 W. Madison (p. 823). He was born about 1838 in Westphalia and came to Chicago about 1861. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John L. Kaler living at 123 W. Randolph (p. 486). He was born about 1838 in Westphalia and came to Chicago about 1861. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_001_2",
-   "name": "Elisabeth Simmer",
+   "name": "Elisabeth Kaler",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Westphalia and came to Chicago about 1861. She keeps house for her husband Nicholas and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1842 in Westphalia and came to Chicago about 1861. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_001_3",
-   "name": "Heinrich Simmer",
+   "name": "Heinrich Kaler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

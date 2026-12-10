@@ -1,0 +1,44 @@
+{
+  "id": "painted_canvas",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "a painted floorcloth: canvas laid in oil colour in a squared pattern and varnished",
+  "tile_m": [
+    0.6,
+    0.6
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "painted_canvas",
+    "seed": 4115009,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "painted_canvas_basecolor.jpg",
+      "bytes": 18591,
+      "sha256": "13b535a5f34550a899a1dc97612e73c285917e60000fa88c2f4969d52a637050"
+    },
+    "normal_gl": {
+      "file": "painted_canvas_normal_gl.jpg",
+      "bytes": 935,
+      "sha256": "9d013fefec6ea02e591b76c959b061d205a3cfd5b39155ebbe0cf38e35c2dd16"
+    },
+    "roughness": {
+      "file": "painted_canvas_roughness.jpg",
+      "bytes": 19386,
+      "sha256": "8ca4e1f86211adcc9be8764640e50e902c32b9bdb7be667be9c6453d00c0db9a"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

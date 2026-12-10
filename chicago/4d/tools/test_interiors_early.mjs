@@ -336,8 +336,11 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // T-4113: 276 downtown buildings redrawn to the 1868-9 Sanborn sheets' storeys and
     // construction (data/context/1871.json `sanborn`); planned from dev's town the generator
     // still gives 6846f10c…, so only those buildings' plans moved.
+    // T-4117: Archer Road drawn across its gap and State Street on south of Thirty-first take
+    // the houses and works that stood in them, and the directory's trades are placed again on
+    // the redrawn town; the shops are as they were.
     '1871 shops': [9526, 'aa24dfae2e304bbffc369a20a2e67249e7e0763ba0fc4f6fb3640ba92fdae6e3'],
-    '1871 houses': [4944, '8739d5b504180da06049d90d047a575021eab7627b7bf60a5224637d938e0cfa'],
-    '1871 works': [9970, '71ac90dcbaa31600f329567c33b768ecfa7d05f314bb6df884605acfe5456bec'],
+    '1871 houses': [4942, 'f755e817e051d68cb02c8382958b04295e8f53d54dd05e52c11be93df19eeb16'],
+    '1871 works': [9945, '07fb9863bab5f682fd9c3b6dce8079df7e57b6bdbc9eda1d328751637fdb3649'],
   });
 });

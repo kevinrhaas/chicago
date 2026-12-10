@@ -1,0 +1,44 @@
+{
+  "id": "wool_ingrain",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "ingrain (Kidderminster) carpet and wool rugs: a flat two-ply weave in a geometric repeat of madder red, green and buff",
+  "tile_m": [
+    0.9,
+    0.9
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "wool_ingrain",
+    "seed": 4115003,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "wool_ingrain_basecolor.jpg",
+      "bytes": 25043,
+      "sha256": "51625c4e4a493e10a6b5a1f78b6562bfe25b6688b7f13e714db8621ac37f0cf5"
+    },
+    "normal_gl": {
+      "file": "wool_ingrain_normal_gl.jpg",
+      "bytes": 6264,
+      "sha256": "c3df2d5dcf049c0c239a9a737bca6b42b57383c799e71d597a06e6bf5ff14f11"
+    },
+    "roughness": {
+      "file": "wool_ingrain_roughness.jpg",
+      "bytes": 1870,
+      "sha256": "c4b1441ee96219a03246173e769b2f92a02f84db54f08a8e8ac89bde79ca687d"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

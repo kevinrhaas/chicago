@@ -287,6 +287,7 @@ async function places1871(ground) {
   const tunnels = await readJson('data/tunnels/1871.json');
   const vessels = (await readJson('data/boats/vessels_1871.json')).vessels;
   const railway = await readJson('data/railway/1871.json');
+  const transit = await readMaybe('data/transport/horse_railways_1871.json');
   const tw = createTunnelWalk(tunnels);
 
   // Obstacles: every lot the city draws, the named street walls, the landmarks' footprints, and
@@ -377,6 +378,13 @@ async function places1871(ground) {
       reach: poly ? Math.max(...poly.map((q) => dist(q, [l.e, l.n]))) : 0, top: l.kind === 'church' ? l.top : Math.min(l.top ?? 0, 20),
       inside: false, own: l.id, view: poly ? viewBack(poly, [l.e, l.n]) : 0, from: `landmarks:${l.id}` });
   }
+  // T-4118 (Kevin, 2026-12-09: "I was trying to navigate to one of the marked chicago city
+  // railway stops at the end of the line and could not find the line, and it would be good to
+  // have those stops for all lines in your go to"): every transit stop the city draws. Each
+  // horse railway line's ends (one row where lines meet), Edwards' departure points the map
+  // marks, and each Parmelee omnibus run's two stands, the hotel door and the depot. Each is
+  // named with its line and its street, and set down on the sidewalk beside it, facing it.
+  if (transit) for (const stop of transitStops(transit, { contains: (p) => ground.hf.contains(p[0], p[1]), corner, stationOf, titles: ground.titles })) put(stop);
   // The lumber district: its yards as one place, by the slips Mitchell names.
   const yards = lms.filter((l) => /^lumber_district_yard_/.test(l.id));
   if (yards.length) {
@@ -457,6 +465,91 @@ async function places1871(ground) {
   return out;
 }
 
+// ---- T-4118: the transit stops ---------------------------------------------------------------
+/** "North Clinton Street" → "Clinton Street": a line is named by its streets, not their sides. */
+const bareStreet = (s) => String(s).replace(/^(?:North|South|East|West) (?=.+ (?:Street|Avenue|Road)$)/, '').replace(/ road$/i, ' Road');
+/** "State Street line", "Twenty-second Street and Cottage Grove Avenue line". */
+function lineName(section) {
+  const streets = [...new Set((section.streets ?? []).map(bareStreet))];
+  if (!streets.length) return section.name.split(',')[0];
+  return `${streets.join(' & ')} line`;
+}
+const listWords = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] ?? '');
+/** Metres along a polyline to its nearest point to p (and that distance off it). */
+function along(pts, p) {
+  let best = { d: Infinity, s: 0 }, s = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const c = closestOnSeg(p, pts[i - 1], pts[i]), d = dist(p, c);
+    if (d < best.d) best = { d, s: s + dist(pts[i - 1], c) };
+    s += dist(pts[i - 1], pts[i]);
+  }
+  return { ...best, length: s };
+}
+/** The point `s` metres along a closed loop. */
+function atAlong(loop, s) {
+  let run = 0;
+  for (let i = 1; i < loop.length; i++) {
+    const L = dist(loop[i - 1], loop[i]);
+    if (run + L >= s) { const k = L > 0 ? (s - run) / L : 0; return [loop[i - 1][0] + (loop[i][0] - loop[i - 1][0]) * k, loop[i - 1][1] + (loop[i][1] - loop[i - 1][1]) * k]; }
+    run += L;
+  }
+  return loop.at(-1);
+}
+/** The places Go to lists for the 1871 transit network (data/transport/horse_railways_1871.json). */
+function transitStops(doc, { contains, corner, stationOf, titles }) {
+  const out = [];
+  const companies = doc.companies ?? {};
+  const sections = (doc.sections ?? []).filter((s) => (s.centre?.length ?? 0) > 1);
+  const MEET_M = 40;
+  // The horse railways: each line's two ends, gathered where lines meet, and Edwards' departures.
+  const ends = [];
+  for (const sec of sections) for (const at of [sec.centre[0], sec.centre.at(-1)]) {
+    const near = ends.find((c) => dist(c.at, at) <= MEET_M);
+    if (near) { if (!near.sections.includes(sec)) near.sections.push(sec); } else ends.push({ at, sections: [sec] });
+  }
+  const departures = (doc.departures ?? []).filter((d) => Array.isArray(d.at));
+  const points = [...ends.map((c) => ({ ...c, dep: departures.find((d) => dist(d.at, c.at) <= MEET_M) ?? null })),
+    ...departures.filter((d) => !ends.some((c) => dist(d.at, c.at) <= MEET_M)).map((d) => ({ at: d.at, sections: [], dep: d }))];
+  for (const pt of points) {
+    if (!contains(pt.at)) continue;
+    // Every line that runs through the stop, not only those that end at it.
+    const through = sections.filter((sec) => !pt.sections.includes(sec) && along(sec.centre, pt.at).d <= MEET_M);
+    const lines = [...pt.sections, ...through];
+    const ops = [...new Set([...lines.map((sec) => sec.operator), ...(pt.dep?.operators ?? [])])].filter((op) => companies[op]);
+    const names = [...new Set(lines.map(lineName))];
+    const place = pt.dep?.name ? pt.dep.name.replace(/^the /, 'The ') : corner(pt.at);
+    if (!place && !names.length) continue;
+    const end = pt.sections.length === 1 && !through.length && !pt.dep;
+    const what = end ? 'Horse car stop, end of the line' : pt.dep ? 'Horse car stop, where the cars leave (Edwards, 1871)' : 'Horse car stop';
+    const label = names.length ? `${listWords(names)}: ${place ?? 'the end of the line'}` : place;
+    const key = pt.dep?.id ?? `${(pt.sections[0] ?? lines[0]).id}_${pt.sections[0] && dist(pt.sections[0].centre[0], pt.at) <= MEET_M ? 'a' : 'b'}`;
+    out.push({ id: `stop:horse:${key}`, label, title: `${label} (${listWords(ops.map((op) => companies[op].name))})`,
+      sub: [what, listWords(ops.map((op) => companies[op].name))].filter(Boolean).join(' · '), glyph: 'wagon',
+      at: pt.at, look: pt.at, pitch: 0, near: !!pt.dep && !!names.length, from: `transit:${pt.dep ? `departures:${pt.dep.id}` : `sections:${pt.sections.map((sec) => sec.id).join('+')}`}` });
+  }
+  // The omnibus: each of Parmelee's runs, at its hotel's door (the loop's start) and at its depot
+  // (the turn, cusp_m), named for the house and the depot.
+  const bus = doc.omnibus;
+  const nameOf = (id) => {
+    const station = stationOf.get(id)?.name;
+    if (station) return station;
+    const title = (titles.get(id) || '').split(/\s+—\s+|\s*\(/)[0].trim();
+    return title || id.replace(/_1871$/, '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  };
+  for (const run of bus?.runs ?? []) {
+    if (!Array.isArray(run.loop) || run.loop.length < 2) continue;
+    const cusp = Array.isArray(run.cusp_m) ? run.cusp_m[1] : run.cusp_m;
+    const owner = bus.proprietor?.name ?? 'The omnibus';
+    for (const [end, at, of] of [['hotel', run.loop[0], run.hotel], ['depot', atAlong([...run.loop, run.loop[0]], cusp ?? 0), run.depot]]) {
+      if (!contains(at)) continue;
+      const label = `${owner}: ${nameOf(of)}`;
+      out.push({ id: `stop:omnibus:${run.id}:${end}`, label, title: `${label} (${run.name})`,
+        sub: `Omnibus stand · ${run.board}`, glyph: 'wagon', at, look: at, pitch: 0, from: `transit:omnibus:${run.id}` });
+    }
+  }
+  return out;
+}
+
 // ---- 1904 --------------------------------------------------------------------------------
 async function places1904(ground) {
   const out = [];
@@ -489,7 +582,7 @@ const INPUTS = {
   1835: ['data/scenes/1835.json'],
   1871: ['data/scenes/1871.json', 'data/context/1871.json', 'data/context/1871/plan.json', 'data/context/1871/street_walls.json',
     'data/landmarks/1871.json', 'data/tunnels/1871.json', 'data/boats/vessels_1871.json', 'data/railway/1871.json',
-    'renderers/web/js/tunnels-1871-walk.js'],
+    'data/transport/horse_railways_1871.json', 'renderers/web/js/tunnels-1871-walk.js'],
   1904: ['data/scenes/1904.json', 'data/context/1904.json', 'data/landmarks/1904.json'],
 };
 
