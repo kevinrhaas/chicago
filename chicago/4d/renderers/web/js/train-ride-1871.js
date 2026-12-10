@@ -34,6 +34,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bearingToYaw } from './angles.js';
 import { alongKeys } from './transport-interactions.js';
+import { createDriveView } from './drive-view.js';
 
 /** The visitor's hand on the throttle: the most an engine of 1871 is given (12.5 m/s, about 28 mph), backing at a walk. */
 export const TRAIN_DRIVE = Object.freeze({ vmax_m_s: 12.5, reverse_m_s: 3.5, accel_m_s2: 0.3, brake_m_s2: 0.9, coast_m_s2: 0.06,
@@ -42,7 +43,7 @@ export const TRAIN_DRIVE = Object.freeze({ vmax_m_s: 12.5, reverse_m_s: 3.5, acc
 export const RIDE_S = Object.freeze({ board: 2.2, cab: 1.8, alight: 1.8, stop: 150 });
 /** Where the eye is aboard, in the car's frame (x to the car's left, y up from the rail head, z forward), and how far
  *  right of the way the car faces the visitor looks on sitting down (degrees). */
-export const SEATS = Object.freeze({ coach: { x: -0.6, y: 2.42, look: 12 }, loco: { x: -1.38, y: 3.3, z: -3.75, look: 4 } });
+export const SEATS = Object.freeze({ coach: { x: -0.6, y: 2.42, look: 12 }, loco: { x: -1.3, y: 3.0, z: -3.55, look: 4 } });
 export const MPH = 2.23694;
 
 const DEG = Math.PI / 180;
@@ -80,11 +81,13 @@ export function benchRows(length = 16.4) {
 export function boardingKeys(kind, length, side, end, seatZ = null) {
   if (kind === 'loco') {
     const s = SEATS.loco;
-    // in at the back of the cab, from the footplate between the engine and its tender
+    // T-4121: up the step and the grab irons into the doorway at the back of the cab's side (train-stock-1871.js
+    // LOCO.cab -4.74..-3.08, its floor 1.62 over the rail), then to the engineer's seat box, his head out at the window
     return [
-      { x: side * 2.15, z: -5.5, ground: true },
-      { x: side * 0.6, y: 3.15, z: -5.15 },
-      { x: side * 0.25, y: 3.25, z: -4.35 },
+      { x: side * 2.15, z: -4.4, ground: true },
+      { x: side * 1.5, y: 2.35, z: -4.4 },
+      { x: side * 0.7, y: 3.2, z: -4.35 },
+      { x: s.x + 0.45, y: 3.1, z: -3.95 },
       { x: s.x, y: s.y, z: s.z },
     ];
   }
@@ -238,6 +241,13 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
   let cand = null, pickAt = 0;
   const pose = {}, lastPose = {}, tmpW = {}, tmpL = {};
   let insideNow = false;
+  // T-4118: aboard, the camera from the cab or the coach's seat, from behind and above, or from
+  // overhead (drive-view.js); V steps through them, with the throttle or as a passenger (Kevin,
+  // 2026-12-09: "anything you can get on and ride"). In the seat again when the throttle changes
+  // hands (a new stint: `camRole`) and when the visitor gets off. `camEye`: where the eye was last
+  // frame, so a coach is drawn from outside once the eye has left it.
+  const driveCam = createDriveView({ land: true });
+  let camRole = null, camEye = null;
 
   // the inside of the coach the visitor sits in: one mesh, built the first time
   let interior = null;
@@ -285,7 +295,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
   /** Where the visitor gets down to: clear ground beside the car (their own side first), off every track and car. */
   function findStand(c, k) {
     const zp = c.length / 2 - 0.25;
-    const ends = k.kind === 'loco' ? [-5.3, -2, 2] : [k.end * zp, 0, -k.end * zp];
+    const ends = k.kind === 'loco' ? [-4.4, -2, 2] : [k.end * zp, 0, -k.end * zp];
     for (const side of [k.side, -k.side]) for (const z of ends) for (const off of [2.7, 3.3, 4, 5, 6.5, 8, 10, 12.5]) {
       const p = carToWorld(c, side * off, 0, z, {});
       if (!standable(p.e, p.n)) continue;
@@ -340,6 +350,8 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     if (interior) interior.visible = false;
     trains.setInside(null); insideNow = false;
     trains.alight();
+    if (landing) landing.level = driveCam.view !== 'helm';
+    driveCam.reset(); camRole = null; camEye = null;
     car = null; phase = null; eye = null; driving = false; speed = 0; notch = 0; braking = false; held = null; lastHeading = null; stand = null;
     onBoard(false, why);
   }
@@ -481,6 +493,10 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     get car() { return car; },
     get kind() { return car?.kind ?? null; },
     get driving() { return driving; },
+    /** T-4118: the camera aboard: 'helm' (the cab, or the coach's seat), 'chase' or 'overhead'. */
+    get view() { return driveCam.view; },
+    /** T-4118: the next view (V, the bar's view key); null unless the visitor is seated aboard. */
+    cycleView() { return car && phase === 'seated' ? driveCam.cycle() : null; },
     get held() { return held; },
     /** Metres a second, the train the visitor is in. */
     get speed() {
@@ -519,8 +535,11 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
       if (car?.kind === 'coach') {
         const c = trains.poseOf(car.ref, pose);
         if (c) {
-          if (phase === 'seated') inNow = true;
-          else if (eye) { const l = worldToCar(c, eye.e, eye.n, eye.y, tmpL); inNow = Math.abs(l.x) < 1.42 && Math.abs(l.z) < c.length / 2 - 0.8 && l.y > 1.4; }
+          // T-4118: seated, inside while the view is the seat's, or the eye is on its way out of the coach.
+          if (phase === 'seated') {
+            const l = camEye ? worldToCar(c, camEye.e, camEye.n, camEye.y, tmpL) : null;
+            inNow = driveCam.view === 'helm' || (!!l && Math.abs(l.x) < 1.42 && Math.abs(l.z) < c.length / 2 - 0.3 && l.y > 1.4 && l.y < 4.2);
+          } else if (eye) { const l = worldToCar(c, eye.e, eye.n, eye.y, tmpL); inNow = Math.abs(l.x) < 1.42 && Math.abs(l.z) < c.length / 2 - 0.8 && l.y > 1.4; }
         }
       }
       if (inNow !== insideNow) { insideNow = inNow; trains.setInside(inNow ? car.ref : null); }
@@ -547,7 +566,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
       if (!s) return false;
       if (landing && !car) {
         const l = landing; landing = null;
-        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: s.pitch / DEG });
+        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: l.level ? 0 : s.pitch / DEG });
         aboardThing.at = null;
         return false;
       }
@@ -567,12 +586,27 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
       } else if (eye) { at = eye; bearing = eye.bearing; }
       placeInterior(c);
       if (!at) return true;
+      const seatAt = { e: at.e, n: at.n };
+      let above = 0;
+      // T-4118: the view picked, with the throttle or without, never under the ground; the throttle
+      // changing hands starts a new stint in the seat.
+      const role = driving ? 'driving' : 'aboard';
+      if (phase === 'seated') {
+        if (camRole !== null && role !== camRole && driveCam.view !== 'helm') { driveCam.reset(); s.pitch = 0; }
+        camRole = role;
+        const floor = (e, n) => groundAt(e, n);
+        const placed = driveCam.place(at, { e: c.e, n: c.n, y: c.y, bearing: headingOf(c), length: c.length }, { floor, pitch: s.pitch });
+        at = { e: placed.e, n: placed.n, y: placed.y };
+        above = placed.above;
+        if (placed.pitch !== null) s.pitch = placed.pitch;
+      } else if (driveCam.view !== 'helm') { driveCam.reset(); s.pitch = 0; }
+      camEye = { e: at.e, n: at.n, y: at.y };
       s.e = at.e; s.n = at.n; s.eyeY = at.y;
       s.groundY = at.y - (WALK?.eyeHeight ?? 1.6);
-      s.altitude = 0; s.stepEase = 0; s.bob = 0;
+      s.altitude = above; s.stepEase = 0; s.bob = 0;
       if (Number.isFinite(bearing)) s.yaw = bearingToYaw(bearing);
       walker.apply();
-      aboardThing.at = [at.e, at.n];
+      aboardThing.at = [seatAt.e, seatAt.n];
       return true;
     },
 

@@ -1,0 +1,44 @@
+{
+  "id": "hemp_sacking",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "gunny sacking: a coarse open plain weave of hemp or jute",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "hemp_sacking",
+    "seed": 4115010,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "hemp_sacking_basecolor.jpg",
+      "bytes": 55941,
+      "sha256": "2a0563fa5e3654218e36a61bcc7cd09c2daacf176e806f1f10933ea97ce8486c"
+    },
+    "normal_gl": {
+      "file": "hemp_sacking_normal_gl.jpg",
+      "bytes": 28564,
+      "sha256": "eb169b2d12fdd2bc96d334061512e66d6c17127fdc81623404e2b19eed6d7264"
+    },
+    "roughness": {
+      "file": "hemp_sacking_roughness.jpg",
+      "bytes": 7875,
+      "sha256": "08c62830b4084552a48671c22939e24a9ebcf73f581f586c79ad14a713f8be9c"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

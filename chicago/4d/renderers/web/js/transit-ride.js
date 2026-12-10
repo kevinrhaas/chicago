@@ -12,15 +12,23 @@
  * has got to. Board is offered while the car passes, crawls in or stands; the horse cars and the
  * omnibuses (boarded on the move in their day) at any pace, a train up to BOARD_MAX_M_S. Aboard,
  * the eye goes where a passenger stood or sat (`seat` from the car's own module: a train's coach
- * platform, a freight's engine cab, a horse car's back platform beside the conductor, the
- * omnibus's box beside the driver), turning with the car while the visitor looks about freely.
+ * platform, a freight's engine cab, the horse car platform they stepped onto, across from its
+ * crewman and kept through a line end, the omnibus's box beside the driver), turning with the car
+ * while the visitor looks about freely.
  * Get off puts them down beside the car on ground they can stand on; a car that leaves the town
  * (a train running out past the city's drawn track, a horse car whose hours end) sets them down
  * first, with a word.
  *
- * A source is { boardable(e, n, r) → cars, seat(id) → { e, n, y, heading, speed, end } | null }:
+ * T-4118 (Kevin, 2026-12-09: "anything you can get on and ride"): aboard, V, the bar's view key
+ * and a pad's Y step the camera as at a helm (drive-view.js): from the seat or the platform, from
+ * behind and above, from overhead. Each boarding starts on the seat; getting off, the visitor
+ * looks level again.
+ *
+ * A source is { boardable(e, n, r) → cars, seat(id) → { e, n, y, heading, speed, end, body } | null }
+ * (body: { e, n, length }, the car's middle and length, for the views from behind and above):
  * trains-1871.js and horse-railway-1871.js answer for theirs. Nothing here knows THREE.
  */
+import { createDriveView } from './drive-view.js';
 
 /** How near a car's flank the visitor may be to step aboard (m). */
 export const BOARD_REACH_M = 6;
@@ -52,9 +60,13 @@ export function flankOf(car, e, n) {
  * @param {(e: number, n: number) => boolean} [o.standable]   ground a visitor may be put down on
  * @param {(on: boolean, ride: object) => void} [o.onBoard]
  * @param {(key: string) => string} [o.t]                     the UI's words
+ * @param {(e: number, n: number) => number} [o.groundAt]     the ground's height there (the views keep above it)
+ * @param {() => boolean} [o.reducedMotion]                   a change of view is not glided (Settings › Look › Motion when not given)
  */
-export function createTransitRide({ sources, say = () => {}, standable = () => true, onBoard = () => {}, t = (k) => k } = {}) {
+export function createTransitRide({ sources, say = () => {}, standable = () => true, onBoard = () => {}, t = (k) => k,
+  groundAt = () => NaN, reducedMotion } = {}) {
   const list = () => (typeof sources === 'function' ? sources() : sources).filter(Boolean);
+  const cam = createDriveView(reducedMotion ? { reducedMotion, land: true } : { land: true });
   let riding = null;     // { source, id, name, word, lastHeading, last }
   let landing = null;    // where to set the walker down, the frame after
   let target = null;     // the car Board would take now: { source, car }
@@ -106,8 +118,10 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       const tries = [];
       for (const k of [1, -1]) for (const f of [1, 1.6, 2.4]) tries.push([s.e + re * out * f * k, s.n + rn * out * f * k]);
       const spot = tries.find(([e, n]) => standable(e, n)) ?? tries[0];
-      landing = { e: spot[0], n: spot[1], bearing: s.heading };
+      // Down from the view behind or overhead, the visitor looks level again (T-4118).
+      landing = { e: spot[0], n: spot[1], bearing: s.heading, level: cam.view !== 'helm' };
     }
+    cam.reset();
     if (why === 'gone') say(r.kind === 'train' ? `The ${r.word} runs on out of the city: you step down by the line` : `The ${r.word} goes no further: you step down`);
     else if (why === 'off') say(`Off the ${r.word}`);
     onBoard(false, r);
@@ -116,7 +130,11 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
 
   const ride = {
     thing,
-    get aboard() { return riding ? { id: riding.id, name: riding.name, word: riding.word, kind: riding.kind } : null; },
+    get aboard() { return riding ? { id: riding.id, name: riding.name, word: riding.word, kind: riding.kind, seated: !!riding.last?.seated } : null; },
+    /** T-4118: the camera aboard: 'helm' (the seat or the platform), 'chase' or 'overhead'. */
+    get view() { return cam.view; },
+    /** T-4118: the next view (V, the bar's view key); null unless aboard. */
+    cycleView() { return riding ? cam.cycle() : null; },
     get target() { return target ? { id: target.car.id, name: target.car.name, kind: target.car.kind } : null; },
     /** The car Board would take now, with its pose and size (for a click on it). */
     targetCar: () => target?.car ?? null,
@@ -156,7 +174,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       if (!s) return false;
       if (landing && !riding) {
         const l = landing; landing = null;
-        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: s.pitch * 180 / Math.PI });
+        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: l.level ? 0 : s.pitch * 180 / Math.PI });
         return false;
       }
       if (!riding) return false;
@@ -171,9 +189,16 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
         bearing = (walker.bearingDeg + turn + 360) % 360;
       }
       riding.lastHeading = seat.heading;
-      s.e = seat.e; s.n = seat.n; s.eyeY = seat.y + (WALK?.eyeHeight ?? 1.6) * (seat.seated ? 0.75 : 1);
+      // T-4118: the view picked (the seat's, behind, above), never under the street.
+      const body = seat.body && [seat.body.e, seat.body.n].every(Number.isFinite) ? seat.body : { e: seat.e, n: seat.n, length: 8 };
+      const g = groundAt(body.e, body.n);
+      const placed = cam.place({ e: seat.e, n: seat.n, y: seat.y + (WALK?.eyeHeight ?? 1.6) * (seat.seated ? 0.75 : 1) },
+        { e: body.e, n: body.n, y: Number.isFinite(g) ? g : seat.y, bearing: seat.heading, length: body.length },
+        { floor: groundAt, pitch: s.pitch });
+      s.e = placed.e; s.n = placed.n; s.eyeY = placed.y;
+      if (placed.pitch !== null) s.pitch = placed.pitch;
       s.groundY = s.eyeY - (WALK?.eyeHeight ?? 1.6);
-      s.altitude = 0; s.stepEase = 0; s.bob = 0;
+      s.altitude = placed.above; s.stepEase = 0; s.bob = 0;
       if (bearing !== null) s.yaw = bearingToYawLocal(bearing);
       walker.apply();
       return true;

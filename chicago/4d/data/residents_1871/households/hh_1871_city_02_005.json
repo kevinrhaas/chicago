@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_02_005",
  "scene": "1871",
- "name": "The Pullen household at 300 Hubbard",
+ "name": "The Apel household at 187 N. Curtis",
  "head": "hh_1871_city_02_005_1",
  "division": "city_02",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0484_002_n_01",
+   "place_or_structure_id": "context1871_core_0515_012_n_12",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Pullen at 300 Hubbard (p. 732); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Hiram Apel at 187 N. Curtis (p. 83); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 732",
-   "claim": "The head of the household as the alphabetical directory prints them: Pullen Thomas, blacksmith, r. 300 Hubbard. The rest of the household is reconstructed."
+   "locator": "p. 83",
+   "claim": "The head of the household as the alphabetical directory prints them: Apel Hiram, plumber, r. 187 N. Curtis. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_02_005_1",
-   "name": "Thomas Pullen",
+   "name": "Hiram Apel",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "blacksmith",
+    "value": "plumber",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 732."
+    "note": "As Edwards' 1871 directory prints the calling, p. 83."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 732: printed 'Pullen Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 83: printed 'Apel Hiram', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 732)",
+     "value": "As Edwards' 1871 directory prints it (p. 83)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "300 Hubbard",
+     "value": "187 N. Curtis",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Blacksmith",
+     "value": "Plumber",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 55 Franklin",
+     "value": "Chapin & Foss's lumber yard",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 732",
-     "claim": "Pullen Thomas, blacksmith, r. 300 Hubbard"
+     "locator": "p. 83",
+     "claim": "Apel Hiram, plumber, r. 187 N. Curtis"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Pullen, blacksmith, living at 300 Hubbard (p. 732). He was born about 1840 in New York and came to Chicago about 1852. He works as a blacksmith, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 55 Franklin. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Hiram Apel, plumber, living at 187 N. Curtis (p. 83). He was born about 1840 in New York and came to Chicago about 1852. He works as a plumber, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at Chapin & Foss's lumber yard. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_02_005_2",
-   "name": "Martha Pullen",
+   "name": "Martha Apel",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in New York and came to Chicago about 1852. She keeps house for her husband Thomas and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1844 in New York and came to Chicago about 1852. She keeps house for her husband Hiram and their family in the city's outer streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_02_005_3",
-   "name": "Lucy Pullen",
+   "name": "Lucy Apel",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_city_02_005_4",
-   "name": "Walter Pullen",
+   "name": "Walter Apel",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_city_02_005_5",
-   "name": "Martha Pullen",
+   "name": "Martha Apel",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

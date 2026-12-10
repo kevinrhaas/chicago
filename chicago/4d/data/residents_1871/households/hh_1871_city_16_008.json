@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_16_008",
  "scene": "1871",
- "name": "The Burke household at 184 23d",
+ "name": "The Conway household at 203 26th",
  "head": "hh_1871_city_16_008_1",
  "division": "city_16",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0789_016_n_02",
+   "place_or_structure_id": "context1871_core_0787_016_n_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Dennis Burke at 184 23d (p. 165); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Conway at 203 26th (p. 221); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 165",
-   "claim": "The head of the household as the alphabetical directory prints them: Burke Dennis, butcher, r. 184 23d. The rest of the household is reconstructed."
+   "locator": "p. 221",
+   "claim": "The head of the household as the alphabetical directory prints them: Conway Patrick, blacksmith, r. 203 26th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_16_008_1",
-   "name": "Dennis Burke",
+   "name": "Patrick Conway",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "butcher",
+    "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 165."
+    "note": "As Edwards' 1871 directory prints the calling, p. 221."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 165: printed 'Burke Dennis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 221: printed 'Conway Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 165)",
+     "value": "As Edwards' 1871 directory prints it (p. 221)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "184 23d",
+     "value": "203 26th",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Butcher",
+     "value": "Blacksmith",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A meat market at 551 S. Canal",
+     "value": "A manufacturer's shop at 401 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 165",
-     "claim": "Burke Dennis, butcher, r. 184 23d"
+     "locator": "p. 221",
+     "claim": "Conway Patrick, blacksmith, r. 203 26th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Dennis Burke, butcher, living at 184 23d (p. 165). He was born about 1836 in County Waterford, Ireland and came to Chicago about 1865. He works as a butcher, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a meat market at 551 S. Canal. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Conway, blacksmith, living at 203 26th (p. 221). He was born about 1836 in County Waterford, Ireland and came to Chicago about 1865. He works as a blacksmith, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 401 Clark. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_008_2",
-   "name": "Mary Ann Burke",
+   "name": "Mary Ann Conway",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in County Waterford, Ireland and came to Chicago about 1865. She keeps house for her husband Dennis and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1841 in County Waterford, Ireland and came to Chicago about 1865. She keeps house for her husband Patrick and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_008_3",
-   "name": "Delia Burke",
+   "name": "Delia Conway",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_city_16_008_4",
-   "name": "Kate Burke",
+   "name": "Kate Conway",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_city_16_008_5",
-   "name": "Bernard Burke",
+   "name": "Bernard Conway",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -67,6 +67,9 @@ const { GOVERNOR } = await import('../renderers/web/js/frame-governor.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+// T-4115: the rooms drawn from the materials library, and its glass
+const S = await import('../interiors/lib/surfaces.mjs');
+const surfaceManifest = read('assets/textures/interiors_cc0/manifest.json');
 const text = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const lamps = read('interiors/light/lamps.json');
 const kit = read('data/context/1871/kit.json');
@@ -172,6 +175,11 @@ test("light.mjs's street and finishes are the page's own", () => {
   assert.match(w, /renderer\.toneMapping = THREE\.ACESFilmicToneMapping;/, 'the street tone-maps with ACES Filmic, which light.mjs ports');
   const finish = ie.match(/const FINISH = \{([\s\S]*?)\};/)[1];
   for (const [, k, v] of finish.matchAll(/(\w+): (0x[0-9a-f]+)/g)) assert.equal(L.FINISH_SRGB[k], Number(v), `finish ${k}`);
+  // T-4115: the flat finishes are the library's measured means (the bake's bounce is the page's surfaces)
+  for (const [k, h] of Object.entries(L.FINISH_SRGB)) {
+    const rgb = surfaceManifest.materials[S.materialOf(surfaceManifest, k)].measured.mean_linear_rgb;
+    assert.deepEqual(rgb.map((c) => Math.round(255 * L.linearToSrgb(c))), [(h >> 16) & 255, (h >> 8) & 255, h & 255], `finish ${k} is its layer's mean`);
+  }
   assert.equal(Number(ie.match(/opacity: ([\d.]+)/)[1]), L.GLASS_OPACITY);
   // light.mjs's tone mapper is three's: the same answer as the vendored chunk's maths, read off its text
   const chunk = THREE.ShaderChunk.tonemapping_pars_fragment;
@@ -380,6 +388,8 @@ test('no clipped blacks or blown windows at the critic anchors, at five hours of
   const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
   while (!bake.step());
   const glassAlb = L.hexLinear(0xcfe2dc);
+  // T-4115: the street through the pane is tinted (surfaces.mjs glassTint: no channel above 1)
+  const tint = S.glassTint(surfaceManifest);
   const roomOf = new Map(slice.plan.rooms.map((r, i) => [r.id, i]));
   const graph = C.cellGraph(slice.plan);
   for (const hh of HOURS) {
@@ -414,7 +424,7 @@ test('no clipped blacks or blown windows at the critic anchors, at five hours of
           if (hit.cls === 'glass') {
             glass = true;
             const out = L.outsideLook({ ...day, keyPlan }, d[1], hit.n);
-            rad = out.map((o, c) => (1 - L.GLASS_OPACITY) * o + L.GLASS_OPACITY * glassAlb[c] * E[c] / Math.PI);
+            rad = out.map((o, c) => (1 - L.GLASS_OPACITY) * tint[c] * o + L.GLASS_OPACITY * glassAlb[c] * E[c] / Math.PI);
           } else {
             const alb = L.ALBEDO[hit.cls] ?? L.ALBEDO.lime_plaster;
             const sunE = [0, 0, 0];

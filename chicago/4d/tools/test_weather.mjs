@@ -41,6 +41,13 @@ test('the fire night is dry in a south-west gale, and the rain comes at eleven o
   assert.equal(rain.precip, 'rain'); assert(rain.falling); assert.equal(rain.cloud, 'overcast');
   assert.equal(decideWeather({ date: '1871-10-10', hhmm: '06:00' }).basis, 'climate', 'over by first light');
   assert.equal(recordAt('1871-10-01', '12:00').id, 'drought-1871');
+  // T-4117: 1871's summer view (15 July) is in the dry stretch before the fire.
+  for (const hhmm of ['06:00', '09:15', '15:00', '22:00']) {
+    const w = decideWeather({ date: '1871-07-15', hhmm });
+    assert.equal(w.basis, 'record'); assert.equal(w.precip, 'none', `1871-07-15 ${hhmm}`);
+  }
+  assert.equal(recordAt('1871-09-20', '12:00').id, 'dry-september-1871');
+  assert.equal(recordAt('1871-09-15', '12:00'), null, 'a wet September day is left to the climate');
   assert.equal(recordAt('1835-07-01', '12:30'), null);
 });
 

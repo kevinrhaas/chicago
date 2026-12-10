@@ -24,7 +24,8 @@ const VIADUCT_ORDER=10.5;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
 import { buildFronts, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
-import { planSigns, paintSigns, matchFronts, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
+import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
+import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity } from './city-weather-1871.js';
@@ -944,6 +945,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3947: the river lots are kit rows like any other (the same templates, burning with the city).
   for (const b of riverDoc?.buildings ?? []) wallRows.push({...b});
   out.census.riverLots=riverDoc?.buildings?.length ?? 0;
+  // T-3553: the docks' goods and drays, for the people to keep out of (town-1871.js standingThings1871).
+  out.riverProps=riverDoc?.props ?? null;
   const lotFootprints=[];
   for (const row of wallRows) {
     const name = enumValue('kit', value(row, 'kit'));
@@ -1323,6 +1326,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.apronTriangles=apronMeshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   // T-3686: full detail within the jaunt stops' rings (city-fronts.js).
   let fronts=null;
+  let closeups=null;
   // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
   let farSigns=null;
   let directoryFrames=[];
@@ -1346,7 +1350,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (rings.directory_fronts) {
       try {
         const ringsBase=new URL(doc.detail_rings,dataBase);
-        const [directory,crosswalk,catalog,blockNames]=await Promise.all([
+        const [directory,crosswalk,catalog,blockNames,storefrontNames]=await Promise.all([
           json(new URL(rings.directory_fronts,ringsBase)),
           rings.business_placements ? json(new URL(rings.business_placements,ringsBase)).catch(error=>{
             problems.push(`1871 business placement evidence: ${error.message}`);
@@ -1360,8 +1364,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           rings.block_names ? json(new URL(rings.block_names,ringsBase)).catch(error=>{
             problems.push(`1871 block names: ${error.message}`);
             return null;
+          }) : null,
+          // T-4120: the classified list's proprietors for fronts the directory_fronts firms leave unnamed
+          rings.storefront_names ? json(new URL(rings.storefront_names,ringsBase)).catch(error=>{
+            problems.push(`1871 storefront names: ${error.message}`);
+            return null;
           }) : null
         ]);
+        out.census.storefrontFaceFirms=joinStorefrontNames(directory,storefrontNames);
         out.businessCatalog=catalog;
         out.businessPlacements=crosswalk;
         const annotations=new Map((catalog?.firms ?? []).filter(f=>f.name_note || f.research?.modeled_structure_id).map(f=>[f.id,f]));
@@ -1418,6 +1428,18 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt});
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
+    // T-4120: the boards nearest the eye lettered again at the screen's own density (sign-closeups-1871.js)
+    if (signs && (typeof location==='undefined' || new URLSearchParams(location.search).get('signCloseups')!=='0')) {
+      try {
+        const signMeshes=[...fronts.meshes.filter(m=>m.userData.signRanges?.length),...(farSigns?.meshes ?? [])];
+        closeups=createSignCloseups({detail,sources:()=>signMeshes,makeMaterial:map=>{
+          const material=new THREE.MeshStandardMaterial({map,alphaTest:.5,roughness:.85,metalness:0,name:'context-1871-sign-closeups'});
+          confidence?.patch(material); return material;
+        }});
+        group.add(closeups.uploader);
+        out.census.signCloseups=closeups.census;
+      } catch (error) { problems.push(`1871 sign close-ups: ${error.message}`); closeups=null; }
+    }
     const businessFronts=new Map();
     for (const frame of directoryFrames) {
       const id=frame.r.id, near=fronts.signPlans?.get(id), far=farSigns?.plans?.get(id);
@@ -1522,6 +1544,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       }
       if (out.census.farSigns) out.census.farSigns.visible=boards;
     }
+    if (closeups) { try { closeups.update(camera); } catch (error) { problems.push(`1871 sign close-ups: ${error.message}`); closeups.dispose(); closeups=null; } }
     out.census.detailVisibleTriangles=detailTriangles; out.census.detailVisibleMeshes=detailMeshes;
     out.census.visibleTriangles=activeTriangles; out.census.visibleMeshes=activeMeshes;
     out.census.visibleBuildings=activeBuildings; out.census.nearTiles=nearTiles; out.census.farTiles=farTiles;
@@ -1608,6 +1631,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   let disposed=false;
   out.dispose=()=>{
     if (disposed) return; disposed=true;
+    closeups?.dispose(); closeups=null;
     for (const mesh of meshes) mesh.dispose?.();
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();

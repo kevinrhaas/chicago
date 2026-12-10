@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_036",
  "scene": "1871",
- "name": "Joseph P. Henrotin's lodging at 191 N. LaSalle",
+ "name": "Joseph Gill's lodging at 249 N. Market",
  "head": "hh_1871_north_clark_036_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0141_009_n_06",
+   "place_or_structure_id": "context1871_core_0142_015_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph P. Henrotin at 191 N. LaSalle (p. 422); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Gill at 249 N. Market (p. 356); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 422",
-   "claim": "The head of the household as the alphabetical directory prints them: Henrotin Joseph P., physician, r. 191 N. LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 356",
+   "claim": "The head of the household as the alphabetical directory prints them: Gill Joseph, laborer, r. 249 N. Market. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_036_1",
-   "name": "Joseph P. Henrotin",
+   "name": "Joseph Gill",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "physician",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 422."
+    "note": "As Edwards' 1871 directory prints the calling, p. 356."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,17 +76,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 422: printed 'Henrotin Joseph P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 356: printed 'Gill Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 422)",
+     "value": "As Edwards' 1871 directory prints it (p. 356)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "191 N. LaSalle",
+     "value": "249 N. Market",
      "grade": "attested"
     },
     {
@@ -96,7 +96,7 @@
     },
     {
      "label": "Calling",
-     "value": "Physician",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A wholesale grocer's on Franklin Street",
+     "value": "A brick building going up on the North Side near the Water Works",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 422",
-     "claim": "Henrotin Joseph P., physician, r. 191 N. LaSalle"
+     "locator": "p. 356",
+     "claim": "Gill Joseph, laborer, r. 249 N. Market"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph P. Henrotin, physician, living at 191 N. LaSalle (p. 422). He was born about 1836 in New York. He works as a physician, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a wholesale grocer's on Franklin Street. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Joseph Gill, laborer, living at 249 N. Market (p. 356). He was born about 1836 in New York. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a brick building going up on the North Side near the Water Works. The family's church is Second Presbyterian."
     ]
    }
   }

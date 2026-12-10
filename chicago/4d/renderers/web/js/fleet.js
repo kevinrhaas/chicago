@@ -155,7 +155,7 @@ function toEnu(p, x, z) {
 export function createFleet({
   doc, terrain = null, confidence = null, problems = [], detail = 'full', coarse = false,
   hour = () => null, season = () => 'summer', fire = () => null,
-  city = () => null, people = () => null, pilot = () => null,
+  city = () => null, people = () => null, pilot = () => null, rail = () => null,
 } = {}, out) {
   const group = out.group;
   group.name = 'fleet-1871';
@@ -193,7 +193,7 @@ export function createFleet({
   out.census.vessels = vessels.length;
   /* ---------------------------------------------------------------- the helm (fleet-helm.js) */
   // routeAt is a hoisted function below.
-  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people,
+  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people, rail,
     confidence, problems, season });
   helm.setPilot(pilot);
   group.add(helm.group);

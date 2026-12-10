@@ -1,0 +1,44 @@
+{
+  "id": "bottle_glass",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "green bottle glass: bottles and drinking glasses, its tint deep and its surface rippled",
+  "tile_m": [
+    0.2,
+    0.2
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "bottle_glass",
+    "seed": 4115021,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "bottle_glass_basecolor.jpg",
+      "bytes": 13698,
+      "sha256": "821fff5b5847c1f1db3bab444ec91c99e92a9f348adef81e8f732093fde1b505"
+    },
+    "normal_gl": {
+      "file": "bottle_glass_normal_gl.jpg",
+      "bytes": 10801,
+      "sha256": "d3916b54fbba6da59d9cd1156520e1fd5fb440856e965cdb2ebbb9fe707b6eeb"
+    },
+    "roughness": {
+      "file": "bottle_glass_roughness.jpg",
+      "bytes": 5711,
+      "sha256": "be8d0e24752d0f3d1eb93d718aed88fbc0735979ed4b19016d01e6d7c1aeadd8"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

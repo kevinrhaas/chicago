@@ -49,7 +49,7 @@ export const ktx2State = { enabled: false, reason: 'not initialised', dropTopMip
 export function sheetGpuBytes(tex) {
   if (tex.isCompressedTexture) return (tex.mipmaps ?? []).reduce((s, m) => s + (m.data?.byteLength ?? 0), 0);
   const img = tex.image;
-  return Math.round((img?.width ?? 0) * (img?.height ?? 0) * 4 * 4 / 3);
+  return Math.round((img?.width ?? 0) * (img?.height ?? 0) * (img?.depth ?? 1) * 4 * 4 / 3);   // T-4115: an array's layers
 }
 
 /** Does this GPU expose any block format the Basis transcoder can target? */
@@ -199,7 +199,8 @@ function dropTop(tex) {
   if (!dropTopMip || tex.userData?.ktx2DroppedMip0 || !(tex.mipmaps?.length > 1)) return tex;
   tex.mipmaps = tex.mipmaps.slice(1);
   const { width, height } = tex.mipmaps[0];
-  tex.image = { width, height, depth: 1 };
+  // T-4115: an array texture (the interiors' material layers) keeps its layers
+  tex.image = { width, height, depth: tex.image?.depth ?? 1 };
   tex.userData.ktx2DroppedMip0 = true;
   return tex;
 }

@@ -11,6 +11,8 @@
 //     in the town and recompile them all;
 //   - their specular light is read from the room's box-projected reflection probe, blended
 //     toward the diffuse light as the finish roughens.
+// A material surfaced from the materials library (surfaces.mjs, T-4115) keeps its patch, which runs
+// first: the light is read with the relief's normal, so the probe's reflection follows it.
 // The tone mapper is the street's (renderer.toneMapping, ACES Filmic) and the exposure the
 // street's eased by world.js setIndoor; nothing here keeps a tone mapper or a LUT of its own.
 //
@@ -146,8 +148,12 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     m.name = `${base.name}_lit${sun ? '_sun' : ''}`;
     const u = sun ? { ...uniforms, uIPSunDir: { value: new THREE.Vector3(0, 1, 0) }, uIPSunE: { value: new THREE.Vector3() } } : uniforms;
     m.userData.ipUniforms = u;
-    m.onBeforeCompile = (shader) => patchShader(shader, u, { sun });
-    m.customProgramCacheKey = () => (sun ? SUN_KEY : LIT_KEY);
+    // T-4115: a surfaced material (surfaces.mjs: the library's layer) keeps its patch, first;
+    // clone() copies neither it nor the program key
+    const surface = base.interiorSurface ?? null;
+    if (surface) m.interiorSurface = surface;
+    m.onBeforeCompile = (shader) => { surface?.patch(shader); patchShader(shader, u, { sun }); };
+    m.customProgramCacheKey = () => (sun ? SUN_KEY : LIT_KEY) + (surface ? `+${surface.key}` : '');
     if (sun) {
       m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4;
       m.depthWrite = false;

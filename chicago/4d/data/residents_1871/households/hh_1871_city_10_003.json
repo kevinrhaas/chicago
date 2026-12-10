@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_10_003",
  "scene": "1871",
- "name": "The Benz household at 264 W. Chicago av.",
+ "name": "The Alexander household at 53 Augusta",
  "head": "hh_1871_city_10_003_1",
  "division": "city_10",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0652_020_n_01",
+   "place_or_structure_id": "context1871_core_0427_002_n_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Christopher Benz at 264 W. Chicago av. (p. 116); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Alexander at 53 Augusta (p. 73); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 116",
-   "claim": "The head of the household as the alphabetical directory prints them: Benz Christopher, blkr-mith, r. 264 W. Chicago av.. The rest of the household is reconstructed."
+   "locator": "p. 73",
+   "claim": "The head of the household as the alphabetical directory prints them: Alexander William, electrotyper, r. 53 Augusta. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_10_003_1",
-   "name": "Christopher Benz",
+   "name": "William Alexander",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,17 +70,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 116: printed 'Benz Christopher', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 73: printed 'Alexander William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 116)",
+     "value": "As Edwards' 1871 directory prints it (p. 73)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "264 W. Chicago av.",
+     "value": "53 Augusta",
      "grade": "attested"
     },
     {
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 116",
-     "claim": "Benz Christopher, blkr-mith, r. 264 W. Chicago av."
+     "locator": "p. 73",
+     "claim": "Alexander William, electrotyper, r. 53 Augusta"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Christopher Benz living at 264 W. Chicago av. (p. 116). He was born about 1845 in Pennsylvania. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Alexander living at 53 Augusta (p. 73). He was born about 1845 in Pennsylvania. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_10_003_2",
-   "name": "Anna Benz",
+   "name": "Anna Alexander",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Pennsylvania. She keeps house for her husband Christopher and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1846 in Pennsylvania. She keeps house for her husband William and their family in the city's outer streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_10_003_3",
-   "name": "George Benz",
+   "name": "George Alexander",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

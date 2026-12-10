@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_07_001",
  "scene": "1871",
- "name": "The Mclntire household at 165 Division",
+ "name": "The Head household at rear 488 N. Dearborn",
  "head": "hh_1871_city_07_001_1",
  "division": "city_07",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0061_006_n_11",
+   "place_or_structure_id": "context1871_core_0328_000_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Dennis Mclntire at 165 Division (p. 586); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Head at rear 488 N. Dearborn (p. 414); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 586",
-   "claim": "The head of the household as the alphabetical directory prints them: Mclntire Dennis, laborer, r. 165 Division. The rest of the household is reconstructed."
+   "locator": "p. 414",
+   "claim": "The head of the household as the alphabetical directory prints them: Head Michael, shoemaker, r. rear 488 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_07_001_1",
-   "name": "Dennis Mclntire",
+   "name": "Michael Head",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "shoemaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 586."
+    "note": "As Edwards' 1871 directory prints the calling, p. 414."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 586: printed 'Mclntire Dennis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 414: printed 'Head Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 586)",
+     "value": "As Edwards' 1871 directory prints it (p. 414)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "165 Division",
+     "value": "rear 488 N. Dearborn",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Shoemaker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A yard at 93 N. Sangamon",
+     "value": "Works at 14 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 586",
-     "claim": "Mclntire Dennis, laborer, r. 165 Division"
+     "locator": "p. 414",
+     "claim": "Head Michael, shoemaker, r. rear 488 N. Dearborn"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Dennis Mclntire, laborer, living at 165 Division (p. 586). He was born about 1834 in County Tipperary, Ireland and came to Chicago about 1861. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a yard at 93 N. Sangamon. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Head, shoemaker, living at rear 488 N. Dearborn (p. 414). He was born about 1834 in County Tipperary, Ireland and came to Chicago about 1861. He works as a shoemaker, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at works at 14 5th av.. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_07_001_2",
-   "name": "Julia Mclntire",
+   "name": "Julia Head",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in County Tipperary, Ireland and came to Chicago about 1861. She keeps house for her husband Dennis and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1838 in County Tipperary, Ireland and came to Chicago about 1861. She keeps house for her husband Michael and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   }

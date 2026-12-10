@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_006",
  "scene": "1871",
- "name": "The Thompson household at N. Morgan",
+ "name": "The Hansen household at N. Desplaines",
  "head": "hh_1871_west_madison_006_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0537_005_n_04",
+   "place_or_structure_id": "context1871_core_0136_006_n_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Ole Thompson at N. Morgan (p. 886); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Herman Hansen at N. Desplaines (p. 398); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 886",
-   "claim": "The head of the household as the alphabetical directory prints them: Thompson Ole, carpctnter, r. N. Morgan. The rest of the household is reconstructed."
+   "locator": "p. 398",
+   "claim": "The head of the household as the alphabetical directory prints them: Hansen Herman, litho.frapher, r. N. Desplaines. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_006_1",
-   "name": "Ole Thompson",
+   "name": "Herman Hansen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 886: printed 'Thompson Ole', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 398: printed 'Hansen Herman', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 886)",
+     "value": "As Edwards' 1871 directory prints it (p. 398)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "N. Morgan",
+     "value": "N. Desplaines",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 886",
-     "claim": "Thompson Ole, carpctnter, r. N. Morgan"
+     "locator": "p. 398",
+     "claim": "Hansen Herman, litho.frapher, r. N. Desplaines"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Ole Thompson living at N. Morgan (p. 886). He was born about 1822 in Norway and came to Chicago about 1858. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Herman Hansen living at N. Desplaines (p. 398). He was born about 1822 in Norway and came to Chicago about 1858. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_006_2",
-   "name": "Bertha Thompson",
+   "name": "Bertha Hansen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1823 in Norway and came to Chicago about 1858. She keeps house for her husband Ole and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
+     "She was born about 1823 in Norway and came to Chicago about 1858. She keeps house for her husband Herman and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_006_3",
-   "name": "Peter Thompson",
+   "name": "Peter Hansen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_west_madison_006_4",
-   "name": "Maria Thompson",
+   "name": "Maria Hansen",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_west_madison_006_5",
-   "name": "Gunhild Thompson",
+   "name": "Gunhild Hansen",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_097",
  "scene": "1871",
- "name": "The Gade household at 239 Rush",
+ "name": "The Taylor household at 359 N. Dearborn",
  "head": "hh_1871_north_clark_097_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0167_012_n_04",
+   "place_or_structure_id": "context1871_core_0135_017_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Gade at 239 Rush (p. 342); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank C. Taylor at 359 N. Dearborn (p. 877); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 342",
-   "claim": "The head of the household as the alphabetical directory prints them: Gade William, tailor, r. 239 Rush. The rest of the household is reconstructed."
+   "locator": "p. 877",
+   "claim": "The head of the household as the alphabetical directory prints them: Taylor Frank C., (Taylor & Wriglil), r. 359 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_097_1",
-   "name": "William Gade",
+   "name": "Frank C. Taylor",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,12 +52,6 @@
     "high": 53,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "tailor",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 342."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,28 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 342: printed 'Gade William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 877: printed 'Taylor Frank C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 342)",
+     "value": "As Edwards' 1871 directory prints it (p. 877)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "239 Rush",
+     "value": "359 N. Dearborn",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Tailor",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -116,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 275 N. Wells",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 342",
-     "claim": "Gade William, tailor, r. 239 Rush"
+     "locator": "p. 877",
+     "claim": "Taylor Frank C., (Taylor & Wriglil), r. 359 N. Dearborn"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Gade, tailor, living at 239 Rush (p. 342). He was born about 1818 in Indiana. He works as a tailor, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a smithy at 275 N. Wells. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Frank C. Taylor living at 359 N. Dearborn (p. 877). He was born about 1818 in Indiana. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_097_2",
-   "name": "Jane Gade",
+   "name": "Jane Taylor",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Indiana. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1822 in Indiana. She keeps house for her husband Frank and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_097_3",
-   "name": "Anna Gade",
+   "name": "Anna Taylor",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

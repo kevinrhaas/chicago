@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_025",
  "scene": "1871",
- "name": "The Schreiber household at 95 S. Canal",
+ "name": "The Kuhn household at S. Canal",
  "head": "hh_1871_canal_street_025_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_065_s_r04",
+   "place_or_structure_id": "context1871_core_0176_066_s_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Schreiber at 95 S. Canal (p. 800); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frederick W. Kuhn at S. Canal (p. 525); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 800",
-   "claim": "The head of the household as the alphabetical directory prints them: Schreiber Charles, (Ehrichs & Schreiber), r. 95 S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 525",
+   "claim": "The head of the household as the alphabetical directory prints them: Kuhn Frederick W., saddlery hardware, r. S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_025_1",
-   "name": "Charles Schreiber",
+   "name": "Frederick W. Kuhn",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 800: printed 'Schreiber Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 525: printed 'Kuhn Frederick W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 800)",
+     "value": "As Edwards' 1871 directory prints it (p. 525)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "95 S. Canal",
+     "value": "S. Canal",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 39 W. Lake",
+     "value": "A hardware and stove store at 141 W. Harrison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 800",
-     "claim": "Schreiber Charles, (Ehrichs & Schreiber), r. 95 S. Canal"
+     "locator": "p. 525",
+     "claim": "Kuhn Frederick W., saddlery hardware, r. S. Canal"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Schreiber living at 95 S. Canal (p. 800). He was born about 1830 in Holstein and came to Chicago about 1860. On a working day he leaves home in the morning for work at an office at 39 W. Lake. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frederick W. Kuhn living at S. Canal (p. 525). He was born about 1830 in Holstein and came to Chicago about 1860. On a working day he leaves home in the morning for work at a hardware and stove store at 141 W. Harrison. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_025_2",
-   "name": "Christina Schreiber",
+   "name": "Christina Kuhn",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Holstein and came to Chicago about 1860. She keeps house for her husband Charles and their family on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "She was born about 1834 in Holstein and came to Chicago about 1860. She keeps house for her husband Frederick and their family on the West Side by the river, near Canal Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_025_3",
-   "name": "Anna Schreiber",
+   "name": "Anna Kuhn",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

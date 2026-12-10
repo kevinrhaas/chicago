@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_003",
  "scene": "1871",
- "name": "Christopher Metz's lodging at Adams",
+ "name": "Jacob J. Schaaf's lodging at 157 Adams",
  "head": "hh_1871_state_madison_003_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_021_s_r04",
+   "place_or_structure_id": "context1871_core_0040_022_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Christopher Metz at Adams (p. 623); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob J. Schaaf at 157 Adams (p. 787); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 623",
-   "claim": "The head of the household as the alphabetical directory prints them: Metz Christopher, hardware, 433 Stale, r. Adams. The rest of the household is reconstructed."
+   "locator": "p. 787",
+   "claim": "The head of the household as the alphabetical directory prints them: Schaaf Jacob J., millinery goods, 109 Lake, r. 157 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_003_1",
-   "name": "Christopher Metz",
+   "name": "Jacob J. Schaaf",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 35,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "hardware",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 623."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 623: printed 'Metz Christopher', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 787: printed 'Schaaf Jacob J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 623)",
+     "value": "As Edwards' 1871 directory prints it (p. 787)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Adams",
+     "value": "157 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Hardware",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "433 State",
+     "value": "109 Lake",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 623",
-     "claim": "Metz Christopher, hardware, 433 Stale, r. Adams"
+     "locator": "p. 787",
+     "claim": "Schaaf Jacob J., millinery goods, 109 Lake, r. 157 Adams"
     }
    ],
    "history": {
@@ -138,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Christopher Metz, hardware, living at Adams (p. 623). He was born about 1836 in Hanover and came to Chicago about 1861. He works as a hardware, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at 433 State (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob J. Schaaf living at 157 Adams (p. 787). He was born about 1836 in Hanover and came to Chicago about 1861. On a working day he leaves home in the morning for work at 109 Lake (the directory prints it). The family's church is St. Michael's."
     ]
    }
   }

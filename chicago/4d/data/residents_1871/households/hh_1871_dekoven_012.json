@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_012",
  "scene": "1871",
- "name": "The Croak household at 420 W. 12th",
+ "name": "The Novak household at 455 S. Canal",
  "head": "hh_1871_dekoven_012_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0241_010_s_07",
+   "place_or_structure_id": "context1871_core_0176_030_s_r19",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Richard Croak at 420 W. 12th (p. 234); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Novak at 455 S. Canal (p. 674); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 234",
-   "claim": "The head of the household as the alphabetical directory prints them: Croak Richard, laborer, r. 420 W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 674",
+   "claim": "The head of the household as the alphabetical directory prints them: Novak Frank, laborer, r. 455 S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_012_1",
-   "name": "Richard Croak",
+   "name": "Frank Novak",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 234."
+    "note": "As Edwards' 1871 directory prints the calling, p. 674."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 234: printed 'Croak Richard', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 674: printed 'Novak Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 234)",
+     "value": "As Edwards' 1871 directory prints it (p. 674)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "420 W. 12th",
+     "value": "455 S. Canal",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 234",
-     "claim": "Croak Richard, laborer, r. 420 W. 12th"
+     "locator": "p. 674",
+     "claim": "Novak Frank, laborer, r. 455 S. Canal"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Richard Croak, laborer, living at 420 W. 12th (p. 234). He was born about 1822 in Bohemia and came to Chicago about 1860. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a brick building going up on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints Frank Novak, laborer, living at 455 S. Canal (p. 674). He was born about 1822 in Bohemia and came to Chicago about 1860. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a brick building going up on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_012_2",
-   "name": "Terezie Croak",
+   "name": "Terezie Novak",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Bohemia and came to Chicago about 1860. She keeps house for her husband Richard and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
+     "She was born about 1827 in Bohemia and came to Chicago about 1860. She keeps house for her husband Frank and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_012_3",
-   "name": "Karel Croak",
+   "name": "Karel Novak",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_dekoven_012_4",
-   "name": "Jakub Croak",
+   "name": "Jakub Novak",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

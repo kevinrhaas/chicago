@@ -1,0 +1,44 @@
+{
+  "id": "glass",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "crown and cylinder window glass, its faint green tint and the dirt and smears on it",
+  "tile_m": [
+    0.6,
+    0.6
+  ],
+  "group": "room",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "glass",
+    "seed": 4115000,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 1024 px sRGB",
+    "normal_gl": "from the painted height, 1024 px linear",
+    "roughness": "painted, 512 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "glass_basecolor.jpg",
+      "bytes": 13094,
+      "sha256": "e4ebef772ed49606379ad93d7a92cb858bbccfb0acdc96b4913950a7742799be"
+    },
+    "normal_gl": {
+      "file": "glass_normal_gl.jpg",
+      "bytes": 60280,
+      "sha256": "06f0fc60158ffa07fe48b75853e96802bd52b633dbcc22553756fc360583a8f6"
+    },
+    "roughness": {
+      "file": "glass_roughness.jpg",
+      "bytes": 3762,
+      "sha256": "671e2ef5f8e22e4ac604c707f326ff9cb448a80e46b87807924217900c890192"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

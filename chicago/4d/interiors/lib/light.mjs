@@ -92,13 +92,14 @@ const FAR_PANE = 1.5;
 export const FACADE_ALBEDO = 0.6;
 
 /**
- * The rooms' finishes' reflectance (linear), from the flat colours the page draws them in
- * (interior-entry.js FINISH, sRGB) until T-4063's textures are bound. tools/test_interiors_light.mjs
- * holds the two tables to each other.
+ * The rooms' finishes' reflectance (linear): T-4115 draws them from the materials library
+ * (surfaces.mjs), and these are its layers' measured means (assets/textures/interiors_cc0/
+ * manifest.json `mean_linear_rgb`, as sRGB; `textile` is linen), as interior-entry.js FINISH,
+ * which tools/test_interiors_light.mjs holds to this table and the manifest.
  */
 export const FINISH_SRGB = {
-  pine_boards: 0xb48d5c, lime_plaster: 0xe2dccd, wallpaper_ground: 0xb5a98f, grained_wood: 0x6e4c30,
-  brick: 0x9a5c46, cast_iron: 0xcac6bc, textile: 0xc8ba9a,
+  pine_boards: 0xaa7c54, lime_plaster: 0xd8d3d0, wallpaper_ground: 0x9e8c78, grained_wood: 0x67301b,
+  brick: 0x8b6957, cast_iron: 0xd5d5d5, textile: 0xc5b79c,
 };
 export const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 export const linearToSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);

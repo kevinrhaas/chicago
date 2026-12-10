@@ -25,7 +25,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
 }`)}`, import.meta.url);
 
 const THREE = await import('three');
-const { createUseOutline, outlineMode, outlineRoots, outlineMeshes, lineWidthFor, acrossOf, MAX_PARTS, HULL_MIN_SHARE } =
+const { createUseOutline, outlineMode, outlineRoots, outlineMeshes, lineWidthFor, acrossOf, MAX_PARTS, HULL_MIN_SHARE, personOutlined } =
   await import('../renderers/web/js/use-outline.js');
 
 const scene = new THREE.Scene();
@@ -203,6 +203,18 @@ const nearbyPeople = html.slice(html.indexOf('<h4>Nearby people</h4>'), html.ind
 assert.match(html.slice(html.lastIndexOf('data-set-pane=', html.indexOf('<h4>Nearby people</h4>')), html.indexOf('<h4>Nearby people</h4>')), /"display"/);
 assert.match(nearbyPeople, /<input type="checkbox" id="s-use-outline">/, 'Settings › Display › Nearby people carries the switch');
 assert.equal((html.match(/id="s-use-outline"/g) ?? []).length, 1);
+// Kevin 2026-12-09 (1871: name cards and Outline what you can use both off, Show who you picked
+// "Their name card", and a picked man still drawn with the rim): a person is outlined only where
+// the pick mark says outline, or a card mark falls back to it while Outline what you can use is on.
+assert.equal(personOutlined({ pickMark: 'card', nameCards: false, useOutline: false }), false, "Kevin's settings: no outline");
+assert.equal(personOutlined({ pickMark: 'card', nameCards: true, useOutline: true }), false, 'the card marks the pick');
+assert.equal(personOutlined({ pickMark: 'card', nameCards: false, useOutline: true }), true, 'no cards to mark: outline, while outlines are on');
+assert.equal(personOutlined({ pickMark: 'card', nameCards: false }), true, 'useOutline defaults on');
+assert.equal(personOutlined({ pickMark: 'person', useOutline: false }), true, 'an outline chosen as the pick mark is drawn');
+assert.equal(personOutlined({ pickMark: 'both', nameCards: false, useOutline: false }), true);
+assert.equal(personOutlined({ pickMark: 'none', nameCards: false, useOutline: true }), false, 'no pick mark: none');
+assert.equal(personOutlined({}), false, 'defaults: the name card');
+assert.match(read('js/main.js'), /const outlinePerson = \(\) => personOutlined\(hud\.settings\);/);
 // The Dark Mod is credited for the technique.
 assert.match(read('js/use-outline.js'), /FrobOutlineStage\.cpp/);
 

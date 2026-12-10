@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_095",
  "scene": "1871",
- "name": "The Rowland household at 96 Ohio",
+ "name": "The Riley household at 156 Indiana",
  "head": "hh_1871_north_clark_095_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0155_048_n_07",
+   "place_or_structure_id": "context1871_core_0098_004_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Marv Rowland at 96 Ohio (p. 772); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Elizabeth Riley at 156 Indiana (p. 756); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 772",
-   "claim": "The head of the household as the alphabetical directory prints them: Rowland Marv Miss, no calling printed, r. 96 Ohio. The rest of the household is reconstructed."
+   "locator": "p. 756",
+   "claim": "The head of the household as the alphabetical directory prints them: Riley Elizabeth Mrs, no calling printed, r. 156 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_095_1",
-   "name": "Marv Rowland",
+   "name": "Mrs. Elizabeth Riley",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 772: printed 'Rowland Marv Miss', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 756: printed 'Riley Elizabeth Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 772)",
+     "value": "As Edwards' 1871 directory prints it (p. 756)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "96 Ohio",
+     "value": "156 Indiana",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 772",
-     "claim": "Rowland Marv Miss, no calling printed, r. 96 Ohio"
+     "locator": "p. 756",
+     "claim": "Riley Elizabeth Mrs, no calling printed, r. 156 Indiana"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Marv Rowland living at 96 Ohio (p. 772). She was born about 1826 in Wales and came to Chicago about 1854. The family's church is St. James's."
+     "Edwards' 1871 directory prints Mrs. Elizabeth Riley living at 156 Indiana (p. 756). She was born about 1826 in Wales and came to Chicago about 1854. The family's church is St. James's."
     ]
    }
   }

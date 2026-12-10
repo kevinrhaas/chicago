@@ -13,10 +13,12 @@ import './strings/arrival.js';
 const SORT_KEY = 'chicago4d.goto.sort';
 const sortStore = (() => { try { return globalThis.sessionStorage ?? null; } catch { return null; } })();
 
-/** Go to's filters (T-2632, DESIGN §07): All, then Places · People · Shops & work ·
- *  Viewpoints. A kind the scene has none of is not offered. Corners stay in All's search. */
-export const GO_TO_KINDS = [['all', 'All'], ['structure', 'Places'], ['person', 'People'],
-  ['business', 'Shops & work'], ['anchor', 'Views'], ['photo', 'Photos']];
+/** Go to's filters (T-2632, DESIGN §07): All, then Places · Stops · People · Businesses ·
+ *  Viewpoints. A kind the scene has none of is not offered. Corners stay in All's search.
+ *  T-4118 (Kevin, 2026-12-09): Stops, every transit stop and station of the year; Businesses,
+ *  the directory's firms by firm, trade or old address (the Map's Business listings moved here). */
+export const GO_TO_KINDS = [['all', 'All'], ['structure', 'Places'], ['stop', 'Stops'], ['person', 'People'],
+  ['business', 'Businesses'], ['anchor', 'Views'], ['photo', 'Photos']];
 /** The filters a scene offers: All, and each kind it has at least one of. */
 export const offeredKinds = (destinations) => GO_TO_KINDS
   .filter(([id]) => id === 'all' || destinations.search('', { kind: id, includeReconstructed: true }).length > 0);
@@ -60,7 +62,9 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   // T-3436: the scene's pictures file (a promise), read the first time Go to shows, for Photos.
   photos = null,
   // T-4046: Free roam's starting place (js/roam-starts.js), or null: Free roam keeps the spawn.
-  starts = null }) {
+  starts = null,
+  // T-4118: a directory firm's record card (main.js inspectBusiness), offered beside its row.
+  onRecord = null }) {
   const $ = id => document.getElementById(id);
   const title = $('gate-title'), body = $('welcome'), close = $('welcome-close');
   const closeX = $('welcome-x'); // T-3578: the upper-right close key
@@ -189,6 +193,18 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
       }
       button.addEventListener('click', () => choose(row.kind, row.id));
       list.appendChild(button);
+      // T-4118: a directory firm offers what the Map's Business listings did: the row goes to its
+      // storefront (or the modeled stable), and Directory record opens the listing's card.
+      if (row.directory) {
+        const go = row.directory.research?.modeled_structure_id ? 'Go to modeled stable' : 'Go to storefront';
+        button.title = go;
+        if (onRecord && state === 'world') {
+          const record = document.createElement('button');
+          record.type = 'button'; record.className = 'welcome-link welcome-dest-record'; record.textContent = 'Directory record';
+          record.addEventListener('click', () => { try { onRecord(row); } catch { /* the row still goes there */ } });
+          list.appendChild(record);
+        }
+      }
     }
     if (!rows.length) message.textContent = 'No matching places. Try another name or kind.';
     if (rows.length > limit) {

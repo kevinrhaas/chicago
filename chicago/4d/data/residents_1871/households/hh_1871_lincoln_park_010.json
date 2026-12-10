@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_010",
  "scene": "1871",
- "name": "The Hansen household at 101 Menomonee",
+ "name": "The Petersen household at 97 Menomonee",
  "head": "hh_1871_lincoln_park_010_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0346_017_s_01",
+   "place_or_structure_id": "context1871_core_0346_016_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew Hansen at 101 Menomonee (p. 397); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Hans Petersen at 97 Menomonee (p. 711); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 397",
-   "claim": "The head of the household as the alphabetical directory prints them: Hansen Andrew, baskr-tinkr, r. 101 Menomonee. The rest of the household is reconstructed."
+   "locator": "p. 711",
+   "claim": "The head of the household as the alphabetical directory prints them: Petersen Hans, basket nikr, r. 97 Menomonee. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_010_1",
-   "name": "Andrew Hansen",
+   "name": "Hans Petersen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 397: printed 'Hansen Andrew', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 711: printed 'Petersen Hans', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 397)",
+     "value": "As Edwards' 1871 directory prints it (p. 711)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "101 Menomonee",
+     "value": "97 Menomonee",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 397",
-     "claim": "Hansen Andrew, baskr-tinkr, r. 101 Menomonee"
+     "locator": "p. 711",
+     "claim": "Petersen Hans, basket nikr, r. 97 Menomonee"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew Hansen living at 101 Menomonee (p. 397). He was born about 1818 in Denmark and came to Chicago about 1867. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Hans Petersen living at 97 Menomonee (p. 711). He was born about 1818 in Denmark and came to Chicago about 1867. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_010_2",
-   "name": "Sigrid Hansen",
+   "name": "Sigrid Petersen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1819 in Denmark and came to Chicago about 1867. She keeps house for her husband Andrew and their family on the North Side near Lincoln Park. The family's church is Our Saviour's."
+     "She was born about 1819 in Denmark and came to Chicago about 1867. She keeps house for her husband Hans and their family on the North Side near Lincoln Park. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_010_3",
-   "name": "Anna Hansen",
+   "name": "Anna Petersen",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
