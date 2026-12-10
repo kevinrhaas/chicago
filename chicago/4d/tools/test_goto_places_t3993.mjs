@@ -62,10 +62,42 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
   assert.equal(d.search('', { kind: 'all', sort, visitor: { e: 0, n: 0 } }).length, places.places.length, `every place kept in the ${sort} order`);
 }
 
+// ---- T-4118: every transit stop, under Stops ----------------------------------------------
+// Kevin, 2026-12-09: "I was trying to navigate to one of the marked chicago city railway stops at
+// the end of the line and could not find the line ... it would be good to have those stops for
+// all lines in your go to".
+{
+  const transit = json('data/transport/horse_railways_1871.json');
+  const stops = places.places.filter((p) => p.id.startsWith('stop:'));
+  // Each line's two ends, and each of Edwards' departures, have a row (by where it stands).
+  for (const sec of transit.sections.filter((x) => x.centre?.length > 1)) {
+    for (const end of [sec.centre[0], sec.centre.at(-1)]) {
+      assert(stops.some((p) => p.id.startsWith('stop:horse:') && Math.hypot(p.of[0] - end[0], p.of[1] - end[1]) <= 40), `${sec.id}: its end at ${end} is a stop`);
+    }
+  }
+  for (const dep of transit.departures) assert(ids.has(`stop:horse:${dep.id}`), `Edwards' departure ${dep.id} is a stop`);
+  for (const run of transit.omnibus.runs) for (const end of ['hotel', 'depot']) assert(ids.has(`stop:omnibus:${run.id}:${end}`), `${run.id}: its ${end} stand`);
+  // Named with the line and the street, and said to be what it is.
+  const south = places.places.find((p) => p.id === 'stop:horse:southern_limits');
+  assert.equal(south.label, 'State Street line: State Street at the southern limits');
+  assert.match(south.sub, /Chicago City Railway/);
+  assert(stops.some((p) => /end of the line/.test(p.sub) && /^Archer Road line: /.test(p.label)), 'the Archer road line\'s far end is a stop at the end of the line');
+  for (const p of stops) assert(/ line: |^Parmelee's Omnibus Line: /.test(p.label), `${p.id}: named with its line (${p.label})`);
+  // Set down within a few steps of it, on the sidewalk (the tool refuses a stand in a wall).
+  for (const p of stops) assert(Math.hypot(p.e - p.of[0], p.n - p.of[1]) < 25, `${p.id}: stands beside the stop`);
+  // In Go to: the Stops chip, holding the stops and the railway stations, found by line or street.
+  assert(offeredKinds(d).some(([id]) => id === 'stop'), 'Stops is offered in 1871');
+  const listed = d.search('', { kind: 'stop' });
+  assert.equal(listed.filter((r) => r.id.startsWith('stop:')).length, stops.length, 'every stop under Stops');
+  assert(listed.some((r) => r.id === 'landmark:union_depot_west_side_1871'), 'and the railway stations');
+  assert(d.search('cottage grove', { kind: 'stop' }).length >= 1 && d.search('chicago city railway', { kind: 'stop' }).length >= 4, 'found by street and by company');
+  assert(d.search('archer', { kind: 'structure' }).some((r) => r.id.startsWith('stop:')), 'still among Places too');
+}
+
 // ---- travel goes to a place's stand, facing it, at its tilt ---------------------------------
 const travel = read('renderers/web/js/travel.js');
 assert(/target\.kind === 'place' && p\) \{\s*teleport\?\.\(\{ local_e: p\.e, local_n: p\.n, yaw_deg: target\.yaw_deg \?\? 0, pitch_deg: target\.pitch_deg \?\? 0 \}\)/.test(travel), 'Go instantly stands at the place');
 assert(/r\.kind === 'place'\) && Number\.isFinite\(r\.target\?\.pitch_deg\)/.test(travel), 'a ride settles to the place\'s tilt');
 assert(/goto\/\$\{loaded\.scene\.id\}\.json/.test(read('renderers/web/js/main.js')), 'main.js reads the scene\'s places');
 assert(/data\/goto\/\*\.json/.test(read('tools/publish.sh')), 'publish copies the places');
-console.log(`test_goto_places_t3993: ${places.places.length} 1871 places (tunnels, depots, docks, bridges, parks) in Go to under Places and All, each at its own stand`);
+console.log(`test_goto_places_t3993: ${places.places.length} 1871 places (tunnels, depots, docks, bridges, parks, T-4118 every horse car and omnibus stop under Stops) in Go to under Places and All, each at its own stand`);

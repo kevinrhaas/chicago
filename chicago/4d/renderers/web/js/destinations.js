@@ -150,6 +150,10 @@ function ownsPicture(p, sid, name) {
   return num && title.includes(num) ? 1 : 0;
 }
 
+/** T-4118: Go to's Stops — a transit stop from data/goto (`stop:` rows: the horse cars' stops
+ *  and line ends, the omnibus stands) or a railway station. */
+export const isStop = (p) => /^stop:/.test(String(p?.id ?? '')) || /^Railway station\b/.test(String(p?.sub ?? ''));
+
 export function createDestinations({ scene, index, registry, people, positionOf, businesses = null,
   directoryRows = [], standFor = null, router = null, terrain = null, places = null } = {}) {
   const targets = [];
@@ -179,8 +183,11 @@ export function createDestinations({ scene, index, registry, people, positionOf,
    */
   for (const p of places?.places ?? []) {
     if (!positioned(p)) continue;
-    targets.push({ ...p, kind: 'place', group: 'landmarks', local_e: p.e, local_n: p.n, presence: null,
-      search: normal([p.id.replace(/[_:]/g, ' '), p.label, p.title, p.sub, 'place landmark'].filter(Boolean).join(' ')) });
+    // T-4118: a transit stop (a horse car line's stop or end, an omnibus stand) or a railway
+    // station is also one of Go to's Stops.
+    const stop = isStop(p);
+    targets.push({ ...p, kind: 'place', group: 'landmarks', local_e: p.e, local_n: p.n, presence: null, ...(stop ? { stop } : {}),
+      search: normal([p.id.replace(/[_:]/g, ' '), p.label, p.title, p.sub, 'place landmark', stop && 'stop transit'].filter(Boolean).join(' ')) });
   }
   for (const i of index?.intersections ?? []) {
     targets.push({ ...i, kind: 'intersection', group: 'corners', label: i.label || i.id,
@@ -190,7 +197,8 @@ export function createDestinations({ scene, index, registry, people, positionOf,
   for (const [id, record] of registry?.entries?.() ?? []) {
     const s = record?.sidecar ?? {}, name = displayName(s, id), group = placeKind(s, id, name), pos = position(id);
     const fn = words(s.attributes?.function?.value).split(';')[0].trim().replace(/^tavern inn$/, 'tavern & inn');
-    targets.push({ kind: 'structure', group, id, label: name.title, sub: fn || labels[group],
+    const stop = /^railway station\b/.test(fn) || undefined;
+    targets.push({ kind: 'structure', group, id, label: name.title, sub: fn || labels[group], stop,
       address: addressOf(name.title, s.placement?.symbolic_location, s.aka ?? []), owner: ownerOf(s, id, name, titleOf), vacant: name.vacant || undefined,
       presence: structureGrade(s), position: s.placement?.position_confidence || 'reconstructed',
       e: pos?.e, n: pos?.n, limit: pos ? null : 'No known address',
@@ -309,7 +317,7 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     const businessTerms = directorySearchTerms(query);
     const distance = t => positioned(visitor) && positioned(t) ? Math.hypot(t.e - visitor.e, t.n - visitor.n) : Infinity;
     const found = targets.filter(t => (includeReconstructed || !['structure', 'business'].includes(t.kind) || t.presence !== 'reconstructed')
-      && (kind === 'all' ? t.kind !== 'photo' : (t.group === kind || t.kind === kind || (kind === 'structure' && t.kind === 'place')))
+      && (kind === 'all' ? t.kind !== 'photo' : (t.group === kind || t.kind === kind || (kind === 'structure' && t.kind === 'place') || (kind === 'stop' && t.stop)))
       && (t.directory ? t.search.includes(query) || businessTerms.every(w => t.search.includes(w)) : terms.every(w => t.search.includes(w))));
     if (sort) return sortRows(found, sort, visitor);
     return found.sort((a, b) => order[a.group] - order[b.group] || (terms.length ? 0 : distance(a) - distance(b)) || a.label.localeCompare(b.label));

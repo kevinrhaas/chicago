@@ -8801,6 +8801,8 @@ async function boot() {
     onYears: () => { void navigatorUi?.select('jump', { focus: true }); },
     // T-2630: the Navigator's Jaunts app hands back what it borrowed before the card shows.
     onShow: () => api.jauntsApp?.restore(),
+    // T-4118: Go to's Directory record key, beside a directory firm's row (the Map's, moved).
+    onRecord: (row) => inspectBusiness(row.id),
     // T-2613: into the town is the journey's next state — on a Jaunt, or exploring.
     // T-2620: in the town a pick goes through goToTarget (see goToPick); from the gate, in.
     enter: (target) => {
@@ -10449,16 +10451,21 @@ async function boot() {
   // Confidence view, and the Evidence hub's Liberties (the arrival's intro marks its own).
   markTerms(document.getElementById('nav-home'));
   markTerms(document.querySelector('.ev-topic[data-topic="liberties"] .ev-topic-title'));
-  // T-2630 (§04 E, §07): the Navigator Home's three choices open the Jaunts app on their
-  // segment — Jaunts, Go to, Free roam — as the Welcome card's three do on the arrival.
+  // T-2630 (§04 E, §07): the Navigator Home's choices open Jaunts, Go to or Roam, as the
+  // Welcome card's do on the arrival. T-4118: each is its own app now (jaunts-view.js); the
+  // name is still called a segment, so every older caller lands where it did.
   api.openJaunts = async (segment = 'jaunts') => {
-    const ok = await navigatorUi?.select('jaunts');
-    if (ok) api.jauntsApp?.segment(segment, { by: 'hand' });
+    const id = ['jaunts', 'goto', 'roam'].includes(segment) ? segment : 'jaunts';
+    const ok = await navigatorUi?.select(id);
+    if (ok) await api.jauntsApp?.segment(id, { by: 'hand' });
     return !!ok;
   };
-  for (const choice of document.querySelectorAll('#nav-home [data-segment]')) {
-    choice.addEventListener('click', () => { void api.openJaunts(choice.dataset.segment); });
-  }
+  // Home's choices are drawn by home.js (T-4118: the arrival's own, for the year), so one
+  // listener on Home answers each, whenever it was made.
+  document.getElementById('nav-home')?.addEventListener('click', (event) => {
+    const choice = event.target?.closest?.('.nav-choices [data-segment]');
+    if (choice) void api.openJaunts(choice.dataset.segment);
+  });
   // T-2621: Back closes the Navigator before it leaves the page (nav-link.js), and a deep
   // link (?nav=app[:id]&tab=) opens its app once the landing is over. A link to an app the
   // rail does not have, or to a building this scene does not hold, is dropped quietly.
@@ -10791,8 +10798,8 @@ async function boot() {
       if (app === 'inspect' && tourApp !== 'inspect') tourCounts.opens++;
       tourApp = app;
       const level = navigatorUi?.level ?? 0;
-      // T-3897: Go to opened (Home's choice, or the segment's tab in Jaunts) is the Go to step.
-      const onGoto = app === 'jaunts' && level > 0 && api.jauntsApp?.current === 'goto';
+      // T-3897: Go to opened (Home's choice, or T-4118 its own rail key) is the Go to step.
+      const onGoto = app === 'goto' && level > 0;
       if (onGoto && !tourGoto) tourCounts.gotos++;
       tourGoto = onGoto;
       return { yawDeg: walker.bearingDeg, e: walker.state.e, n: walker.state.n, opens: tourCounts.opens,

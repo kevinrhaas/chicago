@@ -1,10 +1,12 @@
 /**
  * The Navigator's apps (T-2618), in one list so the device can register them all at boot.
  * Each app is its own file and its lane's to change; the list itself changes only when an
- * app is added or retired. Ten is the rail's ceiling (DESIGN §06).
+ * app is added or retired. The rail shows at most MAX_ICONS of them (nav-rail.js).
  */
 import home from './home.js';
 import jaunts from './jaunts.js';
+import goto from './goto.js';
+import roam from './roam.js';
 import inspect from './inspect.js';
 import people from './people.js';
 import map from './map.js';
@@ -14,4 +16,4 @@ import jump from './jump.js';
 import guide from './guide.js';
 import settings from './settings.js';
 
-export const APPS = [home, jaunts, inspect, people, map, confidence, move, jump, guide, settings];
+export const APPS = [home, jaunts, goto, roam, inspect, people, map, confidence, move, jump, guide, settings];
