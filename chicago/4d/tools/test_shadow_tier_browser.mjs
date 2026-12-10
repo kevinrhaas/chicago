@@ -13,7 +13,11 @@ const { chromium } = playwright.chromium ? playwright : playwright.default;
 
 const web = fileURLToPath(new URL('../renderers/web/', import.meta.url));
 const main = await readFile(path.join(web, 'js/main.js'), 'utf8');
-const governorSource = main.match(/function applyGovernor\(\) \{[\s\S]*?\r?\n  \}/)?.[0];
+// T-4130: the cut and the names it is handed live in one place, and the dev gate
+// (tools/test_frame_governor.mjs) checks the body reads nothing outside them.
+const { governorSource: cut, GOVERNOR_CLOSURE } = await import(
+  new URL('./governor_source.mjs', import.meta.url).href);
+const governorSource = cut(main);
 assert.ok(governorSource, 'Find the actual frame cadence application');
 
 const server = createServer(async (req, res) => {
@@ -41,7 +45,7 @@ try {
     args: ['--enable-unsafe-swiftshader'] });
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  const rows = await page.evaluate(async (source) => {
+  const rows = await page.evaluate(async ({ source, names }) => {
     const THREE = await import('three');
     const { createWorld } = await import('/js/world.js');
     const renderer = new THREE.WebGLRenderer();
@@ -60,24 +64,38 @@ try {
     renderer.render(scene, camera);
     const initialError = gl.getError();
     const governor = { shadowFresh: false };
-    const applyGovernor = new Function('applySharpness', 'renderer', 'governor',
-      source + '\nreturn applyGovernor;')(() => {}, renderer, governor);
+    // Everything applyGovernor reads from main.js's closure, by name (governor_source.mjs).
+    let humanScale = null;
+    const closure = {
+      applySharpness: () => {},
+      renderer,
+      governor,
+      setHumanPixelScale: (scale) => { humanScale = scale; },   // T-4106
+    };
+    const missing = names.filter((name) => !(name in closure));
+    if (missing.length) throw new Error(`No stand-in for ${missing.join(', ')} (T-4130)`);
+    const applyGovernor = new Function(...names, source + '\nreturn applyGovernor;')(
+      ...names.map((name) => closure[name]));
     const rows = [];
     for (const reach of [60, 120, 60]) {
       const size = world.setShadowRig(reach).mapSize;
+      humanScale = null;
       applyGovernor();
       renderer.render(scene, camera);
       rows.push({ size, actual: world.light.shadow.map?.width ?? null, error: gl.getError(),
-        requestCleared: !renderer.shadowMap.needsUpdate, governorStillPacing: !renderer.shadowMap.autoUpdate });
+        requestCleared: !renderer.shadowMap.needsUpdate, governorStillPacing: !renderer.shadowMap.autoUpdate,
+        humanScale });
     }
     renderer.dispose();
     return { initialError, rows };
-  }, governorSource);
+  }, { source: governorSource, names: [...GOVERNOR_CLOSURE] });
   assert.equal(rows.initialError, 0, 'initial draw succeeds');
   for (const row of rows.rows) {
     assert.equal(row.actual, row.size, 'replacement shadow map exists on the first paced frame');
     assert.equal(row.error, 0, 'the paced frame has no WebGL error');
     assert.ok(row.requestCleared && row.governorStillPacing, 'the forced rebuild consumes one frame');
+    // An unpaced governor poses people at full pixels (T-4106).
+    assert.equal(row.humanScale, 1, 'an idle governor leaves the people at full pixel scale');
   }
   console.log('PASS shadow tier changes: fresh depth map on the first paced frame, zero WebGL errors');
   const compileErrors = [];

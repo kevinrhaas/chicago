@@ -372,4 +372,24 @@ ok("the owner's turn, modelled: Adaptive no worse than Fixed in sd, p95 or rate"
   assert.ok(adaptive.resizes <= 1.5, `resizes ${adaptive.resizes}`);
 });
 
+// T-4130: tools/test_shadow_tier_browser.mjs rebuilds main.js's applyGovernor alone and hands
+// it every name it reads from main.js's closure. Each one must be in that hand-off, or the
+// browser test dies on a ReferenceError — which, because it runs only in the dispatched full
+// smoke, used to surface after the change had merged (run 48631594187, after T-4106).
+const { readFileSync } = await import('node:fs');
+const { governorSource, closureNames, GOVERNOR_CLOSURE } = await import(
+  pathToFileURL(path.join(root, 'tools/governor_source.mjs')).href);
+ok("applyGovernor, lifted out of main.js, reads nothing the shadow-tier browser test does not hand in", () => {
+  const source = governorSource(readFileSync(path.join(root, 'renderers/web/js/main.js'), 'utf8'));
+  assert.ok(source, 'main.js still defines applyGovernor() in the shape tools/governor_source.mjs cuts');
+  const missing = closureNames(source).filter((name) => !GOVERNOR_CLOSURE.includes(name));
+  assert.deepEqual(missing, [], `applyGovernor reads ${missing.join(', ')} from main.js; add each to GOVERNOR_CLOSURE `
+    + 'in tools/governor_source.mjs and a stand-in for it in tools/test_shadow_tier_browser.mjs');
+  // And the reader is not blind: the names T-2555 and T-4106 put there are found.
+  for (const name of ['applySharpness', 'renderer', 'governor', 'setHumanPixelScale']) {
+    assert.ok(closureNames(source).includes(name) || !source.includes(name), `the reader finds ${name}`);
+  }
+  assert.deepEqual(closureNames('function f() {\n    g(a?.b, { k: c }, "d"); // e\n  }'), ['a', 'c', 'g']);
+});
+
 console.log(`PASS — ${passed} frame-governor checks`);
