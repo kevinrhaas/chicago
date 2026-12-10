@@ -1,7 +1,0 @@
-{
-  "title": "X-RAY draws each see-through building once",
-  "kind": "improvement",
-  "items": [
-    "X-RAY now draws see-through buildings, trees and reeds once instead of twice: the Hiram's shore landing costs a fifth fewer triangles and looks the same."
-  ]
-}

@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3697, ts: '2026-12-10T20:23:25.843Z', date: 'Dec 10, 2026, 2:23 PM CT', title: 'X-RAY draws each see-through building once', kind: 'improvement',
+    items: [
+      'X-RAY now draws see-through buildings, trees and reeds once instead of twice: the Hiram\'s shore landing costs a fifth fewer triangles and looks the same.',
+    ] },
   { v: 3696, ts: '2026-12-10T19:10:40.903Z', date: 'Dec 10, 2026, 1:10 PM CT', title: 'The brick stable behind 2036 Prairie at 21st Street', kind: 'feature',
     items: [
       'Behind 2036 Prairie at 21st Street, a two-storey brick stable now fills the lot\'s width at the alley, as the 1911 map draws it.',
