@@ -20910,8 +20910,10 @@ for (const [label, viewport, touch] of [
     // keystroke typed rather than fired.
     // T-3022: Go to takes the Navigator from Inspect, so what must not happen is E opening
     // or toggling anything: Go to stays the open app, and nothing is inspected.
+    // T-4134: since T-4118 (#2802) Go to is its own app on the rail, so the open app is
+    // 'goto', not 'jaunts' (the G-key check above already waits for 'goto').
     const typedE = await page.evaluate(() => ({
-      cardOpen: window.__chicago4d.navigator.app === 'jaunts' && !window.__chicago4d.inspecting,
+      cardOpen: window.__chicago4d.navigator.app === 'goto' && !window.__chicago4d.inspecting,
       typed: document.getElementById('welcome-search')?.value ?? '',
     }));
     await page.keyboard.press('Escape');
