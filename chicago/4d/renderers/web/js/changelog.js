@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3688, ts: '2026-12-10T12:45:56.885Z', date: 'Dec 10, 2026, 6:45 AM CT', title: 'Nothing to see yet: textured rooms, period glass', kind: 'chore',
+    items: [
+      'Behind the interiors switch, rooms draw their floors, walls and woodwork from the material library.',
+      'Windows seen from inside get old sheet glass: a faint green tint, a ripple, the room reflected.',
+      'The dressing kit\'s cloths, crockery, brass and other materials are added to the library.',
+    ] },
+  { v: 3687, ts: '2026-12-10T12:45:56.885Z', date: 'Dec 10, 2026, 6:45 AM CT', title: '1871\'s tracks, fences, trees and hedges tidied; summer stays dry', kind: 'fix',
+    items: [
+      'Horse-car tracks keep to streets and join neatly, fences stay off tracks and roads, and trees and buildings keep clear of walls and walks.',
+      'Railway bridges swing open for your boat, waiting while a train crosses; a closed bridge stops it.',
+      'Hedges are rounder and more common, and 1871\'s summer is dry, as recorded.',
+    ] },
   { v: 3686, ts: '2026-12-10T12:06:14.174Z', date: 'Dec 10, 2026, 6:06 AM CT', title: 'Hear the 1871 engines working', kind: 'feature',
     items: [
       'Each engine chuffs with every beat of its smoke, harder as it works.',
