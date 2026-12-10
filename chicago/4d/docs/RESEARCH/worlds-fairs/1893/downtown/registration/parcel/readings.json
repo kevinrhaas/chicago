@@ -1,0 +1,1409 @@
+{
+  "project_datum": {
+    "horizontal": "EPSG:26916",
+    "origin_utm_e_n_m": [
+      447072.7,
+      4637395.8
+    ],
+    "vertical": "Summer 1835 Lake Michigan surface at project Z 0; 580 ft ASL is a working reference. No ground heights are adopted in this slice."
+  },
+  "scene_target": "1893-07-01",
+  "scope": "Chicago River south bank to Congress Street, Dearborn Street east across Lake Front Park to the historic lake edge.",
+  "maps": {
+    "tribune_souvenir_c1893": {
+      "title": "Chicago Tribune's Columbian souvenir map of Chicago and the World's Fair",
+      "publisher": "Rand McNally and Co. for the Chicago Tribune",
+      "coverage_date": "1893 copyright printed in the title panel; University of Chicago catalogs c.1893. A publication date does not fix an exact survey day.",
+      "repository": "University of Chicago Library Map Collection",
+      "record_url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1893-R363.html",
+      "zoomify_sheet": "G4104-C6-1893-R363",
+      "source_size_px": [
+        7220,
+        9390
+      ],
+      "crop_box_px": [
+        1100,
+        900,
+        3000,
+        3540
+      ],
+      "local_file": "G4104-C6-1893-R363-l6-1100-900-3000-3540.png",
+      "fit_method": "similarity",
+      "use": "Fair-season labels and Lake Front Park embankment corroboration. Precision falls outside the visually stretched downtown inset of the main map.",
+      "picks_px": {
+        "dearborn_lake": [
+          1758,
+          1711
+        ],
+        "state_lake": [
+          1918,
+          1710
+        ],
+        "wabash_lake": [
+          2162,
+          1710
+        ],
+        "michigan_lake": [
+          2384,
+          1707
+        ],
+        "dearborn_randolph": [
+          1759,
+          1935
+        ],
+        "state_randolph": [
+          1920,
+          1932
+        ],
+        "wabash_randolph": [
+          2166,
+          1930
+        ],
+        "michigan_randolph": [
+          2394,
+          1928
+        ],
+        "dearborn_washington": [
+          1761,
+          2154
+        ],
+        "state_washington": [
+          1923,
+          2151
+        ],
+        "wabash_washington": [
+          2167,
+          2149
+        ],
+        "michigan_washington": [
+          2398,
+          2148
+        ],
+        "dearborn_madison": [
+          1764,
+          2354
+        ],
+        "state_madison": [
+          1926,
+          2352
+        ],
+        "wabash_madison": [
+          2170,
+          2350
+        ],
+        "michigan_madison": [
+          2400,
+          2348
+        ],
+        "dearborn_monroe": [
+          1766,
+          2572
+        ],
+        "state_monroe": [
+          1926,
+          2570
+        ],
+        "wabash_monroe": [
+          2172,
+          2569
+        ],
+        "michigan_monroe": [
+          2400,
+          2566
+        ],
+        "dearborn_adams": [
+          1769,
+          2790
+        ],
+        "state_adams": [
+          1929,
+          2787
+        ],
+        "wabash_adams": [
+          2176,
+          2787
+        ],
+        "michigan_adams": [
+          2402,
+          2785
+        ],
+        "dearborn_jackson": [
+          1771,
+          3008
+        ],
+        "state_jackson": [
+          1931,
+          3003
+        ],
+        "wabash_jackson": [
+          2177,
+          3002
+        ],
+        "michigan_jackson": [
+          2404,
+          3003
+        ],
+        "dearborn_van_buren": [
+          1775,
+          3211
+        ],
+        "state_van_buren": [
+          1933,
+          3210
+        ],
+        "wabash_van_buren": [
+          2178,
+          3209
+        ],
+        "michigan_van_buren": [
+          2405,
+          3208
+        ],
+        "dearborn_congress": [
+          1777,
+          3463
+        ],
+        "state_congress": [
+          1935,
+          3462
+        ],
+        "wabash_congress": [
+          2181,
+          3460
+        ],
+        "michigan_congress": [
+          2406,
+          3459
+        ]
+      },
+      "sha256": "8867107bada264c0a09fb325a5ba907a23ef3afe06732f2c032e1984451f7577"
+    },
+    "rand_mcnally_standard_1892_ne": {
+      "title": "Rand McNally and Co.'s standard map of Chicago, northeast sheet",
+      "publisher": "Rand McNally and Co.",
+      "coverage_date": "1892",
+      "repository": "University of Chicago Library Map Collection",
+      "record_url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+      "zoomify_sheet": "G4104-C6-1892-R3-NE",
+      "source_size_px": [
+        9508,
+        15604
+      ],
+      "crop_box_px": [
+        2050,
+        9350,
+        4520,
+        11500
+      ],
+      "local_file": "G4104-C6-1892-R3-NE-l6-2050-9350-4520-11500.png",
+      "fit_method": "affine",
+      "use": "Primary downtown street topology plus the Lake Park rail shore. Dated 1892 and carried into 1893 only where corroborated.",
+      "picks_px": {
+        "dearborn_lake": [
+          2614,
+          10046
+        ],
+        "state_lake": [
+          2700,
+          10045
+        ],
+        "wabash_lake": [
+          2809,
+          10046
+        ],
+        "michigan_lake": [
+          2916,
+          10041
+        ],
+        "dearborn_randolph": [
+          2616,
+          10146
+        ],
+        "state_randolph": [
+          2700,
+          10143
+        ],
+        "wabash_randolph": [
+          2809,
+          10143
+        ],
+        "michigan_randolph": [
+          2916,
+          10138
+        ],
+        "dearborn_washington": [
+          2616,
+          10240
+        ],
+        "state_washington": [
+          2702,
+          10234
+        ],
+        "wabash_washington": [
+          2811,
+          10233
+        ],
+        "michigan_washington": [
+          2917,
+          10230
+        ],
+        "dearborn_madison": [
+          2619,
+          10336
+        ],
+        "state_madison": [
+          2703,
+          10336
+        ],
+        "wabash_madison": [
+          2812,
+          10333
+        ],
+        "michigan_madison": [
+          2918,
+          10333
+        ],
+        "dearborn_monroe": [
+          2619,
+          10445
+        ],
+        "state_monroe": [
+          2703,
+          10438
+        ],
+        "wabash_monroe": [
+          2813,
+          10438
+        ],
+        "michigan_monroe": [
+          2919,
+          10434
+        ],
+        "dearborn_adams": [
+          2619,
+          10543
+        ],
+        "state_adams": [
+          2705,
+          10541
+        ],
+        "wabash_adams": [
+          2814,
+          10538
+        ],
+        "michigan_adams": [
+          2920,
+          10539
+        ],
+        "dearborn_jackson": [
+          2621,
+          10642
+        ],
+        "state_jackson": [
+          2708,
+          10647
+        ],
+        "wabash_jackson": [
+          2814,
+          10636
+        ],
+        "michigan_jackson": [
+          2920,
+          10633
+        ],
+        "dearborn_van_buren": [
+          2622,
+          10742
+        ],
+        "state_van_buren": [
+          2708,
+          10736
+        ],
+        "wabash_van_buren": [
+          2815,
+          10734
+        ],
+        "michigan_van_buren": [
+          2921,
+          10732
+        ],
+        "dearborn_congress": [
+          2624,
+          10845
+        ],
+        "state_congress": [
+          2711,
+          10843
+        ],
+        "wabash_congress": [
+          2817,
+          10843
+        ],
+        "michigan_congress": [
+          2922,
+          10838
+        ]
+      },
+      "sha256": "772eda9d319d934c54f5d62f047e067a27872c6e3f95c5f9e35087e45cc8257c"
+    },
+    "greeley_carlson_atlas_index_1891_1892": {
+      "title": "Greeley-Carlson Company's Second Atlas of the City of Chicago, volume 1 index map",
+      "publisher": "Greeley-Carlson Company, lithographed by R.R. and R.H. Donnelley",
+      "coverage_date": "1891–1892",
+      "repository": "Northwestern University Libraries",
+      "record_url": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+      "image_url": "https://iiif.dc.library.northwestern.edu/iiif/3/c141e2dc-2dfe-4ec3-b6f6-6be37eececeb/full/!2000,2000/0/default.jpg",
+      "source_size_px": [
+        1540,
+        2000
+      ],
+      "local_file": "greeley-index.jpg",
+      "fit_method": "affine",
+      "use": "Independent historic publisher to cross-check shoreline planform. Detailed plates 6 and 7 identify rail-earthwork slips and piers and plate 10 distinguishes the dock actually built from a paper right-of-way.",
+      "picks_px": {
+        "dearborn_lake": [
+          560,
+          652
+        ],
+        "state_lake": [
+          605,
+          650
+        ],
+        "wabash_lake": [
+          648,
+          649
+        ],
+        "michigan_lake": [
+          689,
+          649
+        ],
+        "dearborn_randolph": [
+          559,
+          699
+        ],
+        "state_randolph": [
+          605,
+          699
+        ],
+        "wabash_randolph": [
+          647,
+          699
+        ],
+        "michigan_randolph": [
+          688,
+          698
+        ],
+        "dearborn_washington": [
+          559,
+          746
+        ],
+        "state_washington": [
+          605,
+          746
+        ],
+        "wabash_washington": [
+          648,
+          746
+        ],
+        "michigan_washington": [
+          689,
+          746
+        ],
+        "dearborn_madison": [
+          559,
+          797
+        ],
+        "state_madison": [
+          606,
+          797
+        ],
+        "wabash_madison": [
+          648,
+          795
+        ],
+        "michigan_madison": [
+          690,
+          796
+        ],
+        "dearborn_monroe": [
+          559,
+          844
+        ],
+        "state_monroe": [
+          606,
+          844
+        ],
+        "wabash_monroe": [
+          648,
+          844
+        ],
+        "michigan_monroe": [
+          690,
+          844
+        ],
+        "dearborn_adams": [
+          559,
+          886
+        ],
+        "state_adams": [
+          606,
+          885
+        ],
+        "wabash_adams": [
+          648,
+          884
+        ],
+        "michigan_adams": [
+          690,
+          884
+        ],
+        "dearborn_jackson": [
+          560,
+          930
+        ],
+        "state_jackson": [
+          607,
+          928
+        ],
+        "wabash_jackson": [
+          648,
+          927
+        ],
+        "michigan_jackson": [
+          691,
+          927
+        ],
+        "dearborn_van_buren": [
+          561,
+          976
+        ],
+        "state_van_buren": [
+          607,
+          975
+        ],
+        "wabash_van_buren": [
+          649,
+          974
+        ],
+        "michigan_van_buren": [
+          690,
+          974
+        ],
+        "dearborn_congress": [
+          561,
+          1025
+        ],
+        "state_congress": [
+          607,
+          1024
+        ],
+        "wabash_congress": [
+          650,
+          1025
+        ],
+        "michigan_congress": [
+          691,
+          1024
+        ]
+      },
+      "sha256": "0209ac595ef813c2776923bad1ea111f5c31ab7b7aa528271ddf1adcf47a3c8e"
+    }
+  },
+  "controls": {
+    "source": "https://github.com/Chicago/osd-street-center-line/blob/818b3a0d0659cc14e595fa2cd865d39f3eb63d50/Transportation.geojson",
+    "eligibility": "Physical centreline at surviving named intersections on period maps. Present-day dataset supplies location, not historic dates, widths or connections. Congress is a historical extent/route cue only.",
+    "fit": [
+      "dearborn_lake",
+      "dearborn_randolph",
+      "dearborn_monroe",
+      "dearborn_adams",
+      "dearborn_van_buren",
+      "state_washington",
+      "state_jackson",
+      "wabash_lake",
+      "wabash_monroe",
+      "wabash_van_buren",
+      "michigan_randolph",
+      "michigan_washington",
+      "michigan_adams"
+    ],
+    "withheld": [
+      "dearborn_jackson",
+      "state_madison",
+      "wabash_randolph",
+      "wabash_adams",
+      "michigan_madison",
+      "michigan_jackson",
+      "michigan_van_buren"
+    ],
+    "orientation_only": [
+      "dearborn_congress",
+      "state_congress",
+      "wabash_congress",
+      "michigan_congress"
+    ],
+    "modern_nodes": {
+      "dearborn_adams": {
+        "lon_lat": [
+          -87.629351745,
+          41.879438166
+        ],
+        "local_en_m": [
+          707.5006,
+          -813.8161
+        ],
+        "city_node_id": 26227,
+        "object_ids": [
+          11659,
+          27006,
+          35747,
+          39335
+        ]
+      },
+      "dearborn_congress": {
+        "lon_lat": [
+          -87.6292383,
+          41.875626302
+        ],
+        "local_en_m": [
+          713.8108,
+          -1237.1058
+        ],
+        "city_node_id": 1747,
+        "object_ids": [
+          4020,
+          30515,
+          43571,
+          49022
+        ]
+      },
+      "dearborn_jackson": {
+        "lon_lat": [
+          -87.629298982,
+          41.878167028
+        ],
+        "local_en_m": [
+          710.8438,
+          -954.9791
+        ],
+        "city_node_id": 20372,
+        "object_ids": [
+          556,
+          27336,
+          31080,
+          35747
+        ]
+      },
+      "dearborn_lake": {
+        "lon_lat": [
+          -87.629497517,
+          41.885745411
+        ],
+        "local_en_m": [
+          700.5419,
+          -113.4509
+        ],
+        "city_node_id": 18574,
+        "object_ids": [
+          9032,
+          28022,
+          36910,
+          51026
+        ]
+      },
+      "dearborn_madison": {
+        "lon_lat": [
+          -87.629402356,
+          41.881997993
+        ],
+        "local_en_m": [
+          705.3855,
+          -529.5747
+        ],
+        "city_node_id": 20295,
+        "object_ids": [
+          33170,
+          34533,
+          39049,
+          46037
+        ]
+      },
+      "dearborn_monroe": {
+        "lon_lat": [
+          -87.629368667,
+          41.880719323
+        ],
+        "local_en_m": [
+          707.1396,
+          -671.5624
+        ],
+        "city_node_id": 4554,
+        "object_ids": [
+          6968,
+          32555,
+          34533,
+          38120
+        ]
+      },
+      "dearborn_randolph": {
+        "lon_lat": [
+          -87.62945714,
+          41.884481938
+        ],
+        "local_en_m": [
+          702.8629,
+          -253.7555
+        ],
+        "city_node_id": 15168,
+        "object_ids": [
+          24514,
+          38334,
+          40022,
+          41058
+        ]
+      },
+      "dearborn_van_buren": {
+        "lon_lat": [
+          -87.629262251,
+          41.876898782
+        ],
+        "local_en_m": [
+          712.8592,
+          -1095.8113
+        ],
+        "city_node_id": 20996,
+        "object_ids": [
+          31080,
+          43571,
+          51549,
+          53863
+        ]
+      },
+      "dearborn_washington": {
+        "lon_lat": [
+          -87.629435367,
+          41.883214889
+        ],
+        "local_en_m": [
+          703.6375,
+          -394.4459
+        ],
+        "city_node_id": 15233,
+        "object_ids": [
+          5873,
+          20101,
+          23218,
+          38617
+        ]
+      },
+      "michigan_adams": {
+        "lon_lat": [
+          -87.624352202,
+          41.87955431
+        ],
+        "local_en_m": [
+          1122.4281,
+          -803.9508
+        ],
+        "city_node_id": 34775,
+        "object_ids": [
+          3852,
+          22944,
+          39275
+        ]
+      },
+      "michigan_congress": {
+        "lon_lat": [
+          -87.624259965,
+          41.875724658
+        ],
+        "local_en_m": [
+          1126.9887,
+          -1229.2021
+        ],
+        "city_node_id": 8447,
+        "object_ids": [
+          6345,
+          8970,
+          24441,
+          50295
+        ]
+      },
+      "michigan_jackson": {
+        "lon_lat": [
+          -87.624307878,
+          41.87827969
+        ],
+        "local_en_m": [
+          1125.0764,
+          -945.4951
+        ],
+        "city_node_id": 4618,
+        "object_ids": [
+          8490,
+          13739,
+          16782,
+          22944
+        ]
+      },
+      "michigan_lake": {
+        "lon_lat": [
+          -87.624509927,
+          41.885753632
+        ],
+        "local_en_m": [
+          1114.3497,
+          -115.5616
+        ],
+        "city_node_id": 18570,
+        "object_ids": [
+          14246,
+          15723,
+          27566,
+          37571
+        ]
+      },
+      "michigan_madison": {
+        "lon_lat": [
+          -87.624365911,
+          41.882110338
+        ],
+        "local_en_m": [
+          1123.3552,
+          -520.1537
+        ],
+        "city_node_id": 4166,
+        "object_ids": [
+          10940,
+          20695,
+          22705
+        ]
+      },
+      "michigan_monroe": {
+        "lon_lat": [
+          -87.624335354,
+          41.880827292
+        ],
+        "local_en_m": [
+          1124.8542,
+          -662.6253
+        ],
+        "city_node_id": 4550,
+        "object_ids": [
+          11654,
+          20695,
+          39275,
+          53843
+        ]
+      },
+      "michigan_randolph": {
+        "lon_lat": [
+          -87.624451707,
+          41.884471444
+        ],
+        "local_en_m": [
+          1118.1441,
+          -257.9547
+        ],
+        "city_node_id": 18598,
+        "object_ids": [
+          14246,
+          17686,
+          21940,
+          52085
+        ]
+      },
+      "michigan_van_buren": {
+        "lon_lat": [
+          -87.624291166,
+          41.877004549
+        ],
+        "local_en_m": [
+          1125.4333,
+          -1087.0806
+        ],
+        "city_node_id": 31981,
+        "object_ids": [
+          6345,
+          16782,
+          52995
+        ]
+      },
+      "michigan_washington": {
+        "lon_lat": [
+          -87.624399769,
+          41.883230863
+        ],
+        "local_en_m": [
+          1121.4511,
+          -395.7244
+        ],
+        "city_node_id": 25038,
+        "object_ids": [
+          22705,
+          29275,
+          52085
+        ]
+      },
+      "state_adams": {
+        "lon_lat": [
+          -87.627710331,
+          41.879461643
+        ],
+        "local_en_m": [
+          843.7149,
+          -812.2069
+        ],
+        "city_node_id": 4598,
+        "object_ids": [
+          10008,
+          24116,
+          27006,
+          41160
+        ]
+      },
+      "state_congress": {
+        "lon_lat": [
+          -87.627618366,
+          41.875638113
+        ],
+        "local_en_m": [
+          848.2413,
+          -1236.7786
+        ],
+        "city_node_id": 36192,
+        "object_ids": [
+          595,
+          5473,
+          24680,
+          35118
+        ]
+      },
+      "state_jackson": {
+        "lon_lat": [
+          -87.627677063,
+          41.878175925
+        ],
+        "local_en_m": [
+          845.4313,
+          -954.9768
+        ],
+        "city_node_id": 33683,
+        "object_ids": [
+          7240,
+          13695,
+          25085,
+          51778
+        ]
+      },
+      "state_lake": {
+        "lon_lat": [
+          -87.627940011,
+          41.885748818
+        ],
+        "local_en_m": [
+          829.765,
+          -114.0194
+        ],
+        "city_node_id": 32431,
+        "object_ids": [
+          4443,
+          5937,
+          9032,
+          52240
+        ]
+      },
+      "state_madison": {
+        "lon_lat": [
+          -87.627806106,
+          41.882042039
+        ],
+        "local_en_m": [
+          837.8638,
+          -525.6545
+        ],
+        "city_node_id": 6275,
+        "object_ids": [
+          22986,
+          25371,
+          39049,
+          45997
+        ]
+      },
+      "state_monroe": {
+        "lon_lat": [
+          -87.627727485,
+          41.880742898
+        ],
+        "local_en_m": [
+          843.332,
+          -669.9423
+        ],
+        "city_node_id": 25701,
+        "object_ids": [
+          6339,
+          6968,
+          25371,
+          37791
+        ]
+      },
+      "state_randolph": {
+        "lon_lat": [
+          -87.627910681,
+          41.884490791
+        ],
+        "local_en_m": [
+          831.1764,
+          -253.7126
+        ],
+        "city_node_id": 30371,
+        "object_ids": [
+          10389,
+          11742,
+          24514,
+          38592
+        ]
+      },
+      "state_van_buren": {
+        "lon_lat": [
+          -87.62765212,
+          41.876929511
+        ],
+        "local_en_m": [
+          846.489,
+          -1093.3778
+        ],
+        "city_node_id": 4633,
+        "object_ids": [
+          5473,
+          7240,
+          26017,
+          53034
+        ]
+      },
+      "state_washington": {
+        "lon_lat": [
+          -87.62786973,
+          41.883218088
+        ],
+        "local_en_m": [
+          833.5401,
+          -395.0423
+        ],
+        "city_node_id": 33903,
+        "object_ids": [
+          5873,
+          30970,
+          45234,
+          45997
+        ]
+      },
+      "wabash_adams": {
+        "lon_lat": [
+          -87.626126243,
+          41.879522003
+        ],
+        "local_en_m": [
+          975.2023,
+          -806.4654
+        ],
+        "city_node_id": 4596,
+        "object_ids": [
+          3852,
+          10008,
+          26274,
+          49434
+        ]
+      },
+      "wabash_congress": {
+        "lon_lat": [
+          -87.626027279,
+          41.875688309
+        ],
+        "local_en_m": [
+          980.3092,
+          -1232.1697
+        ],
+        "city_node_id": 1731,
+        "object_ids": [
+          1718,
+          14554,
+          50295,
+          51644
+        ]
+      },
+      "wabash_jackson": {
+        "lon_lat": [
+          -87.626082473,
+          41.878245934
+        ],
+        "local_en_m": [
+          977.8006,
+          -948.1703
+        ],
+        "city_node_id": 4619,
+        "object_ids": [
+          4616,
+          8490,
+          13695,
+          49434
+        ]
+      },
+      "wabash_lake": {
+        "lon_lat": [
+          -87.626277292,
+          41.885736598
+        ],
+        "local_en_m": [
+          967.7045,
+          -116.3842
+        ],
+        "city_node_id": 18573,
+        "object_ids": [
+          18163,
+          45488,
+          45506,
+          52240
+        ]
+      },
+      "wabash_madison": {
+        "lon_lat": [
+          -87.626214759,
+          41.882079905
+        ],
+        "local_en_m": [
+          969.93,
+          -522.415
+        ],
+        "city_node_id": 15711,
+        "object_ids": [
+          1475,
+          3420,
+          26385,
+          44295
+        ]
+      },
+      "wabash_monroe": {
+        "lon_lat": [
+          -87.626170954,
+          41.880789248
+        ],
+        "local_en_m": [
+          972.519,
+          -665.7396
+        ],
+        "city_node_id": 33137,
+        "object_ids": [
+          11654,
+          26274,
+          26385,
+          37791
+        ]
+      },
+      "wabash_randolph": {
+        "lon_lat": [
+          -87.626248251,
+          41.884495924
+        ],
+        "local_en_m": [
+          969.1086,
+          -254.1506
+        ],
+        "city_node_id": 31307,
+        "object_ids": [
+          11742,
+          24376,
+          52140,
+          53098
+        ]
+      },
+      "wabash_van_buren": {
+        "lon_lat": [
+          -87.626057312,
+          41.876971975
+        ],
+        "local_en_m": [
+          978.8566,
+          -1089.6297
+        ],
+        "city_node_id": 17990,
+        "object_ids": [
+          4616,
+          26017,
+          51644,
+          52995
+        ]
+      },
+      "wabash_washington": {
+        "lon_lat": [
+          -87.626229612,
+          41.883221734
+        ],
+        "local_en_m": [
+          969.6227,
+          -395.6318
+        ],
+        "city_node_id": 20415,
+        "object_ids": [
+          3420,
+          22085,
+          24376,
+          34086
+        ]
+      }
+    },
+    "source_sha256": "212bfb7e1adc160c66b80d791a2f5f4387dc2fbf1a934ed76b5db8f4f88a2904",
+    "source_license": "MIT License, Copyright (c) 2013 City of Chicago"
+  },
+  "traces": [
+    {
+      "id": "lake_park_rail_embankment_1892",
+      "map": "rand_mcnally_standard_1892_ne",
+      "reading": "Inner boundary of the Lake Michigan water hachures east of the Illinois Central tracks, Washington-to-Congress reach. It is the line carried into the pilot mask.",
+      "pixels": [
+        [
+          3051,
+          10310
+        ],
+        [
+          3051,
+          10400
+        ],
+        [
+          3054,
+          10500
+        ],
+        [
+          3055,
+          10600
+        ],
+        [
+          3057,
+          10700
+        ],
+        [
+          3060,
+          10800
+        ],
+        [
+          3062,
+          10895
+        ]
+      ]
+    },
+    {
+      "id": "chicago_river_south_bank_1892",
+      "map": "rand_mcnally_standard_1892_ne",
+      "reading": "South edge of the Chicago River channel from Dearborn toward River Street. Bridge gaps read through along the bank. Open at the railroad yards.",
+      "pixels": [
+        [
+          2600,
+          9927
+        ],
+        [
+          2650,
+          9927
+        ],
+        [
+          2686,
+          9928
+        ],
+        [
+          2705,
+          9928
+        ],
+        [
+          2732,
+          9915
+        ],
+        [
+          2773,
+          9889
+        ],
+        [
+          2815,
+          9864
+        ],
+        [
+          2859,
+          9834
+        ]
+      ]
+    },
+    {
+      "id": "lake_park_rail_embankment_c1893_north",
+      "map": "tribune_souvenir_c1893",
+      "reading": "Unambiguous land-facing edge of hachures north of the Van Buren water access interruption. Folds and line widths remain.",
+      "pixels": [
+        [
+          2682,
+          2290
+        ],
+        [
+          2685,
+          2390
+        ],
+        [
+          2689,
+          2490
+        ],
+        [
+          2690,
+          2590
+        ],
+        [
+          2691,
+          2690
+        ],
+        [
+          2694,
+          2790
+        ],
+        [
+          2694,
+          2890
+        ],
+        [
+          2695,
+          2990
+        ],
+        [
+          2696,
+          3090
+        ],
+        [
+          2696,
+          3167
+        ]
+      ]
+    },
+    {
+      "id": "lake_park_rail_embankment_c1893_south",
+      "map": "tribune_souvenir_c1893",
+      "reading": "Land-facing edge of water hachures south of the Van Buren access interruption. The isolated wharf remains a separate record.",
+      "pixels": [
+        [
+          2697,
+          3240
+        ],
+        [
+          2698,
+          3325
+        ],
+        [
+          2700,
+          3425
+        ],
+        [
+          2702,
+          3525
+        ]
+      ]
+    },
+    {
+      "id": "van_buren_access_c1893",
+      "map": "tribune_souvenir_c1893",
+      "reading": "Approximate centre of the depicted Van Buren access across the shoreline. The plate does not establish the lakeward end. This line is transport evidence only.",
+      "pixels": [
+        [
+          2426,
+          3194
+        ],
+        [
+          2664,
+          3194
+        ],
+        [
+          2696,
+          3201
+        ],
+        [
+          2930,
+          3200
+        ]
+      ]
+    },
+    {
+      "id": "lake_park_dock_atlas_1891_1892",
+      "map": "greeley_carlson_atlas_index_1891_1892",
+      "reading": "Land edge of water wash on the atlas index, cross-checked against plate 10 where the line is labelled Dock as built, located by Survey of 1884.",
+      "pixels": [
+        [
+          743,
+          800
+        ],
+        [
+          747,
+          830
+        ],
+        [
+          750,
+          870
+        ],
+        [
+          750,
+          910
+        ],
+        [
+          750,
+          950
+        ],
+        [
+          750,
+          990
+        ],
+        [
+          751,
+          1030
+        ],
+        [
+          752,
+          1070
+        ],
+        [
+          752,
+          1100
+        ]
+      ]
+    },
+    {
+      "id": "chicago_river_south_bank_atlas_1891_1892",
+      "map": "greeley_carlson_atlas_index_1891_1892",
+      "reading": "Land edge of water wash near Dearborn and State, sketched as independent map context. The atlas index lacks grades and waterfront detail present on plates 5–7.",
+      "pixels": [
+        [
+          542,
+          603
+        ],
+        [
+          567,
+          603
+        ],
+        [
+          596,
+          603
+        ],
+        [
+          617,
+          588
+        ],
+        [
+          639,
+          570
+        ],
+        [
+          658,
+          557
+        ],
+        [
+          678,
+          540
+        ],
+        [
+          695,
+          540
+        ]
+      ]
+    }
+  ]
+}

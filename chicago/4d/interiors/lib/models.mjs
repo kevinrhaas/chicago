@@ -1,0 +1,1183 @@
+// T-4116: models for the furniture (T-4073) and the dressing (T-4074).
+//
+// Every piece kind the period kit (interiors/furniture/period-kit.json) and the dressing kit
+// (interiors/furniture/dressing-kit.json) place is drawn from the model kit,
+// interiors/furniture/models.json: a kind names, for each span of years, a model; a model names a
+// FAMILY (a procedural low-poly generator below), its parameters, its nominal size, what each of
+// its parts is made of and the period reference it was checked against. The families are few and
+// parameterised (a carcase, a table, a chair of several styles, a stove of several, a turned
+// vessel, a flat cloth, a framed sheet...), so 212 kinds take about a hundred models; the street
+// dress's packing case, crate and barrel (renderers/web/js/street-furniture.js) are the pattern:
+// geometry made in code to the measures the data states, no binary asset.
+//
+// It is a job kernel, as assemble.mjs is: plain data in, typed arrays out, no three.js and no
+// bare imports, so it runs in the entry worker. A model is built once in its nominal size, in
+// its own frame: x across its width (footprint[0]), y up from its foot, z out from the wall
+// toward its front (footprint[1]), the front facing +z, centred on its footprint. A placed piece
+// is an instance of it: scaled to the slot's footprint and height, turned to its facing and set
+// on its floor (instancesOf). Each part is drawn in a material class of the interior material
+// library (interiors/materials/library.json) by name; a material the library does not hold yet
+// (brass, earthenware, paper, cloth...) is named as wanted and drawn in the stand-in class,
+// `textile` (a flat colour, as assemble.mjs draws a window's blind), tinted to its colour,
+// until the library holds it.
+//
+// What a placed building draws (instancesOf): for each model and part class with an instance in
+// it, one instanced draw; each instance carries its room (plan.rooms index), so the page draws
+// only the instances of the rooms in view (cells.mjs) and costOf() counts the draws and the
+// triangles of any set of rooms.
+
+export const MODELS = 'interior-models/1';
+/** The class a wanted material is drawn in until the library holds it. */
+export const STAND_IN = 'textile';
+/**
+ * The draws an interior may make inside, rooms and furniture together: T-4056's phone ceiling
+ * (tools/memory_ceilings.json, interiors.tiers.mobile.draws_inside), held on every device.
+ */
+export const DRAWS_INSIDE = 60;
+/** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
+const LIFT = { wear: 0.003, textile: 0.007 };
+
+// --- the builder ---------------------------------------------------------------------------
+
+/**
+ * Collects a model's parts by role. Positions in metres, normals unit, uv in metres (the
+ * assembler's convention, so a bound texture tiles as it does on the walls), Uint16 indices.
+ */
+class Builder {
+  constructor() { this.parts = new Map(); this.m = IDENT; this.role = 'body'; }
+  part(role) {
+    let p = this.parts.get(role);
+    if (!p) this.parts.set(role, (p = { role, pos: [], nor: [], uv: [], idx: [] }));
+    return p;
+  }
+  /** Run fn with the transform m (rotation then translation) applied after the current one. */
+  at(t, fn, ry = 0, rx = 0, rz = 0, s = null) {
+    const was = this.m;
+    this.m = mul(was, xform(t, ry, rx, rz, s));
+    fn();
+    this.m = was;
+  }
+  as(role, fn) { const was = this.role; this.role = role; fn(); this.role = was; }
+  /** A quad a, b, c, d (counterclockwise seen from its front), with uvs. */
+  quad(a, b, c, d, uv) {
+    const p = this.part(this.role), m = this.m;
+    const A = tp(m, a), Bq = tp(m, b), Cq = tp(m, c);
+    const n = norm(cross(sub(Bq, A), sub(Cq, A)));
+    const o = p.pos.length / 3;
+    for (const [k, q] of [a, b, c, d].entries()) {
+      p.pos.push(...tp(m, q)); p.nor.push(...n); p.uv.push(uv[k][0], uv[k][1]);
+    }
+    p.idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  }
+  tri(a, b, c, uv) {
+    const p = this.part(this.role), m = this.m;
+    const A = tp(m, a), Bq = tp(m, b), Cq = tp(m, c);
+    const n = norm(cross(sub(Bq, A), sub(Cq, A)));
+    const o = p.pos.length / 3;
+    for (const [k, q] of [A, Bq, Cq].entries()) { p.pos.push(...q); p.nor.push(...n); p.uv.push(uv[k][0], uv[k][1]); }
+    p.idx.push(o, o + 1, o + 2);
+  }
+  /** An axis-aligned box, x0..x1, y0..y1, z0..z1; `skip` names faces not drawn ('-y' under a piece on the floor). */
+  box(x0, y0, z0, x1, y1, z1, skip = '') {
+    if (x1 - x0 < 1e-5 || y1 - y0 < 1e-5 || z1 - z0 < 1e-5) return;
+    const f = (k) => !skip.includes(k);
+    if (f('+z')) this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+    if (f('-z')) this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [[-x1, y0], [-x0, y0], [-x0, y1], [-x1, y1]]);
+    if (f('+x')) this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [[-z1, y0], [-z0, y0], [-z0, y1], [-z1, y1]]);
+    if (f('-x')) this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [[z0, y0], [z1, y0], [z1, y1], [z0, y1]]);
+    if (f('+y')) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]]);
+    if (f('-y')) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
+  }
+  /** A box by its centre and size. */
+  cbox(cx, cy, cz, sx, sy, sz, skip = '') { this.box(cx - sx / 2, cy - sy / 2, cz - sz / 2, cx + sx / 2, cy + sy / 2, cz + sz / 2, skip); }
+  /**
+   * A turned solid about the y axis through (cx, cz): profile [[r, y], ...] from the foot up,
+   * `seg` sides, a band of flat-shaded quads a profile step (a radius of 0 closes it).
+   */
+  lathe(cx, cz, profile, seg = 8, a0 = 0) {
+    for (let k = 0; k + 1 < profile.length; k++) {
+      const [r0, y0] = profile[k], [r1, y1] = profile[k + 1];
+      if (r0 < 1e-5 && r1 < 1e-5) continue;
+      for (let i = 0; i < seg; i++) {
+        const a = a0 + (i / seg) * 2 * Math.PI, b = a0 + ((i + 1) / seg) * 2 * Math.PI;
+        const P = (r, y, t) => [cx + r * Math.sin(t), y, cz + r * Math.cos(t)];
+        const s0 = (i / seg) * 2 * Math.PI * Math.max(r0, r1), s1 = ((i + 1) / seg) * 2 * Math.PI * Math.max(r0, r1);
+        if (r1 < 1e-5) this.tri(P(r0, y0, a), P(r0, y0, b), P(0, y1, a), [[s0, y0], [s1, y0], [s0, y1]]);
+        else if (r0 < 1e-5) this.tri(P(0, y0, a), P(r1, y1, b), P(r1, y1, a), [[s0, y0], [s1, y1], [s0, y1]]);
+        else this.quad(P(r0, y0, a), P(r0, y0, b), P(r1, y1, b), P(r1, y1, a), [[s0, y0], [s1, y0], [s1, y1], [s0, y1]]);
+      }
+    }
+  }
+  /** A cylinder about y from y0 to y1, radii r0 (foot) and r1, capped at the top (and foot if asked). */
+  cyl(cx, cz, y0, y1, r0, r1 = r0, seg = 8, foot = false) {
+    const prof = [[r0, y0], [r1, y1], [0, y1]];
+    if (foot) prof.unshift([0, y0]);
+    this.lathe(cx, cz, prof, seg);
+  }
+  /** A round rod from point a to point b (a leg, a rail, a spindle), r its radius, `seg` sides, no caps. */
+  rod(a, b, r, seg = 5) {
+    const d = sub(b, a), L = Math.hypot(...d);
+    if (L < 1e-5) return;
+    const u = norm(d);
+    // turn +y onto u
+    const ax = cross([0, 1, 0], u), s = Math.hypot(...ax), c = u[1];
+    let R = IDENT;
+    if (s > 1e-6) R = rotAxis(norm(ax), Math.atan2(s, c));
+    else if (c < 0) R = rotAxis([1, 0, 0], Math.PI);
+    const was = this.m;
+    this.m = mul(was, [...R.slice(0, 9), a[0], a[1], a[2]]);
+    this.lathe(0, 0, [[r, 0], [r, L]], seg);
+    this.m = was;
+  }
+  /** A square bar from a to b, side t (a stretcher, a rail): a box turned onto the segment. */
+  bar(a, b, t) {
+    const d = sub(b, a), L = Math.hypot(...d);
+    if (L < 1e-5) return;
+    const yaw = Math.atan2(d[0], d[2]), pitch = -Math.asin(Math.max(-1, Math.min(1, d[1] / L)));
+    this.at(a, () => this.box(-t / 2, -t / 2, 0, t / 2, t / 2, L), yaw, pitch);
+  }
+  /** A flat rectangle facing up at height y. */
+  flat(x0, z0, x1, z1, y) { this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]]); }
+}
+
+// --- small vector and transform helpers (3x4, column-major rotation then translation) -------
+const IDENT = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+/** m applied to point p: m[0..8] the rotation's columns, m[9..11] the translation. */
+const tp = (m, p) => [m[0] * p[0] + m[3] * p[1] + m[6] * p[2] + m[9], m[1] * p[0] + m[4] * p[1] + m[7] * p[2] + m[10], m[2] * p[0] + m[5] * p[1] + m[8] * p[2] + m[11]];
+const mul = (a, b) => {
+  const r = new Array(12);
+  for (let c = 0; c < 3; c++) for (let i = 0; i < 3; i++) r[c * 3 + i] = a[i] * b[c * 3] + a[3 + i] * b[c * 3 + 1] + a[6 + i] * b[c * 3 + 2];
+  const t = tp(a, [b[9], b[10], b[11]]);
+  r[9] = t[0]; r[10] = t[1]; r[11] = t[2];
+  return r;
+};
+function rotAxis([x, y, z], t) {
+  const c = Math.cos(t), s = Math.sin(t), k = 1 - c;
+  return [c + x * x * k, y * x * k + z * s, z * x * k - y * s, x * y * k - z * s, c + y * y * k, z * y * k + x * s,
+    x * z * k + y * s, y * z * k - x * s, c + z * z * k, 0, 0, 0];
+}
+/** Translate t, after scaling by s, then turning rz about z, then rx about x, then ry about y. */
+function xform(t, ry = 0, rx = 0, rz = 0, s = null) {
+  let m = IDENT;
+  if (ry) m = mul(m, rotAxis([0, 1, 0], ry));
+  if (rx) m = mul(m, rotAxis([1, 0, 0], rx));
+  if (rz) m = mul(m, rotAxis([0, 0, 1], rz));
+  if (s) m = mul(m, [s[0], 0, 0, 0, s[1], 0, 0, 0, s[2], 0, 0, 0]);
+  return [...m.slice(0, 9), t[0], t[1], t[2]];
+}
+
+// --- the families ------------------------------------------------------------------------
+// Each draws a piece of size [w, h, d] (width along x, height, depth along z, front at +z/2),
+// centred on its footprint, its foot at y = 0, into roles the model's `materials` name.
+
+const legs4 = (B, w, d, h, inset, t, round = false, splay = 0) => {
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const x = sx * (w / 2 - inset - t / 2), z = sz * (d / 2 - inset - t / 2);
+    if (round || splay) B.rod([x + sx * splay, 0, z + sz * splay], [x, h, z], t / 2, 5);
+    else B.box(x - t / 2, 0, z - t / 2, x + t / 2, h, z + t / 2, '-y');
+  }
+};
+
+export const FAMILIES = {
+  /** A case piece: plinth or legs, carcase, top, panelled or drawered front; an open upper stage, a splash, a slant. */
+  carcase(B, [w, h, d], p) {
+    const legH = p.legs ?? 0, plinth = legH ? 0 : (p.plinth ?? 0.07), topT = p.top_t ?? 0.03, ov = p.overhang ?? 0.02;
+    const upperH = p.upper ? h * (p.upper.frac ?? 0.5) : 0, splash = p.splash ?? 0;
+    const bodyTop = h - upperH - splash - (p.slant ? 0 : topT);
+    const lowD = p.upper?.lower_d ? d : d;
+    const z0 = -d / 2, z1 = z0 + lowD;
+    if (legH) { B.as('body', () => legs4(B, w, lowD, legH, 0.02, p.leg_t ?? 0.045, !!p.turned)); }
+    B.as('body', () => {
+      const yb = legH || plinth;
+      if (plinth) B.box(-w / 2 + 0.02, 0, z0 + 0.02, w / 2 - 0.02, plinth, z1 - 0.01, '-y');
+      B.box(-w / 2, yb, z0, w / 2, bodyTop, z1, '-y');
+      // the front: a grid of panels or drawer fronts proud of the carcase
+      const rows = p.rows ?? 1, cols = p.cols ?? 1, m = 0.04;
+      if (rows * cols > 0 && !p.open) {
+        const fh = (bodyTop - yb - m) / rows, fw = (w - m) / cols;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const x = -w / 2 + m + c * fw, y = yb + m / 2 + r * fh;
+          B.box(x, y, z1, x + fw - m, y + fh - m, z1 + 0.012, '-y');
+        }
+      }
+      if (p.open) {   // open shelves behind a front stile (a counter seen from the clerk's side is the back)
+        for (let k = 1; k < (p.open + 1); k++) B.box(-w / 2 + 0.03, yb + k * (bodyTop - yb) / (p.open + 1), z0 + 0.03, w / 2 - 0.03, yb + k * (bodyTop - yb) / (p.open + 1) + 0.02, z1 + 0.005);
+      }
+    });
+    if (p.slant) {
+      // a slant-front desk: the lid falls from the back at h to the front at the writing height
+      B.as('top', () => {
+        const yf = bodyTop, depth = d * 0.55, rise = h - yf;
+        B.at([0, yf, z1 - depth], () => B.box(-w / 2, 0, 0, w / 2, 0.025, Math.hypot(depth, rise)), 0, -Math.atan2(rise, depth));
+        B.box(-w / 2, yf, z0, w / 2, h, z1 - depth + 0.01, '-y');
+      });
+    } else {
+      B.as('top', () => B.box(-w / 2 - ov, bodyTop, z0 - (p.wall ? 0 : ov), w / 2 + ov, bodyTop + topT, z1 + ov, ''));
+    }
+    if (p.sink) B.as('fitting', () => B.box(-w * 0.3, bodyTop + topT - 0.005, -d * 0.25, w * 0.3, bodyTop + topT + 0.004, d * 0.3, '-y'));
+    if (splash) B.as('top', () => B.box(-w / 2, bodyTop + topT, z0, w / 2, bodyTop + topT + splash, z0 + 0.02, '-y'));
+    if (p.upper) {
+      const ud = d * (p.upper.depth ?? 0.45), y0 = h - upperH, n = p.upper.shelves ?? 2;
+      B.as(p.upper.role ?? 'body', () => {
+        for (const sx of [-1, 1]) B.box(sx > 0 ? w / 2 - 0.025 : -w / 2, y0, z0, sx > 0 ? w / 2 : -w / 2 + 0.025, h, z0 + ud, '-y');
+        B.box(-w / 2, y0, z0, w / 2, h, z0 + 0.015, '-y');
+        for (let k = 1; k <= n; k++) B.box(-w / 2 + 0.025, y0 + (k * upperH) / (n + 1), z0, w / 2 - 0.025, y0 + (k * upperH) / (n + 1) + 0.02, z0 + ud);
+        if (p.upper.doors) B.box(-w / 2 + 0.03, y0 + 0.03, z0 + ud, w / 2 - 0.03, h - 0.06, z0 + ud + 0.012, '-y');
+        B.box(-w / 2 - 0.02, h - 0.04, z0, w / 2 + 0.02, h, z0 + ud + 0.03);
+      });
+    }
+    if (p.cornice) B.as('body', () => B.box(-w / 2 - 0.03, h - p.cornice, z0, w / 2 + 0.03, h, z1 + 0.03));
+    if (p.cage) {   // a bar's cage: posts and a head rail over the counter
+      B.as('body', () => {
+        const n = Math.max(2, Math.round(w / 0.6));
+        for (let k = 0; k <= n; k++) { const x = -w / 2 + 0.03 + k * (w - 0.06) / n; B.rod([x, bodyTop + topT, z1 - 0.05], [x, h - 0.08, z1 - 0.05], 0.012, 4); }
+        B.box(-w / 2, h - 0.08, z1 - 0.1, w / 2, h, z1, '');
+      });
+    }
+    if (p.gallery) B.as('top', () => B.box(-w / 2, bodyTop + topT, z0, w / 2, bodyTop + topT + p.gallery, z0 + 0.03, '-y'));
+  },
+
+  /** Open shelving: uprights, shelves, an optional back and bins (a rack, a bookcase, a wine bin). */
+  shelving(B, [w, h, d], p) {
+    const n = p.shelves ?? 4, ups = p.uprights ?? Math.max(2, Math.round(w / 1.0) + 1), t = 0.025;
+    B.as('body', () => {
+      for (let k = 0; k < ups; k++) { const x = -w / 2 + t / 2 + k * (w - t) / (ups - 1); B.box(x - t / 2, 0, -d / 2, x + t / 2, h, d / 2, '-y'); }
+      for (let k = 0; k < n; k++) { const y = (p.foot ?? 0.08) + k * (h - (p.foot ?? 0.08) - 0.03) / Math.max(1, n - 1); B.box(-w / 2, y, -d / 2, w / 2, y + 0.022, d / 2); }
+      if (p.back) B.box(-w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.012, '-y');
+      if (p.bins) for (let k = 1; k < p.bins; k++) { const x = -w / 2 + k * w / p.bins; B.box(x - 0.01, 0, -d / 2, x + 0.01, h, d / 2, '-y'); }
+      if (p.top) B.box(-w / 2 - 0.02, h - 0.03, -d / 2, w / 2 + 0.02, h, d / 2 + 0.02);
+    });
+  },
+
+  /** A glazed show case on legs: a frame, a glass box and a base. */
+  show_case(B, [w, h, d], p) {
+    const leg = p.legs ?? 0.55, f = 0.03;
+    B.as('body', () => {
+      legs4(B, w, d, leg, 0.03, 0.05, !!p.turned);
+      B.box(-w / 2, leg, -d / 2, w / 2, leg + 0.08, d / 2);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box(sx * w / 2 - (sx > 0 ? f : 0), leg + 0.08, sz * d / 2 - (sz > 0 ? f : 0), sx * w / 2 + (sx < 0 ? f : 0), h, sz * d / 2 + (sz < 0 ? f : 0), '-y');
+      B.box(-w / 2, h - f, -d / 2, w / 2, h, d / 2, '-y');
+    });
+    B.as('glass', () => B.box(-w / 2 + f, leg + 0.08, -d / 2 + f, w / 2 - f, h - f, d / 2 - f, '-y'));
+  },
+
+  /** A table: top, apron and legs (square, turned, splayed, a pedestal or trestles), or a round top. */
+  table(B, [w, h, d], p) {
+    const topT = p.top_t ?? 0.035, ov = p.overhang ?? 0.05, legT = p.leg_t ?? 0.06, apron = p.apron ?? 0.1;
+    const legs = p.legs ?? 'square';
+    B.as('top', () => {
+      if (p.round) B.cyl(0, 0, h - topT, h, Math.min(w, d) / 2, Math.min(w, d) / 2, 12);
+      else B.box(-w / 2, h - topT, -d / 2, w / 2, h, d / 2);
+    });
+    B.as('frame', () => {
+      const lw = (p.round ? Math.min(w, d) * 0.7 : w) - 2 * ov, ld = (p.round ? Math.min(w, d) * 0.7 : d) - 2 * ov;
+      if (legs === 'pedestal') {
+        B.cyl(0, 0, 0.12, h - topT, 0.07, 0.06, 8);
+        for (let k = 0; k < (p.feet ?? 4); k++) {
+          const a = (k / (p.feet ?? 4)) * 2 * Math.PI + Math.PI / 4;
+          B.bar([0, 0.1, 0], [Math.sin(a) * Math.min(w, d) * 0.32, 0.02, Math.cos(a) * Math.min(w, d) * 0.32], 0.05);
+        }
+        return;
+      }
+      if (legs === 'trestle') {
+        for (const sx of [-1, 1]) {
+          const x = sx * (w / 2 - ov - 0.15);
+          B.box(x - 0.04, 0, -d / 2 + ov, x + 0.04, 0.06, d / 2 - ov, '-y');
+          B.box(x - 0.035, 0.06, -0.05, x + 0.035, h - topT, 0.05);
+          B.box(x - 0.04, h - topT - 0.06, -d / 2 + ov, x + 0.04, h - topT, d / 2 - ov);
+        }
+        B.box(-w / 2 + ov + 0.15, 0.25, -0.03, w / 2 - ov - 0.15, 0.3, 0.03);
+        return;
+      }
+      if (apron) B.box(-lw / 2, h - topT - apron, -ld / 2, lw / 2, h - topT, ld / 2, '');
+      const round = legs === 'turned', splay = legs === 'splayed' ? 0.05 : 0;
+      legs4(B, lw, ld, h - topT, 0, legT, round, splay);
+      if (round) for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.lathe(sx * (lw / 2 - legT / 2), sz * (ld / 2 - legT / 2), [[legT * 0.55, 0.18], [legT * 0.85, 0.24], [legT * 0.55, 0.3]], 5);
+      if (legs === 'tapered') { /* drawn square: a Federal leg's taper is under a centimetre at the foot */ }
+      if (p.stretcher) for (const sz of [-1, 1]) B.box(-lw / 2 + legT, 0.12, sz * (ld / 2 - legT / 2) - 0.015, lw / 2 - legT, 0.16, sz * (ld / 2 - legT / 2) + 0.015);
+      if (p.shelf) B.box(-lw / 2 + legT / 2, 0.14, -ld / 2 + legT / 2, lw / 2 - legT / 2, 0.16, ld / 2 - legT / 2);
+      if (p.drawer) B.box(-lw * 0.3, h - topT - apron + 0.015, ld / 2, lw * 0.3, h - topT - 0.015, ld / 2 + 0.012, '-y');
+      if (p.vise) B.box(w / 2 - ov - 0.25, h - topT - 0.15, d / 2 - 0.02, w / 2 - ov, h - 0.01, d / 2 + 0.06);
+    });
+  },
+
+  /** A chair: four legs, a seat and a back in the style named (ladderback, Windsor, bentwood, pressed-back, upholstered...). */
+  chair(B, [w, h, d], p) {
+    const style = p.style ?? 'windsor', seatH = p.seat_h ?? Math.min(0.46, h * 0.5), sw = w * 0.92, sd = d * 0.85;
+    const back = -sd / 2 + 0.03, legT = p.leg_t ?? 0.035;
+    const seatRole = p.upholstered ? 'cloth' : 'seat';
+    const rocker = style === 'rocker';
+    B.as('frame', () => {
+      if (style === 'club' || style === 'easy') {   // an upholstered easy chair: a box on short feet
+        legs4(B, sw, sd, 0.1, 0.03, 0.05, true);
+        return;
+      }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const x = sx * (sw / 2 - 0.05), z = sz * (sd / 2 - 0.05);
+        const splay = style === 'windsor' || style === 'windsor_low' || style === 'rocker' || style === 'stool' ? 0.04 : style === 'bentwood' ? 0.03 : 0;
+        if (style === 'ladderback' || style === 'hall' || style === 'pressed' || style === 'parlour') {
+          const top = sz < 0 ? (style === 'parlour' ? seatH + 0.08 : seatH) : seatH;
+          B.box(x - legT / 2, rocker ? 0.05 : 0, z - legT / 2, x + legT / 2, top, z + legT / 2, '-y');
+        } else B.rod([x + sx * splay, rocker ? 0.05 : 0, z + sz * splay], [x, seatH, z], legT / 2, 5);
+      }
+      if (style === 'ladderback' || style === 'pressed' || style === 'hall') for (const y of [0.15, 0.28]) {
+        B.box(-sw / 2 + 0.05, y, sd / 2 - 0.065, sw / 2 - 0.05, y + 0.02, sd / 2 - 0.035);
+        for (const sx of [-1, 1]) B.box(sx * (sw / 2 - 0.05) - 0.01, y, -sd / 2 + 0.05, sx * (sw / 2 - 0.05) + 0.01, y + 0.02, sd / 2 - 0.05);
+      }
+      if (style === 'bentwood') B.lathe(0, 0, [[sw * 0.42, 0.2], [sw * 0.42, 0.215]], 10);
+      if (rocker) for (const sx of [-1, 1]) B.bar([sx * (sw / 2 - 0.05), 0.02, -d / 2 - 0.05], [sx * (sw / 2 - 0.05), 0.02, d / 2 + 0.05], 0.03);
+    });
+    B.as(seatRole, () => {
+      if (style === 'club' || style === 'easy') {
+        B.box(-sw / 2, 0.1, -sd / 2, sw / 2, seatH, sd / 2);
+        B.box(-sw / 2, seatH, -sd / 2, sw / 2, h, -sd / 2 + 0.18);
+        for (const sx of [-1, 1]) B.box(sx > 0 ? sw / 2 - 0.12 : -sw / 2, seatH, -sd / 2 + 0.18, sx > 0 ? sw / 2 : -sw / 2 + 0.12, seatH + 0.2, sd / 2);
+        return;
+      }
+      if (style === 'bentwood') B.cyl(0, 0, seatH - 0.03, seatH, sw * 0.48, sw * 0.48, 10);
+      else if (style === 'windsor' || style === 'windsor_low' || style === 'rocker') B.box(-sw / 2, seatH - 0.04, -sd / 2, sw / 2, seatH, sd / 2);
+      else B.box(-sw / 2, seatH - 0.035, -sd / 2, sw / 2, seatH + (p.upholstered ? 0.04 : 0), sd / 2);
+    });
+    B.as(p.upholstered && style === 'parlour' ? 'cloth' : 'frame', () => {
+      const top = h, y0 = seatH;
+      if (style === 'ladderback') {
+        for (const sx of [-1, 1]) B.rod([sx * (sw / 2 - 0.05), y0, back], [sx * (sw / 2 - 0.05), top, back - 0.03], legT / 2, 5);
+        for (let k = 1; k <= 3; k++) { const y = y0 + k * (top - y0) / 3.6; B.box(-sw / 2 + 0.05, y, back - 0.03, sw / 2 - 0.05, y + 0.06, back - 0.01); }
+      } else if (style === 'windsor' || style === 'rocker') {
+        // a bow or crest over spindles
+        const n = p.spindles ?? 7;
+        for (let k = 0; k < n; k++) { const x = -sw * 0.38 + k * (sw * 0.76) / (n - 1); B.rod([x, y0, back], [x * 1.08, top - 0.06, back - 0.06], 0.008, 4); }
+        B.box(-sw * 0.45, top - 0.07, back - 0.09, sw * 0.45, top, back - 0.04);
+      } else if (style === 'windsor_low') {
+        // a low back and arms (the captain's or office chair)
+        const n = 9;
+        for (let k = 0; k < n; k++) { const a = Math.PI * (0.1 + 0.8 * k / (n - 1)); B.rod([Math.cos(a) * sw * 0.45, y0, -Math.sin(a) * sd * 0.42 + 0.04], [Math.cos(a) * sw * 0.47, y0 + 0.28, -Math.sin(a) * sd * 0.45 + 0.04], 0.008, 4); }
+        for (let k = 0; k < 6; k++) {
+          const a0 = Math.PI * k / 6, a1 = Math.PI * (k + 1) / 6;
+          B.bar([Math.cos(a0) * sw * 0.48, y0 + 0.28, -Math.sin(a0) * sd * 0.46 + 0.04], [Math.cos(a1) * sw * 0.48, y0 + 0.28, -Math.sin(a1) * sd * 0.46 + 0.04], 0.04);
+        }
+      } else if (style === 'bentwood') {
+        for (const sx of [-1, 1]) B.rod([sx * sw * 0.36, y0, back], [sx * sw * 0.34, top - 0.05, back - 0.05], 0.012, 5);
+        B.lathe(0, back - 0.02, [[sw * 0.3, top - 0.28], [sw * 0.3, top - 0.25]], 8);
+        B.lathe(0, back - 0.04, [[sw * 0.34, top - 0.05], [sw * 0.34, top - 0.02]], 8);
+      } else {
+        // a framed back (pressed-back, balloon-back, hall chair, parlour chair)
+        for (const sx of [-1, 1]) B.box(sx * (sw / 2 - 0.05) - legT / 2, y0, back - 0.03, sx * (sw / 2 - 0.05) + legT / 2, top, back);
+        B.box(-sw / 2 + 0.05, top - (style === 'hall' ? 0.25 : 0.12), back - 0.03, sw / 2 - 0.05, top, back);
+        if (style !== 'parlour') B.box(-sw * 0.12, y0, back - 0.025, sw * 0.12, top - 0.1, back - 0.005);
+        else B.box(-sw / 2 + 0.07, y0 + 0.08, back - 0.02, sw / 2 - 0.07, top - 0.06, back + 0.02);
+      }
+      if (p.arms && style !== 'windsor_low') for (const sx of [-1, 1]) {
+        B.box(sx * (sw / 2) - 0.025, y0 + 0.2, back, sx * (sw / 2) + 0.025, y0 + 0.23, sd / 2 - 0.02);
+        B.rod([sx * sw / 2, y0, sd / 2 - 0.06], [sx * sw / 2, y0 + 0.2, sd / 2 - 0.06], 0.012, 4);
+      }
+    });
+  },
+
+  /** A long seat: a bench, a settle (high back, arms), a pew, a settee or sofa (upholstered), a school bench. */
+  seat(B, [w, h, d], p) {
+    const style = p.style ?? 'bench', seatH = Math.min(p.seat_h ?? 0.44, h), legs = Math.max(2, Math.round(w / 1.2) + 1);
+    if (style === 'bench' || style === 'school') {
+      B.as('frame', () => {
+        B.box(-w / 2, seatH - 0.04, -d / 2, w / 2, seatH, d / 2);
+        for (let k = 0; k < legs; k++) { const x = -w / 2 + 0.08 + k * (w - 0.16) / (legs - 1); B.box(x - 0.025, 0, -d / 2 + 0.03, x + 0.025, seatH - 0.04, d / 2 - 0.03, '-y'); }
+        if (style === 'school' && p.back) B.box(-w / 2, seatH, -d / 2, w / 2, seatH + 0.35, -d / 2 + 0.025, '-y');
+      });
+      return;
+    }
+    if (style === 'settle' || style === 'pew') {
+      B.as('frame', () => {
+        for (const sx of [-1, 1]) B.box(sx > 0 ? w / 2 - 0.03 : -w / 2, 0, -d / 2, sx > 0 ? w / 2 : -w / 2 + 0.03, style === 'pew' ? h : seatH + 0.2, d / 2, '-y');
+        B.box(-w / 2, seatH - 0.04, -d / 2, w / 2, seatH, d / 2);
+        B.box(-w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.03, '-y');
+        if (style === 'settle') B.box(-w / 2, 0, d / 2 - 0.04, w / 2, seatH - 0.04, d / 2 - 0.02, '-y');
+        if (style === 'pew') B.box(-w / 2, h - 0.25, -d / 2 - 0.12, w / 2, h - 0.23, -d / 2, '');   // the book ledge behind
+      });
+      return;
+    }
+    // a settee or sofa: show-wood frame, upholstered seat, back and arms
+    B.as('frame', () => legs4(B, w, d, 0.14, 0.03, 0.05, true));
+    B.as('cloth', () => {
+      B.box(-w / 2, 0.14, -d / 2, w / 2, seatH, d / 2);
+      B.box(-w / 2, seatH, -d / 2, w / 2, h - 0.06, -d / 2 + 0.14);
+      for (const sx of [-1, 1]) B.box(sx > 0 ? w / 2 - 0.1 : -w / 2, seatH, -d / 2 + 0.14, sx > 0 ? w / 2 : -w / 2 + 0.1, seatH + 0.2, d / 2);
+    });
+    B.as('frame', () => B.box(-w / 2 - 0.01, h - 0.06, -d / 2, w / 2 + 0.01, h, -d / 2 + 0.06));
+  },
+
+  /** A stool: a round or square seat on splayed legs with a rung. */
+  stool(B, [w, h, d], p) {
+    const r = Math.min(w, d) / 2;
+    B.as('seat', () => B.cyl(0, 0, h - 0.04, h, r, r, 8));
+    B.as('frame', () => {
+      for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; B.rod([Math.sin(a) * r * 1.1, 0, Math.cos(a) * r * 1.1], [Math.sin(a) * r * 0.6, h - 0.04, Math.cos(a) * r * 0.6], 0.016, 5); }
+      B.lathe(0, 0, [[r * 0.95, h * 0.35], [r * 0.95, h * 0.37]], 8);
+    });
+  },
+
+  /** A bed: posts, rails, head and foot boards, a tick or mattress and its bedding (or a cot, bunk, crib, guard bed). */
+  bed(B, [w, h, d], p) {
+    const style = p.style ?? 'post', railH = p.rail_h ?? 0.35, mat = p.mattress ?? 0.18, z0 = -d / 2, z1 = d / 2;
+    if (style === 'tick') { B.as('cloth', () => B.box(-w / 2, 0, z0, w / 2, h, z1, '-y')); return; }
+    if (style === 'guard') {
+      // a guard-room's sloping plank bed: a platform raised at the wall
+      B.as('frame', () => {
+        B.at([0, 0, 0], () => B.box(-w / 2, h - 0.05, z0, w / 2, h, z1), 0, -0.12);
+        for (const sx of [-1, 1]) B.box(sx * (w / 2 - 0.05) - 0.04, 0, z0 + 0.05, sx * (w / 2 - 0.05) + 0.04, h - 0.05, z1 - 0.05, '-y');
+      });
+      return;
+    }
+    const tiers = style === 'double_bunk' ? [railH, h - 0.35] : [railH];
+    B.as('frame', () => {
+      const postT = style === 'iron' || style === 'crib' ? 0.03 : style === 'post' ? 0.07 : 0.06;
+      const round = style === 'iron' || style === 'crib' || style === 'post';
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const x = sx * (w / 2 - postT / 2), z = sz * (d / 2 - postT / 2);
+        const top = style === 'post' ? h : sz < 0 ? h : style === 'headboard' || style === 'panel' ? Math.min(h, railH + 0.55) : style === 'iron' ? h * 0.75 : h;
+        if (round) B.rod([x, 0, z], [x, top, z], postT / 2, 6); else B.box(x - postT / 2, 0, z - postT / 2, x + postT / 2, top, z + postT / 2, '-y');
+      }
+      for (const y of tiers) {
+        for (const sx of [-1, 1]) B.box(sx * (w / 2 - 0.03) - 0.02, y - 0.12, z0, sx * (w / 2 - 0.03) + 0.02, y, z1);
+        for (const sz of [-1, 1]) B.box(-w / 2, y - 0.12, sz * (d / 2 - 0.03) - 0.02, w / 2, y, sz * (d / 2 - 0.03) + 0.02);
+      }
+      if (style === 'headboard' || style === 'panel') {
+        B.box(-w / 2, railH, z0, w / 2, h - 0.05, z0 + 0.04, '-y');
+        B.box(-w / 2 - 0.02, h - 0.1, z0 - 0.02, w / 2 + 0.02, h, z0 + 0.06);
+        B.box(-w / 2, railH, z1 - 0.04, w / 2, Math.min(h, railH + 0.5), z1, '-y');
+      }
+      if (style === 'iron' || style === 'crib') {
+        const n = style === 'crib' ? 9 : 6;
+        for (const [zz, top] of [[z0 + 0.015, style === 'crib' ? h : h - 0.05], [z1 - 0.015, style === 'crib' ? h : h * 0.72]]) {
+          B.bar([-w / 2, top, zz], [w / 2, top, zz], 0.025);
+          for (let k = 1; k < n; k++) { const x = -w / 2 + k * w / n; B.rod([x, railH, zz], [x, top, zz], 0.008, 4); }
+        }
+        if (style === 'crib') for (const sx of [-1, 1]) {
+          B.bar([sx * (w / 2 - 0.015), h, z0], [sx * (w / 2 - 0.015), h, z1], 0.02);
+          for (let k = 1; k < 12; k++) { const z = z0 + k * d / 12; B.rod([sx * (w / 2 - 0.015), railH, z], [sx * (w / 2 - 0.015), h, z], 0.007, 4); }
+        }
+      }
+      if (style === 'post' && p.tester) for (const sx of [-1, 1]) B.box(sx * (w / 2) - 0.02, h - 0.05, z0, sx * (w / 2) + 0.02, h, z1);
+    });
+    B.as('cloth', () => {
+      for (const y of tiers) B.box(-w / 2 + 0.05, y, z0 + 0.06, w / 2 - 0.05, y + mat, z1 - 0.05);
+      if (p.pillow !== false) for (const y of tiers) B.box(-w / 2 + 0.12, y + mat, z0 + 0.08, w / 2 - 0.12, y + mat + 0.1, z0 + 0.4);
+    });
+  },
+
+  /** A stove: a box stove, a parlour stove, a cook stove, a range, a laundry stove, a furnace; legs, hearth plate and pipe. */
+  stove(B, [w, h, d], p) {
+    const style = p.style ?? 'box', legH = p.legs ?? 0.18, pipe = p.pipe ?? 0.9, pr = p.pipe_r ?? 0.065;
+    B.as('iron', () => {
+      if (style === 'parlour' || style === 'laundry' || style === 'furnace_round') {
+        const r = Math.min(w, d) / 2 * 0.85, base = style === 'furnace_round' ? 0 : legH;
+        if (base) for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; B.rod([Math.sin(a) * r * 0.8, 0, Math.cos(a) * r * 0.8], [Math.sin(a) * r * 0.7, base, Math.cos(a) * r * 0.7], 0.02, 4); }
+        const top = style === 'furnace_round' ? h * 0.8 : h * 0.86;
+        B.lathe(0, 0, [[0, base], [r, base], [r, base + 0.06], [r * 0.9, base + 0.08], [r * (style === 'parlour' ? 0.78 : 0.9), top * 0.75], [r, top * 0.8], [r * 0.95, top], [r * 0.5, top + 0.05], [0, top + 0.06]], 10);
+        if (style === 'parlour') B.lathe(0, 0, [[r * 0.35, top + 0.05], [r * 0.45, h - 0.07], [r * 0.2, h], [0, h]], 8);
+        if (style === 'furnace_round') for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; B.rod([Math.sin(a) * r * 0.5, top, Math.cos(a) * r * 0.5], [Math.sin(a) * r * 1.4, h, Math.cos(a) * r * 1.4], 0.09, 6); }
+        B.box(-0.1, base + 0.12, r * 0.85, 0.1, base + 0.3, r + 0.02, '-y');   // the fire door
+      } else {
+        // a box: the box stove (a fire box on legs), a cook stove with its oven and pipe, a range set on the floor
+        const yb = style === 'range' || style === 'furnace' ? 0 : legH;
+        if (yb) legs4(B, w * 0.9, d * 0.9, yb, 0.03, 0.04, false);
+        const bodyTop = style === 'cook' ? h * 0.92 : h - 0.03;
+        B.box(-w / 2, yb, -d / 2, w / 2, bodyTop, d / 2, yb ? '' : '-y');
+        B.box(-w / 2 - 0.02, bodyTop, -d / 2 - 0.02, w / 2 + 0.02, bodyTop + 0.03, d / 2 + 0.02);
+        if (style === 'cook' || style === 'range') {
+          for (const x of [-w * 0.25, w * 0.15]) B.cyl(x, d * 0.1, bodyTop + 0.03, bodyTop + 0.035, 0.1, 0.1, 8);
+          B.box(-w / 2 + 0.06, yb + 0.06, d / 2, w * 0.05, bodyTop - 0.08, d / 2 + 0.015, '-y');   // the oven door
+          B.box(w * 0.12, yb + 0.12, d / 2, w / 2 - 0.06, bodyTop - 0.08, d / 2 + 0.015, '-y');
+          if (style === 'range') B.box(-w / 2, bodyTop + 0.03, -d / 2, w / 2, h + 0.35, -d / 2 + 0.12, '-y');   // the shelf and back
+          if (style === 'cook') B.box(-w / 2 - 0.12, yb + 0.1, -d * 0.3, -w / 2, bodyTop - 0.05, d * 0.3, '-y');   // the reservoir
+        } else {
+          B.box(-w * 0.2, yb + 0.12, d / 2, w * 0.2, bodyTop - 0.12, d / 2 + 0.015, '-y');
+          if (style === 'furnace') for (let k = 0; k < 3; k++) B.rod([-w * 0.3 + k * w * 0.3, h, -d * 0.2], [-w * 0.3 + k * w * 0.3, h + 0.25, -d * 0.45], 0.1, 6);
+        }
+      }
+      if (pipe > 0) B.cyl(0, -d / 2 + pr + 0.05, h - 0.02, h + pipe, pr, pr, 8);
+    });
+    if (p.hearth_plate) B.as('plate', () => B.box(-w / 2 - 0.15, 0, -d / 2 - 0.05, w / 2 + 0.15, 0.012, d / 2 + 0.35, '-y'));
+  },
+
+  /** A chimney piece: an open hearth with its crane, a fireplace and mantel, a tiled mantel and overmantel, a forge, a set copper. */
+  fireplace(B, [w, h, d], p) {
+    const style = p.style ?? 'mantel';
+    if (style === 'hearth') {
+      B.as('masonry', () => { B.box(-w / 2, 0, -d / 2, w / 2, 0.06, d / 2, '-y'); B.box(-w / 2, 0.06, -d / 2, w / 2, h, -d / 2 + 0.12, '-y'); });
+      B.as('iron', () => {
+        B.rod([-w / 2 + 0.2, 0.06, -d / 2 + 0.15], [-w / 2 + 0.2, h + 0.6, -d / 2 + 0.15], 0.015, 4);
+        B.bar([-w / 2 + 0.2, h + 0.5, -d / 2 + 0.15], [w * 0.15, h + 0.5, -d / 2 + 0.15], 0.025);
+        B.lathe(0, 0.05, [[0.12, 0.25], [0.16, 0.38], [0.12, 0.5], [0, 0.5]], 8);   // a pot on the crane's hook
+        for (const sx of [-1, 1]) B.box(sx * 0.25 - 0.02, 0.06, -0.1, sx * 0.25 + 0.02, 0.3, 0.15, '-y');   // the andirons
+      });
+      return;
+    }
+    if (style === 'forge') {
+      B.as('masonry', () => { B.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, '-y'); });
+      B.as('iron', () => {
+        B.box(-w * 0.3, h, -d * 0.2, w * 0.3, h + 0.05, d * 0.3, '-y');
+        B.lathe(0, -d / 2 + 0.3, [[w * 0.45, h + 0.7], [0.18, h + 1.3], [0.18, h + 1.6]], 6);   // the hood
+        B.lathe(-w / 2 - 0.3, 0, [[0.03, 0.35], [0.03, 0.75]], 4);
+        B.box(-w / 2 - 0.55, 0.75, -0.2, -w / 2 - 0.05, 0.85, 0.2);   // the bellows' board
+      });
+      return;
+    }
+    if (style === 'copper') {
+      B.as('masonry', () => B.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, '-y'));
+      B.as('metal', () => B.lathe(0, 0, [[Math.min(w, d) * 0.38, h + 0.005], [Math.min(w, d) * 0.36, h - 0.3], [0, h - 0.3]], 10));
+      B.as('iron', () => B.box(-0.12, 0.12, d / 2, 0.12, 0.32, d / 2 + 0.015, '-y'));
+      return;
+    }
+    const breastD = d * 0.55, op = [w * 0.55, h * 0.6];
+    B.as('masonry', () => {
+      B.box(-w / 2, 0, -d / 2, -op[0] / 2, h, -d / 2 + breastD, '-y');
+      B.box(op[0] / 2, 0, -d / 2, w / 2, h, -d / 2 + breastD, '-y');
+      B.box(-op[0] / 2, op[1], -d / 2, op[0] / 2, h, -d / 2 + breastD, '-y');
+      B.box(-op[0] / 2, 0, -d / 2, op[0] / 2, op[1], -d / 2 + 0.06, '-y');   // the fire back
+      B.box(-w / 2 - 0.1, 0, -d / 2 + breastD, w / 2 + 0.1, 0.03, d / 2, '-y');   // the hearth stone
+    });
+    if (style === 'mantel' || style === 'tile') {
+      B.as('trim', () => {
+        for (const sx of [-1, 1]) B.box(sx * op[0] / 2 - (sx > 0 ? 0 : 0.12), 0, -d / 2 + breastD, sx * op[0] / 2 + (sx > 0 ? 0.12 : 0), op[1] + 0.2, -d / 2 + breastD + 0.04, '-y');
+        B.box(-w / 2 + 0.05, op[1], -d / 2 + breastD, w / 2 - 0.05, op[1] + 0.2, -d / 2 + breastD + 0.04, '-y');
+        B.box(-w / 2, op[1] + 0.2, -d / 2 + breastD - 0.02, w / 2, op[1] + 0.24, -d / 2 + breastD + 0.12);   // the shelf
+        if (style === 'tile' && p.overmantel) {
+          B.box(-w / 2 + 0.08, op[1] + 0.24, -d / 2 + breastD, w / 2 - 0.08, h - 0.02, -d / 2 + breastD + 0.03, '-y');
+          B.box(-w / 2 + 0.05, h - 0.06, -d / 2 + breastD - 0.01, w / 2 - 0.05, h, -d / 2 + breastD + 0.1);
+        }
+      });
+      if (style === 'tile') B.as('tile', () => B.box(-op[0] / 2 - 0.12, 0, -d / 2 + breastD + 0.002, op[0] / 2 + 0.12, op[1] + 0.12, -d / 2 + breastD + 0.02, '-y'));
+    }
+    if (p.grate) B.as('iron', () => B.box(-op[0] * 0.3, 0.1, -d / 2 + 0.1, op[0] * 0.3, 0.3, -d / 2 + breastD - 0.05));
+  },
+
+  /** A turned vessel: a barrel, keg, tub, pail, jar, pitcher, kettle, spittoon, scuttle, pot, basin, candlestick, bottles, cup, basket, umbrella stand, globe. */
+  vessel(B, [w, h, d], p) {
+    const r = Math.min(w, d) / 2, prof = PROFILES[p.profile ?? 'jar'], n = p.n ?? 1, seg = p.seg ?? 8;
+    const at = n === 1 ? [[0, 0]] : Array.from({ length: n }, (_, k) => [-w / 2 + (k + 0.5) * w / n, 0]);
+    const rr = n === 1 ? r : Math.min(w / n, d) / 2;
+    for (const [cx, cz] of at) {
+      B.as('body', () => B.lathe(cx, cz, prof.map(([a, b]) => [a * rr, b * h]), seg));
+      if (p.hoops) B.as('band', () => { for (const y of p.hoops) { const rh = rr * radiusAt(prof, y) + 0.006; B.lathe(cx, cz, [[rh, y * h - 0.018], [rh, y * h + 0.018]], seg); } });
+      if (p.bail) B.as('band', () => B.bar([cx - rr, h, cz], [cx + rr, h, cz], 0.008));
+      if (p.lip) B.as('band', () => B.box(cx + rr * 0.6, h * 0.75, cz - 0.02, cx + rr * 1.15, h * 0.9, cz + 0.02));
+      if (p.foliage) B.as('leaves', () => B.lathe(cx, cz, [[0, h * 0.5], [rr * 1.6, h * 0.7], [rr * 1.4, h * 1.25], [0, h * 1.6]], 7));
+    }
+  },
+
+  /** A crate (slatted) or a packing case (boarded, battened at the ends). */
+  crate(B, [w, h, d], p) {
+    B.as('body', () => {
+      if (p.slats === false) {
+        B.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, '-y');
+        for (const sx of [-1, 1]) B.box(sx * (w / 2 - 0.08) - 0.035, 0, -d / 2 - 0.006, sx * (w / 2 - 0.08) + 0.035, h + 0.006, d / 2 + 0.006, '-y');
+        return;
+      }
+      B.box(-w / 2, 0, -d / 2, w / 2, 0.02, d / 2, '-y');
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box(sx * (w / 2) - (sx > 0 ? 0.05 : 0), 0, sz * (d / 2) - (sz > 0 ? 0.05 : 0), sx * (w / 2) + (sx < 0 ? 0.05 : 0), h, sz * (d / 2) + (sz < 0 ? 0.05 : 0), '-y');
+      for (const y of [0.15, 0.5, 0.85]) {
+        for (const sz of [-1, 1]) B.box(-w / 2, y * h - 0.035, sz * d / 2 - 0.012, w / 2, y * h + 0.035, sz * d / 2 + 0.012);
+        for (const sx of [-1, 1]) B.box(sx * w / 2 - 0.012, y * h - 0.035, -d / 2, sx * w / 2 + 0.012, y * h + 0.035, d / 2);
+      }
+    });
+  },
+
+  /** A chest or trunk: a box with a lid (flat, or domed for a trunk), straps and a lock plate. */
+  chest(B, [w, h, d], p) {
+    const lid = p.dome ? h * 0.25 : 0.03, body = h - lid;
+    B.as('body', () => {
+      if (p.feet) legs4(B, w, d, p.feet, 0.02, 0.06, false);
+      B.box(-w / 2, p.feet ?? 0, -d / 2, w / 2, body, d / 2, p.feet ? '' : '-y');
+      // a trunk's domed lid: half a cylinder along its width, flattened to the lid's rise
+      if (p.dome) B.at([0, body, 0], () => B.lathe(0, 0, [[d / 2, -w / 2], [d / 2, w / 2]], 10), 0, 0, Math.PI / 2, [lid / (d / 2), 1, 1]);
+      else B.box(-w / 2 - 0.01, body, -d / 2 - 0.01, w / 2 + 0.01, h, d / 2 + 0.01);
+    });
+    if (p.straps) B.as('band', () => { for (const x of [-w * 0.3, w * 0.3]) B.box(x - 0.025, 0.01, -d / 2 - 0.005, x + 0.025, body + 0.005, d / 2 + 0.005, '-y'); B.box(-0.04, body - 0.1, d / 2, 0.04, body, d / 2 + 0.01, '-y'); });
+  },
+
+  /** Soft goods: a bale corded twice, a sack. */
+  bale(B, [w, h, d], p) {
+    B.as('cloth', () => {
+      if (p.sack) { B.lathe(0, 0, [[0, 0], [Math.min(w, d) * 0.45, 0.02], [Math.min(w, d) * 0.5, h * 0.4], [Math.min(w, d) * 0.4, h * 0.85], [0.05, h], [0, h]], 8); return; }
+      B.box(-w / 2 + 0.02, 0, -d / 2 + 0.02, w / 2 - 0.02, h, d / 2 - 0.02, '-y');
+      B.box(-w / 2, 0.03, -d / 2, w / 2, h - 0.03, d / 2, '-y');
+    });
+    if (!p.sack) B.as('band', () => { for (const x of [-w * 0.25, w * 0.25]) B.box(x - 0.012, 0, -d / 2 - 0.005, x + 0.012, h + 0.005, d / 2 + 0.005, '-y'); });
+  },
+
+  /** A pile: corded wood, boards, skids, a mound of hay or straw, stored goods (a case, a keg and sacks). */
+  pile(B, [w, h, d], p) {
+    const style = p.style ?? 'logs';
+    if (style === 'mound') { B.as('body', () => B.at([0, 0, 0], () => B.lathe(0, 0, [[0, 0], [1, 0], [0.85, 0.5], [0.45, 0.9], [0, 1]].map(([a, b]) => [a * 0.5, b * h]), 8), 0, 0, 0, [w, 1, d])); return; }
+    if (style === 'logs') {
+      B.as('body', () => {
+        const rows = Math.max(1, Math.round(h / 0.15)), per = Math.max(1, Math.round(d / 0.15)), r = Math.min(h / rows, d / per) / 2;
+        for (let i = 0; i < rows; i++) for (let j = 0; j < per; j++) B.at([0, r + i * 2 * r, -d / 2 + r + j * 2 * r], () => B.lathe(0, 0, [[r * 0.95, -w / 2], [r * 0.95, w / 2]], 6), 0, 0, Math.PI / 2);
+      });
+      return;
+    }
+    if (style === 'boards' || style === 'skids') {
+      B.as('body', () => {
+        const n = style === 'skids' ? 2 : Math.max(2, Math.round(h / 0.05));
+        for (let k = 0; k < n; k++) {
+          if (style === 'skids') { const z = -d / 2 + 0.06 + k * (d - 0.12); B.box(-w / 2, 0, z - 0.06, w / 2, h, z + 0.06, '-y'); }
+          else { const y = k * h / n; B.box(-w / 2 + (k % 2) * 0.05, y, -d / 2, w / 2 - ((k + 1) % 2) * 0.05, y + h / n - 0.004, d / 2, k ? '' : '-y'); if (k % 3 === 2) B.box(-w / 2 + 0.2, y + h / n - 0.004, -d / 2, -w / 2 + 0.25, y + h / n + 0.0, d / 2); }
+        }
+      });
+      return;
+    }
+    // stored goods: a case, a keg and a sack side by side
+    B.as('body', () => { B.box(-w / 2, 0, -d / 2, -w / 2 + w * 0.45, h, d / 2, '-y'); B.box(-w / 2 + w * 0.06, h, -d / 2 + 0.05, -w / 2 + w * 0.38, h + 0.002, d / 2 - 0.05, '-y'); });
+    B.as('keg', () => B.lathe(w * 0.12, -d * 0.1, PROFILES.barrel.map(([a, b]) => [a * Math.min(w * 0.18, d / 2), b * h * 0.8]), 8));
+    B.as('cloth', () => B.lathe(w * 0.36, d * 0.05, [[0, 0], [Math.min(w * 0.13, d / 2), 0.02], [Math.min(w * 0.14, d / 2), h * 0.35], [0.04, h * 0.7], [0, h * 0.7]], 7));
+  },
+
+  /** Stable fittings: a stall's partition and post, a manger, a trough, a feed or oat bin, a saddle rack, a hay rack. */
+  stable(B, [w, h, d], p) {
+    const style = p.style ?? 'stall';
+    B.as('body', () => {
+      if (style === 'stall') {
+        // the partition between two stalls, front to back, and the stall's manger at the wall
+        B.box(-w / 2, 0, -d / 2, -w / 2 + 0.05, h, d / 2, '-y');
+        B.box(-w / 2 - 0.04, 0, d / 2 - 0.12, -w / 2 + 0.09, h + 0.4, d / 2, '-y');
+        B.box(-w / 2 + 0.05, 0.75, -d / 2, w / 2, 1.05, -d / 2 + 0.45);
+        return;
+      }
+      if (style === 'manger' || style === 'trough') {
+        const t = 0.04;
+        if (style === 'manger') legs4(B, w, d, h * 0.5, 0.0, 0.06, false);
+        const y0 = style === 'manger' ? h * 0.5 : 0;
+        B.box(-w / 2, y0, -d / 2, w / 2, y0 + t, d / 2, y0 ? '' : '-y');
+        for (const sz of [-1, 1]) B.box(-w / 2, y0, sz * (d / 2) - (sz > 0 ? t : 0), w / 2, h, sz * (d / 2) + (sz < 0 ? t : 0), '-y');
+        for (const sx of [-1, 1]) B.box(sx * (w / 2) - (sx > 0 ? t : 0), y0, -d / 2, sx * (w / 2) + (sx < 0 ? t : 0), h, d / 2, '-y');
+        return;
+      }
+      if (style === 'saddle_rack') {
+        legs4(B, w, d, h * 0.7, 0, 0.05, false);
+        B.at([0, h * 0.7, 0], () => { B.box(-w / 2, 0, -d / 2, 0, 0.03, d / 2); }, 0, 0, -0.5);
+        B.at([0, h * 0.7, 0], () => { B.box(0, 0, -d / 2, w / 2, 0.03, d / 2); }, 0, 0, 0.5);
+        return;
+      }
+      // a bin with a sloped lid
+      B.box(-w / 2, 0, -d / 2, w / 2, h * 0.92, d / 2, '-y');
+      B.at([0, h * 0.92, d / 2 + 0.01], () => B.box(-w / 2 - 0.01, 0, -d - 0.02, w / 2 + 0.01, 0.025, 0), 0, 0.12);
+    });
+  },
+
+  /** On wheels: a carriage, a field piece, its limber, a hand truck. */
+  wheeled(B, [w, h, d], p) {
+    const style = p.style ?? 'carriage';
+    // a wheel: its rim, its hub and six spokes, turned so that its axle runs across the piece
+    const wheel = (x, z, r, t = 0.05) => B.at([x, r, z], () => {
+      B.lathe(0, 0, [[r, -t / 2], [r, t / 2], [r * 0.85, t / 2], [r * 0.85, -t / 2], [r, -t / 2]], 12);
+      B.lathe(0, 0, [[0.06, -0.08], [0.06, 0.08], [0, 0.08]], 6);
+      for (let k = 0; k < 6; k++) B.bar([0, 0, 0], [Math.sin(k * Math.PI / 3) * r * 0.85, 0, Math.cos(k * Math.PI / 3) * r * 0.85], 0.02);
+    }, 0, 0, Math.PI / 2);
+    if (style === 'truck') {
+      B.as('frame', () => { for (const sx of [-1, 1]) B.bar([sx * w * 0.35, 0.1, -d / 2 + 0.05], [sx * w * 0.35, h, -d / 2 + 0.15], 0.035); B.box(-w * 0.4, 0.02, -d / 2 + 0.02, w * 0.4, 0.04, d / 2, '-y'); B.bar([-w * 0.35, h - 0.05, -d / 2 + 0.15], [w * 0.35, h - 0.05, -d / 2 + 0.15], 0.03); });
+      B.as('iron', () => { for (const sx of [-1, 1]) B.at([sx * w / 2, 0.1, -d / 2 + 0.1], () => B.lathe(0, 0, [[0.1, -0.02], [0.1, 0.02], [0, 0.02]], 8), 0, 0, Math.PI / 2); });
+      return;
+    }
+    const R = style === 'carriage' ? Math.min(0.5, h * 0.3) : style === 'gun' ? 0.6 : 0.55;
+    B.as('iron', () => {
+      const zs = style === 'carriage' ? [-d / 2 + R + 0.05, d / 2 - R * 0.8] : style === 'gun' ? [-d / 2 + R + 0.2] : [d * 0.1];
+      for (const z of zs) for (const sx of [-1, 1]) wheel(sx * (w / 2 - 0.03), z, z === zs[0] && style === 'carriage' ? R * 1.25 : R);
+    });
+    B.as('body', () => {
+      if (style === 'carriage') {
+        B.box(-w * 0.38, R * 1.2, -d * 0.3, w * 0.38, h * 0.62, d * 0.25);
+        B.box(-w * 0.4, h * 0.62, -d * 0.3, w * 0.4, h * 0.66, d * 0.05);
+        B.box(-w * 0.4, h * 0.62, -d * 0.3, w * 0.4, h, -d * 0.26, '-y');   // the hood's back
+        B.box(-w * 0.4, h - 0.04, -d * 0.3, w * 0.4, h, -d * 0.05);
+        for (const sx of [-1, 1]) B.bar([sx * w * 0.2, R * 1.2, d * 0.25], [sx * w * 0.2, 0.6, d / 2], 0.04);   // the shafts' stubs
+      } else if (style === 'gun') {
+        for (const sx of [-1, 1]) B.bar([sx * 0.12, R, -d / 2 + R + 0.2], [sx * 0.1, 0.05, d / 2], 0.09);
+      } else {
+        B.box(-w * 0.35, R + 0.1, -d * 0.35, w * 0.35, h, d * 0.3);
+        B.bar([0, R, -d * 0.35], [0, 0.5, -d / 2], 0.06);
+      }
+    });
+    if (style === 'gun') B.as('metal', () => B.at([0, R + 0.25, -d / 2 + R + 0.2], () => B.lathe(0, 0, [[0.14, -0.5], [0.13, -0.3], [0.1, 1.4], [0.11, 1.45], [0, 1.45]], 10), 0, Math.PI / 2));
+  },
+
+  /** Machines and fittings of the trades: a letter (copying) press, a mangle, a platform scale, a counter scale, a safe. */
+  machine(B, [w, h, d], p) {
+    const style = p.style ?? 'press';
+    if (style === 'safe') {
+      B.as('iron', () => { B.box(-w / 2, 0.06, -d / 2, w / 2, h, d / 2); B.box(-w / 2 + 0.06, 0.12, d / 2, w / 2 - 0.06, h - 0.06, d / 2 + 0.02, '-y'); legs4(B, w, d, 0.06, 0.03, 0.08, false); });
+      B.as('metal', () => B.cyl(0, d / 2 + 0.02, h * 0.55, h * 0.55 + 0.001, 0.05, 0.05, 8));
+      return;
+    }
+    if (style === 'press') {
+      B.as('iron', () => {
+        B.box(-w * 0.4, 0, -d * 0.4, w * 0.4, 0.08, d * 0.4, '-y');
+        for (const sx of [-1, 1]) B.box(sx * w * 0.35 - 0.03, 0.08, -0.03, sx * w * 0.35 + 0.03, h * 0.75, 0.03, '-y');
+        B.box(-w * 0.4, h * 0.7, -0.04, w * 0.4, h * 0.78, 0.04);
+        B.rod([0, h * 0.25, 0], [0, h, 0], 0.02, 5);
+        B.box(-w * 0.32, h * 0.22, -d * 0.32, w * 0.32, h * 0.27, d * 0.32);
+        B.bar([-w * 0.45, h, 0], [w * 0.45, h, 0], 0.025);
+      });
+      return;
+    }
+    if (style === 'mangle') {
+      B.as('iron', () => { for (const sx of [-1, 1]) { B.box(sx * (w / 2 - 0.04) - 0.03, 0, -d / 2, sx * (w / 2 - 0.04) + 0.03, h * 0.85, -d / 2 + 0.06, '-y'); B.box(sx * (w / 2 - 0.04) - 0.03, 0, d / 2 - 0.06, sx * (w / 2 - 0.04) + 0.03, h * 0.85, d / 2, '-y'); } B.lathe(w / 2 + 0.05, 0, [[0.25, h * 0.5], [0.25, h * 0.53]], 10); });
+      B.as('body', () => { for (const y of [h * 0.6, h * 0.75]) B.at([0, y, 0], () => B.lathe(0, 0, [[0.07, -w / 2 + 0.06], [0.07, w / 2 - 0.06]], 8), 0, 0, Math.PI / 2); B.box(-w / 2 + 0.06, h * 0.45, -d / 2, w / 2 - 0.06, h * 0.48, d / 2); });
+      return;
+    }
+    if (style === 'platform_scale') {
+      B.as('iron', () => { B.box(-w / 2, 0, -d / 2 + 0.25, w / 2, 0.14, d / 2, '-y'); B.box(-0.05, 0, -d / 2, 0.05, h, -d / 2 + 0.25, '-y'); B.bar([-0.05, h - 0.05, -d / 2 + 0.12], [w * 0.4, h - 0.05, -d / 2 + 0.12], 0.025); });
+      B.as('body', () => B.box(-w / 2 + 0.04, 0.14, -d / 2 + 0.29, w / 2 - 0.04, 0.16, d / 2 - 0.04));
+      return;
+    }
+    // a counter scale: a beam on a pillar over two pans, on a board
+    B.as('body', () => B.box(-w / 2, 0, -d / 2, w / 2, 0.05, d / 2, '-y'));
+    B.as('metal', () => {
+      B.cyl(0, 0, 0.05, h * 0.8, 0.02, 0.015, 6);
+      B.bar([-w * 0.42, h * 0.8, 0], [w * 0.42, h * 0.8, 0], 0.015);
+      for (const sx of [-1, 1]) { B.lathe(sx * w * 0.38, 0, [[0, h * 0.4], [w * 0.15, h * 0.42], [w * 0.16, h * 0.46]], 8); B.rod([sx * w * 0.38, h * 0.46, 0], [sx * w * 0.4, h * 0.8, 0], 0.004, 3); }
+    });
+  },
+
+  /** Hung on a wall: a rail, pegs, a peg shelf, tools, a hay rack, a board or sign, a loophole, a chute, a tackle, a fork, a line. */
+  hung(B, [w, h, d], p) {
+    const style = p.style ?? 'pegs';
+    B.as('body', () => {
+      // a hand rail at its mounting height, on brackets from the wall
+      if (style === 'rail') { B.at([0, 0.03, d / 2 - 0.03], () => B.lathe(0, 0, [[0.028, -w / 2], [0.028, w / 2]], 6), 0, 0, Math.PI / 2); for (const x of [-w * 0.4, w * 0.4]) B.box(x - 0.012, -0.05, -d / 2, x + 0.012, 0.01, d / 2 - 0.03); return; }
+      if (style === 'board' || style === 'chute') {
+        B.box(-w / 2, 0, -d / 2, w / 2, Math.max(h, 0.3), d / 2);
+        if (style === 'board') B.as('paint', () => B.box(-w / 2 + 0.04, 0.05, d / 2, w / 2 - 0.04, Math.max(h, 0.3) - 0.05, d / 2 + 0.004, '-y'));
+        return;
+      }
+      if (style === 'loophole') { B.as('dark', () => B.box(-w / 2, 0, -d / 2, w / 2, h, d / 2 + 0.005, '-y')); return; }
+      if (style === 'line') { B.at([0, 0, 0], () => B.lathe(0, 0, [[0.006, -w / 2], [0.006, w / 2]], 4), 0, 0, Math.PI / 2); return; }
+      if (style === 'fork') { B.rod([0, 0, 0], [0, h * 0.75, 0], 0.016, 5); B.as('iron', () => { for (const x of [-0.06, 0, 0.06]) B.rod([0, h * 0.75, 0], [x, h, 0.02], 0.006, 3); }); return; }
+      if (style === 'tackle') {
+        B.as('iron', () => { B.box(-0.08, h - 0.25, -0.05, 0.08, h, 0.05); B.box(-0.06, h * 0.25, -0.04, 0.06, h * 0.45, 0.04); B.rod([0, h, 0], [0, h + 0.4, 0], 0.012, 4); });
+        B.as('rope', () => { for (const x of [-0.04, 0.04]) B.rod([x, h * 0.45, 0], [x, h - 0.25, 0], 0.01, 4); B.rod([0.07, -1.2, 0.02], [0.07, h - 0.1, 0.02], 0.01, 4); });
+        return;
+      }
+      // a board along the wall with pegs, tools, a shelf or bars
+      B.box(-w / 2, style === 'hay_rack' ? h - 0.06 : 0, -d / 2, w / 2, style === 'hay_rack' ? h : Math.min(h, 0.1), -d / 2 + 0.02);
+      if (style === 'shelf_pegs' || style === 'shelf') B.box(-w / 2, Math.min(h, 0.1), -d / 2, w / 2, Math.min(h, 0.1) + 0.02, d / 2);
+      if (style === 'shelf') { B.box(-w / 2, 0, -d / 2, -w / 2 + 0.02, h, d / 2); B.box(w / 2 - 0.02, 0, -d / 2, w / 2, h, d / 2); B.box(-w / 2, h - 0.02, -d / 2, w / 2, h, d / 2); }
+      const n = Math.max(2, Math.round(w / 0.25));
+      if (style === 'pegs' || style === 'shelf_pegs' || style === 'peg') for (let k = 0; k < n; k++) { const x = -w / 2 + (k + 0.5) * w / n; B.rod([x, 0.05, -d / 2 + 0.02], [x, 0.08, -d / 2 + 0.13], 0.012, 4); }
+      if (style === 'hay_rack') B.as('iron', () => { for (let k = 0; k <= n * 2; k++) { const x = -w / 2 + k * w / (n * 2); B.rod([x, 0, -d / 2 + 0.02], [x, h - 0.03, d / 2], 0.008, 3); } });
+      if (style === 'tools') B.as('iron', () => { for (let k = 0; k < n; k++) { const x = -w / 2 + (k + 0.5) * w / n; B.rod([x, 0.06 - h * 0.7, -d / 2 + 0.04], [x, 0.06, -d / 2 + 0.04], 0.012, 4); B.box(x - 0.04, 0.06 - h * 0.7, -d / 2 + 0.03, x + 0.04, 0.06 - h * 0.6, -d / 2 + 0.05); } });
+    });
+  },
+
+  /** A stand: a hat stand (pole and hooks on feet), a whatnot (corner shelves on turned posts). */
+  stand(B, [w, h, d], p) {
+    if (p.style === 'whatnot') {
+      B.as('body', () => {
+        const n = p.shelves ?? 4;
+        for (let k = 0; k < n; k++) { const y = 0.1 + k * (h - 0.12) / (n - 1); B.box(-w / 2, y, -d / 2, w / 2, y + 0.02, d / 2); }
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.rod([sx * (w / 2 - 0.02), 0, sz * (d / 2 - 0.02)], [sx * (w / 2 - 0.02), h, sz * (d / 2 - 0.02)], 0.012, 5);
+      });
+      return;
+    }
+    B.as('body', () => {
+      B.cyl(0, 0, 0.05, h, 0.025, 0.02, 6);
+      for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; B.bar([0, 0.12, 0], [Math.sin(a) * w * 0.45, 0.01, Math.cos(a) * d * 0.45], 0.03); }
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; B.rod([0, h - 0.15, 0], [Math.sin(a) * 0.16, h - 0.05, Math.cos(a) * 0.16], 0.008, 3); }
+      B.lathe(0, 0, [[0.04, h], [0, h + 0.04]], 6);
+    });
+  },
+
+  /** Sanitary fixtures: a roll-rim bath on feet, a pedestal basin, a closet with its high tank, a kitchen or pantry sink, set tubs. */
+  fixture(B, [w, h, d], p) {
+    const style = p.style ?? 'basin';
+    if (style === 'bath') {
+      B.as('body', () => {
+        B.box(-w / 2 + 0.05, 0.12, -d / 2 + 0.03, w / 2 - 0.05, h - 0.05, d / 2 - 0.03, '-y');
+        B.box(-w / 2, h - 0.05, -d / 2, w / 2, h, d / 2, '-y');
+        B.as('well', () => B.box(-w / 2 + 0.06, h - 0.004, -d / 2 + 0.06, w / 2 - 0.06, h + 0.001, d / 2 - 0.06, '-y'));
+      });
+      B.as('iron', () => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.lathe(sx * (w / 2 - 0.15), sz * (d / 2 - 0.12), [[0.04, 0], [0.03, 0.13], [0, 0.13]], 5); });
+      return;
+    }
+    if (style === 'closet') {
+      B.as('body', () => { B.lathe(0, d * 0.05, [[0.1, 0], [0.12, 0.2], [0.2, h * 0.5], [0.22, h * 0.52], [0, h * 0.52]], 9); });
+      B.as('seat', () => B.box(-0.21, h * 0.52, -d / 2 + 0.05, 0.21, h * 0.55, d * 0.3));
+      B.as('tank', () => B.box(-0.25, h + 1.0, -d / 2, 0.25, h + 1.28, -d / 2 + 0.22));
+      B.as('iron', () => B.rod([0.15, h * 0.5, -d / 2 + 0.06], [0.15, h + 1.0, -d / 2 + 0.06], 0.02, 4));
+      return;
+    }
+    if (style === 'basin') {
+      B.as('body', () => { B.lathe(0, 0, [[0.12, 0], [0.09, 0.1], [0.08, h - 0.15], [0.12, h - 0.13]], 8); B.box(-w / 2, h - 0.13, -d / 2, w / 2, h, d / 2); B.box(-w / 2, h, -d / 2, w / 2, h + 0.12, -d / 2 + 0.03, '-y'); });
+      B.as('well', () => B.lathe(0, 0.02, [[0.18, h + 0.001], [0.15, h - 0.08], [0, h - 0.08]], 10));
+      return;
+    }
+    // a sink or set tubs on legs or a cupboard, a basin let into the top
+    const tubs = style === 'tubs' ? Math.max(2, Math.round(w / 0.8)) : 1;
+    B.as('frame', () => legs4(B, w, d, h - 0.22, 0.02, 0.05, false));
+    B.as('body', () => {
+      for (let k = 0; k < tubs; k++) {
+        const x0 = -w / 2 + k * w / tubs, x1 = x0 + w / tubs;
+        B.box(x0, h - 0.25, -d / 2, x1, h, d / 2);
+        B.as('well', () => B.box(x0 + 0.04, h + 0.001, -d / 2 + 0.04, x1 - 0.04, h + 0.002, d / 2 - 0.04, '-y'));
+      }
+      B.box(-w / 2, h, -d / 2, w / 2, h + 0.15, -d / 2 + 0.025, '-y');
+    });
+    B.as('iron', () => B.rod([0, h, -d / 2 + 0.05], [0, h + 0.12, -d / 2 + 0.15], 0.012, 4));
+  },
+
+  /** An upright piano: a case on its plinth, a keyboard's shelf and fall, and a music desk. */
+  piano(B, [w, h, d], p) {
+    B.as('body', () => {
+      B.box(-w / 2, 0.05, -d / 2, w / 2, h, -d / 2 + d * 0.62, '-y');
+      B.box(-w / 2, 0, -d / 2, w / 2, 0.05, -d / 2 + d * 0.7, '-y');
+      for (const sx of [-1, 1]) B.box(sx * (w / 2 - 0.04) - 0.04, 0, -d / 2, sx * (w / 2 - 0.04) + 0.04, 0.72, d / 2, '-y');
+      B.box(-w / 2 + 0.08, 0.62, -d / 2, w / 2 - 0.08, 0.7, d / 2 - 0.03);
+      B.box(-w / 2, h - 0.04, -d / 2 - 0.01, w / 2, h, -d / 2 + d * 0.62 + 0.02);
+    });
+    B.as('keys', () => B.box(-w / 2 + 0.1, 0.7, d / 2 - 0.2, w / 2 - 0.1, 0.72, d / 2 - 0.04));
+  },
+
+  /** A fire guard: a frame and its mesh, standing before a hearth. */
+  screen(B, [w, h, d], p) {
+    B.as('frame', () => { for (const sx of [-1, 1]) B.box(sx * w / 2 - 0.015, 0, -0.015, sx * w / 2 + 0.015, h, 0.015, '-y'); B.box(-w / 2, h - 0.03, -0.02, w / 2, h, 0.02); for (const sx of [-1, 1]) B.box(sx * w / 2 - 0.02, 0, -d / 2, sx * w / 2 + 0.02, 0.02, d / 2, '-y'); });
+    B.as('mesh', () => B.box(-w / 2 + 0.015, 0.03, -0.005, w / 2 - 0.015, h - 0.03, 0.005, '-y'));
+  },
+
+  // --- the dressing's families -----------------------------------------------------------
+
+  /** Lying flat on the floor: a rug, a mat, a runner, wear, a stain, litter, a drain (one rectangle, a fringe at the ends if asked). */
+  flat(B, [w, h, d], p) {
+    B.as('body', () => B.flat(-w / 2, -d / 2, w / 2, d / 2, 0));
+  },
+  /** A sheet on the wall (a notice, an almanac, a map, a text, soot): one thin box, its back to the wall. */
+  sheet(B, [w, h, d], p) {
+    B.as('body', () => B.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, '-z-y'));
+    if (p.rollers) B.as('frame', () => { for (const y of [0, h]) B.at([0, y, d / 2], () => B.lathe(0, 0, [[0.012, -w / 2 - 0.02], [0.012, w / 2 + 0.02]], 5), 0, 0, Math.PI / 2); });
+  },
+  /** Framed: a moulded frame and its picture, glass or needlework, hung by its foot's height. */
+  framed(B, [w, h, d], p) {
+    const f = p.frame ?? 0.04;
+    B.as('frame', () => { B.box(-w / 2, 0, -d / 2, w / 2, f, d / 2, '-z'); B.box(-w / 2, h - f, -d / 2, w / 2, h, d / 2, '-z'); B.box(-w / 2, f, -d / 2, -w / 2 + f, h - f, d / 2, '-z'); B.box(w / 2 - f, f, -d / 2, w / 2, h - f, d / 2, '-z'); });
+    B.as('face', () => B.box(-w / 2 + f, f, -d / 2, w / 2 - f, h - f, d / 2 - 0.004, '-z-y'));
+  },
+  /** A clock: a wall case with its dial and pendulum box, or a shelf clock's case. */
+  clock(B, [w, h, d], p) {
+    B.as('body', () => { B.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, p.shelf ? '-y' : '-z'); if (p.shelf) B.box(-w / 2 - 0.01, 0, -d / 2 - 0.01, w / 2 + 0.01, 0.02, d / 2 + 0.01, '-y'); });
+    B.at([0, h * 0.62, d / 2], () => B.as('face', () => B.lathe(0, 0, [[Math.min(w, h) * 0.34, 0], [Math.min(w, h) * 0.34, 0.004], [0, 0.004]], 10)), 0, Math.PI / 2);
+  },
+  /** A curtain's panel (folds), a holland shade (a flat sheet and its roller), a hanging cloth (a blanket, a coat, a towel on a rail). */
+  curtain(B, [w, h, d], p) {
+    const style = p.style ?? 'folds';
+    if (style === 'shade') {
+      B.as('body', () => B.box(-w / 2, h * (1 - (p.drawn ?? 0.35)), -d / 2, w / 2, h, d / 2 - 0.01, ''));
+      B.as('rail', () => B.at([0, h, 0], () => B.lathe(0, 0, [[0.018, -w / 2], [0.018, w / 2]], 5), 0, 0, Math.PI / 2));
+      return;
+    }
+    if (style === 'hanging') {
+      const top = h, y0 = 0;
+      B.as('body', () => { B.box(-w / 2, y0, -d / 2, w / 2, top, d / 2, '-z'); });
+      if (p.peg) B.as('rail', () => B.rod([0, top - 0.02, -d / 2], [0, top + 0.01, d / 2], 0.012, 4));
+      if (p.rail) B.as('rail', () => B.at([0, top, 0], () => B.lathe(0, 0, [[0.015, -w / 2 - 0.04], [0.015, w / 2 + 0.04]], 5), 0, 0, Math.PI / 2));
+      return;
+    }
+    // folds: a zigzag of vertical faces across the panel's width
+    const n = p.folds ?? 4, amp = d / 2;
+    B.as('body', () => {
+      for (let k = 0; k < n * 2; k++) {
+        const x0 = -w / 2 + (k * w) / (n * 2), x1 = -w / 2 + ((k + 1) * w) / (n * 2), z0 = (k % 2 ? amp : -amp), z1 = (k % 2 ? -amp : amp);
+        B.quad([x0, 0, z0], [x1, 0, z1], [x1, h, z1], [x0, h, z0], [[x0, 0], [x1, 0], [x1, h], [x0, h]]);
+        B.quad([x1, 0, z1], [x0, 0, z0], [x0, h, z0], [x1, h, z1], [[x1, 0], [x0, 0], [x0, h], [x1, h]]);
+      }
+    });
+  },
+  /** A cloth over a piece: a cover, coverlet, blanket, towel or sacking (a top and a skirt falling `drop` m at its sides). */
+  drape(B, [w, h, d], p) {
+    const drop = p.drop ?? 0.15, t = Math.max(h, 0.008);
+    B.as('body', () => {
+      B.box(-w / 2, 0, -d / 2, w / 2, t, d / 2, '-y');
+      if (drop > 0) {
+        for (const sz of [-1, 1]) if (!(p.sides === 'x')) B.box(-w / 2, -drop, sz * d / 2 - (sz > 0 ? 0 : 0.006), w / 2, t, sz * d / 2 + (sz > 0 ? 0.006 : 0), '');
+        for (const sx of [-1, 1]) if (!(p.sides === 'z')) B.box(sx * w / 2 - (sx > 0 ? 0 : 0.006), -drop, -d / 2, sx * w / 2 + (sx > 0 ? 0.006 : 0), t, d / 2, '');
+      }
+    });
+  },
+  /** Small things in a row: books, a ledger, goods on a shelf, bolts of cloth, tins, slates, tools, weights, toys. */
+  stack(B, [w, h, d], p) {
+    const n = p.n ?? 5, lay = p.lay ?? false;
+    B.as('body', () => {
+      for (let k = 0; k < n; k++) {
+        const x0 = -w / 2 + k * w / n, x1 = x0 + w / n - (p.gap ?? 0.006);
+        const hk = h * (lay ? 1 / n : (0.72 + 0.28 * ((k * 7) % 5) / 4));
+        if (lay) B.box(-w / 2 + (k % 2) * 0.01, k * hk, -d / 2 + (k % 3) * 0.006, w / 2 - ((k + 1) % 2) * 0.01, (k + 1) * hk - 0.002, d / 2 - 0.004, k ? '' : '-y');
+        else if (p.round) B.at([(x0 + x1) / 2, Math.min(w / n, d) / 2 * 0.9, 0], () => B.lathe(0, 0, [[Math.min(x1 - x0, h) / 2, -d / 2], [Math.min(x1 - x0, h) / 2, d / 2]], 6), 0, Math.PI / 2);
+        else B.box(x0, 0, -d / 2 + ((k * 3) % 4) * 0.01, x1, hk, d / 2 - ((k * 5) % 3) * 0.01, '-y');
+      }
+    });
+  },
+  /** A broom stood against the wall: a handle and a straw head. */
+  broom(B, [w, h, d], p) {
+    B.as('handle', () => B.rod([0, h * 0.3, 0.02], [0, h, -d / 2 + 0.02], 0.013, 5));
+    B.as('body', () => B.lathe(0, 0.03, [[0.02, h * 0.32], [w * 0.4, 0.02], [w * 0.4, 0], [0, 0]], 6));
+  },
+};
+
+/** Turned profiles: [radius as a share of the piece's half-width, height as a share of its height], from the foot up. */
+export const PROFILES = {
+  barrel: [[0, 0], [0.86, 0], [0.92, 0.12], [1, 0.5], [0.92, 0.88], [0.86, 1], [0.8, 0.98], [0, 0.98]],
+  keg: [[0, 0], [0.86, 0], [1, 0.5], [0.86, 1], [0, 0.98]],
+  tub: [[0, 0], [0.85, 0], [1, 1], [0.94, 1], [0.82, 0.1], [0, 0.1]],
+  pail: [[0, 0], [0.82, 0], [1, 1], [0.93, 1], [0.78, 0.08], [0, 0.08]],
+  jar: [[0, 0], [0.7, 0], [1, 0.45], [0.75, 0.85], [0.6, 1], [0, 0.97]],
+  pitcher: [[0, 0], [0.6, 0], [0.85, 0.35], [0.6, 0.75], [0.75, 1], [0, 0.95]],
+  kettle: [[0, 0], [0.9, 0], [1, 0.5], [0.6, 0.75], [0.3, 0.85], [0.3, 1], [0, 1]],
+  spittoon: [[0, 0], [0.9, 0], [1, 0.4], [0.55, 0.75], [0.8, 1], [0, 0.85]],
+  scuttle: [[0, 0], [0.8, 0], [1, 0.7], [0.9, 1], [0, 0.6]],
+  pot: [[0, 0], [0.7, 0], [1, 1], [0, 0.9]],
+  basin: [[0, 0], [0.5, 0], [1, 0.4], [0.7, 0.45], [0.85, 1], [0, 0.95]],
+  candlestick: [[0, 0], [1, 0], [0.9, 0.06], [0.25, 0.12], [0.18, 0.6], [0.4, 0.65], [0.15, 0.7], [0.13, 1], [0, 1]],
+  bottle: [[0, 0], [0.95, 0], [1, 0.6], [0.35, 0.75], [0.3, 1], [0, 1]],
+  cup: [[0, 0], [0.85, 0], [1, 1], [0.9, 1], [0, 0.1]],
+  basket: [[0, 0], [0.8, 0], [1, 0.8], [1, 1], [0.9, 1], [0, 0.15]],
+  dish: [[0, 0], [0.7, 0], [1, 0.8], [0.9, 1], [0, 0.4]],
+  umbrella: [[0, 0], [1, 0], [0.92, 1], [0.85, 1], [0, 0.05]],
+  globe: [[0, 0], [0.5, 0], [0.12, 0.1], [0.1, 0.35], [0.6, 0.4], [1, 0.65], [0.6, 0.92], [0, 1]],
+};
+/** The radius share of a profile at height share y. */
+function radiusAt(prof, y) {
+  for (let k = 0; k + 1 < prof.length; k++) {
+    const [r0, y0] = prof[k], [r1, y1] = prof[k + 1];
+    if (y1 > y0 && y >= y0 && y <= y1) return r0 + (r1 - r0) * (y - y0) / (y1 - y0);
+  }
+  return Math.max(...prof.map(([r]) => r));
+}
+
+// --- the kit -------------------------------------------------------------------------------
+/** The model a kind is drawn with in a year: { id, entry } or null. */
+export function modelFor(kit, kind, year) {
+  for (const e of kit.kinds?.[kind] ?? []) if (year >= e.years[0] && year <= e.years[1]) return { id: e.model, entry: e };
+  return null;
+}
+
+/**
+ * The material of a model's part role: { cls, material, wants, tint, colour }. A library class
+ * takes `tint`, a multiplier on the class's colour; a wanted material takes `colour`, the sRGB
+ * colour the stand-in class is tinted to. `entry` (a kind's entry) may re-tint a role.
+ */
+export function partMaterial(kit, model, role, entry = null) {
+  const spec = entry?.materials?.[role] ?? kit.models[model]?.materials?.[role] ?? kit.models[model]?.materials?.['*'];
+  if (!spec) return null;
+  if (spec.material) return { cls: spec.material, material: spec.material, wants: null, tint: spec.tint ?? null };
+  const w = kit.materials_wanted?.[spec.wants];
+  return { cls: STAND_IN, material: null, wants: spec.wants, colour: spec.colour ?? w?.colour ?? null };
+}
+
+const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+/**
+ * A role's colour as a multiplier on its class's own colour (linear, as three multiplies vertex
+ * and instance colours): a library class's tint, or a wanted material's colour over the stand-in's.
+ */
+export function multiplierOf(kit, mat) {
+  if (!mat) return [1, 1, 1];
+  if (mat.cls !== STAND_IN || !mat.colour) return mat.tint ?? [1, 1, 1];
+  const base = kit.stand_in_colour ?? [1, 1, 1];
+  return mat.colour.map((c, k) => lin(c) / Math.max(1e-4, lin(base[k])));
+}
+
+/**
+ * Build a model: { id, size, parts: [{ cls, roles, position, normal, uv, color, index }],
+ * triangles, bytes }. A part is everything of the model drawn in one class (one instanced draw):
+ * its roles merged, each role's colour in the vertex colour. Every part is in the model's own
+ * frame at its nominal size.
+ */
+export function buildModel(kit, id) {
+  const spec = kit.models[id];
+  if (!spec) throw new Error(`models: no model ${id}`);
+  const gen = FAMILIES[spec.family];
+  if (!gen) throw new Error(`models: model ${id} names family ${spec.family}, which is not one`);
+  const B = new Builder();
+  gen(B, spec.size, spec.params ?? {});
+  const byCls = new Map();
+  for (const p of B.parts.values()) {
+    const mat = partMaterial(kit, id, p.role);
+    if (!mat) throw new Error(`models: model ${id} draws role ${p.role}, which its materials do not name`);
+    if (!byCls.has(mat.cls)) byCls.set(mat.cls, { cls: mat.cls, roles: [], pos: [], nor: [], uv: [], col: [], idx: [] });
+    const q = byCls.get(mat.cls), base = q.pos.length / 3, m = multiplierOf(kit, mat);
+    q.roles.push(p.role);
+    q.pos.push(...p.pos); q.nor.push(...p.nor); q.uv.push(...p.uv);
+    for (let k = 0; k < p.pos.length / 3; k++) q.col.push(m[0], m[1], m[2]);
+    for (const i of p.idx) q.idx.push(base + i);
+  }
+  const parts = [];
+  let triangles = 0, bytes = 0;
+  for (const q of byCls.values()) {
+    const n = q.pos.length / 3;
+    if (n > 65535) throw new Error(`models: model ${id} class ${q.cls} has ${n} vertices`);
+    const part = { cls: q.cls, roles: q.roles, position: new Float32Array(q.pos), normal: new Float32Array(q.nor), uv: new Float32Array(q.uv), color: new Float32Array(q.col), index: new Uint16Array(q.idx) };
+    triangles += q.idx.length / 3;
+    bytes += part.position.byteLength + part.normal.byteLength + part.uv.byteLength + part.color.byteLength + part.index.byteLength;
+    parts.push(part);
+  }
+  return { id, size: spec.size, parts, triangles, bytes };
+}
+
+/** Every model of the kit built once (the page's shared kit is built lazily, a model at a time). */
+export function buildKit(kit) {
+  return new Map(Object.keys(kit.models).map((id) => [id, buildModel(kit, id)]));
+}
+
+/**
+ * Every piece kind a year's rooms can be furnished or dressed with, read from the room libraries
+ * through the period kit's groups and the dressing kit's families, as furnish.mjs and dress.mjs
+ * read them: Map kind -> Set of years.
+ */
+export function kindsPlaced({ periodKit, dressingKit, libraries, groupOf, familyOf }) {
+  const out = new Map(), add = (id, y) => { if (!out.has(id)) out.set(id, new Set()); out.get(id).add(y); };
+  const dp = new Map(dressingKit.pieces.map((p) => [p.id, p]));
+  const inYears = (ys, y) => !ys || (y >= ys[0] && y <= ys[1]);
+  for (const [ys, lib] of Object.entries(libraries)) {
+    const y = Number(ys);
+    if (periodKit.fallback) add(periodKit.fallback, y);
+    for (const [kind, k] of Object.entries(lib.kinds)) {
+      for (const g of k.furnishing ?? []) for (const e of groupOf(periodKit, y, kind, g) ?? []) add(e.piece, y);
+      for (const e of familyOf(dressingKit, y, kind)?.entries ?? []) {
+        const p = dp.get(e.piece);
+        if (p && inYears(e.years, y) && inYears(p.years, y)) add(e.piece, y);
+      }
+    }
+    for (const ids of Object.values(dressingKit.fallback ?? {})) for (const id of ids) if (inYears(dp.get(id)?.years, y)) add(id, y);
+  }
+  return out;
+}
+
+/** The roles of a model drawn in each class: Map cls -> [roles] (from its materials, cached). */
+const CLASSES = new Map();
+export function classesOf(kit, id) {
+  const key = `${kit.id}:${id}`;
+  if (!CLASSES.has(key)) CLASSES.set(key, new Map(buildModel(kit, id).parts.map((p) => [p.cls, p.roles])));
+  return CLASSES.get(key);
+}
+
+/**
+ * The instance colour of a kind's piece in one class of its model: 1 unless the kind re-tints a
+ * role drawn there, then the re-tint over the model's own (a kind re-tints every role of a class
+ * alike, tools/test_interiors_models.mjs holds it, so one colour an instance serves).
+ */
+export function tintOf(kit, model, cls, roles, entry) {
+  if (!entry?.materials) return [1, 1, 1];
+  for (const role of roles) {
+    if (!entry.materials[role]) continue;
+    const a = multiplierOf(kit, partMaterial(kit, model, role, entry)), b = multiplierOf(kit, partMaterial(kit, model, role));
+    return a.map((v, k) => v / Math.max(1e-4, b[k]));
+  }
+  return [1, 1, 1];
+}
+
+/**
+ * The instances a furnished and dressed plan draws. Answers { year, models: [model ids],
+ * draws: [{ model, cls, stand_in, instances: Uint32Array, tints: Float32Array (rgb, one an
+ * instance) }], instances: { model: Uint16Array, room: Uint16Array (plan.rooms index, 0xffff for
+ * none), matrix: Float32Array (16 a piece: three's column-major Matrix4 in the plan's frame),
+ * centre: Float32Array (xyz), radius: Float32Array, small: Uint8Array (a dressing piece of the
+ * small or wall layers), kind: [piece ids] }, missing: [kinds with no model] }.
+ * A draw is one model's part in one class: one instanced draw on the page.
+ */
+export function instancesOf(plan, kit) {
+  const year = plan.year;
+  const rooms = new Map((plan.rooms ?? []).map((r, i) => [r.id, i]));
+  const parts = new Map((plan.parts ?? []).map((p) => [p.id, p]));
+  const floorOf = (r) => ((r.part && parts.get(r.part)?.levels) || plan.levels)[r.level].floor_m - (r.sunk_m > 0 ? r.sunk_m : 0);
+  const byRoom = new Map((plan.rooms ?? []).map((r) => [r.id, r]));
+  const models = [], modelIx = new Map(), list = [], missing = new Set();
+  const take = (thing, layer) => {
+    const m = modelFor(kit, thing.piece, year);
+    if (!m) { missing.add(thing.piece); return; }
+    if (!modelIx.has(m.id)) { modelIx.set(m.id, models.length); models.push(m.id); }
+    const spec = kit.models[m.id], [nw, nh, nd] = spec.size;
+    const r = byRoom.get(thing.room);
+    const floor = Number.isFinite(thing.floor_m) ? thing.floor_m : floorOf(r);
+    const flat = spec.family === 'flat';
+    let y = floor + (thing.base_m ?? thing.mount_m ?? 0);
+    if (flat) y = floor + (layer === 'wear' ? LIFT.wear : LIFT.textile) + (thing.base_m ?? 0);
+    const w = thing.footprint[0], d = thing.footprint[1];
+    const h = spec.scale === 'xz' || flat ? nh : (thing.height_m > 0 ? thing.height_m : nh);
+    const sx = w / nw, sy = nh > 0 ? h / nh : 1, sz = d / nd;
+    const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
+    // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
+    const M = [u[0] * sx, 0, u[1] * sx, 0, 0, sy, 0, 0, n[0] * sz, 0, n[1] * sz, 0, thing.at[0], y, thing.at[1], 1];
+    list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry,
+      centre: [thing.at[0], y + Math.max(h, 0.02) / 2, thing.at[1]], radius: Math.hypot(w, Math.max(h, 0.02), d) / 2,
+      small: layer === 'small' || layer === 'wall' ? 1 : 0 });
+  };
+  for (const s of plan.slots ?? []) take(s, 'furniture');
+  for (const f of plan.fittings ?? []) take(f, f.layer);
+  const instances = {
+    model: Uint16Array.from(list, (x) => x.model),
+    room: Uint16Array.from(list, (x) => x.room ?? 0xffff),
+    matrix: new Float32Array(list.length * 16),
+    centre: new Float32Array(list.length * 3),
+    radius: Float32Array.from(list, (x) => x.radius),
+    small: Uint8Array.from(list, (x) => x.small),
+    kind: list.map((x) => x.kind),
+  };
+  list.forEach((x, i) => { instances.matrix.set(x.matrix, i * 16); instances.centre.set(x.centre, i * 3); });
+  const draws = [];
+  models.forEach((id, mi) => {
+    for (const [cls, roles] of classesOf(kit, id)) {
+      const ix = [], tints = [];
+      list.forEach((x, i) => {
+        if (x.model !== mi) return;
+        ix.push(i);
+        tints.push(...tintOf(kit, id, cls, roles, x.entry));
+      });
+      draws.push({ model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) });
+    }
+  });
+  return { year, models, draws, instances, missing: [...missing] };
+}
+
+/**
+ * The draws to make for a set of rooms in view (plan.rooms indices), seen from `eye` ([x, y, z]),
+ * when `allowance` draws are left for the furniture under the interior's draw ceiling (T-4056: the
+ * phone's 60 less the rooms' own). Every draw with an instance in view is made while they fit;
+ * past the allowance, a draw whose instances in view all look smallest from the eye (the
+ * greatest of radius over distance) is left out first, so what goes is a far shelf's goods, not
+ * a near counter. Answers { show: [draw indices], dropped: [draw indices], wanted (the draws in
+ * view before any is left out) }.
+ */
+export function drawsInView(inst, rooms, eye, allowance = Infinity) {
+  const seen = [];
+  inst.draws.forEach((d, k) => {
+    let size = 0;
+    for (const i of d.instances) {
+      if (!rooms.has(inst.instances.room[i])) continue;
+      const c = inst.instances.centre, j = i * 3;
+      const dist = eye ? Math.hypot(c[j] - eye[0], c[j + 1] - eye[1], c[j + 2] - eye[2]) : 1;
+      size = Math.max(size, inst.instances.radius[i] / Math.max(0.5, dist));
+    }
+    if (size > 0) seen.push([k, size]);
+  });
+  if (seen.length <= allowance) return { show: seen.map(([k]) => k), dropped: [], wanted: seen.length };
+  seen.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  const keep = Math.max(0, allowance);
+  return { show: seen.slice(0, keep).map(([k]) => k).sort((a, b) => a - b), dropped: seen.slice(keep).map(([k]) => k), wanted: seen.length };
+}
+
+/**
+ * What a set of rooms (plan.rooms indices) costs to draw: the instanced draws made (`show`, from
+ * drawsInView, or every draw with an instance in the rooms) and their triangles. `built` is a Map
+ * of built models (buildKit or the page's cache).
+ */
+export function costOf(inst, built, rooms, show = null) {
+  let draws = 0, triangles = 0, instances = 0;
+  const made = show ? new Set(show) : null;
+  inst.draws.forEach((d, k) => {
+    if (made && !made.has(k)) return;
+    const t = built.get(d.model).parts.find((p) => p.cls === d.cls).index.length / 3;
+    let n = 0;
+    for (const i of d.instances) if (rooms.has(inst.instances.room[i])) n++;
+    if (n) { draws++; triangles += n * t; instances += n; }
+  });
+  return { draws, triangles, instances };
+}

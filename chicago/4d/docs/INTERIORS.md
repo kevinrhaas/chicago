@@ -475,8 +475,8 @@ copy of the plan. The same plan gives the same bytes on either path.
   0.3 m beyond or beside both its foot and its head), that way is drawn; the contract still
   names no foot (see "Walking a plan").
 
-**The budget.** T-4056 has not priced I02 yet; until it does, its starting proposal is the
-budget: at most 60 draw calls inside and 25 MiB for one building.
+**The budget.** T-4056 priced it (see "The ceilings" below; `tools/memory_ceilings.json`
+`interiors`): at most 60 draw calls inside and 25 MiB for one building, the phone's tier.
 `tools/test_interiors_assemble.mjs` assembles the slice building (T-4075 names no building;
 `context1871_core_0108_006_n_r03`, a three-storey attached commercial_3 on the north side of
 Lake Street between State and Dearborn, stands for it), every other shop block fronting Lake
@@ -668,6 +668,51 @@ before; 830 rooms carry all four layers and all of them three or more.
 
 **Open.** Nothing is drawn yet: the fittings are data for the assembler, as the furniture's
 slots are, until models and the wanted materials come.
+
+## Models for the furniture and dressing (T-4116)
+
+Every piece kind the period kit (T-4073) and the dressing kit (T-4074) place is drawn from the
+model kit, `interiors/furniture/models.json`: 197 models for 212 kinds, made in the repo by
+`interiors/lib/models.mjs`, a job kernel of 31 parameterised low-poly families (a carcase, a
+table, a chair of ten styles, a stove of seven, a turned vessel, a flat cloth, a framed sheet,
+a stack...), in the street dress's manner (geometry in code to the kits' measures, no binary
+asset). 19,335 triangles in all, none over 1,000; 1.77 MiB a copy.
+
+- **Dated.** A kind names a model for each span of years (`kinds`), and every year the room
+  libraries place it in is taken: a chair is slat-backed with a rush seat to 1825, a painted
+  Windsor to 1858, a Thonet No. 14 bentwood from 1859, pressed-back oak from 1891; a bedstead is
+  high-posted, then a walnut headboard bed, then oak panel; stoves by kind (box, parlour, cook,
+  range, laundry, furnace).
+- **Materials by name.** Each part names a class of `interiors/materials/library.json`, tinted;
+  what the library lacks (cloth, paper, brass, earthenware, leather...) is `wants`, drawn in the
+  stand-in class (`textile`, a flat colour) tinted to `materials_wanted`'s colour until it does.
+  A dressing piece's model is of the material the dressing kit names. A kind may re-tint a part,
+  never move it to another class.
+- **Checked against a reference.** Every model names one of `references`: the repo's own source
+  records where they serve (Woodward 1869 for the store fittings, Beecher and Stowe 1869 for the
+  stoves, Carbutt's Lake Street stereograph for barrels and cases, the Clarke House, Wau-Bun,
+  Artistic Houses...) and public-domain works cited by title and date (Sheraton's Drawing-Book,
+  Hall 1840, Downing 1850, Thonet's chair No. 14, Sears No. 112 of 1902, Tousard 1809...). None was
+  opened here (`opened: false`): the models take the type's form and the kits' sizes, graded
+  reconstructed.
+
+**Drawn instanced.** `door.mjs prepareEntry` takes the kits (`kits`, optional): the rooms are
+furnished and dressed in the job, `furniture` is what they draw (`instancesOf`: a matrix, room
+and tint a piece; a draw a model and class) and the walk holds the visitor off what stands on
+the floor (`holdDressing`). The page (`interiors/lib/furniture-draw.mjs`) builds each model once
+into shared geometry (every role's colour in its vertex colours; a building's release leaves it)
+and draws each (model, class) a building holds as one `THREE.InstancedMesh`, a draw on any GL.
+Each view packs the instances of the rooms in view to the front; past the draws the rooms leave
+under T-4056's phone ceiling (`DRAWS_INSIDE`, 60), `drawsInView` leaves out the draws that look
+smallest from the eye. On the slice every critic anchor keeps every draw (at most 59 with the
+rooms); from 954 of 24,903 stands on its walk, mostly the stair hall seeing eleven rooms, up to
+17 far draws of small goods go; the triangles stay under 8,600. The kit with the materials'
+textures at their RGBA8 worst is 17.5 of the phone's 40 MiB. `tools/test_interiors_models.mjs`
+holds all of it.
+
+Left for later: two critic anchors (`upper_through_sliding_doors`, `upper_front`) stand where
+T-4073 sets a work table, so the walk now holds the visitor off them; the models are not yet
+compared with an opened plate, photograph or museum piece.
 
 ## The door transition (T-4068)
 
@@ -1090,6 +1135,77 @@ bytes are counted as resident-estimate.js counts them, the decode is the JPEG's 
 phone's real heap and the GPU's own saving are not measured here. A painted sign page (a canvas)
 is not let go: there is nothing to make it again from.
 
+## The ceilings (T-4056)
+
+What one walkable interior may cost, per 1871 device tier, before any interior ships. The
+numbers and their argument are `tools/memory_ceilings.json` `interiors`; the rendering side is
+RENDERING.md "Interior ceilings (T-4056)". The device's 1871 total stays the memory gate's:
+these ceilings fit under it or they say by how much they do not.
+
+| tier | one building | shared kit | draws inside | triangles inside |
+|---|---|---|---|---|
+| phone (light) | 25 MiB | 40 MiB | 60 | 150,000 |
+| Chromebook, shared | 25 MiB | 40 MiB | 60 | 300,000 |
+| desktop | 25 MiB | 80 MiB | 60 | 500,000 |
+
+Two buildings are held at once (interior-entry.js `HELD`: the one walked and the next), and the
+kit is resident before a door opens, so outside = street + 2 x building + kit.
+
+**Modelled** (Node, `tools/test_interiors_ceilings.mjs`, every kit's largest building installed
+and lit by the page's own module): the slice building holds 5.2 MiB empty, 3.4 of it the walk
+grid; the largest, a commercial_6, 23.0 MiB, 17.7 of it the walk grid (0.05 m cells, about 11
+bytes a cell a level), and 24,576 triangles. The kit's textures (T-4063) are 14.0 M texels: 14.0
+MiB block-compressed, 3.5 at Light; the image fallback (RGBA8, no block format or `?ktx2=0`) is
+56.0 MiB at Full, over the Chromebook's and shared's 40.
+
+**Measured** (a browser, `tools/measure_interior_memory.mjs --gate`, the same GL meter as
+`measure_memory.mjs`): the slice at 390 x 780 and 1280 x 800, with and without `?interiors=1`,
+at the street stand, the open door, each critic anchor and out again. CI's frame-time workflow
+runs it (job `interior-memory`) and its readings go to `docs/measurements/T-4056-interior-*.json`.
+On the phone (2026-12-09): the slice 7.4 MiB as the page plans it (commercial_5, 24 rooms), two
+held 18.3; at most 37 draws and 29,324 triangles of its own inside; every anchor stood in its
+room. The switch costs 59.0 MiB at the street stand after GC (1,011.2 against the control's
+952.2), and inside reads at most 1,052.4 after GC, 1,075.5 as it stands, against the phone's 925.
+On the desktop the reading is partial: the job's limit cancelled it after five of nine anchors
+(now 150 minutes). The same slice and pair (no LOD); at most 33 draws and 11,952 triangles of its
+own; 2,223.6 MiB inside after GC, against 1,675 the street alone already overruns (1,862.2).
+
+**They do not fit.** On the PR 2779 readings no 1871 tier holds two buildings and the kit under
+its own ceiling: short by 84 MiB on the phone, 76 on the Chromebook, 88 shared and 317 on the
+desktop (which already reads 187 over). Even empty, the phone cannot: its headroom is 2.3 to 6.3
+MiB and the slice alone is 5.2. Raising a device ceiling is the owner's call, and the question is
+recorded in `memory_ceilings.json` `interiors.question`. The first saving either way is a compact
+walk grid.
+
+### Fitting the phone (T-4114)
+
+**What one interior adds, at the same stand.** T-4056's control stood at the street three seconds;
+the visit stood there as long as the building took to prepare (87 to 202 s on CI), and the town
+goes on streaming round a stand, so the control read low. The phone's control now stands where the
+visit stood: the street as long, each critic anchor's eye (flown to: the town's push-out keeps a
+walker out of a footprint), out again. At the last stand the interiors are let go on the page and
+read again. The phone's gate holds the most added to held x building + kit (90 MiB).
+
+**The cuts.** The page holds the walk packed (walk.mjs `packWalk`, from door.mjs `prepareEntry`):
+the bake's ceiling heights, read once by the headroom rule, are dropped and the room index is a
+byte: 6 bytes a cell a layer, not 11, with the same floors, walkable cells, rooms and flights
+(tools/test_interiors_walk.mjs compares them for every kit). The page lets a building's prepared
+vertex arrays go once its batches hold their own. Modelled: the slice 5.2 to 3.2 MiB, the largest
+23.0 to 13.3. Measured: the slice 7.4 to 4.4 MiB, the two held 18.3 to 10.2.
+
+**Measured on the phone** (`docs/measurements/T-4114-interior-mobile.json`, after GC):
+
+| | before | after |
+|---|---|---|
+| added at the street stand | 43.7 MiB | 30.2 |
+| added inside, at most | 42.4 | 25.6 |
+| added out again | 34.1 | 9.0 |
+| held at out-again, let go on the page | 21.3 | 9.0 |
+
+What one interior adds is under one building + kit (65 MiB), let alone two and the kit. **The
+phone's total does not fit, and it is the street's.** Without any interior the downtown street
+reads 954.3 MiB at the stand and 1,031.0 at most over the same visit, 106.0 over 925; with the
+interior, inside reads at most 1,031.7. The downtown phone walk is T-4009's. No ceiling is raised.
 ## Signing off the slice (T-4075)
 
 The ticket: "One sign-off run on the slice building." Its acceptance, stated before the work and

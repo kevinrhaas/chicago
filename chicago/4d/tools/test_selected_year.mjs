@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { yearForProgress, createArrival } from '../renderers/web/js/arrival.js';
 import { createBoot } from '../renderers/web/js/boot-phases.js';
-import { scenePresentation, arrivalTitles } from '../renderers/web/js/scene-presentation.js';
+import { civilYearFromSceneId, scenePresentation, arrivalTitles } from '../renderers/web/js/scene-presentation.js';
+import { createTimePortal } from '../renderers/web/js/time-portal.js';
 for (const year of [1812, 1835, 1871, 1904, 1920]) {
   let prior = 2026;
   for (let i = 0; i <= 100; i++) {
@@ -17,6 +18,26 @@ for (const year of [1812, 1835, 1871, 1904, 1920]) {
   assert.equal(arrival.state.year, year);
   assert(scenePresentation(year).welcomeTitle.includes(String(year)));
 }
+const district = '1893_downtown';
+assert.equal(civilYearFromSceneId(district), 1893);
+assert.equal(civilYearFromSceneId('1893broken'), null);
+const downtown = scenePresentation(district, '1893-07-01');
+assert.match(downtown.welcomeTitle, /summer 1893/);
+assert.match(downtown.announce, /1 July 1893/);
+const eras = [];
+const portal = createTimePortal({ music: { era: value => eras.push(value) } });
+const districtBoot = createBoot({ now: () => 0 });
+const districtArrival = createArrival({ boot: districtBoot, targetYear: district, reducedMotion: true,
+  requestFrame: null, onYear: value => portal.year(value) });
+for (const phase of districtBoot.phases.filter(phase => phase.essential)) {
+  districtBoot.start(phase.id);
+  districtBoot.end(phase.id);
+}
+districtBoot.frameRendered();
+districtBoot.finish();
+assert.equal(districtArrival.state.year, 1893);
+assert.equal(eras.at(-1), '1904');
+assert(!eras.includes('1835'));
 const prefire = scenePresentation('1871', '1871-10-08');
 assert.equal(prefire.place, 'The Great Fire');
 assert.equal(prefire.welcomeTitle, 'The Great Fire: Chicago, 1871.');

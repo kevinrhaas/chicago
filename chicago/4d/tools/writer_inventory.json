@@ -360,6 +360,13 @@
       "finding": "Reproduces: the bare writer rewrote the staged 25088-byte data/context/1893.json byte for byte, with no other changed byte in the private indexed fixture. The subsequent --check and canonical step isolation probe wrote nothing in-tree.",
       "placed": "After the checked Raymond route registration and before compile_source_use.py, which reads the compiled context. The committed Jackson Park heightfield metadata and water mask supply the terrain frame (T-4041)."
     },
+    "build_fair_context_1893_downtown.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2026-12-07",
+      "finding": "Reproduces: the bare writer produced the staged 11232-byte streets-only data/context/1893_downtown.json and the 12339-byte Auditorium variant byte for byte. The private indexed fixture for the latter had no other changed byte. The subsequent --check and canonical step isolation probe wrote nothing in-tree.",
+      "placed": "After the Jackson Park context and before the resident second pass and contiguous compile-scene tail. The street centerlines, downtown mask, committed field bounds and measured Auditorium envelope are the inputs (T-4043)."
+    },
     "build_fair_context_1933.py": {
       "placement": "manifest",
       "write_mode": "(bare)",
@@ -2646,7 +2653,13 @@
       "finding": "In a clean six-file Git fixture, the bare invocation exited 2 and --check exited 0; neither changed the catalog mtime or any tracked byte. --ocr with the digest-bound original Edwards OCR rewrote business_catalog.json byte for byte (SHA-256 c0c14ba9124187c41a481a7edeb8840efe5b2d165c950865905c272f299a44a0). An invalid catalog failed --check; a second --ocr write restored the exact indexed file, --check passed, and the fixture was clean (T-3989).",
       "placed": "Reads the generated 1871 context and directory_fronts.json, the authored Edwards readings.tsv, and an external OCR file that is absent from the offline checkout. Its slot follows the 1871 city context and directory-front writers once that input is available to the manifest."
     },
-    "build_1871_block_names.py": {"placement": "pending", "write_mode": "--ocr <djvu.txt>", "measured": "2026-12-07", "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic (sha256 411b1058) rewrote data/context/1871/block_names.json byte for byte (sha256 27d87f02 both runs) and changed no other committed byte; run bare it refuses with a usage error (exit 2) and writes nothing; --check writes nothing (Kevin's Dearborn Street photograph, 2026-12-07).", "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, as build_1871_directory_fronts.py does; it reads that tool's directory_fronts.json and data/landmarks/1871.json, so its slot follows both once the OCR is available to the manifest."},
+    "build_1871_block_names.py": {
+      "placement": "pending",
+      "write_mode": "--ocr <djvu.txt>",
+      "measured": "2026-12-07",
+      "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic (sha256 411b1058) rewrote data/context/1871/block_names.json byte for byte (sha256 27d87f02 both runs) and changed no other committed byte; run bare it refuses with a usage error (exit 2) and writes nothing; --check writes nothing (Kevin's Dearborn Street photograph, 2026-12-07).",
+      "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, as build_1871_directory_fronts.py does; it reads that tool's directory_fronts.json and data/landmarks/1871.json, so its slot follows both once the OCR is available to the manifest."
+    },
     "build_1871_directory_fronts.py": {
       "placement": "pending",
       "write_mode": "--ocr <djvu.txt>",

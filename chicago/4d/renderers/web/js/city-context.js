@@ -878,6 +878,16 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // and detail tiers only). A phone lets their page copies go once uploaded, as it does the
   // rest of a layer's (upload-release.js); the bounds it culls by are kept.
   for (const m of infrastructureMeshes) m.geometry.userData.releaseKeep=[];
+  // 2026-12-09 (the owner's phone, 1871): the kerbs, bridges, walks and crossings a phone has not
+  // drawn yet keep their page arrays, about 18 MB on arrival, their normals and 1s in floats.
+  // Normals go to Int8 x 4 as the far tiles' do, and a channel of 1s to the shared buffer:
+  // the same surfaces, read by the shaders as before.
+  for (const m of infrastructureMeshes) {
+    const g=m.geometry, nrm=g.attributes.normal, conf=g.attributes._confidence;
+    if (nrm?.array instanceof Float32Array && nrm.itemSize===3 && !nrm.isInterleavedBufferAttribute) g.setAttribute('normal',compactNormals(nrm.array));
+    if (conf?.array instanceof Float32Array && conf.itemSize===1 && !conf.isInterleavedBufferAttribute
+      && conf.array.length>=conf.count && conf.array.every(v=>v===1)) g.setAttribute('_confidence',onesAttribute(conf.count));
+  }
   // T-4001: the thin edges `light` draws only near the eye (update, below)
   const edgeMeshes=infrastructureMeshes.filter(m=>(m.userData.layers ?? []).length && m.userData.layers.every(l=>LIGHT_EDGE_LAYERS.has(l)));
   for (const m of edgeMeshes) if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
@@ -1251,7 +1261,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     geometry.setAttribute('normal',compactNormals(nbuf)); // 2026-12-01: Int8 x 4, 4 bytes a vertex for 12
     geometry.setAttribute('uv',compactUnitUvs(uvbuf)); // T-4009: the atlas's own [0,1], Uint16 x 2 (each step a 65,535th of the sheet)
     geometry.setAttribute('color',new THREE.BufferAttribute(cbuf,3,true));
-    geometry.setAttribute('_confidence',new THREE.BufferAttribute(conf,1));
+    // 2026-12-09 (the owner's phone): a tile whose every corner is reconstructed (1) shares the one
+    // buffer of 1s (shared-ones.js); the tiles not drawn yet hold their page arrays on a phone.
+    geometry.setAttribute('_confidence',conf.every(v=>v===1) ? onesAttribute(vertexCount) : new THREE.BufferAttribute(conf,1));
     geometry.setIndex(new THREE.BufferAttribute(indices,1)); geometry.computeBoundingSphere(); geometry.computeBoundingBox();
     geometries.add(geometry);
     const mesh=new THREE.Mesh(geometry,farMaterial);
