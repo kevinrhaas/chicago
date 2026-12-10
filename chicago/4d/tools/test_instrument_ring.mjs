@@ -23,8 +23,12 @@ const read = (p) => fs.readFileSync(path.join(WEB, p), 'utf8');
 {
   const fresh = ringList(null);
   assert.deepEqual(fresh.map((x) => x.id), RING_KEYS.map((k) => k.id), 'every key once, in the default order');
-  assert.deepEqual(fresh.filter((x) => x.on).map((x) => x.id), ['fly', 'streets', 'sound', 'window', 'recenter', 'vr', 'bug'],
-    'a new visitor gets the keys the instrument had, and Sound');
+  assert.deepEqual(fresh.filter((x) => x.on).map((x) => x.id), ['fly', 'streets', 'sound', 'expert', 'window', 'recenter', 'vr', 'bug'],
+    'a new visitor gets the keys the instrument had, Sound, and Expert mode (T-4118)');
+  assert.equal(RING_KEYS.find((k) => k.id === 'fly').when, 'expert', 'T-4118: the fly key waits for Expert mode');
+  const older = ringList(['fly', 'streets', 'sound', 'window', 'bug']);
+  assert.equal(older[older.findIndex((x) => x.id === 'sound') + 1].id, 'expert', 'a ring stored before the Expert key gets it after Sound, on');
+  assert.ok(older.find((x) => x.id === 'expert').on);
   assert.ok(fresh.find((x) => x.id === 'sound').on, 'Sound (mute) is on the ring by default (the owner, 2026-11-30)');
   assert.deepEqual(ringList(ringValue(fresh)), fresh, 'the stored form reads back as the same list');
 
@@ -87,6 +91,10 @@ const read = (p) => fs.readFileSync(path.join(WEB, p), 'utf8');
   const css = read('css/walk.css');
   assert.match(main, /api\.ring = mountRing\(/, 'main.js mounts the ring');
   assert.match(main, /if \(id === 'sound'\) flipSoundKey\(MUTE_KEYS\.all\)/, 'Sound flips the same level as the Navigator\'s MUTE ALL (T-3571)');
+  assert.match(main, /id === 'expert' && api\.researcher\) hud\.say\(t\(api\.researcher\.toggle\(\)/, 'T-4118: the Expert key flips Expert mode');
+  assert.match(main, /api\.researcher\?\.onChange\?\.\(paintExpertKey\)/, '…and is lit while it is on, however it was switched');
+  const skins = read('css/skins.css');
+  assert.match(skins, /#btn-fly:not\(\[aria-pressed="true"\]\)/, 'T-4118: off Expert the fly key shows only to land');
   assert.match(main, /key === 'ring'\) \{\s*api\.ring\?\.apply\(/, 'a Settings change re-lays the ring');
   assert.match(hud, /ringSettings\(\{ doc, after: \$\('s-machine'\),/, 'Settings › Display has the Map ring group, under Appearance, in the simple card too');
   assert.match(hud, /wireToggle\('s-bug-key', 'bugKey'\)/, 'Report a bug keeps its own setting');

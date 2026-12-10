@@ -10,10 +10,12 @@ import roam from './roam.js';
 import inspect from './inspect.js';
 import people from './people.js';
 import map from './map.js';
+import logbook from './logbook.js';
+import pack from './pack.js';
 import confidence from './confidence.js';
 import move from './move.js';
 import jump from './jump.js';
 import guide from './guide.js';
 import settings from './settings.js';
 
-export const APPS = [home, jaunts, goto, roam, inspect, people, map, confidence, move, jump, guide, settings];
+export const APPS = [home, jaunts, goto, roam, inspect, people, map, logbook, pack, confidence, move, jump, guide, settings];

@@ -174,6 +174,76 @@ else {
   });
 }
 
+// T-4118: the Overview goes on into a paragraph (the owner, 2026-12-09, of the 1871 First Baptist
+// Church's "It was a church. Built in 1866.": "maybe at least a paragraph"), and every sentence it
+// adds is said from a field the record holds. Held three ways: the owner's own building reads as a
+// paragraph; a fact taken off the record takes its sentence with it; and over every sidecar, each
+// added sentence is clean, names nothing (a capitalised word, a year) its record does not carry,
+// and the paragraph keeps to the front page's length.
+const { overviewMore, sentenceCount, buildTalkProblems, FRONT_PAGE } = await import(path.join(JS, 'fallback-summary.js'));
+const { sourceTitle } = await import(path.join(JS, 'inspect-sources.js'));
+const paragraph = (s) => {
+  const o = cardOpening(s, displayName(s, s.id));
+  const more = overviewMore(s, { lead: o.lead, head: `${o.title} ${o.address}`, sourceTitle });
+  return { lead: o.lead, more, text: [o.lead, ...more].join(' ') };
+};
+const baptistPath = path.join(APP, 'data/sidecars/1871/first_baptist_church_1871.json');
+if (!existsSync(baptistPath)) fail('1871/first_baptist_church_1871: no sidecar to hold to its paragraph');
+else {
+  const baptist = JSON.parse(readFileSync(baptistPath, 'utf8'));
+  const p = paragraph(baptist);
+  console.log(`  first_baptist_church_1871: "${p.text}"`);
+  if (sentenceCount(p.text) < 4) fail(`1871/first_baptist_church_1871: the Overview is not a paragraph (${sentenceCount(p.text)} sentences): "${p.text}"`);
+  for (const [want, why] of [[/Great Fire of October 1871/, 'its recorded fate in the fire'], [/limestone/, 'its walls'],
+    [/1864/, 'its corner-stone, as its build note dates it'], [/History of Chicago/, 'its sources, by title']]) {
+    if (!want.test(p.text)) fail(`1871/first_baptist_church_1871: the paragraph lost ${why}: "${p.text}"`);
+  }
+  // Take a fact off the record and its sentence goes with it: nothing is said from a field that is not there.
+  const without = (edit) => { const s = structuredClone(baptist); edit(s); return paragraph(s).text; };
+  for (const [edit, gone, what] of [
+    [(s) => { delete s.attributes.composition.value.fire; }, /Great Fire|1874/, 'the fire'],
+    [(s) => { s.attributes.composition.value.confidence = 'reconstructed'; for (const b of s.attributes.composition.value.blocks) b.confidence = 'reconstructed'; for (const t of s.attributes.composition.value.towers) t.confidence = 'reconstructed'; delete s.attributes.composition.value.fire; }, /limestone|slate|tower|spire/, 'walls and roof once only reconstructed'],
+    [(s) => { s.attributes.built.confidence = 'reconstructed'; }, /Corner-stone|1864/, 'the build note once the date is reconstructed'],
+    [(s) => { s.citations = []; }, /rests on/, 'the sources'],
+    [(s) => { s.placement.symbolic_location = ''; }, /fronting east/, 'the place'],
+  ]) {
+    const t = without(edit);
+    if (gone.test(t)) fail(`1871/first_baptist_church_1871: with ${what} taken off the record the paragraph still says it: "${t}"`);
+  }
+}
+if (overviewMore({ attributes: {} }, { lead: 'It stood here.', sourceTitle }).length) fail('a record with no facts gains sentences from nowhere');
+const reconstructedOnly = overviewMore({ target_date: '1871-10-08', attributes: {
+  function: { value: 'church', confidence: 'reconstructed', note: 'A church (the Rev. A. B. Smith, pastor). It was built in 1850 and burned twice.' },
+  built: { value: 1850, confidence: 'reconstructed', note: 'Dedicated 4 July 1850 by the whole congregation.' },
+  stories: { value: 3, confidence: 'reconstructed' }, construction: { value: 'stone', confidence: 'reconstructed' } } }, { lead: 'It was a church.', sourceTitle });
+if (reconstructedOnly.length) fail(`facts graded reconstructed are told as history: ${JSON.stringify(reconstructedOnly)}`);
+const TEMPLATE_WORDS = new Set(['It', 'Its', 'The', 'This', 'Great', 'Fire', 'October', 'Photos', 'History', 'Chicago']);
+let paragraphs = 0; let grown = 0; const thinBefore = {}; const thinAfter = {};
+for (const scene of Object.keys(counts)) {
+  const dir = path.join(APP, 'data/sidecars', scene);
+  for (const f of readdirSync(dir).sort()) {
+    if (!f.endsWith('.json')) continue;
+    const raw = readFileSync(path.join(dir, f), 'utf8');
+    const s = JSON.parse(raw);
+    if (!s || typeof s !== 'object' || !s.placement || !s.id) continue;
+    const p = paragraph(s);
+    paragraphs += 1;
+    if (p.more.length) grown += 1;
+    if (sentenceCount(p.lead) < 4) thinBefore[scene] = (thinBefore[scene] ?? 0) + 1;
+    if (sentenceCount(p.text) < 4) thinAfter[scene] = (thinAfter[scene] ?? 0) + 1;
+    if (sentenceCount(p.text) > Math.max(FRONT_PAGE.paragraph, sentenceCount(p.lead))) fail(`${scene}/${s.id}: the Overview runs past a paragraph: "${p.text}"`);
+    for (const t of p.more) {
+      for (const q of [...visitorTextProblems(t), ...buildTalkProblems(t)]) fail(`${scene}/${s.id}: an added sentence carries ${q}: "${t}"`);
+      if (/undefined|null|NaN|\[object/.test(t)) fail(`${scene}/${s.id}: an added sentence prints a missing value: "${t}"`);
+      for (const m of t.matchAll(/\b1\d{3}\b/g)) if (!raw.includes(m[0])) fail(`${scene}/${s.id}: an added sentence gives ${m[0]}, which its record does not hold: "${t}"`);
+      for (const m of t.matchAll(/\b[A-Z][a-z]{3,}\b/g)) {
+        if (!TEMPLATE_WORDS.has(m[0]) && !raw.toLowerCase().includes(m[0].toLowerCase())) fail(`${scene}/${s.id}: an added sentence names "${m[0]}", which its record does not hold: "${t}"`);
+      }
+    }
+  }
+}
+console.log(`  overview paragraphs: ${grown} of ${paragraphs} openings go on into more; under four sentences before ${JSON.stringify(thinBefore)}, after ${JSON.stringify(thinAfter)}`);
+
 for (const f of fails.slice(0, 60)) console.log(`FAIL: ${f}`);
 if (fails.length > 60) console.log(`FAIL: … and ${fails.length - 60} more`);
 if (fails.length) {

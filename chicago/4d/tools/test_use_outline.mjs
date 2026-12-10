@@ -197,6 +197,13 @@ for (const [file, re] of [
   ['js/hud.js', /useOutline: true,/],
   ['js/hud.js', /wireToggle\('s-use-outline', 'useOutline'\)/],
 ]) assert.match(read(file), re, `${file}: ${re}`);
+// Kevin 2026-12-09 (name cards off, Outline what you can use off, "Their name card": people were
+// still outlined): the pick's outline follows Show who you picked alone, never the name cards.
+{
+  const line = read('js/main.js').match(/const outlinePerson = \(\) => [^\n]*/)?.[0] ?? '';
+  assert.match(line, /\['person', 'both'\]\.includes\(hud\.settings\.pickMark\)/, 'the pick outline is the pick mark\'s own choice');
+  assert.doesNotMatch(line, /nameCards|useOutline/, 'the pick outline does not fall back on the name cards or the use outline');
+}
 const html = read('index.html');
 // Kevin 2026-12-07: for everyone, not only Expert: Settings › Display › Nearby people.
 const nearbyPeople = html.slice(html.indexOf('<h4>Nearby people</h4>'), html.indexOf('</div>', html.indexOf('<h4>Nearby people</h4>')));

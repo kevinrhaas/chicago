@@ -34,6 +34,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bearingToYaw } from './angles.js';
 import { alongKeys } from './transport-interactions.js';
+import { createDriveView } from './drive-view.js';
 
 /** The visitor's hand on the throttle: the most an engine of 1871 is given (12.5 m/s, about 28 mph), backing at a walk. */
 export const TRAIN_DRIVE = Object.freeze({ vmax_m_s: 12.5, reverse_m_s: 3.5, accel_m_s2: 0.3, brake_m_s2: 0.9, coast_m_s2: 0.06,
@@ -238,6 +239,9 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
   let cand = null, pickAt = 0;
   const pose = {}, lastPose = {}, tmpW = {}, tmpL = {};
   let insideNow = false;
+  // T-4118: with the throttle, the camera from the cab, from behind and above, or from overhead
+  // (drive-view.js); V steps through them. In the cab again when the throttle is handed back.
+  const driveCam = createDriveView();
 
   // the inside of the coach the visitor sits in: one mesh, built the first time
   let interior = null;
@@ -340,6 +344,8 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     if (interior) interior.visible = false;
     trains.setInside(null); insideNow = false;
     trains.alight();
+    if (landing) landing.level = driveCam.view !== 'helm';
+    driveCam.reset();
     car = null; phase = null; eye = null; driving = false; speed = 0; notch = 0; braking = false; held = null; lastHeading = null; stand = null;
     onBoard(false, why);
   }
@@ -481,6 +487,10 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     get car() { return car; },
     get kind() { return car?.kind ?? null; },
     get driving() { return driving; },
+    /** T-4118: the camera with the throttle: 'helm' (the cab), 'chase' or 'overhead'. */
+    get view() { return driveCam.view; },
+    /** T-4118: the next view (V, the bar's view key); null unless the visitor has the throttle. */
+    cycleView() { return car && phase === 'seated' && driving ? driveCam.cycle() : null; },
     get held() { return held; },
     /** Metres a second, the train the visitor is in. */
     get speed() {
@@ -547,7 +557,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
       if (!s) return false;
       if (landing && !car) {
         const l = landing; landing = null;
-        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: s.pitch / DEG });
+        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: l.level ? 0 : s.pitch / DEG });
         aboardThing.at = null;
         return false;
       }
@@ -567,12 +577,22 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
       } else if (eye) { at = eye; bearing = eye.bearing; }
       placeInterior(c);
       if (!at) return true;
+      const seatAt = { e: at.e, n: at.n };
+      let above = 0;
+      // T-4118: with the throttle, the view picked, never under the ground; handed back, the cab.
+      if (phase === 'seated' && driving) {
+        const floor = (e, n) => groundAt(e, n);
+        const placed = driveCam.place(at, { e: c.e, n: c.n, y: c.y, bearing: headingOf(c), length: c.length }, { floor, pitch: s.pitch });
+        at = { e: placed.e, n: placed.n, y: placed.y };
+        above = placed.above;
+        if (placed.pitch !== null) s.pitch = placed.pitch;
+      } else if (driveCam.view !== 'helm') { driveCam.reset(); s.pitch = 0; }
       s.e = at.e; s.n = at.n; s.eyeY = at.y;
       s.groundY = at.y - (WALK?.eyeHeight ?? 1.6);
-      s.altitude = 0; s.stepEase = 0; s.bob = 0;
+      s.altitude = above; s.stepEase = 0; s.bob = 0;
       if (Number.isFinite(bearing)) s.yaw = bearingToYaw(bearing);
       walker.apply();
-      aboardThing.at = [at.e, at.n];
+      aboardThing.at = [seatAt.e, seatAt.n];
       return true;
     },
 
