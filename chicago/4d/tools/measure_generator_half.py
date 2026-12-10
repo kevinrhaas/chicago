@@ -783,8 +783,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # Each adds one to the fair emitter, terrain vector and shared mesh reaches.
 # T-4043 adds the downtown ground and water. Their recipe tracks the
 # downtown and shared fair emitters, with the city Mesh methods and palette.
+# 1389 -> 1645 on 2026-12-10 (T-4009): each of the 256 1871 landmarks gains its phone
+# twin, `<name>.light.glb`, from the same emitter and record; restaling on no shared row.
 STATED = {
-    "assets": 1389,
+    "assets": 1645,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
