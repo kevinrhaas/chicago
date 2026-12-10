@@ -17313,8 +17313,7 @@
    "street": "prairie",
    "side": "west",
    "structures": [
-    "robbins_house_2126_prairie",
-    "robbins_house_2126_prairie_coach_house"
+    "robbins_house_2126_prairie"
    ],
    "scheme": "service_court",
    "grade": "reconstructed",
@@ -17374,7 +17373,15 @@
    ],
    "posts": [],
    "crops": [],
-   "shrubs": [],
+   "shrubs": [
+    [
+     1352.01,
+     -3688.28,
+     "lilac",
+     3.19,
+     2.19
+    ]
+   ],
    "trees": [],
    "creeper": [],
    "beds": []
