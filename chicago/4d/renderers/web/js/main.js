@@ -2005,7 +2005,10 @@ function cityHeard1871() {
       for (const who of after.people?.() ?? []) { const d = Math.hypot(who.e - e, who.n - n); if (d < R) people += 1 - d / R; }
     } catch { /* the roam being rebuilt is heard on the next read */ }
   }
-  return { fire, heaps, ruins: !!after,
+  // T-4121: and the engines' beats, whistles and lifting valves (trains-1871.js heard).
+  let engines = null;
+  try { engines = api.trains1871?.heard?.(eye.x, eye.y, eye.z) ?? null; } catch { /* a layer being replaced is heard on the next read */ }
+  return { fire, heaps, ruins: !!after, engines,
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),

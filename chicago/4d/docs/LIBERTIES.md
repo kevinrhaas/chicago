@@ -49789,6 +49789,16 @@ What is the book's, and what is ours:
 **Review:** `node tools/loco_views_1871.mjs <out> --before <old trains-1871.js>` and compare its side view with the NPS photograph of No. 119; `node tools/test_trains_1871.mjs`.
 **Recorded:** 2026-12-10 (T-4121).
 
+### L-1871-engine-sound-4121 — The 1871 engines heard: each exhaust beat, the cylinder cocks' jets, a whistle starting away, and the safety valves blowing on a standing engine
+
+**Decision:** the owner, 2026-12-10 (T-4121, his testing notes "Chicago App Next"): the rebuilt engine wants "synchronized wheel and piston animation, pulsing smoke, escaping steam and mechanical sounds". `renderers/web/js/trains-1871.js` marks each sound where the engine draws it (`heard()`), and `renderers/web/js/city-audio.js` plays it there: a chuff at every exhaust beat (four to a turn of the drivers, louder as the engine works), a hiss at each jet of the cylinder cocks while the engine starts away under about 3 m/s, one long whistle when an engine that has stood a while starts off, and a safety valve blowing from the nearest standing engine while its valves lift as drawn. Each beat sounds a fixed 0.3 s after it is drawn, so the rhythm holds though the scene is read four times a second. Four CC0 recordings (assets/audio/intake.json, engine-*-1871) are the proxies: a single steam-locomotive chuff, a steam whistle, a short steam hiss and a safety valve blowing.
+**Not invented:** that an American-type engine's exhaust beats four times to a turn of its drivers (two double-acting cylinders), that it carried a steam whistle and safety valves on its dome, as No. 119 and Jupiter do (NPS, Golden Spike NHP, "Everlasting Steam: The Story of Jupiter and No. 119", https://www.nps.gov/gosp/learn/historyculture/everlasting-steam-the-story-of-jupiter-and-no-119.htm).
+**What is reconstructed:** every recording is of some later or unnamed engine or boiler, not an 1871 Chicago engine; the levels, reaches and top-cut with distance; the one long blast on starting away (no 1871 whistle code of a Chicago road was read); when the valves lift; the 0.3 s placement.
+**How to resolve:** an 1871 Chicago road's book of rules (its whistle signals); a recording of a restored engine of the period (No. 119's or Jupiter's replica, or another 4-4-0 in steam) to replace the proxies.
+**Ticket:** T-4121.
+**Review:** `node --test tools/test_city_audio_1871.mjs`; `node tools/test_trains_1871.mjs`.
+**Recorded:** 2026-12-10 (T-4121).
+
 ### L-1812-shore-rounded — The 1812 river and lake waterline rounded at its corners
 
 **Decision:** the owner, 2026-12-10, of the 1812 overhead shot: *"the shoreline in that shot is very angular and does not look realistic, so ... fix the shore so its not so angular"*. The traced banks are straight strokes between a surveyor's points, and the mouth and the spit's neck are laid over them as polygons, so the finished ground turned hard at every vertex. generators/terrain_gen_e1830.py `round_waterline` now rounds the finished 1812 field's waterline: the wide water is blurred by a 25 m Gaussian and cut again at half, so each convex corner is shaved and each concave corner filled by a few metres, and within 12 m of the new line the bank is eased onto a smooth slope as steep as the traced bank's own at its waterline.

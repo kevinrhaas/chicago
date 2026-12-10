@@ -26,6 +26,11 @@
  *                fell (city-fire.js `heard().falls`, drawn by fire-collapse.js): a fire whoosh as a roof
  *                goes in, a timber crash for frame walls, a masonry crash for stone and brick and a
  *                shorter one for a chimney; nearer is louder and brighter, and only a few at a time.
+ *   the engines  T-4121: the 1871 trains' locomotives (trains-1871.js `heard()`): each exhaust beat as its
+ *                smoke is thrown up, harder as the engine works; the cylinder cocks' jets while it starts
+ *                away; a whistle as an engine that has stood starts off; and the safety valves blowing on a
+ *                standing engine while they lift. Each beat is placed a moment after it is drawn, the same
+ *                for every beat, so the rhythm holds though the scene is read four times a second.
  *   the bell     the Court House bell, struck from the tower from Schaffer's alarm at 9:28 until he
  *                and Denene were driven out at half past one (Andreas pp. 711-712, 724-725), heard
  *                across the city, its top falling away with distance.
@@ -37,10 +42,13 @@
  */
 import { wallsHeard } from './sound-walls.js';
 export const CITY_AUDIO_LIMITS = Object.freeze({ sampleRate: 48000, sourceSeconds: 24, decodedBytes: 16 * 1024 * 1024,
-  loops: 5, bellVoices: 3, fallVoices: 4, fallLateMs: 1500 });
+  loops: 5, bellVoices: 3, fallVoices: 4, fallLateMs: 1500, engineVoices: 8, engineLateMs: 600, engineDelayS: 0.3 });
 /** T-3891: what each kind of fall (fire-collapse.js) is heard as. */
 export const FALL_MODES = Object.freeze({ whoosh: 'collapse-whoosh', frame: 'collapse-frame', masonry: 'collapse-masonry', chimney: 'collapse-chimney' });
-export const CITY_MODES = Object.freeze(['fire-roar', 'fire-crackle', 'crowd-talk', 'fire-crowd', 'struck-bell', 'open-wind', ...Object.values(FALL_MODES)]);
+/** T-4121: what each engine sound (trains-1871.js `heard().sounds`) is heard as; the valves are a loop. */
+export const ENGINE_MODES = Object.freeze({ chuff: 'engine-chuff', cock: 'engine-cock', whistle: 'engine-whistle' });
+export const CITY_MODES = Object.freeze(['fire-roar', 'fire-crackle', 'crowd-talk', 'fire-crowd', 'struck-bell', 'open-wind', ...Object.values(FALL_MODES),
+  ...Object.values(ENGINE_MODES), 'engine-valve']);
 const finite = Number.isFinite;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -191,8 +199,8 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
   let disposed = false, active = false, year = '', generation = 0, duck = 1, controller = null;
   let bellAt = null, bellRoundStart = null, bellPattern = '', lastStrike = -1;
   const buffers = new Map(), loads = new Set(), failed = new Set(), voices = new Map(), strikes = new Set(), errors = new Set();
-  const fallVoices = new Set();
-  let fallSeen = 0;
+  const fallVoices = new Set(), engineVoices = new Set();
+  let fallSeen = 0, engineSeen = 0;
   const bytes = () => [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0);
   const report = (m) => { errors.add(m); onError(m); };
   function stop(key, now = false) {
@@ -208,8 +216,8 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     generation++; active = false; controller?.abort(); controller = null;
     for (const key of [...voices.keys()]) stop(key, true);
     for (const s of strikes) { try { s.source.stop(); } catch { /* ended */ } }
-    for (const s of fallVoices) { try { s.source.stop(); } catch { /* ended */ } }
-    strikes.clear(); fallVoices.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
+    for (const s of [...fallVoices, ...engineVoices]) { try { s.source.stop(); } catch { /* ended */ } }
+    strikes.clear(); fallVoices.clear(); engineVoices.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
   }
   async function load(asset, cut = null) {
     if (buffers.has(asset.id) || loads.has(asset.id) || failed.has(asset.id) || !fetcher || !decodeAudio) return;
@@ -279,10 +287,10 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     source.onended = () => { strikes.delete(s); for (const n of [source, filter, gain, pan]) n.disconnect(); };
     source.start(when);
   }
-  /** T-3891: one fall, heard once where it fell. */
-  function fallOne(p, f, heard) {
+  /** T-3891: one fall, heard once where it fell. T-4121: and one engine sound, into `set`, at `when`. */
+  function fallOne(p, f, heard, set = fallVoices, limit = CITY_AUDIO_LIMITS.fallVoices, when = ctx.currentTime + .02) {
     const buffer = buffers.get(p.asset.id);
-    if (!buffer || fallVoices.size >= CITY_AUDIO_LIMITS.fallVoices) return;
+    if (!buffer || set.size >= limit) return;
     const source = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter(), pan = ctx.createPanner();
     const through = walls ? wallsHeard(walls, f) : null;
     source.buffer = buffer; gain.gain.value = heard.gain * duck * (through?.gain ?? 1);
@@ -293,9 +301,40 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     for (const axis of ['x', 'y', 'z']) pan[`position${axis.toUpperCase()}`].value = f[axis];
     source.connect(filter); filter.connect(gain); gain.connect(pan); pan.connect(output);
     const s = { source, gain: heard.gain };
-    fallVoices.add(s);
-    source.onended = () => { fallVoices.delete(s); for (const n of [source, filter, gain, pan]) n.disconnect(); };
-    source.start(ctx.currentTime + .02);
+    set.add(s);
+    source.onended = () => { set.delete(s); for (const n of [source, filter, gain, pan]) n.disconnect(); };
+    source.start(when);
+  }
+  /** T-4121: the engines' beats, cock jets and whistles, each once, a fixed moment after it was drawn; the loudest
+   *  first, a near one taking the voice of the faintest. The nearest standing engine's valves as a loop. */
+  function enginesHeard(placements, engines) {
+    const valve = placements['engine-valve'];
+    const near = valve && (engines?.valves ?? []).filter((v) => point(v) && finite(v.d)).sort((a, b) => a.d - b.d)[0];
+    const vh = near && fallHeard(valve, near.d, 1);
+    loop('engine-valve', valve, vh ? { gain: vh.gain, lowpassHz: vh.lowpassHz, at: { x: near.x, y: near.y, z: near.z } } : null);
+    const modes = Object.values(ENGINE_MODES).filter((m) => placements[m]);
+    if (!modes.length || !engines?.sounds?.length) return;
+    for (const m of modes) if (!buffers.has(placements[m].asset.id)) void load(placements[m].asset);
+    const fresh = [];
+    for (const s of engines.sounds) {
+      if (!(s?.id > engineSeen)) continue;
+      engineSeen = s.id;
+      if (!point(s) || !(s.ageMs < CITY_AUDIO_LIMITS.engineLateMs)) continue;
+      const p = placements[ENGINE_MODES[s.kind]], heard = p && fallHeard(p, s.d, s.work ?? 1);
+      if (heard) fresh.push({ p, s, heard });
+    }
+    fresh.sort((a, b) => b.heard.gain - a.heard.gain);
+    for (const { p, s, heard } of fresh) {
+      if (engineVoices.size >= CITY_AUDIO_LIMITS.engineVoices) {
+        let faint = null;
+        for (const v of engineVoices) if (!faint || v.gain < faint.gain) faint = v;
+        if (!faint || heard.gain < 1.5 * faint.gain) continue;
+        try { faint.source.stop(); } catch { /* ended */ }
+        engineVoices.delete(faint);
+      }
+      fallOne(p, s, heard, engineVoices, CITY_AUDIO_LIMITS.engineVoices,
+        ctx.currentTime + Math.max(.02, CITY_AUDIO_LIMITS.engineDelayS - s.ageMs / 1000));
+    }
   }
   function fallsHeard(placements, falls) {
     const modes = Object.values(FALL_MODES).filter((m) => placements[m]);
@@ -367,11 +406,12 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
       if (placements['fire-crowd']) loop('fire-crowd', placements['fire-crowd'], { gain: levels.panic });
       if (placements['struck-bell']) bell(placements['struck-bell'], { ...city, groundAt: env.groundAt }, eye);
       if (city.fire && Number.isFinite(city.fire.minute)) fallsHeard(placements, city.fire.falls);
+      enginesHeard(placements, city.engines);
     },
     setDuck(next) { duck = next; },
     reset,
     get state() {
-      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : []), ...(fallVoices.size ? ['falls'] : [])], decodedBytes: bytes(), loading: loads.size,
+      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : []), ...(fallVoices.size ? ['falls'] : []), ...(engineVoices.size ? ['engines'] : [])], decodedBytes: bytes(), loading: loads.size,
         errors: [...errors], gains: Object.fromEntries([...voices].map(([k, v]) => [k, +v.gain.gain.value.toFixed(3)])),
         tops: Object.fromEntries([...voices].map(([k, v]) => [k, Math.round(v.filter.frequency.value)])) };
     },

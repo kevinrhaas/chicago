@@ -170,6 +170,24 @@ assert.ok(seen.every(x => !x.inView), `no train appears in view: ${JSON.stringif
 snap = layer.snapshot();
 const moving = snap.shown.filter(x => x.speed > 0.5);
 assert.ok(moving.length > 0, 'some are running');
+// T-4121: heard: each exhaust beat once (by id), harder as an engine works, from its stack; valves only on standing engines
+{
+  const kinds = {}, ids = new Set(), at = cam.position;
+  for (let i = 0; i < 1200; i++) {
+    layer.update(0.05, cam);
+    const h = layer.heard(at.x, at.y, at.z);
+    for (const s of h.sounds) {
+      if (ids.has(s.id)) continue;
+      ids.add(s.id); kinds[s.kind] = (kinds[s.kind] ?? 0) + 1;
+      assert.ok(s.work > 0 && s.work <= 1 && s.ageMs >= 0 && Number.isFinite(s.d) && s.y > 3, `a heard ${s.kind}: ${JSON.stringify(s)}`);
+    }
+    for (const v of h.valves) assert.ok(v.y > 3.5 && Number.isFinite(v.d), 'a valve on a dome');
+    assert.ok(h.sounds.length <= 48, 'a short ring of the last moments');
+  }
+  assert.ok(kinds.chuff > 20, `the engines near the depot are heard working: ${JSON.stringify(kinds)}`);
+  assert.deepEqual(layer.heard(NaN, 0, 0), { sounds: [], valves: [] });
+  console.log(`  heard in a minute by the depot: ${JSON.stringify(kinds)}`);
+}
 // solid: a standing car pushes the walker
 const car = doc.standing[0];
 assert.ok(layer.bodiesNear(car.e, car.n, 2.5, 3.2, 5).length > 0, 'a standing car is solid');

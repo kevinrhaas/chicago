@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/438640/",
+  "creator": "craigsmith",
+  "description": "Steam hiss, short burst",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-10",
+  "source_page_sha256": "6327e39c75613d1c6a000a5b856429b98f0b12e43235b125cc11ec0d79c65e30",
+  "download_url": "https://cdn.freesound.org/previews/438/438640_2524442-hq.mp3",
+  "file_sha256": "8bd832c8f861976b817a2e07bfcf6ee00fe526b44fd715c403ddc3a28a0c89ed",
+  "file_bytes": 920064,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

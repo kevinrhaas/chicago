@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1426,
+  "count": 1427,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93973,6 +93973,44 @@
         {
           "label": "Review",
           "text": "node the loco views 1871 tool <out> --before <old the walkthrough's trains 1871 code> and compare its side view with the NPS photograph of No. 119; node the trains 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4121)."
+        }
+      ],
+      "work_refs": [
+        "T-4121"
+      ]
+    },
+    {
+      "id": "L-1871-engine-sound-4121",
+      "title": "The 1871 engines heard: each exhaust beat, the cylinder cocks' jets, a whistle starting away, and the safety valves blowing on a standing engine",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-10 (his testing notes \"Chicago App Next\"): the rebuilt engine wants \"synchronized wheel and piston animation, pulsing smoke, escaping steam and mechanical sounds\". the walkthrough's trains 1871 code marks each sound where the engine draws it (`heard`), and the walkthrough's city audio code plays it there: a chuff at every exhaust beat (four to a turn of the drivers, louder as the engine works), a hiss at each jet of the cylinder cocks while the engine starts away under about 3 m/s, one long whistle when an engine that has stood a while starts off, and a safety valve blowing from the nearest standing engine while its valves lift as drawn. Each beat sounds a fixed 0.3 s after it is drawn, so the rhythm holds though the scene is read four times a second. Four CC0 recordings (the intake model, engine-*-1871) are the proxies: a single steam-locomotive chuff, a steam whistle, a short steam hiss and a safety valve blowing."
+        },
+        {
+          "label": "Not invented",
+          "text": "that an American-type engine's exhaust beats four times to a turn of its drivers (two double-acting cylinders), that it carried a steam whistle and safety valves on its dome, as No. 119 and Jupiter do (NPS, Golden Spike NHP, \"Everlasting Steam: The Story of Jupiter and No. 119\", nps.gov."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every recording is of some later or unnamed engine or boiler, not an 1871 Chicago engine; the levels, reaches and top-cut with distance; the one long blast on starting away (no 1871 whistle code of a Chicago road was read); when the valves lift; the 0.3 s placement."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an 1871 Chicago road's book of rules (its whistle signals); a recording of a restored engine of the period (No. 119's or Jupiter's replica, or another 4-4-0 in steam) to replace the proxies."
+        },
+        {
+          "label": "Review",
+          "text": "node --test the city audio 1871 test; node the trains 1871 test."
         },
         {
           "label": "Recorded",
