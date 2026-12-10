@@ -29,14 +29,15 @@ window.CHICAGO_FILMS = {
     "1871-clark-street": "1871-clark-street.78202127.mp4",
     "1871-dearborn-madison": "1871-dearborn-madison.952f9ee6.mp4",
     "1871-downtown-fly": "1871-downtown-fly.db5c86d6.mp4",
-    "1871-engine-cab": "1871-engine-cab.a6bb1e09.mp4",
+    "1871-engine-cab": "1871-engine-cab.89670e3c.mp4",
+    "1871-engine-motion": "1871-engine-motion.c051d1f6.mp4",
     "1871-fire-firemen": "1871-fire-firemen.f807f3c5.mp4",
     "1871-fire-night": "1871-fire-night.e6c0bc47.mp4",
     "1871-fire-street": "1871-fire-street.29c7a080.mp4",
     "1871-helm": "1871-helm.9673585e.mp4",
     "1871-horse-car": "1871-horse-car.94af7b0c.mp4",
     "1871-jaunt-flyin": "1871-jaunt-flyin.c09670fe.mp4",
-    "1871-lakefront-train": "1871-lakefront-train.5b126d96.mp4",
+    "1871-lakefront-train": "1871-lakefront-train.caff0da0.mp4",
     "1871-river-front": "1871-river-front.82bfb695.mp4",
     "1871-train": "1871-train.7ea0ef8a.mp4",
     "1871-train-ride": "1871-train-ride.7d13f6ce.mp4",
@@ -58,12 +59,12 @@ window.CHICAGO_FILMS = {
     "1904-stoops": "1904-stoops.1e52cb1c.mp4",
     "1904-today-walk": "1904-today-walk.b6dec143.mp4",
     "1904-winter": "1904-winter.cf6103e1.mp4",
-    "hero": "hero.97e9a20c.mp4",
+    "hero": "hero.e0f86e01.mp4",
     "long-1812": "long-1812.ccaf6100.mp4",
     "long-1835": "long-1835.3dce3c8d.mp4",
     "long-1871": "long-1871.9551efae.mp4",
     "long-1904": "long-1904.64b6ea94.mp4",
     "long-walk": "long-walk.aafa384c.mp4",
-    "reel": "reel.548637e5.mp4"
+    "reel": "reel.3c91c5c3.mp4"
   }
 };
