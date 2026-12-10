@@ -17,7 +17,9 @@
 // height above the room's floor it rests at: 0 on the floor, a table's top, a wall's mount at
 // the piece's foot), `facing_deg` (as a slot's: counterclockwise from +X, the way its front
 // faces), `footprint` [width, depth], `height_m`, `on` (the slot it stands on, covers, lies
-// before or hangs over), `blocks`, `tags`, `grade`, `basis`, `sources`, `material`, `wants`.
+// before or hangs over), `blocks`, `tags`, `grade`, `basis`, `sources`, `material`, `also`
+// (T-4115: the further live materials a piece is made of; `wants` is read too, for a kit that
+// names a material the library lacks).
 //
 // The routes: only a small thing standing on the floor blocks (a flat piece, a hung piece and a
 // thing on a piece take no floor). It keeps the furniture's clear (doors, flights, steps), and the
@@ -469,7 +471,7 @@ export function dressPlan(plan, opts) {
       ...(c.on ? { on: c.on } : {}),
       blocks: !!c.blocks,
       tags: [...piece.tags], grade: piece.grade ?? kit.grade ?? 'reconstructed', basis: basisId, sources: [...(basis.sources ?? [])],
-      ...(piece.material ? { material: piece.material } : {}), ...(piece.wants ? { wants: [...piece.wants] } : {}),
+      ...(piece.material ? { material: piece.material } : {}), ...(piece.also ? { also: [...piece.also] } : {}), ...(piece.wants ? { wants: [...piece.wants] } : {}),
       _cells: c.cells ?? null, _li: li,
     };
     while (fittings.some((x) => x.id === f.id)) f.id += '_';

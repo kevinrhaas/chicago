@@ -123,7 +123,9 @@ OTHER_WRITERS = tuple(ASSETS / 'trees' / f'{m}.ktx2' for m in ('leaf_atlas', 'ba
 # The interior material library's arrays and trim sheet (T-4063), written by
 # tools/interior_materials.py with this file's `ktx` and codecs; its --check holds them.
 INTERIOR_SHEETS = tuple(ASSETS / 'interiors_cc0' / f'interiors_{n}.ktx2' for n in (
-    'basecolor_array', 'normal_array', 'roughness_array', 'trim_basecolor', 'trim_normal', 'trim_roughness'))
+    'basecolor_array', 'normal_array', 'roughness_array', 'trim_basecolor', 'trim_normal', 'trim_roughness',
+    # T-4115: the dressing group's arrays
+    'dressing_basecolor_array', 'dressing_normal_array', 'dressing_roughness_array'))
 OTHER_WRITERS += INTERIOR_SHEETS
 
 # wall-relief.js SUBSTRATES (T-2588): the normal as it stands, and the packed `orl`.

@@ -640,12 +640,13 @@ proxy), so what they cover is still `reconstructed`, and reading their pages is 
 raise it. Everything else cites nothing. The Relief and Aid Society's report is not used: it
 describes what was given after the fire, not rooms before it.
 
-**Materials.** The materials library (T-4063) holds no textile. A piece drawn in one of its
-live materials names it (`grained_wood` frames, `cast_iron` scuttles and kettles, `pine_boards`
-wear, `lime_plaster` soot); the rest name what they want (`wants`, listed in
-`materials_wanted`): wool, cotton rag and muslin, linen, coir and rush, painted canvas, sacking,
-printed paper, brass, earthenware, porcelain, leather, tinplate, willow, straw, slate, foliage,
-a mirror's glass and bottle glass. The library's window glass is pending and is not a mirror.
+**Materials.** Every piece names a live material of the library (`material`), and the further
+ones it is made of (`also`): `grained_wood` frames, `cast_iron` scuttles and kettles,
+`pine_boards` wear, `lime_plaster` soot. Until T-4115 the library held no textile, and the rest
+named what they wanted (`wants`, listed in `materials_wanted`). T-4115 added each of them, textiles
+first: wool, cotton rag and muslin, linen, coir and rush, painted canvas, sacking, printed paper,
+brass, earthenware, porcelain, leather, tinplate, willow, straw, slate, foliage, a mirror's glass
+and bottle glass. A mirror's silvered plate is its own material, not the window glass.
 
 **Clear routes.** A flat piece lies on its own room's floor, off every flight and on no other
 flat piece; wear lies under no standing furniture. A wall piece hangs clear of every window and

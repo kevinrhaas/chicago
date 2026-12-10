@@ -1,0 +1,44 @@
+{
+  "id": "tinplate",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "tinplate: mess tins and cups, sheet iron coated in tin, with its spangle and scratches",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "tinplate",
+    "seed": 4115016,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "tinplate_basecolor.jpg",
+      "bytes": 18565,
+      "sha256": "2abdf121b3eb6984d3aa8e392584f7b671b3f153f1af6743d51b4171b86d2aef"
+    },
+    "normal_gl": {
+      "file": "tinplate_normal_gl.jpg",
+      "bytes": 737,
+      "sha256": "31f1749e0a7104117136ef0909aca43652931aa3257814646d3a45c563e99d10"
+    },
+    "roughness": {
+      "file": "tinplate_roughness.jpg",
+      "bytes": 11064,
+      "sha256": "5b07062ff5d4bd6b32a48351547259161a2a715f8efcd56d9f6d20decfee7505"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "mirror_glass",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "a looking glass's silvered plate as it shows, with a little foxing; not window glass",
+  "tile_m": [
+    0.6,
+    0.6
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "mirror_glass",
+    "seed": 4115020,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "mirror_glass_basecolor.jpg",
+      "bytes": 4962,
+      "sha256": "0f4dc2b3066fca45c455f5a67291737e22d269b7ed01f7adcbff6625f79efe40"
+    },
+    "normal_gl": {
+      "file": "mirror_glass_normal_gl.jpg",
+      "bytes": 834,
+      "sha256": "57004d7fee5808b2cc44ef0f8f6c7d0c0d9c2e8ae8c011f56fbf55c21df67c08"
+    },
+    "roughness": {
+      "file": "mirror_glass_roughness.jpg",
+      "bytes": 3363,
+      "sha256": "4070b15a9ab6951a2bedf5d2d66d7dc9a3363350dd1cfd037f8135a8bbda11ae"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "rush",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "rush matting: plaited strips of dried rush laid on the bias",
+  "tile_m": [
+    0.6,
+    0.6
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "rush",
+    "seed": 4115008,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "rush_basecolor.jpg",
+      "bytes": 61103,
+      "sha256": "4a22fecf472183bcd1c0154288ce3a879e4c4ebdcce256cfb7f2416a1af34dd2"
+    },
+    "normal_gl": {
+      "file": "rush_normal_gl.jpg",
+      "bytes": 15720,
+      "sha256": "5dc436c582d83b153a3e53fb02d9799214afa2a9aadf7bc4700842099b53e933"
+    },
+    "roughness": {
+      "file": "rush_roughness.jpg",
+      "bytes": 9778,
+      "sha256": "5a7dfa45cd49d328b6ae2d46db1f4e6acac5c233cdd84b3157eb0a421ebfdbb6"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

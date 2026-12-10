@@ -1,0 +1,44 @@
+{
+  "id": "cotton_muslin",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "muslin curtains and cotton goods: bleached or near-white cotton in an open plain weave",
+  "tile_m": [
+    0.25,
+    0.25
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "cotton_muslin",
+    "seed": 4115002,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "cotton_muslin_basecolor.jpg",
+      "bytes": 17860,
+      "sha256": "0a1d9efaa51096bc04e2811a53839f79dab71aa57b75dcd1523073ca1944a2d9"
+    },
+    "normal_gl": {
+      "file": "cotton_muslin_normal_gl.jpg",
+      "bytes": 7447,
+      "sha256": "96b2f0a647efde42efe84a20db68355ce1ed151b22b5d772f4b2d2ee5e088104"
+    },
+    "roughness": {
+      "file": "cotton_muslin_roughness.jpg",
+      "bytes": 1314,
+      "sha256": "b9e5085c072c655e1b8cdfecc74223ae913feff5041d630c7188ffa7db069a7a"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}
