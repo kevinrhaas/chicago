@@ -93,6 +93,7 @@ jobs:
             /chicago/4d/renderers/web/js/narration.js
             /chicago/4d/renderers/web/js/street-talk.js
             /chicago/4d/renderers/web/js/tales.js
+            /chicago/4d/renderers/web/js/stand-ins.js
             /chicago/4d/renderers/web/js/asks.js
             /chicago/4d/renderers/web/js/sound-walls.js
             /chicago/4d/data/tales/

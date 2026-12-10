@@ -1,0 +1,206 @@
+# Tales told by the crowds of the Great Fire, the night of 8-10 October 1871 and the days after it
+# (Kevin 2026-12-09: everyone you meet can talk, the crowd too). Told by the figures of the fire
+# night's and the burnt district's crowds no record names (stand-ins.js; build_tales.py CROWD_ROLES):
+# `fire_night` / `fire_child` from the Sunday night to the Tuesday morning the rain put it out,
+# `after_fire` / `after_child` from the Wednesday on. Reconstruction, liberty L-tales-3553; the events
+# they speak of are the ones the Great Fire jaunt tells (O'Leary's barn on DeKoven Street, the river
+# crossed, the Court House bell, the Water Works, the lake shore, Lincoln Park, the rain, Kerfoot's
+# shanty, the relief trains, General Sheridan). Nothing here is said that the speaker could not know.
+
+## s71-fn-barn
+voice: later
+roles: fire_night
+title: It started in a barn
+
+They say it started in a barn on DeKoven Street, on the West Side, around nine o'clock. A cow, a lamp, a man with a pipe, every street has its own story of it by now. I don't care how it started. I care that the wind is behind it.
+
+It has been blowing out of the southwest all day, hot and hard, and it has carried the fire straight at the heart of the city. The engines got there. It did not matter. It was in the next block before they had their hoses laid.
+
+## s71-fn-river
+voice: later
+roles: fire_night
+title: The river did not stop it
+
+Everybody said the river would stop it. The South Branch is good wide water, and the fire was on the far side. We stood on the bridge and watched it like a show.
+
+Then the wind picked up burning boards, whole shingles, and flung them over the water like birds. They came down on the roofs on our side, and the roofs were tar and pine, dry as paper after the summer. Ten minutes later it was burning behind us. That is when we stopped watching and started running.
+
+## s71-fn-bell
+voice: later
+roles: fire_night
+title: The Court House bell
+
+You could hear the Court House bell all over the South Side, ringing and ringing for the alarm. Then the cupola caught. The bell kept ringing with the fire all round it, and then it stopped. A man beside me said it had fallen through the building. Nobody spoke after that.
+
+They let the prisoners out of the jail in the basement before it went. I saw them come running up Clark Street. Nobody chased them. Everybody was running the same way.
+
+## s71-fn-carry
+voice: later
+roles: fire_night
+title: What you take
+
+You learn quickly what you can carry. I had a trunk at first, and it got heavier every block, and the crowd pushed and the sparks fell on it. In the end I left it on a doorstep on Wabash Avenue. Somebody else's trunk was already there, and somebody else's piano.
+
+What I have is this bundle. A blanket, a loaf, the family Bible and the papers for the lot. If the papers burn, how do I prove the lot was mine? But the lot is still there. Whatever happens tonight, the ground will still be there in the morning.
+
+## s71-fn-wagons
+voice: later
+roles: fire_night
+title: Fifty dollars for a wagon
+
+There is a teamster on the next corner asking fifty dollars to carry a load to the West Side. Fifty dollars! A week's work hauls for two. And people are paying it, handing over their savings, because the fire is three streets away and getting closer.
+
+I saw one man refuse to pay, and the teamster drove off with an empty wagon. Then a gentleman offered a hundred and took it. I hope the teamster remembers this night when it is his own house burning.
+
+## s71-fn-waterworks
+voice: later
+roles: fire_night
+title: The water stopped
+
+It crossed the main river in the night and got onto the North Side. The worst of it is the Water Works. A burning board landed on the roof of the pumping house, they say, and the roof was wood, and now the pumps have stopped. No water in the pipes. The firemen have nothing to put on it.
+
+So there is nothing to do but go north, or to the lake. The whole North Side is on the move with whatever it can drag.
+
+## s71-fn-lake
+voice: later
+roles: fire_night
+title: Standing in the lake
+
+We came down to the lake shore because there is nothing to burn on sand. Thousands of us. People brought their furniture and piled it on the beach, and then the heat came across the street and set fire to the furniture, and we had to go into the water.
+
+I stood in the lake up to my knees for hours. People dipped their coats and threw them over their heads against the sparks. The children cried until they were too tired to cry. All night the sky over the city was bright orange, and the water was cold and black.
+
+## s71-fn-park
+voice: later
+roles: fire_night
+title: Lincoln Park
+
+We ran north until there were no more houses, into Lincoln Park, where the old cemetery was. Families camped among the open graves where they had dug up the dead to move them. Nobody thought anything of it that night. The dead did not mind the company.
+
+There were people sleeping under carpets and tablecloths, mothers counting heads, men going back down the road to look for someone who had not come. I counted heads too. We are all here.
+
+## s71-fn-rain
+voice: later
+roles: fire_night
+title: The rain came at last
+
+It rained late Monday night. Not much, but it was the first real rain since July, and people stood out in it with their faces turned up, laughing. By morning the fire had burned itself out at the edge of the city, up past Fullerton, where there was nothing left to feed it.
+
+We have not slept for two nights. My hands are black and my eyebrows are singed off. But it is out.
+
+## s71-fn-lost
+voice: later
+roles: fire_night
+title: Looking for my brother
+
+I have lost my brother. We were together on Clark Street and the crowd came between us, and he went one way and I went the other. I have been asking everyone. A tall man, fair, with a grey coat. Have you seen him?
+
+They are writing names on boards at the churches on the West Side, who is looking for whom. I will go there in the morning. He knows the way to the West Side. He is a sensible man. He will be there.
+
+## s71-fn-kid-sparks
+voice: later
+roles: fire_child
+title: Sparks like snow
+
+Father woke us up in the night and said put on your shoes, never mind your stockings. Outside it was bright as day, but red. Sparks were coming down like snow, only hot, and they went on your hair and you had to brush them off.
+
+I carried the baby's basket and my sister carried the clock. We are not allowed to put the clock down. It was Grandmother's.
+
+## s71-kid-horses
+voice: later
+roles: fire_child
+title: The horses ran away
+
+I saw horses running down the street with nobody holding them, all by themselves, their eyes white. Somebody had let them out of a stable so they wouldn't burn. They went right past us and didn't stop.
+
+I hope they found somewhere safe. I hope somebody catches them and gives them some water. I would.
+
+## s71-kid-lake
+voice: later
+roles: fire_child
+title: In the lake at night
+
+We went into the lake in the middle of the night, all of us, even Mother, in our clothes. I was up to my middle and it was so cold my teeth banged. Father held me up when the waves came.
+
+It was the strangest thing. Behind us everything was on fire, and in front of us it was dark and wet. I am not frightened now. I'm only tired.
+
+## s71-af-ruins
+voice: later
+roles: after_fire
+title: Nothing but chimneys
+
+Go down Clark Street and you will not know where you are. There is nothing standing but chimneys and pieces of wall. You find your way by the stones of the Court House, or by the safes. Every store had an iron safe, and they all stand there in the ashes like gravestones.
+
+Don't open one yet if it's yours. A man on Lake Street opened his while it was still hot inside, and the air rushed in, and everything in it caught fire before his eyes. Wait until it's cold. Wait a week.
+
+## s71-af-kerfoot
+voice: later
+roles: after_fire
+title: All gone but wife, children and energy
+
+Have you seen Kerfoot's shanty on Washington Street? Mr. Kerfoot sold real estate in a fine office, and now he does business in a board shack in the ashes. He nailed up a sign: All gone but wife, children and energy.
+
+People laugh when they read it, and then they go away and start clearing their own lots. That sign has done more good than a sermon. If he can do it, so can we.
+
+## s71-af-relief
+voice: later
+roles: after_fire
+title: Bread from other cities
+
+The trains are coming in with bread. Cincinnati sent some, St. Louis, Milwaukee, towns I've never heard of. They load it into wagons at the depots and hand it out at the churches and the schools on the West Side, where people are sleeping on the floors.
+
+There is a line for everything: bread, blankets, coats, a ticket to go east to your relatives. I have never stood in a line for charity in my life. I am not ashamed of it today. Neither is anyone else in it.
+
+## s71-af-soldiers
+voice: later
+roles: after_fire
+title: General Sheridan's soldiers
+
+The mayor has put the city in the hands of General Sheridan, and there are soldiers in the streets with guns. They say it is to stop looters and keep order in the ruins. Some people don't like it. They say it isn't American to have soldiers guarding the streets.
+
+I'll tell you what I think. On Monday night I saw men break into a burning saloon and come out with their arms full of bottles. If a soldier on the corner means that doesn't happen to my lot, I can stand a soldier.
+
+## s71-af-water
+voice: later
+roles: after_fire
+title: Water from the lake
+
+There is no water in the pipes yet. The Water Works is a shell with the roof burned off, and they are trying to get the pumps going again. So the water comes round in carts, from the lake, and you carry it home in buckets.
+
+They tell you to boil it. Boil it with what? Half the city is cooking on bricks in the street over bits of fence. Still, the coffee tastes like coffee.
+
+## s71-af-rebuild
+voice: later
+roles: after_fire
+title: Building again
+
+Already there are men clearing bricks. You see them on every block, knocking the old mortar off with a hammer and stacking them neatly to build again. The brick is still good, they say. Only the wood is gone.
+
+I've heard that there will be a law against wooden buildings downtown now. Good. There are carpenters coming in on every train from the East, looking for work. They'll have it for years.
+
+## s71-af-westside
+voice: later
+roles: after_fire
+title: The West Side was spared
+
+The West Side was spared, most of it, though the fire started there. The wind took it north and east, away from us. So now the whole burned city has come to live with us. Every house has somebody else's family in it, and every church is a dormitory.
+
+My cousins are in our front room, six of them, with what they carried out. We eat in turns. Nobody complains. It could just as easily have been the other way round.
+
+## s71-ak-school
+voice: later
+roles: after_child
+title: Sleeping in the school
+
+We sleep in a school now, on the West Side, in the big room with the desks pushed to the walls. There are lots of families, and at night you hear everyone breathing and the babies crying.
+
+In the daytime ladies come with soup and bread and coats. I got a coat that is too big. Mother says I'll grow into it. I said I'd rather have my old one, and then I was sorry I said it, because she cried.
+
+## s71-ak-ruins
+voice: later
+roles: after_child
+title: Treasure in the ashes
+
+The boys go into the ashes to look for things. You find melted glass all stuck together, and nails, and spoons gone black. Tom found a lump of coins melted into one piece. He says he'll keep it forever.
+
+The soldiers send us away if they see us. They say the walls might fall on us. Some of them do fall, all by themselves, with a great crash and a cloud of dust.

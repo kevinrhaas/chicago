@@ -72,7 +72,10 @@ SRC = ROOT / 'docs/RESEARCH/tales-3553'
 ASKS = ROOT / 'docs/RESEARCH/asks-3553'
 OUT = ROOT / 'data/tales'
 SCENES = ('1812', '1835', '1871', '1904')
-FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'title', 'meet', 'from', 'to'}
+FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'title', 'meet', 'from', 'to', 'voice'}
+# `voice: later` keeps an item text only: tools/narrate_jaunts.mjs talesToVoice leaves it out of the
+# recordings until the owner approves voicing it (T-3553, the owner 2026-12-09: nothing new is voiced
+# before he approves a budget).
 
 # The figure a person is drawn as says what the visitor sees: a woman's figure tells a
 # woman's tale. Asset ids from data/humans/inside_<scene>.json.
@@ -112,7 +115,7 @@ def parse(path: Path) -> list[dict]:
     return out
 
 
-ASK_FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'meet', 'q'}
+ASK_FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'meet', 'q', 'voice'}
 
 # What a tale or a question is about, read from its words: (code, pattern). An item carries the
 # (at most three) codes its text matches most.
@@ -447,7 +450,7 @@ SELF_M = re.compile(r"\bI was (?:a |only a )?(?:little |young |small )?(?:boy|la
                     r"|\bI was a young man\b|\bI enlisted\b", re.I)
 # A grown person's life: never told by a child.
 WED = re.compile(r"\bmy (?:late )?(?:husband|wife)\b|\bthe wife\b|\bmy youngest\b|\bmy (?:eldest|own) (?:boy|girl|son|daughter)\b", re.I)
-KID_ROLES = {'child', 'toddler', 'potawatomi_child'}
+KID_ROLES = {'child', 'toddler', 'potawatomi_child', 'fire_child', 'after_child'}
 
 # Where a teller comes from, as a code: 1835 by community, 1871 by community and birthplace,
 # 1904 by birthplace.
@@ -821,6 +824,43 @@ ASK_WIDER_1871 = {
 }
 
 
+# Kevin 2026-12-09 ("one of these guys you could interact with and one you could not"): a figure
+# of the crowd no record names (crowd-walkers.js, identity 'extra') borrows the roles, sex, age and
+# origin of one of the town's own tellers of their class: adult man (m), woman (f), boy (mc), girl
+# (fc). STAND_INS of each class are taken evenly through the class sorted by a hash of their ids,
+# so the crowd talks in the town's own proportions. The figure keeps a temperament of its own and
+# never the stand-in's record (stand-ins.js standInOf picks one by a hash of the figure's id).
+STAND_INS = 96
+# And what the crowd talks about is the hour it walks in (Kevin 2026-12-09): the crowds of 1871 are
+# the fire night's and the burnt district's, so between these dates (the scene date, inclusive) a
+# figure of the crowd tells these roles' stories and answers these roles' questions, never the
+# Sunday afternoon's (docs/RESEARCH/tales-3553/1871/fire.txt, asks-3553/1871/fire.txt).
+CROWD_ROLES = {
+    '1871': [{'from': '1871-10-08', 'to': '1871-10-10', 'adult': ['fire_night'], 'child': ['fire_child']},
+             {'from': '1871-10-11', 'to': None, 'adult': ['after_fire'], 'child': ['after_child']}],
+}
+
+
+def stand_ins(tell: dict) -> dict:
+    classes = {}
+    for pid, key in tell.items():
+        roles, sex, *rest = key.split('/')
+        if roles == 'toddler':
+            continue
+        classes.setdefault(sex + ('c' if 'c' in rest else ''), []).append(pid)
+    def fnv(text: str) -> int:
+        h = 0x811c9dc5
+        for ch in text.encode('utf-8'):
+            h = ((h ^ ch) * 0x01000193) & 0xffffffff
+        return h
+    out = {}
+    for cls, ids in sorted(classes.items()):
+        ids.sort(key=lambda i: (fnv(i), i))
+        step = max(1, len(ids) / STAND_INS)
+        out[cls] = [ids[int(k * step)] for k in range(min(STAND_INS, len(ids)))]
+    return out
+
+
 def widen(tell: dict, tales: list) -> dict:
     def pool(roles, who):
         return sum(1 for t in tales if set(t['roles']) & roles and suits(t, who))
@@ -863,8 +903,10 @@ def build(scene: str) -> dict:
             if not t.get('title') or not t.get('text'):
                 problems.append(f'{at}: {t["id"]} needs a title and a story')
             prepare(t, ' '.join([t.get('title', ''), *t.get('text', [])]), at, role_sex, problems)
+            if t.get('voice', 'later') != 'later':
+                problems.append(f'{at}: {t["id"]}: voice: may only say later')
             tale = {'id': t['id'], 'title': t['title'], 'text': t['text']}
-            for k in ('sex', 'age', 'origin', 'from', 'to'):
+            for k in ('sex', 'age', 'origin', 'from', 'to', 'voice'):
                 if t.get(k):
                     tale[k] = t[k]
             if t.get('meet'):
@@ -888,8 +930,10 @@ def build(scene: str) -> dict:
             if not 1 <= len(t['more']) <= 2 or any(not m['q'] or not m['a'] for m in t['more']):
                 problems.append(f'{at}: {t["id"]} needs one or two follow-ups, each a ?? question and its answer')
             prepare(t, ' '.join([*t['a'], *(' '.join(m['a']) for m in t['more'])]), at, role_sex, problems)
+            if t.get('voice', 'later') != 'later':
+                problems.append(f'{at}: {t["id"]}: voice: may only say later')
             ask = {'id': t['id'], 'q': t.get('q', ''), 'a': t['a'], 'more': t['more']}
-            for k in ('sex', 'age', 'origin', 'meet'):
+            for k in ('sex', 'age', 'origin', 'meet', 'voice'):
                 if t.get(k):
                     ask[k] = t[k]
             if t.get('for'):
@@ -951,6 +995,8 @@ def build(scene: str) -> dict:
         'tales': tales,
         'personal': dict(sorted(personal.items())),
         'tellers': tell,
+        'stand_ins': stand_ins(tell),
+        'crowd_roles': CROWD_ROLES.get(scene, []),
         'fallback': FALLBACK[scene],
         'ask_roles': dict(sorted(ask_roles.items())),
         'asks': asks,

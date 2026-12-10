@@ -301,7 +301,8 @@ export function talesToVoice(lib, street) {
     if (!speakers.length) continue;
     const row = lib.tellers?.[personId];
     const who = row ? readTeller(row) : { ...readTeller(''), roles: [lib.fallback?.m].filter(Boolean) };
-    const may = (item) => suits(item, who) && item.meet?.person !== personId;
+    // `voice: later` (build_tales.py): text only until the owner approves voicing it.
+    const may = (item) => suits(item, who) && item.meet?.person !== personId && item.voice !== 'later';
     const own = lib.personal?.[personId] ?? [];
     let tales = (lib.tales ?? []).filter((t) => fits(t, who.roles) && may(t));
     if (!tales.length) tales = (lib.tales ?? []).filter((t) => fits(t, [lib.fallback?.[who.sex]]) && may(t));

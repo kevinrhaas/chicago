@@ -52,7 +52,8 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
   voice = () => null } = {}) {
   const tales = createTales({ scene, base, date, fetchJson, ...(storage !== undefined ? { storage } : {}) });
   let talking = null, quiet = 0;
-  const said = (personId, texts, o) => { void Promise.resolve(voice()?.speak?.(personId, texts, o)).catch(() => {}); };
+  // The figure told to goes with the words, for one the layer knows by no id (a figure of the crowd).
+  const said = (personId, texts, o) => { void Promise.resolve(voice()?.speak?.(personId, texts, { ...o, actor: talking })).catch(() => {}); };
   const hush = () => {
     try { voice()?.stop?.(); } catch { /* nothing was being said */ }
     clearTimeout(quiet);
@@ -73,7 +74,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     closed: hush,
     said,
   });
-  const asks = createAsks({ scene, load: () => tales.load(), ...(storage !== undefined ? { storage } : {}) });
+  const asks = createAsks({ scene, load: () => tales.load(), date, ...(storage !== undefined ? { storage } : {}) });
   const askCard = createAskCard({ doc, canFind,
     find: (id) => { askCard.close(); find(id); },
     answered: (pid, askId) => asks.asked(pid, askId),

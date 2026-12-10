@@ -28,6 +28,8 @@
  * in localStorage (`chicago4d.tales.heard.<scene>`), every access guarded.
  */
 
+import { standInOf } from './stand-ins.js';
+
 export const HEARD_KEY = 'chicago4d.tales.heard';
 const HEARD_MAX = 4000;               // remembered tellings per scene; the oldest go first
 
@@ -46,6 +48,27 @@ export function readTeller(key) {
     else if (/^o[a-z_]+$/.test(r)) who.origin = r.slice(1);
   }
   return who;
+}
+
+/**
+ * The teller row of `personId`: their own, else, for a figure of the crowd (stand-ins.js
+ * `extra:` ids, Kevin 2026-12-09), the row of the town teller standing in for them. Null for
+ * anyone else the library does not know. On a scene `date` inside one of the library's
+ * `crowd_roles` windows (1871: the fire night, the days after), the crowd's figure keeps the
+ * stand-in's sex, age and origin and takes that window's roles: a refugee on the lake shore
+ * never tells of a quiet Sunday walk.
+ */
+export function tellerRowOf(lib, personId, date = null) {
+  const own = lib?.tellers?.[personId];
+  if (own) return own;
+  const donor = standInOf(lib?.stand_ins, personId);
+  const row = donor ? lib.tellers?.[donor] ?? null : null;
+  if (!row || !date) return row;
+  const day = String(date).slice(0, 10);
+  const w = (lib.crowd_roles ?? []).find((x) => (!x.from || day >= x.from) && (!x.to || day <= x.to));
+  if (!w) return row;
+  const [, ...rest] = row.split('/');
+  return [(rest.includes('c') ? w.child : w.adult).join(','), ...rest].join('/');
 }
 
 /**
@@ -87,7 +110,8 @@ const PRONOUNS = {
 export function personaOf(lib, personId, sex = null) {
   const row = lib?.persona?.[personId];
   const codes = Object.keys(lib?.tempers ?? {});
-  const teller = lib?.tellers?.[personId] ? readTeller(lib.tellers[personId]) : null;
+  const tellerRow = tellerRowOf(lib, personId);
+  const teller = tellerRow ? readTeller(tellerRow) : null;
   const s = teller?.sex ?? (sex === 'f' ? 'f' : 'm');
   let tempers, topics = [], who = '';
   if (row) {
@@ -149,7 +173,7 @@ export function pickTale(lib, personId, heard, { sex = null, date = null, random
   const fresh = own.filter((t) => !(t.id in mine));
   if (fresh.length) return { tale: any(fresh), own: true };
 
-  const row = lib.tellers?.[personId];
+  const row = tellerRowOf(lib, personId, date);
   const who = row ? readTeller(row) : { ...readTeller(''), roles: [lib.fallback?.[sex === 'f' ? 'f' : 'm']].filter(Boolean), sex: sex === 'f' ? 'f' : 'm' };
   // Nobody sends you to find themselves; and nobody tells a story that is not theirs to tell.
   const mayTell = (t) => suits(t, who) && t.meet?.person !== personId;

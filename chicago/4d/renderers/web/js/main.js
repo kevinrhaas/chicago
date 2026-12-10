@@ -230,6 +230,7 @@ import { advanceGust, syncGustUniform } from './wind-gust.js';
 import { createTodayView } from './today-view.js';
 import { createRegistration } from './today-register.js';
 import { announce } from './a11y-announce.js'; // T-3671: the screen reader's status line
+import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
 import { installDisposalSafeCompilation, warmBeforeDraw } from './program-warm.js';
@@ -6714,7 +6715,10 @@ async function boot() {
     if (staged?.actor === near.figure.actor) return { kind: 'staged', hit: staged };
     const figure = api.humans?.pickAt(at, camera);
     if (figure?.actor === near.figure.actor) return { kind: 'figure', hit: figure };
-    if (near.figure.actor.identity?.kind === 'extra') return { kind: 'extra', hit: { actor: near.figure.actor, distance: near.distance } };
+    if (near.figure.actor.identity?.kind === 'extra') {
+      const actor = near.figure.actor;
+      return { kind: 'extra', hit: { actor, distance: near.distance, personId: actor.extraId ?? null, label: extraLabel(actor.extraId) } };
+    }
     return null;
   }
 
@@ -6777,9 +6781,10 @@ async function boot() {
       }
       return hit;
     }
-    // A walker of the crowd no record names (crowd-walkers.js): said so, plainly.
+    // A walker of the crowd no record names (crowd-walkers.js): said so, plainly; Interact still
+    // greets them, hears their story and asks them (Kevin 2026-12-09, stand-ins.js).
     if (found?.kind === 'extra') {
-      popup.close(); hud.say("Someone in the crowd. We don't have a name for them."); return hit;
+      popup.close(); hud.say(`${hit.label ?? 'Someone in the crowd'}. No record names them: greet them, or ask for a story.`); return hit;
     }
     if (found?.kind === 'readable') {
       popup.close(); void api.readables?.open(hit.readable); return hit;
@@ -9415,7 +9420,7 @@ async function boot() {
   const talkThings = new Map(), talkAt = new THREE.Vector3();
   function talkThing(entry) {
     const a = entry.actor ?? null, driver = entry.driver ?? null;
-    const personId = a?.personId ?? entry.personId ?? entry.found?.hit?.personId ?? null;
+    const personId = a?.personId ?? entry.personId ?? entry.found?.hit?.personId ?? a?.extraId ?? null;
     // A coachman's figure is drawn from an anonymous driver's body (identity 'anonymous') and
     // given the person by his row (driven-assembly-loader.js adoptPerson): his personId says who.
     if ((!a && !driver) || !personId || entry.found?.kind === 'staged') return null;
@@ -9423,7 +9428,8 @@ async function boot() {
     let thing = talkThings.get(key);
     if (thing && interactions.get(thing.id) === thing) return thing;
     thing = {
-      id: `talk:${a?.id ?? `driver:${driver.id}`}`, kind: 'person', personId, actor: a, name: entry.name ?? a?.person?.name ?? personId,
+      id: `talk:${a?.id ?? `driver:${driver.id}`}`, kind: 'person', personId, actor: a,
+      name: entry.name ?? a?.person?.name ?? (isExtra(personId) ? extraLabel(personId) : personId),
       states: ['out'], state: 'out', reach: NEARBY_PERSON_M,
       // A coachman on or by his box rides in the carriage's group, so his own e/n can be stale:
       // where he is drawn is read from his root (east = x, north = -z), or from his team's row.
