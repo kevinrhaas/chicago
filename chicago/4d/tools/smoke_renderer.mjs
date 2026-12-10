@@ -8634,11 +8634,13 @@ for (const [label, viewport, touch] of [
           const first = a.stats();
           a.step();
           const settled = a.stats();
-          // Triangles are carried for the record, not asserted: this pose reads about
-          // 4.65 M against the 3.87 M X-RAY ceiling (docs/measurements/T-4020-xray-landing.json),
-          // which T-4127 owns. The draws, which T-4020 is about, are held below.
+          // T-4128: the triangles are held too. This pose read 4,652,989 against the
+          // 3,870,000 X-RAY ceiling while every DoubleSide ghost was drawn twice (back,
+          // then front); drawn once it reads about 3.70 M
+          // (docs/measurements/T-4128-xray-ghost-single-pass.json).
           return { e: a.walker.state.e, n: a.walker.state.n, first: first.drawCalls,
             settled: settled.drawCalls, budget: settled.budget.drawCalls,
+            firstTriangles: first.triangles,
             triangles: settled.triangles, triangleBudget: settled.budget.triangles,
             ghosting: a.confidence.ghosting, ghostCalls: a.confidence.ghostStats.lastCalls };
         } finally {
@@ -8652,6 +8654,10 @@ for (const [label, viewport, touch] of [
       check(`${label}: the Hiram shore landing stays within its first and settled X-RAY draw budget (T-4020)`,
         Math.hypot(landing.e - 785.211213, landing.n - 59.873238) < 0.5 && landing.ghosting &&
           landing.ghostCalls > 0 && landing.first <= landing.budget && landing.settled <= landing.budget,
+        JSON.stringify(landing));
+      check(`${label}: the Hiram shore landing stays within its first and settled X-RAY triangle budget (T-4128)`,
+        landing.ghosting && landing.triangleBudget > 0
+          && landing.firstTriangles <= landing.triangleBudget && landing.triangles <= landing.triangleBudget,
         JSON.stringify(landing));
     }
 
