@@ -788,9 +788,42 @@ def _spread(a, r, grow):
     return a
 
 
-def round_waterline(h_ft, water, cell_m, sigma_m=ROUND_SIGMA_M, wide_m=ROUND_WIDE_M):
+ROUND_STAND_M = 15.0   # ...and so does the bank under and round every structure standing in August 1812
+
+
+def stand_guard(E, N):
+    """Cells within ROUND_STAND_M of a structure that stands on 15 August 1812 (its footprint's
+    circle): the first fort's wharf, covered way and pickets are seated on the TRACED waterline
+    (tools/read_whistler_1808.py), so the bank under them keeps its traced line and height."""
+    datum = load(ROOT / "data" / "datum.json")
+    o_e, o_n = datum["origin_utm_e"], datum["origin_utm_n"]
+    out = np.zeros(E.shape, bool)
+    for f in sorted((ROOT / "data" / "structures").glob("*.json")):
+        try:
+            rec = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for ph in rec.get("phases") or []:
+            pos, poly = ph.get("position") or {}, (ph.get("footprint") or {}).get("polygon")
+            dr = ph.get("documented_range") or {}
+            if not poly or pos.get("utm_e") is None:
+                continue
+            a, b = str(dr.get("from") or ""), str(dr.get("to") or "9999")
+            if not a[:4].isdigit() or not (a[:10] <= "1812-08-15" <= (b if b[:4].isdigit() else "9999")):
+                continue
+            e0, n0 = float(pos["utm_e"]) - o_e, float(pos["utm_n"]) - o_n
+            th = math.radians(float(pos.get("rotation_deg") or 0.0))
+            pts = [(e0 + u * math.cos(th) + v * math.sin(th), n0 - u * math.sin(th) + v * math.cos(th)) for u, v in poly]
+            ce, cn = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+            rad = max(math.hypot(p[0] - ce, p[1] - cn) for p in pts) + ROUND_STAND_M
+            out |= (E - ce) ** 2 + (N - cn) ** 2 < rad * rad
+    return out
+
+
+def round_waterline(h_ft, water, cell_m, sigma_m=ROUND_SIGMA_M, wide_m=ROUND_WIDE_M, stands=None):
     """The field with its waterline rounded as the note above says; returns (h_ft, water, rounded).
-    `water` is the field's own water (a hollow on land below the datum is not water, and stays)."""
+    `water` is the field's own water (a hollow on land below the datum is not water, and stays);
+    `stands` (stand_guard) is ground the rounding fades out over and leaves as traced."""
     r = max(1, int(round(wide_m / cell_m)))
     wide = _spread(_spread(water, r, False), r, True) & water
     # a channel, a slough, a creek and their own banks keep their traced line; they are blurred with
@@ -806,7 +839,11 @@ def round_waterline(h_ft, water, cell_m, sigma_m=ROUND_SIGMA_M, wide_m=ROUND_WID
     near = _spread(wide, int(math.ceil(2 * sigma_m / cell_m)), True)
     keep = _spread(channel, 2, True)
     act = near & ~keep
-    new_water = np.where(act, soft > 0.5, water)
+    # fade out over the 1812 structures' ground (stand_guard): untouched under them, full 20 m off
+    z = np.ones(water.shape) if stands is None else np.clip(1.0 - 2.0 * _blur(stands.astype(float), 10.0 / cell_m), 0.0, 1.0)
+    z = np.where(stands, 0.0, z) if stands is not None else z
+    act = act & (z > 0.0)
+    new_water = np.where(act & (z > 0.5), soft > 0.5, water)
     # signed distance to the new line, metres (+ on land), from the blur and its gradient
     gy, gx = np.gradient(soft, cell_m)
     sd = (0.5 - soft) / np.maximum(np.hypot(gx, gy), 1e-4)
@@ -817,7 +854,7 @@ def round_waterline(h_ft, water, cell_m, sigma_m=ROUND_SIGMA_M, wide_m=ROUND_WID
     den = _blur(edge.astype(float), 10.0 / cell_m)
     steep = np.clip(num / np.maximum(den, 1e-6), 0.2, 1.5)
     t = np.clip((np.abs(sd) - ROUND_CORE_M) / (ROUND_BAND_M - ROUND_CORE_M), 0.0, 1.0)
-    w = np.where(act & (den > 1e-3), 1.0 - t * t * (3.0 - 2.0 * t), 0.0)
+    w = np.where(act & (den > 1e-3), 1.0 - t * t * (3.0 - 2.0 * t), 0.0) * z
     slope = sd * steep                            # crosses the datum on the new line, + on land
     out = h_ft * (1.0 - w) + slope * w
     # ground that stays land is never cut down, nor water that stays water filled: only where the line
@@ -981,7 +1018,7 @@ def build(spec, base):
         geom["bands"][key] = carved
 
     # Kevin 2026-12-10: the 1812 shore rounded, not drawn with a ruler (round_waterline)
-    h_ft, water, rounded = round_waterline(h_ft, water, float(fs["grid"]["cell_m"]))
+    h_ft, water, rounded = round_waterline(h_ft, water, float(fs["grid"]["cell_m"]), stands=stand_guard(E, N))
     geom["bands"]["shore_rounded_1812"] = rounded
 
     h_m = h_ft * FT

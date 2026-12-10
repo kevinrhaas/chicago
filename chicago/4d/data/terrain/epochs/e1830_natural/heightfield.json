@@ -49,11 +49,11 @@
   "plain_block_mean": 0.0844,
   "passes": true,
   "plain_cell_roughness_max": 56.85,
-  "shore_and_swale_cell_max": 282.197,
+  "shore_and_swale_cell_max": 233.076,
   "relief_zones_ft_per_300ft": {
    "bank_face": {
-    "cells": 95391,
-    "cell_max": 282.197
+    "cells": 95446,
+    "cell_max": 202.21
    },
    "battle_bank_1812": {
     "cells": 78974,
@@ -68,15 +68,15 @@
     "cell_max": 159.229
    },
    "fort_dearborn_mound": {
-    "cells": 2263,
-    "cell_max": 282.197
+    "cells": 2251,
+    "cell_max": 188.849
    },
    "heald_small_elevation_1812": {
     "cells": 1313,
     "cell_max": 32.926
    },
    "marsh_strip": {
-    "cells": 21840,
+    "cells": 21864,
     "cell_max": 74.403
    },
    "north_sand_ridge": {
@@ -88,12 +88,12 @@
     "cell_max": 89.601
    },
    "shore_rounded_1812": {
-    "cells": 33084,
-    "cell_max": 282.197
+    "cells": 32233,
+    "cell_max": 233.076
    },
    "south_sand_ridge": {
-    "cells": 315547,
-    "cell_max": 282.197
+    "cells": 315551,
+    "cell_max": 202.21
    },
    "spit_1812": {
     "cells": 19051,
@@ -128,5 +128,5 @@
   "ground": "gltf/terrain__e1830_natural.glb",
   "water": "gltf/water__e1830_natural.glb"
  },
- "inputs_sha256": "71d0bbd04669b680aa3f48513d13a36d28a249936e55f32d8ea668bfde35173a"
+ "inputs_sha256": "469194d4690450c5e76f70e0f021e0137ff65d2b4a2779991c970c63bab3678f"
 }

@@ -12374,19 +12374,19 @@
     },
     "terrain__e1830_natural.glb": {
       "baked_ao": false,
-      "bytes": 32043932,
+      "bytes": 32037244,
       "generator": "generators/terrain_gen_e1830.py",
-      "inputs_sha256": "71d0bbd04669b680aa3f48513d13a36d28a249936e55f32d8ea668bfde35173a",
+      "inputs_sha256": "469194d4690450c5e76f70e0f021e0137ff65d2b4a2779991c970c63bab3678f",
       "kind": "generated",
       "layer": "ground",
       "mesh_vs_heightfield": {
-        "max_m": 0.0043,
+        "max_m": 0.0041,
         "misses": 0,
-        "rms_m": 0.00022,
+        "rms_m": 0.00023,
         "samples": 210897
       },
       "terrain_epoch": "e1830_natural",
-      "triangles": 1231245
+      "triangles": 1230942
     },
     "terrain__e1834_harbor_cut.glb": {
       "baked_ao": false,
@@ -12780,7 +12780,7 @@
       "baked_ao": false,
       "bytes": 1368,
       "generator": "generators/terrain_gen_e1830.py",
-      "inputs_sha256": "71d0bbd04669b680aa3f48513d13a36d28a249936e55f32d8ea668bfde35173a",
+      "inputs_sha256": "469194d4690450c5e76f70e0f021e0137ff65d2b4a2779991c970c63bab3678f",
       "kind": "generated",
       "layer": "water",
       "terrain_epoch": "e1830_natural",

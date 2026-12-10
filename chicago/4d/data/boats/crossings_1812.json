@@ -71,42 +71,42 @@
    "starts": "a",
    "crossing": {
     "bearing": 186.0,
-    "path_m": 32.25,
-    "seconds": 20.2
+    "path_m": 34.75,
+    "seconds": 21.7
    },
    "banks": {
     "a": {
      "name": "the Kinzie house",
      "rest": {
-      "e": 1149.69,
-      "n": 302.36,
+      "e": 1149.85,
+      "n": 303.85,
       "bearing": 6.0,
       "afloat": false
      },
      "stand": [
-      1149.12,
-      307.45
+      1149.28,
+      308.94
      ],
      "launch": [
-      1149.37,
-      299.31
+      1149.53,
+      300.81
      ]
     },
     "b": {
      "name": "the fort side",
      "rest": {
-      "e": 1145.77,
-      "n": 265.06,
+      "e": 1145.64,
+      "n": 263.78,
       "bearing": 186.0,
       "afloat": false
      },
      "stand": [
-      1146.34,
-      259.97
+      1146.21,
+      258.69
      ],
      "launch": [
-      1146.0,
-      267.24
+      1145.9,
+      266.25
      ]
     }
    }
@@ -150,42 +150,42 @@
    "starts": "a",
    "crossing": {
     "bearing": 183.0,
-    "path_m": 32.05,
-    "seconds": 20.0
+    "path_m": 35.55,
+    "seconds": 22.2
    },
    "banks": {
     "a": {
      "name": "the Kinzie house",
      "rest": {
-      "e": 1144.24,
-      "n": 300.93,
+      "e": 1144.35,
+      "n": 302.93,
       "bearing": 3.0,
       "afloat": false
      },
      "stand": [
-      1143.37,
-      305.34
+      1143.47,
+      307.33
      ],
      "launch": [
-      1144.1,
-      298.27
+      1144.21,
+      300.27
      ]
     },
     "b": {
      "name": "the fort side",
      "rest": {
-      "e": 1142.31,
-      "n": 264.07,
+      "e": 1142.23,
+      "n": 262.57,
       "bearing": 183.0,
       "afloat": false
      },
      "stand": [
-      1143.18,
-      259.67
+      1143.1,
+      258.17
      ],
      "launch": [
-      1142.42,
-      266.26
+      1142.35,
+      264.76
      ]
     }
    }
@@ -307,25 +307,25 @@
    "starts": "a",
    "crossing": {
     "bearing": 178.0,
-    "path_m": 65.05,
-    "seconds": 40.7
+    "path_m": 64.8,
+    "seconds": 40.5
    },
    "banks": {
     "a": {
      "name": "the Burns house",
      "rest": {
-      "e": 794.09,
-      "n": 93.37,
+      "e": 794.1,
+      "n": 93.12,
       "bearing": 358.0,
       "afloat": false
      },
      "stand": [
-      792.87,
-      96.93
+      792.88,
+      96.68
      ],
      "launch": [
-      794.17,
-      91.15
+      794.18,
+      90.9
      ]
     },
     "b": {
@@ -387,8 +387,8 @@
    "starts": "a",
    "crossing": {
     "bearing": 4.0,
-    "path_m": 68.6,
-    "seconds": 42.9
+    "path_m": 69.6,
+    "seconds": 43.5
    },
    "banks": {
     "a": {
@@ -411,18 +411,18 @@
     "b": {
      "name": "the north bank by the Burns house",
      "rest": {
-      "e": 777.73,
-      "n": 95.93,
+      "e": 777.8,
+      "n": 96.93,
       "bearing": 4.0,
       "afloat": false
      },
      "stand": [
-      776.92,
-      100.2
+      776.99,
+      101.19
      ],
      "launch": [
-      777.55,
-      93.36
+      777.62,
+      94.35
      ]
     }
    }
@@ -545,25 +545,25 @@
    "starts": "a",
    "crossing": {
     "bearing": 318.0,
-    "path_m": 78.3,
-    "seconds": 48.9
+    "path_m": 78.55,
+    "seconds": 49.1
    },
    "banks": {
     "a": {
      "name": "the forks house",
      "rest": {
-      "e": 110.12,
-      "n": -57.25,
+      "e": 110.28,
+      "n": -57.43,
       "bearing": 138.0,
       "afloat": false
      },
      "stand": [
-      114.01,
-      -59.93
+      114.18,
+      -60.11
      ],
      "launch": [
-      108.23,
-      -55.15
+      108.4,
+      -55.34
      ]
     },
     "b": {

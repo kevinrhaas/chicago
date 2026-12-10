@@ -73,7 +73,7 @@
       "local_n": 250,
       "aerial": false,
       "inside": true,
-      "ground_m": 3.605,
+      "ground_m": 3.6,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
@@ -170,7 +170,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 15,
+      "margin_m": 12.5,
       "inside_a_roof": null
     },
     {
@@ -183,7 +183,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 2.5,
+      "margin_m": 5,
       "inside_a_roof": null
     },
     {
@@ -209,7 +209,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 50,
+      "margin_m": 47.5,
       "inside_a_roof": null
     },
     {
@@ -222,7 +222,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 50,
+      "margin_m": 47.5,
       "inside_a_roof": null
     },
     {
@@ -261,7 +261,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 32.5,
+      "margin_m": 30,
       "inside_a_roof": null
     },
     {
@@ -364,7 +364,7 @@
       "local_n": 314,
       "aerial": false,
       "inside": true,
-      "ground_m": 1.438,
+      "ground_m": 1.378,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
