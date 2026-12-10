@@ -28,3 +28,23 @@ export function onesAttribute(count) {
 
 /** QA: the length of the shared buffer (tools/test_shared_ones.mjs). */
 export function sharedOnesLength() { return ones.length; }
+
+let up = new Int8Array(0);
+
+/**
+ * The 1871 grounds' normals (landmarks.js indexedGround): every corner of a ground faces straight
+ * up, Int8 x 4 normalized (0, 127, 0, 0). The ground cells a phone has not walked near yet keep
+ * their page arrays (276 cells, 4.4 MB of these alone on the phone's arrival, 2026-12-09), so they
+ * share one buffer as the confidence 1s do. Read, never written.
+ */
+export function upNormalsAttribute(count) {
+  const n = Math.max(0, Math.floor(count));
+  if (n * 4 > up.length) {
+    up = new Int8Array(Math.max(n, up.length / 2, 1 << 16) * 4);
+    for (let i = 1; i < up.length; i += 4) up[i] = 127;
+  }
+  return new THREE.BufferAttribute(up.subarray(0, n * 4), 4, true);
+}
+
+/** QA: the length of the shared up-normal buffer, in corners (tools/test_shared_ones.mjs). */
+export function sharedUpLength() { return up.length / 4; }
