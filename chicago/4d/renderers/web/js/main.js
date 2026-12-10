@@ -139,7 +139,7 @@ import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
-import { createUseOutline } from './use-outline.js';
+import { createUseOutline, personOutlined } from './use-outline.js';
 import { createFrameFaults } from './frame-faults.js'; // T-4052
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
 import { createFollow } from './follow.js';
@@ -4911,7 +4911,10 @@ async function boot() {
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
       api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
-      const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null });
+      // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
+      // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).
+      const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null,
+        parked: api.parkedTransport?.records ?? [] });
       // Each moored hull's own hands, for the helm to take with her (fleet-helm.js).
       api.fleetHands = new Map();
       for (const entry of inside.people ?? []) {
@@ -8960,9 +8963,13 @@ async function boot() {
     // raised over the town and left there (nothing puts it away when they walk on).
     if (approach) return false;
     const selected = await navigatorUi?.select?.('people') ?? false;
-    if (!selected || !row?.business_roles?.length) return selected;
+    // Kevin 2026-12-09 (1871, Cornelius Potter: "I can click on them and hit 1 to interact but
+    // then it thinks and just returns"): a person with no house in the registry (every 1871
+    // townsperson lives in a context-city house) opened the People LIST and no card. Their own
+    // card opens, as a firm's unplaced people's always did; only someone no row names gets the list.
+    if (!selected || !row) return selected;
     const { openDirectoryPerson } = await import('./apps/people-view.js');
-    return openDirectoryPerson(id);
+    return openDirectoryPerson(id) || selected;
   }
   async function findSceneDirectoryPerson(id) {
     const row = (await peopleDirectory.load().catch(() => null))?.people?.find(r => r.id === id);
@@ -9322,8 +9329,11 @@ async function boot() {
     // Kevin 2026-12-07 (Christine Nelson's page held only Examine): the menu lists everyone drawn
     // within NEARBY_PERSON_M, so their Greet, Tell me a story and Ask a question answer that far
     // too, not only at arm's length (a person thing's own reach, 2.5 m).
+    // Kevin 2026-12-09 (Cornelius Potter at 21 ft listed with no Greet, Edwin Bimey at 10 ft with
+    // it: "one of these guys you could interact with and one you could not"): someone the look
+    // round lists further off (up to NEARBY_LOOK_PERSON_M) answers as far, or the row is Examine alone.
     if (thing?.kind === 'person' && thing.at && interactions.get(thing.id) === thing
-      && Math.hypot(thing.at[0] - e, thing.at[1] - n) <= NEARBY_PERSON_M) return true;
+      && Math.hypot(thing.at[0] - e, thing.at[1] - n) <= NEARBY_LOOK_PERSON_M) return true;
     return interactions.inReach(thing, e, n);
   }
   // ---- T-3978: the Nearby menu, on the right, for every input ---------------------------- //
@@ -9539,6 +9549,8 @@ async function boot() {
   }
   /** Anyone drawn this near is listed by Nearby, ahead or not (metres). */
   const NEARBY_PERSON_M = 6;
+  /** A person the look round meets is listed out to this far, and is greeted and asked as far. */
+  const NEARBY_LOOK_PERSON_M = 30;
   /**
    * An action and the thing it is done to, as one row title: "Mount" + "Saddle horse" reads
    * "Mount saddle horse". A label that already names the thing ("Open gate") stays as it is;
@@ -9647,7 +9659,7 @@ async function boot() {
         const was = around.get(key);
         if (was) { was.ahead ||= found.ahead; was.d = Math.min(was.d, d); } else around.set(key, { found, d, ahead: found.ahead });
       } else {
-        if (d > 30) continue;
+        if (d > NEARBY_LOOK_PERSON_M) continue;
         const actor = hit.actor ?? null;
         const key = actor ?? hit.personId ?? hit.id ?? hit.name;
         const was = people.get(key);
@@ -9840,8 +9852,9 @@ async function boot() {
   // never in a photograph (pendingPhoto, read in the frame, so declared by then).
   const outlineSize = new THREE.Vector2();
   // Kevin 2026-12-07: a picked person is outlined only where Settings › Display › Show who you
-  // picked says so (or their name cards are off); a door, gate or team where Outline what you can use is on.
-  const outlinePerson = () => ['person', 'both'].includes(hud.settings.pickMark) || (hud.settings.pickMark !== 'none' && hud.settings.nameCards === false);
+  // picked says so (or their name cards are off and Outline what you can use is on, 2026-12-09:
+  // use-outline.js personOutlined); a door, gate or team where Outline what you can use is on.
+  const outlinePerson = () => personOutlined(hud.settings);
   api.useOutline = createUseOutline({ scene: scene3d,
     current: () => { const t = interactKey.lead ?? interactKey.current; return !t ? null : t.kind === 'person' ? (outlinePerson() && t === interactKey.selected ? t : null) : hud.settings.useOutline !== false ? t : null; },
     enabled: () => !gateOpen && !walker.state.flying && !pendingPhoto
