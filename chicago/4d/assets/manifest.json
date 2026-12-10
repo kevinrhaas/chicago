@@ -12572,9 +12572,9 @@
     "tucker_smith_house_2140_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 10509408,
+      "bytes": 10549220,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "b54aa3cfb68c4626330f4263c11adba3a6d70b451cc5912bfcd5010ffff698fe",
+      "inputs_sha256": "84f0970be5f82cd19903970483e5a111140b6fa9accba43f85006e44e004cc39",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "tucker_smith_house_2140_prairie"

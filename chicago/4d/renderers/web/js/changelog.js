@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3695, ts: '2026-12-10T17:44:49.437Z', date: 'Dec 10, 2026, 11:44 AM CT', title: '2140 Prairie\'s front roof gains its three gables', kind: 'improve',
+    items: [
+      'The Tucker/Smith house\'s Prairie Avenue mansard now carries three crocketed gables, read off the 1898 plate and two later photographs.',
+      'The broad middle gable rises over the roof\'s curb, as the pictures show.',
+    ] },
   { v: 3694, ts: '2026-12-10T17:17:19.746Z', date: 'Dec 10, 2026, 11:17 AM CT', title: '217 East Twentieth\'s copper oriel sized to its photographs', kind: 'fix',
     items: [
       'The corner oriel now springs from the corner and no longer wraps back along the side wall, as two 2009 photographs show it.',
