@@ -352,7 +352,7 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
   // states, on the page and again on the GPU (86,000 trees, about 30 MB in all), to draw the few
   // hundred in reach. A set now holds room for the most a fill can take: the trees of the cells in
   // the square round any cell the eye can stand in, out to the fill's own radius (a square bounds
-  // the fill's disc), counted once over a summed grid. The same trees are drawn, in the same order.
+  // the fill's disc), counted from above over a coarse summed grid. The same trees are drawn, in the same order.
   const capacityOf = (cells, radius, cellM, step, count) => {
     if (!cells.n) return 1;
     const r = radius + cellM * Math.SQRT1_2 + step;
@@ -365,21 +365,27 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
     const w = i1 - i0 + 1, h = j1 - j0 + 1;
     // A reach wider than the planted field takes every tree (a desktop's unbounded blob).
     if (2 * span + 1 >= w && 2 * span + 1 >= h) return count;
-    if (w * h > 4e6 || (w + 2 * span) * (h + 2 * span) > 2e7) return count;
-    const sum = new Float64Array((w + 1) * (h + 1));
+    // Counted in blocks of about a quarter of the reach, so the grid stays small (a whole-field
+    // grid of cells is megabytes a set, thrown away at once): a fill's square of 2 span + 1 cells
+    // lies inside K blocks a side, so the most trees in any K x K blocks bounds it from above.
+    const B = Math.max(1, Math.floor(span / 4));
+    const K = Math.floor((2 * span) / B) + 2;
+    const bw = Math.ceil(w / B), bh = Math.ceil(h / B);
+    if (bw * bh > 250_000) return count;
+    const sum = new Uint32Array((bw + 1) * (bh + 1));
     for (let c = 0; c < cells.n; c++) {
-      const i = Math.round(cells.x(c) / cellM - 0.5) - i0, j = Math.round(cells.z(c) / cellM - 0.5) - j0;
-      sum[(j + 1) * (w + 1) + (i + 1)] += cells.begin[c + 1] - cells.begin[c];
+      const i = Math.floor((Math.round(cells.x(c) / cellM - 0.5) - i0) / B);
+      const j = Math.floor((Math.round(cells.z(c) / cellM - 0.5) - j0) / B);
+      sum[(j + 1) * (bw + 1) + (i + 1)] += cells.begin[c + 1] - cells.begin[c];
     }
-    for (let j = 1; j <= h; j++) for (let i = 1; i <= w; i++) {
-      const k = j * (w + 1) + i;
-      sum[k] += sum[k - 1] + sum[k - (w + 1)] - sum[k - (w + 1) - 1];
+    for (let j = 1; j <= bh; j++) for (let i = 1; i <= bw; i++) {
+      const k = j * (bw + 1) + i;
+      sum[k] += sum[k - 1] + sum[k - (bw + 1)] - sum[k - (bw + 1) - 1];
     }
-    const at = (i, j) => sum[Math.min(h, Math.max(0, j)) * (w + 1) + Math.min(w, Math.max(0, i))];
+    const at = (i, j) => sum[Math.min(bh, Math.max(0, j)) * (bw + 1) + Math.min(bw, Math.max(0, i))];
     let most = 0;
-    // Every cell the eye can stand in, the trees' own cells and the empty ones between and round them.
-    for (let j = -span; j < h + span; j++) for (let i = -span; i < w + span; i++) {
-      const v = at(i + span + 1, j + span + 1) - at(i - span, j + span + 1) - at(i + span + 1, j - span) + at(i - span, j - span);
+    for (let j = 1 - K; j <= bh; j++) for (let i = 1 - K; i <= bw; i++) {
+      const v = at(i + K, j + K) - at(i, j + K) - at(i + K, j) + at(i, j);
       if (v > most) most = v;
     }
     return Math.max(1, Math.min(count, most));
