@@ -969,10 +969,10 @@ def self_test(data) -> int:
         v.pop("corbel")
         v["apron"] = {"foot_m": v["base"] - 0.05}
 
-    def m_round(d):   # T-3007: a round apron turned under on more than half a metre
+    def m_round(d):   # T-3007: a round apron turned under past the kit's deepest (T-3783: 0.8 m, was 0.5)
         v = _v(d, "k08.oriel.canted_corbelled")
         v.pop("corbel")
-        v["apron"] = {"foot_m": v["base"], "form": "round", "radius_m": 0.6}
+        v["apron"] = {"foot_m": v["base"], "form": "round", "radius_m": 0.85}
 
     def m_budget(d):
         d["costs"]["max_triangles"]["full"] = 900
@@ -1013,7 +1013,7 @@ def self_test(data) -> int:
         ("an oriel on one deep corbel course", m_corbel, "k08.oriel.canted_corbelled", "oversail:"),
         ("a bay on grade with no plinth", m_plinth, "k08.bay.canted", "foundation:"),
         ("an oriel on an apron with no face under its floor", m_apron, "k08.oriel.canted_corbelled", "leaves no face"),
-        ("an oriel on a round apron of 0.6 m", m_round, "k08.oriel.canted_corbelled", "a round apron turns under"),
+        ("an oriel on a round apron of 0.85 m", m_round, "k08.oriel.canted_corbelled", "a round apron turns under"),
         ("a bay over its budget", m_budget, "k08.bay.bowed", "costs:"),
         ("a light tier as heavy as the full", m_light, "k08.bay.canted", "light:"),
         ("a light tier cut so coarse it loses the silhouette", m_coarse, "k08.bay.bowed", "facet: the light tier"),
