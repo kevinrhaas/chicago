@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3685, ts: '2026-12-10T10:51:37.164Z', date: 'Dec 10, 2026, 4:51 AM CT', title: 'Jaunts, Go to, Roam, Log book and Pack menus', kind: 'feature',
+    items: [
+      'Home keeps the year\'s start choices; 1871\'s roams are Chapters 1, 2 and 3; Go to finds every stop and business.',
+      'Interact turns you to face what you pick; flying is in Expert mode, with an Expert key on the map ring.',
+      'Press V while driving or riding for views from behind or above; building cards tell more.',
+    ] },
+  { v: 3684, ts: '2026-12-10T10:51:37.164Z', date: 'Dec 10, 2026, 4:51 AM CT', title: 'Steadier waterlines and ground, and a rounder 1812 river', kind: 'fix',
+    items: [
+      'The water\'s edge no longer saws and flashes as you walk along a bank or pier.',
+      'Ground near the eye and the rail yard north of the ball park stop flickering.',
+      'The 1812 river and lake shore curve at their bends instead of turning on sharp corners.',
+    ] },
   { v: 3683, ts: '2026-12-10T10:19:50.260Z', date: 'Dec 10, 2026, 4:19 AM CT', title: 'Tell me your story: 1871 townsmen tell their own lives', kind: 'feature',
     items: [
       'New after Greet: where they were born, their work, their family and their hopes.',
