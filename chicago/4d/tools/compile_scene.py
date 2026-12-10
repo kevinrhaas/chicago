@@ -796,7 +796,8 @@ def ground_claims(spec: dict, sources: dict) -> list[dict]:
     return claims
 
 
-def compile_residents_sources(scene_id: str, sources: dict, outdir: Path) -> int:
+def compile_residents_sources(scene_id: str, sources: dict, outdir: Path, *,
+                              include_legacy: bool = True) -> int:
     """The citations the residents layer stands on, joined once for the panel.
 
     ROADMAP K52, and the argument is `compile_fauna_sources`'s exactly. What a
@@ -824,27 +825,23 @@ def compile_residents_sources(scene_id: str, sources: dict, outdir: Path) -> int
             for value in node:
                 walk(value)
 
-    index_path = DATA / "residents" / "index.json"
-    if not index_path.exists():
-        return 0
-    index = load(index_path)
-    walk(index)
-    for entry in index.get("households", []):
-        household_path = DATA / "residents" / entry.get("file", "")
-        if household_path.exists():
-            walk(load(household_path))
-    # T-0442 keeps candidate identities beside, not inside, authoritative
-    # household records. They still need the same citation join when a visitor
-    # opens a researched person's card.
-    research_path = DATA / "residents" / "research_pilot.json"
-    if research_path.exists():
-        walk(load(research_path))
-    # T-0569 keeps Norris's 1844 directory beside the household records for the
-    # same reason, and its rows cite the volume. A citation join that stopped at
-    # the records would leave 67 cards quoting a bare source id.
-    directory_path = DATA / "residents" / "directory_1844.json"
-    if directory_path.exists():
-        walk(load(directory_path))
+    if include_legacy:
+        root = DATA / "residents"
+        index_path = root / "index.json"
+        if not index_path.exists():
+            return 0
+        index = load(index_path)
+        walk(index)
+        for entry in index.get("households", []):
+            household_path = root / entry.get("file", "")
+            if household_path.exists():
+                walk(load(household_path))
+        # Candidate identities (T-0442) and the 1844 directory (T-0569) live
+        # alongside the household records and need the same citation join.
+        for name in ("research_pilot.json", "directory_1844.json"):
+            supplementary = root / name
+            if supplementary.exists():
+                walk(load(supplementary))
     # A later scene's own household cards (T-2702) are what its person card opens
     # (Inspect › People): a census servant's card quotes the census the way an 1835
     # card quotes its poll list, not a bare source id.
@@ -1964,7 +1961,8 @@ def scene_former_residents(scene_id: str, root: Path) -> dict:
     return doc.get("houses", {})
 
 
-def compile_fauna_sources(scene_id: str, sources: dict, outdir: Path) -> int:
+def compile_fauna_sources(scene_id: str, sources: dict, outdir: Path, *,
+                          enabled: bool = True) -> int:
     """The citations the fauna layer stands on, joined once for the walkthrough.
 
     ROADMAP K51. `data/fauna/` is authored research and the renderer now reads it
@@ -1996,15 +1994,16 @@ def compile_fauna_sources(scene_id: str, sources: dict, outdir: Path) -> int:
             for value in node:
                 walk(value)
 
-    index_path = DATA / "fauna" / "index.json"
-    if not index_path.exists():
-        return 0
-    index = load(index_path)
-    walk(index)
-    for entry in index.get("zones", []):
-        zone_path = DATA / "fauna" / entry.get("file", "")
-        if zone_path.exists():
-            walk(load(zone_path))
+    if enabled:
+        index_path = DATA / "fauna" / "index.json"
+        if not index_path.exists():
+            return 0
+        index = load(index_path)
+        walk(index)
+        for entry in index.get("zones", []):
+            zone_path = DATA / "fauna" / entry.get("file", "")
+            if zone_path.exists():
+                walk(load(zone_path))
 
     citations = cite(sorted(cited), sources)
     emit(outdir / "fauna_sources.json", {
@@ -2017,7 +2016,8 @@ def compile_fauna_sources(scene_id: str, sources: dict, outdir: Path) -> int:
     return len(citations)
 
 
-def compile_flora_sources(scene_id: str, sources: dict, outdir: Path) -> int:
+def compile_flora_sources(scene_id: str, sources: dict, outdir: Path, *,
+                          enabled: bool = True) -> int:
     """The citations the plant records stand on, joined once for the panel.
 
     T-0281, and the argument is `compile_fauna_sources`'s exactly. `data/flora/`
@@ -2046,15 +2046,16 @@ def compile_flora_sources(scene_id: str, sources: dict, outdir: Path) -> int:
             for value in node:
                 walk(value)
 
-    index_path = DATA / "flora" / "index.json"
-    if not index_path.exists():
-        return 0
-    index = load(index_path)
-    walk(index)
-    for entry in index.get("zones", []):
-        zone_path = DATA / "flora" / entry.get("file", "")
-        if zone_path.exists():
-            walk(load(zone_path))
+    if enabled:
+        index_path = DATA / "flora" / "index.json"
+        if not index_path.exists():
+            return 0
+        index = load(index_path)
+        walk(index)
+        for entry in index.get("zones", []):
+            zone_path = DATA / "flora" / entry.get("file", "")
+            if zone_path.exists():
+                walk(load(zone_path))
 
     citations = cite(sorted(cited), sources)
     emit(outdir / "flora_sources.json", {
@@ -2067,7 +2068,7 @@ def compile_flora_sources(scene_id: str, sources: dict, outdir: Path) -> int:
     return len(citations)
 
 
-def compile_flora_clamp(scene_id: str, outdir: Path) -> int:
+def compile_flora_clamp(scene_id: str, outdir: Path, *, enabled: bool = True) -> int:
     """The declared cost of the forb lattice's ceiling, carried to the browser.
 
     T-0281's second half, and the reason it is a COMPILE rather than a copy in
@@ -2092,6 +2093,15 @@ def compile_flora_clamp(scene_id: str, outdir: Path) -> int:
     carries it. A second calculation of the same share would be a second answer
     to the question `measure_sward_draw.mjs` already owns.
     """
+    if not enabled:
+        emit(outdir / "flora_clamp.json", {
+            "scene": scene_id,
+            "standard": "This scene has no plant layer.",
+            "clamped": [],
+            "fits": [],
+        })
+        return 0
+
     declared = ROOT / "tools" / "forb_clamp_baseline.json"
     if not declared.exists():
         return 0
@@ -3418,10 +3428,17 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
     left_out = compile_exclusions(scene_id, scene, target, sources, exclusions, outdir,
                                   in_scene=resolved)
     ground = compile_ground(scene_id, scene, sources, outdir)
-    fauna_cites = compile_fauna_sources(scene_id, sources, outdir)
-    flora_cites = compile_flora_sources(scene_id, sources, outdir)
-    flora_clamped = compile_flora_clamp(scene_id, outdir)
-    resident_cites = compile_residents_sources(scene_id, sources, outdir)
+    layers = scene.get("layers", [])
+    # Preserve the published joins for existing scenes. The three fair scenes
+    # only carry a layer's evidence when the scene actually draws that layer.
+    fair_scene = scene_id in {"1893", "1893_downtown", "1933"}
+    draw_fauna = not fair_scene or "fauna" in layers
+    draw_flora = not fair_scene or "flora" in layers
+    fauna_cites = compile_fauna_sources(scene_id, sources, outdir, enabled=draw_fauna)
+    flora_cites = compile_flora_sources(scene_id, sources, outdir, enabled=draw_flora)
+    flora_clamped = compile_flora_clamp(scene_id, outdir, enabled=draw_flora)
+    resident_cites = compile_residents_sources(scene_id, sources, outdir,
+                                              include_legacy=not fair_scene or "residents" in layers)
     # T-1739. The directory is the 1835 town's — every row is a household of 1 July
     # 1835 — so only a scene that lists `residents` gets one; the renderer asks for
     # none otherwise. Without this the 1904 scene carried 3,308 people of 1835.
@@ -3429,7 +3446,7 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
     # directory, from its own records (data/residents_<scene>/), whether or not it lists
     # the layer: the layer is the drawer's 1835 People, City, Population and Order book.
     people = (compile_people(scene_id, outdir)
-              if "residents" in scene.get("layers", []) or has_own_people(scene_id) else 0)
+              if "residents" in layers or has_own_people(scene_id) else 0)
 
     # A SIDECAR WHOSE STRUCTURE HAS GONE IS NOT INERT, which is why this sweeps
     # rather than leaves them. The compiler only ever wrote sidecars, so a record

@@ -36,6 +36,7 @@ import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
 import { createGateFrame } from './gate-frame.js';
 import { createArrival } from './arrival.js';
+import { civilYearFromSceneId } from './scene-presentation.js';
 import { createJourney } from './journey.js';
 import { fieldLog, count as countField } from './field-log.js'; // T-2660
 import { normalMoment, parseMoment, momentLink, momentFits, nearestOpen, stampMoment, landMoment } from './moment.js';
@@ -1801,7 +1802,8 @@ setSpatialBatchPrepare(installFastCull);
  */
 const PATH_YEAR = (location.pathname.match(/\/(\d{4})\/?(?:index\.html)?$/) || [])[1];
 const YEAR = (params.get('year') || PATH_YEAR || '1835').replace(/[^0-9a-z_-]/gi, '');
-document.getElementById('view').setAttribute('aria-label', `Chicago, ${YEAR}`);
+const CIVIL_YEAR = civilYearFromSceneId(YEAR);
+document.getElementById('view').setAttribute('aria-label', `Chicago, ${CIVIL_YEAR ?? 1835}`);
 const DEBUG = params.get('debug') === '1';
 // T-2109: which glass a transmissive pane is drawn with — `?glass=` when the
 // address names one, otherwise the owner's pick for the detail level (glass.js).
@@ -2072,7 +2074,7 @@ applyStrings(document);
 // fades in as the ticker enters it (js/transit-music.js), only when Sound is on or the launch
 // page's music was playing as the visitor left it. Both let go on landing.
 let transitLevelAt = -Infinity, transitLevelNow = 0;
-api.transitMusic = createTransitMusic({ targetYear: Number(YEAR) || 1835,
+api.transitMusic = createTransitMusic({ targetYear: CIVIL_YEAR ?? 1835,
   catalogUrl: new URL('../audio/catalog.json', import.meta.url),
   level: () => {
     const at = performance.now();
@@ -2128,13 +2130,13 @@ if (YEAR === '1835') void arrival.content?.load(new URL('loading/statuses.json',
 // pool draws a fresh set each load and may show more on a slow one). Optional:
 // the fetch never joins the ready barrier, and no deck simply shows no caption.
 // T-2612: YEARS TO GO, the four named lamps and the log, over the same boot.
-api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR) || 1835,
+api.telemetry = createTelemetry({ boot: bootController, targetYear: CIVIL_YEAR ?? 1835,
   lampsEl: document.getElementById('arrival-lamps'), logEl: document.getElementById('arrival-log'),
   yearsEl: document.querySelector('#arrival-readout [data-telemetry="years"]') });
 api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast,
   el: document.getElementById('arrival-timestream'), sayEl: document.getElementById('arrival-timestream-say'),
   tapeEl: document.getElementById('arrival-tape'), onShow: caption => api.portal?.caption(caption),
-  onDeck: deck => api.telemetry?.setDeck(deck), target: Number(YEAR) || null });
+  onDeck: deck => api.telemetry?.setDeck(deck), target: CIVIL_YEAR });
 void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });
 bootController.on('ready', () => crashGuard.live());
@@ -2849,8 +2851,8 @@ async function boot() {
   if (groundProof && Array.isArray(loaded.scene.anchors)) {
     loaded.scene.anchors.push(...groundProof.STRIP_ANCHORS);
   }
-  const spawn = anchorFor(loaded.scene, params.get('anchor'))
-    ?? groundProof?.STRIP_ANCHORS[0] ?? loaded.scene.spawn ?? {};
+  const requestedAnchor = anchorFor(loaded.scene, params.get('anchor'));
+  const spawn = requestedAnchor ?? groundProof?.STRIP_ANCHORS[0] ?? loaded.scene.spawn ?? {};
   const walker = createWalker({ camera, terrain, footprints, decks, spawn,
     ...(YEAR === '1871' ? { maxFlyAltitude: 4500 } : {}),
   });
@@ -3168,7 +3170,7 @@ async function boot() {
     if (sub) sub.textContent = `${m[2]}.${m[3]}`;
     // T-3459: a jaunt stop dated in another year (20 May 1804, told in the 1812 town)
     // shows that year on the chip, not the town's; the town's comes back after.
-    const year = iso ? m[1] : String(loaded.scene.id ?? m[1]);
+    const year = iso ? m[1] : String(civilYearFromSceneId(loaded.scene.id) ?? m[1]);
     const yearEl = document.querySelector('#year-badge .badge-year');
     if (yearEl && yearEl.textContent !== year) {
       // The teen playtest, 2026-12-05: a jaunt's hop to another year (1812 → 1804) is flashed on
@@ -8046,7 +8048,7 @@ async function boot() {
         else void api.season.set(sn).then(() => gateFrame.invalidate());
       },
     },
-    year: { label: String(YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
+    year: { label: String(CIVIL_YEAR ?? YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
     roams: String(YEAR) === '1871' ? {
       // The roam check's words: the day and hour being left, and where and when each roam opens.
       here() {
@@ -8212,7 +8214,9 @@ async function boot() {
         if (!(start && spawnAtDestination(start))) {
           travel.stop('spawn'); popup.close();
           hud.setFly(false, { announce: false });
-          walker.teleport(loaded.scene.spawn ?? spawn);
+          // T-4043: a linked arrival carries through the visitor's first Free Roam.
+          const linkedArrival = !enteredWorld && !tourEntering && !startId ? requestedAnchor : null;
+          walker.teleport(linkedArrival ?? loaded.scene.spawn ?? spawn);
         }
       }
     }
@@ -8764,7 +8768,7 @@ async function boot() {
   // Storage behind a service worker, so a kept year boots from disk, offline too.
   // T-3675: on a Chromebook the welcome line reads "Prepare for class" with its size, and
   // Settings › Graphics carries the same download, for a teacher readying a class set.
-  api.pack = createYearPack({ year: YEAR, mount: document.getElementById('welcome-pack'), dev: resolveBases().dev,
+  api.pack = createYearPack({ year: String(CIVIL_YEAR ?? YEAR), mount: document.getElementById('welcome-pack'), dev: resolveBases().dev,
     classroom: !!device.signals?.chromeos });
   api.pack.attachSettings(document.querySelector('.panel-body[data-panel="settings"] .settings-group[data-set-pane="graphics"]'));
   // The Jaunts list, for the Welcome card's Jaunts choice and for the Navigator's Jaunts
@@ -8953,7 +8957,7 @@ async function boot() {
     ]);
     const person = (household?.persons ?? []).find((one) => one.id === id) ?? null;
     if (!person) return null;
-    return personModel({ row, person, household, citations, sceneYear: Number(YEAR) || null, told });
+    return personModel({ row, person, household, citations, sceneYear: CIVIL_YEAR, told });
   }
   // One public person-card route for figure picks, firms, Go to and Navigator.
   // The existing later-scene reader follows the directory's own residents_root.

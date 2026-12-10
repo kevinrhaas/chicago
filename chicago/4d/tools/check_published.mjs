@@ -182,7 +182,7 @@ const TRANSFORMED = [
     gate: 'check_published compares all parsed values and checks the byte-exact compaction of only the declared value spans',
     verify: rel => compactGeometry.verifyCompactedGeometry(REPO, SITE, rel) }] : []),
   ...(packedHeightfields ? [{ re: packedHeightfields.PACKED_HEIGHTFIELD_FILES,
-    what: 'tools/pack_heightfields.mjs stores the two bounded fair heightfields as signed int16 runs',
+    what: 'tools/pack_heightfields.mjs stores the bounded fair heightfields as signed int16 runs',
     gate: 'verifyPackedHeightfields requires each published pair, compares its metadata and checks every decoded sample byte against the canonical field' }] : []),
   { re: /^places\//,
     what: 'tools/write_places.mjs generates the Places catalogue and walkthrough doors, checks source permissions and assembles split desktop GLBs (T-3970)',

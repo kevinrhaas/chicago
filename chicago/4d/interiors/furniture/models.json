@@ -1,0 +1,7550 @@
+{
+ "schema": "interior-model-kit/1",
+ "id": "model-kit-1",
+ "ticket": "T-4116",
+ "models_for": [
+  "interiors/furniture/period-kit.json",
+  "interiors/furniture/dressing-kit.json"
+ ],
+ "note": "The model kit (T-4116): every furniture and dressing piece kind the period kit and the dressing kit place, drawn by a procedural low-poly model built in the repo (interiors/lib/models.mjs). `kinds` names a kind's model for each span of years it is placed in (a chair is slat-backed to 1825, a painted Windsor to 1858, a Thonet bentwood from 1859, a pressed-back oak in the 1900s); `models` names each model's family, parameters, nominal size (width, height, depth in metres; a placed piece is scaled to its slot), what each part is made of and the period reference it was checked against. Parts are drawn in the interior material library's classes by name (interiors/materials/library.json); a material it does not hold yet is `wants`, drawn in the stand-in class (textile, a flat colour) tinted to `materials_wanted`'s colour until the library holds it. A kind's entry may re-tint a part, never move it to another class. Every model is graded reconstructed: its form is the type's and its sizes the kits', and no plate, photograph or museum piece was opened here.",
+ "grade": "reconstructed",
+ "stand_in": "textile",
+ "stand_in_colour": [
+  0.784,
+  0.729,
+  0.604
+ ],
+ "materials_wanted": {
+  "bottle_glass": {
+   "what": "bottles and drinking glasses",
+   "colour": [
+    0.3,
+    0.42,
+    0.3
+   ]
+  },
+  "brass": {
+   "what": "candlesticks, spittoons, clock faces, scale weights",
+   "colour": [
+    0.78,
+    0.62,
+    0.3
+   ]
+  },
+  "canvas": {
+   "what": "a bale's canvas",
+   "colour": [
+    0.78,
+    0.72,
+    0.6
+   ]
+  },
+  "coir": {
+   "what": "coir door mat",
+   "colour": [
+    0.55,
+    0.4,
+    0.25
+   ]
+  },
+  "copper": {
+   "what": "a copper, a pantry sink",
+   "colour": [
+    0.72,
+    0.42,
+    0.25
+   ]
+  },
+  "cotton_muslin": {
+   "what": "muslin curtains and cotton goods",
+   "colour": [
+    0.9,
+    0.87,
+    0.78
+   ]
+  },
+  "cotton_rag": {
+   "what": "braided or woven rag strips",
+   "colour": [
+    0.6,
+    0.5,
+    0.42
+   ]
+  },
+  "earthenware": {
+   "what": "crockery, pitchers, flower pots",
+   "colour": [
+    0.86,
+    0.84,
+    0.78
+   ]
+  },
+  "felt": {
+   "what": "a piano's keys and cloth, green baize",
+   "colour": [
+    0.9,
+    0.88,
+    0.82
+   ]
+  },
+  "foliage": {
+   "what": "a potted plant's leaves",
+   "colour": [
+    0.25,
+    0.42,
+    0.2
+   ]
+  },
+  "hay": {
+   "what": "hay",
+   "colour": [
+    0.72,
+    0.68,
+    0.38
+   ]
+  },
+  "hemp_sacking": {
+   "what": "sacking",
+   "colour": [
+    0.66,
+    0.59,
+    0.45
+   ]
+  },
+  "leather": {
+   "what": "bridles, book bindings, a club chair, a trunk",
+   "colour": [
+    0.36,
+    0.2,
+    0.12
+   ]
+  },
+  "linen": {
+   "what": "towels, samplers, shades",
+   "colour": [
+    0.84,
+    0.79,
+    0.66
+   ]
+  },
+  "marble": {
+   "what": "a centre table top, a washstand top",
+   "colour": [
+    0.88,
+    0.87,
+    0.84
+   ]
+  },
+  "mirror_glass": {
+   "what": "a looking glass's silvered plate",
+   "colour": [
+    0.7,
+    0.74,
+    0.76
+   ]
+  },
+  "painted_canvas": {
+   "what": "painted floorcloth",
+   "colour": [
+    0.55,
+    0.45,
+    0.3
+   ]
+  },
+  "paper_print": {
+   "what": "printed paper: prints, maps, notices, almanacs, book edges",
+   "colour": [
+    0.86,
+    0.82,
+    0.7
+   ]
+  },
+  "porcelain": {
+   "what": "a bathroom's soap dish, basin, bath and closet",
+   "colour": [
+    0.93,
+    0.93,
+    0.9
+   ]
+  },
+  "rope": {
+   "what": "a tackle, a line",
+   "colour": [
+    0.7,
+    0.62,
+    0.45
+   ]
+  },
+  "rush": {
+   "what": "rush matting",
+   "colour": [
+    0.7,
+    0.62,
+    0.4
+   ]
+  },
+  "shadow": {
+   "what": "a loophole's dark opening (no material: the gap through the wall)",
+   "colour": [
+    0.05,
+    0.05,
+    0.05
+   ]
+  },
+  "soapstone": {
+   "what": "set tubs and a sink",
+   "colour": [
+    0.5,
+    0.52,
+    0.5
+   ]
+  },
+  "stone": {
+   "what": "a hearth stone, a mantel shelf of stone, a marble top",
+   "colour": [
+    0.72,
+    0.7,
+    0.66
+   ]
+  },
+  "straw": {
+   "what": "brooms, litter and straw",
+   "colour": [
+    0.82,
+    0.72,
+    0.45
+   ]
+  },
+  "ticking": {
+   "what": "a tick or mattress and its bedding",
+   "colour": [
+    0.85,
+    0.82,
+    0.74
+   ]
+  },
+  "tile": {
+   "what": "a fireplace's glazed tile facing",
+   "colour": [
+    0.45,
+    0.52,
+    0.45
+   ]
+  },
+  "tinplate": {
+   "what": "mess tins and cups",
+   "colour": [
+    0.7,
+    0.71,
+    0.72
+   ]
+  },
+  "upholstery": {
+   "what": "horsehair, plush or rep on a sofa, settee or parlour chair",
+   "colour": [
+    0.45,
+    0.15,
+    0.14
+   ]
+  },
+  "willow": {
+   "what": "baskets",
+   "colour": [
+    0.72,
+    0.6,
+    0.4
+   ]
+  },
+  "wool_blanket": {
+   "what": "coarse wool blanket",
+   "colour": [
+    0.62,
+    0.55,
+    0.42
+   ]
+  },
+  "wool_broadcloth": {
+   "what": "coat cloth",
+   "colour": [
+    0.2,
+    0.2,
+    0.24
+   ]
+  },
+  "wool_ingrain": {
+   "what": "ingrain carpet and wool rug",
+   "colour": [
+    0.55,
+    0.22,
+    0.18
+   ]
+  }
+ },
+ "references": {
+  "sheraton_1793": {
+   "title": "Thomas Sheraton, The Cabinet-Maker and Upholsterer's Drawing-Book",
+   "date": "1791-1794",
+   "kind": "pattern book plates",
+   "what": "the Federal case piece and table: a chest of drawers, sideboard and bureau on short or tapered legs, a Pembroke and dining table",
+   "opened": false
+  },
+  "hall_1840": {
+   "title": "John Hall, The Cabinet Makers' Assistant (Baltimore)",
+   "date": "1840",
+   "kind": "pattern book plates",
+   "what": "the American plain Grecian (pillar and scroll) case piece, sofa and table of the 1830s",
+   "opened": false
+  },
+  "downing_1850": {
+   "title": "A. J. Downing, The Architecture of Country Houses (New York), the chapter on furniture",
+   "date": "1850",
+   "kind": "pattern book plates",
+   "what": "cottage and villa furniture of the 1840s-1860s: bedsteads, chairs, tables, wardrobes, a hall stand",
+   "opened": false
+  },
+  "beecher_1869": {
+   "title": "Catharine E. Beecher and Harriet Beecher Stowe, The American Woman's Home",
+   "date": "1869",
+   "kind": "household guide, figures",
+   "source": "beecher_stowe_1869_american_womans_home",
+   "what": "a cook stove with its oven and reservoir, the heating stove and furnace, a kitchen's sink, table and dresser, a bedroom's washstand",
+   "opened": false
+  },
+  "pattern_books": {
+   "title": "Woodward's National Architect",
+   "date": "1869",
+   "kind": "pattern book plates",
+   "source": "woodward_1869_national_architect",
+   "what": "a store's counter, shelving and show case as a builder drew a store's fittings",
+   "opened": false
+  },
+  "carbutt_lake": {
+   "title": "John Carbutt, stereograph No. 55, Lake and Dearborn streets",
+   "date": "late 1860s",
+   "kind": "photograph",
+   "source": "loc_stereo_1s47905_tremont_house",
+   "what": "barrels and cases standing on Lake Street's walk; the street dress's barrel and crate (street-furniture.js) are the same goods",
+   "opened": false
+  },
+  "clarke_house": {
+   "title": "Clarke House booklet (Commission on Chicago Landmarks)",
+   "date": "1836 house",
+   "kind": "museum house",
+   "source": "commission_chicago_landmarks_clarke_house",
+   "what": "the Greek Revival hall, stair and double parlour these pieces stand in",
+   "opened": false
+  },
+  "ordinance_1833": {
+   "title": "Ordinance 6 of 7 November 1833, printed in the Chicago Democrat",
+   "date": "1833-11-26",
+   "kind": "printed ordinance",
+   "source": "chicago_democrat_1833_11_26",
+   "what": "wooden buildings heated by stoves, their pipes through the roof: the box stove",
+   "opened": false
+  },
+  "chappell": {
+   "title": "Eliza Chappell's school, as kept",
+   "date": "1833",
+   "kind": "account",
+   "source": "drloih_chappell",
+   "what": "benches along the walls and no desks: the pupils brought their chairs",
+   "opened": false
+  },
+  "waubun_1856": {
+   "title": "Juliette A. M. Kinzie, Wau-Bun: The 'Early Day' in the North-West",
+   "date": "1856",
+   "kind": "memoir",
+   "source": "kinzie_waubun_1856",
+   "what": "the early settlement's household: an open hearth, a settle, chests and a few chairs",
+   "opened": false
+  },
+  "artistic_houses_1884": {
+   "title": "Artistic Houses, Mr. Marshall Field's house",
+   "date": "1883-1884",
+   "kind": "photogravures",
+   "source": "sheldon_artistic_houses_1884_field_house",
+   "what": "the 1880s Prairie Avenue house: a library's table and cases, a tiled mantel and overmantel, plants",
+   "opened": false
+  },
+  "eastlake_1872": {
+   "title": "Charles L. Eastlake, Hints on Household Taste (Boston printing)",
+   "date": "1872",
+   "kind": "household guide, plates",
+   "source": "eastlake_1872_hints_household_taste",
+   "what": "the rectilinear 1870s-1880s hall table, sideboard, cabinet and bookcase",
+   "opened": false
+  },
+  "sears_1902": {
+   "title": "Sears, Roebuck & Co. Catalogue No. 112 (Chicago)",
+   "date": "1902",
+   "kind": "catalogue plates",
+   "what": "1900s furniture and fittings: oak chairs, tables and wardrobes, iron bedsteads and cribs, a range, a furnace, a bath, basin and closet, an ice box, an upright piano, a mangle, a buggy, stable fittings",
+   "opened": false
+  },
+  "thonet_14": {
+   "title": "Gebrüder Thonet, chair No. 14 (Vienna), and their trade catalogues",
+   "date": "1859 onward",
+   "kind": "catalogue plates and museum pieces",
+   "what": "the bentwood chair: a round seat, two bent back hoops and a ring under the seat",
+   "opened": false
+  },
+  "windsor": {
+   "title": "American Windsor chairs, Philadelphia and New York (museum pieces of the type)",
+   "date": "c. 1780-1830",
+   "kind": "museum pieces",
+   "what": "a plank seat, splayed turned legs and a spindled bow or comb back, painted; the low-backed 'captain's' or office Windsor from the 1840s",
+   "opened": false
+  },
+  "slat_back": {
+   "title": "New England slat-back chair with a rush seat (museum pieces of the type)",
+   "date": "c. 1750-1830",
+   "kind": "museum pieces",
+   "what": "square posts, three slats across the back, rungs and a rush seat",
+   "opened": false
+  },
+  "boston_rocker": {
+   "title": "Boston rocking chair (museum pieces of the type)",
+   "date": "c. 1830-1880",
+   "kind": "museum pieces",
+   "what": "a spindled Windsor back with a crest, a rolled seat and rockers",
+   "opened": false
+  },
+  "terry_clock": {
+   "title": "Eli Terry's pillar-and-scroll shelf clock, and the Connecticut shelf and regulator clocks after it",
+   "date": "c. 1818 onward",
+   "kind": "museum pieces",
+   "what": "a wooden case with a dial over a glazed door, on a shelf or on the wall",
+   "opened": false
+  },
+  "fairbanks_1831": {
+   "title": "Thaddeus Fairbanks's platform scale (E. & T. Fairbanks, St. Johnsbury)",
+   "date": "1831 onward",
+   "kind": "patent and trade catalogues",
+   "what": "a low iron platform with its beam on a pillar at one end",
+   "opened": false
+  },
+  "watt_1780": {
+   "title": "James Watt's letter-copying press and the screw copying presses after it",
+   "date": "1780 onward",
+   "kind": "patent and museum pieces",
+   "what": "an iron screw press: a bed, two pillars, a platen and a bar",
+   "opened": false
+  },
+  "tousard_1809": {
+   "title": "Louis de Tousard, American Artillerist's Companion (Philadelphia), plates",
+   "date": "1809",
+   "kind": "manual plates",
+   "what": "a field gun on its two-wheeled carriage and its limber, and the gunners' implements",
+   "opened": false
+  },
+  "barracks": {
+   "title": "Fort Dearborn, the first and second forts",
+   "date": "1803-1836",
+   "kind": "histories",
+   "source": "currey_1912_story_of_old_fort_dearborn",
+   "what": "a frontier garrison's barrack rooms: bunks, a guard bed, an arms rack, mess tables; the plain forms are the army's of the period, not read off a picture of the fort",
+   "opened": false
+  },
+  "church_1833": {
+   "title": "The First Presbyterian Church of Chicago, 1833-1913",
+   "date": "1913 of 1833",
+   "kind": "history",
+   "source": "first_presbyterian_chicago_1833_1913",
+   "what": "the 1833 meeting house: plain pews and a pulpit",
+   "opened": false
+  },
+  "stable_type": {
+   "title": "Stable fittings of the type: a boarded stall partition and post, a manger and rack, a harness peg, a feed bin (Vaux 1857; Sears 1902)",
+   "date": "1850s-1900s",
+   "kind": "pattern book and catalogue",
+   "what": "the plain boarded stall, manger, bin and pegs",
+   "opened": false
+  },
+  "hearth_type": {
+   "title": "An open cooking hearth with an iron crane, andirons and a pot (museum houses of the type)",
+   "date": "c. 1700-1840",
+   "kind": "museum pieces",
+   "what": "a stone hearth, a swinging crane and a pot hung from it",
+   "opened": false
+  },
+  "box_stove_type": {
+   "title": "A cast-iron box (wood) stove on legs, with its pipe (museum pieces of the type)",
+   "date": "c. 1800-1880",
+   "kind": "museum pieces",
+   "what": "an iron fire box on four short legs with a front door and a pipe from its top",
+   "opened": false
+  },
+  "trades_type": {
+   "title": "A tradesman's and labourer's goods of the type: a slatted crate, a corded bale, a sack, a keg, a pail, a tub, a chest, a trunk, cordwood, a hand truck",
+   "date": "1800-1904",
+   "kind": "common goods",
+   "what": "the plain forms of goods and stores",
+   "opened": false
+  },
+  "textiles_type": {
+   "title": "Household textiles and paper goods of the type: rugs, mats, a floorcloth, a runner, curtains and a shade, covers and towels, prints, notices, almanacs and maps",
+   "date": "1800-1904",
+   "kind": "common goods",
+   "what": "flat cloth and paper, sized as the dressing kit sizes them; their colour and pattern are the material's, wanted",
+   "opened": false
+  },
+  "household_type": {
+   "title": "Household small wares of the type: crockery, a pitcher and basin, a kettle, a candlestick, books, a spittoon, a coal scuttle, a basket, a broom, a potted plant",
+   "date": "1800-1904",
+   "kind": "common goods",
+   "what": "the turned and stacked forms of small household things",
+   "opened": false
+  }
+ },
+ "models": {
+  "shop_counter": {
+   "family": "carcase",
+   "size": [
+    3.0,
+    0.95,
+    0.75
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 1,
+    "cols": 4,
+    "top_t": 0.04,
+    "overhang": 0.03
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books"
+  },
+  "trade_counter": {
+   "family": "carcase",
+   "size": [
+    2.4,
+    0.95,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 3,
+    "top_t": 0.05,
+    "overhang": 0.02
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "bar_cage": {
+   "family": "carcase",
+   "size": [
+    2.4,
+    2.2,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 3,
+    "top_t": 0.05,
+    "cage": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "wall_shelves": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.4,
+    0.4
+   ],
+   "params": {
+    "shelves": 6,
+    "back": true,
+    "top": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books"
+  },
+  "stock_shelves": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.1,
+    0.45
+   ],
+   "params": {
+    "shelves": 5,
+    "back": false
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books"
+  },
+  "rack": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.2,
+    0.6
+   ],
+   "params": {
+    "shelves": 4,
+    "uprights": 3
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "cellar_shelves": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.0,
+    0.5
+   ],
+   "params": {
+    "shelves": 4
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "wine_bin": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    1.8,
+    0.5
+   ],
+   "params": {
+    "shelves": 4,
+    "bins": 4,
+    "back": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "bookcase": {
+   "family": "carcase",
+   "size": [
+    2.0,
+    2.0,
+    0.4
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "upper": {
+     "frac": 0.6,
+     "depth": 0.85,
+     "shelves": 3,
+     "doors": true,
+     "role": "body"
+    },
+    "cornice": 0.06
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884"
+  },
+  "show_case": {
+   "family": "show_case",
+   "size": [
+    1.8,
+    1.0,
+    0.7
+   ],
+   "params": {
+    "legs": 0.55,
+    "turned": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "glass": {
+     "material": "glass"
+    }
+   },
+   "reference": "pattern_books"
+  },
+  "letter_case": {
+   "family": "shelving",
+   "size": [
+    1.0,
+    1.8,
+    0.4
+   ],
+   "params": {
+    "shelves": 8,
+    "uprights": 5,
+    "back": true,
+    "top": true,
+    "foot": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books"
+  },
+  "pigeon_shelf": {
+   "family": "hung",
+   "size": [
+    0.8,
+    0.3,
+    0.25
+   ],
+   "params": {
+    "style": "shelf"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "chest_of_drawers_federal": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.5
+   ],
+   "params": {
+    "legs": 0.15,
+    "rows": 4,
+    "cols": 1,
+    "top_t": 0.025,
+    "overhang": 0.02
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.2,
+      0.88,
+      0.7
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.2,
+      0.88,
+      0.7
+     ]
+    }
+   },
+   "reference": "sheraton_1793"
+  },
+  "chest_of_drawers_1900": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 4,
+    "cols": 1,
+    "overhang": 0.02
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "bureau": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 3,
+    "cols": 1,
+    "top_t": 0.03,
+    "splash": 0.0
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "wants": "marble"
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "sideboard_federal": {
+   "family": "carcase",
+   "size": [
+    1.6,
+    1.0,
+    0.55
+   ],
+   "params": {
+    "legs": 0.3,
+    "turned": false,
+    "rows": 2,
+    "cols": 3,
+    "top_t": 0.025
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "sheraton_1793"
+  },
+  "sideboard_1871": {
+   "family": "carcase",
+   "size": [
+    1.6,
+    1.0,
+    0.55
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 3,
+    "gallery": 0.25
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "sideboard_1900": {
+   "family": "carcase",
+   "size": [
+    1.6,
+    1.0,
+    0.55
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 3,
+    "gallery": 0.3
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "eastlake_1872"
+  },
+  "dresser": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    2.0,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 2,
+    "upper": {
+     "frac": 0.55,
+     "depth": 0.45,
+     "shelves": 3
+    },
+    "cornice": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869"
+  },
+  "cabinet": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.6,
+    0.45
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 2,
+    "cornice": 0.06
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "eastlake_1872"
+  },
+  "wardrobe": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    2.1,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "cornice": 0.08
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "pantry_cupboards": {
+   "family": "carcase",
+   "size": [
+    2.0,
+    2.2,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 1,
+    "cols": 3,
+    "upper": {
+     "frac": 0.5,
+     "depth": 0.6,
+     "shelves": 2,
+     "doors": true
+    }
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "toy_cupboard": {
+   "family": "carcase",
+   "size": [
+    0.9,
+    1.2,
+    0.4
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 2,
+    "cols": 1
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      1.25,
+      1.2,
+      1.1
+     ]
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "ice_box": {
+   "family": "carcase",
+   "size": [
+    0.9,
+    1.4,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 2,
+    "cols": 2,
+    "top_t": 0.04
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "washstand_plain": {
+   "family": "carcase",
+   "size": [
+    0.8,
+    0.8,
+    0.45
+   ],
+   "params": {
+    "legs": 0.5,
+    "rows": 1,
+    "cols": 1,
+    "splash": 0.12,
+    "top_t": 0.025
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869"
+  },
+  "washstand_1871": {
+   "family": "carcase",
+   "size": [
+    0.8,
+    0.8,
+    0.45
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 2,
+    "cols": 1,
+    "splash": 0.18
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "wants": "marble"
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "washstand_1900": {
+   "family": "carcase",
+   "size": [
+    0.8,
+    0.8,
+    0.45
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 2,
+    "cols": 2,
+    "splash": 0.2
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "sink_bench": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    0.85,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 2,
+    "sink": true,
+    "splash": 0.15
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    },
+    "fitting": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "beecher_1869"
+  },
+  "plate_warmer": {
+   "family": "carcase",
+   "size": [
+    0.8,
+    1.0,
+    0.5
+   ],
+   "params": {
+    "legs": 0.15,
+    "rows": 2,
+    "cols": 1
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron"
+    },
+    "top": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "desk_slant": {
+   "family": "carcase",
+   "size": [
+    1.1,
+    1.1,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 3,
+    "cols": 1,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "sheraton_1793"
+  },
+  "standing_desk": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    1.2,
+    0.7
+   ],
+   "params": {
+    "legs": 0.75,
+    "turned": false,
+    "rows": 0,
+    "cols": 0,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "pattern_books"
+  },
+  "pulpit": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.8
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "church_1833"
+  },
+  "master_desk": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "params": {
+    "legs": 0.55,
+    "rows": 0,
+    "cols": 0,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "chappell"
+  },
+  "office_desk": {
+   "family": "carcase",
+   "size": [
+    1.4,
+    0.76,
+    0.8
+   ],
+   "params": {
+    "plinth": 0.05,
+    "rows": 3,
+    "cols": 2,
+    "top_t": 0.03,
+    "overhang": 0.03
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "pattern_books",
+   "note": "a pedestal desk drawn as one case with its drawers across the front; the knee hole is not cut"
+  },
+  "desk_plain": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "params": {
+    "legs": "square",
+    "drawer": true,
+    "leg_t": 0.05
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "safe": {
+   "family": "machine",
+   "size": [
+    0.8,
+    1.3,
+    0.8
+   ],
+   "params": {
+    "style": "safe"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.55,
+      0.6,
+      0.5
+     ]
+    },
+    "metal": {
+     "wants": "brass"
+    }
+   },
+   "reference": "pattern_books",
+   "note": "a fire-proof safe of the Herring or Diebold kind, painted; its maker is not read off a picture"
+  },
+  "strongbox": {
+   "family": "chest",
+   "size": [
+    0.6,
+    0.4,
+    0.45
+   ],
+   "params": {
+    "straps": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "letter_press": {
+   "family": "machine",
+   "size": [
+    0.6,
+    1.0,
+    0.5
+   ],
+   "params": {
+    "style": "press"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "watt_1780"
+  },
+  "chest": {
+   "family": "chest",
+   "size": [
+    1.0,
+    0.6,
+    0.5
+   ],
+   "params": {
+    "feet": 0.06,
+    "straps": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "waubun_1856"
+  },
+  "trunk": {
+   "family": "chest",
+   "size": [
+    0.9,
+    0.6,
+    0.5
+   ],
+   "params": {
+    "dome": true,
+    "straps": true
+   },
+   "materials": {
+    "body": {
+     "wants": "leather"
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "piano": {
+   "family": "piano",
+   "size": [
+    1.5,
+    1.3,
+    0.65
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.7,
+      0.58,
+      0.52
+     ]
+    },
+    "keys": {
+     "wants": "felt"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "whatnot": {
+   "family": "stand",
+   "size": [
+    0.6,
+    1.5,
+    0.4
+   ],
+   "params": {
+    "style": "whatnot",
+    "shelves": 4
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "hat_stand": {
+   "family": "stand",
+   "size": [
+    0.5,
+    1.9,
+    0.5
+   ],
+   "params": {
+    "style": "hat"
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "umbrella_stand": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.7,
+    0.35
+   ],
+   "params": {
+    "profile": "umbrella",
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "table_plain": {
+   "family": "table",
+   "size": [
+    1.2,
+    0.75,
+    0.8
+   ],
+   "params": {
+    "legs": "square",
+    "stretcher": true
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "waubun_1856"
+  },
+  "table_1900": {
+   "family": "table",
+   "size": [
+    1.2,
+    0.75,
+    0.8
+   ],
+   "params": {
+    "legs": "turned",
+    "drawer": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "long_table": {
+   "family": "table",
+   "size": [
+    3.0,
+    0.75,
+    0.9
+   ],
+   "params": {
+    "legs": "trestle"
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "mess_table": {
+   "family": "table",
+   "size": [
+    2.4,
+    0.75,
+    0.8
+   ],
+   "params": {
+    "legs": "trestle"
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "barracks"
+  },
+  "tavern_table": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.75,
+    0.8
+   ],
+   "params": {
+    "legs": "splayed",
+    "stretcher": true
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      0.7,
+      0.55,
+      0.45
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "work_table": {
+   "family": "table",
+   "size": [
+    2.0,
+    0.76,
+    0.9
+   ],
+   "params": {
+    "legs": "square",
+    "shelf": true,
+    "leg_t": 0.07
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "kitchen_table": {
+   "family": "table",
+   "size": [
+    1.4,
+    0.75,
+    0.8
+   ],
+   "params": {
+    "legs": "turned",
+    "drawer": true
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869"
+  },
+  "deal_table": {
+   "family": "table",
+   "size": [
+    2.0,
+    0.75,
+    0.9
+   ],
+   "params": {
+    "legs": "square",
+    "stretcher": true
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "workbench": {
+   "family": "table",
+   "size": [
+    2.4,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "legs": "square",
+    "leg_t": 0.09,
+    "top_t": 0.07,
+    "overhang": 0.08,
+    "apron": 0.0,
+    "stretcher": true,
+    "vise": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "dining_table_1835": {
+   "family": "table",
+   "size": [
+    1.8,
+    0.75,
+    1.1
+   ],
+   "params": {
+    "legs": "turned"
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "hall_1840"
+  },
+  "dining_table_1871": {
+   "family": "table",
+   "size": [
+    1.8,
+    0.75,
+    1.1
+   ],
+   "params": {
+    "legs": "turned",
+    "leg_t": 0.08
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "dining_table_1900": {
+   "family": "table",
+   "size": [
+    1.8,
+    0.75,
+    1.1
+   ],
+   "params": {
+    "legs": "pedestal",
+    "feet": 4
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "center_table": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.75,
+    1.0
+   ],
+   "params": {
+    "legs": "pedestal",
+    "round": true,
+    "feet": 4
+   },
+   "materials": {
+    "top": {
+     "wants": "marble"
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "library_table": {
+   "family": "table",
+   "size": [
+    1.6,
+    0.76,
+    0.9
+   ],
+   "params": {
+    "legs": "turned",
+    "leg_t": 0.09,
+    "drawer": true,
+    "stretcher": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884"
+  },
+  "hall_table": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "params": {
+    "legs": "turned",
+    "drawer": true,
+    "shelf": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "eastlake_1872"
+  },
+  "console_table": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.8,
+    0.4
+   ],
+   "params": {
+    "legs": "turned",
+    "shelf": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884"
+  },
+  "sewing_table": {
+   "family": "table",
+   "size": [
+    0.6,
+    0.75,
+    0.45
+   ],
+   "params": {
+    "legs": "turned",
+    "drawer": true,
+    "apron": 0.16
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "writing_shelf": {
+   "family": "table",
+   "size": [
+    2.0,
+    0.75,
+    0.45
+   ],
+   "params": {
+    "legs": "square",
+    "apron": 0.0,
+    "leg_t": 0.05,
+    "overhang": 0.02
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "chappell"
+  },
+  "chair_slat_back": {
+   "family": "chair",
+   "size": [
+    0.45,
+    0.9,
+    0.45
+   ],
+   "params": {
+    "style": "ladderback",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.7,
+      1.5,
+      1.22
+     ]
+    },
+    "seat": {
+     "wants": "rush"
+    }
+   },
+   "reference": "slat_back"
+  },
+  "chair_windsor": {
+   "family": "chair",
+   "size": [
+    0.45,
+    0.9,
+    0.45
+   ],
+   "params": {
+    "style": "windsor",
+    "seat_h": 0.45
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      0.45,
+      0.6,
+      0.42
+     ]
+    },
+    "seat": {
+     "material": "pine_boards",
+     "tint": [
+      0.45,
+      0.6,
+      0.42
+     ]
+    }
+   },
+   "reference": "windsor"
+  },
+  "chair_bentwood": {
+   "family": "chair",
+   "size": [
+    0.45,
+    0.9,
+    0.45
+   ],
+   "params": {
+    "style": "bentwood",
+    "seat_h": 0.46
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "reference": "thonet_14"
+  },
+  "chair_pressed_back": {
+   "family": "chair",
+   "size": [
+    0.45,
+    0.9,
+    0.45
+   ],
+   "params": {
+    "style": "pressed",
+    "seat_h": 0.45
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "office_chair": {
+   "family": "chair",
+   "size": [
+    0.5,
+    0.9,
+    0.5
+   ],
+   "params": {
+    "style": "windsor_low",
+    "seat_h": 0.45
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "windsor"
+  },
+  "dining_chair_1900": {
+   "family": "chair",
+   "size": [
+    0.5,
+    1.0,
+    0.5
+   ],
+   "params": {
+    "style": "pressed",
+    "seat_h": 0.46
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "hall_chair": {
+   "family": "chair",
+   "size": [
+    0.5,
+    1.0,
+    0.5
+   ],
+   "params": {
+    "style": "hall",
+    "seat_h": 0.45
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "parlor_chair": {
+   "family": "chair",
+   "size": [
+    0.6,
+    0.95,
+    0.6
+   ],
+   "params": {
+    "style": "parlour",
+    "seat_h": 0.44,
+    "upholstered": true
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "nurse_chair": {
+   "family": "chair",
+   "size": [
+    0.6,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "parlour",
+    "seat_h": 0.38,
+    "upholstered": true
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery",
+     "colour": [
+      0.55,
+      0.45,
+      0.35
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "rocking_chair": {
+   "family": "chair",
+   "size": [
+    0.6,
+    1.0,
+    0.9
+   ],
+   "params": {
+    "style": "rocker",
+    "seat_h": 0.42,
+    "arms": true,
+    "spindles": 7
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      0.32,
+      0.25,
+      0.2
+     ]
+    },
+    "seat": {
+     "material": "pine_boards",
+     "tint": [
+      0.32,
+      0.25,
+      0.2
+     ]
+    }
+   },
+   "reference": "boston_rocker"
+  },
+  "leather_chair": {
+   "family": "chair",
+   "size": [
+    0.8,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "club",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather"
+    }
+   },
+   "reference": "artistic_houses_1884"
+  },
+  "easy_chair": {
+   "family": "chair",
+   "size": [
+    0.8,
+    0.95,
+    0.8
+   ],
+   "params": {
+    "style": "easy",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "seat": {
+     "wants": "upholstery",
+     "colour": [
+      0.4,
+      0.38,
+      0.25
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "high_stool": {
+   "family": "stool",
+   "size": [
+    0.4,
+    0.75,
+    0.4
+   ],
+   "params": {},
+   "materials": {
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "bench": {
+   "family": "seat",
+   "size": [
+    1.5,
+    0.45,
+    0.4
+   ],
+   "params": {
+    "style": "bench"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "school_bench": {
+   "family": "seat",
+   "size": [
+    2.0,
+    0.45,
+    0.4
+   ],
+   "params": {
+    "style": "school"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "chappell"
+  },
+  "settle": {
+   "family": "seat",
+   "size": [
+    1.5,
+    1.2,
+    0.5
+   ],
+   "params": {
+    "style": "settle"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "waubun_1856"
+  },
+  "hall_settle": {
+   "family": "seat",
+   "size": [
+    1.6,
+    1.2,
+    0.6
+   ],
+   "params": {
+    "style": "settle"
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884"
+  },
+  "pew": {
+   "family": "seat",
+   "size": [
+    2.4,
+    0.9,
+    0.5
+   ],
+   "params": {
+    "style": "pew"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "church_1833"
+  },
+  "settee": {
+   "family": "seat",
+   "size": [
+    1.5,
+    0.95,
+    0.7
+   ],
+   "params": {
+    "style": "settee",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "sofa": {
+   "family": "seat",
+   "size": [
+    1.9,
+    0.95,
+    0.8
+   ],
+   "params": {
+    "style": "sofa",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "hall_1840"
+  },
+  "bed_high_post": {
+   "family": "bed",
+   "size": [
+    1.4,
+    1.2,
+    1.95
+   ],
+   "params": {
+    "style": "post",
+    "rail_h": 0.45,
+    "mattress": 0.25
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.7,
+      1.5,
+      1.22
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sheraton_1793"
+  },
+  "bed_high_headboard": {
+   "family": "bed",
+   "size": [
+    1.4,
+    1.9,
+    1.95
+   ],
+   "params": {
+    "style": "headboard",
+    "rail_h": 0.4
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "bed_panel_oak": {
+   "family": "bed",
+   "size": [
+    1.4,
+    1.5,
+    1.95
+   ],
+   "params": {
+    "style": "panel",
+    "rail_h": 0.4
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "iron_bedstead": {
+   "family": "bed",
+   "size": [
+    1.0,
+    1.0,
+    1.95
+   ],
+   "params": {
+    "style": "iron",
+    "rail_h": 0.4
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron",
+     "tint": [
+      1.15,
+      1.15,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "cot": {
+   "family": "bed",
+   "size": [
+    0.8,
+    0.45,
+    1.9
+   ],
+   "params": {
+    "style": "cot",
+    "rail_h": 0.35,
+    "mattress": 0.08,
+    "pillow": false
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    },
+    "cloth": {
+     "wants": "canvas"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "bunk": {
+   "family": "bed",
+   "size": [
+    0.8,
+    0.5,
+    1.9
+   ],
+   "params": {
+    "style": "cot",
+    "rail_h": 0.4,
+    "mattress": 0.08
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "barracks"
+  },
+  "double_bunk": {
+   "family": "bed",
+   "size": [
+    1.0,
+    1.6,
+    1.9
+   ],
+   "params": {
+    "style": "double_bunk",
+    "rail_h": 0.35,
+    "mattress": 0.08
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "barracks"
+  },
+  "guard_bed": {
+   "family": "bed",
+   "size": [
+    2.0,
+    0.6,
+    1.8
+   ],
+   "params": {
+    "style": "guard"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "barracks"
+  },
+  "straw_tick": {
+   "family": "bed",
+   "size": [
+    1.0,
+    0.2,
+    1.9
+   ],
+   "params": {
+    "style": "tick"
+   },
+   "materials": {
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "waubun_1856"
+  },
+  "crib": {
+   "family": "bed",
+   "size": [
+    0.7,
+    1.0,
+    1.3
+   ],
+   "params": {
+    "style": "crib",
+    "rail_h": 0.45,
+    "mattress": 0.1
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron",
+     "tint": [
+      1.15,
+      1.15,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "box_stove": {
+   "family": "stove",
+   "size": [
+    0.65,
+    0.9,
+    0.65
+   ],
+   "params": {
+    "style": "box",
+    "legs": 0.18,
+    "pipe": 1.2
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "plate": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "box_stove_type"
+  },
+  "stove_1835": {
+   "family": "stove",
+   "size": [
+    0.65,
+    0.9,
+    0.65
+   ],
+   "params": {
+    "style": "box",
+    "legs": 0.18,
+    "pipe": 1.2
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "ordinance_1833"
+  },
+  "parlor_stove": {
+   "family": "stove",
+   "size": [
+    0.6,
+    1.2,
+    0.6
+   ],
+   "params": {
+    "style": "parlour",
+    "legs": 0.12,
+    "pipe": 1.0,
+    "hearth_plate": true
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "plate": {
+     "material": "cast_iron",
+     "tint": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    }
+   },
+   "reference": "beecher_1869"
+  },
+  "cook_stove": {
+   "family": "stove",
+   "size": [
+    1.1,
+    0.85,
+    0.7
+   ],
+   "params": {
+    "style": "cook",
+    "legs": 0.2,
+    "pipe": 1.1
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "beecher_1869"
+  },
+  "coal_range": {
+   "family": "stove",
+   "size": [
+    1.4,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "range",
+    "pipe": 0.9
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "laundry_stove": {
+   "family": "stove",
+   "size": [
+    0.8,
+    0.8,
+    0.6
+   ],
+   "params": {
+    "style": "laundry",
+    "legs": 0.1,
+    "pipe": 1.0
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "furnace_brick": {
+   "family": "stove",
+   "size": [
+    1.2,
+    1.5,
+    1.2
+   ],
+   "params": {
+    "style": "furnace",
+    "pipe": 0
+   },
+   "materials": {
+    "iron": {
+     "material": "brick"
+    }
+   },
+   "reference": "beecher_1869",
+   "note": "a brick-set hot-air furnace: its casing drawn in brick, its ducts in the same class"
+  },
+  "furnace_1904": {
+   "family": "stove",
+   "size": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "params": {
+    "style": "furnace_round",
+    "pipe": 0
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "hearth": {
+   "family": "fireplace",
+   "size": [
+    1.8,
+    0.5,
+    0.6
+   ],
+   "params": {
+    "style": "hearth"
+   },
+   "materials": {
+    "masonry": {
+     "wants": "stone"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "hearth_type"
+  },
+  "fireplace": {
+   "family": "fireplace",
+   "size": [
+    1.5,
+    1.3,
+    0.45
+   ],
+   "params": {
+    "style": "mantel",
+    "grate": false
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "trim": {
+     "material": "pine_boards",
+     "tint": [
+      1.3,
+      1.3,
+      1.25
+     ]
+    }
+   },
+   "reference": "clarke_house"
+  },
+  "mantel_fireplace": {
+   "family": "fireplace",
+   "size": [
+    1.6,
+    1.4,
+    0.5
+   ],
+   "params": {
+    "style": "tile",
+    "overmantel": true,
+    "grate": true
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "trim": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "tile": {
+     "wants": "tile"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884"
+  },
+  "forge": {
+   "family": "fireplace",
+   "size": [
+    1.2,
+    0.9,
+    1.0
+   ],
+   "params": {
+    "style": "forge"
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "copper": {
+   "family": "fireplace",
+   "size": [
+    1.0,
+    0.9,
+    1.0
+   ],
+   "params": {
+    "style": "copper"
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "metal": {
+     "wants": "copper"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "fire_guard": {
+   "family": "screen",
+   "size": [
+    1.0,
+    0.8,
+    0.3
+   ],
+   "params": {},
+   "materials": {
+    "frame": {
+     "wants": "brass"
+    },
+    "mesh": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "barrel": {
+   "family": "vessel",
+   "size": [
+    0.6,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "profile": "barrel",
+    "hoops": [
+     0.08,
+     0.28,
+     0.72,
+     0.92
+    ],
+    "seg": 10
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    }
+   },
+   "reference": "carbutt_lake",
+   "note": "a dry barrel (flour, crackers, nails) bound with split wooden hoops, as most were; the keg and tub are iron-hooped"
+  },
+  "keg": {
+   "family": "vessel",
+   "size": [
+    0.45,
+    0.6,
+    0.45
+   ],
+   "params": {
+    "profile": "keg",
+    "hoops": [
+     0.12,
+     0.88
+    ],
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "carbutt_lake"
+  },
+  "powder_keg": {
+   "family": "vessel",
+   "size": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "params": {
+    "profile": "keg",
+    "hoops": [
+     0.12,
+     0.5,
+     0.88
+    ],
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    }
+   },
+   "reference": "tousard_1809",
+   "note": "a powder keg is hooped in wood, not iron, against the spark"
+  },
+  "tub": {
+   "family": "vessel",
+   "size": [
+    0.7,
+    0.5,
+    0.7
+   ],
+   "params": {
+    "profile": "tub",
+    "hoops": [
+     0.15,
+     0.85
+    ],
+    "seg": 10
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "pail": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "params": {
+    "profile": "pail",
+    "hoops": [
+     0.2,
+     0.8
+    ],
+    "bail": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "water_pail": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "params": {
+    "profile": "pail",
+    "hoops": [
+     0.2,
+     0.8
+    ],
+    "bail": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.5,
+      1.05,
+      0.8
+     ]
+    },
+    "band": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "crate": {
+   "family": "crate",
+   "size": [
+    0.9,
+    0.6,
+    0.6
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "carbutt_lake"
+  },
+  "bale": {
+   "family": "bale",
+   "size": [
+    1.0,
+    0.6,
+    0.6
+   ],
+   "params": {},
+   "materials": {
+    "cloth": {
+     "wants": "canvas"
+    },
+    "band": {
+     "wants": "rope"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "stored_goods": {
+   "family": "pile",
+   "size": [
+    1.2,
+    0.8,
+    0.6
+   ],
+   "params": {
+    "style": "goods"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "keg": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "hemp_sacking"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "woodpile": {
+   "family": "pile",
+   "size": [
+    2.0,
+    1.0,
+    0.6
+   ],
+   "params": {
+    "style": "logs"
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "stock_pile": {
+   "family": "pile",
+   "size": [
+    2.0,
+    0.8,
+    1.0
+   ],
+   "params": {
+    "style": "boards"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "skids": {
+   "family": "pile",
+   "size": [
+    3.0,
+    0.15,
+    0.3
+   ],
+   "params": {
+    "style": "skids"
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "hay": {
+   "family": "pile",
+   "size": [
+    3.0,
+    1.5,
+    2.0
+   ],
+   "params": {
+    "style": "mound"
+   },
+   "materials": {
+    "body": {
+     "wants": "hay"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "straw": {
+   "family": "pile",
+   "size": [
+    2.0,
+    1.2,
+    1.5
+   ],
+   "params": {
+    "style": "mound"
+   },
+   "materials": {
+    "body": {
+     "wants": "straw"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "coal_bin": {
+   "family": "stable",
+   "size": [
+    1.5,
+    1.0,
+    1.2
+   ],
+   "params": {
+    "style": "bin"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "wood_box": {
+   "family": "chest",
+   "size": [
+    0.8,
+    0.6,
+    0.5
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869"
+  },
+  "hand_truck": {
+   "family": "wheeled",
+   "size": [
+    0.5,
+    1.2,
+    0.4
+   ],
+   "params": {
+    "style": "truck"
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "platform_scale": {
+   "family": "machine",
+   "size": [
+    0.9,
+    1.0,
+    1.2
+   ],
+   "params": {
+    "style": "platform_scale"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.45,
+      0.5,
+      0.42
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "fairbanks_1831"
+  },
+  "scales": {
+   "family": "machine",
+   "size": [
+    0.5,
+    0.9,
+    0.4
+   ],
+   "params": {
+    "style": "scales"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "metal": {
+     "wants": "brass"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "horse_stall": {
+   "family": "stable",
+   "size": [
+    1.6,
+    1.4,
+    2.8
+   ],
+   "params": {
+    "style": "stall"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "manger": {
+   "family": "stable",
+   "size": [
+    1.2,
+    1.0,
+    0.5
+   ],
+   "params": {
+    "style": "manger"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "water_trough": {
+   "family": "stable",
+   "size": [
+    1.5,
+    0.6,
+    0.5
+   ],
+   "params": {
+    "style": "trough"
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "feed_bin": {
+   "family": "stable",
+   "size": [
+    1.2,
+    1.0,
+    0.8
+   ],
+   "params": {
+    "style": "bin"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "oat_bin": {
+   "family": "stable",
+   "size": [
+    1.2,
+    1.0,
+    0.7
+   ],
+   "params": {
+    "style": "bin"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "feed_box": {
+   "family": "chest",
+   "size": [
+    0.8,
+    0.6,
+    0.5
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "saddle_rack": {
+   "family": "stable",
+   "size": [
+    0.5,
+    1.0,
+    0.7
+   ],
+   "params": {
+    "style": "saddle_rack"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "carriage": {
+   "family": "wheeled",
+   "size": [
+    1.7,
+    1.8,
+    3.6
+   ],
+   "params": {
+    "style": "carriage"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.45,
+      0.42,
+      0.42
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "note": "a top buggy of the kind the 1902 catalogue sells, standing without its horse"
+  },
+  "arms_rack": {
+   "family": "shelving",
+   "size": [
+    1.5,
+    1.8,
+    0.4
+   ],
+   "params": {
+    "shelves": 2,
+    "uprights": 6,
+    "back": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "barracks"
+  },
+  "field_piece": {
+   "family": "wheeled",
+   "size": [
+    1.6,
+    1.2,
+    3.0
+   ],
+   "params": {
+    "style": "gun"
+   },
+   "materials": {
+    "iron": {
+     "material": "grained_wood",
+     "tint": [
+      0.6,
+      0.65,
+      0.55
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.6,
+      0.65,
+      0.55
+     ]
+    },
+    "metal": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "tousard_1809",
+   "note": "the carriage and wheels painted olive as the army's were; the tube iron (a brass tube would want brass)"
+  },
+  "limber": {
+   "family": "wheeled",
+   "size": [
+    1.4,
+    1.1,
+    2.0
+   ],
+   "params": {
+    "style": "limber"
+   },
+   "materials": {
+    "iron": {
+     "material": "grained_wood",
+     "tint": [
+      0.6,
+      0.65,
+      0.55
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.6,
+      0.65,
+      0.55
+     ]
+    }
+   },
+   "reference": "tousard_1809"
+  },
+  "stair_rail": {
+   "family": "hung",
+   "size": [
+    1.5,
+    0.9,
+    0.08
+   ],
+   "params": {
+    "style": "rail"
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "clarke_house"
+  },
+  "name_board": {
+   "family": "hung",
+   "size": [
+    0.8,
+    0.5,
+    0.05
+   ],
+   "params": {
+    "style": "board"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "paint": {
+     "material": "pine_boards",
+     "tint": [
+      0.25,
+      0.3,
+      0.28
+     ]
+    }
+   },
+   "reference": "carbutt_lake"
+  },
+  "peg_rail": {
+   "family": "hung",
+   "size": [
+    1.2,
+    0.15,
+    0.1
+   ],
+   "params": {
+    "style": "pegs"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "pegs": {
+   "family": "hung",
+   "size": [
+    1.5,
+    0.4,
+    0.2
+   ],
+   "params": {
+    "style": "shelf_pegs"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "waubun_1856"
+  },
+  "harness_pegs": {
+   "family": "hung",
+   "size": [
+    1.2,
+    0.6,
+    0.1
+   ],
+   "params": {
+    "style": "pegs"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "saddle_peg": {
+   "family": "hung",
+   "size": [
+    0.5,
+    0.3,
+    0.2
+   ],
+   "params": {
+    "style": "peg"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "tool_rack": {
+   "family": "hung",
+   "size": [
+    1.5,
+    0.8,
+    0.1
+   ],
+   "params": {
+    "style": "tools"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "implements": {
+   "family": "hung",
+   "size": [
+    1.5,
+    1.0,
+    0.1
+   ],
+   "params": {
+    "style": "tools"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "tousard_1809"
+  },
+  "hay_rack": {
+   "family": "hung",
+   "size": [
+    1.0,
+    0.6,
+    0.2
+   ],
+   "params": {
+    "style": "hay_rack"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "stable_type"
+  },
+  "hay_chute": {
+   "family": "hung",
+   "size": [
+    0.8,
+    0.3,
+    0.1
+   ],
+   "params": {
+    "style": "chute"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type"
+  },
+  "loophole": {
+   "family": "hung",
+   "size": [
+    0.3,
+    0.3,
+    0.05
+   ],
+   "params": {
+    "style": "loophole"
+   },
+   "materials": {
+    "dark": {
+     "wants": "shadow"
+    }
+   },
+   "reference": "barracks"
+  },
+  "hoist_tackle": {
+   "family": "hung",
+   "size": [
+    0.6,
+    0.8,
+    0.1
+   ],
+   "params": {
+    "style": "tackle"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "rope": {
+     "wants": "rope"
+    },
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "pitchfork": {
+   "family": "hung",
+   "size": [
+    0.3,
+    1.6,
+    0.1
+   ],
+   "params": {
+    "style": "fork"
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "stable_type"
+  },
+  "drying_line": {
+   "family": "hung",
+   "size": [
+    2.0,
+    0.05,
+    0.05
+   ],
+   "params": {
+    "style": "line"
+   },
+   "materials": {
+    "body": {
+     "wants": "rope"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "drying_rack": {
+   "family": "shelving",
+   "size": [
+    1.5,
+    1.6,
+    0.5
+   ],
+   "params": {
+    "shelves": 4,
+    "uprights": 2,
+    "foot": 0.3
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "mangle": {
+   "family": "machine",
+   "size": [
+    1.2,
+    1.2,
+    0.7
+   ],
+   "params": {
+    "style": "mangle"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.7,
+      1.5,
+      1.22
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "bath": {
+   "family": "fixture",
+   "size": [
+    1.7,
+    0.6,
+    0.75
+   ],
+   "params": {
+    "style": "bath"
+   },
+   "materials": {
+    "body": {
+     "wants": "porcelain"
+    },
+    "well": {
+     "wants": "porcelain",
+     "colour": [
+      0.97,
+      0.97,
+      0.95
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "washbasin": {
+   "family": "fixture",
+   "size": [
+    0.6,
+    0.85,
+    0.45
+   ],
+   "params": {
+    "style": "basin"
+   },
+   "materials": {
+    "body": {
+     "wants": "marble"
+    },
+    "well": {
+     "wants": "porcelain"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "water_closet": {
+   "family": "fixture",
+   "size": [
+    0.5,
+    0.8,
+    0.7
+   ],
+   "params": {
+    "style": "closet"
+   },
+   "materials": {
+    "body": {
+     "wants": "porcelain"
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "tank": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "kitchen_sink": {
+   "family": "fixture",
+   "size": [
+    1.0,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "sink"
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron"
+    },
+    "body": {
+     "material": "cast_iron"
+    },
+    "well": {
+     "material": "cast_iron",
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "pantry_sink": {
+   "family": "fixture",
+   "size": [
+    1.0,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "sink"
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "well": {
+     "wants": "copper"
+    },
+    "iron": {
+     "wants": "brass"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "set_tubs": {
+   "family": "fixture",
+   "size": [
+    1.8,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "tubs"
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron"
+    },
+    "body": {
+     "wants": "soapstone"
+    },
+    "well": {
+     "wants": "soapstone",
+     "colour": [
+      0.42,
+      0.44,
+      0.42
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "floor_drain": {
+   "family": "flat",
+   "size": [
+    0.4,
+    0.0,
+    0.4
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "flat_cloth": {
+   "family": "flat",
+   "size": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "wants": "wool_ingrain"
+    }
+   },
+   "reference": "textiles_type",
+   "note": "every rug, mat, runner and floorcloth: one rectangle lying on the floor, sized and coloured by its kind"
+  },
+  "flat_wear": {
+   "family": "flat",
+   "size": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      0.7,
+      0.68,
+      0.64
+     ]
+    }
+   },
+   "reference": "textiles_type",
+   "note": "worn boards, scuffs and stains: the floor's own boards, darkened, lying a few millimetres over it"
+  },
+  "soot_stain": {
+   "family": "sheet",
+   "size": [
+    0.8,
+    0.9,
+    0.01
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "lime_plaster",
+     "tint": [
+      0.45,
+      0.43,
+      0.4
+     ]
+    }
+   },
+   "reference": "household_type"
+  },
+  "sheet": {
+   "family": "sheet",
+   "size": [
+    1.0,
+    1.0,
+    0.01
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "wants": "paper_print"
+    }
+   },
+   "reference": "textiles_type",
+   "note": "a notice, an almanac, a printed text: one sheet on the wall"
+  },
+  "map_rollers": {
+   "family": "sheet",
+   "size": [
+    1.1,
+    0.85,
+    0.02
+   ],
+   "params": {
+    "rollers": true
+   },
+   "materials": {
+    "body": {
+     "wants": "paper_print",
+     "colour": [
+      0.84,
+      0.8,
+      0.62
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "reference": "textiles_type",
+   "note": "a wall map or school map on its rollers"
+  },
+  "framed": {
+   "family": "framed",
+   "size": [
+    0.5,
+    0.6,
+    0.03
+   ],
+   "params": {
+    "frame": 0.04
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "face": {
+     "wants": "paper_print",
+     "colour": [
+      0.72,
+      0.68,
+      0.58
+     ]
+    }
+   },
+   "reference": "textiles_type",
+   "note": "a framed print, sampler or looking glass"
+  },
+  "wall_clock": {
+   "family": "clock",
+   "size": [
+    0.4,
+    0.65,
+    0.12
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "face": {
+     "material": "pine_boards",
+     "tint": [
+      1.45,
+      1.45,
+      1.4
+     ]
+    }
+   },
+   "reference": "terry_clock"
+  },
+  "shelf_clock": {
+   "family": "clock",
+   "size": [
+    0.3,
+    0.45,
+    0.12
+   ],
+   "params": {
+    "shelf": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "face": {
+     "material": "pine_boards",
+     "tint": [
+      1.45,
+      1.45,
+      1.4
+     ]
+    }
+   },
+   "reference": "terry_clock"
+  },
+  "plate_rack": {
+   "family": "hung",
+   "size": [
+    0.9,
+    0.5,
+    0.12
+   ],
+   "params": {
+    "style": "shelf"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869"
+  },
+  "hanging_cloth": {
+   "family": "curtain",
+   "size": [
+    0.5,
+    0.9,
+    0.1
+   ],
+   "params": {
+    "style": "hanging",
+    "peg": false
+   },
+   "materials": {
+    "body": {
+     "wants": "wool_broadcloth"
+    },
+    "rail": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "textiles_type",
+   "note": "a coat, a blanket or a bridle hung from a peg"
+  },
+  "towel_rail": {
+   "family": "curtain",
+   "size": [
+    0.6,
+    0.5,
+    0.06
+   ],
+   "params": {
+    "style": "hanging",
+    "rail": true
+   },
+   "materials": {
+    "body": {
+     "wants": "linen"
+    },
+    "rail": {
+     "material": "grained_wood",
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "reference": "textiles_type"
+  },
+  "curtains": {
+   "family": "curtain",
+   "size": [
+    0.3,
+    2.0,
+    0.06
+   ],
+   "params": {
+    "style": "folds",
+    "folds": 3
+   },
+   "materials": {
+    "body": {
+     "wants": "cotton_muslin"
+    }
+   },
+   "reference": "textiles_type"
+  },
+  "window_shade": {
+   "family": "curtain",
+   "size": [
+    1.0,
+    2.0,
+    0.04
+   ],
+   "params": {
+    "style": "shade",
+    "drawn": 0.3
+   },
+   "materials": {
+    "body": {
+     "wants": "linen"
+    },
+    "rail": {
+     "wants": "linen",
+     "colour": [
+      0.7,
+      0.66,
+      0.55
+     ]
+    }
+   },
+   "reference": "textiles_type"
+  },
+  "drape": {
+   "family": "drape",
+   "size": [
+    1.0,
+    0.01,
+    1.0
+   ],
+   "params": {
+    "drop": 0.18
+   },
+   "materials": {
+    "body": {
+     "wants": "wool_ingrain"
+    }
+   },
+   "reference": "textiles_type",
+   "scale": "xz",
+   "note": "a cover on a table, a coverlet or blanket on a bed, a towel, sacking over goods"
+  },
+  "books": {
+   "family": "stack",
+   "size": [
+    0.35,
+    0.25,
+    0.22
+   ],
+   "params": {
+    "n": 6
+   },
+   "materials": {
+    "body": {
+     "wants": "leather",
+     "colour": [
+      0.4,
+      0.22,
+      0.15
+     ]
+    }
+   },
+   "reference": "household_type"
+  },
+  "ledger": {
+   "family": "stack",
+   "size": [
+    0.45,
+    0.1,
+    0.35
+   ],
+   "params": {
+    "n": 2,
+    "lay": true
+   },
+   "materials": {
+    "body": {
+     "wants": "paper_print",
+     "colour": [
+      0.3,
+      0.18,
+      0.14
+     ]
+    }
+   },
+   "reference": "household_type",
+   "note": "a ledger's bound paper; the dressing kit wants paper print for it"
+  },
+  "slates": {
+   "family": "stack",
+   "size": [
+    0.5,
+    0.03,
+    0.25
+   ],
+   "params": {
+    "n": 3,
+    "lay": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      0.55,
+      0.52,
+      0.5
+     ]
+    }
+   },
+   "reference": "chappell",
+   "note": "school slates in their pine frames, stacked; the slate itself would want slate"
+  },
+  "goods_row": {
+   "family": "stack",
+   "size": [
+    0.8,
+    0.3,
+    0.3
+   ],
+   "params": {
+    "n": 5
+   },
+   "materials": {
+    "body": {
+     "wants": "paper_print",
+     "colour": [
+      0.7,
+      0.6,
+      0.45
+     ]
+    }
+   },
+   "reference": "household_type",
+   "note": "parcels, boxes and tins on a shelf"
+  },
+  "toys": {
+   "family": "stack",
+   "size": [
+    0.5,
+    0.2,
+    0.25
+   ],
+   "params": {
+    "n": 4
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.7,
+      1.5,
+      1.22
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "note": "wooden toys and blocks in a row"
+  },
+  "cloth_bolts": {
+   "family": "stack",
+   "size": [
+    0.6,
+    0.3,
+    0.3
+   ],
+   "params": {
+    "n": 4,
+    "round": true
+   },
+   "materials": {
+    "body": {
+     "wants": "cotton_muslin"
+    }
+   },
+   "reference": "textiles_type"
+  },
+  "iron_row": {
+   "family": "stack",
+   "size": [
+    0.5,
+    0.15,
+    0.3
+   ],
+   "params": {
+    "n": 6
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "household_type",
+   "note": "hardware, scale weights, bench tools: small iron things in a row"
+  },
+  "weights": {
+   "family": "stack",
+   "size": [
+    0.25,
+    0.1,
+    0.15
+   ],
+   "params": {
+    "n": 5,
+    "round": true
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "fairbanks_1831",
+   "note": "brass counterpoise weights for the scale"
+  },
+  "mess_tins": {
+   "family": "stack",
+   "size": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "params": {
+    "n": 4,
+    "lay": true
+   },
+   "materials": {
+    "body": {
+     "wants": "tinplate"
+    }
+   },
+   "reference": "barracks"
+  },
+  "crockery": {
+   "family": "vessel",
+   "size": [
+    0.5,
+    0.2,
+    0.25
+   ],
+   "params": {
+    "profile": "jar",
+    "n": 4
+   },
+   "materials": {
+    "body": {
+     "wants": "earthenware"
+    }
+   },
+   "reference": "household_type"
+  },
+  "pitcher_basin": {
+   "family": "vessel",
+   "size": [
+    0.4,
+    0.3,
+    0.35
+   ],
+   "params": {
+    "profile": "pitcher",
+    "n": 1,
+    "lip": true
+   },
+   "materials": {
+    "body": {
+     "wants": "earthenware"
+    },
+    "band": {
+     "wants": "earthenware"
+    }
+   },
+   "reference": "household_type"
+  },
+  "kettle": {
+   "family": "vessel",
+   "size": [
+    0.3,
+    0.25,
+    0.3
+   ],
+   "params": {
+    "profile": "kettle",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "household_type"
+  },
+  "candlestick": {
+   "family": "vessel",
+   "size": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type"
+  },
+  "spittoon": {
+   "family": "vessel",
+   "size": [
+    0.3,
+    0.25,
+    0.3
+   ],
+   "params": {
+    "profile": "spittoon",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type"
+  },
+  "coal_scuttle": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.4,
+    0.35
+   ],
+   "params": {
+    "profile": "scuttle",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "household_type"
+  },
+  "bottles": {
+   "family": "vessel",
+   "size": [
+    0.5,
+    0.3,
+    0.2
+   ],
+   "params": {
+    "profile": "bottle",
+    "n": 4
+   },
+   "materials": {
+    "body": {
+     "wants": "bottle_glass"
+    }
+   },
+   "reference": "household_type"
+  },
+  "tin_cup": {
+   "family": "vessel",
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "params": {
+    "profile": "cup",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "tinplate"
+    }
+   },
+   "reference": "household_type"
+  },
+  "soap_dish": {
+   "family": "vessel",
+   "size": [
+    0.2,
+    0.05,
+    0.12
+   ],
+   "params": {
+    "profile": "dish",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "porcelain"
+    }
+   },
+   "reference": "household_type"
+  },
+  "sewing_basket": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.15,
+    0.25
+   ],
+   "params": {
+    "profile": "basket",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "willow"
+    }
+   },
+   "reference": "household_type"
+  },
+  "wood_basket": {
+   "family": "vessel",
+   "size": [
+    0.5,
+    0.4,
+    0.4
+   ],
+   "params": {
+    "profile": "basket",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "willow"
+    }
+   },
+   "reference": "household_type"
+  },
+  "stable_bucket": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.3,
+    0.35
+   ],
+   "params": {
+    "profile": "pail",
+    "n": 1,
+    "bail": true,
+    "hoops": [
+     0.2,
+     0.8
+    ]
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "household_type"
+  },
+  "globe": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.5,
+    0.35
+   ],
+   "params": {
+    "profile": "globe",
+    "seg": 10
+   },
+   "materials": {
+    "body": {
+     "wants": "paper_print",
+     "colour": [
+      0.75,
+      0.7,
+      0.5
+     ]
+    }
+   },
+   "reference": "chappell"
+  },
+  "potted_plant": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.3,
+    0.35
+   ],
+   "params": {
+    "profile": "pot",
+    "foliage": true
+   },
+   "materials": {
+    "body": {
+     "wants": "earthenware",
+     "colour": [
+      0.62,
+      0.33,
+      0.22
+     ]
+    },
+    "leaves": {
+     "wants": "foliage"
+    }
+   },
+   "reference": "artistic_houses_1884"
+  },
+  "broom": {
+   "family": "broom",
+   "size": [
+    0.3,
+    1.3,
+    0.15
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "wants": "straw"
+    },
+    "handle": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    }
+   },
+   "reference": "household_type"
+  }
+ },
+ "kinds": {
+  "almanac": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "sheet"
+   }
+  ],
+  "arms_rack": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "arms_rack"
+   }
+  ],
+  "bale": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "bale"
+   }
+  ],
+  "bar_cage": [
+   {
+    "years": [
+     1800,
+     1850
+    ],
+    "model": "bar_cage"
+   }
+  ],
+  "barrel": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "barrel"
+   }
+  ],
+  "bath": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "bath"
+   }
+  ],
+  "bath_mat": [
+   {
+    "years": [
+     1880,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "cotton_rag"
+     }
+    }
+   }
+  ],
+  "bedside_rug": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    }
+   }
+  ],
+  "bedstead": [
+   {
+    "years": [
+     1800,
+     1845
+    ],
+    "model": "bed_high_post"
+   },
+   {
+    "years": [
+     1846,
+     1885
+    ],
+    "model": "bed_high_headboard"
+   },
+   {
+    "years": [
+     1886,
+     1904
+    ],
+    "model": "bed_panel_oak"
+   }
+  ],
+  "bench": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "bench"
+   }
+  ],
+  "bench_tools": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "iron_row"
+   }
+  ],
+  "blanket": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "drape",
+    "materials": {
+     "body": {
+      "wants": "wool_blanket"
+     }
+    }
+   }
+  ],
+  "bookcase": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "bookcase"
+   }
+  ],
+  "books": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "books"
+   }
+  ],
+  "bottles": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "bottles"
+   }
+  ],
+  "box_stove": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "box_stove"
+   }
+  ],
+  "bridle_on_peg": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hanging_cloth",
+    "materials": {
+     "body": {
+      "wants": "leather"
+     }
+    }
+   }
+  ],
+  "broom": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "broom"
+   }
+  ],
+  "bunk": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "bunk"
+   }
+  ],
+  "bureau": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "bureau"
+   }
+  ],
+  "cabinet": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "cabinet"
+   }
+  ],
+  "candlestick": [
+   {
+    "years": [
+     1800,
+     1890
+    ],
+    "model": "candlestick"
+   }
+  ],
+  "carpet_square": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    }
+   }
+  ],
+  "carriage": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "carriage"
+   }
+  ],
+  "cellar_shelves": [
+   {
+    "years": [
+     1880,
+     1904
+    ],
+    "model": "cellar_shelves"
+   }
+  ],
+  "center_table": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "center_table"
+   }
+  ],
+  "chair": [
+   {
+    "years": [
+     1800,
+     1825
+    ],
+    "model": "chair_slat_back"
+   },
+   {
+    "years": [
+     1826,
+     1858
+    ],
+    "model": "chair_windsor"
+   },
+   {
+    "years": [
+     1859,
+     1890
+    ],
+    "model": "chair_bentwood"
+   },
+   {
+    "years": [
+     1891,
+     1904
+    ],
+    "model": "chair_pressed_back"
+   }
+  ],
+  "chest": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "chest"
+   }
+  ],
+  "chest_of_drawers": [
+   {
+    "years": [
+     1800,
+     1850
+    ],
+    "model": "chest_of_drawers_federal"
+   },
+   {
+    "years": [
+     1851,
+     1904
+    ],
+    "model": "chest_of_drawers_1900"
+   }
+  ],
+  "cloth_bolts": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "cloth_bolts"
+   }
+  ],
+  "coal_bin": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "coal_bin"
+   }
+  ],
+  "coal_range": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "coal_range"
+   }
+  ],
+  "coal_scuttle": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "coal_scuttle"
+   }
+  ],
+  "coat_on_peg": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hanging_cloth"
+   }
+  ],
+  "coir_mat": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "coir"
+     }
+    }
+   }
+  ],
+  "console_table": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "console_table"
+   }
+  ],
+  "cook_stove": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "cook_stove"
+   }
+  ],
+  "copper": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "copper"
+   }
+  ],
+  "cot": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "cot"
+   }
+  ],
+  "coverlet": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "drape",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain",
+      "colour": [
+       0.75,
+       0.7,
+       0.58
+      ]
+     }
+    }
+   }
+  ],
+  "crate": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "crate"
+   }
+  ],
+  "crib": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "crib"
+   }
+  ],
+  "crockery": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "crockery"
+   }
+  ],
+  "curtains": [
+   {
+    "years": [
+     1820,
+     1904
+    ],
+    "model": "curtains"
+   }
+  ],
+  "deal_table": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "deal_table"
+   }
+  ],
+  "desk": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "desk_plain"
+   }
+  ],
+  "dining_chair": [
+   {
+    "years": [
+     1880,
+     1904
+    ],
+    "model": "dining_chair_1900"
+   }
+  ],
+  "dining_table": [
+   {
+    "years": [
+     1800,
+     1845
+    ],
+    "model": "dining_table_1835"
+   },
+   {
+    "years": [
+     1846,
+     1885
+    ],
+    "model": "dining_table_1871"
+   },
+   {
+    "years": [
+     1886,
+     1904
+    ],
+    "model": "dining_table_1900"
+   }
+  ],
+  "door_mat": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "coir"
+     }
+    }
+   }
+  ],
+  "double_bunk": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "double_bunk"
+   }
+  ],
+  "dresser": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "dresser"
+   }
+  ],
+  "drying_line": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "drying_line"
+   }
+  ],
+  "drying_rack": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "drying_rack"
+   }
+  ],
+  "easy_chair": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "easy_chair"
+   }
+  ],
+  "feed_bin": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "feed_bin"
+   }
+  ],
+  "feed_box": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "feed_box"
+   }
+  ],
+  "field_piece": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "field_piece"
+   }
+  ],
+  "fire_guard": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "fire_guard"
+   }
+  ],
+  "fireplace": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "fireplace"
+   }
+  ],
+  "floor_drain": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "floor_drain"
+   }
+  ],
+  "floor_wear": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_wear",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.82,
+       0.78,
+       0.72
+      ]
+     }
+    }
+   }
+  ],
+  "floorcloth": [
+   {
+    "years": [
+     1800,
+     1880
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "painted_canvas"
+     }
+    }
+   }
+  ],
+  "forge": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "forge"
+   }
+  ],
+  "framed_print": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "framed"
+   }
+  ],
+  "furnace": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "furnace_brick"
+   }
+  ],
+  "furnace_1904": [
+   {
+    "years": [
+     1880,
+     1904
+    ],
+    "model": "furnace_1904"
+   }
+  ],
+  "globe": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "globe"
+   }
+  ],
+  "grease_stain": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_wear",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.5,
+       0.47,
+       0.42
+      ]
+     }
+    }
+   }
+  ],
+  "guard_bed": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "guard_bed"
+   }
+  ],
+  "hall_chair": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "hall_chair"
+   }
+  ],
+  "hall_runner": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    }
+   }
+  ],
+  "hall_settle": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "hall_settle"
+   }
+  ],
+  "hall_table": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "hall_table"
+   }
+  ],
+  "hand_truck": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hand_truck"
+   }
+  ],
+  "hardware": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "iron_row"
+   }
+  ],
+  "harness_pegs": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "harness_pegs"
+   }
+  ],
+  "hat_stand": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "hat_stand"
+   }
+  ],
+  "hay": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hay"
+   }
+  ],
+  "hay_chute": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hay_chute"
+   }
+  ],
+  "hay_rack": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hay_rack"
+   }
+  ],
+  "hearth": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hearth"
+   }
+  ],
+  "hearth_rug": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    }
+   }
+  ],
+  "high_stool": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "high_stool"
+   }
+  ],
+  "hoist_tackle": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hoist_tackle"
+   }
+  ],
+  "horse_blanket": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "hanging_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_blanket",
+      "colour": [
+       0.45,
+       0.3,
+       0.2
+      ]
+     }
+    }
+   }
+  ],
+  "horse_stall": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "horse_stall"
+   }
+  ],
+  "hymn_books": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "books",
+    "materials": {
+     "body": {
+      "wants": "paper_print",
+      "colour": [
+       0.15,
+       0.13,
+       0.12
+      ]
+     }
+    }
+   }
+  ],
+  "ice_box": [
+   {
+    "years": [
+     1880,
+     1904
+    ],
+    "model": "ice_box"
+   }
+  ],
+  "implements": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "implements"
+   }
+  ],
+  "iron_bedstead": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "iron_bedstead"
+   }
+  ],
+  "keg": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "keg"
+   }
+  ],
+  "kettle": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "kettle"
+   }
+  ],
+  "kitchen_sink": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "kitchen_sink"
+   }
+  ],
+  "kitchen_table": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "kitchen_table"
+   }
+  ],
+  "laundry_stove": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "laundry_stove"
+   }
+  ],
+  "leather_chair": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "leather_chair"
+   }
+  ],
+  "ledger": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "ledger"
+   }
+  ],
+  "letter_book": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "pigeon_shelf"
+   }
+  ],
+  "letter_case": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "letter_case"
+   }
+  ],
+  "letter_press": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "letter_press"
+   }
+  ],
+  "library_table": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "library_table"
+   }
+  ],
+  "limber": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "limber"
+   }
+  ],
+  "long_table": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "long_table"
+   }
+  ],
+  "looking_glass": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "framed",
+    "materials": {
+     "face": {
+      "wants": "mirror_glass"
+     }
+    }
+   }
+  ],
+  "loophole": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "loophole"
+   }
+  ],
+  "manger": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "manger"
+   }
+  ],
+  "mangle": [
+   {
+    "years": [
+     1850,
+     1904
+    ],
+    "model": "mangle"
+   }
+  ],
+  "mantel_fireplace": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "mantel_fireplace"
+   }
+  ],
+  "master_desk": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "master_desk"
+   }
+  ],
+  "mess_table": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "mess_table"
+   }
+  ],
+  "mess_tins": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "mess_tins"
+   }
+  ],
+  "name_board": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "name_board"
+   }
+  ],
+  "notice": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "sheet"
+   }
+  ],
+  "nurse_chair": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "nurse_chair"
+   }
+  ],
+  "oat_bin": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "oat_bin"
+   }
+  ],
+  "office_chair": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "office_chair"
+   }
+  ],
+  "office_desk": [
+   {
+    "years": [
+     1850,
+     1904
+    ],
+    "model": "office_desk"
+   }
+  ],
+  "pail": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "pail"
+   }
+  ],
+  "pantry_cupboards": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "pantry_cupboards"
+   }
+  ],
+  "pantry_sink": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "pantry_sink"
+   }
+  ],
+  "parlor_chair": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "parlor_chair"
+   }
+  ],
+  "parlor_stove": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "parlor_stove"
+   }
+  ],
+  "path_wear": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_wear",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.78,
+       0.74,
+       0.68
+      ]
+     }
+    }
+   }
+  ],
+  "peg_rail": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "peg_rail"
+   }
+  ],
+  "pegs": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "pegs"
+   }
+  ],
+  "pew": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "pew"
+   }
+  ],
+  "piano": [
+   {
+    "years": [
+     1850,
+     1904
+    ],
+    "model": "piano"
+   }
+  ],
+  "pitcher_basin": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "pitcher_basin"
+   }
+  ],
+  "pitchfork": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "pitchfork"
+   }
+  ],
+  "plate_rack": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "plate_rack"
+   }
+  ],
+  "plate_warmer": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "plate_warmer"
+   }
+  ],
+  "platform_scale": [
+   {
+    "years": [
+     1831,
+     1904
+    ],
+    "model": "platform_scale"
+   }
+  ],
+  "potted_plant": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "potted_plant"
+   }
+  ],
+  "powder_keg": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "powder_keg"
+   }
+  ],
+  "pulpit": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "pulpit"
+   }
+  ],
+  "rack": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "rack"
+   }
+  ],
+  "rag_rug": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "cotton_rag"
+     }
+    }
+   }
+  ],
+  "rocking_chair": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "rocking_chair"
+   }
+  ],
+  "rush_mat": [
+   {
+    "years": [
+     1800,
+     1839
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "rush"
+     }
+    }
+   }
+  ],
+  "sacking": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "drape",
+    "materials": {
+     "body": {
+      "wants": "hemp_sacking"
+     }
+    }
+   }
+  ],
+  "saddle_peg": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "saddle_peg"
+   }
+  ],
+  "saddle_rack": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "saddle_rack"
+   }
+  ],
+  "safe": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "safe"
+   }
+  ],
+  "sampler": [
+   {
+    "years": [
+     1800,
+     1880
+    ],
+    "model": "framed",
+    "materials": {
+     "face": {
+      "wants": "linen"
+     }
+    }
+   }
+  ],
+  "scales": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "scales"
+   }
+  ],
+  "school_bench": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "school_bench"
+   }
+  ],
+  "school_map": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "map_rollers"
+   }
+  ],
+  "scripture_text": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "sheet"
+   }
+  ],
+  "set_tubs": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "set_tubs"
+   }
+  ],
+  "settee": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "settee"
+   }
+  ],
+  "settle": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "settle"
+   }
+  ],
+  "sewing_basket": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "sewing_basket"
+   }
+  ],
+  "sewing_table": [
+   {
+    "years": [
+     1820,
+     1904
+    ],
+    "model": "sewing_table"
+   }
+  ],
+  "shelf_clock": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "shelf_clock"
+   }
+  ],
+  "shelf_goods": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "goods_row"
+   }
+  ],
+  "shop_counter": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "shop_counter"
+   }
+  ],
+  "show_case": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "show_case"
+   }
+  ],
+  "sideboard": [
+   {
+    "years": [
+     1800,
+     1845
+    ],
+    "model": "sideboard_federal"
+   },
+   {
+    "years": [
+     1846,
+     1885
+    ],
+    "model": "sideboard_1871"
+   },
+   {
+    "years": [
+     1886,
+     1904
+    ],
+    "model": "sideboard_1900"
+   }
+  ],
+  "sink_bench": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "sink_bench"
+   }
+  ],
+  "skids": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "skids"
+   }
+  ],
+  "slates": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "slates"
+   }
+  ],
+  "soap_dish": [
+   {
+    "years": [
+     1880,
+     1904
+    ],
+    "model": "soap_dish"
+   }
+  ],
+  "sofa": [
+   {
+    "years": [
+     1820,
+     1904
+    ],
+    "model": "sofa"
+   }
+  ],
+  "soot_stain": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "soot_stain"
+   }
+  ],
+  "spittoon": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "spittoon"
+   }
+  ],
+  "stable_bucket": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "stable_bucket"
+   }
+  ],
+  "stair_rail": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "stair_rail"
+   }
+  ],
+  "stand_wear": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_wear",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.8,
+       0.76,
+       0.7
+      ]
+     }
+    }
+   }
+  ],
+  "standing_desk": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "standing_desk"
+   }
+  ],
+  "stock_pile": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "stock_pile"
+   }
+  ],
+  "stock_shelves": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "stock_shelves"
+   }
+  ],
+  "stored_goods": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "stored_goods"
+   }
+  ],
+  "stove": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "stove_1835"
+   }
+  ],
+  "straw": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "straw"
+   }
+  ],
+  "straw_litter": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "straw"
+     }
+    }
+   }
+  ],
+  "straw_tick": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "straw_tick"
+   }
+  ],
+  "strongbox": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "strongbox"
+   }
+  ],
+  "table": [
+   {
+    "years": [
+     1800,
+     1850
+    ],
+    "model": "table_plain"
+   },
+   {
+    "years": [
+     1851,
+     1904
+    ],
+    "model": "table_1900"
+   }
+  ],
+  "table_cover": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "drape"
+   }
+  ],
+  "tavern_table": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "tavern_table"
+   }
+  ],
+  "threshold_scuff": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_wear",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.7,
+       0.66,
+       0.6
+      ]
+     }
+    }
+   }
+  ],
+  "tin_cup": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "tin_cup"
+   }
+  ],
+  "tool_rack": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "tool_rack"
+   }
+  ],
+  "towel": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "drape",
+    "materials": {
+     "body": {
+      "wants": "linen"
+     }
+    }
+   }
+  ],
+  "towel_rail": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "towel_rail"
+   }
+  ],
+  "toy_cupboard": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "toy_cupboard"
+   }
+  ],
+  "toys": [
+   {
+    "years": [
+     1850,
+     1904
+    ],
+    "model": "toys"
+   }
+  ],
+  "trade_counter": [
+   {
+    "years": [
+     1800,
+     1850
+    ],
+    "model": "trade_counter"
+   }
+  ],
+  "trunk": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "trunk"
+   }
+  ],
+  "tub": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "tub"
+   }
+  ],
+  "umbrella_stand": [
+   {
+    "years": [
+     1850,
+     1904
+    ],
+    "model": "umbrella_stand"
+   }
+  ],
+  "wall_clock": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "wall_clock"
+   }
+  ],
+  "wall_map": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "map_rollers"
+   }
+  ],
+  "wall_shelves": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "wall_shelves"
+   }
+  ],
+  "wardrobe": [
+   {
+    "years": [
+     1850,
+     1904
+    ],
+    "model": "wardrobe"
+   }
+  ],
+  "washbasin": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "washbasin"
+   }
+  ],
+  "washstand": [
+   {
+    "years": [
+     1800,
+     1850
+    ],
+    "model": "washstand_plain"
+   },
+   {
+    "years": [
+     1851,
+     1885
+    ],
+    "model": "washstand_1871"
+   },
+   {
+    "years": [
+     1886,
+     1904
+    ],
+    "model": "washstand_1900"
+   }
+  ],
+  "water_closet": [
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "water_closet"
+   }
+  ],
+  "water_pail": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "water_pail"
+   }
+  ],
+  "water_stain": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "flat_wear",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.62,
+       0.62,
+       0.62
+      ]
+     }
+    }
+   }
+  ],
+  "water_trough": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "water_trough"
+   }
+  ],
+  "weights": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "weights"
+   }
+  ],
+  "whatnot": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "whatnot"
+   }
+  ],
+  "window_shade": [
+   {
+    "years": [
+     1850,
+     1904
+    ],
+    "model": "window_shade"
+   }
+  ],
+  "wine_bin": [
+   {
+    "years": [
+     1880,
+     1904
+    ],
+    "model": "wine_bin"
+   }
+  ],
+  "wood_basket": [
+   {
+    "years": [
+     1800,
+     1870
+    ],
+    "model": "wood_basket"
+   }
+  ],
+  "wood_box": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "wood_box"
+   }
+  ],
+  "woodpile": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "woodpile"
+   }
+  ],
+  "work_table": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "work_table"
+   }
+  ],
+  "workbench": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "workbench"
+   }
+  ],
+  "writing_desk": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "desk_slant"
+   }
+  ],
+  "writing_shelf": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "writing_shelf"
+   }
+  ]
+ }
+}

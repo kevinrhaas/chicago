@@ -84,7 +84,7 @@ export function flightProfile(stair, below, above, yBelow, yAbove, stairs = null
  * level under the roof; without it such a ceiling is taken flat), opts.templateOf(part) a wing's.
  * Answers { schema, building, cell, x0, z0, columns, rows, layers, doors, flights, rooms, notes }:
  * each layer { key, part, level, floor_m, h (Float32Array, metres over the base, NaN for no
- * floor), kind (Uint8Array: 0 none, 1 walkable, 2 held off), room (Int16Array: index into
+ * floor), kind (Uint8Array: 0 none, 1 walkable, 2 held off), room (Int16Array, an Int8Array once packWalk has run: index into
  * rooms, -1), walls [[a, b], ...] }, each in the plan's frame.
  */
 export function bakeWalk(plan, opts = {}) {
@@ -286,6 +286,25 @@ export function bakeWalk(plan, opts = {}) {
     layers: [...layers.values()].sort((a, b) => a.floor_m - b.floor_m || a.key.localeCompare(b.key)),
     doors, flights, rooms: rooms.map((r) => r.id), notes, low };
   return out;
+}
+
+// --- T-4114: a bake as the page holds it ----------------------------------------------------
+
+/**
+ * The bake with what only the bake itself needed let go, for a page to hold (door.mjs
+ * prepareEntry): each layer's `ceil` (the clear over each cell, read once by the headroom rule
+ * above, which has already held every cell under HEADROOM_M off) is dropped, and `room` is an
+ * Int8Array (-1 for none, as before) where the plan has 127 rooms or fewer. `h`, `kind` and the
+ * walls are as baked, so every reader answers the same: 6 bytes a cell a layer, not 11.
+ */
+export function packWalk(bake) {
+  const narrow = (bake.rooms?.length ?? 0) <= 127;
+  for (const L of bake.layers) {
+    delete L.ceil;
+    if (narrow && !(L.room instanceof Int8Array)) L.room = Int8Array.from(L.room);
+  }
+  bake.packed = true;
+  return bake;
 }
 
 // --- reading a bake -------------------------------------------------------------------------

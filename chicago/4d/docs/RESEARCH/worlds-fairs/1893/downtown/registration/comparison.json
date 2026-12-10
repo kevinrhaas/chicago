@@ -1,0 +1,866 @@
+{
+  "riverbank_atlas_index_vs_rand": {
+    "summary": {
+      "count": 13,
+      "rms_m": 37.23,
+      "maximum_m": 56.54
+    },
+    "samples": [
+      {
+        "e_m": 700,
+        "rand_n_m": 54.62,
+        "comparison_n_m": 55.47,
+        "comparison_minus_rand_n_m": 0.85
+      },
+      {
+        "e_m": 750,
+        "rand_n_m": 52.8,
+        "comparison_n_m": 54.18,
+        "comparison_minus_rand_n_m": 1.37
+      },
+      {
+        "e_m": 800,
+        "rand_n_m": 53.29,
+        "comparison_n_m": 52.89,
+        "comparison_minus_rand_n_m": -0.41
+      },
+      {
+        "e_m": 850,
+        "rand_n_m": 60.65,
+        "comparison_n_m": 49.72,
+        "comparison_minus_rand_n_m": -10.92
+      },
+      {
+        "e_m": 900,
+        "rand_n_m": 74.69,
+        "comparison_n_m": 51.17,
+        "comparison_minus_rand_n_m": -23.52
+      },
+      {
+        "e_m": 950,
+        "rand_n_m": 106.01,
+        "comparison_n_m": 64.95,
+        "comparison_minus_rand_n_m": -41.07
+      },
+      {
+        "e_m": 1000,
+        "rand_n_m": 151.0,
+        "comparison_n_m": 94.46,
+        "comparison_minus_rand_n_m": -56.54
+      },
+      {
+        "e_m": 1050,
+        "rand_n_m": 192.43,
+        "comparison_n_m": 144.7,
+        "comparison_minus_rand_n_m": -47.73
+      },
+      {
+        "e_m": 1100,
+        "rand_n_m": 211.46,
+        "comparison_n_m": 171.16,
+        "comparison_minus_rand_n_m": -40.3
+      },
+      {
+        "e_m": 1150,
+        "rand_n_m": 208.24,
+        "comparison_n_m": 161.92,
+        "comparison_minus_rand_n_m": -46.32
+      },
+      {
+        "e_m": 1200,
+        "rand_n_m": 207.09,
+        "comparison_n_m": 161.51,
+        "comparison_minus_rand_n_m": -45.58
+      },
+      {
+        "e_m": 1250,
+        "rand_n_m": 205.58,
+        "comparison_n_m": 159.64,
+        "comparison_minus_rand_n_m": -45.94
+      },
+      {
+        "e_m": 1300,
+        "rand_n_m": 203.76,
+        "comparison_n_m": 156.62,
+        "comparison_minus_rand_n_m": -47.14
+      }
+    ]
+  },
+  "riverbank_tribune_vs_rand": {
+    "summary": {
+      "count": 13,
+      "rms_m": 20.62,
+      "maximum_m": 30.3
+    },
+    "samples": [
+      {
+        "e_m": 700,
+        "rand_n_m": 54.62,
+        "comparison_n_m": 67.47,
+        "comparison_minus_rand_n_m": 12.85
+      },
+      {
+        "e_m": 750,
+        "rand_n_m": 52.8,
+        "comparison_n_m": 67.67,
+        "comparison_minus_rand_n_m": 14.86
+      },
+      {
+        "e_m": 800,
+        "rand_n_m": 53.29,
+        "comparison_n_m": 67.79,
+        "comparison_minus_rand_n_m": 14.5
+      },
+      {
+        "e_m": 850,
+        "rand_n_m": 60.65,
+        "comparison_n_m": 74.6,
+        "comparison_minus_rand_n_m": 13.95
+      },
+      {
+        "e_m": 900,
+        "rand_n_m": 74.69,
+        "comparison_n_m": 92.71,
+        "comparison_minus_rand_n_m": 18.02
+      },
+      {
+        "e_m": 950,
+        "rand_n_m": 106.01,
+        "comparison_n_m": 123.22,
+        "comparison_minus_rand_n_m": 17.21
+      },
+      {
+        "e_m": 1000,
+        "rand_n_m": 151.0,
+        "comparison_n_m": 163.47,
+        "comparison_minus_rand_n_m": 12.47
+      },
+      {
+        "e_m": 1050,
+        "rand_n_m": 192.43,
+        "comparison_n_m": 202.02,
+        "comparison_minus_rand_n_m": 9.59
+      },
+      {
+        "e_m": 1100,
+        "rand_n_m": 211.46,
+        "comparison_n_m": 241.3,
+        "comparison_minus_rand_n_m": 29.84
+      },
+      {
+        "e_m": 1150,
+        "rand_n_m": 208.24,
+        "comparison_n_m": 233.11,
+        "comparison_minus_rand_n_m": 24.87
+      },
+      {
+        "e_m": 1200,
+        "rand_n_m": 207.09,
+        "comparison_n_m": 232.87,
+        "comparison_minus_rand_n_m": 25.78
+      },
+      {
+        "e_m": 1250,
+        "rand_n_m": 205.58,
+        "comparison_n_m": 233.44,
+        "comparison_minus_rand_n_m": 27.86
+      },
+      {
+        "e_m": 1300,
+        "rand_n_m": 203.76,
+        "comparison_n_m": 234.06,
+        "comparison_minus_rand_n_m": 30.3
+      }
+    ]
+  },
+  "riverbank_atlas_detail_vs_rand": {
+    "34": {
+      "georegistration_withheld": {
+        "count": 2,
+        "rms_m": 3.85,
+        "maximum_m": 5.21,
+        "withheld_controls": [
+          "dearborn_randolph",
+          "state_washington"
+        ]
+      },
+      "bank": {
+        "summary": {
+          "count": 4,
+          "rms_m": 25.82,
+          "maximum_m": 27.06
+        },
+        "samples": [
+          {
+            "e_m": 700,
+            "rand_n_m": 54.62,
+            "comparison_n_m": 27.56,
+            "comparison_minus_rand_n_m": -27.06
+          },
+          {
+            "e_m": 750,
+            "rand_n_m": 52.8,
+            "comparison_n_m": 27.61,
+            "comparison_minus_rand_n_m": -25.19
+          },
+          {
+            "e_m": 800,
+            "rand_n_m": 53.29,
+            "comparison_n_m": 28.48,
+            "comparison_minus_rand_n_m": -24.82
+          },
+          {
+            "e_m": 850,
+            "rand_n_m": 60.65,
+            "comparison_n_m": 34.5,
+            "comparison_minus_rand_n_m": -26.14
+          }
+        ]
+      }
+    },
+    "5": {
+      "georegistration_withheld": {
+        "count": 3,
+        "rms_m": 5.28,
+        "maximum_m": 8.17,
+        "withheld_controls": [
+          "state_madison",
+          "wabash_randolph",
+          "michigan_washington"
+        ]
+      },
+      "bank": {
+        "summary": {
+          "count": 9,
+          "rms_m": 21.93,
+          "maximum_m": 27.58
+        },
+        "samples": [
+          {
+            "e_m": 800,
+            "rand_n_m": 53.29,
+            "comparison_n_m": 32.19,
+            "comparison_minus_rand_n_m": -21.1
+          },
+          {
+            "e_m": 850,
+            "rand_n_m": 60.65,
+            "comparison_n_m": 35.18,
+            "comparison_minus_rand_n_m": -25.47
+          },
+          {
+            "e_m": 900,
+            "rand_n_m": 74.69,
+            "comparison_n_m": 53.39,
+            "comparison_minus_rand_n_m": -21.29
+          },
+          {
+            "e_m": 950,
+            "rand_n_m": 106.01,
+            "comparison_n_m": 83.9,
+            "comparison_minus_rand_n_m": -22.11
+          },
+          {
+            "e_m": 1000,
+            "rand_n_m": 151.0,
+            "comparison_n_m": 123.42,
+            "comparison_minus_rand_n_m": -27.58
+          },
+          {
+            "e_m": 1050,
+            "rand_n_m": 192.43,
+            "comparison_n_m": 166.66,
+            "comparison_minus_rand_n_m": -25.77
+          },
+          {
+            "e_m": 1100,
+            "rand_n_m": 211.46,
+            "comparison_n_m": 191.6,
+            "comparison_minus_rand_n_m": -19.86
+          },
+          {
+            "e_m": 1150,
+            "rand_n_m": 208.24,
+            "comparison_n_m": 192.5,
+            "comparison_minus_rand_n_m": -15.74
+          },
+          {
+            "e_m": 1200,
+            "rand_n_m": 207.09,
+            "comparison_n_m": 192.15,
+            "comparison_minus_rand_n_m": -14.95
+          }
+        ]
+      }
+    }
+  },
+  "rail_approach_atlas_index_vs_rand": {
+    "summary": {
+      "count": 8,
+      "rms_m": 19.07,
+      "maximum_m": 32.19
+    },
+    "samples": [
+      {
+        "n_m": -475,
+        "rand_e_m": 1321.66,
+        "atlas_index_e_m": 1353.85,
+        "index_minus_rand_e_m": 32.19
+      },
+      {
+        "n_m": -450,
+        "rand_e_m": 1342.44,
+        "atlas_index_e_m": 1359.76,
+        "index_minus_rand_e_m": 17.33
+      },
+      {
+        "n_m": -425,
+        "rand_e_m": 1367.6,
+        "atlas_index_e_m": 1365.68,
+        "index_minus_rand_e_m": -1.92
+      },
+      {
+        "n_m": -400,
+        "rand_e_m": 1395.58,
+        "atlas_index_e_m": 1381.59,
+        "index_minus_rand_e_m": -13.98
+      },
+      {
+        "n_m": -375,
+        "rand_e_m": 1420.08,
+        "atlas_index_e_m": 1403.38,
+        "index_minus_rand_e_m": -16.7
+      },
+      {
+        "n_m": -350,
+        "rand_e_m": 1443.87,
+        "atlas_index_e_m": 1425.16,
+        "index_minus_rand_e_m": -18.71
+      },
+      {
+        "n_m": -325,
+        "rand_e_m": 1482.69,
+        "atlas_index_e_m": 1466.46,
+        "index_minus_rand_e_m": -16.23
+      },
+      {
+        "n_m": -300,
+        "rand_e_m": 1532.37,
+        "atlas_index_e_m": 1510.46,
+        "index_minus_rand_e_m": -21.91
+      }
+    ]
+  },
+  "slips_abc_plate_6": {
+    "fitted": {
+      "detail_vs_rand": {
+        "count": 7,
+        "rms_m": 12.6,
+        "maximum_m": 15.5
+      },
+      "index_vs_rand": {
+        "count": 7,
+        "rms_m": 65.14,
+        "maximum_m": 87.08
+      },
+      "samples": [
+        {
+          "name": "a_west_mouth",
+          "atlas_detail_en_m": [
+            1329.05,
+            214.63
+          ],
+          "rand_en_m": [
+            1325.73,
+            202.83
+          ],
+          "atlas_index_en_m": [
+            1349.95,
+            150.47
+          ],
+          "detail_vs_rand_m": 12.26,
+          "index_vs_rand_m": 57.69
+        },
+        {
+          "name": "a_west_foot",
+          "atlas_detail_en_m": [
+            1329.78,
+            17.55
+          ],
+          "rand_en_m": [
+            1335.85,
+            26.47
+          ],
+          "atlas_index_en_m": [
+            1350.46,
+            12.31
+          ],
+          "detail_vs_rand_m": 10.79,
+          "index_vs_rand_m": 20.35
+        },
+        {
+          "name": "b_west_foot",
+          "atlas_detail_en_m": [
+            1399.11,
+            11.23
+          ],
+          "rand_en_m": [
+            1402.61,
+            22.15
+          ],
+          "atlas_index_en_m": [
+            1450.28,
+            8.84
+          ],
+          "detail_vs_rand_m": 11.47,
+          "index_vs_rand_m": 49.49
+        },
+        {
+          "name": "b_east_mouth",
+          "atlas_detail_en_m": [
+            1454.25,
+            183.22
+          ],
+          "rand_en_m": [
+            1440.71,
+            181.33
+          ],
+          "atlas_index_en_m": [
+            1499.0,
+            116.73
+          ],
+          "detail_vs_rand_m": 13.67,
+          "index_vs_rand_m": 87.01
+        },
+        {
+          "name": "c_west_mouth",
+          "atlas_detail_en_m": [
+            1505.42,
+            175.61
+          ],
+          "rand_en_m": [
+            1512.32,
+            164.32
+          ],
+          "atlas_index_en_m": [
+            1559.26,
+            102.93
+          ],
+          "detail_vs_rand_m": 13.23,
+          "index_vs_rand_m": 77.28
+        },
+        {
+          "name": "c_west_foot",
+          "atlas_detail_en_m": [
+            1522.08,
+            -246.98
+          ],
+          "rand_en_m": [
+            1517.61,
+            -256.56
+          ],
+          "atlas_index_en_m": [
+            1558.89,
+            -230.44
+          ],
+          "detail_vs_rand_m": 10.57,
+          "index_vs_rand_m": 48.85
+        },
+        {
+          "name": "c_east_mouth",
+          "atlas_detail_en_m": [
+            1553.56,
+            150.64
+          ],
+          "rand_en_m": [
+            1558.42,
+            165.36
+          ],
+          "atlas_index_en_m": [
+            1609.98,
+            95.19
+          ],
+          "detail_vs_rand_m": 15.5,
+          "index_vs_rand_m": 87.08
+        }
+      ]
+    },
+    "withheld": {
+      "detail_vs_rand": {
+        "count": 5,
+        "rms_m": 16.45,
+        "maximum_m": 21.7
+      },
+      "index_vs_rand": {
+        "count": 5,
+        "rms_m": 59.41,
+        "maximum_m": 87.73
+      },
+      "samples": [
+        {
+          "name": "a_east_foot",
+          "atlas_detail_en_m": [
+            1356.41,
+            15.12
+          ],
+          "rand_en_m": [
+            1364.76,
+            25.81
+          ],
+          "atlas_index_en_m": [
+            1375.81,
+            12.19
+          ],
+          "detail_vs_rand_m": 13.56,
+          "index_vs_rand_m": 17.54
+        },
+        {
+          "name": "a_east_mouth",
+          "atlas_detail_en_m": [
+            1366.68,
+            190.03
+          ],
+          "rand_en_m": [
+            1365.62,
+            211.7
+          ],
+          "atlas_index_en_m": [
+            1407.03,
+            138.19
+          ],
+          "detail_vs_rand_m": 21.7,
+          "index_vs_rand_m": 84.37
+        },
+        {
+          "name": "b_west_mouth",
+          "atlas_detail_en_m": [
+            1408.89,
+            185.0
+          ],
+          "rand_en_m": [
+            1402.12,
+            201.08
+          ],
+          "atlas_index_en_m": [
+            1449.85,
+            127.47
+          ],
+          "detail_vs_rand_m": 17.45,
+          "index_vs_rand_m": 87.73
+        },
+        {
+          "name": "b_east_foot",
+          "atlas_detail_en_m": [
+            1431.83,
+            8.25
+          ],
+          "rand_en_m": [
+            1435.64,
+            21.39
+          ],
+          "atlas_index_en_m": [
+            1472.47,
+            7.23
+          ],
+          "detail_vs_rand_m": 13.68,
+          "index_vs_rand_m": 39.46
+        },
+        {
+          "name": "c_east_foot",
+          "atlas_detail_en_m": [
+            1553.69,
+            -249.87
+          ],
+          "rand_en_m": [
+            1565.78,
+            -257.66
+          ],
+          "atlas_index_en_m": [
+            1581.07,
+            -230.55
+          ],
+          "detail_vs_rand_m": 14.38,
+          "index_vs_rand_m": 31.12
+        }
+      ]
+    }
+  },
+  "piers_123_and_slips_12_plate_7": {
+    "fitted": {
+      "detail_vs_rand": {
+        "count": 7,
+        "rms_m": 6.47,
+        "maximum_m": 12.12
+      },
+      "index_vs_rand": {
+        "count": 7,
+        "rms_m": 82.38,
+        "maximum_m": 95.97
+      },
+      "samples": [
+        {
+          "name": "outer_fill_northwest",
+          "atlas_detail_en_m": [
+            1560.27,
+            163.69
+          ],
+          "rand_en_m": [
+            1558.42,
+            165.36
+          ],
+          "atlas_index_en_m": [
+            1609.98,
+            95.19
+          ],
+          "detail_vs_rand_m": 2.49,
+          "index_vs_rand_m": 87.08
+        },
+        {
+          "name": "one_head_se",
+          "atlas_detail_en_m": [
+            1930.15,
+            40.57
+          ],
+          "rand_en_m": [
+            1927.59,
+            39.5
+          ],
+          "atlas_index_en_m": [
+            1997.0,
+            -26.77
+          ],
+          "detail_vs_rand_m": 2.77,
+          "index_vs_rand_m": 95.97
+        },
+        {
+          "name": "one_slip_inner_n",
+          "atlas_detail_en_m": [
+            1640.12,
+            20.41
+          ],
+          "rand_en_m": [
+            1648.27,
+            20.72
+          ],
+          "atlas_index_en_m": [
+            1689.74,
+            -52.36
+          ],
+          "detail_vs_rand_m": 8.16,
+          "index_vs_rand_m": 84.03
+        },
+        {
+          "name": "two_head_se",
+          "atlas_detail_en_m": [
+            1924.88,
+            -112.08
+          ],
+          "rand_en_m": [
+            1929.39,
+            -114.3
+          ],
+          "atlas_index_en_m": [
+            1997.51,
+            -166.43
+          ],
+          "detail_vs_rand_m": 5.03,
+          "index_vs_rand_m": 85.78
+        },
+        {
+          "name": "two_slip_bend",
+          "atlas_detail_en_m": [
+            1697.76,
+            -110.65
+          ],
+          "rand_en_m": [
+            1685.79,
+            -108.73
+          ],
+          "atlas_index_en_m": [
+            1756.67,
+            -159.29
+          ],
+          "detail_vs_rand_m": 12.12,
+          "index_vs_rand_m": 87.06
+        },
+        {
+          "name": "two_slip_inner_s",
+          "atlas_detail_en_m": [
+            1640.91,
+            -155.58
+          ],
+          "rand_en_m": [
+            1644.64,
+            -159.51
+          ],
+          "atlas_index_en_m": [
+            1687.12,
+            -205.52
+          ],
+          "detail_vs_rand_m": 5.42,
+          "index_vs_rand_m": 62.62
+        },
+        {
+          "name": "three_head_se",
+          "atlas_detail_en_m": [
+            1932.57,
+            -267.25
+          ],
+          "rand_en_m": [
+            1932.56,
+            -263.94
+          ],
+          "atlas_index_en_m": [
+            1997.95,
+            -286.57
+          ],
+          "detail_vs_rand_m": 3.31,
+          "index_vs_rand_m": 69.2
+        }
+      ]
+    },
+    "withheld": {
+      "detail_vs_rand": {
+        "count": 7,
+        "rms_m": 14.43,
+        "maximum_m": 30.94
+      },
+      "index_vs_rand": {
+        "count": 7,
+        "rms_m": 79.73,
+        "maximum_m": 99.07
+      },
+      "samples": [
+        {
+          "name": "one_head_ne",
+          "atlas_detail_en_m": [
+            1925.57,
+            123.1
+          ],
+          "rand_en_m": [
+            1931.47,
+            128.88
+          ],
+          "atlas_index_en_m": [
+            1996.71,
+            54.32
+          ],
+          "detail_vs_rand_m": 8.26,
+          "index_vs_rand_m": 99.07
+        },
+        {
+          "name": "one_slip_bend",
+          "atlas_detail_en_m": [
+            1699.39,
+            41.88
+          ],
+          "rand_en_m": [
+            1690.18,
+            44.93
+          ],
+          "atlas_index_en_m": [
+            1740.34,
+            -25.56
+          ],
+          "detail_vs_rand_m": 9.7,
+          "index_vs_rand_m": 86.52
+        },
+        {
+          "name": "one_slip_inner_s",
+          "atlas_detail_en_m": [
+            1639.96,
+            -1.69
+          ],
+          "rand_en_m": [
+            1648.37,
+            -14.22
+          ],
+          "atlas_index_en_m": [
+            1689.81,
+            -71.88
+          ],
+          "detail_vs_rand_m": 15.09,
+          "index_vs_rand_m": 71.01
+        },
+        {
+          "name": "two_head_ne",
+          "atlas_detail_en_m": [
+            1925.55,
+            -20.61
+          ],
+          "rand_en_m": [
+            1929.13,
+            -20.64
+          ],
+          "atlas_index_en_m": [
+            1997.17,
+            -73.32
+          ],
+          "detail_vs_rand_m": 3.58,
+          "index_vs_rand_m": 86.05
+        },
+        {
+          "name": "two_slip_inner_n",
+          "atlas_detail_en_m": [
+            1641.09,
+            -130.11
+          ],
+          "rand_en_m": [
+            1644.56,
+            -130.16
+          ],
+          "atlas_index_en_m": [
+            1683.9,
+            -188.98
+          ],
+          "detail_vs_rand_m": 3.47,
+          "index_vs_rand_m": 70.76
+        },
+        {
+          "name": "three_head_ne",
+          "atlas_detail_en_m": [
+            1933.24,
+            -175.16
+          ],
+          "rand_en_m": [
+            1928.16,
+            -167.39
+          ],
+          "atlas_index_en_m": [
+            1997.67,
+            -209.98
+          ],
+          "detail_vs_rand_m": 9.28,
+          "index_vs_rand_m": 81.52
+        },
+        {
+          "name": "three_tail_s",
+          "atlas_detail_en_m": [
+            1663.47,
+            -261.78
+          ],
+          "rand_en_m": [
+            1632.53,
+            -261.28
+          ],
+          "atlas_index_en_m": [
+            1679.51,
+            -291.08
+          ],
+          "detail_vs_rand_m": 30.94,
+          "index_vs_rand_m": 55.63
+        }
+      ]
+    }
+  },
+  "seam_adjustments_m": {
+    "plate_6_west_to_rand": 12.26,
+    "plate_7_west_to_plate_6": 9.2,
+    "plate_7_south_to_rand": 3.31
+  },
+  "limits": [
+    "Plates and Rand were independently drawn. Rand sets the location frame for detailed plate fitting.",
+    "Withheld dock points were excluded from each affine fit. Atlas index vs Rand is an independent layer comparison.",
+    "Recognizable dock topology carries forward to the initial July 1893 reconstruction. A July dock survey is unresolved."
+  ]
+}

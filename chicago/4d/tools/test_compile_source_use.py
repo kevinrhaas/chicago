@@ -188,6 +188,10 @@ class SourceUseTests(unittest.TestCase):
             'districts': {'central': {'sources': ['memory']}}})
         self.put('data/context/1871/custom-kit.json', {
             'citations': [{'source_id': 'paper', 'tier': 1}]})
+        self.put('data/scenes/1893_downtown.json', {
+            'title': 'Downtown Chicago, 1893', 'target_date': '1893-07-01', 'layers': ['context']})
+        self.put('data/sidecars/1893_downtown/index.json', {'structures': []})
+        self.put('data/context/1893_downtown.json', {'source_ids': ['map']})
         # Files for a disabled layer and an unpublished scene are not evidence
         # that either renderer draws them. Their bad references must stay unread.
         for year in ['1868', '1904']:
@@ -202,6 +206,7 @@ class SourceUseTests(unittest.TestCase):
         outputs = c.outputs()
         uses = {s: json.loads(body)['uses'] for s, body in c.scene_outputs(outputs).items()}
         self.assertEqual(uses['1871'], {'map': 'scene', 'memory': 'scene', 'paper': 'scene', 'unused': 'unused'})
+        self.assertEqual(uses['1893_downtown']['map'], 'scene')
         self.assertEqual(uses['1904'], {'map': 'other_scene', 'memory': 'other_scene', 'paper': 'other_scene', 'unused': 'unused'})
         self.assertNotIn('1868', uses)
         self.assertEqual(self.rows(c)['map']['use'], 'scene', 'the 1835 source keeps its own use')
@@ -213,6 +218,7 @@ class SourceUseTests(unittest.TestCase):
                          ('reconstructed', 'other_scene', ['1871']),
                          'a first-hand source does not upgrade the generic context geometry')
         self.assertEqual(json.loads(outputs['paper.json'])['names']['context/1871'], '1871 city context')
+        self.assertEqual(json.loads(outputs['map.json'])['names']['context/1893_downtown'], 'Downtown Chicago, 1893')
         old_edge = next(e for e in json.loads(outputs['map.json'])['edges'] if e['entity_id'] == 'old_fact')
         self.assertNotIn('scenes', old_edge)
         again = Compiler(self.root)

@@ -49667,6 +49667,35 @@ What is the book's, and what is ours:
 **Review:** `node tools/test_landmark_bare_walls.mjs`, `renderers/web/js/landmark-openings.js`, `data/landmarks/research.json` (`metropolitan_hall_1871`'s `facade`).
 **Recorded:** 2026-12-07 (T-4040).
 
+### L-1893-downtown-ground — Between Congress and the Main Stem in July 1893
+
+**Decision:** Supply an independently dated downtown terrain with a dry Congress arrival and room to walk toward the river or Lake Park.
+**What is attested:** Rand McNally depicts the Main Stem and Illinois Central lake edge. The Greeley–Carlson atlas details the riverbank, five rail dock slips and fourteen street grades. The 1893 Tribune map independently corroborates the approximate banks and rail edge. The 1890 census records the first ward street grade.
+**What is reconstructed:** The registered edges supply the water mask. A short bank transition and a continuous submerged bed join the traced planform to dry ground. Dry heights interpolate the 14 and 15 foot street marks after a working datum conversion. The July Milwaukee gauge is a regional water-stage proxy.
+**Covers:** `terrain.e1893_downtown.graded_ground`, `terrain.e1893_downtown.bank`, `terrain.e1893_downtown.lake_surface`, `terrain.e1893_downtown.lake_shelf`.
+**How to resolve:** Register a dated pier and quay survey and local water readings. Add street and park cross sections when their finished grades can be read.
+**Ticket:** T-4043.
+**Review:** Compare the Main Stem and five rail slips against the atlas plates and begin the Congress, Wabash, Van Buren and State walk from the Alley Elevated approach.
+**Recorded:** 2026-12-06 (T-4043).
+
+### L-1893-downtown-auditorium-massing — Auditorium Building at Michigan and Congress
+
+**Decision:** Show a plain exterior mass for the Auditorium Building in the first downtown district, fitted to the stepped block-end outline on Greeley–Carlson plate 9.
+**What is attested:** The atlas names the Auditorium across the block between Wabash and Michigan on Congress. Rand McNally's 1893 guide dates its dedication to 1889, gives three street frontages and describes a 145-foot main block and a 270-foot tower.
+**What is reconstructed:** Two ground masses fit the locally registered plate outline using the guide's measurements. The procedural landmark supplies the tower's approximate position and footprint and a plain stone color. The facade and roof forms remain simplified.
+**How to resolve:** Register a measured ground plan and period elevations before modeling fronts or openings.
+**Review:** `docs/RESEARCH/worlds-fairs/1893/downtown/auditorium_massing.json` gives the pixel readings, fit errors and clearance proof. Compare the view from the Congress approach with the July street widths.
+**Recorded:** 2026-12-06 (T-4043).
+
+### L-1893-downtown-street-bands — Streets from South Water to Congress in July 1893
+
+**Decision:** Show the main period streets inside the discrete downtown field. Use the street lines for map and location labels.
+**What is inferred:** The 1892 Rand McNally plan supplies the dated street centerlines. The Greeley–Carlson plates corroborate street names, alignment and underlying grades.
+**What is reconstructed:** The street bands are 10.5 or 12 m wide. Their colors and narrow lifts show the reconstructed street plane. The full band width stays on dry terrain. The block envelopes remain supporting map evidence.
+**How to resolve:** Tie larger-scale street cross sections and paving records to intersections before assigning sidewalks, curbs and materials.
+**Ticket:** T-4043.
+**Recorded:** 2026-12-06 (T-4043).
+
 ### L-1893-jackson-park-ground — Jackson Park and the Midway at fair season
 
 **Decision:** Give the first terrain preview a walkable surface from the Midway to the Jackson Park lake edge and through the main fairground precincts.
