@@ -9316,7 +9316,9 @@ async function boot() {
     voice: () => api.streetTalk ?? null }))).catch((error) => { talesLoad = null; throw error; });
   interactions.extend?.((thing, actions) => withStory(thing, actions,
     (who) => { api.loadTales().then((teller) => teller.tell(who), () => hud.say('Stories could not be loaded just now')); },
-    (who) => { api.loadTales().then((teller) => teller.ask(who), () => hud.say('Questions could not be loaded just now')); }));
+    (who) => { api.loadTales().then((teller) => teller.ask(who), () => hud.say('Questions could not be loaded just now')); },
+    // Kevin 2026-12-09: Tell me your story, their own life, for everyone.
+    (who) => { api.loadTales().then((teller) => teller.life(who), () => hud.say('Stories could not be loaded just now')); }));
   // T-3812: someone greeted answers aloud, where their scene has street talk (1904). After the
   // story's extension, so Tell me a story's own wave (Greet's first beat) stays silent.
   interactions.extend?.((thing, actions) => (thing?.kind !== 'person' || !Array.isArray(actions) ? actions : actions.map((a) => (a.id !== 'greet' ? a : {

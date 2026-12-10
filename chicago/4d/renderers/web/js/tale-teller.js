@@ -11,13 +11,13 @@
  * tale-card.js and ask-card.js.
  */
 
-import { createTales, personaOf, mannerOf } from './tales.js';
+import { createTales, personaOf, mannerOf, lifeOf } from './tales.js';
 import { createTaleCard } from './tale-card.js';
 import { createAsks } from './asks.js';
 import { createAskCard } from './ask-card.js';
 
-import { TALE_ACTION, ASK_ACTION, storyAction, askAction, withStory } from './tale-actions.js';
-export { TALE_ACTION, ASK_ACTION, storyAction, askAction, withStory };
+import { TALE_ACTION, ASK_ACTION, LIFE_ACTION, storyAction, askAction, lifeAction, withStory } from './tale-actions.js';
+export { TALE_ACTION, ASK_ACTION, LIFE_ACTION, storyAction, askAction, lifeAction, withStory };
 const TALK_S = 30;                     // the teller's mouth moves this long, then rests
 
 const FEMALE = /woman|girl|lady|wife|mrs|miss|maid|flynn_mary|frances|christine|mattie/i;
@@ -97,6 +97,26 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
       manner: mannerOf(lib, persona, `${personId}:${got.tale.id}`) });
     return got;
   }
+  /** Tell me your story (Kevin 2026-12-09): their own life, cut from the scene's segments
+   *  (tales.js lifeOf); one with none yet tells a story of their times, and says so. */
+  async function life(thing) {
+    const personId = idOf(thing);
+    let lib = null;
+    try { lib = await tales.load(); } catch { say('Stories could not be loaded just now'); return null; }
+    const own = lifeOf(lib, personId, date());
+    if (!own) {
+      const got = await tell(thing);
+      if (got) say(`${thing.name || 'They'} would rather tell you a story of the town`);
+      return got;
+    }
+    asked = thing;
+    askCard.close();
+    talk(thing);
+    const persona = personaOf(lib, personId, sexOf(thing));
+    card.show({ teller: thing.name, personId, tale: own, own: true, life: true, persona,
+      manner: mannerOf(lib, persona, `${personId}:life`) });
+    return { tale: own, own: true, life: true };
+  }
   async function ask(thing) {
     const personId = idOf(thing);
     const sex = sexOf(thing);
@@ -109,6 +129,6 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
       manner: (askId) => mannerOf(got.lib, got.persona, `${personId}:${askId}`) });
     return got;
   }
-  interactions.extend?.((thing, actions) => withStory(thing, actions, (t) => { void tell(t); }, (t) => { void ask(t); }));
-  return { tales, card, tell, asks, askCard, ask };
+  interactions.extend?.((thing, actions) => withStory(thing, actions, (t) => { void tell(t); }, (t) => { void ask(t); }, (t) => { void life(t); }));
+  return { tales, card, tell, asks, askCard, ask, life };
 }

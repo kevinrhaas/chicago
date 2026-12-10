@@ -88,6 +88,28 @@ export function suits(item, who) {
 
 const inWindow = (t, date) => !date || ((!t.from || date >= t.from) && (!t.to || date <= t.to));
 
+/**
+ * "Tell me your story" (Kevin 2026-12-09): a person's own story, one segment for each of the
+ * library's `life_slots` (roots, work, family, hopes), each from the class their card facts file
+ * them under (`life_of`, tools/build_tales.py), dated segments only on their dates; where a class
+ * holds more than one, a hash of the person and the slot picks, so they tell it the same each time.
+ * Null where they have none yet (a slot with nothing for them on this date).
+ * @returns {{ id: string, title: string, text: string[], segments: string[] } | null}
+ */
+export function lifeOf(lib, personId, date = null) {
+  const classes = String(lib?.life_of?.[personId] ?? '').split(',');
+  const slots = lib?.life_slots ?? [];
+  if (!slots.length || classes.length !== slots.length) return null;
+  const day = date ? String(date).slice(0, 10) : null;
+  const picked = [];
+  for (const [i, slot] of slots.entries()) {
+    const fit = (lib.life ?? []).filter((s) => s.slot === slot && s.fits === classes[i] && inWindow(s, day));
+    if (!fit.length) return null;
+    picked.push(fit[hash(`${personId}:${slot}`) % fit.length]);
+  }
+  return { id: `life:${picked.map((s) => s.id).join('+')}`, title: 'My story', text: picked.flatMap((s) => s.text), segments: picked.map((s) => s.id) };
+}
+
 /** A small stable hash (FNV-1a) of a string, for choices that must not change between visits. */
 export function hash(str) {
   let h = 0x811c9dc5;

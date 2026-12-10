@@ -172,7 +172,7 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
   const teller = createTaleTeller({ interactions, scene: '1904', base: './', doc, fetchJson: async () => libs['1904'], storage: null,
     canFind: (id) => (id === 'pa1904_lee_blewett' ? 'Not out in town now' : true), find: (id) => { found = id; }, voice: () => voice });
   const thing = interactions.get('person:pa1904_lee_frances_glessner');
-  ok(interactions.actionsOf(thing).map((a) => a.id).join() === 'greet,tale,ask', 'the engine offers it, and Ask a question, on a registered person');
+  ok(interactions.actionsOf(thing).map((a) => a.id).join() === 'greet,life,tale,ask', 'the engine offers it, Tell me your story and Ask a question, on a registered person');
   ok(interactions.act(thing, 'tale').ok, 'and starts it');
   interactions.update(1);
   await new Promise((r) => setTimeout(r, 10));
@@ -419,6 +419,41 @@ for (const scene of SCENES) {
     const queued = talesToVoice(lib, street).filter((t) => held.has(t.item.split('.')[0]));
     ok(!queued.length, `${scene}: nothing marked voice: later is queued (${queued.slice(0, 3).map((t) => t.item).join(', ')})`);
   }
+}
+
+// "Tell me your story" (Kevin 2026-12-09; 2026-12-10: "age and gender dependent ... I doubt a lot of
+// old women lumberers"): every story of one's own is cut from segments that fit the teller's sex and
+// age, one per slot, the same each time, and the hopes of a city about to burn end with the fire.
+{
+  const { lifeOf, readTeller } = await import('../renderers/web/js/tales.js');
+  const lib = JSON.parse(fs.readFileSync(new URL('../data/tales/1871.json', import.meta.url)));
+  const bySeg = new Map(lib.life.map((x) => [x.id, x]));
+  const BAND = { young: [16, 29], mid: [30, 49], old: [50, 200] };
+  const ids = Object.keys(lib.life_of);
+  ok(ids.length >= 1000, `1871: a thousand people or more have a story of their own (${ids.length})`);
+  ok(lib.life_slots.join() === 'roots,work,family,hopes', '1871: a story runs roots, work, family, hopes');
+  let bad = [];
+  for (const id of ids) {
+    const who = readTeller(lib.tellers[id] ?? '');
+    const story = lifeOf(lib, id, '1871-07-15');
+    if (!story || story.segments.length !== 4) { bad.push(`${id}: no whole story`); continue; }
+    const band = BAND[lib.life_of[id].split(',')[3]];
+    for (const sid of story.segments) {
+      const seg = bySeg.get(sid);
+      if (seg.sex && seg.sex !== who.sex) bad.push(`${id} (${who.sex}) tells ${sid}`);
+      const [lo = null, hi = null] = seg.age ?? [];
+      if ((lo != null && lo > band[1]) || (hi != null && hi < band[0])) bad.push(`${id} (${band}) tells ${sid}`);
+      if (who.age != null && ((lo != null && who.age < lo) || (hi != null && who.age > hi))) bad.push(`${id} (${who.age}) tells ${sid}`);
+    }
+    if (who.child) bad.push(`${id} is a child with a grown man's story`);
+    if (lifeOf(lib, id, '1871-07-15').id !== story.id) bad.push(`${id} tells it differently twice`);
+  }
+  ok(!bad.length, `1871: every story of one's own fits its teller's sex and age (${bad.slice(0, 4).join('; ')})`);
+  const women = Object.entries(lib.tellers).filter(([, r]) => readTeller(r).sex === 'f').map(([id]) => id);
+  ok(women.length > 100 && women.every((id) => !lib.life_of[id]), '1871: no woman is given a man\'s story');
+  ok(ids.every((id) => lifeOf(lib, id, '1871-10-12') === null), '1871: after the fire nobody tells the hopes they had before it');
+  const varied = new Set(ids.map((id) => lifeOf(lib, id, '1871-07-15').id));
+  ok(varied.size >= 100, `1871: the stories vary (${varied.size} different ones)`);
 }
 
 console.log(`test_tales: ${checks} checks passed`);
