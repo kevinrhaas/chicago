@@ -280,6 +280,8 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
   others = () => 0, now = () => performance.now() / 1000, doc = globalThis.document ?? null } = {}) {
   let near = null;
   let selected = null, lastReach = -Infinity, releaseAttention = null, lookedAway = null, inReachCount = 0;
+  /** Kevin 2026-12-09: until when a turn the app makes (facing a Nearby choice) is not a look away. */
+  let lookHeldUntil = -Infinity;
   /** The pick, else the nearest thing in reach ahead: what the use outline marks, even when the key is a plain Interact. */
   let lead = null;
   let expanded = false;
@@ -302,7 +304,7 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     if (!valid(t) || !here || here.flying) return false;
     const de = t.at[0] - here.e, dn = t.at[1] - here.n, d = Math.hypot(de, dn);
     if (d > Math.max(SELECT_NEAR_M, (t.reach ?? 5) + SELECT_SLACK_M)) return false;
-    if (!Number.isFinite(here.bearing) || d < 0.6) { lookedAway = null; return true; }
+    if (!Number.isFinite(here.bearing) || d < 0.6 || now() < lookHeldUntil) { lookedAway = null; return true; }
     const off = Math.abs((((Math.atan2(de, dn) * 180) / Math.PI - here.bearing + 540) % 360) - 180);
     if (off <= SELECT_AWAY_DEG) { lookedAway = null; return true; }
     lookedAway ??= now();
@@ -534,6 +536,9 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     },
     /** The person picked by a click or a tap, while the pick lasts. */
     get selected() { return selected; },
+    /** Kevin 2026-12-09: the view is being turned for the visitor (to face what they chose in
+     *  Nearby) for `seconds`: the look-away clock starts again only after it. */
+    holdLook(seconds = 0.5) { lookHeldUntil = Math.max(lookHeldUntil, now() + Math.max(0, Number(seconds) || 0)); lookedAway = null; },
     dismiss,
     dispose() {
       dismiss();

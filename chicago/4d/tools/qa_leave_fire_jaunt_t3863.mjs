@@ -52,7 +52,7 @@ const reading = () => page.evaluate(() => {
     mode: a.timeNav?.mode, jaunt: a.jaunts.state?.jaunt?.id ?? null, now: roams.filter((r) => r.now).map((r) => r.id), roams };
 });
 const roamTab = async () => {
-  await page.evaluate(async () => { const a = window.__chicago4d; await a.navigator.select('jaunts'); a.jauntsApp.segment('roam'); a.step(); });
+  await page.evaluate(async () => { const a = window.__chicago4d; await a.navigator.select('roam'); a.step(); });
   await settle(800);
 };
 const fail = [];

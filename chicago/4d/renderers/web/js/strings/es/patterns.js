@@ -1168,5 +1168,21 @@ export default [
  [
   "Ages {v1}",
   "Edades {v1}"
+ ],
+ [
+  "It measured about {v1} by {v2} feet.",
+  "Medía unos {v1} por {v2} pies."
+ ],
+ [
+  "It was still standing in {v1}.",
+  "Seguía en pie en {v1}."
+ ],
+ [
+  "It stood like this until {v1}.",
+  "Se mantuvo así hasta {v1}."
+ ],
+ [
+  "This account rests on {v1}.",
+  "Este relato se basa en {v1}."
  ]
 ];

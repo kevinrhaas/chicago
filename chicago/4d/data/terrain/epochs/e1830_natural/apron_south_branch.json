@@ -56,8 +56,8 @@
  },
  "measured": {
   "min_m": -1.345,
-  "max_m": 1.31,
-  "water_fraction": 0.0712,
+  "max_m": 1.38,
+  "water_fraction": 0.0711,
   "channel_leaves_south_row_e": [
    -2085.0,
    -1990.0

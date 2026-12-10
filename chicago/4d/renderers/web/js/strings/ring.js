@@ -17,6 +17,10 @@ export default register('ring', {
   'key.jump': 'Other years',
   'key.guide': 'Guide',
   'key.settings': 'Settings',
+  // T-4118: Expert mode's own key, lit while it is on.
+  'key.expert': 'Expert mode',
+  'key.expert.on': 'Expert mode: on',
+  'key.expert.off': 'Expert mode: off',
   'when.expert': 'In Expert mode',
   'when.touch': 'On a phone or tablet',
   'when.window': 'While Window is open',

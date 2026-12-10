@@ -17,15 +17,15 @@ const APP = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const JS = path.join(APP, 'renderers/web/js');
 const { cardOpening } = await import(path.join(JS, 'popup.js'));
 const { displayName } = await import(path.join(JS, 'display-name.js'));
-const { fallbackSummary } = await import(path.join(JS, 'fallback-summary.js'));
+const { fallbackSummary, sentenceCount, FRONT_PAGE } = await import(path.join(JS, 'fallback-summary.js'));
 const { readerCopy } = await import(path.join(JS, 'reader-text.js'));
 
 const scene = process.argv[2];
 const dir = path.join(APP, 'data/sidecars', scene);
 const overlayPath = path.join(APP, 'data/reader', `structures_${scene}.json`);
 const overlay = existsSync(overlayPath) ? JSON.parse(readFileSync(overlayPath, 'utf8')) : null;
-const fits = (t) => String(t).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length <= 60
-  && (String(t).match(/[.!?](\s|$)/g) ?? []).length <= 3;
+const fits = (t) => String(t).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length <= FRONT_PAGE.words
+  && sentenceCount(t) <= FRONT_PAGE.sentences;
 const leads = new Set();
 if (existsSync(dir)) {
   for (const f of readdirSync(dir).sort()) {
