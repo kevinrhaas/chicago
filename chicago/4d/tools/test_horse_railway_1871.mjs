@@ -385,5 +385,180 @@ const omni = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 
 omni.update(.016, new THREE.Vector3(-6000, 0, 6000));
 assert.ok(omni.snapshot().lines.length === doc.services.length + bus.runs.length, 'every omnibus run is a line of the layer');
 omni.dispose();
+
+// Kevin, 2026-12-09, riding the State Street car south of Twenty-second on dev: "this guy ... just
+// blends through the wall", "I saw inside his head while he was changing over for the next stop",
+// "this carriage came up behind me ... it would reappear right on top of us ... chase us", "the
+// wagons should move for the trains", "frame jumpiness". Each held here, against the module itself.
+{
+  const { createTransitRide } = await import(new URL('renderers/web/js/transit-ride.js', here).href);
+  const { footprintOfPose } = await import(new URL('renderers/web/js/team-drive.js', here).href);
+  const { overlaps } = await import(new URL('renderers/web/js/transport-crossings.js', here).href);
+  const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  // 1, 2: the crew's walk through the car at a line end, for either end the car came in by
+  for (const came of [-1, 1]) {
+    const from = R.crewPlaces(car, came), to = R.crewPlaces(car, -came), door = car.body_m / 2;
+    const first = R.crewChange(car, came, 0), last = R.crewChange(car, came, 1);
+    for (const who of ['driver', 'conductor']) {
+      assert.ok(near(first[who], from[who]) < 1e-9 && near(last[who], to[who]) < 1e-9, `came ${came}: the ${who} sets off from his place and ends at his new one`);
+    }
+    let prev = first;
+    for (let f = 0; f <= 1.0001; f += .005) {
+      const w = R.crewChange(car, came, f);
+      assert.ok(near(w.driver, w.conductor) >= .45, `came ${came}, f ${f.toFixed(3)}: the driver and the conductor pass each other, not through (${near(w.driver, w.conductor).toFixed(2)} m)`);
+      for (const who of ['driver', 'conductor']) {
+        assert.ok(near(w[who], prev[who]) < .1, `came ${came}: the ${who} walks, he does not jump`);
+        // through the end door (0.62 m wide), not the end wall beside it
+        if (Math.abs(Math.abs(w[who].z) - door) < .08) assert.ok(Math.abs(w[who].x) <= .1, `came ${came}: the ${who} goes through the door (x ${w[who].x.toFixed(2)})`);
+        // never onto a visitor riding either platform
+        for (const sigma of [-1, 1]) assert.ok(near(w[who], R.riderSpot(car, sigma)) >= .55, `came ${came}, f ${f.toFixed(3)}: the ${who} keeps off a visitor on the ${sigma > 0 ? '+z' : '-z'} platform (${near(w[who], R.riderSpot(car, sigma)).toFixed(2)} m)`);
+      }
+      prev = w;
+    }
+    for (const sigma of [-1, 1]) for (const who of ['driver', 'conductor']) assert.ok(near(from[who], R.riderSpot(car, sigma)) >= .7, 'a crewman stands clear of a riding visitor');
+  }
+  assert.ok(R.EYE_CLEAR_M >= .4 && /< EYE_CLEAR_M[^\n]*actor\.root\.visible = false/.test(fs.readFileSync(new URL('renderers/web/js/horse-railway-1871.js', here), 'utf8')), 'a crewman about the eye is not drawn');
+
+  // 3c: the car's ends are closed above the eaves: nothing seen through a car from behind it
+  {
+    const body = R.carGeometry(car, doc.companies.ccr.livery, doc.gauge_m, { wheels: false });
+    const mesh = new THREE.Mesh(body, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    const ray = new THREE.Raycaster();
+    let through = 0;
+    for (const s of [-1, 1]) for (let y = 2.3; y <= 3.1; y += .05) for (let x = -.9; x <= .9; x += .1) {
+      if (Math.abs(x) > .65 && y > 2.62 + (1.12 - Math.abs(x)) * .3) continue;   // over the roof's arch: the sky
+      ray.set(new THREE.Vector3(x, y, s * 6), new THREE.Vector3(0, 0, -s)); ray.far = 6;
+      if (!ray.intersectObject(mesh).length) through++;
+    }
+    assert.equal(through, 0, `no sight line through the car's end under its roof (${through} open)`);
+    body.dispose();
+  }
+
+  // a mounted railway with crews (the people layer's figures stood in for) and a lettering canvas
+  const fakeCanvas = !globalThis.document;
+  if (fakeCanvas) {
+    const nothing = new Proxy(function () {}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 10 }) : nothing), apply: () => nothing, set: () => true });
+    globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => nothing, style: {} }) };
+  }
+  const mountRide = async ({ detail = 'full', blockers = () => [] } = {}) => {
+    const crew = [];
+    const humans = { createActor: (instance) => { const a = { instance, root: new THREE.Group(), lod: 3, pending: false, e: 0, n: 0,
+      update() { const at = this.tow?.(); if (at) { this.e = at.e; this.n = at.n; } this.root.visible = true; }, dispose() {} }; crew.push(a); return a; } };
+    const layer = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => '1871-10-08', detail: () => detail, humans: () => humans, blockers });
+    return { layer, crew };
+  };
+  const clockAt = (sv, want) => {
+    const path = R.pathOf(sv.loop, true), tt = R.createTimetable({ ...sv, length_m: path.length }, car);
+    for (let t = 0; t < tt.period; t += .25) { const p = tt.place(t + 30); if (want(p, path)) return { t, path }; }
+    throw Error(`${sv.id}: no such moment`);
+  };
+  const settle = async (layer, cam) => { for (let i = 0; i < 6; i++) { layer.update(0, cam); await new Promise(r => setTimeout(r, 20)); } };
+
+  // 1, 2, 4: riding State Street's southern car in to its Twenty-second Street end and out again, the
+  // eye never jumps or swings, and no crewman comes within half a metre of it
+  for (const end of ['a', 'b']) {
+    const sv = doc.services.find(x => x.id === 'state_street_south');
+    const { layer, crew } = await mountRide();
+    const L = R.pathOf(sv.loop, true).length, target = end === 'a' ? L - 120 : sv.cusp_m[1] - 120;
+    const { t, path } = clockAt(sv, p => !p.dwell && !p.hold && Math.abs(p.s - target) < 1);
+    layer.setClock(t);
+    const p0 = path.at(target), cam = new THREE.Vector3(p0.e + 3, 5, -p0.n);
+    await settle(layer, cam);
+    const id = `horse-car:${sv.id}:0`, bc = layer.boardable(p0.e, p0.n, 40).find(c => c.id === id);
+    assert.ok(bc, `${end}: the car is built to board`);
+    const walker = { state: { e: bc.e - Math.sin(bc.yaw) * 2.9 + Math.cos(bc.yaw) * 2, n: bc.n + Math.cos(bc.yaw) * 2.9 + Math.sin(bc.yaw) * 2, eyeY: 5, pitch: 0, flying: false, yaw: 0 },
+      bearingDeg: 0, apply() {}, teleport() {} };
+    const ride = createTransitRide({ sources: () => [layer] });
+    ride.aim(walker.state.e, walker.state.n);
+    assert.equal(ride.target?.id, id);
+    ride.thing.actions.off[0].steps[0].run(0);
+    const dt = 1 / 15;
+    let prev = null, jump = 0, turn = 0, closest = 9, stood = 0;
+    for (let f = 0; f < 15 * 330; f++) {
+      layer.update(dt, cam);
+      assert.ok(ride.hold(walker, { eyeHeight: 1.6 }), `${end}: still aboard after ${(f * dt).toFixed(1)} s`);
+      cam.set(walker.state.e, walker.state.eyeY, -walker.state.n);
+      if (layer.snapshot().built.find(x => `horse-car:${x.id}` === id)?.dwell) stood += dt;
+      if (prev) {
+        jump = Math.max(jump, Math.hypot(walker.state.e - prev.e, walker.state.n - prev.n));
+        turn = Math.max(turn, Math.abs((((walker.state.yaw - prev.yaw) * 180 / Math.PI + 540) % 360) - 180));
+      }
+      prev = { e: walker.state.e, n: walker.state.n, yaw: walker.state.yaw };
+      for (const a of crew) if (a.root.parent && a.root.visible && a.instance.id.includes(`${sv.id}:0`)) closest = Math.min(closest, Math.hypot(a.e - walker.state.e, a.n - walker.state.n));
+    }
+    assert.ok(stood > tt_stand(sv) - 2, `${end}: the ride took in the whole stand at the line end (${stood.toFixed(0)} s)`);
+    assert.ok(jump < car.speed_m_s * dt + .03, `${end}: the eye moves with the car, never jumps (${jump.toFixed(3)} m in a frame)`);
+    assert.ok(turn < 1.5, `${end}: the eye turns through the run's bends, never by a whole bend in a frame (${turn.toFixed(2)} deg)`);
+    assert.ok(closest >= .5, `${end}: no crewman comes within half a metre of a riding visitor (${closest.toFixed(2)} m)`);
+    layer.dispose();
+  }
+  function tt_stand(sv) { const path = R.pathOf(sv.loop, true); return R.createTimetable({ ...sv, length_m: path.length }, car).stand; }
+
+  // 3a, 3b, 4: a ridden State Street car held again and again by a team on its track: the car behind
+  // it never closes up on it (nor runs through it), the ridden car pulls up and gets away gradually,
+  // and it is never put away while ridden
+  {
+    const sv = doc.services.find(x => x.id === 'state_street');
+    let me = null, blocking = false;
+    const team = () => (blocking && me ? [[footprintOfPose({ e: me.e + Math.sin(me.yaw) * 8, n: me.n - Math.cos(me.yaw) * 8, yaw: me.yaw }, [-.5, -.5, .5, .5], 0)]] : []);
+    const { layer } = await mountRide({ blockers: team });
+    const { t, path } = clockAt(sv, p => !p.dwell && p.leg === 'out' && Math.abs(p.s - 600) < 1);
+    layer.setClock(t);
+    const p0 = path.at(600), cam = new THREE.Vector3(p0.e, 5, -p0.n);
+    await settle(layer, cam);
+    const id = `horse-car:${sv.id}:0`, dt = 1 / 15;
+    let gap = 1e9, dv = 0, held = 0, lastSpeed = null;
+    for (let f = 0; f < 15 * 300; f++) {
+      blocking = (f * dt) % 30 < 24;
+      layer.update(dt, cam);
+      const seat = layer.seat(id);
+      assert.ok(seat, `the ridden car is drawn at ${(f * dt).toFixed(1)} s`);
+      cam.set(seat.e, seat.y + 1.6, -seat.n);
+      const snap = layer.snapshot(), mine = snap.built.find(x => `horse-car:${x.id}` === id);
+      me = mine;
+      if (mine.held) held += dt;
+      if (lastSpeed !== null) dv = Math.max(dv, Math.abs(seat.speed - lastSpeed));
+      lastSpeed = seat.speed;
+      const at = layer.places().find(x => `horse-car:${x.id}` === id);
+      for (const o of layer.places()) if (o.id !== at.id && o.id.startsWith(`${sv.id}:`)) gap = Math.min(gap, Math.hypot(o.e - at.e, o.n - at.n));
+    }
+    assert.ok(held > 100, `the car was held by the team on its track (${held.toFixed(0)} s)`);
+    assert.ok(gap > 2.4, `no other State Street car comes onto the ridden one (${gap.toFixed(2)} m: only a car passing on the other track)`);
+    assert.ok(dv <= car.speed_m_s * dt / R.BRAKE_S + 1e-3, `it pulls up and gets away over ${R.BRAKE_S} s, never in a frame (${dv.toFixed(3)} m/s in a frame)`);
+    // the car ridden is kept even past the reach and the cap (Light keeps two)
+    const far = new THREE.Vector3(cam.x + 600, 5, cam.z);
+    for (let f = 0; f < 30; f++) { layer.update(dt, far); assert.ok(layer.seat(id), 'the ridden car is never put away'); }
+    layer.dispose();
+  }
+
+  // 3d: a car under way claims its way ahead from the town's teams; it waits only for a team on its
+  // track now, never for where a team's round would take it
+  {
+    const sv = doc.services.find(x => x.id === 'state_street');
+    let ahead = null;
+    const { layer } = await mountRide({ blockers: () => (ahead ? [ahead] : []) });
+    const { t, path } = clockAt(sv, p => !p.dwell && p.leg === 'out' && Math.abs(p.s - 600) < 1 && p.speed > 2);
+    layer.setClock(t);
+    const p0 = path.at(600), cam = new THREE.Vector3(p0.e, 5, -p0.n);
+    await settle(layer, cam);
+    for (let f = 0; f < 3; f++) layer.update(1 / 30, cam);
+    const id = `horse-car:${sv.id}:0`;
+    const mine = layer.snapshot().built.find(x => `horse-car:${x.id}` === id);
+    const ob = layer.obstacles().find(o => o.id === id);
+    const fwd = [Math.sin(mine.yaw), -Math.cos(mine.yaw)], nose = car.horse_ahead_m + 1.4;
+    const dot = (d) => { const e = mine.e + fwd[0] * d, n = mine.n + fwd[1] * d; return { corners: [[e - .1, n - .1], [e + .1, n - .1], [e + .1, n + .1], [e - .1, n + .1]], w: e - .1, e: e + .1, s: n - .1, n: n + .1 }; };
+    assert.ok(overlaps(ob.print, dot(nose + R.GIVE_WAY_M - .5)), 'a town team keeps out of the way a moving car is about to take');
+    // a team's footprint 1.5 s on (town-transport.js footprintsAhead) in the car's way, but not now
+    ahead = [dot(60), dot(nose + 2)];
+    for (let f = 0; f < 10; f++) layer.update(1 / 30, cam);
+    assert.equal(layer.snapshot().built.find(x => `horse-car:${x.id}` === id).held, null, 'the car does not stop for where a team will be');
+    ahead = [dot(nose + 2), dot(nose + 2)];
+    for (let f = 0; f < 10; f++) layer.update(1 / 30, cam);
+    assert.equal(layer.snapshot().built.find(x => `horse-car:${x.id}` === id).held, 'a team', 'it pulls up for a team standing on its track');
+    layer.dispose();
+  }
+  if (fakeCanvas) delete globalThis.document;
+}
+
 console.log(`test_horse_railway_1871: ${bus.runs.length} omnibus runs, ${doc.departures.length} departure points`);
 console.log(`test_horse_railway_1871: ok (${doc.sections.length} sections, ${doc.services.length} car lines, ${cells.length} track cells, ${tris} triangles)`);

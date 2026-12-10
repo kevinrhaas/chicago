@@ -71,15 +71,26 @@ console.log('a swiped or closed walk-up card goes back to where the Navigator wa
 // 3. Walked up to with no house to show them on: no People list raised and left up.
 const openBegin = mainSource.indexOf('async function openSceneDirectoryPerson(id');
 const openEnd = mainSource.indexOf('\n  async function findSceneDirectoryPerson', openBegin);
-const selected = [];
-const openPerson = new Function('peopleDirectory', 'loaded', 'openBuilding', 'navigatorUi', `${mainSource.slice(openBegin, openEnd)}\nreturn openSceneDirectoryPerson;`)(
+const selected = [], cards = [];
+const openSrc = mainSource.slice(openBegin, openEnd);
+assert(openSrc.includes("import('./apps/people-view.js')"), 'the opener reads the People screen\'s own card route');
+const openPerson = new Function('peopleDirectory', 'loaded', 'openBuilding', 'navigatorUi', 'peopleView',
+  `${openSrc.replace("import('./apps/people-view.js')", 'peopleView()')}\nreturn openSceneDirectoryPerson;`)(
   { load: async () => ({ people: [{ id: 'p_camp', lives_at: null }] }) }, { registry: new Map() }, () => true,
-  { select: (id) => { selected.push(id); return true; } });
+  { select: (id) => { selected.push(id); return true; } },
+  async () => ({ openDirectoryPerson: (id) => { cards.push(id); return true; } }));
 assert.equal(await openPerson('p_camp', { approach: true }), false);
 assert.deepEqual(selected, [], 'no People screen for a walk-up');
+assert.deepEqual(cards, [], 'and no card for a walk-up');
 assert.equal(await openPerson('p_camp'), true);
-assert.deepEqual(selected, ['people'], 'a click still opens People as before');
-console.log('a walk-up with no house opens nothing; a click still opens People PASS');
+assert.deepEqual(selected, ['people'], 'a click still opens People');
+// Kevin 2026-12-09 (1871, Cornelius Potter: Examine "thinks and just returns" to the People list):
+// someone with no house in the registry opens their own card there, not the list.
+assert.deepEqual(cards, ['p_camp'], 'a click on someone with no house opens their own card');
+cards.length = 0; selected.length = 0;
+assert.equal(await openPerson('p_nobody'), true);
+assert.deepEqual(cards, [], 'someone no directory row names gets the list alone');
+console.log('a walk-up with no house opens nothing; a click opens People on their own card PASS');
 
 // 4. Inspect: the swipe rule, and the close key only on a walked-into card.
 const { _test } = await import('../renderers/web/js/apps/inspect-view.js');
