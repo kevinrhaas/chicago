@@ -418,6 +418,39 @@ test(`every 1871 kit, ${PER_KIT} a kit: a way in, nothing walkable too low, the 
   assert.ok(stranded.length <= STRANDED_MAX, `${stranded.length} plans stranded, the ratchet holds ${STRANDED_MAX}`);
 });
 
+// --- T-4114: the walk as the page holds it ---------------------------------------------------------
+
+test('T-4114: the walk the page holds (packWalk) answers as baked, in 6 bytes a cell a layer', async () => {
+  const D = await import('../interiors/lib/door.mjs');
+  let n = 0;
+  for (const t of kit.templates) {
+    const all = buildings.filter((b) => b.kit === t.id);
+    for (let i = 0, got = 0; i < all.length && got < 2; i += Math.max(1, Math.floor(all.length / 4))) {
+      const res = D.prepareEntry({ building: all[i], template: t, library });
+      if (!res.ok) continue;
+      got++; n++;
+      const g = planFor(all[i]), bake = W.bakeWalk(g.plan, { template: formOf(t, all[i]) }), held = res.bake;
+      assert.equal(held.packed, true, `${all[i].id}: prepareEntry packs its walk`);
+      assert.equal(held.layers.length, bake.layers.length);
+      let bytes = 0;
+      held.layers.forEach((L, k) => {
+        const B = bake.layers[k];
+        assert.equal(L.ceil, undefined, `${all[i].id} ${L.key}: the bake's ceilings are let go`);
+        assert.ok(L.room instanceof Int8Array || g.plan.rooms.length > 127, `${all[i].id} ${L.key}: a byte a cell for the room`);
+        assert.deepEqual(Buffer.from(L.h.buffer), Buffer.from(B.h.buffer), `${all[i].id} ${L.key}: the same floors`);
+        assert.deepEqual(Buffer.from(L.kind.buffer), Buffer.from(B.kind.buffer), `${all[i].id} ${L.key}: the same walkable and held-off cells`);
+        assert.deepEqual(Array.from(L.room), Array.from(B.room), `${all[i].id} ${L.key}: the same rooms`);
+        bytes += L.h.byteLength + L.kind.byteLength + L.room.byteLength;
+      });
+      assert.equal(bytes, 6 * held.columns * held.rows * held.layers.length, `${all[i].id}: 6 bytes a cell a layer`);
+      const a = W.reach(held), b = W.reach(bake);
+      assert.deepEqual([...a.rooms].sort(), [...b.rooms].sort(), `${all[i].id}: the same rooms walked into`);
+      assert.deepEqual([...a.flights].sort(), [...b.flights].sort(), `${all[i].id}: the same flights climbed`);
+    }
+  }
+  assert.ok(n >= 20, `${n} plans compared`);
+});
+
 const STRANDED_SHEET_MAX = 2;
 test('T-4113: every building drawn with a sheet\'s form has a way in, nothing walkable too low, every room walked', () => {
   // The forms drawn only where an 1868-9 Sanborn sheet reads a building's storeys (kit-recipe.json

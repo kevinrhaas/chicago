@@ -36,6 +36,7 @@ import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
 import { createGateFrame } from './gate-frame.js';
 import { createArrival } from './arrival.js';
+import { civilYearFromSceneId } from './scene-presentation.js';
 import { createJourney } from './journey.js';
 import { fieldLog, count as countField } from './field-log.js'; // T-2660
 import { normalMoment, parseMoment, momentLink, momentFits, nearestOpen, stampMoment, landMoment } from './moment.js';
@@ -139,7 +140,7 @@ import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
-import { createUseOutline } from './use-outline.js';
+import { createUseOutline, personOutlined } from './use-outline.js';
 import { createFrameFaults } from './frame-faults.js'; // T-4052
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
 import { createFollow } from './follow.js';
@@ -1800,7 +1801,8 @@ setSpatialBatchPrepare(installFastCull);
  */
 const PATH_YEAR = (location.pathname.match(/\/(\d{4})\/?(?:index\.html)?$/) || [])[1];
 const YEAR = (params.get('year') || PATH_YEAR || '1835').replace(/[^0-9a-z_-]/gi, '');
-document.getElementById('view').setAttribute('aria-label', `Chicago, ${YEAR}`);
+const CIVIL_YEAR = civilYearFromSceneId(YEAR);
+document.getElementById('view').setAttribute('aria-label', `Chicago, ${CIVIL_YEAR ?? 1835}`);
 const DEBUG = params.get('debug') === '1';
 // T-2109: which glass a transmissive pane is drawn with — `?glass=` when the
 // address names one, otherwise the owner's pick for the detail level (glass.js).
@@ -2071,7 +2073,7 @@ applyStrings(document);
 // fades in as the ticker enters it (js/transit-music.js), only when Sound is on or the launch
 // page's music was playing as the visitor left it. Both let go on landing.
 let transitLevelAt = -Infinity, transitLevelNow = 0;
-api.transitMusic = createTransitMusic({ targetYear: Number(YEAR) || 1835,
+api.transitMusic = createTransitMusic({ targetYear: CIVIL_YEAR ?? 1835,
   catalogUrl: new URL('../audio/catalog.json', import.meta.url),
   level: () => {
     const at = performance.now();
@@ -2127,13 +2129,13 @@ if (YEAR === '1835') void arrival.content?.load(new URL('loading/statuses.json',
 // pool draws a fresh set each load and may show more on a slow one). Optional:
 // the fetch never joins the ready barrier, and no deck simply shows no caption.
 // T-2612: YEARS TO GO, the four named lamps and the log, over the same boot.
-api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR) || 1835,
+api.telemetry = createTelemetry({ boot: bootController, targetYear: CIVIL_YEAR ?? 1835,
   lampsEl: document.getElementById('arrival-lamps'), logEl: document.getElementById('arrival-log'),
   yearsEl: document.querySelector('#arrival-readout [data-telemetry="years"]') });
 api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast,
   el: document.getElementById('arrival-timestream'), sayEl: document.getElementById('arrival-timestream-say'),
   tapeEl: document.getElementById('arrival-tape'), onShow: caption => api.portal?.caption(caption),
-  onDeck: deck => api.telemetry?.setDeck(deck), target: Number(YEAR) || null });
+  onDeck: deck => api.telemetry?.setDeck(deck), target: CIVIL_YEAR });
 void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });
 bootController.on('ready', () => crashGuard.live());
@@ -2848,8 +2850,8 @@ async function boot() {
   if (groundProof && Array.isArray(loaded.scene.anchors)) {
     loaded.scene.anchors.push(...groundProof.STRIP_ANCHORS);
   }
-  const spawn = anchorFor(loaded.scene, params.get('anchor'))
-    ?? groundProof?.STRIP_ANCHORS[0] ?? loaded.scene.spawn ?? {};
+  const requestedAnchor = anchorFor(loaded.scene, params.get('anchor'));
+  const spawn = requestedAnchor ?? groundProof?.STRIP_ANCHORS[0] ?? loaded.scene.spawn ?? {};
   const walker = createWalker({ camera, terrain, footprints, decks, spawn,
     ...(YEAR === '1871' ? { maxFlyAltitude: 4500 } : {}),
   });
@@ -3167,7 +3169,7 @@ async function boot() {
     if (sub) sub.textContent = `${m[2]}.${m[3]}`;
     // T-3459: a jaunt stop dated in another year (20 May 1804, told in the 1812 town)
     // shows that year on the chip, not the town's; the town's comes back after.
-    const year = iso ? m[1] : String(loaded.scene.id ?? m[1]);
+    const year = iso ? m[1] : String(civilYearFromSceneId(loaded.scene.id) ?? m[1]);
     const yearEl = document.querySelector('#year-badge .badge-year');
     if (yearEl && yearEl.textContent !== year) {
       // The teen playtest, 2026-12-05: a jaunt's hop to another year (1812 → 1804) is flashed on
@@ -4913,7 +4915,10 @@ async function boot() {
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
       api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
-      const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null });
+      // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
+      // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).
+      const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null,
+        parked: api.parkedTransport?.records ?? [] });
       // Each moored hull's own hands, for the helm to take with her (fleet-helm.js).
       api.fleetHands = new Map();
       for (const entry of inside.people ?? []) {
@@ -8043,7 +8048,7 @@ async function boot() {
         else void api.season.set(sn).then(() => gateFrame.invalidate());
       },
     },
-    year: { label: String(YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
+    year: { label: String(CIVIL_YEAR ?? YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
     roams: String(YEAR) === '1871' ? {
       // The roam check's words: the day and hour being left, and where and when each roam opens.
       here() {
@@ -8209,7 +8214,9 @@ async function boot() {
         if (!(start && spawnAtDestination(start))) {
           travel.stop('spawn'); popup.close();
           hud.setFly(false, { announce: false });
-          walker.teleport(loaded.scene.spawn ?? spawn);
+          // T-4043: a linked arrival carries through the visitor's first Free Roam.
+          const linkedArrival = !enteredWorld && !tourEntering && !startId ? requestedAnchor : null;
+          walker.teleport(linkedArrival ?? loaded.scene.spawn ?? spawn);
         }
       }
     }
@@ -8761,7 +8768,7 @@ async function boot() {
   // Storage behind a service worker, so a kept year boots from disk, offline too.
   // T-3675: on a Chromebook the welcome line reads "Prepare for class" with its size, and
   // Settings › Graphics carries the same download, for a teacher readying a class set.
-  api.pack = createYearPack({ year: YEAR, mount: document.getElementById('welcome-pack'), dev: resolveBases().dev,
+  api.pack = createYearPack({ year: String(CIVIL_YEAR ?? YEAR), mount: document.getElementById('welcome-pack'), dev: resolveBases().dev,
     classroom: !!device.signals?.chromeos });
   api.pack.attachSettings(document.querySelector('.panel-body[data-panel="settings"] .settings-group[data-set-pane="graphics"]'));
   // The Jaunts list, for the Welcome card's Jaunts choice and for the Navigator's Jaunts
@@ -8950,7 +8957,7 @@ async function boot() {
     ]);
     const person = (household?.persons ?? []).find((one) => one.id === id) ?? null;
     if (!person) return null;
-    return personModel({ row, person, household, citations, sceneYear: Number(YEAR) || null, told });
+    return personModel({ row, person, household, citations, sceneYear: CIVIL_YEAR, told });
   }
   // One public person-card route for figure picks, firms, Go to and Navigator.
   // The existing later-scene reader follows the directory's own residents_root.
@@ -8962,9 +8969,13 @@ async function boot() {
     // raised over the town and left there (nothing puts it away when they walk on).
     if (approach) return false;
     const selected = await navigatorUi?.select?.('people') ?? false;
-    if (!selected || !row?.business_roles?.length) return selected;
+    // Kevin 2026-12-09 (1871, Cornelius Potter: "I can click on them and hit 1 to interact but
+    // then it thinks and just returns"): a person with no house in the registry (every 1871
+    // townsperson lives in a context-city house) opened the People LIST and no card. Their own
+    // card opens, as a firm's unplaced people's always did; only someone no row names gets the list.
+    if (!selected || !row) return selected;
     const { openDirectoryPerson } = await import('./apps/people-view.js');
-    return openDirectoryPerson(id);
+    return openDirectoryPerson(id) || selected;
   }
   async function findSceneDirectoryPerson(id) {
     const row = (await peopleDirectory.load().catch(() => null))?.people?.find(r => r.id === id);
@@ -9324,8 +9335,11 @@ async function boot() {
     // Kevin 2026-12-07 (Christine Nelson's page held only Examine): the menu lists everyone drawn
     // within NEARBY_PERSON_M, so their Greet, Tell me a story and Ask a question answer that far
     // too, not only at arm's length (a person thing's own reach, 2.5 m).
+    // Kevin 2026-12-09 (Cornelius Potter at 21 ft listed with no Greet, Edwin Bimey at 10 ft with
+    // it: "one of these guys you could interact with and one you could not"): someone the look
+    // round lists further off (up to NEARBY_LOOK_PERSON_M) answers as far, or the row is Examine alone.
     if (thing?.kind === 'person' && thing.at && interactions.get(thing.id) === thing
-      && Math.hypot(thing.at[0] - e, thing.at[1] - n) <= NEARBY_PERSON_M) return true;
+      && Math.hypot(thing.at[0] - e, thing.at[1] - n) <= NEARBY_LOOK_PERSON_M) return true;
     return interactions.inReach(thing, e, n);
   }
   // ---- T-3978: the Nearby menu, on the right, for every input ---------------------------- //
@@ -9541,6 +9555,8 @@ async function boot() {
   }
   /** Anyone drawn this near is listed by Nearby, ahead or not (metres). */
   const NEARBY_PERSON_M = 6;
+  /** A person the look round meets is listed out to this far, and is greeted and asked as far. */
+  const NEARBY_LOOK_PERSON_M = 30;
   /**
    * An action and the thing it is done to, as one row title: "Mount" + "Saddle horse" reads
    * "Mount saddle horse". A label that already names the thing ("Open gate") stays as it is;
@@ -9649,7 +9665,7 @@ async function boot() {
         const was = around.get(key);
         if (was) { was.ahead ||= found.ahead; was.d = Math.min(was.d, d); } else around.set(key, { found, d, ahead: found.ahead });
       } else {
-        if (d > 30) continue;
+        if (d > NEARBY_LOOK_PERSON_M) continue;
         const actor = hit.actor ?? null;
         const key = actor ?? hit.personId ?? hit.id ?? hit.name;
         const was = people.get(key);
@@ -9842,8 +9858,9 @@ async function boot() {
   // never in a photograph (pendingPhoto, read in the frame, so declared by then).
   const outlineSize = new THREE.Vector2();
   // Kevin 2026-12-07: a picked person is outlined only where Settings › Display › Show who you
-  // picked says so (or their name cards are off); a door, gate or team where Outline what you can use is on.
-  const outlinePerson = () => ['person', 'both'].includes(hud.settings.pickMark) || (hud.settings.pickMark !== 'none' && hud.settings.nameCards === false);
+  // picked says so (or their name cards are off and Outline what you can use is on, 2026-12-09:
+  // use-outline.js personOutlined); a door, gate or team where Outline what you can use is on.
+  const outlinePerson = () => personOutlined(hud.settings);
   api.useOutline = createUseOutline({ scene: scene3d,
     current: () => { const t = interactKey.lead ?? interactKey.current; return !t ? null : t.kind === 'person' ? (outlinePerson() && t === interactKey.selected ? t : null) : hud.settings.useOutline !== false ? t : null; },
     enabled: () => !gateOpen && !walker.state.flying && !pendingPhoto

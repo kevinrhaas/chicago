@@ -17,8 +17,12 @@ const prairieCards = [
   ['resolve', 'operational', 'Finding your starting place at Prairie and Eighteenth'],
 ].map(([phase, kind, text, source, locator], i) => ({ id: `prairie_1904_${i}`, phase, kind, text,
   weight: 1, min_dwell_ms: 2400, ...(source ? { source_ids: [source], locator } : {}) }));
+export function civilYearFromSceneId(value) {
+  const match = /^(\d{4})(?:_[a-z0-9]+(?:[-_][a-z0-9]+)*)?$/i.exec(String(value));
+  return match ? Number(match[1]) : null;
+}
 export function scenePresentation(value, targetDate) {
-  const year = /^\d{4}$/.test(String(value)) ? Number(value) : 1835;
+  const year = civilYearFromSceneId(value) ?? 1835;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(targetDate || '') ? targetDate : null;
   const summer = date ? ['06', '07', '08'].includes(date.slice(5, 7)) : [1835, 1904].includes(year);
   // Gap analysis item 15: the place, season and date said in the visitor's language.

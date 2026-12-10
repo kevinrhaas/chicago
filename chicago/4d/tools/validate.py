@@ -329,7 +329,11 @@ WIDE_RANGE_YEARS = 12
 # character creator's whiskers and haircuts, T-4052) took dev to about 746.03 MiB with no PR on
 # it, so every open PR failed this line. 748 + 138.5 = 886.5 MiB, 67 MiB under the deploy's
 # 953.674 MiB limit. docs/SITE-BUDGET.md §22.
-SITE_BUDGET_MB = 748
+# T-4117, 2026-12-10, 748 -> 750 MiB: today's street centre lines under the whole 1871 city
+# (the owner's "no street here today" at State and Thirtieth) and the redrawn 1871 streets,
+# lots and households add about 0.85 MiB; the merged tree read 748.12. 750 + 138.5 = 888.5 MiB,
+# 65 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §23.
+SITE_BUDGET_MB = 750
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).

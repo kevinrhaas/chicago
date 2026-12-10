@@ -217,6 +217,167 @@ function jitter(q, key, spread) {
   return [r2(q[0] + Math.cos(b) * u * spread), r2(q[1] - Math.sin(b) * u * spread), q[2]];
 }
 
+// ── children at marbles (T-3553; the owner, 2026-12-09: "There were 4 kids crouched together ... I
+// think there is supposed to be some marble playing, but its kind of not natural looking") ─────────
+/** The marbles ring's own numbers (human-tasks.js PLAY_RING: this module imports nothing). */
+const RING = Object.freeze({ seat_m: 0.62, most: 5, apart_m: 0.66, edge_m: 0.35, gap_m: 2.4 });
+/**
+ * Each household's children at play (the `child` routine) kneel round one ring on the walk before
+ * their door, a seat's distance from its middle and turned to it, rather than each before the door
+ * alone and all turned one way down the walk; five at most to a ring, the next ring a little along.
+ * Their play stays at the ring (`front_end` is dropped, so their span plays at `front`).
+ */
+function ringChildren(entries, homes) {
+  const kids = new Map();
+  for (const entry of entries) {
+    if (entry?.routine !== 'child' || !entry.points || !homes.has(entry.home)) continue;
+    if (!kids.has(entry.home)) kids.set(entry.home, []);
+    kids.get(entry.home).push(entry);
+  }
+  let rings = 0;
+  for (const [home, list] of kids) {
+    const h = homes.get(home);
+    const { row, along, ne, nn } = h;
+    list.sort((a, b) => String(a.person).localeCompare(String(b.person)));
+    const groups = Math.ceil(list.length / RING.most);
+    for (let g = 0; g < groups; g += 1) {
+      const members = list.slice(g * RING.most, (g + 1) * RING.most);
+      const n = members.length;
+      const r = n < 2 ? RING.seat_m : Math.max(RING.seat_m, RING.apart_m / (2 * Math.sin(Math.PI / n)));
+      const dir = hashUnit(`${home}:ringside`) < .5 ? -1 : 1;
+      const t = Math.min(row.length - r - .5, Math.max(r + .5, along + dir * (1.6 + g * RING.gap_m) + (hashUnit(`${home}:ring${g}`) - .5) * 1.2));
+      // On the house half of the walk, as far in as the ring keeps its players on the planks.
+      const room = Math.max(0, row.half - RING.edge_m - r);
+      const across = Math.min(room, row.half * .35);
+      const ce = row.a[0] + row.ue * t + ne * across, cn = row.a[1] + row.un * t + nn * across;
+      const turn = hashUnit(`${home}:ringturn${g}`) * 360;
+      members.forEach((entry, i) => {
+        const deg = turn + (360 / n) * i, a = deg * Math.PI / 180;
+        entry.points.front = [r2(ce + Math.sin(a) * r), r2(cn + Math.cos(a) * r), r2((deg + 180) % 360)];
+        delete entry.points.front_end;
+        entry.play_ring = [r2(ce), r2(cn)];
+      });
+      rings += 1;
+    }
+  }
+  return rings;
+}
+
+// ── what stands on the ground and nobody stands in (T-3553; the owner, 2026-12-09: "In 1871 scene I
+// saw a person standing in a cart, they broke the whole cart and walked through it") ───────────────
+/** The parked vehicles' bodies (vehicle-local metres: x across, z along its bearing, forward +):
+ *  the farm-box wagon's bed and wheels (data/transport/driven/loops.json envelope_basis, the team and
+ *  teamster taken off: it stands unhitched), a hack and its standing team (horse_offset_m 3.08). */
+const BODY = Object.freeze({ farm_box_w01: [-0.95, -1.85, 0.95, 1.75], studebaker_brougham_1893: [-1.0, -1.95, 1.0, 4.45] });
+const DEFAULT_BODY = Object.freeze([-1.0, -2.0, 1.0, 2.0]);
+/** The 1871 river front's goods are drawn with this generator (river-front-1871.js `rnd`), so their
+ *  sizes are read here as they are drawn there. */
+function goodsRnd(seed) {
+  let h = (Number(seed) >>> 0) || 1;
+  return () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+}
+/** A rectangle about (e, n): `fw` metres along `bearing` (degrees from north) and `sw` across it;
+ *  or a polygon of [across, along] points in that frame. */
+function footprint(e, n, bearing, local) {
+  const b = bearing * Math.PI / 180, fe = Math.sin(b), fn = Math.cos(b), se = Math.cos(b), sn = -Math.sin(b);
+  return local.map(([x, z]) => [r2(e + se * x + fe * z), r2(n + sn * x + fn * z)]);
+}
+const box = (w, l, pad = .1) => [[-w / 2 - pad, -l / 2 - pad], [w / 2 + pad, -l / 2 - pad], [w / 2 + pad, l / 2 + pad], [-w / 2 - pad, l / 2 + pad]];
+/**
+ * Everything standing on the 1871 ground that a person must not stand in or walk through: the parked
+ * vehicles (data/transport/parked/placements.json rows: the dray stands, the depot wagons, the hacks)
+ * and the river front's goods (data/context/1871/river_front_1871.json `props`: the drays standing in
+ * the dock yards with their shafts down, the yards' freight, lumber and barrels, the freight on the
+ * quays and the goods on South Water Street's walks), each as river-front-1871.js draws it.
+ * -> [{ id, pts: [[e, n], ...] }].
+ */
+export function standingThings1871({ parked = [], props = null } = {}) {
+  const out = [];
+  for (const row of parked ?? []) {
+    const at = row?.at_local_enu_m;
+    if (!Array.isArray(at) || !Number.isFinite(at[0]) || !Number.isFinite(row.bearing_deg)) continue;
+    const [x0, z0, x1, z1] = BODY[row.model] ?? DEFAULT_BODY;
+    out.push({ id: `parked:${row.id}`, pts: footprint(at[0], at[1], row.bearing_deg, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) });
+  }
+  const seedOf = (d) => d.seed ?? Math.floor(d.e * 131 + d.n * 17);
+  for (const [i, d] of (props?.yard ?? []).entries()) {
+    if (!Number.isFinite(d?.e) || !Number.isFinite(d?.n)) continue;
+    const h = d.heading_deg ?? 0;
+    if (d.kind === 'wagon') {
+      // The dray lies along the yard piece's side (river-front-1871.js `dray(…, side, …)`): its bed and
+      // wheels 1.8 m back and 1.75 m forward, its shafts down to 4.2 m.
+      out.push({ id: `yard:${i}`, pts: footprint(d.e, d.n, h + 90, [[-0.95, -1.85], [0.95, -1.85], [0.95, 1.8], [0.55, 4.3], [-0.55, 4.3], [-0.95, 1.8]]) });
+      continue;
+    }
+    // Lumber, barrels and freight are laid `w` along the piece's heading and `d` across it (a lumber
+    // pile's cap overhangs it by an eighth of a metre).
+    const cap = d.kind === 'lumber' ? .25 : 0;
+    out.push({ id: `yard:${i}`, pts: footprint(d.e, d.n, h, box((d.d ?? 2) + cap, (d.w ?? 3) + cap)) });
+  }
+  // The freight on the quays and the goods on the walks: their sizes are the first two draws of their
+  // seed, laid along the piece's side (`u`) and across it (`s`, its heading).
+  for (const [list, key, W, D] of [[props?.freight, 'freight', [2.4, 2.2], [1.6, 1.4]], [props?.walk_goods, 'walk', [1.8, 1.2], [0.9, 0.5]]]) {
+    for (const [i, d] of (list ?? []).entries()) {
+      if (!Number.isFinite(d?.e) || !Number.isFinite(d?.n)) continue;
+      const r = goodsRnd(seedOf(d));
+      const along = W[0] + r() * W[1], across = D[0] + r() * D[1];
+      out.push({ id: `${key}:${i}`, pts: footprint(d.e, d.n, (d.heading_deg ?? 0) + 90, box(across, along)) });
+    }
+  }
+  return out;
+}
+/** Whether (e, n) is in polygon `pts`, or within `pad` of its edge. */
+function inOrNear(pts, e, n, pad) {
+  let inside = false, best = Infinity;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [x1, y1] = pts[j], [x2, y2] = pts[i];
+    if ((y1 > n) !== (y2 > n) && e < (x2 - x1) * (n - y1) / (y2 - y1) + x1) inside = !inside;
+    const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1e-12;
+    const t = Math.max(0, Math.min(1, ((e - x1) * dx + (n - y1) * dy) / L2));
+    best = Math.min(best, Math.hypot(e - (x1 + t * dx), n - (y1 + t * dy)));
+  }
+  return inside || best < pad;
+}
+/**
+ * Look-ups over `things` (standingThings1871): `blocked(e, n)` (a body there would be in one), and
+ * `outOf(q)`: for a place [e, n, heading?] in one, the nearest place a body's width clear of all of
+ * them (out to 6 m, then left as it was), else null.
+ */
+export function thingIndex(things = [], { pad = .35, cellM = 16 } = {}) {
+  const cells = new Map();
+  for (const t of things) {
+    let e0 = Infinity, n0 = Infinity, e1 = -Infinity, n1 = -Infinity;
+    for (const [e, n] of t.pts) { e0 = Math.min(e0, e); n0 = Math.min(n0, n); e1 = Math.max(e1, e); n1 = Math.max(n1, n); }
+    t.box = [e0 - pad, n0 - pad, e1 + pad, n1 + pad];
+    for (let i = Math.floor(t.box[0] / cellM); i <= Math.floor(t.box[2] / cellM); i += 1) {
+      for (let j = Math.floor(t.box[1] / cellM); j <= Math.floor(t.box[3] / cellM); j += 1) {
+        const k = `${i},${j}`;
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push(t);
+      }
+    }
+  }
+  const blocked = (e, n) => (cells.get(`${Math.floor(e / cellM)},${Math.floor(n / cellM)}`) ?? [])
+    .some((t) => e >= t.box[0] && e <= t.box[2] && n >= t.box[1] && n <= t.box[3] && inOrNear(t.pts, e, n, pad));
+  const outOf = (q) => {
+    if (!Array.isArray(q) || !blocked(q[0], q[1])) return null;
+    for (let r = .2; r <= 6 + 1e-9; r += .2) {
+      for (let k = 0; k < 24; k += 1) {
+        const a = k * Math.PI / 12, e = q[0] + Math.sin(a) * r, n = q[1] + Math.cos(a) * r;
+        if (!blocked(e, n)) return [r2(e), r2(n), ...q.slice(2)];
+      }
+    }
+    return null;
+  };
+  return { blocked, outOf };
+}
+/** The places a person stands at on the ground (not aboard a hull, not on a gangway), which are moved
+ *  out of anything standing there. */
+/** How near a place someone stands a standing thing must be to be kept out of (m). */
+const NEAR_THING_M = 40;
+const GROUND_PLACES = ['front', 'front_end', 'stroll', 'stroll_end', 'work', 'work_end', 'work_pile', 'work_in', 'work_corner', 'beat_end',
+  'quay', 'pile', 'yard', 'post', 'post_end', 'post_far'];
+
 export function placeTown1871(inside, city, river = null) {
   const census = { households: 0, placed: 0, dropped: 0, faces: 0, workplaces: 0, unplaced_work: 0, river: 0, river_unplaced: 0, yards: 0, yard_hands: 0, walks_to_work: 0 };
   const index = walkIndex(city?.doc?.walk_surfaces ?? []);
@@ -328,11 +489,46 @@ export function placeTown1871(inside, city, river = null) {
     if (Array.isArray(entry.commute)) { entry.walkTo = entry.commute; census.walks_to_work += 1; }
     entry.work_door = w.id;
   }
+  // T-3553 (owner, 2026-12-09): a household's children kneel round one marbles ring before the door.
+  const rings = ringChildren(entries, homes);
+  // T-3553 (owner, 2026-12-09: a person "standing in a cart ... walked through it"): nobody's place is
+  // in a standing vehicle or a pile of goods (the dock yards' drays stood where the river's hands
+  // stack and truck the goods, and their places were found without them): each is moved out to the
+  // nearest place clear of all of them. And the things themselves go with the doors as walls
+  // (`walls`, main.js lodgeWalls), so the people layer keeps every body out of them, walking or
+  // standing (human-spacing.js keepOut), and a day's way and place are asked clear of them.
+  const things = standingThings1871({ parked: river?.parked ?? [], props: river?.goods ?? city?.riverProps ?? null });
+  let moved = 0, walls = 0;
+  if (things.length) {
+    const index = thingIndex(things);
+    for (const entry of entries) {
+      for (const k of GROUND_PLACES) {
+        const q = index.outOf(entry.points?.[k]);
+        if (q) { entry.points[k] = q; moved += 1; }
+      }
+    }
+    // Only those within NEAR_THING_M of somewhere someone stands or walks to go to the people layer,
+    // which asks each of its figures about every one of them each frame (human-spacing.js keepOutOf).
+    const near = new Set();
+    for (const entry of entries) {
+      for (const q of Object.values(entry.points ?? {})) {
+        if (Array.isArray(q) && Number.isFinite(q[0])) near.add(`${Math.floor(q[0] / NEAR_THING_M)},${Math.floor(q[1] / NEAR_THING_M)}`);
+      }
+    }
+    const kept = things.filter((t) => {
+      const i = Math.floor(t.pts[0][0] / NEAR_THING_M), j = Math.floor(t.pts[0][1] / NEAR_THING_M);
+      for (let a = -1; a <= 1; a += 1) for (let b = -1; b <= 1; b += 1) if (near.has(`${i + a},${j + b}`)) return true;
+      return false;
+    });
+    if (kept.length) structures.push({ structure: 'standing_things_1871', name: null, doors: [], walls: kept.map((t) => t.pts) });
+    walls = kept.length;
+  }
   if (dropped.size && inside) {
     inside.people = (inside.people ?? []).filter((x) => !dropped.has(x.home));
     inside.care = (inside.care ?? []).filter((x) => !dropped.has(x.home));
   }
-  return { doors: { format: 'chicago4d_doors_runtime_1871', structures }, census, dropped };
+  return { doors: { format: 'chicago4d_doors_runtime_1871', structures }, census, dropped,
+    standing: { things: things.length, walls, moved, rings } };
 }
 
 /**

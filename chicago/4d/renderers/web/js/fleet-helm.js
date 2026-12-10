@@ -274,15 +274,17 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
           const [e, n] = poseWorld({ e: v.rec.e, n: v.rec.n, bearing: v.rec.bearing ?? 0 }, h.x, h.z);
           h.actor.e = e; h.actor.n = n; h.actor.standY = h.y;
           h.actor.heading = ((v.rec.bearing ?? 0) + h.heading) % 360;
+          h.actor.carried = null;
           h.actor.place?.();
         }
         h.release?.();
       } catch (err) { problems.push(`fleet helm: ${h.person} not given back — ${err.message}`); }
     }
-    v.hands = null;
+    v.hands = null; v.handsAt = null;
     people()?.decks?.setAway?.(v.id, false);
   }
   const camAt = new THREE.Vector3(), foot = new THREE.Vector3();
+  const deckMove = new THREE.Matrix4(), deckWas = new THREE.Matrix4();
   /**
    * Each carried hand where his spot on her deck is this frame. Kevin, 2026-12-06, at a schooner's
    * helm: "the people looked like they were jumping up and down". They were stood at her pose and
@@ -293,9 +295,19 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
    * her deck however she lies.
    */
   function placeHands(v, dt, camera) {
-    if (!v.hands?.length) return;
+    if (!v.hands?.length) { v.handsAt = null; return; }
     camAt.copy(camera.position);
     const m = v.drawn && v.matrix ? v.matrix : null;
+    // Kevin, 2026-12-09, aboard her under way: "these guys all still jump up and down when the
+    // boat is moving". Stood on her deck, each was walked by his gait as a man shoved along the
+    // ground (5 cm a frame at 3 m/s): feet planted on the river behind him, a step after the body,
+    // again and again, his hips pulled down to reach. Her move since last frame is handed to each
+    // (humans.js carry), so his feet go with her deck, and he is put on it before he is posed.
+    let moved = null;
+    if (m) {
+      if (v.handsAt) moved = deckMove.copy(m).multiply(deckWas.copy(v.handsAt).invert());
+      (v.handsAt ??= new THREE.Matrix4()).copy(m);
+    } else v.handsAt = null;
     for (const h of v.hands) {
       if (!h.actor || h.actor.disposed) continue;
       let e, n, y;
@@ -309,7 +321,11 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
       h.actor.e = e; h.actor.n = n;
       h.actor.heading = (v.pose.bearing + h.heading) % 360;
       h.actor.standY = y;
-      try { h.actor.update(dt, camAt); h.actor.place?.(); } catch (err) { problems.push(`fleet helm: ${h.person} — ${err.message}`); h.actor = null; }
+      try {
+        h.actor.place?.();
+        if (moved) h.actor.carry?.(moved);
+        h.actor.update(dt, camAt); h.actor.place?.();
+      } catch (err) { problems.push(`fleet helm: ${h.person} — ${err.message}`); h.actor = null; }
     }
   }
 

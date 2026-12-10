@@ -13,7 +13,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`)}`, import.meta.url);
-const { onesAttribute, sharedOnesLength } = await import('../renderers/web/js/shared-ones.js');
+const { onesAttribute, sharedOnesLength, upNormalsAttribute, sharedUpLength } = await import('../renderers/web/js/shared-ones.js');
 
 // What a renderer and confidence.js read of it: the count, the item size, every value 1.
 const a = onesAttribute(10);
@@ -47,4 +47,17 @@ for (const file of builders) {
 assert.ok(own.test("g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1));"),
   'positive control: the old form is caught');
 assert.ok(sites >= 8, `the 1871 builders write their channels of 1s through onesAttribute (${sites} sites)`);
-console.log(`ok: ${sites} 1871 confidence channels of 1s share one page buffer`);
+
+// 2026-12-09: the grounds' up normals share one buffer too, Int8 x 4 normalized (0, 127, 0, 0).
+const u1 = upNormalsAttribute(5), u2 = upNormalsAttribute(80000), u3 = upNormalsAttribute(2);
+for (const [attr, n] of [[u1, 5], [u2, 80000], [u3, 2]]) {
+  assert.equal(attr.count, n); assert.equal(attr.itemSize, 4); assert.equal(attr.normalized, true);
+  assert.ok(attr.array instanceof Int8Array && attr.array.length === n * 4, 'the view is exactly the channel');
+  for (let i = 0; i < n; i++) assert.deepEqual([attr.getX(i), attr.getY(i), attr.getZ(i)], [0, 1, 0], 'every corner faces up');
+}
+assert.equal(u2.array.buffer, u3.array.buffer, 'up normals share one page buffer');
+assert.ok(sharedUpLength() >= 80000);
+const land = fs.readFileSync(new URL('landmarks.js', js), 'utf8');
+assert.ok(/setAttribute\('normal', upNormalsAttribute\(u\)\)/.test(land), 'the grounds take the shared up normals');
+assert.ok(!/new Float32Array\(verts\);/.test(land), "a landmark cell's photo layer is one byte a corner, not a float");
+console.log(`ok: ${sites} 1871 confidence channels of 1s and the grounds' up normals share their page buffers`);

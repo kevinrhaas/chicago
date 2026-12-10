@@ -1,0 +1,541 @@
+{
+ "ticket": "T-4114",
+ "what": "What one walkable interior adds on the phone (390 x 780 dpr 3), after GC, over the same stand without interiors: tools/measure_interior_memory.mjs --gate --only mobile on CI (frame-time workflow, job interior-memory), the control standing where the visit stood (the street as long as the building took to prepare, each critic anchor's eye, out again). Before: T-4056's page (run 48208756583, job 147979277846, commit e57438546). After: the walk packed and the prepared vertex arrays let go (run 48209082734, job 147980395531, commit 523c68a68). Transcribed from the job logs: the artifact host is not reachable from the author's machine.",
+ "ceiling_mb": 925.0,
+ "allowance_mb": {
+  "held_x_building_plus_kit": 90.0,
+  "one_building_plus_kit": 65.0
+ },
+ "before": {
+  "source": {
+   "job": "https://github.com/kevinrhaas/chicago/actions/runs/48208756583/job/147979277846",
+   "commit": "e57438546ea61b991f9d8fe3dd79f48499536b88"
+  },
+  "held_kib": {
+   "context1871_core_0108_006_n_r03": 7582,
+   "context1871_core_0108_006_n_r02": 11150
+  },
+  "summary": {
+   "added_mb": {
+    "spawn": -4.9,
+    "street": 43.7,
+    "inside:sales_from_door": 42.4,
+    "inside:sales_to_front": 36.7,
+    "inside:back_store": 38.1,
+    "inside:stair_hall_first": 33.7,
+    "inside:office_front": 36.7,
+    "inside:upper_through_sliding_doors": 22.3,
+    "inside:upper_front": 35.0,
+    "inside:loft_first": 22.7,
+    "inside:loft_second": 21.4,
+    "out-again": 34.1
+   },
+   "added_street_mb": 43.7,
+   "added_inside_max_mb": 42.4,
+   "added_inside_max_at": "inside:sales_from_door",
+   "added_out_again_mb": 34.1,
+   "held_out_again_let_go_mb": 21.3,
+   "with_inside_max_mb": 1051.6,
+   "without_street_mb": 965.0,
+   "without_max_mb": 1029.4,
+   "without_max_at": "inside:loft_second"
+  },
+  "stands": {
+   "with": [
+    {
+     "stand": "spawn",
+     "natural_mb": 931.1,
+     "after_gc_mb": 917.8,
+     "heap_mb": 228.7,
+     "arraybuffers_mb": 345.7,
+     "gpu_buffers_mb": 202.2,
+     "gpu_textures_mb": 141.2
+    },
+    {
+     "stand": "street",
+     "natural_mb": 1041.4,
+     "after_gc_mb": 1008.7,
+     "heap_mb": 241.8,
+     "arraybuffers_mb": 384.3,
+     "gpu_buffers_mb": 209.4,
+     "gpu_textures_mb": 173.2
+    },
+    {
+     "stand": "inside:sales_from_door",
+     "natural_mb": 1053.4,
+     "after_gc_mb": 1007.6,
+     "heap_mb": 243.8,
+     "arraybuffers_mb": 378.5,
+     "gpu_buffers_mb": 210.8,
+     "gpu_textures_mb": 174.5
+    },
+    {
+     "stand": "inside:sales_to_front",
+     "natural_mb": 1032.5,
+     "after_gc_mb": 1025.4,
+     "heap_mb": 249.5,
+     "arraybuffers_mb": 373.1,
+     "gpu_buffers_mb": 228.6,
+     "gpu_textures_mb": 174.3
+    },
+    {
+     "stand": "inside:back_store",
+     "natural_mb": 1071.5,
+     "after_gc_mb": 1029.4,
+     "heap_mb": 251.1,
+     "arraybuffers_mb": 375.2,
+     "gpu_buffers_mb": 229.3,
+     "gpu_textures_mb": 173.8
+    },
+    {
+     "stand": "inside:stair_hall_first",
+     "natural_mb": 1086.3,
+     "after_gc_mb": 1032.0,
+     "heap_mb": 254.5,
+     "arraybuffers_mb": 378.3,
+     "gpu_buffers_mb": 229.9,
+     "gpu_textures_mb": 169.3
+    },
+    {
+     "stand": "inside:office_front",
+     "natural_mb": 1061.2,
+     "after_gc_mb": 1040.8,
+     "heap_mb": 254.3,
+     "arraybuffers_mb": 378.0,
+     "gpu_buffers_mb": 230.8,
+     "gpu_textures_mb": 177.8
+    },
+    {
+     "stand": "inside:upper_through_sliding_doors",
+     "natural_mb": 1069.0,
+     "after_gc_mb": 1031.2,
+     "heap_mb": 256.6,
+     "arraybuffers_mb": 379.1,
+     "gpu_buffers_mb": 231.3,
+     "gpu_textures_mb": 164.1
+    },
+    {
+     "stand": "inside:upper_front",
+     "natural_mb": 1087.9,
+     "after_gc_mb": 1051.6,
+     "heap_mb": 258.5,
+     "arraybuffers_mb": 376.7,
+     "gpu_buffers_mb": 238.5,
+     "gpu_textures_mb": 177.8
+    },
+    {
+     "stand": "inside:loft_first",
+     "natural_mb": 1076.0,
+     "after_gc_mb": 1048.4,
+     "heap_mb": 259.7,
+     "arraybuffers_mb": 377.4,
+     "gpu_buffers_mb": 239.3,
+     "gpu_textures_mb": 172.0
+    },
+    {
+     "stand": "inside:loft_second",
+     "natural_mb": 1068.1,
+     "after_gc_mb": 1050.8,
+     "heap_mb": 260.5,
+     "arraybuffers_mb": 372.9,
+     "gpu_buffers_mb": 245.6,
+     "gpu_textures_mb": 171.8
+    },
+    {
+     "stand": "out-again",
+     "natural_mb": 1077.6,
+     "after_gc_mb": 1062.2,
+     "heap_mb": 263.6,
+     "arraybuffers_mb": 377.1,
+     "gpu_buffers_mb": 246.4,
+     "gpu_textures_mb": 175.1
+    },
+    {
+     "stand": "out-again, interiors let go",
+     "natural_mb": 1061.3,
+     "after_gc_mb": 1040.9,
+     "heap_mb": 260.5,
+     "arraybuffers_mb": 360.5,
+     "gpu_buffers_mb": 246.3,
+     "gpu_textures_mb": 173.6
+    }
+   ],
+   "without": [
+    {
+     "stand": "spawn",
+     "natural_mb": 951.2,
+     "after_gc_mb": 922.7,
+     "heap_mb": 231.5,
+     "arraybuffers_mb": 348.8,
+     "gpu_buffers_mb": 201.1,
+     "gpu_textures_mb": 141.2
+    },
+    {
+     "stand": "street",
+     "natural_mb": 967.6,
+     "after_gc_mb": 965.0,
+     "heap_mb": 237.1,
+     "arraybuffers_mb": 348.8,
+     "gpu_buffers_mb": 208.2,
+     "gpu_textures_mb": 170.9
+    },
+    {
+     "stand": "inside:sales_from_door",
+     "natural_mb": 988.4,
+     "after_gc_mb": 965.2,
+     "heap_mb": 237.1,
+     "arraybuffers_mb": 349.3,
+     "gpu_buffers_mb": 208.5,
+     "gpu_textures_mb": 170.3
+    },
+    {
+     "stand": "inside:sales_to_front",
+     "natural_mb": 1001.9,
+     "after_gc_mb": 988.7,
+     "heap_mb": 243.0,
+     "arraybuffers_mb": 336.8,
+     "gpu_buffers_mb": 235.8,
+     "gpu_textures_mb": 173.1
+    },
+    {
+     "stand": "inside:back_store",
+     "natural_mb": 1015.1,
+     "after_gc_mb": 991.3,
+     "heap_mb": 242.5,
+     "arraybuffers_mb": 330.8,
+     "gpu_buffers_mb": 244.8,
+     "gpu_textures_mb": 173.2
+    },
+    {
+     "stand": "inside:stair_hall_first",
+     "natural_mb": 1018.7,
+     "after_gc_mb": 998.3,
+     "heap_mb": 243.8,
+     "arraybuffers_mb": 333.1,
+     "gpu_buffers_mb": 246.0,
+     "gpu_textures_mb": 175.3
+    },
+    {
+     "stand": "inside:office_front",
+     "natural_mb": 1052.0,
+     "after_gc_mb": 1004.1,
+     "heap_mb": 246.9,
+     "arraybuffers_mb": 335.0,
+     "gpu_buffers_mb": 246.8,
+     "gpu_textures_mb": 175.4
+    },
+    {
+     "stand": "inside:upper_through_sliding_doors",
+     "natural_mb": 1009.9,
+     "after_gc_mb": 1008.9,
+     "heap_mb": 247.3,
+     "arraybuffers_mb": 337.6,
+     "gpu_buffers_mb": 247.5,
+     "gpu_textures_mb": 176.5
+    },
+    {
+     "stand": "inside:upper_front",
+     "natural_mb": 1089.8,
+     "after_gc_mb": 1016.6,
+     "heap_mb": 249.1,
+     "arraybuffers_mb": 339.3,
+     "gpu_buffers_mb": 248.2,
+     "gpu_textures_mb": 180.0
+    },
+    {
+     "stand": "inside:loft_first",
+     "natural_mb": 1066.7,
+     "after_gc_mb": 1025.7,
+     "heap_mb": 253.9,
+     "arraybuffers_mb": 340.6,
+     "gpu_buffers_mb": 250.1,
+     "gpu_textures_mb": 181.1
+    },
+    {
+     "stand": "inside:loft_second",
+     "natural_mb": 1067.4,
+     "after_gc_mb": 1029.4,
+     "heap_mb": 256.4,
+     "arraybuffers_mb": 339.4,
+     "gpu_buffers_mb": 252.7,
+     "gpu_textures_mb": 180.9
+    },
+    {
+     "stand": "out-again",
+     "natural_mb": 1037.9,
+     "after_gc_mb": 1028.1,
+     "heap_mb": 254.0,
+     "arraybuffers_mb": 340.0,
+     "gpu_buffers_mb": 253.2,
+     "gpu_textures_mb": 180.9
+    }
+   ]
+  }
+ },
+ "after": {
+  "source": {
+   "job": "https://github.com/kevinrhaas/chicago/actions/runs/48209082734/job/147980395531",
+   "commit": "523c68a683df99efdb8fb85af536f8527e087187"
+  },
+  "held_kib": {
+   "context1871_core_0108_006_n_r03": 4476,
+   "context1871_core_0108_006_n_r04": 5921
+  },
+  "summary": {
+   "added_mb": {
+    "spawn": 14.5,
+    "street": 30.2,
+    "inside:sales_from_door": 25.6,
+    "inside:sales_to_front": 23.0,
+    "inside:back_store": 25.3,
+    "inside:stair_hall_first": 17.5,
+    "inside:office_front": 22.5,
+    "inside:upper_through_sliding_doors": 8.7,
+    "inside:upper_front": 19.7,
+    "inside:loft_first": 11.3,
+    "inside:loft_second": 5.8,
+    "out-again": 9.0
+   },
+   "added_street_mb": 30.2,
+   "added_inside_max_mb": 25.6,
+   "added_inside_max_at": "inside:sales_from_door",
+   "added_out_again_mb": 9.0,
+   "held_out_again_let_go_mb": 9.0,
+   "with_inside_max_mb": 1031.7,
+   "without_street_mb": 954.3,
+   "without_max_mb": 1031.0,
+   "without_max_at": "out-again"
+  },
+  "stands": {
+   "with": [
+    {
+     "stand": "spawn",
+     "natural_mb": 920.7,
+     "after_gc_mb": 924.9,
+     "heap_mb": 232.9,
+     "arraybuffers_mb": 343.4,
+     "gpu_buffers_mb": 202.2,
+     "gpu_textures_mb": 146.4
+    },
+    {
+     "stand": "street",
+     "natural_mb": 1034.8,
+     "after_gc_mb": 984.5,
+     "heap_mb": 239.1,
+     "arraybuffers_mb": 371.5,
+     "gpu_buffers_mb": 208.7,
+     "gpu_textures_mb": 165.2
+    },
+    {
+     "stand": "inside:sales_from_door",
+     "natural_mb": 1009.2,
+     "after_gc_mb": 987.7,
+     "heap_mb": 243.1,
+     "arraybuffers_mb": 365.6,
+     "gpu_buffers_mb": 210.1,
+     "gpu_textures_mb": 168.9
+    },
+    {
+     "stand": "inside:sales_to_front",
+     "natural_mb": 1028.2,
+     "after_gc_mb": 1003.6,
+     "heap_mb": 248.2,
+     "arraybuffers_mb": 359.7,
+     "gpu_buffers_mb": 227.7,
+     "gpu_textures_mb": 168.0
+    },
+    {
+     "stand": "inside:back_store",
+     "natural_mb": 1020.0,
+     "after_gc_mb": 1013.8,
+     "heap_mb": 255.8,
+     "arraybuffers_mb": 362.7,
+     "gpu_buffers_mb": 228.5,
+     "gpu_textures_mb": 166.8
+    },
+    {
+     "stand": "inside:stair_hall_first",
+     "natural_mb": 1041.6,
+     "after_gc_mb": 1012.7,
+     "heap_mb": 254.5,
+     "arraybuffers_mb": 366.0,
+     "gpu_buffers_mb": 229.2,
+     "gpu_textures_mb": 163.0
+    },
+    {
+     "stand": "inside:office_front",
+     "natural_mb": 1022.7,
+     "after_gc_mb": 1019.7,
+     "heap_mb": 254.7,
+     "arraybuffers_mb": 364.2,
+     "gpu_buffers_mb": 229.4,
+     "gpu_textures_mb": 171.4
+    },
+    {
+     "stand": "inside:upper_through_sliding_doors",
+     "natural_mb": 1034.3,
+     "after_gc_mb": 1011.6,
+     "heap_mb": 257.5,
+     "arraybuffers_mb": 366.3,
+     "gpu_buffers_mb": 230.1,
+     "gpu_textures_mb": 157.8
+    },
+    {
+     "stand": "inside:upper_front",
+     "natural_mb": 1058.9,
+     "after_gc_mb": 1031.7,
+     "heap_mb": 256.6,
+     "arraybuffers_mb": 364.6,
+     "gpu_buffers_mb": 237.6,
+     "gpu_textures_mb": 172.8
+    },
+    {
+     "stand": "inside:loft_first",
+     "natural_mb": 1039.5,
+     "after_gc_mb": 1028.6,
+     "heap_mb": 257.3,
+     "arraybuffers_mb": 365.4,
+     "gpu_buffers_mb": 238.6,
+     "gpu_textures_mb": 167.3
+    },
+    {
+     "stand": "inside:loft_second",
+     "natural_mb": 1048.9,
+     "after_gc_mb": 1030.3,
+     "heap_mb": 259.2,
+     "arraybuffers_mb": 360.9,
+     "gpu_buffers_mb": 244.8,
+     "gpu_textures_mb": 165.4
+    },
+    {
+     "stand": "out-again",
+     "natural_mb": 1055.9,
+     "after_gc_mb": 1040.0,
+     "heap_mb": 259.9,
+     "arraybuffers_mb": 359.1,
+     "gpu_buffers_mb": 245.0,
+     "gpu_textures_mb": 176.1
+    },
+    {
+     "stand": "out-again, interiors let go",
+     "natural_mb": 1061.6,
+     "after_gc_mb": 1031.0,
+     "heap_mb": 259.4,
+     "arraybuffers_mb": 351.0,
+     "gpu_buffers_mb": 244.7,
+     "gpu_textures_mb": 175.9
+    }
+   ],
+   "without": [
+    {
+     "stand": "spawn",
+     "natural_mb": 938.7,
+     "after_gc_mb": 910.4,
+     "heap_mb": 223.4,
+     "arraybuffers_mb": 345.8,
+     "gpu_buffers_mb": 201.9,
+     "gpu_textures_mb": 139.2
+    },
+    {
+     "stand": "street",
+     "natural_mb": 976.0,
+     "after_gc_mb": 954.3,
+     "heap_mb": 233.0,
+     "arraybuffers_mb": 347.5,
+     "gpu_buffers_mb": 208.7,
+     "gpu_textures_mb": 165.1
+    },
+    {
+     "stand": "inside:sales_from_door",
+     "natural_mb": 999.1,
+     "after_gc_mb": 962.1,
+     "heap_mb": 235.2,
+     "arraybuffers_mb": 349.1,
+     "gpu_buffers_mb": 209.2,
+     "gpu_textures_mb": 168.5
+    },
+    {
+     "stand": "inside:sales_to_front",
+     "natural_mb": 1003.5,
+     "after_gc_mb": 980.6,
+     "heap_mb": 239.3,
+     "arraybuffers_mb": 335.5,
+     "gpu_buffers_mb": 236.8,
+     "gpu_textures_mb": 168.9
+    },
+    {
+     "stand": "inside:back_store",
+     "natural_mb": 991.4,
+     "after_gc_mb": 988.5,
+     "heap_mb": 242.4,
+     "arraybuffers_mb": 330.5,
+     "gpu_buffers_mb": 246.2,
+     "gpu_textures_mb": 169.4
+    },
+    {
+     "stand": "inside:stair_hall_first",
+     "natural_mb": 1001.8,
+     "after_gc_mb": 995.2,
+     "heap_mb": 242.6,
+     "arraybuffers_mb": 333.1,
+     "gpu_buffers_mb": 247.0,
+     "gpu_textures_mb": 172.5
+    },
+    {
+     "stand": "inside:office_front",
+     "natural_mb": 1006.4,
+     "after_gc_mb": 997.2,
+     "heap_mb": 244.1,
+     "arraybuffers_mb": 333.1,
+     "gpu_buffers_mb": 247.5,
+     "gpu_textures_mb": 172.5
+    },
+    {
+     "stand": "inside:upper_through_sliding_doors",
+     "natural_mb": 1014.3,
+     "after_gc_mb": 1002.9,
+     "heap_mb": 246.4,
+     "arraybuffers_mb": 336.2,
+     "gpu_buffers_mb": 247.9,
+     "gpu_textures_mb": 172.5
+    },
+    {
+     "stand": "inside:upper_front",
+     "natural_mb": 1030.4,
+     "after_gc_mb": 1012.0,
+     "heap_mb": 248.4,
+     "arraybuffers_mb": 337.5,
+     "gpu_buffers_mb": 248.3,
+     "gpu_textures_mb": 177.8
+    },
+    {
+     "stand": "inside:loft_first",
+     "natural_mb": 1061.8,
+     "after_gc_mb": 1017.3,
+     "heap_mb": 249.8,
+     "arraybuffers_mb": 339.0,
+     "gpu_buffers_mb": 249.9,
+     "gpu_textures_mb": 178.6
+    },
+    {
+     "stand": "inside:loft_second",
+     "natural_mb": 1066.0,
+     "after_gc_mb": 1024.5,
+     "heap_mb": 253.3,
+     "arraybuffers_mb": 338.7,
+     "gpu_buffers_mb": 253.0,
+     "gpu_textures_mb": 179.5
+    },
+    {
+     "stand": "out-again",
+     "natural_mb": 1044.2,
+     "after_gc_mb": 1031.0,
+     "heap_mb": 254.4,
+     "arraybuffers_mb": 341.9,
+     "gpu_buffers_mb": 253.9,
+     "gpu_textures_mb": 180.9
+    }
+   ]
+  }
+ }
+}

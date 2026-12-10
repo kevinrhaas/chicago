@@ -329,8 +329,14 @@ layer.dispose();
   const probs = [];
   let take = null;
   // One hand at her starboard rail, a figure as humans.js makes it (only what fleet-helm.js asks of one).
+  // Kevin, 2026-12-09: "these guys all still jump up and down when the boat is moving". His gait
+  // keeps his planted feet in the world, so it is handed her move since the last frame (`carry`)
+  // and he is put on her deck BEFORE he is posed: the stub keeps what each frame's pose was given.
   const hand = { personId: 'p_hand', e: 0, n: 0, heading: 0, standY: null, indoors: false, root: new THREE.Object3D(),
-    update() {}, place() {}, stopPath() {}, setState() {} };
+    carried: null, posedAt: null, posedWith: null,
+    carry(m) { if (this.carried) this.carried.premultiply(m); else this.carried = m.clone(); },
+    update() { this.posedAt = this.root.position.clone(); this.posedWith = this.carried; this.carried = null; },
+    place() { this.root.position.set(this.e, this.standY ?? 0, -this.n); }, stopPath() {}, setState() {} };
   const humans = { withhold: () => () => {}, get: () => hand, transferred: () => false };
   const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
     hour: () => 11, season: () => 'summer', fire: () => null, city: () => city,
@@ -349,6 +355,7 @@ layer.dispose();
   ok(take.hands?.length === 1 && take.hands[0].actor === hand, 'her hand at the rail was not carried');
   const windFrom = 225;
   let worstY = 0, worstHeel = 0, lastY = null, lastHeel = take.heel, off = 0, crossed = false;
+  let posedOff = 0, rideOff = 0, rides = 0, lastFoot = null;
   for (let i = 0; i < 240; i++) {
     // Way on, and her head swung slowly through the wind astern (relative 180 at bearing 45).
     take.speed = 3;
@@ -363,7 +370,17 @@ layer.dispose();
     off = Math.max(off, Math.abs(hand.standY - foot.y), Math.hypot(hand.e - foot.x, hand.n + foot.z));
     if (lastY !== null) worstY = Math.max(worstY, Math.abs(hand.standY - lastY));
     lastY = hand.standY;
+    // Posed where he stands this frame, and told how her deck moved since the last: where his
+    // foot was then, carried by that move, is where it is now (her deck, rigid, under way).
+    posedOff = Math.max(posedOff, hand.posedAt ? hand.posedAt.distanceTo(foot) : Infinity);
+    if (lastFoot) {
+      if (hand.posedWith) { rides++; rideOff = Math.max(rideOff, lastFoot.clone().applyMatrix4(hand.posedWith).distanceTo(foot)); }
+      else rideOff = Infinity;
+    }
+    lastFoot = foot.clone();
   }
+  ok(posedOff < 1e-6, `her hand was posed ${posedOff.toFixed(3)} m from where he stands on her deck this frame`);
+  ok(rides > 200 && rideOff < 0.01, `her hand's gait was not carried with her deck (${rides} frames carried, ${rideOff.toFixed(3)} m off): it walks him after the hull`);
   ok(crossed, 'the test never brought the wind across her stern');
   ok(off < 1e-6, `her hand stood ${off.toFixed(3)} m off her deck as drawn`);
   ok(worstHeel <= 1.5 * DEG * 0.1 + 1e-9, `her heel changed ${(worstHeel / DEG).toFixed(2)} degrees in 0.1 s (at a stroke)`);
