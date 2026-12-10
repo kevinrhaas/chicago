@@ -1,7 +1,0 @@
-{
-  "title": "Nothing you can see: X-RAY at the Hiram landing measured",
-  "kind": "chore",
-  "items": [
-    "X-RAY at the Hiram's shore landing now draws 8,617 times a frame, inside its 8,900 limit (it was 11,865); the view itself is unchanged."
-  ]
-}
