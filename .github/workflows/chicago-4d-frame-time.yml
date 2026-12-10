@@ -33,6 +33,7 @@ on:
       - 'chicago/4d/tools/still_frame_ceilings.json'
       - 'chicago/4d/tools/measure_memory.mjs'
       - 'chicago/4d/tools/memory_ceilings.json'
+      - 'chicago/4d/tools/measure_interior_memory.mjs'
 
 jobs:
   still-frame:
@@ -194,4 +195,74 @@ jobs:
         with:
           name: memory-${{ matrix.year }}-${{ matrix.viewport }}
           path: chicago/4d/memory-${{ matrix.year }}-${{ matrix.viewport }}.json
+          if-no-files-found: ignore
+
+  interior-memory:
+    # T-4056: one walkable interior's ceilings (memory_ceilings.json `interiors`), measured: the
+    # 1871 slice building, empty, with and without ?interiors=1, at the street stand, the open
+    # door, each critic anchor and out again, by the memory gate's own GL meter. A phone at
+    # 390 x 780 and a desktop at 1280 x 800; 1871 boots slowest, twice here. The desktop at Full
+    # under software GL draws a frame in about 20 s: paced as the phone it was cancelled at 150
+    # minutes after 8 of 9 anchors (run 48215954182), so it reads three anchors, one a floor, in
+    # fewer frames (measure_interior_memory.mjs PACE_DESKTOP), the control at the same stands.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [mobile, desktop]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            chicago/4d/tools
+
+      # Publish reads the app, two sibling browsers and the production site.
+      # Keep their complete native inputs; unrelated app research archives need
+      # not consume the measurement job's existing 25-minute wall-time budget.
+      - name: Materialize the complete native publication inputs
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import os, subprocess
+          names = subprocess.check_output([
+              'git', 'ls-tree', '-z', '-d', '--name-only', 'HEAD:chicago/4d'
+          ]).split(b'\0')
+          directories = {name for name in names if name}
+          if not {b'assets', b'data', b'generators', b'tools', b'renderers'} <= directories:
+              raise SystemExit('Native publication directories cannot be established')
+          paths = ['.github', 'chicago/4d/docs/RESEARCH/glessner-v4-recovery',
+                   'chicago/pre_fire_v1', 'chicago/prairie_1904_v1', 'site']
+          paths += ['chicago/4d/' + os.fsdecode(name)
+                    for name in sorted(directories) if name != b'docs']
+          subprocess.run(['git', 'sparse-checkout', 'set', '--cone', *paths], check=True)
+          PYTHON
+
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright
+        run: |
+          set -e
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+
+      - name: Publish the mirror the gate serves (site/4d/ is generated)
+        working-directory: chicago/4d
+        run: bash tools/publish.sh
+
+      - name: Hold one interior's ceilings
+        working-directory: chicago/4d
+        run: node tools/measure_interior_memory.mjs --gate --only ${{ matrix.viewport }} --json interior-${{ matrix.viewport }}.json
+
+      - name: Keep the reading
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: interior-${{ matrix.viewport }}
+          path: chicago/4d/interior-${{ matrix.viewport }}.json
           if-no-files-found: ignore

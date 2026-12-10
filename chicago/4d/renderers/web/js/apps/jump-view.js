@@ -28,6 +28,12 @@ export const DESTINATIONS = [
   { year: 1812, date: '1812-08-14', href: '../1812/', plate: 'portal/plates/fort-dearborn-1812.jpg' },
   { year: 1871, date: '1871-10-08', href: '../1871/', plate: 'portal/plates/chicago-1871-baseline.jpg' },
 ];
+const DISTRICT_DESTINATIONS = new Map([
+  ['1893', { sceneId: '1893_downtown', year: 1893, date: '1893-07-01', place: 'Downtown Chicago',
+    href: '../walk/?year=1893_downtown&anchor=congress_alley_elevated_approach' }],
+  ['1893_downtown', { sceneId: '1893', year: 1893, date: '1893-07-01', place: 'Jackson Park Fairgrounds',
+    href: '../walk/?year=1893&anchor=south_side_elevated_fair_approach' }],
+]);
 export const RING_MS = 1200;
 const TRANSFER_KEY = 'chicago4d.transfer';
 const JUMPED_KEY = 'chicago4d.jumped'; // T-2664, js/tour-offer.js
@@ -54,7 +60,7 @@ export function jumpTo(d, {
   overlay.innerHTML = '<i class="nav-jump-ring-a" aria-hidden="true"></i><i class="nav-jump-ring-b" aria-hidden="true"></i>';
   const label = doc.createElement('p');
   label.className = 'nav-jump-ring-label';
-  label.textContent = `Jumping to ${d.year}`;
+  label.textContent = `Jumping to ${d.place ?? d.year}`;
   const abort = doc.createElement('button');
   abort.type = 'button';
   abort.className = 'nav-jump-abort';
@@ -81,7 +87,7 @@ export function jumpTo(d, {
     try { storage?.setItem(TRANSFER_KEY, String(Date.now())); } catch { /* the ring's tail is decoration */ }
     // T-2664: and that this arrival is a Jump, for the far year's one-time Jump hint
     // (js/tour-offer.js reads and clears it); the Observatory writes none.
-    try { storage?.setItem(JUMPED_KEY, String(d.year)); } catch { /* the hint is a nicety */ }
+    try { storage?.setItem(JUMPED_KEY, String(d.sceneId ?? d.year)); } catch { /* the hint is a nicety */ }
     go(d.href);
   }, reduced ? 0 : RING_MS);
   pending = { timer, overlay, onKey };
@@ -149,6 +155,26 @@ export function mount(el, ctx = {}, opts = {}) {
     e.preventDefault();
     ctx.actions.recall(recall.href);
   });
+  const district = DISTRICT_DESTINATIONS.get(ctx.scene?.id);
+  if (district) {
+    const link = doc.createElement('a');
+    link.className = 'nav-key nav-district';
+    link.href = district.href;
+    link.dataset.scene = district.sceneId;
+    const name = Object.assign(doc.createElement('b'), { textContent: district.place });
+    const date = Object.assign(doc.createElement('span'), { textContent: `Alley Elevated · ${dateWords(district.date)}` });
+    link.append(name, ' ', date);
+    link.addEventListener('click', (e) => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      // The fair and downtown fields are separate. Use the destination anchor.
+      const go = () => jumpTo(district, opts);
+      const ask = opts.confirm ?? ctx.actions?.confirmJump;
+      if (ask) ask({ year: district.year, place: district.place, date: district.date, when: dateWords(district.date) }, go);
+      else go();
+    });
+    el.append(link);
+  }
   el.append(list, recall);
 }
 

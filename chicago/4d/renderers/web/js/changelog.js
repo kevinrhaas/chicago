@@ -1,4 +1,35 @@
 export const CHANGELOG = [ // newest first
+  { v: 3678, ts: '2026-12-10T06:23:23.378Z', date: 'Dec 10, 2026, 12:23 AM CT', title: 'Nothing to see yet: furniture models for the rooms', kind: 'chore',
+    items: [
+      'Every piece of furniture and dressing the rooms are given now has a simple model, dated to the years it serves.',
+      'Inside the 1871 test building they are drawn where they stand, and the walk keeps you off them.',
+    ] },
+  { v: 3677, ts: '2026-12-10T06:23:23.378Z', date: 'Dec 10, 2026, 12:23 AM CT', title: '1871 asks a little less of a phone\'s memory', kind: 'fix',
+    items: [
+      'The 1871 grounds and landmarks store their surfaces more compactly, with no change on screen.',
+    ] },
+  { v: 3676, ts: '2026-12-10T05:59:06.820Z', date: 'Dec 9, 2026, 11:59 PM CT', title: 'Nothing to see yet: a lighter interior for phones', kind: 'chore',
+    items: [
+      'A prepared building\'s walk now takes six bytes a cell instead of eleven, the same floors and rooms.',
+      'The browser job now reads what interiors add against the same street stand without them.',
+    ] },
+  { v: 3675, ts: '2026-12-10T05:59:06.820Z', date: 'Dec 9, 2026, 11:59 PM CT', title: 'Nothing to see yet: what one interior may cost', kind: 'chore',
+    items: [
+      'One walkable interior now has memory, draw-call and triangle ceilings for each 1871 device.',
+      'A test prices every kit\'s largest building; a browser job measures the slice building on a phone and desktop.',
+      'On today\'s readings no device has room for interiors yet; the owner decides how to make it.',
+    ] },
+  { v: 3674, ts: '2026-12-10T05:59:06.820Z', date: 'Dec 9, 2026, 11:59 PM CT', title: 'Walk downtown Chicago in July 1893', kind: 'feature',
+    items: [
+      'Walk from Congress to the river and Lake Park.',
+      'Jump between the two 1893 districts at the Alley Elevated approaches.',
+    ] },
+  { v: 3673, ts: '2026-12-10T04:16:48.750Z', date: 'Dec 9, 2026, 10:16 PM CT', title: 'Downtown 1871 drawn to the 1868-9 insurance maps', kind: 'feature',
+    items: [
+      '276 downtown buildings now have the storeys and brick or frame the 1868-9 Sanborn sheets show.',
+      'New forms: one-storey stores, a three-storey frame store, half storeys under a gable, taller town houses.',
+      'Their interiors follow: 315 downtown interiors are now graded inferred from the sheets, up from 68.',
+    ] },
   { v: 3672, ts: '2026-12-09T01:43:40.862Z', date: 'Dec 8, 2026, 7:43 PM CT', title: 'Nothing to see yet: a sign-off run for one shop', kind: 'chore',
     items: [
       'A browser smoke walks into the Lake Street slice building and stands at its nine critic camera spots on phone and desktop.',

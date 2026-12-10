@@ -1,0 +1,273 @@
+{
+  "scene": "1893_downtown",
+  "target_date": "1893-07-01",
+  "epoch": "e1893_downtown",
+  "scope": "Downtown from Congress to the Main Stem and lakefront, including the Illinois Central docks and Lake Park.",
+  "standard": "River and dock positions are approximate. Dry land elevations, bank slopes and the wet bed are reconstructed.",
+  "context": [
+    {
+      "label": "Zero",
+      "text": "July regional mean stage from Milwaukee gage 7058, transformed near downtown with NOAA VDatum. The project interprets its 580 ft working zero as NAVD88."
+    },
+    {
+      "label": "Vertical exaggeration",
+      "text": "One metre of modeled relief equals one metre in the scene."
+    },
+    {
+      "label": "The modelled box",
+      "text": "The grid covers the downtown river, lakefront and Congress approach. Its outer apron supplies horizon scenery."
+    }
+  ],
+  "claims": [
+    {
+      "id": "bank",
+      "group": "the bank",
+      "label": "Main Stem and rail waterfront",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "tribune_1893_souvenir"
+      ],
+      "citations": [
+        {
+          "source_id": "greeley_carlson_1891_92_volume_1",
+          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10 and 34.",
+          "url": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Independent street names and mapped rights-of-way",
+            "Corner street-grade marks",
+            "Detailed riverbank and rail dock layout"
+          ],
+          "what_it_does_not_supply": [
+            "A measured fair-day traveled road width",
+            "A uniform paving or sidewalk profile",
+            "Fair-season construction changes after the atlas date"
+          ]
+        },
+        {
+          "source_id": "rm_1892_chicago_ne",
+          "citation": "Rand, McNally & Co.’s Standard Map of Chicago, northeast sheet, 1892. University of Chicago Library, G4104.C6 1892.R3 NE.",
+          "url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Dated street topology and registration points",
+            "Riverbanks, railroad slips and Lake Park embankment",
+            "The Congress Street and South Water Street approaches"
+          ],
+          "what_it_does_not_supply": [
+            "Measured carriageway cross sections",
+            "July 1893 resurfacing records",
+            "Corner lot or building footprints used by the context renderer"
+          ]
+        },
+        {
+          "source_id": "tribune_1893_souvenir",
+          "citation": "Chicago Tribune’s Columbian Souvenir Map of Chicago and the World’s Fair, 1893.",
+          "url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1893-R363.html",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Fair-year corroboration of the south bank and Lake Park rail edge"
+          ],
+          "what_it_does_not_supply": [
+            "Surveyed positions of dock piers"
+          ]
+        }
+      ],
+      "notes": [
+        "The bank and rail embankment use the registered maps. Atlas plates 6 and 7 supply dock and slip shapes. An eight metre transition joins dry ground and the wet profiles."
+      ]
+    },
+    {
+      "id": "lake_surface",
+      "group": "the lake surface",
+      "label": "July 1893 water stage",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_downtown_1893"
+      ],
+      "citations": [
+        {
+          "source_id": "noaa_milwaukee_igld85_historical_levels",
+          "citation": "NOAA National Ocean Service. Milwaukee, Lake Michigan water level gage 7058, 1860–1969 monthly elevations, IGLD 1985.",
+          "url": "https://www.in.gov/dA/b505bee038/10HistoricalWaterLevelTable1860-1969MilwaukeeGageIGLD1985.pdf?language_id=1",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Regional 1893 lake-stage check"
+          ],
+          "what_it_does_not_supply": [
+            "A contemporaneous Jackson Park gauge reading or completed fair lagoon water level"
+          ]
+        },
+        {
+          "source_id": "noaa_vdatum_downtown_1893",
+          "citation": "NOAA VDatum conversion of the 1893 Milwaukee monthly mean near the Chicago coast.",
+          "url": "https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=-87.615&s_y=41.879&s_z=176.811432&s_v_frame=IGLD85&t_v_frame=NAVD88",
+          "archived_url": "",
+          "tier": 4,
+          "tier_label": "later scholarship",
+          "what_it_supplies": [
+            "The working regional July water height of +0.192 m in project Z"
+          ],
+          "what_it_does_not_supply": [
+            "A local July gauge reading or conversion uncertainty"
+          ]
+        }
+      ],
+      "notes": [
+        "The Milwaukee monthly mean and NOAA transform give the working +0.192 m lake and river surface."
+      ]
+    },
+    {
+      "id": "graded_ground",
+      "group": "the graded lots",
+      "label": "South Water to Congress",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "greeley_carlson_1891_92_volume_1",
+        "census_1890_first_ward",
+        "cpl_chicago_elevation"
+      ],
+      "citations": [
+        {
+          "source_id": "census_1890_first_ward",
+          "citation": "United States Census, 1890, Vital Statistics of the United States, Chicago account.",
+          "url": "https://www2.census.gov/prod2/decennial/documents/1890a_v4p2-03.pdf#page=22",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Downtown first ward street grade of roughly fourteen feet referenced to the city datum"
+          ],
+          "what_it_does_not_supply": [
+            "Pier elevations or individual street construction profiles"
+          ]
+        },
+        {
+          "source_id": "cpl_chicago_elevation",
+          "citation": "Chicago Public Library, The Elevation of Chicago: A Statistical Mystery.",
+          "url": "https://www.chipublib.org/blogs/post/the-elevation-of-chicago-a-statistical-mystery/",
+          "archived_url": "",
+          "tier": 3,
+          "tier_label": "compiled secondary (Andreas)",
+          "what_it_supplies": [
+            "Published datum comparison underlying the project’s 579.2 ft working conversion"
+          ],
+          "what_it_does_not_supply": [
+            "Historical finished grades around the downtown docks"
+          ]
+        },
+        {
+          "source_id": "greeley_carlson_1891_92_volume_1",
+          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10 and 34.",
+          "url": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Independent street names and mapped rights-of-way",
+            "Corner street-grade marks",
+            "Detailed riverbank and rail dock layout"
+          ],
+          "what_it_does_not_supply": [
+            "A measured fair-day traveled road width",
+            "A uniform paving or sidewalk profile",
+            "Fair-season construction changes after the atlas date"
+          ]
+        }
+      ],
+      "notes": [
+        "Fourteen atlas grades of fourteen or fifteen feet in Chicago City Datum constrain this interpolated surface. The dry fill and piers borrow the nearby street grades for this first pass."
+      ]
+    },
+    {
+      "id": "lake_shelf",
+      "group": "the lake bed",
+      "label": "Submerged Main Stem and Lake Michigan",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "citations": [
+        {
+          "source_id": "greeley_carlson_1891_92_volume_1",
+          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10 and 34.",
+          "url": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Independent street names and mapped rights-of-way",
+            "Corner street-grade marks",
+            "Detailed riverbank and rail dock layout"
+          ],
+          "what_it_does_not_supply": [
+            "A measured fair-day traveled road width",
+            "A uniform paving or sidewalk profile",
+            "Fair-season construction changes after the atlas date"
+          ]
+        },
+        {
+          "source_id": "rm_1892_chicago_ne",
+          "citation": "Rand, McNally & Co.’s Standard Map of Chicago, northeast sheet, 1892. University of Chicago Library, G4104.C6 1892.R3 NE.",
+          "url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Dated street topology and registration points",
+            "Riverbanks, railroad slips and Lake Park embankment",
+            "The Congress Street and South Water Street approaches"
+          ],
+          "what_it_does_not_supply": [
+            "Measured carriageway cross sections",
+            "July 1893 resurfacing records",
+            "Corner lot or building footprints used by the context renderer"
+          ]
+        }
+      ],
+      "notes": [
+        "The traced planform and a modeled two metre depth define the continuous submerged surface."
+      ]
+    },
+    {
+      "id": "datum.lake_stage",
+      "group": "the vertical datum",
+      "label": "How high the 1835 water surface stood",
+      "confidence": "reconstructed",
+      "confidence_key": "lake_stage_confidence",
+      "fields": [
+        {
+          "key": "export_offset_ft_asl",
+          "value": 580.0
+        }
+      ],
+      "sources": [],
+      "citations": [],
+      "notes": [
+        "No 1835 Lake Michigan stage record located. The mid-1830s fall in a high-water phase; 580 +/- 1.5 ft ASL is the working assumption. Check NOAA/GLERL historical Michigan-Huron reconstructions to narrow it.",
+        "Z = 0.0 ft at the summer-1835 lake and river water surface"
+      ]
+    }
+  ],
+  "not_modelled": []
+}

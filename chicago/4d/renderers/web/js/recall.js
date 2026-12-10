@@ -153,14 +153,15 @@ export function createRecall({
    * ({ year, when } — `when` its scene date in words); `go` runs the jump on DEPART.
    * CANCEL, Esc or a tap outside leaves everything as it was and `go` is never called. */
   function askJump(to, go) {
-    const dest = String(to?.year ?? '');
+    const dest = String(to?.place ?? to?.year ?? '');
+    const from = to?.place ? null : year;
     // The date is kept on one line ("1 July / 1835" read badly on a phone).
     const when = String(to?.when || dest).replace(/ /g, '\u00a0');
     return open({
       eyebrow: t('recall.jump.eyebrow'),
-      code: year ? t('recall.jump.code', { from: year, to: dest }) : t('recall.jump.code.plain', { to: dest }),
-      title: year ? t('recall.jump.title', { from: year, to: dest }) : t('recall.jump.title.plain', { to: dest }),
-      body: `${year ? t('recall.jump.body', { from: year, when }) : t('recall.jump.body.plain', { when })}${jauntNote()}`,
+      code: from ? t('recall.jump.code', { from, to: dest }) : t('recall.jump.code.plain', { to: dest }),
+      title: from ? t('recall.jump.title', { from, to: dest }) : t('recall.jump.title.plain', { to: dest }),
+      body: `${from ? t('recall.jump.body', { from, when }) : t('recall.jump.body.plain', { when })}${jauntNote()}`,
       confirm: t('recall.jump.confirm'),
       onYes: () => go?.(),
     });
