@@ -1801,3 +1801,14 @@ the merged tree read 748.12 MiB against 748 (dev about 747.3 by itself).
 
 The allowance moves to **750 MiB**: 750 + 138.5 = 888.5 MiB, 65 MiB under the deploy's
 1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 24. The 1871 interiors on the site, 750 -> 757 MiB (T-4124, 2026-12-10)
+
+T-4124 has `publish.sh` copy the interiors (`interiors/lib`, `library`, `light`, `furniture`,
+about 0.92 MiB) and the CC0 room textures (`data/textures/interiors_cc0`, about 3.72 MiB) into
+the published tree, so the 1871 doors open on the site. Before T-4117's raise, its PR read
+751.7 MiB against 748.
+
+The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves to
+**757 MiB**: 757 + 138.5 = 895.5 MiB, 58 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.
