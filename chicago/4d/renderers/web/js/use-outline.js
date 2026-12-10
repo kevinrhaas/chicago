@@ -69,6 +69,20 @@ export function outlineMode(thing) {
  *  in `hull` mode a part smaller than this share of the largest (eyes, teeth, brows, lips) is left out. */
 export const HULL_MIN_SHARE = 0.1;
 
+/**
+ * Whether a PICKED person is outlined, by Settings › Display › Nearby people (hud.js settings):
+ * where Show who you picked asks for it ('person', 'both'). Kevin 2026-12-07 let a name-card mark
+ * fall back to the outline while the name cards are off; Kevin 2026-12-09 (1871, both switched
+ * off, a picked man drawn with a lamp-white rim: "marked as not having an outline of what you can
+ * use but they show an outline") — that fallback asks Outline what you can use too, so with it
+ * off a person is outlined only where the pick mark itself says outline. Nobody unpicked, ever.
+ */
+export function personOutlined(settings = {}) {
+  const mark = settings.pickMark ?? 'card';
+  if (mark === 'person' || mark === 'both') return true;
+  return mark === 'card' && settings.nameCards === false && settings.useOutline !== false;
+}
+
 /** The Object3D roots a thing asks to be outlined, or [] (never a guess). */
 export function outlineRoots(thing) {
   if (!thing) return [];

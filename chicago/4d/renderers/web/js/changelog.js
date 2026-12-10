@@ -1,4 +1,22 @@
 export const CHANGELOG = [ // newest first
+  { v: 3681, ts: '2026-12-10T09:11:43.863Z', date: 'Dec 10, 2026, 3:11 AM CT', title: '1871 shop signs read sharp up close, with real names', kind: 'improvement',
+    items: [
+      'Boards near you, including the narrow ones by the doors, are lettered crisply at your screen\'s resolution.',
+      'Hundreds more shops carry their 1871 proprietor; the rest use period wording, not just "Saloon".',
+      'Each board weathers differently: faded, chipped, framed or plain.',
+    ] },
+  { v: 3680, ts: '2026-12-10T08:37:25.596Z', date: 'Dec 10, 2026, 2:37 AM CT', title: '1871 engines rebuilt as period 4-4-0s with working motion', kind: 'feature',
+    items: [
+      'Engines follow No. 119 and Jupiter: drivers, rods, crossheads and pistons turn together, with bell, domes, headlamp and slatted pilot.',
+      'Illinois Central and Burlington engines burn coal, the rest cordwood. Smoke puffs with each beat and steam blows off.',
+      'Tenders, coaches and freight cars have rivets, trucks and lettering; cabs have framed windows and fittings.',
+    ] },
+  { v: 3679, ts: '2026-12-10T08:37:25.596Z', date: 'Dec 10, 2026, 2:37 AM CT', title: '1871: steadier horse cars and decks, kids at marbles', kind: 'fix',
+    items: [
+      'Deck hands stand still on a ship under way, and children kneel round a marbles ring.',
+      'Horse-car crews change ends without passing through you or the walls; cars keep their distance, ride smoothly, and wagons pull up for them.',
+      'Nobody stands in carts; every townsperson in Nearby opens their card, and outlines follow your setting.',
+    ] },
   { v: 3678, ts: '2026-12-10T06:23:23.378Z', date: 'Dec 10, 2026, 12:23 AM CT', title: 'Nothing to see yet: furniture models for the rooms', kind: 'chore',
     items: [
       'Every piece of furniture and dressing the rooms are given now has a simple model, dated to the years it serves.',

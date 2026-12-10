@@ -442,4 +442,35 @@ const angleOff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
   assert(!yes.some((n) => (n.className ?? '').includes('insp-person-home')), 'out in town: no at-home line');
   console.log('person card: Find and Follow live only for someone placed in town or at home in it (T-3573), greyed with the reason otherwise PASS');
 }
+// Kevin 2026-12-09 (1871, Lake Street): "One of these guys you could interact with and one you
+// could not" (Edwin Bimey at 10 ft with Greet, Cornelius Potter at 21 ft with Examine alone), and
+// Examine "thinks and just returns" (the People list, no card). Every 1871 townsperson drawn in town
+// has a directory row and a household record naming them, so their own card opens; and a person the
+// look round lists is greeted and asked as far off as it lists them.
+{
+  const root = new URL('../', import.meta.url);
+  const json = async (rel) => JSON.parse(await readFile(new URL(rel, root), 'utf8'));
+  const inside = await json('data/humans/inside_1871.json');
+  const dir = await json('data/sidecars/1871/people.json');
+  const rows = new Map(dir.people.map((r) => [r.id, r]));
+  const residentsRoot = String(dir.residents_root ?? '').replace(/\/?$/, '/');
+  const households = new Map();
+  let noRow = 0, noRecord = 0;
+  for (const entry of inside.people) {
+    const row = rows.get(entry.person);
+    if (!row?.file) { noRow++; continue; }
+    if (!households.has(row.file)) households.set(row.file, await json(residentsRoot + row.file).catch(() => null));
+    if (!(households.get(row.file)?.persons ?? []).some((one) => one.id === entry.person)) noRecord++;
+  }
+  assert.equal(noRow, 0, `1871: ${noRow} drawn townspeople have no directory row (no card)`);
+  assert.equal(noRecord, 0, `1871: ${noRecord} drawn townspeople are missing from their household record`);
+  const main = await readFile(new URL('renderers/web/js/main.js', root), 'utf8');
+  const opener = main.slice(main.indexOf('async function openSceneDirectoryPerson(id'), main.indexOf('async function findSceneDirectoryPerson(id'));
+  assert(!/business_roles/.test(opener), 'an unhoused person\'s card opens whoever they are, not only a firm\'s');
+  assert(/if \(!selected \|\| !row\) return selected;[\s\S]*openDirectoryPerson\(id\)/.test(opener), 'Examine on someone with no house opens their card in People');
+  const reach = main.slice(main.indexOf('function inReach(thing)'), main.indexOf('return interactions.inReach(thing, e, n);'));
+  assert(/<= NEARBY_LOOK_PERSON_M\) return true;/.test(reach), 'a listed person answers out to the look round\'s own reach');
+  assert(/if \(d > NEARBY_LOOK_PERSON_M\) continue;/.test(main), 'the look round lists people out to that same reach');
+  console.log(`1871: all ${inside.people.length} drawn townspeople open their own card; listed people greet as far as they are listed PASS`);
+}
 console.log('ok person interaction (T-3404)');
