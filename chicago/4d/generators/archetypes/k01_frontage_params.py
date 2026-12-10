@@ -32,6 +32,8 @@ CONTRACT = ROOT / "data" / "components" / "prairie_1904" / "k01_contract.json"
 K04 = ROOT / "data" / "components" / "prairie_1904" / "k04_roofs.json"
 WINDOW_KIT = ROOT / "data" / "components" / "prairie_1904" / "k06_windows.json"
 BAY_KIT = ROOT / "data" / "components" / "prairie_1904" / "k08_bays.json"
+#: T-3783: the deepest round apron an oriel turns under on (k08_bays reads the same number)
+ROUND_APRON_MAX_M = 0.8
 ENTRANCE_KIT = ROOT / "data" / "components" / "prairie_1904" / "k07_entrances.json"
 K10_KIT = ROOT / "data" / "components" / "prairie_1904" / "k10_cornices.json"
 # T-2289: the K02 stone library's joint and edge profiles — courses, joints, arrises,
@@ -3201,17 +3203,19 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
             if "apron" in e:
                 ap = e["apron"]
                 # T-3007: or a ROUND apron, its face turned under on a quarter round of
-                # radius_m (0.1-0.5 m) to a foot 0-0.5 m under the floor, its top on or over it
-                # (1811's oriel's rock-faced base on its 1888 plate, the floor its foot)
+                # radius_m to a foot under the floor by no more than the radius, its top on or
+                # over it (1811's oriel's rock-faced base on its 1888 plate, the floor its foot).
+                # T-3783: 0.1-0.8 m (was 0.5), 217 East Twentieth's copper bowl about 0.7 m deep
+                # in its two 2009 photographs; k08_bays holds the bowl's underside to its plan
                 rnd = ap.get("form") == "round"
                 ok = {"foot_m", "form", "radius_m"} <= set(ap) <= {"foot_m", "fabric", "form", "radius_m"} \
-                    and ap["form"] == "round" and 0.1 <= float(ap["radius_m"]) <= 0.5 \
-                    and 0.0 <= base - float(ap["foot_m"]) <= min(0.5, float(ap["radius_m"])) if rnd \
+                    and ap["form"] == "round" and 0.1 <= float(ap["radius_m"]) <= ROUND_APRON_MAX_M \
+                    and 0.0 <= base - float(ap["foot_m"]) <= float(ap["radius_m"]) if rnd \
                     else {"foot_m"} <= set(ap) <= {"foot_m", "fabric"} and 1.0 <= base - float(ap["foot_m"]) <= 2.5
                 if "corbel" in e or not ok:
                     raise ParamError(f"bays: {e['id']}'s apron takes foot_m (and a fabric), 1.0-2.5 m under its floor "
                                      f"at {base} m, in place of its corbel courses (not beside them); a round one "
-                                     f"(form 'round') a radius_m of 0.1-0.5 m and its foot under the floor by no "
+                                     f"(form 'round') a radius_m of 0.1-{ROUND_APRON_MAX_M} m and its foot under the floor by no "
                                      f"more than that")
                 v["apron"] = {"foot_m": float(ap["foot_m"]),
                               **({"form": "round", "radius_m": float(ap["radius_m"])} if rnd else {})}

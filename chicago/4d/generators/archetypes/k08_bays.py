@@ -145,6 +145,8 @@ GENERATOR = "chicago-4d generators/archetypes/k08_bays.py (K08, T-2307)"
 RECONSTRUCTED = 1.0  # k01_frontage_params.CONFIDENCE_VALUE["reconstructed"]
 GLASS_OFF_M = 0.005   # T-1881: a pier's oculus glass stands this far proud of the wall's face behind it
 ROUND_APRON_STEPS = 8   # T-3007: a round apron's quarter round, in facets of 11.25 degrees
+ROUND_APRON_MAX_M = 0.8   # T-3783: its radius at most (was 0.5): 217 East Twentieth's copper bowl
+ROUND_APRON_MIN_UNDER_M = 0.2   # T-3783: and the underside it leaves, measured across, at least
 Y = (0.0, 1.0, 0.0)
 
 # Role -> material. Fixed order: the file is the same bytes every run. `roof` and
@@ -284,6 +286,11 @@ class Run:
         of radius R + z crosses it behind the wall's face (z < 0): the left corner's at the start,
         the right corner's at the end, so phi still falls from the one to the other."""
         if (self.start if start else self.end) != "side":
+            return self.phi_wall(z, left=start)
+        # T-3783: a circle drawn in far enough no longer takes in the house's corner (a deep
+        # round apron's inset ring, 217 East Twentieth's copper bowl): it then meets the wall's
+        # own face before it reaches the side wall's plane, and starts (or ends) there
+        if (self.R + z) ** 2 <= self.c[0] ** 2 + self.c[1] ** 2:
             return self.phi_wall(z, left=start)
         a = math.acos(max(-1.0, min(1.0, -self.c[0] / (self.R + z))))
         return 2 * math.pi - a if start else -a
@@ -2326,9 +2333,19 @@ class Bay:
         foot = float(self.v["apron"]["foot_m"])
         if self.v["apron"].get("form") == "round":
             R = float(self.v["apron"]["radius_m"])
-            if not 0.1 <= R <= 0.5 or not y0 - 0.5 <= foot <= y0 <= foot + R:
-                raise ValueError(f"{self.v['id']}: a round apron turns under on 0.1-0.5 m (not {R}) from a foot "
-                                 f"at most 0.5 m under its floor at {y0} m, its top on or over the floor")
+            if not 0.1 <= R <= ROUND_APRON_MAX_M or not y0 - R <= foot <= y0 <= foot + R:
+                raise ValueError(f"{self.v['id']}: a round apron turns under on 0.1-{ROUND_APRON_MAX_M} m (not {R}) "
+                                 f"from a foot at most its radius under its floor at {y0} m, its top on or over "
+                                 f"the floor")
+            # T-3783: a deep round (217's copper bowl) leaves its underside the plan offset in by
+            # the radius; that plan must still be one, meeting the wall: every run keeps a length
+            # there, and a ring's inset circle still reaches out past the wall's face
+            for r in self.runs:
+                if r.s_end(-R) - r.s_start(-R) < ROUND_APRON_MIN_UNDER_M \
+                        or (r.kind == "arc" and r.R - R < abs(r.c[1]) + 0.01):
+                    raise ValueError(f"{self.v['id']}: a {R} m round apron leaves no underside under its "
+                                     f"plan (each run at least {ROUND_APRON_MIN_UNDER_M} m long there, a ring's "
+                                     f"inset circle reaching past the wall's face)")
             k = ROUND_APRON_STEPS
             return foot, [(-R + R * math.cos(math.pi / 2 * (k - j) / k), R - R * math.sin(math.pi / 2 * (k - j) / k))
                           for j in range(k + 1)]
