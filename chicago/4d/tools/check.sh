@@ -9778,6 +9778,11 @@ step "Interior light from a probe grid, lamps and reflection probes; no clipped 
 # them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
 step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \
   node --test tools/test_interiors_outlook.mjs
+# T-4115: every surface the page draws takes base colour, normal and roughness from the materials
+# library's layer (KTX2 arrays, or the masters as images), the window glass a period glass, and the
+# textures inside T-4056's kit allowance at every tier.
+step "Interior surfaces from the materials library at every tier, period glass, inside the kit allowance (T-4115)" \
+  node --test tools/test_interiors_surfaces.mjs
 # T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \

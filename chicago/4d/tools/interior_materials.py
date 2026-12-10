@@ -612,6 +612,8 @@ def record(lib: dict, root: Path, measured: dict, files: dict, layout: list) -> 
             r['tile_m'] = m['tile_m']
             r['measured'] = measured[m['id']]
             r['masters_sha256'] = {k: sha((root / m['maps'][k]).read_bytes()) for k in MAPS}
+            # T-4115: the page's image fallback reads the masters (paths under assets/)
+            r['maps'] = {k: m['maps'][k].removeprefix('assets/') for k in MAPS}
         else:
             r['pending'] = m['pending']
         mats[m['id']] = r
@@ -651,6 +653,8 @@ def output_faults(lib: dict, measured: dict, root: Path = ROOT, out: Path = OUT)
         now = {k: sha((root / m['maps'][k]).read_bytes()) for k in MAPS if (root / m['maps'][k]).is_file()}
         if rec.get('masters_sha256') != now:
             bad.append(f"{m['id']}: its maps have changed since the sheets were built; rebuild")
+        if rec.get('maps') != {k: m['maps'][k].removeprefix('assets/') for k in MAPS}:
+            bad.append(f"{m['id']}: manifest.json does not name its masters as the library does; rebuild")
         if rec.get('measured') != measured.get(m['id']):
             bad.append(f"{m['id']}: manifest.json records {rec.get('measured')}, the map measures {measured.get(m['id'])}")
     want = {**{f: len(in_group(lib, 'room')) for f in ARRAY_FILES.values()}, **{f: 1 for f in TRIM_FILES.values()}}

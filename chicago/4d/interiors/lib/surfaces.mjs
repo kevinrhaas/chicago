@@ -1,0 +1,320 @@
+// T-4115: the rooms' surfaces drawn from the materials library (interiors/materials/library.json,
+// written to assets/textures/interiors_cc0/ by tools/interior_materials.py).
+//
+// Every material class the page draws (assemble.mjs MATERIAL_CLASSES) reads its base colour, normal
+// and roughness from one layer of the library's three array textures, by the class's own UVs, which
+// assemble.mjs writes in metres: a layer repeats every `tile_m` (the manifest's). `textile` (a
+// window's blind and curtains) is drawn as linen, the manifest's `classes` says so.
+//
+// THE TEXTURES. The KTX2 arrays (interiors_{basecolor,normal,roughness}_array.ktx2) through the
+// page's one KTX2 loader (renderers/web/js/ktx2.js loadCompressed), which drops the top mip on the
+// `light` texture tier, as it does the exterior's sheets. Where that path cannot serve (no loader,
+// ?ktx2=0, no block format, a file that did not arrive), the image fallback: the library's own
+// masters (JPEG), decoded and packed into RGBA8 array textures at half the arrays' size, and a
+// quarter on the light tier, so the fallback stays inside T-4056's kit allowance as the compressed
+// path does (`textureBytes`). Where neither serves, the page keeps its flat finishes.
+//
+// THE SHADER. A MeshStandardMaterial patched (onBeforeCompile) to sample the class's layer: the base
+// colour multiplies the diffuse colour (the material's colour is white, so the library's calibrated
+// albedo is what is drawn), the roughness the roughness (1), and the normal perturbs the normal in a
+// tangent frame from the screen derivatives (three's getTangentFrame, the batches carry no
+// tangents). lit.mjs chains this patch before its own (`material.interiorSurface`), so the rooms'
+// light, read with the perturbed normal, and the reflection probe's ray follow the surface's relief.
+//
+// THE GLASS (`GLASS`). Period window glass from inside: a slight green tint in what it lets through
+// (the library glass layer's mean colour, its brightest channel taken as 1), a waviness (the glass
+// layer's normal map) that moves the room's reflection in it, and the room's box-projected
+// reflection probe (lit.mjs) seen in it undimmed by the glass's coverage: the pane is drawn over the
+// street with the street's share (1 - opacity) tinted (a constant blend colour) and the room's
+// diffuse light on its film at `opacity`, as before (light.mjs GLASS_OPACITY, the window guard).
+// The street seen through it is not refracted: there is no refraction pass.
+//
+// three.js is handed in (no bare imports, as batched.mjs and lit.mjs).
+
+/** The program key of a surfaced material: one program for every class (the layer is a uniform). */
+export const SURFACE_KEY = 't4115-surface-1';
+const GLASS_KEY = 't4115-surface-glass-1';
+/** The library's directory under the asset base. */
+export const LIBRARY_DIR = 'textures/interiors_cc0/';
+/** The page-bound arrays (the manifest's `layers`): base colour, normal, roughness. */
+export const FILES = {
+  base: 'interiors_basecolor_array.ktx2', normal: 'interiors_normal_array.ktx2', rough: 'interiors_roughness_array.ktx2',
+};
+/** The library map each array is written from (library.json `maps`). */
+export const MAP_OF = { base: 'basecolor', normal: 'normal_gl', rough: 'roughness' };
+/** The image fallback's size against the arrays' (each side), at Full; the light tier halves it again. */
+export const FALLBACK_SCALE = 0.5;
+/** The relief's strength (three's normalScale). */
+export const NORMAL_SCALE = 1;
+/** Window glass: near-polished, with the waviness of its normal map, its film at the street's GLASS_OPACITY. */
+export const GLASS = { roughness: 0.05, normalScale: 1, film_srgb: 0xcfe2dc };
+
+const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const hexLinear = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255].map((v) => srgbToLinear(v / 255));
+
+/** The material a class is drawn in (`classes` maps a class the library has no material of its own for). */
+export function materialOf(manifest, cls) {
+  return manifest?.classes?.[cls] ?? cls;
+}
+/** The class's layer in the page-bound arrays, or -1. */
+export function layerOf(manifest, cls) {
+  return (manifest?.layers ?? []).indexOf(materialOf(manifest, cls));
+}
+/** The class's tile in metres [u, v]. */
+export function tileOf(manifest, cls) {
+  return manifest?.materials?.[materialOf(manifest, cls)]?.tile_m ?? [1, 1];
+}
+/** The glass's tint (linear RGB, its brightest channel 1): the library glass layer's mean colour. */
+export function glassTint(manifest) {
+  const rgb = manifest?.materials?.glass?.measured?.mean_linear_rgb;
+  if (!rgb) return [1, 1, 1];
+  const top = Math.max(...rgb);
+  return rgb.map((c) => c / top);
+}
+/**
+ * The glass film's colour (linear): the street's 0xcfe2dc film (light.mjs's glass model) over the
+ * glass layer's mean, so the film averages to what the light's model holds.
+ */
+export function glassFilm(manifest) {
+  const film = hexLinear(GLASS.film_srgb);
+  const rgb = manifest?.materials?.glass?.measured?.mean_linear_rgb;
+  return rgb ? film.map((f, c) => Math.min(1, f / Math.max(rgb[c], 1e-3))) : film;
+}
+
+/**
+ * What the page-bound arrays hold on the GPU, bytes: `compressed` (the KTX2s, at most a byte a
+ * texel, ETC1S and UASTC transcoding to BC7 or ASTC 4x4; BC1 or ETC1 is half that), every level kept
+ * (`light` drops the top one); or the image fallback's RGBA8 at FALLBACK_SCALE, mips generated.
+ */
+export function textureBytes(manifest, { light = false, fallback = false } = {}) {
+  let bytes = 0;
+  for (const name of Object.values(FILES)) {
+    const f = manifest?.files?.[name];
+    if (!f) continue;
+    let px = f.px * (fallback ? FALLBACK_SCALE : 1) * (light ? 0.5 : 1);
+    const per = fallback ? 4 : 1;
+    let level = 0;
+    for (; px >= 1; px /= 2, level++) bytes += Math.max(px, fallback ? 1 : 4) ** 2 * f.layers * per;
+  }
+  return Math.round(bytes);
+}
+
+const VERT_PARS = /* glsl */ `
+varying vec2 vIMUv;
+`;
+const FRAG_PARS = /* glsl */ `
+uniform highp sampler2DArray uIMBase;
+uniform highp sampler2DArray uIMNormal;
+uniform highp sampler2DArray uIMRough;
+uniform float uIMLayer;
+uniform vec2 uIMTile;
+uniform float uIMNormalScale;
+varying vec2 vIMUv;
+// three's getTangentFrame (normalmap_pars_fragment, 0.185): the batches carry no tangents
+mat3 imTangentFrame( vec3 eye_pos, vec3 surf_norm, vec2 uv ) {
+	vec3 q0 = dFdx( eye_pos.xyz );
+	vec3 q1 = dFdy( eye_pos.xyz );
+	vec2 st0 = dFdx( uv.st );
+	vec2 st1 = dFdy( uv.st );
+	vec3 N = surf_norm;
+	vec3 q1perp = cross( q1, N );
+	vec3 q0perp = cross( N, q0 );
+	vec3 T = q1perp * st0.x + q0perp * st1.x;
+	vec3 B = q1perp * st0.y + q0perp * st1.y;
+	float det = max( dot( T, T ), dot( B, B ) );
+	float scale = ( det == 0.0 ) ? 0.0 : inversesqrt( det );
+	return mat3( T * scale, B * scale, N );
+}
+`;
+const FRAG_MAP = /* glsl */ `
+vec3 imUvw = vec3( vIMUv / uIMTile, uIMLayer );
+diffuseColor.rgb *= texture( uIMBase, imUvw ).rgb;
+`;
+const FRAG_ROUGH = /* glsl */ `
+roughnessFactor *= texture( uIMRough, imUvw ).g;
+`;
+const FRAG_NORMAL = /* glsl */ `
+{
+	mat3 imTbn = imTangentFrame( - vViewPosition, normal, imUvw.xy );
+	#ifdef DOUBLE_SIDED
+		imTbn[0] *= faceDirection;
+		imTbn[1] *= faceDirection;
+	#endif
+	vec3 imN = texture( uIMNormal, imUvw ).xyz * 2.0 - 1.0;
+	imN.xy *= uIMNormalScale;
+	normal = normalize( imTbn * imN );
+}
+`;
+const OUTGOING = 'vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;';
+
+/** The patch applied to a MeshStandardMaterial's shaders (exported for the tests). */
+export function patchSurface(shader, uniforms, { glass = false } = {}) {
+  Object.assign(shader.uniforms, uniforms);
+  const need = (src, chunk, what) => {
+    if (!src.includes(chunk)) throw Error(`surfaces.mjs: the standard material's ${what} shader has no ${chunk}`);
+  };
+  const v = shader.vertexShader, f = shader.fragmentShader;
+  need(v, '#include <uv_pars_vertex>', 'vertex');
+  need(v, '#include <uv_vertex>', 'vertex');
+  for (const c of ['#include <map_fragment>', '#include <roughnessmap_fragment>', '#include <normal_fragment_maps>',
+    '#include <clipping_planes_pars_fragment>']) need(f, c, 'fragment');
+  if (glass) need(f, OUTGOING, 'fragment');
+  shader.vertexShader = v
+    .replace('#include <uv_pars_vertex>', `#include <uv_pars_vertex>\n${VERT_PARS}`)
+    .replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvIMUv = uv;');
+  let out = f
+    .replace('#include <clipping_planes_pars_fragment>', `#include <clipping_planes_pars_fragment>\n${FRAG_PARS}`)
+    .replace('#include <map_fragment>', `#include <map_fragment>\n${FRAG_MAP}`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${FRAG_ROUGH}`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${FRAG_NORMAL}`);
+  // the glass's reflection is not dimmed by its coverage: the blend weighs the source by its alpha
+  if (glass) out = out.replace(OUTGOING, 'vec3 outgoingLight = totalDiffuse + totalSpecular / max( diffuseColor.a, 1e-3 ) + totalEmissiveRadiance;');
+  shader.fragmentShader = out;
+  return shader;
+}
+
+/**
+ * The page's surfaces from loaded textures.
+ *   THREE, manifest (the library's manifest.json), textures { base, normal, rough } (array textures),
+ *   kind ('ktx2' or 'image'), bytes (what they hold on the GPU)
+ * Answers { manifest, kind, bytes, has(cls), apply(material, cls), dispose() }.
+ */
+export function createSurfaces({ THREE, manifest, textures, kind = 'ktx2', bytes = 0 }) {
+  const byClass = new Map();
+  const uniformsOf = (cls) => {
+    if (!byClass.has(cls)) {
+      const glass = cls === 'glass';
+      byClass.set(cls, {
+        uIMBase: { value: textures.base }, uIMNormal: { value: textures.normal }, uIMRough: { value: textures.rough },
+        uIMLayer: { value: layerOf(manifest, cls) }, uIMTile: { value: new THREE.Vector2(...tileOf(manifest, cls)) },
+        uIMNormalScale: { value: glass ? GLASS.normalScale : NORMAL_SCALE },
+      });
+    }
+    return byClass.get(cls);
+  };
+  return {
+    manifest, kind, bytes, textures,
+    /** Does the library draw this class? */
+    has(cls) { return layerOf(manifest, cls) >= 0; },
+    /** Put the class's layer on a MeshStandardMaterial; answers it (unchanged where the library lacks the class). */
+    apply(material, cls) {
+      if (!this.has(cls)) return material;
+      const glass = cls === 'glass';
+      const u = uniformsOf(cls);
+      if (glass) {
+        material.color.setRGB(...glassFilm(manifest), THREE.LinearSRGBColorSpace);
+        material.roughness = GLASS.roughness;
+        // the street through the pane, tinted: dst x (1 - opacity) x tint; the pane's own light at its alpha
+        const t = glassTint(manifest), keep = 1 - material.opacity;
+        material.blending = THREE.CustomBlending;
+        material.blendEquation = THREE.AddEquation;
+        material.blendSrc = THREE.SrcAlphaFactor;
+        material.blendDst = THREE.ConstantColorFactor;
+        material.blendColor = new THREE.Color().setRGB(t[0] * keep, t[1] * keep, t[2] * keep, THREE.LinearSRGBColorSpace);
+        material.blendAlpha = 1 - material.opacity;
+      } else {
+        material.color.setRGB(1, 1, 1, THREE.LinearSRGBColorSpace);
+        material.roughness = 1;
+      }
+      const key = glass ? GLASS_KEY : SURFACE_KEY;
+      const patch = (shader) => patchSurface(shader, u, { glass });
+      material.interiorSurface = { cls, key, patch, uniforms: u };
+      material.onBeforeCompile = patch;
+      material.customProgramCacheKey = () => key;
+      material.needsUpdate = true;
+      return material;
+    },
+    dispose() { for (const t of Object.values(textures)) t?.dispose?.(); },
+  };
+}
+
+/**
+ * Load the page's surfaces: the KTX2 arrays, else the image fallback, else null (the page keeps its
+ * flat finishes; `problems` says why).
+ *   THREE, base (URL of the library's directory), loadCompressed and countSheet (ktx2.js's),
+ *   light (the light texture tier), fetch (for the manifest and the masters), decode(blob, w, h)
+ *   (an image's RGBA8 texels, bottom row first, at w x h; the page's uses createImageBitmap and an
+ *   OffscreenCanvas), problems
+ */
+export async function loadSurfaces({ THREE, base, loadCompressed = null, countSheet = null, light = false,
+  fetch: fetchImpl = globalThis.fetch, decode = decodeImage, problems = [] }) {
+  const at = (p) => new URL(p, base).href;
+  let manifest;
+  try {
+    const r = await fetchImpl(at('manifest.json'), { cache: 'no-cache' });
+    if (!r.ok) throw Error(`${r.status}`);
+    manifest = await r.json();
+  } catch (error) {
+    problems.push(`interior surfaces: no manifest (${error.message})`);
+    return null;
+  }
+  const keys = Object.keys(FILES);
+  // the KTX2 arrays, all three or none
+  if (loadCompressed) {
+    const got = await Promise.all(keys.map((k) => loadCompressed(at(FILES[k]), { srgb: k === 'base' })));
+    if (got.every(Boolean)) {
+      const textures = Object.fromEntries(keys.map((k, i) => [k, got[i]]));
+      for (const t of got) arrayWrap(THREE, t);
+      for (const t of got) countSheet?.(t);
+      const bytes = got.reduce((s, t) => s + (t.mipmaps ?? []).reduce((a, m) => a + (m.data?.byteLength ?? 0), 0), 0);
+      return createSurfaces({ THREE, manifest, textures, kind: 'ktx2', bytes });
+    }
+    for (const t of got) t?.dispose?.();
+  }
+  // the image fallback: the masters, packed at FALLBACK_SCALE (and half that on the light tier)
+  try {
+    const textures = {}, scale = FALLBACK_SCALE * (light ? 0.5 : 1);
+    let bytes = 0;
+    for (const k of keys) {
+      const f = manifest.files[FILES[k]];
+      const px = Math.max(4, Math.round(f.px * scale));
+      const data = new Uint8Array(px * px * 4 * manifest.layers.length);
+      await Promise.all(manifest.layers.map(async (id, i) => {
+        const url = masterUrl(base, manifest, id, MAP_OF[k]);
+        const r = await fetchImpl(url);
+        if (!r.ok) throw Error(`${r.status} ${url}`);
+        data.set(await decode(await r.blob(), px, px), i * px * px * 4);
+      }));
+      const t = new THREE.DataArrayTexture(data, px, px, manifest.layers.length);
+      t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+      t.colorSpace = k === 'base' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.generateMipmaps = true;
+      arrayWrap(THREE, t);
+      t.needsUpdate = true;
+      t.userData.interiorFallback = true;
+      textures[k] = t;
+      bytes += Math.round(data.byteLength * 4 / 3);
+    }
+    return createSurfaces({ THREE, manifest, textures, kind: 'image', bytes });
+  } catch (error) {
+    problems.push(`interior surfaces: neither the KTX2 arrays nor the masters (${error.message})`);
+    return null;
+  }
+}
+
+/**
+ * A master's address: the manifest names each under assets/ (`maps`, as library.json does); the
+ * library's directory is assets/textures/interiors_cc0/, so the assets' root is two up from it.
+ */
+export function masterUrl(base, manifest, id, map) {
+  const rel = manifest?.materials?.[id]?.maps?.[map];
+  if (!rel) throw Error(`the manifest names no ${map} master for ${id}`);
+  return new URL(`../../${rel}`, base).href;
+}
+
+function arrayWrap(THREE, t) {
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.anisotropy = 4;
+}
+
+/** The page's decoder: an image's texels at w x h, bottom row first (as the KTX2 layers, and GL's rows). */
+export async function decodeImage(blob, w, h) {
+  const bmp = await createImageBitmap(blob, { imageOrientation: 'flipY', resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
+  const canvas = new OffscreenCanvas(w, h);
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0);
+  bmp.close?.();
+  return new Uint8Array(g.getImageData(0, 0, w, h).data.buffer);
+}
