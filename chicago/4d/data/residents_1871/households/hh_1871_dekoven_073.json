@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_073",
  "scene": "1871",
- "name": "The Conklin household at 100 Ewing",
+ "name": "The Costello household at 334 W. Polk",
  "head": "hh_1871_dekoven_073_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0072_000_s_03",
+   "place_or_structure_id": "context1871_core_0233_003_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Conklin at 100 Ewing (p. 217); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Costello at 334 W. Polk (p. 228); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 217",
-   "claim": "The head of the household as the alphabetical directory prints them: Conklin Patrick, no calling printed, r. 100 Ewing. The rest of the household is reconstructed."
+   "locator": "p. 228",
+   "claim": "The head of the household as the alphabetical directory prints them: Costello Patrick, no calling printed, r. 334 W. Polk. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_073_1",
-   "name": "Patrick Conklin",
+   "name": "Patrick Costello",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 217: printed 'Conklin Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 228: printed 'Costello Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 217)",
+     "value": "As Edwards' 1871 directory prints it (p. 228)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "100 Ewing",
+     "value": "334 W. Polk",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 217",
-     "claim": "Conklin Patrick, no calling printed, r. 100 Ewing"
+     "locator": "p. 228",
+     "claim": "Costello Patrick, no calling printed, r. 334 W. Polk"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Conklin living at 100 Ewing (p. 217). He was born about 1817 in County Waterford, Ireland and came to Chicago about 1862. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Costello living at 334 W. Polk (p. 228). He was born about 1817 in County Waterford, Ireland and came to Chicago about 1862. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_073_2",
-   "name": "Julia Conklin",
+   "name": "Julia Costello",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_dekoven_073_3",
-   "name": "Julia Conklin",
+   "name": "Julia Costello",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

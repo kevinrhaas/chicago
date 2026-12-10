@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_024",
  "scene": "1871",
- "name": "Nathan Becker's lodging at 161 W. Randolph",
+ "name": "Charles Schwartz's lodging at 151 S. Halsted",
  "head": "hh_1871_west_madison_024_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0236_005_n_r08",
+   "place_or_structure_id": "context1871_core_0183_001_n_12",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Nathan Becker at 161 W. Randolph (p. 110); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Schwartz at 151 S. Halsted (p. 804); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 110",
-   "claim": "The head of the household as the alphabetical directory prints them: Becker Nathan, bluing mnl'r, r. 161 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 804",
+   "claim": "The head of the household as the alphabetical directory prints them: Schwartz Charles, hamesemkr, 142 W. Lake, r. 151 S. Halsted. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_024_1",
-   "name": "Nathan Becker",
+   "name": "Charles Schwartz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 110: printed 'Becker Nathan', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 804: printed 'Schwartz Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 110)",
+     "value": "As Edwards' 1871 directory prints it (p. 804)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "161 W. Randolph",
+     "value": "151 S. Halsted",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "142 W. Lake",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 110",
-     "claim": "Becker Nathan, bluing mnl'r, r. 161 W. Randolph"
+     "locator": "p. 804",
+     "claim": "Schwartz Charles, hamesemkr, 142 W. Lake, r. 151 S. Halsted"
     }
    ],
    "history": {
@@ -122,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Nathan Becker living at 161 W. Randolph (p. 110). He was born about 1847 in Bavaria and came to Chicago about 1861. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles Schwartz living at 151 S. Halsted (p. 804). He was born about 1847 in Bavaria and came to Chicago about 1861. On a working day he leaves home in the morning for work at 142 W. Lake (the directory prints it). The family's church is St. Michael's."
     ]
    }
   }

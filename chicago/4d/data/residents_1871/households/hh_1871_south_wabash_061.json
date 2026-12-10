@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_061",
  "scene": "1871",
- "name": "The Morley household at 73 Van Buren",
+ "name": "The Watt household at 399 4th av.",
  "head": "hh_1871_south_wabash_061_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0208_006_n_r06",
+   "place_or_structure_id": "context1871_core_0077_017_s_10",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Morley at 73 Van Buren (p. 643); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Watt at 399 4th av. (p. 928); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 643",
-   "claim": "The head of the household as the alphabetical directory prints them: Morley John, clerk, r. 73 Van Buren. The rest of the household is reconstructed."
+   "locator": "p. 928",
+   "claim": "The head of the household as the alphabetical directory prints them: Watt William, blacksmith, r. 399 4th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_061_1",
-   "name": "John Morley",
+   "name": "William Watt",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 643."
+    "note": "As Edwards' 1871 directory prints the calling, p. 928."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 643: printed 'Morley John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 928: printed 'Watt William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 643)",
+     "value": "As Edwards' 1871 directory prints it (p. 928)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "73 Van Buren",
+     "value": "399 4th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Blacksmith",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A boot and shoe store at 540 S. Halsted",
+     "value": "Works at 52 Franklin",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 643",
-     "claim": "Morley John, clerk, r. 73 Van Buren"
+     "locator": "p. 928",
+     "claim": "Watt William, blacksmith, r. 399 4th av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Morley, clerk, living at 73 Van Buren (p. 643). He was born about 1839 in Connecticut and came to Chicago about 1846. He works as a clerk, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a boot and shoe store at 540 S. Halsted. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Watt, blacksmith, living at 399 4th av. (p. 928). He was born about 1839 in Connecticut and came to Chicago about 1846. He works as a blacksmith, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at works at 52 Franklin. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_061_2",
-   "name": "Sarah Morley",
+   "name": "Sarah Watt",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Connecticut and came to Chicago about 1846. She keeps house for her husband John and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1846 in Connecticut and came to Chicago about 1846. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_061_3",
-   "name": "Hattie Morley",
+   "name": "Hattie Watt",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_south_wabash_061_4",
-   "name": "Albert Morley",
+   "name": "Albert Watt",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

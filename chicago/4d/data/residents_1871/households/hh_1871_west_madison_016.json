@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_016",
  "scene": "1871",
- "name": "The Schubert household at 130 W. Randolph",
+ "name": "The Becker household at 161 W. Randolph",
  "head": "hh_1871_west_madison_016_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0236_004_n_r09",
+   "place_or_structure_id": "context1871_core_0236_005_n_r08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Schubert at 130 W. Randolph (p. 801); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Nathan Becker at 161 W. Randolph (p. 110); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 801",
-   "claim": "The head of the household as the alphabetical directory prints them: Schubert Henry, cahinetmkr, r. 130 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 110",
+   "claim": "The head of the household as the alphabetical directory prints them: Becker Nathan, bluing mnl'r, r. 161 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_016_1",
-   "name": "Henry Schubert",
+   "name": "Nathan Becker",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 801: printed 'Schubert Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 110: printed 'Becker Nathan', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 801)",
+     "value": "As Edwards' 1871 directory prints it (p. 110)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "130 W. Randolph",
+     "value": "161 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 801",
-     "claim": "Schubert Henry, cahinetmkr, r. 130 W. Randolph"
+     "locator": "p. 110",
+     "claim": "Becker Nathan, bluing mnl'r, r. 161 W. Randolph"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Schubert living at 130 W. Randolph (p. 801). He was born about 1843 in the Rhine Province of Prussia and came to Chicago about 1865. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Nathan Becker living at 161 W. Randolph (p. 110). He was born about 1843 in the Rhine Province of Prussia and came to Chicago about 1865. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_016_2",
-   "name": "Emilie Schubert",
+   "name": "Emilie Becker",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in the Rhine Province of Prussia and came to Chicago about 1865. She keeps house for her husband Henry and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1849 in the Rhine Province of Prussia and came to Chicago about 1865. She keeps house for her husband Nathan and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_016_3",
-   "name": "Sophia Schubert",
+   "name": "Sophia Becker",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_west_madison_016_4",
-   "name": "Barbara Schubert",
+   "name": "Barbara Becker",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

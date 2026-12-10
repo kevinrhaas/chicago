@@ -333,7 +333,10 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // The 1871 shops, houses and works as T-4102 draws them (its exterior and roof-room
     // changes), with their windows to the street at the glass the town paints (T-4071: only
     // those portals' edges, sills and heads moved; every room, door and flight is as it was).
-    '1871 shops': [9526, '6846f10cd943f778977bcc5c2e729fbf4014c9360570e7ab128ea15b0981bea7'],
+    // T-4113: 276 downtown buildings redrawn to the 1868-9 Sanborn sheets' storeys and
+    // construction (data/context/1871.json `sanborn`); planned from dev's town the generator
+    // still gives 6846f10c…, so only those buildings' plans moved.
+    '1871 shops': [9526, 'aa24dfae2e304bbffc369a20a2e67249e7e0763ba0fc4f6fb3640ba92fdae6e3'],
     '1871 houses': [4944, '8739d5b504180da06049d90d047a575021eab7627b7bf60a5224637d938e0cfa'],
     '1871 works': [9970, '71ac90dcbaa31600f329567c33b768ecfa7d05f314bb6df884605acfe5456bec'],
   });

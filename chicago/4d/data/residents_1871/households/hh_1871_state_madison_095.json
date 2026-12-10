@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_095",
  "scene": "1871",
- "name": "The Fraser household at Randolph",
+ "name": "The Berry household at 206 Wabash av.",
  "head": "hh_1871_state_madison_095_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_009_s_r02",
+   "place_or_structure_id": "context1871_wabash_0209_073",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James D. Fraser at Randolph (p. 333); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank W. Berry at 206 Wabash av. (p. 119); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 333",
-   "claim": "The head of the household as the alphabetical directory prints them: Fraser James D., clerk Mead & Higgins, r. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 119",
+   "claim": "The head of the household as the alphabetical directory prints them: Berry Frank W., salesman, Smeal, Rebanks & Co, r. 206 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_095_1",
-   "name": "James D. Fraser",
+   "name": "Frank W. Berry",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "salesman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 333."
+    "note": "As Edwards' 1871 directory prints the calling, p. 119."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 333: printed 'Fraser James D.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 119: printed 'Berry Frank W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 333)",
+     "value": "As Edwards' 1871 directory prints it (p. 119)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Randolph",
+     "value": "206 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Salesman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Mead & Higgins, 55 S. Water",
+     "value": "Smeal, Rebanks & Co, 84 Dearborn",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 333",
-     "claim": "Fraser James D., clerk Mead & Higgins, r. Randolph"
+     "locator": "p. 119",
+     "claim": "Berry Frank W., salesman, Smeal, Rebanks & Co, r. 206 Wabash av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James D. Fraser, clerk, living at Randolph (p. 333). He was born about 1814 in Massachusetts and came to Chicago about 1869. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Mead & Higgins, 55 S. Water (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Frank W. Berry, salesman, living at 206 Wabash av. (p. 119). He was born about 1814 in Massachusetts and came to Chicago about 1869. He works as a salesman, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Smeal, Rebanks & Co, 84 Dearborn (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_095_2",
-   "name": "Emma Fraser",
+   "name": "Emma Berry",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in Massachusetts and came to Chicago about 1869. She keeps house for her husband James and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1820 in Massachusetts and came to Chicago about 1869. She keeps house for her husband Frank and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_095_3",
-   "name": "Frederick Fraser",
+   "name": "Frederick Berry",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_state_madison_095_4",
-   "name": "Jane Fraser",
+   "name": "Jane Berry",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +371,7 @@
   },
   {
    "id": "hh_1871_state_madison_095_5",
-   "name": "James Fraser",
+   "name": "James Berry",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_044",
  "scene": "1871",
- "name": "Margaret Dovle's lodging at 70 5th av.",
+ "name": "Mrs. Annelta Brown's lodging at 199 Madison",
  "head": "hh_1871_court_house_044_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_036_n_r03",
+   "place_or_structure_id": "context1871_core_0116_010_n_r02",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Margaret Dovle at 70 5th av. (p. 274); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Annelta Brown at 199 Madison (p. 153); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 274",
-   "claim": "The head of the household as the alphabetical directory prints them: Dovle Margaret, widow of Edward, r. 70 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 153",
+   "claim": "The head of the household as the alphabetical directory prints them: Brown Annelta Mrs., dressmaker, r. 199 Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_044_1",
-   "name": "Margaret Dovle",
+   "name": "Mrs. Annelta Brown",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "widow",
+    "value": "dressmaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 274."
+    "note": "As Edwards' 1871 directory prints the calling, p. 153."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 274: printed 'Dovle Margaret', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 153: printed 'Brown Annelta Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 274)",
+     "value": "As Edwards' 1871 directory prints it (p. 153)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "70 5th av.",
+     "value": "199 Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Widow",
+     "value": "Dressmaker",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 274",
-     "claim": "Dovle Margaret, widow of Edward, r. 70 5th av."
+     "locator": "p. 153",
+     "claim": "Brown Annelta Mrs., dressmaker, r. 199 Madison"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Margaret Dovle, widow, living at 70 5th av. (p. 274). She was born about 1843 in County Limerick, Ireland and came to Chicago about 1849. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Annelta Brown, dressmaker, living at 199 Madison (p. 153). She was born about 1843 in County Limerick, Ireland and came to Chicago about 1849. She works as a dressmaker, and the household lives near the Court House square. The family's church is Holy Family."
     ]
    }
   }

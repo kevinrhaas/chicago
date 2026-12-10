@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_082",
  "scene": "1871",
- "name": "The Tyler household at 500 S. Union",
+ "name": "The Skinner household at 531 S. Canal",
  "head": "hh_1871_dekoven_082_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0227_l_029",
+   "place_or_structure_id": "context1871_core_0176_022_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Tyler at 500 S. Union (p. 901); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Skinner at 531 S. Canal (p. 828); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 901",
-   "claim": "The head of the household as the alphabetical directory prints them: Tyler John, laborer, r. 500 S. Union. The rest of the household is reconstructed."
+   "locator": "p. 828",
+   "claim": "The head of the household as the alphabetical directory prints them: Skinner Thomas, fireman, r. 531 S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_082_1",
-   "name": "John Tyler",
+   "name": "Thomas Skinner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "fireman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 901."
+    "note": "As Edwards' 1871 directory prints the calling, p. 828."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 901: printed 'Tyler John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 828: printed 'Skinner Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 901)",
+     "value": "As Edwards' 1871 directory prints it (p. 828)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "500 S. Union",
+     "value": "531 S. Canal",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Fireman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on Lake Street, where its dray stands",
+     "value": "A warehouse on Wabash Avenue",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 901",
-     "claim": "Tyler John, laborer, r. 500 S. Union"
+     "locator": "p. 828",
+     "claim": "Skinner Thomas, fireman, r. 531 S. Canal"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Tyler, laborer, living at 500 S. Union (p. 901). He was born about 1832 in Hesse-Darmstadt and came to Chicago about 1854. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Thomas Skinner, fireman, living at 531 S. Canal (p. 828). He was born about 1832 in Hesse-Darmstadt and came to Chicago about 1854. He works as a fireman, and the household lives on the West Side near DeKoven Street. On a working day he goes down town to a warehouse on Wabash Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_082_2",
-   "name": "Maria Tyler",
+   "name": "Maria Skinner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Hesse-Darmstadt and came to Chicago about 1854. She keeps house for her husband John and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a shop on Madison Street and along the street. The family's church is St. Michael's."
+     "She was born about 1839 in Hesse-Darmstadt and came to Chicago about 1854. She keeps house for her husband Thomas and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a shop on Madison Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_082_3",
-   "name": "August Tyler",
+   "name": "August Skinner",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_dekoven_082_4",
-   "name": "Hermann Tyler",
+   "name": "Hermann Skinner",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

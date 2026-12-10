@@ -77,9 +77,20 @@ export function levels(t, eave_m) {
 const WHEN = { eave_below_m: 'eave_m', width_below_m: 'width_m' };
 export function formOf(t, b) {
   for (const v of t?.variants ?? []) {
-    if (Object.entries(v.when ?? {}).every(([k, x]) => (k === 'share_by_id' ? idShare(b?.id) < x : b[WHEN[k]] < x))) return v;
+    if (Object.entries(v.when ?? {}).every(([k, x]) => meets(k, x, b))) return v;
   }
   return t;
+}
+
+/**
+ * Whether building b meets one bound of a variant's `when`. T-4113: `sheet_storeys` is met
+ * by a building the 1868-9 Sanborn sheet reads at exactly that many storeys (its
+ * `sheet_storeys`, written by generators/city_1871_emit.py), and by no other.
+ */
+function meets(k, x, b) {
+  if (k === 'share_by_id') return idShare(b?.id) < x;
+  if (k === 'sheet_storeys') return b?.sheet_storeys === x;
+  return b[WHEN[k]] < x;
 }
 
 /**

@@ -97,3 +97,46 @@ test('a building no sheet covers plans as it did without the readings', () => {
     assert.deepEqual(generate(b, kitT, library, { sourceIds, sanborn: index }), generate(b, kitT, library, { sourceIds }), b.id);
   }
 });
+
+// T-4113 (the owner, 2026-12-08: "Match the Sanborn map"): the 1871 town draws every building a
+// legible reading covers with the sheet's storeys and its brick or frame
+// (generators/city_1871_emit.py lay_sanborn), so no lift is withheld for storeys or
+// construction; a reading with no storey figure legible is the one reason left, and a use no
+// generator plans keeps its interior reconstructed.
+test('T-4113: the town draws each legible reading\'s storeys and construction', () => {
+  const doc = read('data/context/1871.json');
+  assert.equal(doc.sanborn_1868_9.source, SANBORN_1868_9);
+  assert.equal(doc.sanborn_1868_9.grade, 'inferred');
+  const why = new Map();
+  let tagged = 0;
+  for (const b of buildings) {
+    const reading = index.get(b.id);
+    if (!reading) { assert.equal(b.sanborn, undefined, `${b.id} carries a reading it does not stand in`); continue; }
+    const kitT = template(b.kit);
+    if (reading.storeys == null || reading.construction == null) {
+      assert.equal(b.sanborn, undefined, b.id);
+    } else {
+      assert.equal(b.sanborn, reading.id, b.id);
+      assert.equal(b.sheet_storeys, reading.storeys, b.id);
+      tagged++;
+    }
+    const a = sanbornAgreement(reading, formOf(kitT, b));
+    if (!a.agrees) why.set(a.why, (why.get(a.why) ?? 0) + 1);
+  }
+  assert.ok(tagged > 300);
+  for (const w of why.keys()) assert.ok(['no storeys legible on the sheet', 'no construction legible on the sheet', 'a use the program does not draw'].includes(w), w);
+});
+
+test('T-4113: a sheet form is drawn only for a building its sheet reads at those storeys', () => {
+  for (const b of buildings) {
+    const f = formOf(template(b.kit), b);
+    if (f.when?.sheet_storeys != null) assert.equal(b.sheet_storeys, f.when.sheet_storeys, b.id);
+  }
+  // a building without a reading never meets a sheet form, whatever its size
+  for (const t of kit.templates) for (const v of t.variants ?? []) {
+    if (v.when?.sheet_storeys == null) continue;
+    assert.notEqual(formOf(t, { id: 'x', eave_m: 1, width_m: 1 }), v, `${t.id}.${v.variant}`);
+    assert.equal(formOf(t, { id: 'x', eave_m: 99, width_m: 99, sheet_storeys: v.when.sheet_storeys }), v, `${t.id}.${v.variant}`);
+    assert.equal(v.storeys + (v.half_storey ? 0.5 : 0), v.when.sheet_storeys, `${t.id}.${v.variant} draws its sheet's storeys`);
+  }
+});

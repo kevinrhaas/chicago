@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_045",
  "scene": "1871",
- "name": "The Miller household at Centre av.",
+ "name": "The Becker household at 263 W. Lake",
  "head": "hh_1871_west_madison_045_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0050_001_s_02",
+   "place_or_structure_id": "context1871_core_0660_024_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Miller at Centre av. (p. 629); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints David Becker at 263 W. Lake (p. 109); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 629",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Frederick, (Warnc & Miller), r. Centre av.. The rest of the household is reconstructed."
+   "locator": "p. 109",
+   "claim": "The head of the household as the alphabetical directory prints them: Becker David, foreman J. F. Warren & Co, r. 263 W. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_045_1",
-   "name": "Frederick Miller",
+   "name": "David Becker",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 34,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "foreman",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 109."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 629: printed 'Miller Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 109: printed 'Becker David', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 629)",
+     "value": "As Edwards' 1871 directory prints it (p. 109)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Centre av.",
+     "value": "263 W. Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Foreman",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 31 W. Lake",
+     "value": "A store on State Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 629",
-     "claim": "Miller Frederick, (Warnc & Miller), r. Centre av."
+     "locator": "p. 109",
+     "claim": "Becker David, foreman J. F. Warren & Co, r. 263 W. Lake"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Miller living at Centre av. (p. 629). He was born about 1837 in Prussia and came to Chicago about 1857. On a working day he leaves home in the morning for work at an office at 31 W. Lake. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints David Becker, foreman, living at 263 W. Lake (p. 109). He was born about 1837 in Prussia and came to Chicago about 1857. He works as a foreman, and the household lives on the West Side near Halsted and Madison streets. On a working day he goes down town to a store on State Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_045_2",
-   "name": "Catharina Miller",
+   "name": "Catharina Becker",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Prussia and came to Chicago about 1857. She keeps house for her husband Frederick and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is St. Michael's."
+     "She was born about 1842 in Prussia and came to Chicago about 1857. She keeps house for her husband David and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_045_3",
-   "name": "Christian Miller",
+   "name": "Christian Becker",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +292,7 @@
   },
   {
    "id": "hh_1871_west_madison_045_4",
-   "name": "Magdalena Miller",
+   "name": "Magdalena Becker",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_010",
  "scene": "1871",
- "name": "The Bowler household at 135 Adams",
+ "name": "The Schaaf household at 157 Adams",
  "head": "hh_1871_state_madison_010_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_021_s_r05",
+   "place_or_structure_id": "context1871_core_0040_022_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Bowler at 135 Adams (p. 139); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob J. Schaaf at 157 Adams (p. 787); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 139",
-   "claim": "The head of the household as the alphabetical directory prints them: Bowler William, salesman, C. W. & E. Pardridge & Co, r. 135 Adams. The rest of the household is reconstructed."
+   "locator": "p. 787",
+   "claim": "The head of the household as the alphabetical directory prints them: Schaaf Jacob J., millinery goods, 109 Lake, r. 157 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_010_1",
-   "name": "William Bowler",
+   "name": "Jacob J. Schaaf",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 40,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "salesman",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 139."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 139: printed 'Bowler William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 787: printed 'Schaaf Jacob J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 139)",
+     "value": "As Edwards' 1871 directory prints it (p. 787)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "135 Adams",
+     "value": "157 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Salesman",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "C. W. & E. Pardridge & Co, 115 Wabash av.",
+     "value": "109 Lake",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 139",
-     "claim": "Bowler William, salesman, C. W. & E. Pardridge & Co, r. 135 Adams"
+     "locator": "p. 787",
+     "claim": "Schaaf Jacob J., millinery goods, 109 Lake, r. 157 Adams"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Bowler, salesman, living at 135 Adams (p. 139). He was born about 1831 in Bavaria and came to Chicago about 1851. He works as a salesman, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at C. W. & E. Pardridge & Co, 115 Wabash av. (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob J. Schaaf living at 157 Adams (p. 787). He was born about 1831 in Bavaria and came to Chicago about 1851. On a working day he leaves home in the morning for work at 109 Lake (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_010_2",
-   "name": "Friederike Bowler",
+   "name": "Friederike Schaaf",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Bavaria and came to Chicago about 1851. She keeps house for her husband William and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "She was born about 1835 in Bavaria and came to Chicago about 1851. She keeps house for her husband Jacob and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_010_3",
-   "name": "Adam Bowler",
+   "name": "Adam Schaaf",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

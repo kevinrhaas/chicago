@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_033",
  "scene": "1871",
- "name": "The Berger household at 189 N. Clark",
+ "name": "The Betz household at 150 Superior",
  "head": "hh_1871_north_clark_033_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_009_n_r00",
+   "place_or_structure_id": "context1871_curve_0232_l_173",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Berger at 189 N. Clark (p. 117); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Conrad Betz at 150 Superior (p. 121); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 117",
-   "claim": "The head of the household as the alphabetical directory prints them: Berger Charles, bartender. E.Sadler, r. 189 N. Clark. The rest of the household is reconstructed."
+   "locator": "p. 121",
+   "claim": "The head of the household as the alphabetical directory prints them: Betz Conrad, barber, 211 N. Wells, r. 150 Superior. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_033_1",
-   "name": "Charles Berger",
+   "name": "Conrad Betz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bartender",
+    "value": "barber",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 117."
+    "note": "As Edwards' 1871 directory prints the calling, p. 121."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 117: printed 'Berger Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 121: printed 'Betz Conrad', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 117)",
+     "value": "As Edwards' 1871 directory prints it (p. 121)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "189 N. Clark",
+     "value": "150 Superior",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Bartender",
+     "value": "Barber",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "E.Sadler, 101 N. Clark",
+     "value": "211 N. Wells",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 117",
-     "claim": "Berger Charles, bartender. E.Sadler, r. 189 N. Clark"
+     "locator": "p. 121",
+     "claim": "Betz Conrad, barber, 211 N. Wells, r. 150 Superior"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Berger, bartender, living at 189 N. Clark (p. 117). He was born about 1815 in Hesse-Darmstadt and came to Chicago about 1863. He works as a bartender, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at E.Sadler, 101 N. Clark (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Conrad Betz, barber, living at 150 Superior (p. 121). He was born about 1815 in Hesse-Darmstadt and came to Chicago about 1863. He works as a barber, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at 211 N. Wells (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_033_2",
-   "name": "Theresa Berger",
+   "name": "Theresa Betz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1819 in Hesse-Darmstadt and came to Chicago about 1863. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1819 in Hesse-Darmstadt and came to Chicago about 1863. She keeps house for her husband Conrad and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_033_3",
-   "name": "Johann Berger",
+   "name": "Johann Betz",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_north_clark_033_4",
-   "name": "Georg Berger",
+   "name": "Georg Betz",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

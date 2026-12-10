@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_117",
  "scene": "1871",
- "name": "The Potter household at 182 Dearborn",
+ "name": "The Burroughs household at 161 Adams",
  "head": "hh_1871_state_madison_117_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0059_002_s_r05",
+   "place_or_structure_id": "context1871_core_0040_022_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Haitic Potter at 182 Dearborn (p. 725); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Mary Burroughs at 161 Adams (p. 170); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 725",
-   "claim": "The head of the household as the alphabetical directory prints them: Potter Haitic Miss, no calling printed, r. 182 Dearborn. The rest of the household is reconstructed."
+   "locator": "p. 170",
+   "claim": "The head of the household as the alphabetical directory prints them: Burroughs Mary Mrs, no calling printed, r. 161 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_117_1",
-   "name": "Haitic Potter",
+   "name": "Mrs. Mary Burroughs",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 725: printed 'Potter Haitic Miss', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 170: printed 'Burroughs Mary Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 725)",
+     "value": "As Edwards' 1871 directory prints it (p. 170)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "182 Dearborn",
+     "value": "161 Adams",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 725",
-     "claim": "Potter Haitic Miss, no calling printed, r. 182 Dearborn"
+     "locator": "p. 170",
+     "claim": "Burroughs Mary Mrs, no calling printed, r. 161 Adams"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Haitic Potter living at 182 Dearborn (p. 725). She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1863. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Mary Burroughs living at 161 Adams (p. 170). She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1863. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_117_3",
-   "name": "Cornelius Potter",
+   "name": "Cornelius Burroughs",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -217,7 +217,7 @@
   },
   {
    "id": "hh_1871_state_madison_117_4",
-   "name": "Owen Potter",
+   "name": "Owen Burroughs",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
