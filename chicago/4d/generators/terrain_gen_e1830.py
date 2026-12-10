@@ -720,6 +720,116 @@ def state_slough(E, N, water, h_ft, sl, guard=(), keep=()):
     return out, moved
 
 
+
+# ---- the waterline, rounded (Kevin 2026-12-10) ----------------------------------------
+# "in 1812 the overhead shot is nice but the shoreline in that shot is very angular and does not
+# look realistic". The traced banks are straight pen strokes between a surveyor's points, the
+# mouth is spliced out of them and the neck is laid over them as a polygon (derive_mouth), so the
+# finished field's waterline turned hard at every vertex and broke into an elbow where the north
+# bank meets the neck. The waterline is rounded on the FINISHED field: the water is blurred by a
+# Gaussian of ROUND_SIGMA_M and re-cut at half, which shaves every convex corner and fills every
+# concave one by the same few metres and moves a straight bank not at all. Only the wide water is rounded
+# (what survives an opening of ROUND_WIDE_M); a channel, slough or creek narrower than twice
+# ROUND_CHANNEL_M keeps its own line. Near the new line the ground is eased onto a smooth slope that
+# crosses the datum exactly on it, as steep as the traced bank nearby was at its waterline, so the bank
+# meets the water along a curve, never along the 2.5 m cells' staircase; ROUND_CORE_M either side the
+# slope alone sets the ground, past ROUND_BAND_M the field is its own again. Nothing else is touched:
+# the traced vectors and river.geojson keep every surveyed vertex, and the confidence grades stand.
+# A liberty: docs/LIBERTIES.md L-1812-shore-rounded.
+ROUND_SIGMA_M = 25.0
+ROUND_CORE_M = 3.0
+ROUND_BAND_M = 12.0
+ROUND_LIP_FT = 0.5     # a cell left on the wrong side past the band stands this far onto its new side
+ROUND_WIDE_M = 7.5   # the water that is rounded: what survives an opening of this radius
+ROUND_CHANNEL_M = 17.5  # a channel narrower than twice this (the South Branch's arms, a slough, a creek) keeps
+                        # its traced line, and so does the water within ROUND_SIGMA_M of it: a blur of
+                        # ROUND_SIGMA_M would close any channel under about 1.35 sigma wide
+ROUND_KEEP_CELLS = 150  # ...when it is a water body of its own; a smaller narrow scrap is a corner's notch
+
+
+def _parts(mask):
+    """Labels of a boolean grid's 4-connected parts (numpy and a plain flood; no scipy under Blender)."""
+    lab = np.zeros(mask.shape, np.int32)
+    rows, cols = mask.shape
+    n = 0
+    for r0, c0 in zip(*np.nonzero(mask)):
+        if lab[r0, c0]:
+            continue
+        n += 1
+        lab[r0, c0] = n
+        todo = [(r0, c0)]
+        while todo:
+            r, c = todo.pop()
+            for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+                if 0 <= rr < rows and 0 <= cc < cols and mask[rr, cc] and not lab[rr, cc]:
+                    lab[rr, cc] = n
+                    todo.append((rr, cc))
+    return lab, n
+
+
+def _blur(a, sigma_cells):
+    """A separable Gaussian over a 2-D array, edges held (numpy only)."""
+    half = int(math.ceil(3 * sigma_cells))
+    w = np.exp(-0.5 * (np.arange(-half, half + 1) / sigma_cells) ** 2)
+    w /= w.sum()
+    p = np.pad(a, ((0, 0), (half, half)), mode="edge")
+    a = sum(w[k] * p[:, k:k + a.shape[1]] for k in range(len(w)))
+    p = np.pad(a, ((half, half), (0, 0)), mode="edge")
+    return sum(w[k] * p[k:k + a.shape[0], :] for k in range(len(w)))
+
+
+def _spread(a, r, grow):
+    """A square max (grow) or min filter of radius r cells over a boolean array, edges held."""
+    for axis in (0, 1):
+        p = np.pad(a, [(r, r) if k == axis else (0, 0) for k in (0, 1)], mode="edge")
+        n = a.shape[axis]
+        parts = [np.take(p, range(k, k + n), axis=axis) for k in range(2 * r + 1)]
+        a = np.logical_or.reduce(parts) if grow else np.logical_and.reduce(parts)
+    return a
+
+
+def round_waterline(h_ft, water, cell_m, sigma_m=ROUND_SIGMA_M, wide_m=ROUND_WIDE_M):
+    """The field with its waterline rounded as the note above says; returns (h_ft, water, rounded).
+    `water` is the field's own water (a hollow on land below the datum is not water, and stays)."""
+    r = max(1, int(round(wide_m / cell_m)))
+    wide = _spread(_spread(water, r, False), r, True) & water
+    # a channel, a slough, a creek and their own banks keep their traced line; they are blurred with
+    # the wide water, so where one meets the river the river is not cut back from it
+    rc = max(1, int(round(ROUND_CHANNEL_M / cell_m)))
+    narrow = water & ~(_spread(_spread(water, rc, False), rc, True) & water)
+    lab, n = _parts(narrow)
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    big = (size >= ROUND_KEEP_CELLS)
+    big[0] = False
+    channel = big[lab]
+    soft = _blur((wide | channel).astype(float), sigma_m / cell_m)
+    near = _spread(wide, int(math.ceil(2 * sigma_m / cell_m)), True)
+    keep = _spread(channel, 2, True)
+    act = near & ~keep
+    new_water = np.where(act, soft > 0.5, water)
+    # signed distance to the new line, metres (+ on land), from the blur and its gradient
+    gy, gx = np.gradient(soft, cell_m)
+    sd = (0.5 - soft) / np.maximum(np.hypot(gx, gy), 1e-4)
+    # the traced bank's own steepness at its waterline (ft a metre), spread along the shore
+    hy, hx = np.gradient(h_ft, cell_m)
+    edge = act & (_spread(water, 1, True) & ~_spread(water, 1, False))
+    num = _blur(np.where(edge, np.hypot(hx, hy), 0.0), 10.0 / cell_m)
+    den = _blur(edge.astype(float), 10.0 / cell_m)
+    steep = np.clip(num / np.maximum(den, 1e-6), 0.2, 1.5)
+    t = np.clip((np.abs(sd) - ROUND_CORE_M) / (ROUND_BAND_M - ROUND_CORE_M), 0.0, 1.0)
+    w = np.where(act & (den > 1e-3), 1.0 - t * t * (3.0 - 2.0 * t), 0.0)
+    slope = sd * steep                            # crosses the datum on the new line, + on land
+    out = h_ft * (1.0 - w) + slope * w
+    # every cell stays on its new side: inside the band by the slope itself (smooth, so the line
+    # stays a curve), past it by a shallow lip
+    lip = np.minimum(np.abs(slope), ROUND_LIP_FT)
+    out = np.where(act & ~new_water & (w > 0), np.maximum(out, slope * w), out)
+    out = np.where(act & new_water & (w > 0), np.minimum(out, slope * w), out)
+    out = np.where(act & ~new_water & (out <= 0), np.maximum(lip, 0.05), out)
+    out = np.where(act & new_water & (out >= 0), -np.maximum(lip, 0.05), out)
+    return out, new_water, act & ((w > 0) | (new_water != water))
+
+
 def camp_sites():
     """Each 1812 camp's site outline (its footprint polygon, in local ENU metres), placed as
     tools/validate.py places it for the ground-contact measurement."""
@@ -864,6 +974,10 @@ def build(spec, base):
         h_ft, carved = state_slough(E, N, water, h_ft, sl, guard, sites)
         conf = np.where(carved, tg.CONF_CONJECTURAL, conf)
         geom["bands"][key] = carved
+
+    # Kevin 2026-12-10: the 1812 shore rounded, not drawn with a ruler (round_waterline)
+    h_ft, water, rounded = round_waterline(h_ft, water, float(fs["grid"]["cell_m"]))
+    geom["bands"]["shore_rounded_1812"] = rounded
 
     h_m = h_ft * FT
     meta.update({

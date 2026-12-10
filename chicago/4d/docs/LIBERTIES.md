@@ -49737,3 +49737,13 @@ What is the book's, and what is ours:
 **How to resolve:** a plan, insurance survey, engraving, photograph or description of a building's inside lifts that building's rooms out of this liberty: the 1868-9 Sanborn sheets for use, storeys and construction (T-4085), and the landmarks' own engravings and descriptions (T-4086 onward).
 **Ticket:** T-4055.
 **Recorded:** 2026-12-07 (T-4055).
+
+### L-1812-shore-rounded — The 1812 river and lake waterline rounded at its corners
+
+**Decision:** the owner, 2026-12-10, of the 1812 overhead shot: *"the shoreline in that shot is very angular and does not look realistic, so ... fix the shore so its not so angular"*. The traced banks are straight strokes between a surveyor's points, and the mouth and the spit's neck are laid over them as polygons, so the finished ground turned hard at every vertex. generators/terrain_gen_e1830.py `round_waterline` now rounds the finished 1812 field's waterline: the wide water is blurred by a 25 m Gaussian and cut again at half, so each convex corner is shaved and each concave corner filled by a few metres, and within 12 m of the new line the bank is eased onto a smooth slope as steep as the traced bank's own at its waterline.
+**What is attested:** every traced vertex of the river, the shoreline and the sloughs, unchanged in river.geojson and shoreline.geojson; the confidence grades stand.
+**What is reconstructed:** the waterline's course between the surveyed points at each corner (about 3,700 of the field's 2.5 m cells change side, 0.1% of the box), and the bank's slope in the 12 m either side of the new line. Channels narrower than 35 m (the South Branch's arms, the sloughs, the creeks) keep their traced line.
+**How to resolve:** a survey or plat that draws the banks' curves between the points the traced lines join would replace the blur with the drawn line.
+**Ticket:** T-4125.
+**Review:** fly over the bend north of the fort, where the north bank meets the spit's neck, and compare the bank with the traced line in the Evidence panel.
+**Recorded:** 2026-12-10 (T-4125).
