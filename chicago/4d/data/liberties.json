@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1420,
+  "count": 1421,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93768,6 +93768,44 @@
         "T-4085",
         "T-4086",
         "T-4055"
+      ]
+    },
+    {
+      "id": "L-1871-locomotive-4121",
+      "title": "The 1871 engines rebuilt as American-type 4-4-0s from the photographs of No. 119 and Jupiter, their motion working, coal or wood by road",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-10 (his testing notes \"Chicago App Next\"): rebuild the Illinois Central's engine \"using documented period photographs and engineering drawings of American 4-4-0 steam locomotives in service by 1871\", with accurate proportions, four small leading wheels and four large spoked drivers, functional pistons, rods and crankpins, a stack for its fuel, an oil headlamp, brass bell, whistle, steam and sand domes, a wooden cab with framed windows, overhanging roof and visible interior, a slatted pilot, a tender with fuel, tank, rivets, trucks and lettering, painted iron, polished brass, wood, pinstriping and wear, the wheels and pistons moving together with pulsing smoke and escaping steam, and period wooden cars. This amends “The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct”, which stands as written for everything else. the walkthrough's train stock 1871 code builds every engine, tender and car; the engine's side view is laid out to the National Park Service's photographs of the two 1868 engines rebuilt at Golden Spike, the Union Pacific's No. 119 (Rogers) and the Central Pacific's Jupiter (Schenectady), read with 5 ft drivers: the drivers 2.44 m apart under the firebox's front, the truck 6 m ahead of the rear driver, the pilot's point 8.6 m ahead of it, the boiler's top about 2.5 m, the stack's top 4.5 m and the cab's roof 3.5 m over the rail. The spec's engine is 9.9 m over its pilot and drawbar (was 10.6) and its tender 6.8 m (was 7.2). Each side's crankpins turn a quarter apart and carry the side rod; the main rod runs from the crosshead, sliding in its guides, to the rear driver; the piston rod goes in and out with it, all from how far the wheels have rolled. The stack beats four times a turn of the drivers, coal smoke dark and wood smoke grey; starting away the cylinder cocks blow steam at each beat, and standing the blower smokes lazily and the safety valves lift now and then. Past 90 m (Balanced 65 m, Light 45 m) a car standing in a yard is drawn in a plain middle-distance shape with its wheels cast in; a moving train keeps its turning wheels to the old near distance."
+        },
+        {
+          "label": "Not invented",
+          "text": "the American type's layout and the two engines' proportions as their photographs show them (NPS, Golden Spike NHP, \"Everlasting Steam: The Story of Jupiter and No. 119\", nps.gov; that the Illinois Central had twenty-one coal-burning engines in use by April 1858 (Scientific American, \"Coal-Burning Locomotives\", 17 April 1858); that most major lines gave up wood burners in the fifteen years after the mid-1850s (American Heritage, \"Wood Burn\")."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every dimension the photographs do not show (the cab's inside, the backhead's fittings, the tender's tank and coal heap, the cars' trucks and underframes); that the Burlington's engines burn coal and every other road's wood in October 1871 (no 1871 roster was read); that every road's engine is the same Rogers-type engine in its road's colour, with the straight stack for coal and the balloon stack for wood; the crank throw (12 in, a 24 in stroke), the main rod's length and the guides' place; the smoke's beat, colour, rise and drift and the steam's timing; the light middle-distance shapes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a builder's photograph, lithograph or drawing of an Illinois Central, Burlington or other Chicago road's engine of 1865-1871; the roads' 1871 locomotive rosters (fuel, builder, driver size); an 1871 view of a Chicago train in the yards."
+        },
+        {
+          "label": "Review",
+          "text": "node the loco views 1871 tool <out> --before <old the walkthrough's trains 1871 code> and compare its side view with the NPS photograph of No. 119; node the trains 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4121)."
+        }
+      ],
+      "work_refs": [
+        "T-4121"
       ]
     },
     {
