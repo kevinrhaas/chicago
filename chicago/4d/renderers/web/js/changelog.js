@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3690, ts: '2026-12-10T14:14:23.635Z', date: 'Dec 10, 2026, 8:14 AM CT', title: 'Two 1871 interior viewpoints step off the work tables', kind: 'fix',
+    items: [
+      'The second-floor viewpoints in the Lake Street store now stand on clear floor, with the same views.',
+    ] },
+  { v: 3689, ts: '2026-12-10T14:14:23.635Z', date: 'Dec 10, 2026, 8:14 AM CT', title: 'Treks: four short 1871 walks with goals and stars', kind: 'feature',
+    items: [
+      'Navigator › Jaunts lists Under the River, Up Michigan Avenue, The State Street Errand and Over the State Street Bridge.',
+      'A banner gives street-name directions, the goal and the clock; a light marks each goal.',
+      'End any time, or finish for stars, a best time and a Daybook keepsake.',
+    ] },
   { v: 3688, ts: '2026-12-10T12:45:56.885Z', date: 'Dec 10, 2026, 6:45 AM CT', title: 'Nothing to see yet: textured rooms, period glass', kind: 'chore',
     items: [
       'Behind the interiors switch, rooms draw their floors, walls and woodwork from the material library.',
