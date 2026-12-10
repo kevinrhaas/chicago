@@ -289,15 +289,17 @@ FIRE_WARP = {
 # tradesman's (dark sack coat, waistcoat, round felt hat), taken from the town's own carded dress
 # (assets/humans/web/hm08_variation_persons_1871.json `dress_of`), one per car by its number. T-4023 re-drew
 # the town from the directory's households, so seven of these now name a neighbour's dress.
+# T-4113 redrew downtown to the 1868-9 Sanborn sheets and the households moved again, so six more
+# name the nearest neighbour whose dress is still cut for the same body.
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
-               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_013_1", "hh_1871_city_13_003_1",
-                            "hh_1871_north_clark_013_1", "hh_1871_state_madison_036_1", "hh_1871_west_madison_006_1",
+               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_018_1", "hh_1871_city_13_003_1",
+                            "hh_1871_north_clark_013_1", "hh_1871_state_madison_033_1", "hh_1871_west_madison_006_1",
                             "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
-                            "hh_1871_water_works_013_1"]},
+                            "hh_1871_water_works_008_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
-                  "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_035_1",
-                               "hh_1871_union_park_009_1", "hh_1871_union_park_002_1", "hh_1871_state_madison_107_1",
+                  "dress_of": ["hh_1871_city_05_009_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_038_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_003_1", "hh_1871_state_madison_107_1",
                                "hh_1871_west_madison_050_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_094_1",
                                "hh_1871_north_clark_001_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_097",
  "scene": "1871",
- "name": "The Dunn household at rear 181 W. Monroe",
+ "name": "The Browning household at 95 S. Jefferson",
  "head": "hh_1871_west_madison_097_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0230_014_n_02",
+   "place_or_structure_id": "context1871_core_0184_036_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Dunn at rear 181 W. Monroe (p. 280); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel Browning at 95 S. Jefferson (p. 158); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 280",
-   "claim": "The head of the household as the alphabetical directory prints them: Dunn George, teamster, r. rear 181 W. Monroe. The rest of the household is reconstructed."
+   "locator": "p. 158",
+   "claim": "The head of the household as the alphabetical directory prints them: Browning Samuel, builder, r. 95 S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_097_1",
-   "name": "George Dunn",
+   "name": "Samuel Browning",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "teamster",
+    "value": "builder",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 280."
+    "note": "As Edwards' 1871 directory prints the calling, p. 158."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 280: printed 'Dunn George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 158: printed 'Browning Samuel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 280)",
+     "value": "As Edwards' 1871 directory prints it (p. 158)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "rear 181 W. Monroe",
+     "value": "95 S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Teamster",
+     "value": "Builder",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on South Water Street, where its dray stands",
+     "value": "A frame building going up on the West Side by the river, near Canal Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 280",
-     "claim": "Dunn George, teamster, r. rear 181 W. Monroe"
+     "locator": "p. 158",
+     "claim": "Browning Samuel, builder, r. 95 S. Jefferson"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Dunn, teamster, living at rear 181 W. Monroe (p. 280). He was born about 1823 in New York. He works as a teamster, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Samuel Browning, builder, living at 95 S. Jefferson (p. 158). He was born about 1823 in New York. He works as a builder, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a frame building going up on the West Side by the river, near Canal Street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_097_2",
-   "name": "Emily Dunn",
+   "name": "Emily Browning",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,91 +207,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in New York. She keeps house for her husband George and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_west_madison_097_3",
-   "name": "Frederick Dunn",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "17-17",
-    "low": 17,
-    "high": 17,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "laborer",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 17",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "New York",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Laborer",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A jeweller's on State Street",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1854 in New York. He lives at home and works as a laborer. On a working day he goes down town to a jeweller's on State Street."
+     "She was born about 1830 in New York. She keeps house for her husband Samuel and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

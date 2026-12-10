@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_031",
  "scene": "1871",
- "name": "William W. Shultz's lodging at 535 S. Canal",
+ "name": "William Joerndt's lodging at rear 329 W. Polk",
  "head": "hh_1871_dekoven_031_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_022_s_r06",
+   "place_or_structure_id": "context1871_core_0233_004_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William W. Shultz at 535 S. Canal (p. 823); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Joerndt at rear 329 W. Polk (p. 471); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 823",
-   "claim": "The head of the household as the alphabetical directory prints them: Shultz William W., carpenter. W. J. & F. E. Edbrooke & Co, r. 535 S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 471",
+   "claim": "The head of the household as the alphabetical directory prints them: Joerndt William, carpenter, r. rear 329 W. Polk. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_031_1",
-   "name": "William W. Shultz",
+   "name": "William Joerndt",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 823."
+    "note": "As Edwards' 1871 directory prints the calling, p. 471."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 823: printed 'Shultz William W.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 471: printed 'Joerndt William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 823)",
+     "value": "As Edwards' 1871 directory prints it (p. 471)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "535 S. Canal",
+     "value": "rear 329 W. Polk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up in the city's outer streets",
+     "value": "A frame building going up on the West Side near DeKoven Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 823",
-     "claim": "Shultz William W., carpenter. W. J. & F. E. Edbrooke & Co, r. 535 S. Canal"
+     "locator": "p. 471",
+     "claim": "Joerndt William, carpenter, r. rear 329 W. Polk"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William W. Shultz, carpenter, living at 535 S. Canal (p. 823). He was born about 1838 in Hesse and came to Chicago about 1862. He works as a carpenter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a frame building going up in the city's outer streets. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints William Joerndt, carpenter, living at rear 329 W. Polk (p. 471). He was born about 1838 in Hesse and came to Chicago about 1862. He works as a carpenter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a frame building going up on the West Side near DeKoven Street. The family's church is St. Michael's."
     ]
    }
   }

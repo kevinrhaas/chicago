@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_022",
  "scene": "1871",
- "name": "The Hosmer household at 318 N. LaSalle",
+ "name": "The Rich household at 125 Ohio",
  "head": "hh_1871_north_clark_022_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0141_014_s_11",
+   "place_or_structure_id": "context1871_core_0155_047_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank B. Hosmer at 318 N. LaSalle (p. 447); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Rich at 125 Ohio (p. 753); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 447",
-   "claim": "The head of the household as the alphabetical directory prints them: Hosmer Frank B., insurance, r. 318 N. LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 753",
+   "claim": "The head of the household as the alphabetical directory prints them: Rich William, wellborer, r. 125 Ohio. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_022_1",
-   "name": "Frank B. Hosmer",
+   "name": "William Rich",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,18 +58,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "insurance",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 447."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 447: printed 'Hosmer Frank B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 753: printed 'Rich William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 447)",
+     "value": "As Edwards' 1871 directory prints it (p. 753)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "318 N. LaSalle",
+     "value": "125 Ohio",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Insurance",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -118,18 +107,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "An office at Dearborn",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 447",
-     "claim": "Hosmer Frank B., insurance, r. 318 N. LaSalle"
+     "locator": "p. 753",
+     "claim": "Rich William, wellborer, r. 125 Ohio"
     }
    ],
    "history": {
@@ -138,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank B. Hosmer, insurance, living at 318 N. LaSalle (p. 447). He was born about 1823 in Württemberg and came to Chicago about 1866. He works as a insurance, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at an office at Dearborn. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints William Rich living at 125 Ohio (p. 753). He was born about 1823 in Württemberg and came to Chicago about 1866. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_022_2",
-   "name": "Johanna Hosmer",
+   "name": "Johanna Rich",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Württemberg and came to Chicago about 1866. She keeps house for her husband Frank and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a clothing store on State Street and along the street. The family's church is St. Michael's."
+     "She was born about 1831 in Württemberg and came to Chicago about 1866. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   }

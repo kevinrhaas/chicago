@@ -8,8 +8,10 @@
 // reading agrees with the building as the town draws it: the same whole number of storeys,
 // the same construction (brick or stone against the sheet's brick, timber against its
 // frame) and a use the plan's program draws. The interior must fit the outside the town
-// draws, and the outside is not changed here, so a reading that disagrees lifts nothing and
-// is counted instead. The rooms stay `reconstructed`: the sheet draws no partitions.
+// draws, so a reading that disagrees lifts nothing and is counted instead. Since T-4113 the
+// town redraws a building to its legible reading (generators/city_1871_emit.py, lay_sanborn),
+// and a form with a half storey under its gable counts as drawing it. The rooms stay
+// `reconstructed`: the sheet draws no partitions.
 //
 // The sheets were surveyed in 1868-9, two to three years before the 1871 scene, so a
 // reading is never certain for 1871: the plan records the survey's date beside the scene's
@@ -86,9 +88,12 @@ export function sanbornAgreement(reading, t) {
   if (masonry ? !MASONRY.has(t.material) : !TIMBER.has(t.material)) {
     return { agrees: false, why: masonry ? 'brick on the sheet, timber drawn' : 'frame on the sheet, masonry drawn' };
   }
-  if (!Number.isInteger(reading.storeys)) return { agrees: false, why: 'a half storey on the sheet' };
-  if (reading.storeys !== t.storeys) {
-    return { agrees: false, why: reading.storeys > t.storeys ? 'more storeys on the sheet' : 'fewer storeys on the sheet' };
+  // T-4113: a form drawn for a sheet's half storey (kit `half_storey`: a gable over its storeys,
+  // lit by a window in the gable) draws that half storey
+  const drawn = t.storeys + (t.half_storey ? 0.5 : 0);
+  if (!Number.isInteger(reading.storeys) && !t.half_storey) return { agrees: false, why: 'a half storey on the sheet' };
+  if (reading.storeys !== drawn) {
+    return { agrees: false, why: reading.storeys > drawn ? 'more storeys on the sheet' : 'fewer storeys on the sheet' };
   }
   if (reading.use && !USES[programOf(t)].has(reading.use)) return { agrees: false, why: 'a use the program does not draw' };
   return { agrees: true, why: null };

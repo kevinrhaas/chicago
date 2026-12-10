@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_006",
  "scene": "1871",
- "name": "The Turner household at 6 Eugenie",
+ "name": "The Kramer household at 703 N. Wells",
  "head": "hh_1871_lincoln_park_006_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0294_003_n_04",
+   "place_or_structure_id": "context1871_core_0336_007_s_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Turner at 6 Eugenie (p. 900); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Kramer at 703 N. Wells (p. 520); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 900",
-   "claim": "The head of the household as the alphabetical directory prints them: Turner Henry, tailor, 146 Madison, r. 6 Eugenie. The rest of the household is reconstructed."
+   "locator": "p. 520",
+   "claim": "The head of the household as the alphabetical directory prints them: Kramer Charles, clerk C. Brenker, r. 703 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_006_1",
-   "name": "Henry Turner",
+   "name": "Charles Kramer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "tailor",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 900."
+    "note": "As Edwards' 1871 directory prints the calling, p. 520."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 900: printed 'Turner Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 520: printed 'Kramer Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 900)",
+     "value": "As Edwards' 1871 directory prints it (p. 520)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "6 Eugenie",
+     "value": "703 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Tailor",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "146 Madison",
-     "grade": "inferred"
+     "value": "C. Brenker, 703 N. Wells",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 900",
-     "claim": "Turner Henry, tailor, 146 Madison, r. 6 Eugenie"
+     "locator": "p. 520",
+     "claim": "Kramer Charles, clerk C. Brenker, r. 703 N. Wells"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Turner, tailor, living at 6 Eugenie (p. 900). He was born about 1845 in Hesse-Darmstadt and came to Chicago about 1859. He works as a tailor, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at 146 Madison (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles Kramer, clerk, living at 703 N. Wells (p. 520). He was born about 1845 in Hesse-Darmstadt and came to Chicago about 1859. He works as a clerk, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at C. Brenker, 703 N. Wells (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_006_2",
-   "name": "Theresa Turner",
+   "name": "Theresa Kramer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in Hesse-Darmstadt and came to Chicago about 1859. She keeps house for her husband Henry and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "She was born about 1845 in Hesse-Darmstadt and came to Chicago about 1859. She keeps house for her husband Charles and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_006_3",
-   "name": "Christian Turner",
+   "name": "Christian Kramer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_006_4",
-   "name": "Gottlieb Turner",
+   "name": "Gottlieb Kramer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

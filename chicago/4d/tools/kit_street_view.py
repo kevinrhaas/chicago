@@ -60,7 +60,7 @@ def form_of(t, b, variant=None):
         return next((v for v in t.get("variants", []) if v.get("variant") == variant), t)
     for v in t.get("variants", []):
         w = v.get("when", {})
-        if all((id_share(b.get("id")) < x) if k == "share_by_id" else b[{"eave_below_m": "eave_m", "width_below_m": "width_m"}[k]] < x for k, x in w.items()):
+        if all((id_share(b.get("id")) < x) if k == "share_by_id" else (b.get("sheet_storeys") == x) if k == "sheet_storeys" else b[{"eave_below_m": "eave_m", "width_below_m": "width_m"}[k]] < x for k, x in w.items()):
             return v
     return t
 

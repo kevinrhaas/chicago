@@ -207,6 +207,32 @@ a theatre, the Tribune, an engine house, marble works and the Custom House). Whe
 follow the sheets, so those interiors can follow them too, is the owner's to decide; this
 ticket changes no kit, lot or exterior.
 
+### The exteriors follow the sheets (T-4113)
+
+The owner chose on 2026-12-08 to match the sheets. `generators/city_1871_emit.py`
+(`lay_sanborn`) now matches every generated 1871 building to the readings the same way
+`sanbornIndex` does, and where a legible reading disagrees on storeys or construction it
+redraws the building with a kit form of the same program (shop, works or house) that has the
+sheet's storeys and its brick or frame, scaling the eave by the form's. Kit variants chosen
+by `when: {"sheet_storeys": n}` (`data/context/1871/kit-recipe.json`) add the forms the kit
+lacked: one-storey shops and stores, a three-storey frame shop, a four-storey town house, a
+three-storey mansard, and a half storey drawn as a gable with a window in it
+(`half_storey`, the cottage precedent) over one to four storeys. Every building that carries
+a reading gets `sanborn` (the reading id) and `sheet_storeys`; `context/1871.json` records the
+census under `sanborn_1868_9`, graded `inferred` and naming the atlas and the survey's date.
+`tools/build_1871_street_walls.py` keeps those buildings' kit and eave when it restyles a row.
+`sanbornAgreement` counts a half storey as drawn where the form has one.
+
+The census, 2026-12-09: of the 362 buildings the sheets disagreed with, 276 are redrawn (274
+for storeys, 2 for construction alone). 78 are left as drawn because no storey figure is
+legible on the sheet, and 8 already had the sheet's storeys and construction and differ only
+in use. 315 interiors are now `inferred`; the rest stay `reconstructed` with the 78
+illegible readings and 37 whose lettered use the generators do not plan (hotels, engine
+houses, the Custom House, a theatre, a hall, the Tribune, a school, and frame stables and
+workshops on shop lots). The shop generator now plans a one-storey shop and a garret under a
+pitched roof for these forms. The fronts `street_walls.json` adds to fill a row are not
+generated buildings and are not checked against the sheets.
+
 ## Rooms under the roof (T-4082)
 
 `interiors/lib/roof.mjs` floors the roof of a house where the roof the outside draws can

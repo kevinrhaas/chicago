@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_099",
  "scene": "1871",
- "name": "The Andrew household at 219 W. Randolph",
+ "name": "The Bloom household at 112 W. Madison",
  "head": "hh_1871_west_madison_099_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0666_001_n_03",
+   "place_or_structure_id": "context1871_core_0229_007_n_r11",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas H. Andrew at 219 W. Randolph (p. 81); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James W. Bloom at 112 W. Madison (p. 132); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 81",
-   "claim": "The head of the household as the alphabetical directory prints them: Andrew Thomas H., painter, r. 219 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 132",
+   "claim": "The head of the household as the alphabetical directory prints them: Bloom James W., clerk P. O, r. 112 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_099_1",
-   "name": "Thomas H. Andrew",
+   "name": "James W. Bloom",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "painter",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 81."
+    "note": "As Edwards' 1871 directory prints the calling, p. 132."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 81: printed 'Andrew Thomas H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 132: printed 'Bloom James W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 81)",
+     "value": "As Edwards' 1871 directory prints it (p. 132)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "219 W. Randolph",
+     "value": "112 W. Madison",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Painter",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 400 Blue Island av.",
+     "value": "A commission house at 90 S. Water",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 81",
-     "claim": "Andrew Thomas H., painter, r. 219 W. Randolph"
+     "locator": "p. 132",
+     "claim": "Bloom James W., clerk P. O, r. 112 W. Madison"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas H. Andrew, painter, living at 219 W. Randolph (p. 81). He was born about 1812 in Illinois. He works as a painter, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 400 Blue Island av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James W. Bloom, clerk, living at 112 W. Madison (p. 132). He was born about 1812 in Illinois. He works as a clerk, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a commission house at 90 S. Water. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_099_2",
-   "name": "Anna Andrew",
+   "name": "Anna Bloom",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1815 in Illinois. She keeps house for her husband Thomas and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1815 in Illinois. She keeps house for her husband James and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_099_3",
-   "name": "Harriet Andrew",
+   "name": "Harriet Bloom",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_west_madison_099_4",
-   "name": "Edward Andrew",
+   "name": "Edward Bloom",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

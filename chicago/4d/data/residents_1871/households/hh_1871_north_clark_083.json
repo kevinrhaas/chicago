@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_083",
  "scene": "1871",
- "name": "Adolph Schulz's lodging at 221 N. Franklin",
+ "name": "Jacob Miller's lodging at 258 Indiana",
  "head": "hh_1871_north_clark_083_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0137_007_s_08",
+   "place_or_structure_id": "context1871_core_0098_001_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Adolph Schulz at 221 N. Franklin (p. 803); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob Miller at 258 Indiana (p. 630); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 803",
-   "claim": "The head of the household as the alphabetical directory prints them: Schulz Adolph, tailor, r. 221 N. Franklin. The rest of the household is reconstructed."
+   "locator": "p. 630",
+   "claim": "The head of the household as the alphabetical directory prints them: Miller Jacob, blacksmith, r. 258 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_083_1",
-   "name": "Adolph Schulz",
+   "name": "Jacob Miller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "tailor",
+    "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 803."
+    "note": "As Edwards' 1871 directory prints the calling, p. 630."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 803: printed 'Schulz Adolph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 630: printed 'Miller Jacob', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 803)",
+     "value": "As Edwards' 1871 directory prints it (p. 630)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "221 N. Franklin",
+     "value": "258 Indiana",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Tailor",
+     "value": "Blacksmith",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 803",
-     "claim": "Schulz Adolph, tailor, r. 221 N. Franklin"
+     "locator": "p. 630",
+     "claim": "Miller Jacob, blacksmith, r. 258 Indiana"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Adolph Schulz, tailor, living at 221 N. Franklin (p. 803). He was born about 1846 in Prussia and came to Chicago about 1862. He works as a tailor, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a builder's shop at 73 N. Wells. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob Miller, blacksmith, living at 258 Indiana (p. 630). He was born about 1846 in Prussia and came to Chicago about 1862. He works as a blacksmith, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a builder's shop at 73 N. Wells. The family's church is St. Michael's."
     ]
    }
   }

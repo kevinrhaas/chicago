@@ -14,6 +14,7 @@ import { exteriorOpenings, levels as storeyLevels, round, formOf } from './exter
 import { validatePlan, SCHEMA } from './plan.mjs';
 import { segmentOnEdge, rect, area, interiorPoint } from './geometry.mjs';
 import { sanbornLift } from './sanborn.mjs';
+import { layoutRoof } from './roof.mjs';
 
 export const GENERATOR = 'shop-block/1';
 const SLAB_M = 0.3;
@@ -46,8 +47,9 @@ export function rng(seed) {
   };
 }
 
-/** Which buildings this generator plans. */
-export const plans = (t) => !!t.shop && t.storeys >= 2 && t.side_bays >= 4;
+/** Which buildings this generator plans. T-4113: a store of one storey too (a form drawn
+ *  only where an 1868-9 Sanborn sheet reads one), with no stair hall and no flight. */
+export const plans = (t) => !!t.shop && t.storeys >= 1 && t.side_bays >= 4;
 
 /**
  * A flight for a rise of `rise` metres that fits `room` metres of run: risers of at most
@@ -84,7 +86,7 @@ function layout(building, t, library, year, seed) {
   const flank = left ? -w / 2 : w / 2, inward = left ? 1 : -1;
   const sw = round(Math.min(1.05, Math.max(0.8, w * 0.12)));   // flight width
   const hw = round(Math.min(Math.max(sw + 0.9, 1.6), w * 0.42)); // stair hall width
-  if (w - hw < 2.2) return { reason: `a ${w} m front leaves no room beside a ${hw} m stair hall` };
+  if (n > 1 && w - hw < 2.2) return { reason: `a ${w} m front leaves no room beside a ${hw} m stair hall` };
   const xHall = [flank, round(flank + inward * hw)].sort((a, b) => a - b);
   const hallInner = round(flank + inward * hw);
   const xFlight = [flank, round(flank + inward * sw)].sort((a, b) => a - b);
@@ -92,7 +94,7 @@ function layout(building, t, library, year, seed) {
   const frontBays = sb >= 6 ? R.pick([1, 1, 2]) : 1;  // the front room's depth, in side bays
   const backBays = 1;
   const jA = frontBays, jB = sb - backBays;            // the hall runs from line jA to line jB
-  if (jB - jA < 2) return { reason: 'too few side bays for a stair hall' };
+  if (n > 1 && jB - jA < 2) return { reason: 'too few side bays for a stair hall' };
   const zA = zl(jA), zB = zl(jB);
   const hallLen = zB - zA;
 
@@ -132,20 +134,20 @@ function layout(building, t, library, year, seed) {
   const kbChoices = [];
   for (let j = 2; j <= sb - 1; j++) {
     const z = zl(j);
-    if (z <= f0.z[0] + 1e-6 || z >= f0.z[1] - 1e-6) kbChoices.push(j);
+    if (!f0 || z <= f0.z[0] + 1e-6 || z >= f0.z[1] - 1e-6) kbChoices.push(j);
   }
   if (!kbChoices.length) return { reason: 'no sales-room depth clears the first flight' };
   const preferred = kbChoices.filter((j) => j >= Math.round(sb * 0.5) && j <= Math.round(sb * 0.75));
   const kb = R.pick(preferred.length ? preferred : kbChoices);
   const zb = zl(kb);
-  const groundStairRoom = f0.z[0] >= zb - 1e-6 ? 'g_back_store' : 'g_sales';
+  const groundStairRoom = !f0 ? null : f0.z[0] >= zb - 1e-6 ? 'g_back_store' : 'g_sales';
 
   const rooms = [];
   const ceiling = (level, kind) => ({
     form: kinds[kind].ceiling.form,
     height_m: round(levels[level].height_m - SLAB_M - (kinds[kind].ceiling.drop_m ?? 0)),
   });
-  const room = (id, level, kind, polygon) => rooms.push({ id, level, kind, polygon, ceiling: ceiling(level, kind), grade: 'reconstructed', sources: [] });
+  const room = (id, level, kind, polygon, ceil) => { rooms.push({ id, level, kind, polygon, ceiling: ceil ?? ceiling(level, kind), grade: 'reconstructed', sources: [] }); return id; };
 
   room('g_sales', 0, 'sales_room', rect(-w / 2, -d / 2, w / 2, zb));
   // The counting room: one front bay wide on the side away from the stair, from the sales
@@ -157,7 +159,7 @@ function layout(building, t, library, year, seed) {
     const ze = zl(kb + deep);
     const xc = round(left ? w / 2 - bw : -w / 2 + bw);
     const xs = [xc, left ? w / 2 : -w / 2].sort((a, b) => a - b);
-    const overlapsFlight = f0.z[0] < ze && f0.z[1] > zb && xs[0] < xFlight[1] && xs[1] > xFlight[0];
+    const overlapsFlight = !!f0 && f0.z[0] < ze && f0.z[1] > zb && xs[0] < xFlight[1] && xs[1] > xFlight[0];
     if (!overlapsFlight && area(rect(xs[0], zb, xs[1], ze)) >= kinds.counting_room.area_m2[0]) counting = { xs, xc, ze };
   }
   if (counting) {
@@ -249,6 +251,22 @@ function layout(building, t, library, year, seed) {
 
   // Answer every opening drawn outside from the room whose wall it stands in.
   const ex = exteriorOpenings(t, { width_m: w, depth_m: d, eave_m: h, attached });
+
+  // T-4113: a store drawn with a half storey under a gable (kit `half_storey`, where an 1868-9
+  // Sanborn sheet reads one) floors its roof as a house does (lib/roof.mjs), its flight rising
+  // from a room of the top storey. A flat roof holds no room, and is not asked.
+  let under = null;
+  if (t.roof !== 'flat') {
+    under = layoutRoof({
+      t, w, d, h, levels, rooms, portals, flights, kinds, R, room, portal, zl, garret: true,
+      openings: ex.openings,
+      links: flights.map((f) => [f.k === 0 ? groundStairRoom : `f${f.k}_hall`, `f${f.k + 1}_hall`]),
+      roofOpenings: ex.openings.filter((o) => o.floor === n),
+      dormerBoxes: [],
+    });
+    if (under.reason) return under;
+    if (under.level) levels.push(under.level);
+  }
   for (const o of ex.openings) {
     if (o.portal === 'blind') continue;
     const r = rooms.find((rm) => rm.level === o.floor && segmentOnEdge(o.edge, rm.polygon, 0.01));
@@ -268,6 +286,7 @@ function layout(building, t, library, year, seed) {
     polygon: f.poly, width_m: round(f.strip[1] - f.strip[0]), risers: f.risers, tread_m: f.tread_m,
     grade: 'reconstructed', sources: [],
   }));
+  if (under?.stair) stairs.push(under.stair);
 
   // Lamps, from each kind's recipe: one per so many square metres, at least one a room.
   const lamps = [];
@@ -294,6 +313,7 @@ function layout(building, t, library, year, seed) {
       kit: t.id,
       library: library.id,
       generator: GENERATOR,
+      ...(under ? { under_roof: under.none ?? null } : {}),
       seed,
       attached,
       footprint: { width_m: w, depth_m: d, eave_m: h },

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_021",
  "scene": "1871",
- "name": "The Wolf household at 734 Sedgwick",
+ "name": "The Turner household at 6 Eugenie",
  "head": "hh_1871_lincoln_park_021_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0346_015_n_01",
+   "place_or_structure_id": "context1871_core_0294_003_n_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Wolf at 734 Sedgwick (p. 963); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Turner at 6 Eugenie (p. 900); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 963",
-   "claim": "The head of the household as the alphabetical directory prints them: Wolf Peter, plumber. 242 N. Clark, r. 734 Sedgwick. The rest of the household is reconstructed."
+   "locator": "p. 900",
+   "claim": "The head of the household as the alphabetical directory prints them: Turner Henry, tailor, 146 Madison, r. 6 Eugenie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_021_1",
-   "name": "Peter Wolf",
+   "name": "Henry Turner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "plumber",
+    "value": "tailor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 963."
+    "note": "As Edwards' 1871 directory prints the calling, p. 900."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 963: printed 'Wolf Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 900: printed 'Turner Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 963)",
+     "value": "As Edwards' 1871 directory prints it (p. 900)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "734 Sedgwick",
+     "value": "6 Eugenie",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Plumber",
+     "value": "Tailor",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "242 N. Clark",
-     "grade": "reconstructed"
+     "value": "146 Madison",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 963",
-     "claim": "Wolf Peter, plumber. 242 N. Clark, r. 734 Sedgwick"
+     "locator": "p. 900",
+     "claim": "Turner Henry, tailor, 146 Madison, r. 6 Eugenie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Wolf, plumber, living at 734 Sedgwick (p. 963). He was born about 1837 in Westphalia and came to Chicago about 1869. He works as a plumber, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at 242 N. Clark (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Henry Turner, tailor, living at 6 Eugenie (p. 900). He was born about 1837 in Westphalia and came to Chicago about 1869. He works as a tailor, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at 146 Madison (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_021_2",
-   "name": "Theresa Wolf",
+   "name": "Theresa Turner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Westphalia and came to Chicago about 1869. She keeps house for her husband Peter and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "She was born about 1837 in Westphalia and came to Chicago about 1869. She keeps house for her husband Henry and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_021_3",
-   "name": "Bertha Wolf",
+   "name": "Bertha Turner",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_021_4",
-   "name": "Maria Wolf",
+   "name": "Maria Turner",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

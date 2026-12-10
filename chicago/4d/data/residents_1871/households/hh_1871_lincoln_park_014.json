@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_014",
  "scene": "1871",
- "name": "The Voss household at Church",
+ "name": "The Dixon household at N. Franklin",
  "head": "hh_1871_lincoln_park_014_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0286_021_s_10",
+   "place_or_structure_id": "context1871_core_0329_004_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Louis Voss at Church (p. 913); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Dixon at N. Franklin (p. 264); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 913",
-   "claim": "The head of the household as the alphabetical directory prints them: Voss Louis, pou-ter, Wm. M. Hoyt & Co, r. Church. The rest of the household is reconstructed."
+   "locator": "p. 264",
+   "claim": "The head of the household as the alphabetical directory prints them: Dixon John, showcascmkr. Vredenburgh & Co, r. N. Franklin. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_014_1",
-   "name": "Louis Voss",
+   "name": "John Dixon",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 913: printed 'Voss Louis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 264: printed 'Dixon John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 913)",
+     "value": "As Edwards' 1871 directory prints it (p. 264)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Church",
+     "value": "N. Franklin",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 913",
-     "claim": "Voss Louis, pou-ter, Wm. M. Hoyt & Co, r. Church"
+     "locator": "p. 264",
+     "claim": "Dixon John, showcascmkr. Vredenburgh & Co, r. N. Franklin"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Voss living at Church (p. 913). He was born about 1826 in Pennsylvania and came to Chicago about 1856. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Dixon living at N. Franklin (p. 264). He was born about 1826 in Pennsylvania and came to Chicago about 1856. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_014_2",
-   "name": "Abby Voss",
+   "name": "Abby Dixon",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Pennsylvania and came to Chicago about 1856. She keeps house for her husband Louis and their family on the North Side near Lincoln Park. The family's church is Second Presbyterian."
+     "She was born about 1832 in Pennsylvania and came to Chicago about 1856. She keeps house for her husband John and their family on the North Side near Lincoln Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_014_3",
-   "name": "Sarah Voss",
+   "name": "Sarah Dixon",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_014_4",
-   "name": "William Voss",
+   "name": "William Dixon",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +350,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_014_5",
-   "name": "Emma Voss",
+   "name": "Emma Dixon",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

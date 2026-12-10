@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_094",
  "scene": "1871",
- "name": "The Anson household at Indiana",
+ "name": "The Rehm household at 6 Hinsdale",
  "head": "hh_1871_north_clark_094_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_004_s_14",
+   "place_or_structure_id": "context1871_core_0090_002_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Anson at Indiana (p. 82); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Fritz Rehm at 6 Hinsdale (p. 746); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 82",
-   "claim": "The head of the household as the alphabetical directory prints them: Anson Charles, carpenter, C, R. & P. K. R, r. Indiana. The rest of the household is reconstructed."
+   "locator": "p. 746",
+   "claim": "The head of the household as the alphabetical directory prints them: Rehm Fritz, bartender, r. 6 Hinsdale. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_094_1",
-   "name": "Charles Anson",
+   "name": "Fritz Rehm",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "carpenter",
+    "value": "bartender",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 82."
+    "note": "As Edwards' 1871 directory prints the calling, p. 746."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 82: printed 'Anson Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 746: printed 'Rehm Fritz', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 82)",
+     "value": "As Edwards' 1871 directory prints it (p. 746)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Indiana",
+     "value": "6 Hinsdale",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Carpenter",
+     "value": "Bartender",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up by the North Branch near Kinzie Street",
+     "value": "A saloon at 309 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 82",
-     "claim": "Anson Charles, carpenter, C, R. & P. K. R, r. Indiana"
+     "locator": "p. 746",
+     "claim": "Rehm Fritz, bartender, r. 6 Hinsdale"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Anson, carpenter, living at Indiana (p. 82). He was born about 1828 in the North of Ireland and came to Chicago about 1854. He works as a carpenter, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a frame building going up by the North Branch near Kinzie Street. The family's church is St. James's."
+     "Edwards' 1871 directory prints Fritz Rehm, bartender, living at 6 Hinsdale (p. 746). He was born about 1828 in the North of Ireland and came to Chicago about 1854. He works as a bartender, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a saloon at 309 5th av.. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_094_2",
-   "name": "Jane Anson",
+   "name": "Jane Rehm",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in the North of Ireland and came to Chicago about 1854. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
+     "She was born about 1832 in the North of Ireland and came to Chicago about 1854. She keeps house for her husband Fritz and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_094_3",
-   "name": "James Anson",
+   "name": "James Rehm",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_north_clark_094_4",
-   "name": "Agnes Anson",
+   "name": "Agnes Rehm",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

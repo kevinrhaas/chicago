@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_078",
  "scene": "1871",
- "name": "The Jewell household at 78 Adams",
+ "name": "The Burton household at 180 State",
  "head": "hh_1871_state_madison_078_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_002_n_r05",
+   "place_or_structure_id": "context1871_core_0193_033_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Jewell at 78 Adams (p. 471); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Burton at 180 State (p. 170); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 471",
-   "claim": "The head of the household as the alphabetical directory prints them: Jewell Charles, irrocer, r. 78 Adams. The rest of the household is reconstructed."
+   "locator": "p. 170",
+   "claim": "The head of the household as the alphabetical directory prints them: Burton Charles, driver, U. S. Ex. Co, r. 180 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_078_1",
-   "name": "Charles Jewell",
+   "name": "Charles Burton",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 27,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "driver",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 170."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 471: printed 'Jewell Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 170: printed 'Burton Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 471)",
+     "value": "As Edwards' 1871 directory prints it (p. 170)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "78 Adams",
+     "value": "180 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Driver",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 471",
-     "claim": "Jewell Charles, irrocer, r. 78 Adams"
+     "locator": "p. 170",
+     "claim": "Burton Charles, driver, U. S. Ex. Co, r. 180 State"
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Jewell living at 78 Adams (p. 471). He was born about 1844 in New York and came to Chicago about 1853. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles Burton, driver, living at 180 State (p. 170). He was born about 1844 in New York and came to Chicago about 1853. He works as a driver, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_078_2",
-   "name": "Julia Jewell",
+   "name": "Julia Burton",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +213,7 @@
   },
   {
    "id": "hh_1871_state_madison_078_3",
-   "name": "Julia Jewell",
+   "name": "Julia Burton",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +287,7 @@
   },
   {
    "id": "hh_1871_state_madison_078_4",
-   "name": "Abby Jewell",
+   "name": "Abby Burton",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

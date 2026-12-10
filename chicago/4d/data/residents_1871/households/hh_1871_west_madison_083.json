@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_083",
  "scene": "1871",
- "name": "The Felsenthal household at 160 S. Desplaines",
+ "name": "The Lindsay household at 124 W. Madison",
  "head": "hh_1871_west_madison_083_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0180_003_n_05",
+   "place_or_structure_id": "context1871_core_0229_008_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Isaac Felsenthal at 160 S. Desplaines (p. 310); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints David Lindsay at 124 W. Madison (p. 555); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 310",
-   "claim": "The head of the household as the alphabetical directory prints them: Felsenthal Isaac, (J. A. Felsenthal & Sons), r. 160 S. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 555",
+   "claim": "The head of the household as the alphabetical directory prints them: Lindsay David, clerk B. J. Sweet, r. 124 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_083_1",
-   "name": "Isaac Felsenthal",
+   "name": "David Lindsay",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 33,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 555."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 310: printed 'Felsenthal Isaac', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 555: printed 'Lindsay David', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 310)",
+     "value": "As Edwards' 1871 directory prints it (p. 555)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "160 S. Desplaines",
+     "value": "124 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A clothing store at 493 S. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 310",
-     "claim": "Felsenthal Isaac, (J. A. Felsenthal & Sons), r. 160 S. Desplaines"
+     "locator": "p. 555",
+     "claim": "Lindsay David, clerk B. J. Sweet, r. 124 W. Madison"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Isaac Felsenthal living at 160 S. Desplaines (p. 310). He was born about 1838 in Sweden and came to Chicago about 1866. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints David Lindsay, clerk, living at 124 W. Madison (p. 555). He was born about 1838 in Sweden and came to Chicago about 1866. He works as a clerk, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 493 S. Canal. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_083_2",
-   "name": "Johanna Felsenthal",
+   "name": "Johanna Lindsay",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Sweden and came to Chicago about 1866. She keeps house for her husband Isaac and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a shop on Wabash Avenue and along the street. The family's church is Our Saviour's."
+     "She was born about 1846 in Sweden and came to Chicago about 1866. She keeps house for her husband David and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_083_3",
-   "name": "Christine Felsenthal",
+   "name": "Christine Lindsay",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +292,7 @@
   },
   {
    "id": "hh_1871_west_madison_083_4",
-   "name": "Johanna Felsenthal",
+   "name": "Johanna Lindsay",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -350,85 +361,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1866 in Sweden and came to Chicago about 1866."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_west_madison_083_9",
-   "name": "Mary Ann Kennedy",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "17-17",
-    "low": 17,
-    "high": 17,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 17",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Sligo, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1854 in County Sligo, Ireland. She is the hired girl of the Felsenthal household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

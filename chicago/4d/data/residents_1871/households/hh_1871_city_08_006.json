@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_08_006",
  "scene": "1871",
- "name": "The Cragin household at Elm",
+ "name": "The Rust household at 90 Oak",
  "head": "hh_1871_city_08_006_1",
  "division": "city_08",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0067_039_s_08",
+   "place_or_structure_id": "context1871_curve_0189_r_007",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Francis M. Cragin at Elm (p. 231); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Elizabeth C. Rust at 90 Oak (p. 776); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 231",
-   "claim": "The head of the household as the alphabetical directory prints them: Cragin Francis M. Mrs, no calling printed, r. Elm. The rest of the household is reconstructed."
+   "locator": "p. 776",
+   "claim": "The head of the household as the alphabetical directory prints them: Rust Elizabeth C. Miss, priu. LaSalle st. Primary School, r. 90 Oak. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_08_006_1",
-   "name": "Mrs. Francis M. Cragin",
+   "name": "Elizabeth C. Rust",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 231: printed 'Cragin Francis M. Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 776: printed 'Rust Elizabeth C. Miss', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 231)",
+     "value": "As Edwards' 1871 directory prints it (p. 776)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Elm",
+     "value": "90 Oak",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 231",
-     "claim": "Cragin Francis M. Mrs, no calling printed, r. Elm"
+     "locator": "p. 776",
+     "claim": "Rust Elizabeth C. Miss, priu. LaSalle st. Primary School, r. 90 Oak"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Francis M. Cragin living at Elm (p. 231). She was born about 1808 in Scotland and came to Chicago about 1859. The family's church is St. James's."
+     "Edwards' 1871 directory prints Elizabeth C. Rust living at 90 Oak (p. 776). She was born about 1808 in Scotland and came to Chicago about 1859. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_08_006_3",
-   "name": "Jane Cragin",
+   "name": "Jane Rust",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
