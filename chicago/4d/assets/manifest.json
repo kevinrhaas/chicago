@@ -12584,7 +12584,7 @@
       "baked_ao": false,
       "bytes": 165172,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "c16e1dcdcbb7e811d1af20c195a2402d57979aff95d6bf66ec692a6640c73f84",
+      "inputs_sha256": "4a277c348609efb4a51df55f377f0f1b8845914f55fe50a67225f3393f58c7cf",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "tucker_smith_house_2140_prairie_alley_building"
