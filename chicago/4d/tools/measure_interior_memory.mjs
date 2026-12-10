@@ -30,9 +30,11 @@
  *                 the same way. The difference is what the interiors cost with nothing entered.
  *
  * At every stand the interiors' own share is read three ways:
- *   draws ....... one frame with every prepared building's rooms shown, one with them hidden: the
- *                 difference in the GL's draws (every multi-draw entry a draw, as the driver sees
- *                 it), in GL calls (a multi-draw one call) and in triangles. Counted at the GL
+ *   draws ....... what the GL draws while one of the prepared buildings' meshes is being drawn
+ *                 (each marked in its onBeforeRender and onAfterRender): draws (every multi-draw
+ *                 entry a draw, as the driver sees it), GL calls (a multi-draw one call) and
+ *                 triangles. On the phone also frames with every prepared building's rooms shown
+ *                 less frames with them hidden, and the gate holds the larger. Counted at the GL
  *                 by an init script, as measure_pose_draws.mjs counts (T-2927), not by three.
  *   bytes ....... an inventory of each prepared building as the page holds it: the typed arrays
  *                 its plan, walk, mesh and light keep on the CPU (each buffer once), the GPU
@@ -52,6 +54,14 @@
  * interiors add there; and at the last stand they are let go on the page itself (released,
  * the walker given back) and read again, the same street history either side. The phone's
  * gate holds the most of these to the ceilings' own allowance: held x building + kit.
+ *
+ * THE DESKTOP'S PACE (T-4056). Software GL at 1280 x 800 Full takes about 20 s a frame, and the first
+ * pass, paced as the phone, was cancelled at 150 minutes after 8 of 9 anchors. The desktop reads
+ * the same stands (with the control at the same stands, as the phone's) in fewer frames: one
+ * frame's draws by attribution, an anchor held 1.5 s and 4 frames (what goes and comes by the
+ * clock has gone by then), the light baked between frames to the end the page reaches 1 ms a
+ * frame, and three anchors, one a floor (VIEWPORTS `pace`, `anchors`). Bytes are not paced: every
+ * reading is still after the town has settled and after two forced GCs.
  *
  * `--gate` fails only on the interiors' own figures against `memory_ceilings.json` `interiors`
  * (one building's bytes, draws and triangles in view), on a building that never prepares, on
@@ -85,13 +95,41 @@ const ANCHORS = ANCHORS_DOC.anchors.filter((a) => !ANCHOR_IDS.length || ANCHOR_I
 const CEILINGS = JSON.parse(fs.readFileSync(path.join(HERE, 'memory_ceilings.json'), 'utf8'));
 const STREET_M = 8;   // the street stand: this far out from the front door, looking at it
 
+// How each reading is paced, in the page's own frames. The phone at Light draws a frame in well
+// under a second under software GL; the desktop at Full draws 4 to 6 million triangles a frame and
+// SwiftShader takes about 20 s over each (CI run 48215954182: the boot and spawn reading 17 min,
+// each anchor 9 to 16 min, cancelled at 150 min after 8 of 9). So on the desktop (T-4056):
+//   drawFrames/hidden . one frame's draws, the interiors' own counted by attribution (drawn while
+//                       one of their meshes is being drawn: installProbe attribute), with no
+//                       hidden frames to subtract: the difference of shown and hidden frames
+//                       read noise both ways there (-13 to 38 draws) as the town kept streaming;
+//   standFrames ....... an anchor held 1.5 s and at least this many frames (the outlook and the
+//                       pictures go by the clock, visualDt; 20 frames is a phone's 1.5 s);
+//   hurryLight ........ the light baked and relit between frames by the probe, to the end the
+//                       page reaches a slice a frame (light.mjs SLICE_MS, 1 ms a frame: some
+//                       thousand frames at 20 s each); the same bytes, sooner;
+//   anchors ........... three representative stands, one a floor: the first through the door
+//                       (the phone's most added), the stair hall (the most rooms in view, the
+//                       most draws on the phone), the upper front (the most read inside on both);
+// and the control stands where the visit stood, as the phone's does (T-4114).
+const PACE_PHONE = { drawFrames: 3, hidden: true, standFrames: 20, outFrames: 0, prepTail: 10, letGoFrames: 10, hurryLight: false };
+const PACE_DESKTOP = { drawFrames: 1, hidden: false, standFrames: 4, outFrames: 3, prepTail: 2, letGoFrames: 2, hurryLight: true };
 const VIEWPORTS = [
   // T-4114: `sameStands` has the control stand where the visit stood (the street for as long as the
   // building took to prepare, each anchor's eye, out again), so "what the interior adds" is read at
-  // the same stand; the desktop's software GL at Full takes minutes a stand, so it keeps the short control
-  { id: 'mobile', label: 'phone 390x780 dpr3', width: 390, height: 780, dsf: 3, mobile: true, tier: null, device: 'mobile', sameStands: true },
-  { id: 'desktop', label: 'desktop 1280x800', width: 1280, height: 800, dsf: 1, mobile: false, tier: 'full', device: 'desktop', sameStands: false },
+  // the same stand
+  { id: 'mobile', label: 'phone 390x780 dpr3', width: 390, height: 780, dsf: 3, mobile: true, tier: null, device: 'mobile', sameStands: true,
+    pace: PACE_PHONE, anchors: null },
+  { id: 'desktop', label: 'desktop 1280x800', width: 1280, height: 800, dsf: 1, mobile: false, tier: 'full', device: 'desktop', sameStands: true,
+    pace: PACE_DESKTOP, anchors: ['sales_from_door', 'stair_hall_first', 'upper_front'] },
 ].filter((v) => ONLY.includes(v.id));
+/** The anchors a viewport stands at: `--anchors` for every viewport, else its own, else all. */
+function anchorsFor(vp) {
+  if (ANCHOR_IDS.length || !vp.anchors) return ANCHORS;
+  const out = vp.anchors.map((id) => ANCHORS_DOC.anchors.find((a) => a.id === id));
+  if (out.some((a) => !a)) throw new Error(`${vp.id}: no anchor ${vp.anchors.filter((id, i) => !out[i]).join(', ')} in anchors-1871.json`);
+  return out;
+}
 
 // ---------------------------------------------------------------- the meters
 
@@ -113,7 +151,14 @@ function glMeterSource() {
  * point once, `draws` each entry of a multi-draw, `tris` the triangles drawn (x instances).
  */
 function installDrawMeter() {
-  const c = { calls: 0, draws: 0, tris: 0 };
+  // `own*`: what was drawn while one of the interiors' meshes was being drawn (`own(+1)` in its
+  // onBeforeRender, `own(-1)` in its onAfterRender: installProbe attribute)
+  const c = { calls: 0, draws: 0, tris: 0, ownCalls: 0, ownDraws: 0, ownTris: 0 };
+  let depth = 0;
+  const add = (calls, draws, t) => {
+    c.calls += calls; c.draws += draws; c.tris += t;
+    if (depth > 0) { c.ownCalls += calls; c.ownDraws += draws; c.ownTris += t; }
+  };
   const tris = (mode, count, inst = 1) => {
     if (mode === 4) return Math.floor(count / 3) * inst;            // TRIANGLES
     if (mode === 5 || mode === 6) return Math.max(0, count - 2) * inst;   // STRIP, FAN
@@ -132,11 +177,11 @@ function installDrawMeter() {
   for (const Ctx of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
     if (!Ctx) continue;
     const P = Ctx.prototype;
-    wrapOn(P, 'drawArrays', ([m, , n]) => { c.calls++; c.draws++; c.tris += tris(m, n); });
-    wrapOn(P, 'drawElements', ([m, n]) => { c.calls++; c.draws++; c.tris += tris(m, n); });
-    wrapOn(P, 'drawRangeElements', ([m, , , n]) => { c.calls++; c.draws++; c.tris += tris(m, n); });
-    wrapOn(P, 'drawArraysInstanced', ([m, , n, k]) => { c.calls++; c.draws++; c.tris += tris(m, n, k); });
-    wrapOn(P, 'drawElementsInstanced', ([m, n, , , k]) => { c.calls++; c.draws++; c.tris += tris(m, n, k); });
+    wrapOn(P, 'drawArrays', ([m, , n]) => add(1, 1, tris(m, n)));
+    wrapOn(P, 'drawElements', ([m, n]) => add(1, 1, tris(m, n)));
+    wrapOn(P, 'drawRangeElements', ([m, , , n]) => add(1, 1, tris(m, n)));
+    wrapOn(P, 'drawArraysInstanced', ([m, , n, k]) => add(1, 1, tris(m, n, k)));
+    wrapOn(P, 'drawElementsInstanced', ([m, n, , , k]) => add(1, 1, tris(m, n, k)));
     const getExtension = P.getExtension;
     P.getExtension = function getExt(name, ...rest) {
       const ext = getExtension.call(this, name, ...rest);
@@ -144,8 +189,9 @@ function installDrawMeter() {
         if (ext && /multi_draw/i.test(String(name))) {
           const E = Object.getPrototypeOf(ext) ?? ext;
           const sum = (counts, off, n, insts, ioff, mode) => {
-            c.calls++;
-            for (let i = 0; i < n; i++) { c.draws++; c.tris += tris(mode, counts[off + i], insts ? insts[ioff + i] : 1); }
+            let t = 0;
+            for (let i = 0; i < n; i++) t += tris(mode, counts[off + i], insts ? insts[ioff + i] : 1);
+            add(1, n, t);
           };
           wrapOn(E, 'multiDrawArraysWEBGL', ([m, , , cs, co, n]) => sum(cs, co, n, null, 0, m));
           wrapOn(E, 'multiDrawElementsWEBGL', ([m, cs, co, , , , n]) => sum(cs, co, n, null, 0, m));
@@ -156,7 +202,12 @@ function installDrawMeter() {
       return ext;
     };
   }
-  window.__drawMeter = { take() { const out = { ...c }; c.calls = 0; c.draws = 0; c.tris = 0; return out; } };
+  window.__drawMeter = {
+    // read between two of the page's frames, when nothing is being drawn: a depth left over by a
+    // throw between the two hooks is put right here
+    take() { const out = { ...c }; for (const k of Object.keys(c)) c[k] = 0; depth = 0; return out; },
+    own(d) { depth = Math.max(0, depth + d); },
+  };
 }
 
 // ---------------------------------------------------------------- the page's side
@@ -184,20 +235,47 @@ function installProbe() {
     return window.__drawMeter.take();
   }
   const groups = () => [...(api().interiorEntry?.entries?.values?.() ?? [])].map((x) => x.group);
-  /** Median of three frames with the prepared buildings shown and three with them hidden. */
-  async function draws() {
-    const med = (xs, k) => xs.map((x) => x[k]).sort((a, b) => a - b)[1];
-    const shown = [], hidden = [];
+  /**
+   * Every mesh of the prepared buildings marks what the GL draws while it is drawn (three calls
+   * onBeforeRender just before an object's draw and onAfterRender just after; batched.mjs's own
+   * hook is kept inside ours). Their batches and masks cast no shadow (interior-entry.js), so a
+   * frame's main pass is all they draw. Marked again at each reading: the sun's patches come later.
+   */
+  function attribute() {
+    let marked = 0;
+    for (const g of groups()) {
+      g.traverse((o) => {
+        if (o.__ownMeter || !(o.isMesh || o.isLine || o.isPoints)) return;
+        o.__ownMeter = true;
+        marked++;
+        const before = o.onBeforeRender, after = o.onAfterRender;
+        o.onBeforeRender = function ownBefore(...a) { window.__drawMeter.own(1); return before.apply(this, a); };
+        o.onAfterRender = function ownAfter(...a) { try { return after.apply(this, a); } finally { window.__drawMeter.own(-1); } };
+      });
+    }
+    return marked;
+  }
+  /**
+   * The median of `frames` frames with the prepared buildings shown and, with `hidden`, of as many
+   * with them hidden; the interiors' own draws counted in the shown frames by attribution.
+   */
+  async function draws({ frames = 3, hidden = true } = {}) {
+    const med = (xs, k) => xs.map((x) => x[k]).sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+    const shown = [], hid = [];
     const gs = groups();
-    for (let i = 0; i < 3; i++) shown.push(await frameDraws());
-    for (const g of gs) g.visible = false;
-    try { for (let i = 0; i < 3; i++) hidden.push(await frameDraws()); } finally { for (const g of gs) g.visible = true; }
-    await frame();
+    attribute();
+    for (let i = 0; i < frames; i++) shown.push(await frameDraws());
+    if (hidden) {
+      for (const g of gs) g.visible = false;
+      try { for (let i = 0; i < frames; i++) hid.push(await frameDraws()); } finally { for (const g of gs) g.visible = true; }
+      await frame();
+    }
     const s = { calls: med(shown, 'calls'), draws: med(shown, 'draws'), tris: med(shown, 'tris') };
-    const h = { calls: med(hidden, 'calls'), draws: med(hidden, 'draws'), tris: med(hidden, 'tris') };
+    const h = hidden ? { calls: med(hid, 'calls'), draws: med(hid, 'draws'), tris: med(hid, 'tris') } : null;
+    const own = { calls: med(shown, 'ownCalls'), draws: med(shown, 'ownDraws'), tris: med(shown, 'ownTris') };
     const st = api().stats?.() ?? {};
     const census = api().interiorEntry?.census ?? {};
-    return { frame: s, without: h, interior: { calls: s.calls - h.calls, draws: s.draws - h.draws, tris: s.tris - h.tris },
+    return { frame: s, without: h, interior: h ? { calls: s.calls - h.calls, draws: s.draws - h.draws, tris: s.tris - h.tris } : null, own,
       page: { drawCalls: st.drawCalls ?? null, rendererCalls: st.rendererCalls ?? null, triangles: st.triangles ?? null, multiDraw: st.multiDraw ?? null },
       census: { drawnMax: census.drawnMax ?? null, street: census.street ? { ...census.street } : null } };
   }
@@ -254,7 +332,22 @@ function installProbe() {
     return out;
   }
   async function door() { return import(new URL('../interiors/lib/door.mjs', document.baseURI).href); }
-  window.__interiorProbe = { frame, sleep, settle, draws, inventory, door, groups };
+  /**
+   * The desktop's pace (T-4056): each held building's light baked, and any relighting run, to the
+   * end between two frames, where the page gives it 1 ms a frame (light.mjs SLICE_MS). The page's
+   * own relight() then finds the bake done and the job finished, and goes on as it would have.
+   */
+  function hurryLight() {
+    let worked = 0;
+    for (const x of api().interiorEntry?.entries?.values?.() ?? []) {
+      const L = x.light;
+      if (!L) continue;
+      if (!L.bake.done) { L.bake.step(Infinity); worked++; }
+      if (L.job && !L.job.done) { L.job.step(Infinity); worked++; }
+    }
+    return worked;
+  }
+  window.__interiorProbe = { frame, sleep, settle, draws, inventory, door, groups, attribute, hurryLight };
 }
 
 // ---------------------------------------------------------------- the browser
@@ -363,16 +456,17 @@ async function standOf() {
 const WHERE = await standOf();
 if (WHERE.error) { console.error(WHERE.error); process.exit(2); }
 
-async function readStand(page, cdp, label, { interiors, draws = interiors }) {
+async function readStand(page, cdp, label, { interiors, draws = interiors, pace }) {
+  const t0 = Date.now();
   const settle = await page.evaluate(() => window.__interiorProbe.settle());
   const natural = await resident(page, cdp, false);
-  const d = draws ? await page.evaluate(() => window.__interiorProbe.draws()) : null;
+  const d = draws ? await page.evaluate((o) => window.__interiorProbe.draws(o), { frames: pace.drawFrames, hidden: pace.hidden }) : null;
   const inv = interiors ? await page.evaluate(() => window.__interiorProbe.inventory()) : null;
   const gc = await resident(page, cdp, true);
-  const r = { stand: label, settle, natural, gc, draws: d, inventory: inv };
-  console.log(`  ${label}: natural ${line(natural)}; after GC ${line(gc)}`);
-  if (d) console.log(`    frame ${d.frame.draws} draws (${d.frame.calls} GL calls) ${d.frame.tris} triangles; `
-    + `the interiors' own ${d.interior.draws} draws (${d.interior.calls} calls) ${d.interior.tris} triangles; page meter ${d.page.drawCalls} draws, drawnMax ${d.census.drawnMax}`);
+  const r = { stand: label, settle, natural, gc, draws: d, inventory: inv, seconds: Math.round((Date.now() - t0) / 1000) };
+  console.log(`  ${label}: natural ${line(natural)}; after GC ${line(gc)} [read in ${r.seconds} s, settled in ${(settle.ms / 1000).toFixed(0)} s]`);
+  if (d) console.log(`    frame ${d.frame.draws} draws (${d.frame.calls} GL calls) ${d.frame.tris} triangles; the interiors' own ${d.own.draws} draws (${d.own.calls} calls) `
+    + `${d.own.tris} triangles${d.interior ? ` (shown less hidden: ${d.interior.draws} draws, ${d.interior.calls} calls, ${d.interior.tris} triangles)` : ''}; page meter ${d.page.drawCalls} draws, drawnMax ${d.census.drawnMax}`);
   for (const x of inv ?? []) {
     console.log(`    ${x.id} (${x.kit}, ${x.rooms} rooms): ${KB(x.total)} KiB = CPU arrays ${KB(x.cpu.arrays)} + three's arrays ${KB(x.cpu.threeArrays)}`
       + ` + plan ${KB(x.cpu.planJsonChars)}K chars + GPU geometry ${KB(x.gpu.geometry)} + data textures ${KB(x.gpu.dataTextures)} + light ${KB(x.gpu.light)}${x.lit ? '' : ' (not lit yet)'}`);
@@ -385,10 +479,18 @@ const started = Date.now();
 for (const vp of VIEWPORTS) {
   const row = { viewport: vp.id, label: vp.label, building: BUILDING, stands: [], control: null, errors: [], problems: [] };
   rows.push(row);
+  const pace = vp.pace;
+  const vpStarted = Date.now();
+  const since = () => Math.round((Date.now() - vpStarted) / 1000);
   console.log(`\n/1871/?interiors=1 ${vp.label}`);
   const { ctx, page, cdp, errors, bootS } = await boot(vp, true);
   row.seconds = { boot: bootS };
+  row.pace = pace;
+  let anchors = [];
   try {
+    anchors = anchorsFor(vp);
+    row.anchors = anchors.map((a) => a.id);
+    console.log(`  booted in ${bootS} s; anchors ${row.anchors.join(', ')}; pace ${JSON.stringify(pace)}`);
     row.tier = await page.evaluate(() => window.__chicago4d.detail);
     row.pixelRatio = await page.evaluate(() => window.__chicago4d.renderer?.getPixelRatio?.() ?? null);
     row.switchOn = await page.evaluate(() => !!window.__chicago4d.interiorEntry);
@@ -397,30 +499,33 @@ for (const vp of VIEWPORTS) {
       throw new Error(`?interiors=1 did not load the interiors: ${JSON.stringify(why)}`);
     }
     const spawnHeld = await page.evaluate(() => [...(window.__chicago4d.interiorEntry?.entries?.keys?.() ?? [])]);
-    row.stands.push({ ...(await readStand(page, cdp, 'spawn', { interiors: true })), held: spawnHeld });
+    row.stands.push({ ...(await readStand(page, cdp, 'spawn', { interiors: true, pace })), held: spawnHeld });
     const where = WHERE;
     row.where = where;
     // to the street stand; wait for the building to be prepared, installed, baked and lit
-    const prep = await page.evaluate(async ({ at, id }) => {
+    const prep = await page.evaluate(async ({ at, id, tail, hurry }) => {
       const a = window.__chicago4d, P = window.__interiorProbe;
       a.walker.teleport(at);
       const t0 = Date.now();
-      let x = null;
+      let x = null, frames = 0, hurried = 0;
       while (Date.now() - t0 < 300_000) {
         await P.frame();
+        frames++;
+        if (hurry) hurried += P.hurryLight();
         x = a.interiorEntry.entries.get(id);
         if (x && x.light?.draw?.lit && !x.light.job) break;
       }
-      for (let i = 0; i < 10; i++) await P.frame();
-      return { installed: !!x, lit: !!x?.light?.draw?.lit, ms: Date.now() - t0, held: [...a.interiorEntry.entries.keys()],
+      for (let i = 0; i < tail; i++) { await P.frame(); frames++; if (hurry) hurried += P.hurryLight(); }
+      return { installed: !!x, lit: !!x?.light?.draw?.lit, ms: Date.now() - t0, frames, hurried, held: [...a.interiorEntry.entries.keys()],
         census: { jobs: a.interiorEntry.census.jobs, installed: a.interiorEntry.census.installed, failed: a.interiorEntry.census.failed,
           jobMs: a.interiorEntry.census.jobMs, installMs: a.interiorEntry.census.installMs, light: { ...a.interiorEntry.census.light, sliceMs: undefined } } };
-    }, { at: where.street, id: BUILDING });
+    }, { at: where.street, id: BUILDING, tail: pace.prepTail, hurry: pace.hurryLight });
     row.prepare = prep;
     row.visit = [];
-    console.log(`  prepared ${BUILDING}: installed ${prep.installed}, lit ${prep.lit}, in ${(prep.ms / 1000).toFixed(1)} s; held ${prep.held.join(', ')}`);
+    console.log(`  prepared ${BUILDING}: installed ${prep.installed}, lit ${prep.lit}, in ${(prep.ms / 1000).toFixed(1)} s, ${prep.frames} frames`
+      + `${pace.hurryLight ? ` (the light run out between frames ${prep.hurried} times)` : ''}; held ${prep.held.join(', ')} [${since()} s in]`);
     if (!prep.installed) throw new Error(`${BUILDING} was not prepared from the street stand`);
-    row.stands.push({ ...(await readStand(page, cdp, 'street', { interiors: true })), held: prep.held });
+    row.stands.push({ ...(await readStand(page, cdp, 'street', { interiors: true, pace })), held: prep.held });
     // the front door opened (the leaf swung full), then each anchor
     const opened = await page.evaluate(async ({ id, at }) => {
       const x = window.__chicago4d.interiorEntry.entries.get(id);
@@ -434,8 +539,8 @@ for (const vp of VIEWPORTS) {
       return { portal: best.portal, m: bd };
     }, { id: BUILDING, at: where.street });
     row.door = opened;
-    for (const anchor of ANCHORS) {
-      const stood = await page.evaluate(async ({ id, anchor }) => {
+    for (const anchor of anchors) {
+      const stood = await page.evaluate(async ({ id, anchor, minFrames, hurry }) => {
         const a = window.__chicago4d, P = window.__interiorProbe;
         const D = await P.door();
         const x = a.interiorEntry.entries.get(id);
@@ -451,51 +556,53 @@ for (const vp of VIEWPORTS) {
         // a second and a half of frames: the near outlook decides, pictures go after a second (T-4070)
         const t0 = Date.now();
         let frames = 0;
-        while (Date.now() - t0 < 1500 || frames < 20) { await P.frame(); frames++; }
+        while (Date.now() - t0 < 1500 || frames < minFrames) { await P.frame(); frames++; if (hurry) P.hurryLight(); }
         const s = a.walker.state;
-        return { e, n, bearing, floorY, groundY: s.groundY, inRoom: D.inRoom(x.res, x.frame, s.e, s.n, s.groundY),
+        return { e, n, bearing, floorY, groundY: s.groundY, ms: Date.now() - t0, inRoom: D.inRoom(x.res, x.frame, s.e, s.n, s.groundY),
           off: Math.hypot(s.e - e, s.n - n), frames, view: x.view ? { rooms: [...(x.view.rooms ?? [])], all: !!x.view.all } : null,
           outlook: a.interiorEntry.outlook?.street ?? null };
-      }, { id: BUILDING, anchor });
-      const r = await readStand(page, cdp, `inside:${anchor.id}`, { interiors: true });
+      }, { id: BUILDING, anchor, minFrames: pace.standFrames, hurry: pace.hurryLight });
+      const r = await readStand(page, cdp, `inside:${anchor.id}`, { interiors: true, pace });
       r.anchor = { id: anchor.id, room: anchor.room, level: anchor.level, ...stood };
       row.stands.push(r);
       row.visit.push({ stand: r.stand, e: stood.e, n: stood.n, bearing: stood.bearing, pitch: anchor.pitch_deg ?? 0, rise: stood.floorY - where.frame.y });
       console.log(`    stood in ${anchor.room} (level ${anchor.level}): in a room ${stood.inRoom}, ${stood.off.toFixed(2)} m off, floor ${(stood.groundY - stood.floorY).toFixed(2)} m off; `
-        + `rooms in view ${stood.view?.rooms?.length ?? '?'}, street ${stood.outlook}`);
+        + `rooms in view ${stood.view?.rooms?.length ?? '?'}, street ${stood.outlook}; held ${stood.frames} frames in ${(stood.ms / 1000).toFixed(0)} s [${since()} s in]`);
     }
     // out again: back on the street, the pictures given back
-    await page.evaluate(async ({ at }) => {
+    await page.evaluate(async ({ at, minFrames, hurry }) => {
       const a = window.__chicago4d, P = window.__interiorProbe;
       a.walker.state.groundY = at.groundY;
       a.walker.teleport(at);
       const t0 = Date.now();
-      while (Date.now() - t0 < 3000) await P.frame();
-    }, { at: { ...where.street, groundY: where.frame.y } });
-    row.stands.push(await readStand(page, cdp, 'out-again', { interiors: true }));
+      let frames = 0;
+      while (Date.now() - t0 < 3000 || frames < minFrames) { await P.frame(); frames++; if (hurry) P.hurryLight(); }
+    }, { at: { ...where.street, groundY: where.frame.y }, minFrames: pace.outFrames, hurry: pace.hurryLight });
+    row.stands.push(await readStand(page, cdp, 'out-again', { interiors: true, pace }));
     // T-4114: the same stand, the same street history, the interiors let go (every building
     // released, the walker's subsurface given back, the pictures back): what they held there
-    await page.evaluate(async () => {
+    await page.evaluate(async (n) => {
       const a = window.__chicago4d, P = window.__interiorProbe, x = a.interiorEntry;
       a.interiorEntry = null;
       x?.dispose();
-      for (let i = 0; i < 10; i++) await P.frame();
-    });
-    row.stands.push(await readStand(page, cdp, 'out-again, interiors let go', { interiors: false, draws: false }));
+      for (let i = 0; i < n; i++) await P.frame();
+    }, pace.letGoFrames);
+    row.stands.push(await readStand(page, cdp, 'out-again, interiors let go', { interiors: false, draws: false, pace }));
     row.problems = await page.evaluate(() => (window.__chicago4d.problems ?? []).filter((p) => /interior/i.test(String(p))).slice(0, 20));
   } catch (error) {
     row.failure = String(error?.message ?? error);
     console.log(`::error::interior reading ${vp.id}: ${row.failure}`);
   }
   row.errors = errors;
-  row.seconds.read = Math.round((Date.now() - started) / 1000);
+  row.seconds.read = since();
+  console.log(`  the visit read in ${row.seconds.read} s`);
   await ctx.close();
   if (CONTROL) {
     console.log(`/1871/ ${vp.label} (control, no ?interiors=1)`);
     const c = await boot(vp, false);
     try {
       const control = { stands: [], errors: c.errors, seconds: { boot: c.bootS } };
-      control.stands.push(await readStand(c.page, c.cdp, 'spawn', { interiors: false }));
+      control.stands.push(await readStand(c.page, c.cdp, 'spawn', { interiors: false, pace }));
       {
         // the street stand, held as long as the visit held it while the building prepared (T-4114:
         // the town goes on streaming round a stand, so a short control reads low)
@@ -507,29 +614,32 @@ for (const vp of VIEWPORTS) {
           const t0 = Date.now();
           while (Date.now() - t0 < holdMs) await P.frame();
         }, { at: WHERE.street, holdMs });
-        control.stands.push(await readStand(c.page, c.cdp, 'street', { interiors: false }));
+        control.stands.push(await readStand(c.page, c.cdp, 'street', { interiors: false, pace }));
       }
       if (vp.sameStands && row.visit?.length) {
         // each anchor's eye, without the interiors: flown there (the town's own push-out keeps a
         // walker out of the footprint), its bearing and pitch, the same second and a half
         for (const v of row.visit) {
-          await c.page.evaluate(async (v) => {
+          await c.page.evaluate(async ({ v, minFrames }) => {
             const a = window.__chicago4d, P = window.__interiorProbe;
             a.walker.teleport({ local_e: v.e, local_n: v.n, yaw_deg: v.bearing, pitch_deg: v.pitch, altitude_m: Math.max(0, v.rise) + 1.6 });
             const t0 = Date.now();
             let frames = 0;
-            while (Date.now() - t0 < 1500 || frames < 20) { await P.frame(); frames++; }
-          }, v);
-          control.stands.push(await readStand(c.page, c.cdp, v.stand, { interiors: false }));
+            while (Date.now() - t0 < 1500 || frames < minFrames) { await P.frame(); frames++; }
+          }, { v, minFrames: pace.standFrames });
+          control.stands.push(await readStand(c.page, c.cdp, v.stand, { interiors: false, pace }));
         }
-        await c.page.evaluate(async ({ at }) => {
+        await c.page.evaluate(async ({ at, minFrames }) => {
           const a = window.__chicago4d, P = window.__interiorProbe;
           a.walker.teleport(at);
           const t0 = Date.now();
-          while (Date.now() - t0 < 3000) await P.frame();
-        }, { at: WHERE.street });
-        control.stands.push(await readStand(c.page, c.cdp, 'out-again', { interiors: false }));
+          let frames = 0;
+          while (Date.now() - t0 < 3000 || frames < minFrames) { await P.frame(); frames++; }
+        }, { at: WHERE.street, minFrames: pace.outFrames });
+        control.stands.push(await readStand(c.page, c.cdp, 'out-again', { interiors: false, pace }));
       }
+      control.seconds.read = since() - row.seconds.read;
+      console.log(`  the control read in ${control.seconds.read} s (booted in ${c.bootS} s)`);
       row.control = control;
     } catch (error) {
       row.control = { failure: String(error?.message ?? error) };
@@ -558,9 +668,13 @@ for (const row of rows) {
     streetNatural: at('street')?.natural?.total ?? null, streetNaturalControl: ctl('street')?.natural?.total ?? null,
     insideGcMax: inside.length ? Math.max(...inside.map((s) => s.gc.total)) : null,
     insideNaturalMax: inside.length ? Math.max(...inside.map((s) => s.natural.total)) : null,
-    insideDrawsMax: inside.length ? Math.max(...inside.map((s) => s.draws?.interior?.draws ?? 0)) : null,
-    insideCallsMax: inside.length ? Math.max(...inside.map((s) => s.draws?.interior?.calls ?? 0)) : null,
-    insideTrianglesMax: inside.length ? Math.max(...inside.map((s) => s.draws?.interior?.tris ?? 0)) : null,
+    // the interiors' own, counted by attribution in the shown frames
+    insideOwnDrawsMax: inside.length ? Math.max(...inside.map((s) => s.draws?.own?.draws ?? 0)) : null,
+    insideOwnCallsMax: inside.length ? Math.max(...inside.map((s) => s.draws?.own?.calls ?? 0)) : null,
+    insideOwnTrianglesMax: inside.length ? Math.max(...inside.map((s) => s.draws?.own?.tris ?? 0)) : null,
+    // shown less hidden frames, where hidden frames were read (the phone)
+    insideDiffDrawsMax: inside.some((s) => s.draws?.interior) ? Math.max(...inside.map((s) => s.draws?.interior?.draws ?? -Infinity)) : null,
+    insideDiffTrianglesMax: inside.some((s) => s.draws?.interior) ? Math.max(...inside.map((s) => s.draws?.interior?.tris ?? -Infinity)) : null,
     frameTrianglesInsideMax: inside.length ? Math.max(...inside.map((s) => s.draws?.frame?.tris ?? 0)) : null,
     frameDrawsInsideMax: inside.length ? Math.max(...inside.map((s) => s.draws?.frame?.draws ?? 0)) : null,
     buildingBytes: slice(at('street') ?? {})?.total ?? null,
@@ -568,6 +682,10 @@ for (const row of rows) {
     deviceCeiling: device?.total_bytes ?? null,
   };
   const s = row.summary;
+  // what the gate holds: the larger of the two counts where both were read
+  s.insideDrawsMax = s.insideOwnDrawsMax === null ? null : Math.max(s.insideOwnDrawsMax, s.insideDiffDrawsMax ?? -Infinity);
+  s.insideTrianglesMax = s.insideOwnTrianglesMax === null ? null : Math.max(s.insideOwnTrianglesMax, s.insideDiffTrianglesMax ?? -Infinity);
+  s.insideCallsMax = s.insideOwnCallsMax;
   // T-4114: what the interiors add, after GC, over the control at the same stand (the control
   // stood where the visit stood: VIEWPORTS sameStands), and what they held at the last stand,
   // read on the page itself by letting them go there
@@ -621,7 +739,8 @@ for (const row of rows) {
     + `street ${MB(s.streetGc ?? 0)} with, ${MB(s.streetGcControl ?? 0)} without (after GC); inside at most ${MB(s.insideGcMax ?? 0)} after GC, `
     + `${MB(s.insideNaturalMax ?? 0)} as it stands; the device's 1871 ceiling ${MB(s.deviceCeiling ?? 0)} MB`);
   console.log(`  the slice building ${KB(s.buildingBytes ?? 0)} KiB, the buildings held ${KB(s.heldBytes)} KiB; `
-    + `inside at most ${s.insideDrawsMax} draws (${s.insideCallsMax} GL calls), ${s.insideTrianglesMax} triangles of its own; `
+    + `inside at most ${s.insideOwnDrawsMax} draws (${s.insideOwnCallsMax} GL calls), ${s.insideOwnTrianglesMax} triangles of its own`
+    + `${s.insideDiffDrawsMax === null ? '' : ` (shown less hidden at most ${s.insideDiffDrawsMax} draws, ${s.insideDiffTrianglesMax} triangles)`}; `
     + `the frame inside at most ${s.frameDrawsInsideMax} draws, ${s.frameTrianglesInsideMax} triangles`);
   if (!GATE) continue;
   const fail = (m) => { red++; console.log(`::error::${row.viewport}: ${m}`); };
