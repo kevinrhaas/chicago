@@ -333,7 +333,11 @@ WIDE_RANGE_YEARS = 12
 # (the owner's "no street here today" at State and Thirtieth) and the redrawn 1871 streets,
 # lots and households add about 0.85 MiB; the merged tree read 748.12. 750 + 138.5 = 888.5 MiB,
 # 65 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §23.
-SITE_BUDGET_MB = 750
+# T-4124, 2026-12-10, 750 -> 757 MiB: the owner's yes ("Raise it") to ship the walkable 1871
+# interiors on the site: interiors/ (lib, library, light, furniture) about 0.92 MiB and the CC0
+# room textures about 3.72 MiB. 757 + 138.5 = 895.5 MiB, 58 MiB under the deploy's
+# 953.674 MiB limit. docs/SITE-BUDGET.md §24.
+SITE_BUDGET_MB = 757
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).
