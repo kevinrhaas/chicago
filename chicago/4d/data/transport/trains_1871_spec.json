@@ -16,13 +16,13 @@
   },
   "roads": [
     {"id": "ic", "name": "Illinois Central Railroad", "board": "ILLINOIS CENTRAL R.R.", "initials": "I. C. R. R.",
-     "station": "great_central", "heading_deg": 165,
+     "station": "great_central", "heading_deg": 165, "fuel": "coal",
      "livery": {"coach": "#43502f", "loco": "#3b4a2c", "freight": "#6b3524"}},
     {"id": "mc", "name": "Michigan Central Railroad", "board": "MICHIGAN CENTRAL R.R.", "initials": "M. C. R. R.",
      "station": "great_central", "heading_deg": 165,
      "livery": {"coach": "#6e2c20", "loco": "#5a2a1e", "freight": "#6a3a25"}},
     {"id": "cbq", "name": "Chicago, Burlington & Quincy Railroad", "board": "C. B. & Q. R.R.", "initials": "C. B. & Q.",
-     "station": "great_central", "heading_deg": 165,
+     "station": "great_central", "heading_deg": 165, "fuel": "coal",
      "livery": {"coach": "#9c7d43", "loco": "#2f3f33", "freight": "#70402a"}},
     {"id": "cnw", "name": "Chicago & North-Western Railway", "board": "CHICAGO & NORTH-WESTERN", "initials": "C. & N. W. R'Y",
      "station": "wells_street", "heading_deg": 270,
@@ -71,9 +71,9 @@
     ]
   },
   "stock": {
-    "doc": "Car lengths over the couplers and heights over the rail head, metres. Reconstructed from the period's builders' lithographs and photographs of American-type (4-4-0) wood-burning locomotives and their tenders (the drivers about 5 ft, the balloon stack, the oil headlamp on the smokebox, the cowcatcher pilot) and of eight-wheel wooden passenger, baggage, box and platform cars of 1865-1871; no one car is modelled from a drawing of it.",
-    "loco":     {"length_m": 10.6, "width_m": 2.7, "height_m": 4.6},
-    "tender":   {"length_m": 7.2,  "width_m": 2.7, "height_m": 2.9},
+    "doc": "Car lengths over the couplers and heights over the rail head, metres. Reconstructed from the period's builders' lithographs and photographs of American-type (4-4-0) locomotives and their tenders (the drivers 5 ft, the oil headlamp on the smokebox, the slatted pilot; T-4121 refits the engine's and tender's lengths to the measured side view of the 4-4-0 No. 119 of 1868, Golden Spike NHP: drivers 7 ft 10 in apart, the engine truck 19 ft ahead of the rear driver; a road's `fuel` gives coal-burners (IC, CB&Q) the straight stack and a coal heap, the rest the balloon stack and cordwood, L-1871-locomotive-4121) and of eight-wheel wooden passenger, baggage, box and platform cars of 1865-1871; no one car is modelled from a drawing of it.",
+    "loco":     {"length_m": 9.9,  "width_m": 2.7, "height_m": 4.6},
+    "tender":   {"length_m": 6.8,  "width_m": 2.7, "height_m": 2.9},
     "coach":    {"length_m": 16.4, "width_m": 3.0, "height_m": 4.3},
     "baggage":  {"length_m": 14.0, "width_m": 3.0, "height_m": 4.2},
     "box":      {"length_m": 9.6,  "width_m": 2.8, "height_m": 3.6},
