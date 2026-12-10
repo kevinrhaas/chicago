@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3681, ts: '2026-12-10T09:11:43.863Z', date: 'Dec 10, 2026, 3:11 AM CT', title: '1871 shop signs read sharp up close, with real names', kind: 'improvement',
+    items: [
+      'Boards near you, including the narrow ones by the doors, are lettered crisply at your screen\'s resolution.',
+      'Hundreds more shops carry their 1871 proprietor; the rest use period wording, not just "Saloon".',
+      'Each board weathers differently: faded, chipped, framed or plain.',
+    ] },
   { v: 3680, ts: '2026-12-10T08:37:25.596Z', date: 'Dec 10, 2026, 2:37 AM CT', title: '1871 engines rebuilt as period 4-4-0s with working motion', kind: 'feature',
     items: [
       'Engines follow No. 119 and Jupiter: drivers, rods, crossheads and pistons turn together, with bell, domes, headlamp and slatted pilot.',
