@@ -29,7 +29,9 @@
  * one action is a sequence: step in, push off, paddle (or row) across, run ashore, step
  * out — and the boat stays on the bank it was taken to, so it can take you back. While it
  * runs the visitor is IN the boat: `holdVisitor(walker)`, called by main.js after the walk
- * step, puts the eye on the seat every frame; the visitor may look round freely. The boat
+ * step, puts the eye on the seat every frame; the visitor may look round freely, and once off the
+ * bank V (`cycleView`, the controller's Y) steps the camera from the seat to behind and above to
+ * overhead and round (T-4118, drive-view.js; back on the seat to step out). The boat
  * rides the 1812 water plane (Z = 0) at its own draft, rolls a little with each stroke,
  * and the paddle (or the oars) work at the side where a visitor sees them.
  *
@@ -45,6 +47,7 @@ import { enuToWorld } from './terrain.js';
 import { bearingToYaw } from './angles.js';
 import { loadedSubstrate } from './wall-relief.js';
 import { campSheet } from './camp-surfaces.js';
+import { createDriveView } from './drive-view.js';
 
 const DEG = Math.PI / 180;
 /** The 1812 water surface (the heightfield's zero). */
@@ -1191,6 +1194,15 @@ export async function createCrossings({
 
   /** The eye's place while a step runs (null: the walker has it). */
   let eye = null;     // { e, n, y, yaw? }
+  // T-4118 (Kevin, 2026-12-09: "anything you can get on and ride"): afloat, the view from the seat,
+  // from behind and above, or from overhead. `afloat` while the boat is off the bank with the
+  // visitor sat in it (pushing off, across, running ashore).
+  const view = createDriveView();
+  let afloat = false, levelOut = false;
+  out.cycleView = () => (ride && eye && afloat ? view.cycle() : null);
+  Object.defineProperty(out, 'view', { get: () => view.view, enumerable: true });
+  /** True while the visitor sits in a crossing boat off the bank (the views can be stepped). */
+  Object.defineProperty(out, 'afloat', { get: () => !!(ride && eye && afloat), enumerable: true });
 
   /** T-3531: the whole crossing, stepping in to stepping out, in seconds. */
   out.crossingSeconds = (entry) => Math.max(8, entry.boat.crossing.seconds ?? (entry.boat.crossing.path_m / speed))
@@ -1214,7 +1226,9 @@ export async function createCrossings({
           label: 'Stepping in', seconds: STEP_S.in,
           run: (t) => {
             if (t === 0 && leftAt) settleLeft();
+            afloat = false;
             if (t === 0 && !ride) {
+              view.reset(); levelOut = false;
               start(entry, from, to);
               const v = visitorNow?.();
               ride.eyeFrom = v ? { e: v.e, n: v.n, y: v.y } : seatOf(entry, ride.pose);
@@ -1249,6 +1263,7 @@ export async function createCrossings({
             placeRide();
             workTools(entry, ride.tools, (t * 2) % 1, ride.side, t > 0.35, true);
             eye = { ...seatOf(entry, ride.pose), bearing: null };
+            afloat = true;
           },
         },
         {
@@ -1278,6 +1293,7 @@ export async function createCrossings({
             placeRide();
             workTools(entry, ride.tools, ph, ride.side, t < 0.985, true);
             eye = { ...seatOf(entry, ride.pose), bearing: null };
+            afloat = true;
           },
         },
         {
@@ -1290,12 +1306,16 @@ export async function createCrossings({
             placeRide();
             workTools(entry, ride.tools, 0, ride.side, false, true);
             eye = { ...seatOf(entry, ride.pose), bearing: null };
+            afloat = true;
           },
         },
         {
           label: 'Stepping out', seconds: STEP_S.out,
           run: (t) => {
             if (!ride) return;
+            // Out of the boat from her seat: a view from behind or above glides back to it.
+            if (view.view !== 'helm') levelOut = true;
+            afloat = false; view.toSeat();
             const seat = seatOf(entry, ride.pose);
             const groundY = terrain.surfaceHeight(standTo[0], standTo[1]);
             const f = smooth(t);
@@ -1604,16 +1624,24 @@ export async function createCrossings({
       const l = landing;
       landing = null;
       eye = null;
-      walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch / DEG });
+      // Out of the boat from a view behind or above, the visitor looks level again (T-4118).
+      walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: levelOut ? 0 : walker.state.pitch / DEG });
+      levelOut = false;
       return false;
     }
-    if (!ride || !eye) return false;
+    if (!ride || !eye) { if (!ride) { view.reset(); afloat = false; } return false; }
     const s = walker.state;
-    s.e = eye.e;
-    s.n = eye.n;
-    s.eyeY = eye.y;
-    s.groundY = eye.y - (WALK?.eyeHeight ?? 1.6);
-    s.altitude = 0;
+    // T-4118: the view picked, never under the bank or the water.
+    const floor = (e, n) => { const g = terrain.surfaceHeight(e, n); return Number.isFinite(g) ? Math.max(WATER_Y, g) : WATER_Y; };
+    const p = ride.pose;
+    const at = view.place(eye, { e: p.e, n: p.n, y: Math.max(WATER_Y, p.y ?? WATER_Y), bearing: p.bearing ?? 0, length: ride.entry.boat.hull.length_m },
+      { floor, pitch: s.pitch });
+    if (at.pitch !== null) s.pitch = at.pitch;
+    s.e = at.e;
+    s.n = at.n;
+    s.eyeY = at.y;
+    s.groundY = at.y - (WALK?.eyeHeight ?? 1.6);
+    s.altitude = at.above;
     s.stepEase = 0;
     s.bob = 0;
     if (eye.bearing !== null && eye.bearing !== undefined) s.yaw = bearingToYaw(eye.bearing);

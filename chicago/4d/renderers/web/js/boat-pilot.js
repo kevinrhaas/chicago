@@ -22,6 +22,7 @@
  * dry ground or deck, or, out on the lake, has a boat row them in.
  */
 import { bearingToYaw } from './angles.js';
+import { createDriveView } from './drive-view.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -113,23 +114,31 @@ export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [],
  * @param {object} o
  *   nav () => the scene's navigation rules · ground (e, n) => bed height · hulls () => every
  *   hull on the water · standable (e, n) => true where the visitor can be put down · onBoard
- *   (craft, aboard) · say (text)
+ *   (craft, aboard) · say (text) · reducedMotion () => true when a change of view is not glided (Settings › Look › Motion when not given)
  */
-export function createBoatPilot({ nav = () => null, ground, hulls = () => [], standable = () => false, onBoard = () => {}, say = () => {} } = {}) {
+export function createBoatPilot({ nav = () => null, ground, hulls = () => [], standable = () => false, onBoard = () => {}, say = () => {},
+  reducedMotion } = {}) {
   let craft = null, cruise = 0, astern = false, rudder = 0, speed = 0, blocked = null, lastBearing = null;
   let landing = null;
+  // T-4118: from the helm, from behind and above, or from overhead (drive-view.js); V steps through them.
+  const eye = createDriveView({ reducedMotion });
   const pilot = {
     get active() { return !!craft; },
     get craft() { return craft; },
     get speed() { return speed; },
     get blocked() { return blocked; },
     get cruise() { return cruise; },
+    /** T-4118: the view at the helm: 'helm', 'chase' or 'overhead'. */
+    get view() { return eye.view; },
+    /** T-4118: the next view (V, the bar's view key); null when no boat is held. */
+    cycleView() { return craft ? eye.cycle() : null; },
 
     /** Aboard and at the helm. False if a boat is already held. */
     take(c) {
       if (craft || !c) return false;
       craft = c;
       cruise = 0; astern = false; rudder = 0; speed = 0; blocked = null; lastBearing = null;
+      eye.reset();
       try { c.begin(); } catch { /* the layer keeps the boat as it was */ }
       onBoard(c, true);
       return true;
@@ -191,18 +200,22 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
       if (!s) return false;
       if (landing && !craft) {
         const l = landing; landing = null;
-        walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: s.pitch / DEG });
+        walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: l.level ? 0 : s.pitch / DEG });
         return false;
       }
       if (!craft) return false;
       if (s.flying) { pilot.leave({ land: false }); return false; }
       const p = craft.pose, h = craft.helm ?? { x: 0, y: 1.6, z: 0 };
       const b = p.bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
-      const e = p.e + fe * h.x + fn * h.z, n = p.n + fn * h.x - fe * h.z;
-      const y = (p.y ?? 0) + h.y;
+      const water = p.y ?? 0;
+      const seat = { e: p.e + fe * h.x + fn * h.z, n: p.n + fn * h.x - fe * h.z, y: water + h.y };
+      // T-4118: the view picked (the helm's, behind, overhead), never below the bank or the water.
+      const floor = (fe2, fn2) => { const g = ground?.(fe2, fn2); return Number.isFinite(g) ? Math.max(water, g) : water; };
+      const { e, n, y, pitch, above } = eye.place(seat, { e: p.e, n: p.n, y: water, bearing: p.bearing, length: craft.length }, { floor, pitch: s.pitch });
       s.e = e; s.n = n; s.eyeY = y;
+      if (pitch !== null) s.pitch = pitch;
       s.groundY = y - (WALK?.eyeHeight ?? 1.6);
-      s.altitude = 0; s.stepEase = 0; s.bob = 0;
+      s.altitude = above; s.stepEase = 0; s.bob = 0;
       // Taking the helm, the visitor faces her bow; after that the view turns with her.
       s.yaw = bearingToYaw(lastBearing === null ? p.bearing : (walker.bearingDeg + turn(lastBearing, p.bearing) + 360) % 360);
       lastBearing = p.bearing;
@@ -236,9 +249,11 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
         to = near(c.beam / 2 + 0.8, reach + c.length / 2, 1, 36);
         if (!to) { to = near(reach + c.length / 2, 1600, 8, 48); far = !!to; }
         if (!to) { say('No shore to put you on'); return null; }
-        landing = { e: to.e, n: to.n };
+        // Ashore from the view behind or overhead, the visitor looks level again (T-4118).
+        landing = { e: to.e, n: to.n, level: eye.view !== 'helm' };
       }
       craft = null; speed = 0; cruise = 0; rudder = 0; blocked = null; lastBearing = null;
+      eye.reset();
       try { c.end(); } catch { /* the layer takes her back as she lies */ }
       onBoard(c, false);
       const words = far ? 'A boat rows you ashore' : 'Ashore';

@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+// T-4118 (Kevin's testing notes, 2026-12-09): the Pack, a Navigator app (SCR 47) of things picked
+// up in town and used. This proves:
+//   1. every item rests on what the project holds: its source in data/sources, its posted paper
+//      in data/readables (a newspaper, at its own office), its trade a located firm in the 1871
+//      directory catalogue; and every item has its words, with no item in a year without them;
+//   2. the store: arrival hands over the year's map once, items persist per year, Leave it;
+//   3. offersAt: a Take row only near the paper's sheet or a listed shop of the trade, nearest
+//      first, none for an item already held;
+//   4. the screen on a fake page: each Use does what it says (the Map, Go to's Businesses, the
+//      reader card, the 1871 paper's honest reading), Leave it, Still to find; and its manifest.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fakeDoc, mem } from './fake_nav_dom.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WEB = path.join(ROOT, 'renderers', 'web');
+const DATA = path.join(ROOT, 'data');
+const json = (p) => JSON.parse(fs.readFileSync(path.join(DATA, p), 'utf8'));
+const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+{
+  const src = code(fs.readFileSync(path.join(WEB, 'js/pack-items.js'), 'utf8'));
+  const imports = [...src.matchAll(/^\s*import\b[^;]*?['"]([^'"]+)['"]/gm)].map((m) => m[1]).sort();
+  assert.deepEqual(imports, ['./strings/index.js', './strings/pack.js'], 'pack-items.js imports only its words');
+  assert.equal(src.match(/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\b|\bimport\s*\(|\bhttps?:/), null, 'and names no network door');
+}
+globalThis.localStorage = mem();
+const P = await import('../renderers/web/js/pack-items.js');
+const { t } = await import('../renderers/web/js/strings/index.js');
+
+// ---- 1. what each item rests on.
+const catalog = json('context/1871/business_catalog.json').firms;
+for (const [id, it] of Object.entries(P.ITEMS)) {
+  if (it.source) assert.ok(fs.existsSync(path.join(DATA, 'sources', `${it.source}.json`)), `${id}: its source ${it.source} is in data/sources`);
+  if (it.readable) {
+    const r = json(`readables/${it.year}.json`).readables.find((x) => x.id === it.readable);
+    assert.ok(r, `${id}: its paper is a readable of ${it.year}`);
+    assert.equal(r.kind, 'newspaper', `${id}: a newspaper`);
+    assert.match(r.place.structure, /_office$/, `${id}: posted at its own office`);
+    assert.ok(Array.isArray(r.at_enu), `${id}: placed`);
+    assert.ok(fs.existsSync(path.join(DATA, 'sources', `${r.source_id}.json`)), `${id}: the paper's source is held`);
+  }
+  if (it.trade) {
+    assert.equal(it.year, '1871', `${id}: the shops are the 1871 directory's`);
+    const firms = catalog.filter((f) => it.trade.test(String(f.trade ?? '').trim()) && f.location_status === 'located');
+    assert.ok(firms.length >= 1, `${id}: at least one located firm of the trade is listed`);
+    assert.ok(firms.every((f) => f.source_id === 'edwards_chicago_directory_1871'), `${id}: each from Edwards' 1871`);
+  }
+  assert.ok(it.readable || it.trade || it.given === 'arrival', `${id}: it is had somewhere`);
+  const w = P.itemWords(id);
+  assert.ok(w.title && w.about && t(`pack.item.${id.replace(/-/g, '')}.where`), `${id}: its title, what it is, and where it is had`);
+  if (it.readable || it.trade) assert.ok(w.take, `${id}: its Take row's words`);
+  if (it.uses.includes('reading')) assert.ok(w.reading, `${id}: its reading`);
+  for (const use of it.uses) assert.ok(t(`pack.use.${use}`), `${id}: the ${use} key's words`);
+}
+assert.deepEqual(P.itemsOf('1812'), [], '1812 holds nothing yet');
+assert.deepEqual(P.itemsOf('1871'), ['paper-1871', 'directory-1871', 'map-1871']);
+assert.match(P.itemWords('paper-1871').reading, /none of this issue/, 'the 1871 paper says it holds none of the issue\'s words');
+assert.ok(catalog.some((f) => /^news depots?$/i.test(f.trade ?? '')), 'a news depot is in the 1871 directory');
+
+// ---- 2. the store.
+const storage = mem();
+const pack = P.createPack({ storage, day: () => '2026-12-10' });
+assert.deepEqual(pack.arrive('1871'), ['map-1871'], 'arrival hands over the city map');
+assert.deepEqual(pack.arrive('1871'), [], 'once');
+assert.deepEqual(pack.arrive('1812'), []);
+assert.equal(pack.add('directory-1871', 'H. A. Porter, 87 Clark'), true);
+assert.equal(pack.add('directory-1871', 'again'), false, 'one of each');
+assert.equal(pack.add('no-such-thing'), false);
+assert.deepEqual(pack.held('1871').map((h) => [h.id, h.from]), [['directory-1871', 'H. A. Porter, 87 Clark'], ['map-1871', 'Handed to you on arrival']]);
+assert.deepEqual(P.createPack({ storage }).held('1871').map((h) => h.id), ['directory-1871', 'map-1871'], 'kept in this browser');
+assert.equal(pack.drop('directory-1871'), true);
+assert.equal(pack.has('directory-1871'), false, 'Leave it');
+const broken = mem();
+broken.setItem(P.PACK_KEY, '{"version":1,"years":{"1871":{"map-1904":{"d":"2026-12-10","from":""}}}}');
+const bp = P.createPack({ storage: broken });
+assert.equal(bp.error, 'damaged', 'an item filed under the wrong year is a damaged copy');
+bp.arrive('1871');
+assert.match(broken.getItem(P.PACK_KEY), /map-1904/, 'left as it was');
+assert.equal(bp.has('map-1871'), true, 'this visit keeps its own');
+
+// ---- 3. what can be taken where.
+const readables = json('readables/1835.json').readables;
+const american = readables.find((r) => r.id === 'american_1835_06_27');
+const [ae, an] = american.at_enu;
+let offers = P.offersAt({ year: '1835', e: ae + 2, n: an, readables });
+assert.deepEqual(offers.map((o) => [o.item, o.title, o.detail]), [['paper-american-1835', 'Take a copy of The Chicago American', 'The Chicago American’s office']], 'beside the American\'s sheet: its copy');
+assert.deepEqual(P.offersAt({ year: '1835', e: ae + 30, n: an, readables }), [], 'across the street: nothing');
+assert.deepEqual(P.offersAt({ year: '1835', e: ae + 2, n: an, readables, has: () => true }), [], 'held: no second copy');
+const shops = [
+  { label: 'H. A. Porter', e: 0, n: 0, directory: { trade: 'Booksellers and Stationers', address: '87 Clark' } },
+  { label: 'Cobb Brothers', e: 5, n: 0, directory: { trade: 'booksellers and stationers', address: '81 and 83 Lake' } },
+  { label: 'Tzschucke & Hansen', e: 1, n: 0, directory: { trade: 'bookbinders and paper box makers', address: '136 Lake' } },
+  { label: 'McNallv & Co.', mapE: 8, mapN: 0, directory: { trade: 'News Depots', address: '81 Dearborn' } },
+  { label: 'Blanchard Rufus', e: 40, n: 0, directory: { trade: 'map publisher', address: '144 Lake' } },
+];
+offers = P.offersAt({ year: '1871', e: 4, n: 0, businesses: shops });
+assert.deepEqual(offers.map((o) => [o.item, o.detail]), [['directory-1871', 'Cobb Brothers, 81 and 83 Lake'], ['paper-1871', 'McNallv & Co., 81 Dearborn']],
+  'the nearest bookseller\'s directory and the news depot\'s paper; a bookbinder sells neither, the map publisher is too far');
+assert.deepEqual(P.offersAt({ year: '1871', e: 38, n: 0, businesses: shops }).map((o) => o.item), ['map-1871'], 'at the map publisher\'s: a map');
+
+// ---- 4. the screen.
+const { createPackView, useItem } = await import('../renderers/web/js/apps/pack-view.js');
+const calls = [];
+const doc = fakeDoc();
+const chip = doc.createElement('button');
+chip.setAttribute('aria-pressed', 'false');
+chip.addEventListener('click', () => calls.push(['chip', 'business']));
+doc.querySelector = (sel) => (sel === '#welcome-kinds [data-kind="business"]' ? chip : null);
+const tribune = { id: 'tribune_1871_01_28_white_stockings', kind: 'newspaper', title: 'Grounds for the White Stockings' };
+const ctx = {
+  scene: { id: '1871' },
+  navigator: { select: (id) => { calls.push(['select', id]); return Promise.resolve(true); } },
+  api: { readables: { list: [tribune], open: (r) => calls.push(['read', r.id]) } },
+};
+const store = P.createPack({ storage: mem(), day: () => '2026-12-10' });
+store.arrive('1871');
+store.add('directory-1871', 'H. A. Porter, 87 Clark');
+store.add('paper-1871', 'McNallv & Co., 81 Dearborn');
+const el = doc.createElement('section');
+el.ownerDocument = doc;
+const view = createPackView(el, ctx, { store });
+const cards = () => el.find((n) => n.className === 'pk-item');
+assert.deepEqual(cards().map((c) => c.dataset.item), ['paper-1871', 'directory-1871', 'map-1871'], 'each thing held, in the catalogue\'s order');
+assert.ok(el.text().includes('Got 10 December 2026 · H. A. Porter, 87 Clark'), 'when and where it was got');
+const key = (item, words) => cards().find((c) => c.dataset.item === item).find((n) => n.tag === 'button' && n.textContent === words)[0];
+key('map-1871', 'Open the Map').click();
+key('directory-1871', 'Find a business').click();
+await new Promise((r) => setTimeout(r, 0));
+assert.deepEqual(calls.splice(0), [['select', 'map'], ['select', 'goto'], ['chip', 'business']], 'the map opens the Map; the directory, Go to on Businesses');
+key('paper-1871', 'Read it').click();
+assert.ok(el.text().includes('The project holds none of this issue’s words'), 'the 1871 paper reads honestly');
+key('paper-1871', 'Read the Tribune item posted in town').click();
+assert.deepEqual(calls.splice(0), [['read', tribune.id]], 'and offers the Tribune item the town holds');
+key('directory-1871', 'Leave it').click();
+assert.equal(store.has('directory-1871'), false, 'Leave it puts it back');
+const left = el.find((n) => n.className === 'pk-left-item').map((li) => li.dataset.item);
+assert.deepEqual(left, ['directory-1871'], 'and it is on Still to find again');
+assert.ok(el.text().includes('Left behind.'), 'and says so');
+// 1835's paper is read in its reader card; in another year it is not here.
+const s35 = P.createPack({ storage: mem() });
+s35.add('paper-american-1835', 'The Chicago American’s office');
+assert.equal(useItem('paper-american-1835', 'read', { api: { readables: { list: [], open: () => {} } } }), false, 'not in this town: not read');
+assert.equal(useItem('paper-american-1835', 'read', { api: { readables: { list: [{ id: 'american_1835_06_27' }], open: (r) => calls.push(['read', r.id]) } } }), true);
+assert.deepEqual(calls.splice(0), [['read', 'american_1835_06_27']]);
+const v1812 = createPackView(doc.createElement('section'), { scene: { id: '1812' } }, { store: s35 });
+assert.ok(v1812.el.text().includes('Nothing to collect in 1812 yet.'), '1812 says so');
+view.destroy(); v1812.destroy();
+
+const { APPS } = await import('../renderers/web/js/apps/index.js');
+const app = APPS.find((a) => a.id === 'pack');
+assert.deepEqual([app.label, app.code, app.order], ['Pack', 'SCR 47 · PACK', 47]);
+assert.equal(typeof (await app.load()).mount, 'function', 'loaded the first time it opens');
+console.log('PACK PASS — every item rests on a held record, taken only beside its seller or sheet, each Use does what it says');
