@@ -767,7 +767,7 @@ function playBody(u, d, own, style) {
     const up = { ankle: [kneeX + d.thigh * 0.85, ANKLE_Y], foot: 0 };
     const frontKnee = kneeOf(hip, up.ankle, d);
     const thighOn = [kneeX, KNEE_Y];
-    body = { tip: lerp(14, 62, lean), hip, lean: lerp(-4, -10, lean), look: lerp(-26, -44, lean), spread: 7, a: down, b: up,
+    body = { tip: lerp(14, 44, lean), hip, lean: lerp(-4, -8, lean), look: lerp(-26, -12, lean), spread: 7, a: down, b: up,
       hands: {
         // Watching: the shooting hand on the thigh of the knee that is down; leant in, its knuckle down.
         a: H(mix([lerp(thighOn[0], hip[0], 0.45) + 0.05, lerp(thighOn[1], hip[1], 0.45) + 0.04, 0.12], shot, smooth(Math.min(1, lean * 2))), [0.6, 0.4, -0.3]),
@@ -780,7 +780,7 @@ function playBody(u, d, own, style) {
     const hip = hipOn(lerp(46, 12, lean));
     const a = backAnkle(), b = backAnkle(0.012);
     const onThigh = (out) => [lerp(kneeX, hip[0], 0.4) + 0.04, lerp(KNEE_Y, hip[1], 0.4) + 0.05, out];
-    body = { tip: lerp(8, 66, lean), hip, lean: lerp(-2, -8, lean), look: lerp(-24, -46, lean), spread: 9, a, b,
+    body = { tip: lerp(8, 48, lean), hip, lean: lerp(-2, -6, lean), look: lerp(-24, -14, lean), spread: 9, a, b,
       hands: {
         a: H(mix(onThigh(0.11), shot, smooth(lean)), [0.6, 0.4, -0.3]),
         b: H(mix(onThigh(0.11), [edge * 0.7, 0.03, 0.2], smooth(lean)), [0.6, 0.4, -0.3]),
