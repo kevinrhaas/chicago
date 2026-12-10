@@ -5215,6 +5215,15 @@ step "1871 frontage evidence resolves to the cited listings and sources (T-3990)
 # names them, each on a listed face, every source resolving.
 step "1871 block names are their listings' and stand on listed faces" \
   python3 -I tools/build_1871_block_names.py --check
+# T-4120 (Kevin's testing notes, 2026-12-09: many signs just "Saloon"): the fronts the directory
+# firms leave unnamed take a proprietor from Edwards' 1871 classified list where the occupancy
+# found one at that building, each with its page and line, rebuilt byte for byte from the inputs.
+step "1871 storefront names are classified listings with page and line, reproduced from their inputs (T-4120)" \
+  python3 -I tools/build_1871_storefront_names.py --check
+selftest "1871 storefront names refuse a misread, an agent's line and a lower-case name (T-4120)" \
+  python3 -I tools/build_1871_storefront_names.py --self-test
+step "1871 shop boards near the eye are lettered sharp, hide their atlas copy, and give it back (T-4120)" \
+  node tools/test_sign_closeups_1871.mjs
 
 # T-4007. Every 1871 shop, business block and works carries a use: the business Edwards' 1871
 # classified directory lists at its number, or an estimated trade from its street's listings.

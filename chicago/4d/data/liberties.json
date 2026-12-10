@@ -84137,7 +84137,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-12-10",
       "fields": [
         {
           "label": "Decision",
@@ -84166,6 +84166,10 @@
         {
           "label": "Recorded",
           "text": "2026-11-27 (T-3803)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-10 (T-4120, Kevin's testing notes of 2026-12-09: too many signs read only \"Saloon\"; a \"baking powder\" store). A front no directory firm stands on now takes, where the 1871 occupancy (T-4007) found a classified listing at that building's number, that listing's proprietor and trade (`tools/build_1871_storefront_names.py`, `data/context/1871/storefront_names.json`, page and line on the card; the building is inferred from its street's numbering, as above), and the classified listings on a directory face's number span that no firm sign carried are set on the face's free numbers the same way. A front with no listing keeps a trade word, now in the varied wording of the period's signs (\"SAMPLE ROOM\", \"LAGER BEER SALOON\", \"WINES, LIQUORS & CIGARS\"; reconstructed). A few classified headings too narrow to be a shop's sign by themselves are lettered as the trade that sold them (\"Baking Powder\" as GROCERIES & PROVISIONS, \"Neck Ties\" as GENTS' FURNISHING GOODS); hotels and banks are never lettered without a name. Each board's weathering (its age, frame, board ends, sanded ground, chips and streaks) is reconstructed, seeded per board; the boards near the eye are lettered again at the screen's resolution with the same lettering."
         }
       ],
       "work_refs": [

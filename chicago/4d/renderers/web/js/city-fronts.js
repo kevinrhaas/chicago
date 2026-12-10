@@ -651,7 +651,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         const name = `sign${sg.page}`, b = buf(name), v0 = b.vertices;
         emit();
         if (b.vertices <= v0) return;
-        (cell.signRanges[name] ??= []).push({ row:r, kind:sg.landmark ? 'landmark' : sg.kind, v0, v1:b.vertices-1 });
+        (cell.signRanges[name] ??= []).push({ row:r, kind:sg.landmark ? 'landmark' : sg.kind, v0, v1:b.vertices-1, sign:sg });
         if (!renderedKinds.has(r.id)) renderedKinds.set(r.id,new Set());
         renderedKinds.get(r.id).add(sg.kind);
       };

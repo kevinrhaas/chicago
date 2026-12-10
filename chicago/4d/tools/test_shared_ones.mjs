@@ -36,7 +36,7 @@ assert.notEqual(new Float32Array(3).fill(1).buffer, c.array.buffer);
 // of 1s handed to Float32BufferAttribute is COPIED by three, so it is held as text too.
 const js = new URL('../renderers/web/js/', import.meta.url);
 const builders = ['landmarks.js', 'city-context.js', 'city-fronts.js', 'river-front-1871.js',
-  'viaduct-1871.js', 'street-surfaces-1871.js'];
+  'viaduct-1871.js', 'street-surfaces-1871.js', 'sign-closeups-1871.js'];
 const own = /setAttribute\(\s*'_confidence'\s*,\s*new THREE\.(Float32)?BufferAttribute\(\s*new Float32Array\([^)]*\)\.fill\(1\)/;
 let sites = 0;
 for (const file of builders) {
