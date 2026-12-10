@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_064",
  "scene": "1871",
- "name": "The Tieman household at 316 Wabash av.",
+ "name": "The Hoffman household at 53 Congress",
  "head": "hh_1871_south_wabash_064_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_wabash_0209_046",
+   "place_or_structure_id": "context1871_core_0053_001_s_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles H. Tieman at 316 Wabash av. (p. 889); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Louis Hoffman at 53 Congress (p. 437); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 889",
-   "claim": "The head of the household as the alphabetical directory prints them: Tieman Charles H., clerk Whitney Bros. <fc Yundt, r. 316 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 437",
+   "claim": "The head of the household as the alphabetical directory prints them: Hoffman Louis, laborer E. M. 11 rich, r. 53 Congress. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_064_1",
-   "name": "Charles H. Tieman",
+   "name": "Louis Hoffman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 889."
+    "note": "As Edwards' 1871 directory prints the calling, p. 437."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 889: printed 'Tieman Charles H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 437: printed 'Hoffman Louis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 889)",
+     "value": "As Edwards' 1871 directory prints it (p. 437)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "316 Wabash av.",
+     "value": "53 Congress",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Whitney Bros. & Yundt, 244 Wabash av.",
-     "grade": "inferred"
+     "value": "A lumber yard",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 889",
-     "claim": "Tieman Charles H., clerk Whitney Bros. <fc Yundt, r. 316 Wabash av."
+     "locator": "p. 437",
+     "claim": "Hoffman Louis, laborer E. M. 11 rich, r. 53 Congress"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles H. Tieman, clerk, living at 316 Wabash av. (p. 889). He was born about 1845 in New Hampshire and came to Chicago about 1856. He works as a clerk, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at Whitney Bros. & Yundt, 244 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Louis Hoffman, laborer, living at 53 Congress (p. 437). He was born about 1845 in New Hampshire and came to Chicago about 1856. He works as a laborer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_064_2",
-   "name": "Caroline Tieman",
+   "name": "Caroline Hoffman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in New Hampshire and came to Chicago about 1856. She keeps house for her husband Charles and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1847 in New Hampshire and came to Chicago about 1856. She keeps house for her husband Louis and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_064_3",
-   "name": "Francis Tieman",
+   "name": "Francis Hoffman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_south_wabash_064_4",
-   "name": "Frederick Tieman",
+   "name": "Frederick Hoffman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_south_wabash_064_5",
-   "name": "Emily Tieman",
+   "name": "Emily Hoffman",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

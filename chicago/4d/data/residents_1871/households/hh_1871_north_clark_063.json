@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_063",
  "scene": "1871",
- "name": "The Baxter household at 203 Ontario",
+ "name": "The Hosmer household at 218 N. Dearborn",
  "head": "hh_1871_north_clark_063_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0157_010_n_07",
+   "place_or_structure_id": "context1871_core_0135_009_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew J. Baxter at 203 Ontario (p. 107); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles B. Hosmer at 218 N. Dearborn (p. 447); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 107",
-   "claim": "The head of the household as the alphabetical directory prints them: Baxter Andrew J., physician, 121 Clark, r. 203 Ontario. The rest of the household is reconstructed."
+   "locator": "p. 447",
+   "claim": "The head of the household as the alphabetical directory prints them: Hosmer Charles B., lawyer, 118 Randolph, r. 218 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_063_1",
-   "name": "Andrew J. Baxter",
+   "name": "Charles B. Hosmer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "physician",
+    "value": "lawyer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 107."
+    "note": "As Edwards' 1871 directory prints the calling, p. 447."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 107: printed 'Baxter Andrew J.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 447: printed 'Hosmer Charles B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 107)",
+     "value": "As Edwards' 1871 directory prints it (p. 447)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "203 Ontario",
+     "value": "218 N. Dearborn",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Physician",
+     "value": "Lawyer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "121 Clark",
+     "value": "118 Randolph",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 107",
-     "claim": "Baxter Andrew J., physician, 121 Clark, r. 203 Ontario"
+     "locator": "p. 447",
+     "claim": "Hosmer Charles B., lawyer, 118 Randolph, r. 218 N. Dearborn"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew J. Baxter, physician, living at 203 Ontario (p. 107). He was born about 1840 in Baden and came to Chicago about 1859. He works as a physician, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at 121 Clark (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles B. Hosmer, lawyer, living at 218 N. Dearborn (p. 447). He was born about 1840 in Baden and came to Chicago about 1859. He works as a lawyer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at 118 Randolph (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_063_2",
-   "name": "Caroline Baxter",
+   "name": "Caroline Hosmer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Baden and came to Chicago about 1859. She keeps house for her husband Andrew and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Randolph Street and along the street. The family's church is St. Michael's."
+     "She was born about 1843 in Baden and came to Chicago about 1859. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Randolph Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_063_3",
-   "name": "Elisabeth Baxter",
+   "name": "Elisabeth Hosmer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_063_4",
-   "name": "Christina Baxter",
+   "name": "Christina Hosmer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_north_clark_063_5",
-   "name": "Dorothea Baxter",
+   "name": "Dorothea Hosmer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -513,7 +513,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in County Tipperary, Ireland. She is the hired girl of the Baxter household, living in, and has Sunday afternoons to herself."
+     "She was born about 1855 in County Tipperary, Ireland. She is the hired girl of the Hosmer household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

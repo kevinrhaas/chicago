@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_020",
  "scene": "1871",
- "name": "The Pringle household at 97 14th",
+ "name": "The Jones household at 113 14th",
  "head": "hh_1871_twelfth_street_020_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0076_020_s_05",
+   "place_or_structure_id": "context1871_curve_0114_l_046",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John D. Pringle at 97 14th (p. 730); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Jones at 113 14th (p. 482); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 730",
-   "claim": "The head of the household as the alphabetical directory prints them: Pringle John D., oirpenter, r. 97 14th. The rest of the household is reconstructed."
+   "locator": "p. 482",
+   "claim": "The head of the household as the alphabetical directory prints them: Jones Thomas, ropemkr, r. 113 14th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_020_1",
-   "name": "John D. Pringle",
+   "name": "Thomas Jones",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 730: printed 'Pringle John D.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 482: printed 'Jones Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 730)",
+     "value": "As Edwards' 1871 directory prints it (p. 482)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "97 14th",
+     "value": "113 14th",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 730",
-     "claim": "Pringle John D., oirpenter, r. 97 14th"
+     "locator": "p. 482",
+     "claim": "Jones Thomas, ropemkr, r. 113 14th"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John D. Pringle living at 97 14th (p. 730). He was born about 1822 in Illinois. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Jones living at 113 14th (p. 482). He was born about 1822 in Illinois. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_020_2",
-   "name": "Jane Pringle",
+   "name": "Jane Jones",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Illinois. She keeps house for her husband John and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
+     "She was born about 1822 in Illinois. She keeps house for her husband Thomas and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_020_3",
-   "name": "Anna Pringle",
+   "name": "Anna Jones",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

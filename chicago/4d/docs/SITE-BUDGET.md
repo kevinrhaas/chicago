@@ -1790,3 +1790,14 @@ haircuts in the character creator, T-4052's walking-key fix), `dev`'s published 
 
 The allowance moves to **748 MiB**: 748 + 138.5 = 886.5 MiB, 67 MiB under the deploy's
 1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 23. Today's streets under the whole 1871 city, 748 -> 750 MiB (T-4117, 2026-12-10)
+
+The owner's 9 December testing found "no street here today" at State and Thirtieth and by the
+old University: today's street centre lines (`data/modern/streets.json`, T-2741) stopped at
+Twenty-sixth Street and Ashland. T-4117 widens them to the whole 1871 city's extent, which adds
+about 0.63 MiB; with the redrawn 1871 streets, lots and households the PR adds about 0.85 MiB, and
+the merged tree read 748.12 MiB against 748 (dev about 747.3 by itself).
+
+The allowance moves to **750 MiB**: 750 + 138.5 = 888.5 MiB, 65 MiB under the deploy's
+1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.

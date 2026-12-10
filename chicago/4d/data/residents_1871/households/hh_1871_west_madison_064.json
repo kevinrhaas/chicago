@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_064",
  "scene": "1871",
- "name": "The Pregler household at 142 S. Jefferson",
+ "name": "The Miller household at rear 28 W. Madison",
  "head": "hh_1871_west_madison_064_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_035_s_03",
+   "place_or_structure_id": "context1871_core_0229_003_s_r07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Anton Pregler at 142 S. Jefferson (p. 728); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Ernest Miller at rear 28 W. Madison (p. 629); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 728",
-   "claim": "The head of the household as the alphabetical directory prints them: Pregler Anton, pilverlayer, Charles P. Coggeshall, r. 142 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 629",
+   "claim": "The head of the household as the alphabetical directory prints them: Miller Ernest, cigarinkr, r. rear 28 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_064_1",
-   "name": "Anton Pregler",
+   "name": "Ernest Miller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 728: printed 'Pregler Anton', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 629: printed 'Miller Ernest', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 728)",
+     "value": "As Edwards' 1871 directory prints it (p. 629)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "142 S. Jefferson",
+     "value": "rear 28 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 728",
-     "claim": "Pregler Anton, pilverlayer, Charles P. Coggeshall, r. 142 S. Jefferson"
+     "locator": "p. 629",
+     "claim": "Miller Ernest, cigarinkr, r. rear 28 W. Madison"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Anton Pregler living at 142 S. Jefferson (p. 728). He was born about 1823 in Hesse and came to Chicago about 1862. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Ernest Miller living at rear 28 W. Madison (p. 629). He was born about 1823 in Hesse and came to Chicago about 1862. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_064_2",
-   "name": "Wilhelmina Pregler",
+   "name": "Wilhelmina Miller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in Hesse and came to Chicago about 1862. She keeps house for her husband Anton and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1828 in Hesse and came to Chicago about 1862. She keeps house for her husband Ernest and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_064_3",
-   "name": "Gottlieb Pregler",
+   "name": "Gottlieb Miller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_west_madison_064_4",
-   "name": "Magdalena Pregler",
+   "name": "Magdalena Miller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_west_madison_064_5",
-   "name": "Bertha Pregler",
+   "name": "Bertha Miller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

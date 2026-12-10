@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_114",
  "scene": "1871",
- "name": "The Hulse household at 193 Clark",
+ "name": "The Cole household at 100 Washington",
  "head": "hh_1871_state_madison_114_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_030_n_r01",
+   "place_or_structure_id": "context1871_core_0210_005_s_r06",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Hulse at 193 Clark (p. 455); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Cole at 100 Washington (p. 212); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 455",
-   "claim": "The head of the household as the alphabetical directory prints them: Hulse Edward, iirinter. Oakley & Son, r. 193 Clark. The rest of the household is reconstructed."
+   "locator": "p. 212",
+   "claim": "The head of the household as the alphabetical directory prints them: Cole William, janitor, Calhoun blk, r. 100 Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_114_1",
-   "name": "Edward Hulse",
+   "name": "William Cole",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +52,12 @@
     "high": 52,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "janitor",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 212."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -70,23 +76,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 455: printed 'Hulse Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 212: printed 'Cole William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 455)",
+     "value": "As Edwards' 1871 directory prints it (p. 212)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "193 Clark",
+     "value": "100 Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Janitor",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -107,8 +118,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 455",
-     "claim": "Hulse Edward, iirinter. Oakley & Son, r. 193 Clark"
+     "locator": "p. 212",
+     "claim": "Cole William, janitor, Calhoun blk, r. 100 Washington"
     }
    ],
    "history": {
@@ -117,13 +128,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Hulse living at 193 Clark (p. 455). He was born about 1819 in Massachusetts. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Cole, janitor, living at 100 Washington (p. 212). He was born about 1819 in Massachusetts. He works as a janitor, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_114_2",
-   "name": "Louisa Hulse",
+   "name": "Louisa Cole",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +202,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1819 in Massachusetts. She keeps house for her husband Edward and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1819 in Massachusetts. She keeps house for her husband William and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_114_3",
-   "name": "James Hulse",
+   "name": "James Cole",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +292,7 @@
   },
   {
    "id": "hh_1871_state_madison_114_4",
-   "name": "Caroline Hulse",
+   "name": "Caroline Cole",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +361,7 @@
   },
   {
    "id": "hh_1871_state_madison_114_5",
-   "name": "John Hulse",
+   "name": "John Cole",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -424,6 +435,80 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1857 in Massachusetts. He lives at home and works as a clerk."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_state_madison_114_6",
+   "name": "Mary Cole",
+   "relationship": "daughter",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "13-13",
+    "low": 13,
+    "high": 13,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 13",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Massachusetts",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1858 in Massachusetts."
     ]
    }
   }

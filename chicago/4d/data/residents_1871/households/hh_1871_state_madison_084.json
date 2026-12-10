@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_084",
  "scene": "1871",
- "name": "The Oliver household at 152 State",
+ "name": "The Davis household at 122 State",
  "head": "hh_1871_state_madison_084_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_036_s_r00",
+   "place_or_structure_id": "context1871_core_0193_036_s_r07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Walter M. Oliver at 152 State (p. 689); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert D. Davis at 122 State (p. 250); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 689",
-   "claim": "The head of the household as the alphabetical directory prints them: Oliver Walter M., slasscuiter. R. B. Appleby, r. 152 State. The rest of the household is reconstructed."
+   "locator": "p. 250",
+   "claim": "The head of the household as the alphabetical directory prints them: Davis Robert D., salesman, Carson, Pirie & Co, r. 122 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_084_1",
-   "name": "Walter M. Oliver",
+   "name": "Robert D. Davis",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +52,12 @@
     "high": 57,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "salesman",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 250."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -70,23 +76,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 689: printed 'Oliver Walter M.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 250: printed 'Davis Robert D.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 689)",
+     "value": "As Edwards' 1871 directory prints it (p. 250)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "152 State",
+     "value": "122 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Salesman",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -105,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "R. B. Appleby, 109 Wabash av.",
+     "value": "Carson, Pirie & Co, 118 State",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 689",
-     "claim": "Oliver Walter M., slasscuiter. R. B. Appleby, r. 152 State"
+     "locator": "p. 250",
+     "claim": "Davis Robert D., salesman, Carson, Pirie & Co, r. 122 State"
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Walter M. Oliver living at 152 State (p. 689). He was born about 1814 in Ohio. On a working day he leaves home in the morning for work at R. B. Appleby, 109 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Robert D. Davis, salesman, living at 122 State (p. 250). He was born about 1814 in Ohio. He works as a salesman, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Carson, Pirie & Co, 118 State (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_084_2",
-   "name": "Emma Oliver",
+   "name": "Emma Davis",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Ohio. She keeps house for her husband Walter and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1816 in Ohio. She keeps house for her husband Robert and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_084_3",
-   "name": "Elizabeth Oliver",
+   "name": "Elizabeth Davis",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

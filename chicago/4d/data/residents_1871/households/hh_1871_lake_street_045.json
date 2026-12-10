@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_045",
  "scene": "1871",
- "name": "The Nagel household at 15 N. Clark",
+ "name": "The Klein household at 15 N. Clark",
  "head": "hh_1871_lake_street_045_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_000_s_r06",
+   "place_or_structure_id": "context1871_core_0133_000_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Nagel at 15 N. Clark (p. 658); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Klein at 15 N. Clark (p. 511); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 658",
-   "claim": "The head of the household as the alphabetical directory prints them: Nagel Frank, (Najrcl * Klein), r. 15 N. Clark. The rest of the household is reconstructed."
+   "locator": "p. 511",
+   "claim": "The head of the household as the alphabetical directory prints them: Klein Edward, (Nagel & Klein), r. 15 N. Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_045_1",
-   "name": "Frank Nagel",
+   "name": "Edward Klein",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,12 +75,12 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 658: printed 'Nagel Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 511: printed 'Klein Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 658)",
+     "value": "As Edwards' 1871 directory prints it (p. 511)",
      "grade": "attested"
     },
     {
@@ -90,7 +90,7 @@
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 658",
-     "claim": "Nagel Frank, (Najrcl * Klein), r. 15 N. Clark"
+     "locator": "p. 511",
+     "claim": "Klein Edward, (Nagel & Klein), r. 15 N. Clark"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Nagel living at 15 N. Clark (p. 658). He was born about 1836 in Westphalia and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 15 N. Carpenter. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Edward Klein living at 15 N. Clark (p. 511). He was born about 1836 in Westphalia and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 15 N. Carpenter. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_045_2",
-   "name": "Caroline Nagel",
+   "name": "Caroline Klein",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Westphalia and came to Chicago about 1858. She keeps house for her husband Frank and their family near Lake Street and the river. The family's church is St. Michael's."
+     "She was born about 1839 in Westphalia and came to Chicago about 1858. She keeps house for her husband Edward and their family near Lake Street and the river. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_045_3",
-   "name": "Jacob Nagel",
+   "name": "Jacob Klein",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_lake_street_045_4",
-   "name": "Friedrich Nagel",
+   "name": "Friedrich Klein",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -350,6 +350,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1861 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_lake_street_045_9",
+   "name": "Elizabeth Evans",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "24-24",
+    "low": 24,
+    "high": 24,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 24",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "the North of Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "British and Canadian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1847 in the North of Ireland. She is the hired girl of the Klein household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_shore_north_013",
  "scene": "1871",
- "name": "The Grow household at Indiana",
+ "name": "The Dailey household at 331 Indiana",
  "head": "hh_1871_lake_shore_north_013_1",
  "division": "lake_shore_north",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0099_006_s_08",
+   "place_or_structure_id": "context1871_core_0099_008_s_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Grow at Indiana (p. 379); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Dailey at 331 Indiana (p. 243); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 379",
-   "claim": "The head of the household as the alphabetical directory prints them: Grow William, clerk Lord, Smith & Co, r. Indiana. The rest of the household is reconstructed."
+   "locator": "p. 243",
+   "claim": "The head of the household as the alphabetical directory prints them: Dailey John, bookkeeper Nichols, Gibson &, Helmer, r. 331 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_shore_north_013_1",
-   "name": "William Grow",
+   "name": "John Dailey",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "bookkeeper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 379."
+    "note": "As Edwards' 1871 directory prints the calling, p. 243."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 379: printed 'Grow William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 243: printed 'Dailey John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 379)",
+     "value": "As Edwards' 1871 directory prints it (p. 243)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Indiana",
+     "value": "331 Indiana",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Bookkeeper",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Lord, Smith & Co, 86 Wabash av.",
+     "value": "Nichols, Gibson &, Helmer, 116 LaSalle",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 379",
-     "claim": "Grow William, clerk Lord, Smith & Co, r. Indiana"
+     "locator": "p. 243",
+     "claim": "Dailey John, bookkeeper Nichols, Gibson &, Helmer, r. 331 Indiana"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Grow, clerk, living at Indiana (p. 379). He was born about 1831 in Indiana and came to Chicago about 1866. He works as a clerk, and the household lives on the North Side near the lake shore. On a working day he leaves home in the morning for work at Lord, Smith & Co, 86 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Dailey, bookkeeper, living at 331 Indiana (p. 243). He was born about 1831 in Indiana and came to Chicago about 1866. He works as a bookkeeper, and the household lives on the North Side near the lake shore. On a working day he leaves home in the morning for work at Nichols, Gibson &, Helmer, 116 LaSalle (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_013_2",
-   "name": "Martha Grow",
+   "name": "Martha Dailey",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Indiana and came to Chicago about 1866. She keeps house for her husband William and their family on the North Side near the lake shore. The family's church is Second Presbyterian."
+     "She was born about 1832 in Indiana and came to Chicago about 1866. She keeps house for her husband John and their family on the North Side near the lake shore. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_013_3",
-   "name": "Albert Grow",
+   "name": "Albert Dailey",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

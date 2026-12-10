@@ -51,8 +51,21 @@ expect('a cross-street lot (renumbered in 1909) names no number', !g.at(onE16[0]
 expect('one street spelt two ways', sameStreet('South Prairie Avenue', 'S Prairie Ave') && !sameStreet('South Indiana Avenue', 'S Prairie Ave'), null);
 expect('another street keeps its own number', withLotNumber(m.at(...door), { number: '1616', street_2026: 'South Indiana Avenue' })?.address !== '1616 S Prairie Ave', null);
 
+// T-4117 (Kevin, 2026-12-09): 1871's Today line reaches State and Thirty-first and the old
+// University's Thirty-fifth Street, and an unnamed drawn street is said as one.
+expect('State and Thirty-first today', todayText(m.at(888, -5383)) === 'S State St & W 31st St', m.at(888, -5383));
+expect('Thirty-fifth Street by the old University today', /E 35th St$/.test(todayText(m.at(2050, -6150))), m.at(2050, -6150));
+const u = createWhere({ lines: [{ name: null, e0: 0, n0: 0, e1: 0, n1: 400 }, { name: 'Cottage Grove Avenue', e0: 200, n0: 0, e1: 200, n1: 400 }],
+  junctions: [[200, 0, 'Cottage Grove Avenue', 'Thirty-first Street']] });
+expect('an unnamed drawn street is a street', u.at(2, 380)?.place === 'an unnamed street, near Cottage Grove Avenue', u.at(2, 380));
+expect('near a crossing it says the crossing', u.at(1, 10)?.place === 'an unnamed street, near Cottage Grove Avenue and Thirty-first Street', u.at(1, 10));
+expect('on the named street its own name stands', u.at(201, 200)?.street === 'Cottage Grove Avenue' && !u.at(201, 200).unnamed, u.at(201, 200));
+expect('off every street there is none', u.at(100, 200) === null || u.at(100, 200).mode === 'near', u.at(100, 200));
+const far = createWhere({ lines: [{ name: null, e0: 0, n0: 0, e1: 0, n1: 400 }, { name: 'Halsted Street', e0: 2000, n0: 0, e1: 2000, n1: 400 }] });
+expect('with nothing named in reach, just an unnamed street', far.at(0, 200)?.place === 'an unnamed street', far.at(0, 200));
+
 if (fails.length) {
   for (const f of fails) console.log(`FAIL ${f}`);
   process.exit(1);
 }
-console.log(`MODERN STREETS PASS — ${doc.counts.segments} City segments; Prairie & 18th is a corner, 17xx/18xx S Prairie read off the block ranges with each side's parity, LaSalle spelt as signed, no street in the lake; 1904 context lines name a street past the grid; 1616 Prairie then and now off its traced lot, cross-street lots unnumbered`);
+console.log(`MODERN STREETS PASS — ${doc.counts.segments} City segments; Prairie & 18th is a corner, 17xx/18xx S Prairie read off the block ranges with each side's parity, LaSalle spelt as signed, no street in the lake; 1904 context lines name a street past the grid; 1616 Prairie then and now off its traced lot, cross-street lots unnumbered; 1871's Today reaches Thirty-fifth, an unnamed drawn street says so`);

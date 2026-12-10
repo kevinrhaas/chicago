@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_shore_north_015",
  "scene": "1871",
- "name": "The Raymond household at 305 Indiana",
+ "name": "The Hopkins household at 309 Illinois",
  "head": "hh_1871_lake_shore_north_015_1",
  "division": "lake_shore_north",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0099_006_n_03",
+   "place_or_structure_id": "context1871_core_0096_018_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Raymond at 305 Indiana (p. 741); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Hopkins at 309 Illinois (p. 444); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 741",
-   "claim": "The head of the household as the alphabetical directory prints them: Raymond Thomas, grainbuyer, r. 305 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 444",
+   "claim": "The head of the household as the alphabetical directory prints them: Hopkins William, delivery clerk T. C. Hoag, r. 309 Illinois. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_shore_north_015_1",
-   "name": "Thomas Raymond",
+   "name": "William Hopkins",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,7 +58,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 741: printed 'Raymond Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 444: printed 'Hopkins William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 741)",
+     "value": "As Edwards' 1871 directory prints it (p. 444)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "305 Indiana",
+     "value": "309 Illinois",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -102,13 +102,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "T. C. Hoag, 32 N. Clark",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 741",
-     "claim": "Raymond Thomas, grainbuyer, r. 305 Indiana"
+     "locator": "p. 444",
+     "claim": "Hopkins William, delivery clerk T. C. Hoag, r. 309 Illinois"
     }
    ],
    "history": {
@@ -117,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Raymond living at 305 Indiana (p. 741). He was born about 1817 in New York. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Hopkins living at 309 Illinois (p. 444). He was born about 1817 in New York. On a working day he leaves home in the morning for work at T. C. Hoag, 32 N. Clark (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_015_2",
-   "name": "Sarah Raymond",
+   "name": "Sarah Hopkins",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1818 in New York. She keeps house for her husband Thomas and their family on the North Side near the lake shore. The family's church is Second Presbyterian."
+     "She was born about 1818 in New York. She keeps house for her husband William and their family on the North Side near the lake shore. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_015_3",
-   "name": "Lucy Raymond",
+   "name": "Lucy Hopkins",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -266,7 +271,7 @@
   },
   {
    "id": "hh_1871_lake_shore_north_015_4",
-   "name": "Samuel Raymond",
+   "name": "Samuel Hopkins",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +355,7 @@
   },
   {
    "id": "hh_1871_lake_shore_north_015_5",
-   "name": "Anna Raymond",
+   "name": "Anna Hopkins",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

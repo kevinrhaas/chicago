@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1427,
+  "count": 1430,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -87056,7 +87056,7 @@
         },
         {
           "label": "Reconstructed",
-          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter. The garden rows, flower rows and bushes sway on the town's shared gust from a fixed foot, with the same reconstructed stalk flexibility as the 1835 and 1904 kitchen gardens; no source records how a particular plant moved."
+          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none; since, on the owner's 2026-12-09 *\"I like the hedges! And there should be more of them\"*, a hedge before about a quarter of the fine houses and a few of the comfortable ones, none along the river's working faces and never before a working family's cottage, turning back along the front garden's sides to the house front, and drawn near the eye as a clipped hedge's battered, round-shouldered, crowned shape rather than a box; no 1871 source names a hedged lot), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter. The garden rows, flower rows and bushes sway on the town's shared gust from a fixed foot, with the same reconstructed stalk flexibility as the 1835 and 1904 kitchen gardens; no source records how a particular plant moved."
         },
         {
           "label": "Left out",
@@ -87072,6 +87072,7 @@
         }
       ],
       "work_refs": [
+        "T-4117",
         "T-3930",
         "T-3895"
       ]
@@ -93943,6 +93944,96 @@
         "T-4085",
         "T-4086",
         "T-4055"
+      ]
+    },
+    {
+      "id": "L-1871-tree-walls-4117",
+      "title": "Street trees clear of the walls, and the tree's box drawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, standing on State Street between Harmon Court and Twelfth Street, saw \"trees breaking the building wall\" and trees intersecting the walkways. The reconstructed 1871 planting keeps its identities, spacing, age mix and species proxies, with two changes. First, every walk tree's trunk now stands at least 2.5 m from any wall: a context building, a landmark or a scene structure. A tree whose grown crown would reach a wall taller than its first limbs is planted smaller, so the crown clears the wall. The crown is taken as about 6.8 m across per unit of scale and its first limbs as about 8 m up, read off the grown elm's own proportions. No tree is planted below 0.45 of full size. Where even that does not fit, the tree moves along its walk, at most 4.2 m, as it does for a gate; otherwise the place stands empty. Second, the box each tree stands in is drawn near the eye: a low plank frame, about 3 ft square and 0.14 m high, round a square of dark earth cut in the walk, turned square to its file. The box's size comes from the planting's existing 0.9 m tree-box envelope. Its low form and finish are this project's, not a measured or pictured 1871 tree box: many period boxes were tall slatted guards, and no source here shows the ones on these streets."
+        },
+        {
+          "label": "Evidence",
+          "text": "in the core planting, 70 stems are dropped, 29 are shifted and 599 are planted smaller (median 0.65 of their size). That leaves 9,518 of 9,588. In the outer streets, 91 of 71,924 walk stems are dropped, 32 are shifted and 251 are planted smaller. At the owner's spot, the five trees before the ice company's depot and Henry Willets's works now clear their walls. No species, district density or source changes. The basis remains “The 1871 streetscape: fronts on the walk, lamps, telegraph poles, hitching posts, street trees and the Clark Street hack stand” and “The 1871 house streets beyond the business district planted with street trees, and the downtown fronts outside the stops given their name boards”."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated view or planting record of a block's trees and boxes could replace the general rule there."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-rail-swing-bridges-4117",
+      "title": "The railway bridges over the river swing for boats",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, steered a boat up the river into the North-Western's crossing at Kinzie Street and it passed through the railway deck. The 1871 Public Works report (p. 48) describes the city's street bridges as pivot bridges that swing for vessels; the railway decks drawn under “the 1871 railways laid track by track: their alignments, yards, decks, the Great Central Depot, the lake edge's crib wall and where each track ends” had no such behaviour. Each railway deck over water now swings on a centre pier for a boat you steer, as the street bridges do, and a closed bridge, street or railway, stops the boat instead of letting it pass through. A railway span stays shut while a train is within 220 m of it. The pivot, the span (the water's width plus 6 m, no more than 70 m), one bridge for a double track, the pier and the 220 m rule are this project's reconstruction, not a measured bridge."
+        },
+        {
+          "label": "Evidence",
+          "text": "six railway spans swing, the North-Western's at Kinzie Street (56 m) among them. Wikipedia's account of the Kinzie Street railroad bridge notes that an 1857 view appears to show a swing bridge there."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a railway company's record or a dated view of each crossing (the Palmatary 1857 view among them) could set its form, span and pier."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-streets-tracks-4117",
+      "title": "Horse-car tracks on drawn streets, fences off the tracks and carriageways",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, found fences across streets and tracks, a horse-car line running into a building, and a double track that met a single one untidily. Four changes follow. First, the Milwaukee Avenue cars now come up Canal Street from Lake Street and turn along Kinzie Street to the avenue. The 1870 map starts Milwaukee Avenue at Kinzie Street and draws the horse railway up Canal Street to it; before, the track cut straight across the blocks south of Kinzie. Second, Archer Road is drawn across the 250 m between its two drawn stretches south-west of Twenty-second Street, on the map's printed line, and State Street is carried south of Thirty-first Street to the city limit at Egan Avenue on today's line. The State Street cars still stop at Thirty-first Street, and the stable that stood across the end of their track is gone. State Street's line south of Thirty-first is not read from any source. Third, no lot fence, privy or other thing in a lot stands on a railway track (2.6 m each side of its centre), on a horse-car track (1.4 m), or out in a carriageway (more than 0.4 m inside its edge). Fourth, where a single line leaves the end of a double one, both tracks run on to it by a 12 m switch."
+        },
+        {
+          "label": "Evidence",
+          "text": "fences across railway tracks fell from 159 to 0, across horse-car tracks from 23 to 0, and across carriageways from 13 to 0. The horse-car tracks no longer cross any house."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the Chicago City and West Division companies' own track plans, or a dated view of a junction or a street south of Thirty-first, could replace these reconstructions where they speak."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
       ]
     },
     {

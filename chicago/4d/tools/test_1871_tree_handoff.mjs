@@ -56,12 +56,16 @@ const streetDoc=read('data/street_trees/1871.json');
 // the probe pair (.01951/.01952 are now .01977/.01978, same places).
 // T-4017: the Northwest Side's streets drawn from the 1870 map replace its lattice; its context
 // trees and street trees replant along the drawn walks: 3383 and 9588 (the probe pair unchanged).
-assert.equal(doc.trees.length,3383,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,9588,'the current street planting is preserved');
+// T-4117: a walk tree's trunk stands 2.5 m from every wall and its crown out of the walls above:
+// 70 stems too near a house front go, 9518 (the probe pair keep their places as .01962/.01963).
+// T-4117: Archer Road drawn across its gap and State Street past Thirty-first take three context
+// trees off the new carriageways: 3380.
+assert.equal(doc.trees.length,3380,'the current context planting is preserved');
+assert.equal(streetDoc.trees.length,9518,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.
-for (const [id,e,n] of [['tree.01977',301.1,811.53],['tree.01978',292.07,811.43]])
+for (const [id,e,n] of [['tree.01962',301.1,811.53],['tree.01963',292.07,811.43]])
   assert(streetDoc.trees.some(t=>t.id===id&&t.e===e&&t.n===n),'reassigned valid tree IDs must not be withdrawn');
 assert(!doc.trees.some(t=>t.id==='tree1871_8387'),'the old pumping-works tree is not reintroduced');
 const row=doc.trees.find(r=>r.id==='tree1871_9715');assert(row,'the current generic context probe remains in data');

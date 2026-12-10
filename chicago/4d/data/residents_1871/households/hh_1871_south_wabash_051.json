@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_051",
  "scene": "1871",
- "name": "The Bremner household at 103 W. Polk",
+ "name": "The Murphy household at 284 3d av.",
  "head": "hh_1871_south_wabash_051_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0200_l_053",
+   "place_or_structure_id": "context1871_core_0196_001_n_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Bridget Bremner at 103 W. Polk (p. 147); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Jane Murphy at 284 3d av. (p. 653); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 147",
-   "claim": "The head of the household as the alphabetical directory prints them: Bremner Bridget, widow of Jane, r. 103 W. Polk. The rest of the household is reconstructed."
+   "locator": "p. 653",
+   "claim": "The head of the household as the alphabetical directory prints them: Murphy Jane Mrs, no calling printed, r. 284 3d av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_051_1",
-   "name": "Bridget Bremner",
+   "name": "Mrs. Jane Murphy",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 49,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "widow",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 147."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 147: printed 'Bremner Bridget', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 653: printed 'Murphy Jane Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 147)",
+     "value": "As Edwards' 1871 directory prints it (p. 653)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "103 W. Polk",
+     "value": "284 3d av.",
      "grade": "attested"
     },
     {
@@ -100,9 +94,9 @@
      "grade": "reconstructed"
     },
     {
-     "label": "Calling",
-     "value": "Widow",
-     "grade": "attested"
+     "label": "Work",
+     "value": "Keeping house",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 147",
-     "claim": "Bremner Bridget, widow of Jane, r. 103 W. Polk"
+     "locator": "p. 653",
+     "claim": "Murphy Jane Mrs, no calling printed, r. 284 3d av."
     }
    ],
    "history": {
@@ -133,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Bridget Bremner, widow, living at 103 W. Polk (p. 147). She was born about 1822 in County Waterford, Ireland and came to Chicago about 1867. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Jane Murphy living at 284 3d av. (p. 653). She was born about 1822 in County Waterford, Ireland and came to Chicago about 1867. The family's church is Holy Family."
     ]
    }
   }

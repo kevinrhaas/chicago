@@ -1528,6 +1528,7 @@ export default {
  "The box is what the small map shows.": "El recuadro es lo que muestra el mapa pequeño.",
  "no streets yet": "aún no hay calles",
  "no street here": "aquí no hay calle",
+ "an unnamed street": "una calle sin nombre",
  "Where the model and the roof programme disagree": "Donde el modelo y el programa de techos no coinciden",
  "the 668-roof schedule against it.": "el programa de 668 techos frente a él.",
  "What must be true when the town is finished": "Lo que debe cumplirse cuando el pueblo esté terminado",

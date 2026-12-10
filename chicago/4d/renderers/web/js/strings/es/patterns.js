@@ -2,6 +2,10 @@
  * longest fixed text first, so a longer line is never taken by a shorter pattern inside it. */
 export default [
  [
+  "an unnamed street, near {v1}",
+  "una calle sin nombre, cerca de {v1}"
+ ],
+ [
   "The 1900 census lists them in this house on 1 June 1900, {v1}. The Blue Book, which places the family, never prints servants or young children, so the census is the nearest record that names them.{v2}",
   "El censo de 1900 los registra en esta casa el 1 de junio de 1900, {v1}. El Blue Book, que ubica a la familia, nunca anota a sirvientes ni a niños pequeños, así que el censo es el registro más cercano que los nombra.{v2}"
  ],

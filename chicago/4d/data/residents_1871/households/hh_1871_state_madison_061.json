@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_061",
  "scene": "1871",
- "name": "The Dresser household at 60 Jackson",
+ "name": "The Myer household at Benton",
  "head": "hh_1871_state_madison_061_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0100_002_n_r00",
+   "place_or_structure_id": "context1871_core_0042_000_s_r08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles A. Dresser at 60 Jackson (p. 276); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Myer at Benton (p. 657); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 276",
-   "claim": "The head of the household as the alphabetical directory prints them: Dresser Charles A., (C. A. Dresser <fc Co.), r. 60 Jackson. The rest of the household is reconstructed."
+   "locator": "p. 657",
+   "claim": "The head of the household as the alphabetical directory prints them: Myer Joseph, laborer, r. Benton. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_061_1",
-   "name": "Charles A. Dresser",
+   "name": "Joseph Myer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 43,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 657."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 276: printed 'Dresser Charles A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 657: printed 'Myer Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 276)",
+     "value": "As Edwards' 1871 directory prints it (p. 657)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "60 Jackson",
+     "value": "Benton",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 191 N. LaSalle",
+     "value": "The second Michigan Central freight house",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 276",
-     "claim": "Dresser Charles A., (C. A. Dresser <fc Co.), r. 60 Jackson"
+     "locator": "p. 657",
+     "claim": "Myer Joseph, laborer, r. Benton"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles A. Dresser living at 60 Jackson (p. 276). He was born about 1828 in Saxony and came to Chicago about 1865. On a working day he leaves home in the morning for work at an office at 191 N. LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Joseph Myer, laborer, living at Benton (p. 657). He was born about 1828 in Saxony and came to Chicago about 1865. He works as a laborer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at the second Michigan Central freight house. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_061_2",
-   "name": "Catharina Dresser",
+   "name": "Catharina Myer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Saxony and came to Chicago about 1865. She keeps house for her husband Charles and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is St. Michael's."
+     "She was born about 1831 in Saxony and came to Chicago about 1865. She keeps house for her husband Joseph and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_061_3",
-   "name": "Hermann Dresser",
+   "name": "Hermann Myer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +302,7 @@
   },
   {
    "id": "hh_1871_state_madison_061_4",
-   "name": "Friedrich Dresser",
+   "name": "Friedrich Myer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -375,7 +386,7 @@
   },
   {
    "id": "hh_1871_state_madison_061_5",
-   "name": "Franz Dresser",
+   "name": "Franz Myer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -444,6 +455,159 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1858 in Saxony and came to Chicago about 1865."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_state_madison_061_6",
+   "name": "Dorothea Myer",
+   "relationship": "daughter",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "12-12",
+    "low": 12,
+    "high": 12,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 12",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Saxony",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1859 in Saxony and came to Chicago about 1865."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_state_madison_061_10",
+   "name": "Carl Schneider",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "25-25",
+    "low": 25,
+    "high": 25,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "baker",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 25",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Saxony",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Baker",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1846 in Saxony. He boards with the Myer household and works as a baker."
     ]
    }
   }

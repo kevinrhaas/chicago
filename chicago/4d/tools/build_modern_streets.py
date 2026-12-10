@@ -62,7 +62,10 @@ SOURCE_URL = ("https://raw.githubusercontent.com/Chicago/osd-street-center-line/
 # inside it. Local metres. T-3896: north to Fullerton and west to the North Branch, so the
 # 1871 North Division's Today line names the street there too (the owner, 2026-11-29, on
 # North Clark Street: "no street here today").
-BOX = (-1800.0, -4000.0, 2300.0, 4400.0)
+# T-4117: and the whole 1871 city (data/context/1871.json `extent`, e -7300.., n -7100..), so
+# the Today line names today's street wherever the 1871 map draws one (the owner, 2026-12-09,
+# at State and Thirtieth and by the old University: "no street here today").
+BOX = (-7300.0, -7100.0, 2300.0, 4400.0)
 
 KEEP_CLASS = {"1", "2", "3", "4", "5"}
 DROP_STATUS = {"V", "P", "UC", "C"}

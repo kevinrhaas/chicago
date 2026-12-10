@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_044",
  "scene": "1871",
- "name": "Charles Eldred's lodging at 388 Michigan av.",
+ "name": "Thomas Hayden's lodging at Harrison",
  "head": "hh_1871_south_wabash_044_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0125_011_s_08",
+   "place_or_structure_id": "context1871_core_0087_001_s_02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Eldred at 388 Michigan av. (p. 293); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Hayden at Harrison (p. 412); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 293",
-   "claim": "The head of the household as the alphabetical directory prints them: Eldred Charles, clerk Elisha Eldred, r. 388 Michigan av.. The rest of the household is reconstructed."
+   "locator": "p. 412",
+   "claim": "The head of the household as the alphabetical directory prints them: Hayden Thomas, drayman, Bittenger & Bro, r. Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_044_1",
-   "name": "Charles Eldred",
+   "name": "Thomas Hayden",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "drayman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 293."
+    "note": "As Edwards' 1871 directory prints the calling, p. 412."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 293: printed 'Eldred Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 412: printed 'Hayden Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 293)",
+     "value": "As Edwards' 1871 directory prints it (p. 412)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "388 Michigan av.",
+     "value": "Harrison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Drayman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 108 Michigan",
+     "value": "A commission house's door on Lake Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 293",
-     "claim": "Eldred Charles, clerk Elisha Eldred, r. 388 Michigan av."
+     "locator": "p. 412",
+     "claim": "Hayden Thomas, drayman, Bittenger & Bro, r. Harrison"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Eldred, clerk, living at 388 Michigan av. (p. 293). He was born about 1844 in Ohio and came to Chicago about 1851. He works as a clerk, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a hardware and stove store at 108 Michigan. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Hayden, drayman, living at Harrison (p. 412). He was born about 1844 in Ohio and came to Chicago about 1851. He works as a drayman, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is Second Presbyterian."
     ]
    }
   }

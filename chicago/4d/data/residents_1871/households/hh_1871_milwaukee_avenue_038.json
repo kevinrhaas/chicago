@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_038",
  "scene": "1871",
- "name": "The Braun household at 10 4th",
+ "name": "The Berg household at 159 N. Union",
  "head": "hh_1871_milwaukee_avenue_038_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0465_000_s_04",
+   "place_or_structure_id": "context1871_core_0145_014_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Harry Braun at 10 4th (p. 145); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Walter A. Berg at 159 N. Union (p. 117); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 145",
-   "claim": "The head of the household as the alphabetical directory prints them: Braun Harry, sailor, r. 10 4th. The rest of the household is reconstructed."
+   "locator": "p. 117",
+   "claim": "The head of the household as the alphabetical directory prints them: Berg Walter A., tailor, r. 159 N. Union. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_038_1",
-   "name": "Harry Braun",
+   "name": "Walter A. Berg",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "sailor",
+    "value": "tailor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 145."
+    "note": "As Edwards' 1871 directory prints the calling, p. 117."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 145: printed 'Braun Harry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 117: printed 'Berg Walter A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 145)",
+     "value": "As Edwards' 1871 directory prints it (p. 117)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "10 4th",
+     "value": "159 N. Union",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Sailor",
+     "value": "Tailor",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A warehouse on South Water Street",
+     "value": "A smithy at 161 S. Desplaines",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 145",
-     "claim": "Braun Harry, sailor, r. 10 4th"
+     "locator": "p. 117",
+     "claim": "Berg Walter A., tailor, r. 159 N. Union"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Harry Braun, sailor, living at 10 4th (p. 145). He was born about 1824 in Mecklenburg and came to Chicago about 1864. He works as a sailor, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a warehouse on South Water Street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Walter A. Berg, tailor, living at 159 N. Union (p. 117). He was born about 1824 in Mecklenburg and came to Chicago about 1864. He works as a tailor, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a smithy at 161 S. Desplaines. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_038_2",
-   "name": "Elisabeth Braun",
+   "name": "Elisabeth Berg",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,76 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Mecklenburg and came to Chicago about 1864. She keeps house for her husband Harry and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is St. Michael's."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_milwaukee_avenue_038_3",
-   "name": "Margaretha Braun",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "17-17",
-    "low": 17,
-    "high": 17,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 17",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Mecklenburg",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1854 in Mecklenburg and came to Chicago about 1864."
+     "She was born about 1830 in Mecklenburg and came to Chicago about 1864. She keeps house for her husband Walter and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   }

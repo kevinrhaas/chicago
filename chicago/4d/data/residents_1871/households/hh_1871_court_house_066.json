@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_066",
  "scene": "1871",
- "name": "The Carpenter household at 204 Washington av.",
+ "name": "The Clark household at 161 Washington",
  "head": "hh_1871_court_house_066_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0210_008_s_r06",
+   "place_or_structure_id": "context1871_core_0210_007_n_r02",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Carpenter at 204 Washington av. (p. 184); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas F. Clark at 161 Washington (p. 203); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 184",
-   "claim": "The head of the household as the alphabetical directory prints them: Carpenter John, no calling printed, r. 204 Washington av.. The rest of the household is reconstructed."
+   "locator": "p. 203",
+   "claim": "The head of the household as the alphabetical directory prints them: Clark Thomas F., (Galiup, Clark & Co.), r. 161 Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_066_1",
-   "name": "John Carpenter",
+   "name": "Thomas F. Clark",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 184: printed 'Carpenter John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 203: printed 'Clark Thomas F.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 184)",
+     "value": "As Edwards' 1871 directory prints it (p. 203)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "204 Washington av.",
+     "value": "161 Washington",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "British and Canadian (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office at 17 N. Peoria",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 184",
-     "claim": "Carpenter John, no calling printed, r. 204 Washington av."
+     "locator": "p. 203",
+     "claim": "Clark Thomas F., (Galiup, Clark & Co.), r. 161 Washington"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Carpenter living at 204 Washington av. (p. 184). He was born about 1831 in Wales and came to Chicago about 1869. The family's church is St. James's."
+     "Edwards' 1871 directory prints Thomas F. Clark living at 161 Washington (p. 203). He was born about 1831 in Wales and came to Chicago about 1869. On a working day he leaves home in the morning for work at an office at 17 N. Peoria. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_066_2",
-   "name": "Elizabeth Carpenter",
+   "name": "Elizabeth Clark",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Wales and came to Chicago about 1869. She keeps house for her husband John and their family near the Court House square. The family's church is St. James's."
+     "She was born about 1832 in Wales and came to Chicago about 1869. She keeps house for her husband Thomas and their family near the Court House square. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_066_3",
-   "name": "Thomas Carpenter",
+   "name": "Thomas Clark",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +291,7 @@
   },
   {
    "id": "hh_1871_court_house_066_4",
-   "name": "Isabella Carpenter",
+   "name": "Isabella Clark",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

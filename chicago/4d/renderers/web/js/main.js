@@ -3703,6 +3703,8 @@ async function boot() {
     // are taken out past its quays and through its swing bridges, her hands aboard with her.
     city: () => api.contextCity ?? null,
     people: () => (api.humans ? { humans: api.humans, hands: (id) => api.fleetHands?.get(id) ?? [], decks: api.fleetDecks } : null),
+    // T-4117: the railways' river crossings swing for her too, and wait for their trains.
+    rail: () => (api.railway?.data ? { doc: api.railway.data, group: api.railway.group, trains: api.trains1871 } : null),
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);

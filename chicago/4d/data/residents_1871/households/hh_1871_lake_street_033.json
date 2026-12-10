@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_033",
  "scene": "1871",
- "name": "Charles B. Dalv's lodging at 1 State",
+ "name": "Edwin C. Dav's lodging at 50 Lake av.",
  "head": "hh_1871_lake_street_033_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0191_011_s_r00",
+   "place_or_structure_id": "context1871_core_0108_005_n_r08",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles B. Dalv at 1 State (p. 245); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edwin C. Dav at 50 Lake av. (p. 251); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 245",
-   "claim": "The head of the household as the alphabetical directory prints them: Dalv Charles B., civil engineer, L. S. & M. S. R. R, r. 1 State. The rest of the household is reconstructed."
+   "locator": "p. 251",
+   "claim": "The head of the household as the alphabetical directory prints them: Dav Edwin C, no calling printed, r. 50 Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_033_1",
-   "name": "Charles B. Dalv",
+   "name": "Edwin C. Dav",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 245: printed 'Dalv Charles B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 251: printed 'Dav Edwin C', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 245)",
+     "value": "As Edwards' 1871 directory prints it (p. 251)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "1 State",
+     "value": "50 Lake av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 245",
-     "claim": "Dalv Charles B., civil engineer, L. S. & M. S. R. R, r. 1 State"
+     "locator": "p. 251",
+     "claim": "Dav Edwin C, no calling printed, r. 50 Lake av."
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles B. Dalv living at 1 State (p. 245). He was born about 1838 in County Roscommon, Ireland and came to Chicago about 1856. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Edwin C. Dav living at 50 Lake av. (p. 251). He was born about 1838 in County Roscommon, Ireland and came to Chicago about 1856. The family's church is Holy Family."
     ]
    }
   }

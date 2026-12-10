@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_117",
  "scene": "1871",
- "name": "The Burroughs household at 161 Adams",
+ "name": "The Stewart household at 112 Adams",
  "head": "hh_1871_state_madison_117_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_022_n_r00",
+   "place_or_structure_id": "context1871_core_0040_021_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Mary Burroughs at 161 Adams (p. 170); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Annie V. Stewart at 112 Adams (p. 857); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 170",
-   "claim": "The head of the household as the alphabetical directory prints them: Burroughs Mary Mrs, no calling printed, r. 161 Adams. The rest of the household is reconstructed."
+   "locator": "p. 857",
+   "claim": "The head of the household as the alphabetical directory prints them: Stewart Annie. V., 174 4th av. St wart A. printer. Tribnne, r. 112 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_117_1",
-   "name": "Mrs. Mary Burroughs",
+   "name": "Annie V. Stewart",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 170: printed 'Burroughs Mary Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 857: printed 'Stewart Annie. V.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 170)",
+     "value": "As Edwards' 1871 directory prints it (p. 857)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "161 Adams",
+     "value": "112 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,13 +112,18 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "Works at 14 5th av.",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 170",
-     "claim": "Burroughs Mary Mrs, no calling printed, r. 161 Adams"
+     "locator": "p. 857",
+     "claim": "Stewart Annie. V., 174 4th av. St wart A. printer. Tribnne, r. 112 Adams"
     }
    ],
    "history": {
@@ -127,13 +132,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Mary Burroughs living at 161 Adams (p. 170). She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1863. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Annie V. Stewart living at 112 Adams (p. 857). She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1863. On a working day she leaves home in the morning for work at works at 14 5th av.. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_117_3",
-   "name": "Cornelius Burroughs",
+   "name": "Cornelius Stewart",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -217,7 +222,7 @@
   },
   {
    "id": "hh_1871_state_madison_117_4",
-   "name": "Owen Burroughs",
+   "name": "Owen Stewart",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

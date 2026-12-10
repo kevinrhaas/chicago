@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_034",
  "scene": "1871",
- "name": "The Wheeler household at 641 W. Washington",
+ "name": "The Wagner household at W. Lake",
  "head": "hh_1871_union_park_034_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0672_010_s_12",
+   "place_or_structure_id": "context1871_core_0660_015_s_15",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Herman Wheeler at 641 W. Washington (p. 942); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Wagner at W. Lake (p. 915); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 942",
-   "claim": "The head of the household as the alphabetical directory prints them: Wheeler Herman, clerk C, A. & St. L. R. R, r. 641 W. Washington. The rest of the household is reconstructed."
+   "locator": "p. 915",
+   "claim": "The head of the household as the alphabetical directory prints them: Wagner Henry, blacksmith, r. W. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_034_1",
-   "name": "Herman Wheeler",
+   "name": "Henry Wagner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 942."
+    "note": "As Edwards' 1871 directory prints the calling, p. 915."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 942: printed 'Wheeler Herman', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 915: printed 'Wagner Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 942)",
+     "value": "As Edwards' 1871 directory prints it (p. 915)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "641 W. Washington",
+     "value": "W. Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Blacksmith",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A grocery at 272 Clark",
+     "value": "A manufacturer's shop at 820 W. Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 942",
-     "claim": "Wheeler Herman, clerk C, A. & St. L. R. R, r. 641 W. Washington"
+     "locator": "p. 915",
+     "claim": "Wagner Henry, blacksmith, r. W. Lake"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Herman Wheeler, clerk, living at 641 W. Washington (p. 942). He was born about 1816 in Württemberg and came to Chicago about 1866. He works as a clerk, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a grocery at 272 Clark. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Henry Wagner, blacksmith, living at W. Lake (p. 915). He was born about 1816 in Württemberg and came to Chicago about 1866. He works as a blacksmith, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a manufacturer's shop at 820 W. Lake. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_034_2",
-   "name": "Anna Wheeler",
+   "name": "Anna Wagner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Württemberg and came to Chicago about 1866. She keeps house for her husband Herman and their family on the West Side near Union Park. The family's church is St. Michael's."
+     "She was born about 1822 in Württemberg and came to Chicago about 1866. She keeps house for her husband Henry and their family on the West Side near Union Park. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_034_3",
-   "name": "Philipp Wheeler",
+   "name": "Philipp Wagner",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
