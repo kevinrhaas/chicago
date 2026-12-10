@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3676, ts: '2026-12-10T05:59:06.820Z', date: 'Dec 9, 2026, 11:59 PM CT', title: 'Nothing to see yet: a lighter interior for phones', kind: 'chore',
+    items: [
+      'A prepared building\'s walk now takes six bytes a cell instead of eleven, the same floors and rooms.',
+      'The browser job now reads what interiors add against the same street stand without them.',
+    ] },
+  { v: 3675, ts: '2026-12-10T05:59:06.820Z', date: 'Dec 9, 2026, 11:59 PM CT', title: 'Nothing to see yet: what one interior may cost', kind: 'chore',
+    items: [
+      'One walkable interior now has memory, draw-call and triangle ceilings for each 1871 device.',
+      'A test prices every kit\'s largest building; a browser job measures the slice building on a phone and desktop.',
+      'On today\'s readings no device has room for interiors yet; the owner decides how to make it.',
+    ] },
+  { v: 3674, ts: '2026-12-10T05:59:06.820Z', date: 'Dec 9, 2026, 11:59 PM CT', title: 'Walk downtown Chicago in July 1893', kind: 'feature',
+    items: [
+      'Walk from Congress to the river and Lake Park.',
+      'Jump between the two 1893 districts at the Alley Elevated approaches.',
+    ] },
   { v: 3673, ts: '2026-12-10T04:16:48.750Z', date: 'Dec 9, 2026, 10:16 PM CT', title: 'Downtown 1871 drawn to the 1868-9 insurance maps', kind: 'feature',
     items: [
       '276 downtown buildings now have the storeys and brick or frame the 1868-9 Sanborn sheets show.',

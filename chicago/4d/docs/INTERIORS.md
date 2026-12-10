@@ -670,6 +670,51 @@ before; 830 rooms carry all four layers and all of them three or more.
 **Open.** Nothing is drawn yet: the fittings are data for the assembler, as the furniture's
 slots are, until models and the wanted materials come.
 
+## Models for the furniture and dressing (T-4116)
+
+Every piece kind the period kit (T-4073) and the dressing kit (T-4074) place is drawn from the
+model kit, `interiors/furniture/models.json`: 197 models for 212 kinds, made in the repo by
+`interiors/lib/models.mjs`, a job kernel of 31 parameterised low-poly families (a carcase, a
+table, a chair of ten styles, a stove of seven, a turned vessel, a flat cloth, a framed sheet,
+a stack...), in the street dress's manner (geometry in code to the kits' measures, no binary
+asset). 19,335 triangles in all, none over 1,000; 1.77 MiB a copy.
+
+- **Dated.** A kind names a model for each span of years (`kinds`), and every year the room
+  libraries place it in is taken: a chair is slat-backed with a rush seat to 1825, a painted
+  Windsor to 1858, a Thonet No. 14 bentwood from 1859, pressed-back oak from 1891; a bedstead is
+  high-posted, then a walnut headboard bed, then oak panel; stoves by kind (box, parlour, cook,
+  range, laundry, furnace).
+- **Materials by name.** Each part names a class of `interiors/materials/library.json`, tinted;
+  what the library lacks (cloth, paper, brass, earthenware, leather...) is `wants`, drawn in the
+  stand-in class (`textile`, a flat colour) tinted to `materials_wanted`'s colour until it does.
+  A dressing piece's model is of the material the dressing kit names. A kind may re-tint a part,
+  never move it to another class.
+- **Checked against a reference.** Every model names one of `references`: the repo's own source
+  records where they serve (Woodward 1869 for the store fittings, Beecher and Stowe 1869 for the
+  stoves, Carbutt's Lake Street stereograph for barrels and cases, the Clarke House, Wau-Bun,
+  Artistic Houses...) and public-domain works cited by title and date (Sheraton's Drawing-Book,
+  Hall 1840, Downing 1850, Thonet's chair No. 14, Sears No. 112 of 1902, Tousard 1809...). None was
+  opened here (`opened: false`): the models take the type's form and the kits' sizes, graded
+  reconstructed.
+
+**Drawn instanced.** `door.mjs prepareEntry` takes the kits (`kits`, optional): the rooms are
+furnished and dressed in the job, `furniture` is what they draw (`instancesOf`: a matrix, room
+and tint a piece; a draw a model and class) and the walk holds the visitor off what stands on
+the floor (`holdDressing`). The page (`interiors/lib/furniture-draw.mjs`) builds each model once
+into shared geometry (every role's colour in its vertex colours; a building's release leaves it)
+and draws each (model, class) a building holds as one `THREE.InstancedMesh`, a draw on any GL.
+Each view packs the instances of the rooms in view to the front; past the draws the rooms leave
+under T-4056's phone ceiling (`DRAWS_INSIDE`, 60), `drawsInView` leaves out the draws that look
+smallest from the eye. On the slice every critic anchor keeps every draw (at most 59 with the
+rooms); from 954 of 24,903 stands on its walk, mostly the stair hall seeing eleven rooms, up to
+17 far draws of small goods go; the triangles stay under 8,600. The kit with the materials'
+textures at their RGBA8 worst is 17.5 of the phone's 40 MiB. `tools/test_interiors_models.mjs`
+holds all of it.
+
+Left for later: two critic anchors (`upper_through_sliding_doors`, `upper_front`) stand where
+T-4073 sets a work table, so the walk now holds the visitor off them; the models are not yet
+compared with an opened plate, photograph or museum piece.
+
 ## The door transition (T-4068)
 
 The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
