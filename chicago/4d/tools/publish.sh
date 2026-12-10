@@ -130,6 +130,25 @@ TRANSPORT_SOURCE_ONLY
 ARCHITECTURE_DOOR
 fi
 
+# T-4124 (the owner, 2026-12-10, asked whether the site build should carry the interiors folder
+# so 1871 doors open on /4d/dev/: "Add it"): the walkable interiors behind ?interiors=1. The page
+# finds them beside data/ (main.js: new URL('../interiors/', dataBase)), so the code and data the
+# page fetches go to interiors/ and the materials library's textures to data/textures/, where the
+# asset base finds them in this layout. Only what interior-entry.js loads ships: the modules, the
+# room library, the lamps and the furniture kits (the generators' shells and exteriors stay home).
+rm -rf "$SITE/interiors"
+for part in lib library light furniture; do
+  if [ -d "interiors/$part" ]; then
+    mkdir -p "$SITE/interiors/$part"
+    cp -a "interiors/$part/." "$SITE/interiors/$part/"
+  fi
+done
+if [ -d assets/textures/interiors_cc0 ]; then
+  rm -rf "$SITE/data/textures/interiors_cc0"
+  mkdir -p "$SITE/data/textures"
+  cp -a assets/textures/interiors_cc0 "$SITE/data/textures/interiors_cc0"
+fi
+
 # The changelog is authored inside the app (the What's-new tab imports it, and
 # a page under walk/ cannot import from this publish mirror). Manager and the
 # polecat.live launcher fetch it from <site>/js/changelog.js, though, so mirror
