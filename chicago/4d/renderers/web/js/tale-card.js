@@ -92,18 +92,24 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
      * @param {string} o.personId
      * @param {object} o.tale       { id, title, text[], meet? }
      * @param {boolean} [o.own]     one of their own stories
+     * @param {boolean} [o.life]    their own life (Tell me your story): no Another story
      * @param {{label: string, who: string}} [o.persona]   their temperament and who they are
      * @param {string} [o.manner]   how they come to the telling
      */
-    show({ teller, personId, tale, own = false, persona: p = null, manner = '' }) {
-      showing = { teller, personId, tale, own };
-      who.textContent = `${teller || 'Someone'} tells you a story`;
+    show({ teller, personId, tale, own = false, life = false, persona: p = null, manner = '' }) {
+      showing = { teller, personId, tale, own, life };
+      const self = { m: 'himself', f: 'herself' }[p?.sex] ?? 'themselves';
+      who.textContent = life ? `${teller || 'Someone'} tells you about ${self}` : `${teller || 'Someone'} tells you a story`;
+      tag.textContent = life ? 'Their story' : 'Story';
+      againKey.hidden = life;
       persona.textContent = [p?.label, p?.who].filter(Boolean).join('. ').replace(/\.\./g, '.');
       persona.hidden = !persona.textContent;
       title.textContent = tale.title;
       const told = tale.text.map((t) => make('p', null, t));
       body.replaceChildren(...(manner ? [make('p', 'ask-manner', manner)] : []), ...told);
-      note.textContent = own
+      note.textContent = life
+        ? 'A reconstructed life, told from what their record gives: where they were born, their work, their household and their age.'
+        : own
         ? 'A reconstructed telling, from what is known of their life.'
         : 'A reconstructed telling, true to their time and their kind of work.';
       const meet = tale.meet;

@@ -1,0 +1,216 @@
+# "Tell me your story" (Kevin 2026-12-09, Chicago App Next pp. 20-21): a person's own story, cut
+# together from reusable segments, one for each slot: roots, work, family, hopes. A segment is
+# chosen by the person's own card facts (tools/build_tales.py life_1871): where they were born,
+# the calling the directory prints or the card gives, who else lives in their house, their age.
+# Facts first; where two segments fit, a seed picks. Reconstruction, liberty L-life-stories-3553.
+#
+# The pilot (Kevin approved 2026-12-10): the men of 1871 voiced as the street's gentleman.
+# Every segment is the same voice, so the cut between them is a breath, not a change of speaker.
+# `fits:` names the class the builder files a person under; `sex:` and `age:` are refused when
+# they do not fit (test_tales.mjs).
+
+## l71-roots-east
+slot: roots
+fits: east
+sex: m
+age: 16-
+
+I was raised back East, on a stony farm where the snow came early and stayed late. When the railroads reached the lake, half the young men of our county followed them west, and I was one.
+
+## l71-roots-west
+slot: roots
+fits: west
+sex: m
+age: 16-
+
+I'm a Western man, born out on the prairie. I remember when Chicago was mud streets and frame houses. Now look at it: stone fronts, and half the grain of the country passing through.
+
+## l71-roots-irish
+slot: roots
+fits: irish
+sex: m
+age: 16-
+
+I'm from Ireland. My people had a little land and no luck with it. I crossed in the steerage, six weeks of it, and came on to Chicago because there was work here, digging and hauling.
+
+## l71-roots-german
+slot: roots
+fits: german
+sex: m
+age: 16-
+
+I was born in Germany. We came over by way of New York and west on the cars, like half the North Side. There are so many of us there, with our churches and singing clubs, it feels like home.
+
+## l71-roots-british
+slot: roots
+fits: british
+sex: m
+age: 16-
+
+My people are British, and I came by way of Canada, where half this town has cousins. There was work enough at home, but no getting on in it. A man can rise here, if he keeps his hands busy.
+
+## l71-roots-black
+slot: roots
+fits: black
+sex: m
+age: 16-
+
+My people came up from the South. Some came the hard way, before the war, and Chicago would not send them back. There are a few thousand of us here now, with our own churches and our own good name.
+
+## l71-work-labor
+slot: work
+fits: labor
+sex: m
+age: 16-
+
+I work with my back: freight, lumber, whatever the foreman points at. Twelve hours, and a dollar and a half when the work holds. In winter, when the lake closes, it doesn't always hold.
+
+## l71-work-lake
+slot: work
+fits: lake
+sex: m
+age: 16-
+
+I follow the water. Schooners, tugs, the river and its bridges. From April to November I hardly see my own bed, and when the ice comes, we all come ashore and wait for spring.
+
+## l71-work-trade
+slot: work
+fits: trade
+sex: m
+age: 16-
+
+I have a trade, and I learned it properly, as an apprentice. A man with a trade is never long idle in a city that builds as fast as this one. My tools are the best things I own.
+
+## l71-work-office
+slot: work
+fits: office
+sex: m
+age: 16-
+
+I work for a firm downtown, at a high desk by a window. The hours are long, but the work is clean, and a man who writes a fair hand and can figure is never long without a place.
+
+## l71-work-shop
+slot: work
+fits: shop
+sex: m
+age: 20-
+
+I'm in business for myself, in a small way. I open at six and close at nine, and every customer who walks in is a friend, or I make him one. The rent is the terror of my life.
+
+## l71-work-odd
+slot: work
+fits: odd
+sex: m
+age: 16-
+
+I take what work comes. Some weeks the docks, some weeks a shop, some weeks I walk the city looking. There's more work in Chicago than any town I know, if you're up before the next man.
+
+## l71-family-kids
+slot: family
+fits: kids
+sex: m
+age: 20-49
+
+I have a wife and children, and every one of them is hungry at the same moment. Sunday is the one day I see them by daylight. We walk to church, and then down to the lake.
+
+## l71-family-couple
+slot: family
+fits: couple
+sex: m
+age: 20-49
+
+It's my wife and me, and two rooms she makes feel like a house. No children yet. She says there's time, and I say there's rent, and we both laugh, because we're both right.
+
+## l71-family-older
+slot: family
+fits: older
+sex: m
+age: 50-
+
+My children are mostly grown. The eldest have homes of their own, and the youngest still thinks I know everything. I let him think it a while longer.
+
+## l71-family-grown
+slot: family
+fits: grown
+sex: m
+age: 50-
+
+Our children are grown and gone, so it's my wife and me again, as it was at the start. The house is too quiet, she says. I tell her quiet is what I worked thirty years for.
+
+## l71-family-alone
+slot: family
+fits: alone
+sex: m
+age: 20-
+
+I keep house on my own, in two rooms any woman would despair of. My supper comes from the chophouse on the corner. It isn't much of a life, but it's mine, and nobody tells me to wipe my boots.
+
+## l71-family-boarder
+slot: family
+fits: boarder
+sex: m
+age: 16-
+
+I board, as half the men in this city do. A room, a bed, supper at six, and a landlady who knows everyone's business. It suits me. A man who travels light can go where the work is.
+
+## l71-family-son
+slot: family
+fits: son
+sex: m
+age: 16-29
+
+I still live under my father's roof, and I pay my mother board out of my wages every Saturday. She puts it in a tin on the shelf. I think she's saving it for me, though she won't say.
+
+## l71-hopes-young-land
+slot: hopes
+fits: young
+sex: m
+age: 16-29
+to: 1871-10-08
+
+What I want is a lot of my own, twenty-five feet on a good street, and a cottage on it. Land goes up every year in Chicago. If I don't buy soon, I'll never catch it.
+
+## l71-hopes-young-city
+slot: hopes
+fits: young
+sex: m
+age: 16-29
+to: 1871-10-08
+
+I want to see what this city becomes. They say it will be the greatest in America before I'm old. I'd like to be somebody in it when it does, not just a face in the crowd at the bridge.
+
+## l71-hopes-mid-save
+slot: hopes
+fits: mid
+sex: m
+age: 30-49
+to: 1871-10-08
+
+I hope to put a little by. A few dollars a month in the savings bank, against sickness or a hard winter. A man my age has seen enough hard winters to know they come.
+
+## l71-hopes-mid-roof
+slot: hopes
+fits: mid
+sex: m
+age: 30-49
+to: 1871-10-08
+
+I'd like to own the roof over my head before I'm much older. Rent goes into someone else's pocket every month, and a house of your own is the one thing in this city that stays put.
+
+## l71-hopes-old-quiet
+slot: hopes
+fits: old
+sex: m
+age: 50-
+to: 1871-10-08
+
+At my age I hope for quiet. A chair by the window, a pipe, the evening paper, and to hear the city go on growing without my having to carry any of it.
+
+## l71-hopes-old-river
+slot: hopes
+fits: old
+sex: m
+age: 50-
+to: 1871-10-08
+
+I'd like to live to see the river run clean and every street paved. Every alderman since I came has promised me both. They've got the river turned round this summer, so I live in hope.

@@ -48,6 +48,7 @@
  * mute), quieter with distance, and the speaker's jaw follows it (human-mouth.js `say`) as a
  * jaunt host's does. A caption names who said what (`onCaption`), for anyone without sound.
  */
+import { standInOf } from './stand-ins.js';
 import { textKey, indexLocation, voiceLevel, VOICE } from './narration.js';
 import { wallsHeard } from './sound-walls.js';
 
@@ -102,7 +103,8 @@ export function linesFor(doc, who, kind, { hour = null, season = null, heard = n
  *  kind's second voice (tools/build_street_talk.mjs variantOf); their lines are played from that
  *  recording (`<voice>@<variant>`) where it is made, else from the kind's own. */
 export function personVoice(doc, personId) {
-  const row = doc?.people?.[personId];
+  // Kevin 2026-12-09: a figure of the crowd speaks in the voice of the teller standing in for it.
+  const row = doc?.people?.[personId] ?? standInOf(doc?.stand_ins, personId);
   if (!row) return null;
   const [voice, origin = null, variant = null] = String(row).split('/');
   return variant ? { voice, origin: origin || null, variant } : { voice, origin: origin || null };
@@ -430,14 +432,16 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     /** T-3553: `personId` tells the visitor these words (a story's or an answer's paragraphs, as
      *  the card shows them), each from its recording in their voice. Only when every paragraph
      *  is recorded in one voice of theirs: a story half said aloud and half not is not told aloud. */
-    async speak(personId, texts, { lead = null } = {}) {
+    async speak(personId, texts, { lead = null, actor: drawn = null } = {}) {
       const words = (texts ?? []).map((t) => String(t ?? '').trim()).filter(Boolean);
       const echo = String(lead ?? '').trim();
       if (!words.length) return false;
       const asked = hushed;
       await load();
       if (!doc || !index || busy('tell')) return false;
-      const actor = humans?.get?.(personId);
+      // `drawn`: the figure told to, where the layer knows no one by this id (a figure of the
+      // crowd, stand-ins.js, Kevin 2026-12-09).
+      const actor = humans?.get?.(personId) ?? drawn;
       if (!actor || actor.disposed || actor.indoors) return false;
       const shas = await Promise.all(words.map((t) => textKey(t, subtle)));
       const echoSha = echo ? await textKey(echo, subtle) : null;
