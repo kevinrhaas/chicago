@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3686, ts: '2026-12-10T12:06:14.174Z', date: 'Dec 10, 2026, 6:06 AM CT', title: 'Hear the 1871 engines working', kind: 'feature',
+    items: [
+      'Each engine chuffs with every beat of its smoke, harder as it works.',
+      'Starting away it hisses from its cylinder cocks and whistles once.',
+      'Standing engines blow off steam from their safety valves now and then.',
+    ] },
   { v: 3685, ts: '2026-12-10T10:51:37.164Z', date: 'Dec 10, 2026, 4:51 AM CT', title: 'Jaunts, Go to, Roam, Log book and Pack menus', kind: 'feature',
     items: [
       'Home keeps the year\'s start choices; 1871\'s roams are Chapters 1, 2 and 3; Go to finds every stop and business.',
