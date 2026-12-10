@@ -9761,6 +9761,11 @@ step "Every window of the slice reads alike from the street and the room, its dr
 # the anachronism gate, every route walked as the furnished plan walked it.
 step "Every room is dressed with textiles, wall pieces, small objects and wear, none bare (T-4074)" \
   node --test tools/test_interiors_dress.mjs
+# T-4116: every furniture and dressing piece kind placed has a model dated to its years, of the
+# library's materials, checked against a recorded period reference; drawn instanced from the
+# shared kit, the slice inside T-4056's phone allowances (kit 40 MiB, 60 draws, 150,000 triangles).
+step "Every furniture and dressing piece has a dated, referenced model, drawn instanced inside the phone's allowances (T-4116)" \
+  node --test tools/test_interiors_models.mjs
 # T-4068: the door transition: a building prepared on a worker 40 m out, its stoop climbed, its
 # leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
 step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
