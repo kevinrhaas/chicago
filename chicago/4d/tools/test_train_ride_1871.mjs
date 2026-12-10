@@ -95,7 +95,7 @@ assert.ok(Math.abs(local.x) < 1.4 && Math.abs(local.z) < c0.length / 2 && local.
   assert.ok(!ride.snapshot().inside, 'from outside, the coach is drawn from outside');
   assert.equal(ride.cycleView(), 'overhead');
   frame(); glide();
-  assert.ok(state.eyeY >= 30 && state.altitude > 25 && state.pitch < -1.4, `from above: ${state.eyeY}`);
+  assert.ok(state.altitude >= 6 && state.altitude <= 16 && state.pitch < -1.0 /* T-4118: on land, low; the ground under a trestle lies further down */, `from above: ${state.eyeY} (${state.altitude})`);
 }
 assert.equal(interactions.offer(ride.things[1]).label, 'Get off');
 press('train:aboard', 'get-off');

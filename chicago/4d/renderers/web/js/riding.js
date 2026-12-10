@@ -577,7 +577,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
   const staged = new Set();       // the jaunt stage's horses (stageHorse)
   let held = false;               // the frame is held: start no new fetch
   // T-4118: from behind the horse, from the saddle, from above (drive-view.js); V steps through them.
-  const cam = createDriveView({ views: SADDLE_VIEWS, reducedMotion: () => !!reducedMotion?.() });
+  const cam = createDriveView({ views: SADDLE_VIEWS, reducedMotion: () => !!reducedMotion?.(), land: true });
   let cmd = { forward: 0, turn: 0, gear: 0 }, urged = { gear: 0 };
   const clock = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000;
   let blocked = null, lastBearing = null, landing = null, eyeSmooth = null;

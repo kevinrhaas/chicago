@@ -95,7 +95,7 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
   // overhead (drive-view.js); V steps through them, with the reins or without (Kevin, 2026-12-09:
   // "anything you can get on and ride"). Back on the seat when the reins change hands (a new
   // stint, as driver or as passenger) and when the visitor gets down. `camRole` is whose stint.
-  const driveCam = createDriveView({ reducedMotion: () => !!reducedMotion() });
+  const driveCam = createDriveView({ reducedMotion: () => !!reducedMotion(), land: true });
   let camRole = null;
   /** The length a driven team and its vehicle take up, for how far back the eye stands (m). */
   const TEAM_LENGTH_M = 7;

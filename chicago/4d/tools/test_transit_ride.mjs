@@ -116,9 +116,9 @@ check('aboard, V steps the view: the platform, behind and above, overhead, never
   assert.ok(walker.state.eyeY >= 4 + 1.5, 'and never under the raised street behind it');
   assert.equal(ride.cycleView(), 'overhead');
   ride.hold(walker, W);
-  assert.ok(walker.state.eyeY >= 30 && walker.state.pitch < -1.4 && walker.state.altitude > 25, `from above: ${walker.state.eyeY}`);
+  assert.ok(walker.state.altitude >= 6 && walker.state.altitude <= 10.5 && walker.state.pitch < -1.0 /* T-4118: on land, under the street trees' crowns */, `from above: ${walker.state.eyeY}`);
   line.step(1); ride.hold(walker, W);
-  assert.ok(Math.abs(walker.state.n - line.car.n) < 4, 'overhead, the eye goes along with the car');
+  assert.ok(Math.abs(walker.state.n - line.car.n) < 8, 'overhead, the eye goes along with the car');
   interactions.act(ride.thing, 'alight'); interactions.update(0.1);
   ride.hold(walker, W);
   assert.equal(walker.state.pitch, 0, 'off from above: looking level again');

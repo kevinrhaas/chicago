@@ -194,7 +194,7 @@ console.log('transport boarding: all six driven rows carry a measured passenger 
     assert(walker.state.n < seat.n - 8 && walker.state.eyeY > 3.5 && walker.state.pitch < 0, `from behind the team (heading north) and above: ${JSON.stringify(walker.state)}`);
     assert.equal(ride.cycleView(), 'overhead');
     ride.hold(walker, { eyeHeight: 1.6 }); glide();
-    assert(walker.state.eyeY >= 30 && walker.state.pitch < -1.4 && walker.state.altitude > 25, `from above: ${walker.state.eyeY}`);
+    assert(walker.state.altitude >= 6 && walker.state.altitude <= 10.5 && walker.state.pitch < -1.0 /* T-4118: on land, under the street trees' crowns */, `from above: ${walker.state.eyeY}`);
     assert.equal(ride.cycleView(), 'helm');
     ride.hold(walker, { eyeHeight: 1.6 }); glide();
     assert(Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) < 1e-6 && walker.state.altitude === 0, 'and round to the box');
@@ -263,7 +263,7 @@ console.log('transport boarding: all six driven rows carry a measured passenger 
       `a passenger, from behind the team and above: ${JSON.stringify(walker.state)}`);
     assert.equal(ride.cycleView(), 'overhead');
     ride.hold(walker, W); glide();
-    assert(walker.state.eyeY >= 30 && walker.state.altitude > 25, 'a passenger, from above');
+    assert(walker.state.altitude >= 6 && walker.state.altitude <= 10.5 && walker.state.pitch < -1.0, 'a passenger, from above (T-4118: under the street trees)');
     const was = actor.mode;
     actor.mode = 'reins'; ride.hold(walker, W);
     assert(ride.view === 'helm' && walker.state.pitch === 0 && Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) < 1e-6,

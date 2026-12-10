@@ -244,7 +244,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
   // 2026-12-09: "anything you can get on and ride"). In the seat again when the throttle changes
   // hands (a new stint: `camRole`) and when the visitor gets off. `camEye`: where the eye was last
   // frame, so a coach is drawn from outside once the eye has left it.
-  const driveCam = createDriveView();
+  const driveCam = createDriveView({ land: true });
   let camRole = null, camEye = null;
 
   // the inside of the coach the visitor sits in: one mesh, built the first time

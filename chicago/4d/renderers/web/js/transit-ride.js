@@ -65,7 +65,7 @@ export function flankOf(car, e, n) {
 export function createTransitRide({ sources, say = () => {}, standable = () => true, onBoard = () => {}, t = (k) => k,
   groundAt = () => NaN, reducedMotion } = {}) {
   const list = () => (typeof sources === 'function' ? sources() : sources).filter(Boolean);
-  const cam = createDriveView(reducedMotion ? { reducedMotion } : {});
+  const cam = createDriveView(reducedMotion ? { reducedMotion, land: true } : { land: true });
   let riding = null;     // { source, id, name, word, lastHeading, last }
   let landing = null;    // where to set the walker down, the frame after
   let target = null;     // the car Board would take now: { source, car }

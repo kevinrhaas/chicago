@@ -347,11 +347,11 @@ export function noteSentences(note) {
   let t = String(note ?? '').replace(/\s+/g, ' ').trim();
   for (let i = 0; i < 4 && /\([^()]*\)/.test(t); i++) t = t.replace(/\s*\([^()]*\)/g, '');
   const out = [];
-  for (let s of sentencesOf(t)) {
-    s = s.replace(SOURCE_LEAD, '').replace(TITLE_LEAD, '');
-    const colon = s.indexOf(': ');
-    if (colon > 0 && SOURCE_WORD.test(s.slice(colon + 2, colon + 70))) s = s.slice(0, colon);
-    const core = s.replace(/\s*[.!?]+(['’"”]*)\s*$/, '$1').trim();
+  for (let line of sentencesOf(t)) {
+    line = line.replace(SOURCE_LEAD, '').replace(TITLE_LEAD, '');
+    const colon = line.indexOf(': ');
+    if (colon > 0 && SOURCE_WORD.test(line.slice(colon + 2, colon + 70))) line = line.slice(0, colon);
+    const core = line.replace(/\s*[.!?]+(['’"”]*)\s*$/, '$1').trim();
     const kept = core.split(/;\s+/).map((c) => (SOURCE_QUOTE.test(c.trim()) ? '' : c.trim().replace(SOURCE_LEAD, '').replace(TITLE_LEAD, '')))
       .filter((c) => c.split(/\s+/).length >= 3 && !WORK_TALK.test(c) && !SHOUT.test(c) && !META.test(c) && !SOURCE_WORD.test(c) && history(c));
     if (!kept.length) continue;
@@ -511,8 +511,10 @@ function readableTitle(t) {
  * @param {number} [opts.max]    the paragraph's most sentences, the opening's included
  * @returns {string[]}
  */
-export function overviewMore(sidecar, { lead = '', head = '', sourceTitle = null, max = FRONT_PAGE.paragraph } = {}) {
-  const s = sidecar ?? {};
+// The record may be a committed sidecar or a record the page makes (city-context.js fillers,
+// landmarks.js), so it is named `card` here: its directory and fire fields exist only on the latter.
+export function overviewMore(card, { lead = '', head = '', sourceTitle = null, max = FRONT_PAGE.paragraph } = {}) {
+  const s = card ?? {};
   const a = s.attributes ?? {};
   let said = `${lead} ${head}`;
   const named = new Set(contentWords(head));

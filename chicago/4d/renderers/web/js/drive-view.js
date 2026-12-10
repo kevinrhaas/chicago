@@ -49,17 +49,25 @@ export const FOLLOW_RATE = 3;
 export const CLEAR_M = 1.5;
 /** The overhead eye looks this far down (the walker's own limit, travel-settings.js pitchLimit). */
 export const OVERHEAD_PITCH = -85 * DEG;
+/** On land (a horse, a team, a car, a train) the view from above stays under the street trees'
+ *  crowns: from high over Prairie Avenue it saw only elm tops (T-4118). This high, tipped this far. */
+export const LOW_ABOVE_M = [6.5, 9];
+export const LOW_ABOVE_PITCH = -62 * DEG;
 
 /**
  * Where the eye stands for a view, from the vehicle's pose: `{ e, n, y, bearing }` (y the water or
  * the road she is on) and its `length` (m). `floor(e, n)` is the ground or water height there.
  * Returns `{ e, n, y, pitch }`, the pitch it first looks down at. Not for the helm's view.
  */
-export function viewEye(view, { e, n, y = 0, bearing = 0, length = 6 }, { floor = () => -Infinity } = {}) {
+export function viewEye(view, { e, n, y = 0, bearing = 0, length = 6 }, { floor = () => -Infinity, land = false } = {}) {
   const b = bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
   const L = Number.isFinite(length) && length > 0 ? length : 6;
   let back, up, pitch;
-  if (view === 'overhead') {
+  if (view === 'overhead' && land) {
+    up = clamp(L * 0.4 + 6, LOW_ABOVE_M[0], LOW_ABOVE_M[1]);
+    back = up / Math.tan(-LOW_ABOVE_PITCH);
+    pitch = LOW_ABOVE_PITCH;
+  } else if (view === 'overhead') {
     up = clamp(L * 2 + 24, 30, 140);
     // A touch behind her middle, so with the eye tipped just short of straight down she is centred.
     back = up * Math.tan(90 * DEG + OVERHEAD_PITCH);
@@ -94,7 +102,7 @@ const aboveOf = (at, floor) => {
  * for the view from behind where a ride has its own (the saddle's).
  */
 export function createDriveView({ now = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000,
-  reducedMotion = motionReduced, views = DRIVE_VIEWS } = {}) {
+  reducedMotion = motionReduced, views = DRIVE_VIEWS, land = false } = {}) {
   const first = views[0];
   let view = first, from = null, t0 = 0, follow = null, last = null, lastT = null, changed = false, toPitch = null;
   return {
@@ -117,7 +125,7 @@ export function createDriveView({ now = () => (globalThis.performance?.now?.() ?
       follow = follow === null ? bearing : (follow + turn(follow, bearing) * (1 - Math.exp(-FOLLOW_RATE * dt)) + 360) % 360;
       const target = view === 'helm' ? { e: seat.e, n: seat.n, y: seat.y, pitch: 0 }
         : view === 'chase' && chase ? { e: chase.e, n: chase.n, y: chase.y, pitch: Number.isFinite(chase.pitch) ? chase.pitch : 0 }
-          : viewEye(view, { ...pose, bearing: follow }, { floor });
+          : viewEye(view, { ...pose, bearing: follow }, { floor, land });
       if (changed) {
         changed = false;
         from = last && !reducedMotion() ? { ...last, pitch } : null;

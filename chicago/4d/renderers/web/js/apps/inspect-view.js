@@ -242,8 +242,9 @@ function render(root, ctx) {
     // record holds (fallback-summary.js `overviewMore`). Each is its own text node after the
     // opening's, so the opening keeps its reading-age retellings and a sentence its translation.
     const more = s ? overviewMore(s, { lead, head: `${sum?.name ?? opening.title} ${address ?? ''}`, sourceTitle }) : [];
-    for (const t of more) p.append(doc.createTextNode(` ${t}`));
-    if (more.length) p.dataset.more = String(more.length);
+    let added = 0;
+    for (const t of more) { p.append(doc.createTextNode(` ${t}`)); added += 1; }
+    if (added) p.dataset.more = String(added);
     page.append(p);
   }
 
