@@ -28,6 +28,13 @@
       "finding": "Reproduces: two bare write runs in a clean isolated Git fixture with exact current modules, numeric structure record and original texture inputs/outputs advance all three target mtimes with identical bytes and clean Git status. All deliberately perturbed outputs are repaired. The fixture is not a claim that the active application tree was clean. See docs/RESEARCH/glessner-finish-T-2226/finish-writer-measurement.json.",
       "placed": "The original flat-brick maps read authored surface_finish and existing committed original clay/mortar maps, before the Blender master and reduced derivative. Generated explicitly before those bakes and checked read-only in check.sh. Eventual manifest placement must follow the original-fabric writer and precede asset baking; this ordering is not appended blindly."
     },
+    "interiors_shells_1904.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: a bare write run on a clean tree rewrote interiors/shells/1904.json byte-identical with git reporting nothing moved, and repaired a deliberately perturbed copy to the committed bytes.",
+      "placed": "Reads the committed 1904 K01 house records and the generator's kits; it must follow whatever stage writes those records, so it is checked read-only in check.sh (T-4100) and not appended to the manifest's order blind."
+    },
     "town_people_1871.py": {
       "placement": "pending",
       "write_mode": "(bare)",
@@ -1863,6 +1870,13 @@
       "finding": "Reproduces: ran `--build` on a clean tree in 0s, wrote its outputs, changed no committed byte.",
       "placed": "by layer, 2026-09-18 — reasoned, not derived; see the manifest step"
     },
+    "register_sanborn_1868_9.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: the bare command rewrote registration.json with no changed byte. The read-only check rejected a deliberately stale registration.json, and the bare command restored it byte-for-byte. readings.json is not written while no footprint is read; since T-4085 (2026-12-08) sheets 9, 10 and 14 carry footprints and the bare command writes readings.json too, byte-for-byte what --check expects.",
+      "placed": "It reads authored Sanborn 1868-9 pixel readings, the 1871 plan's streets and the 1871 sidecars' placements, none of them rebuilt by a manifest step; it sits with the 1933 Sanborn registration among the map readings."
+    },
     "repair_ocr_turkish_alphabet.py": {
       "placement": "not_a_writer",
       "write_mode": null,
@@ -2686,6 +2700,13 @@
       "write_mode": "(bare)",
       "measured": "2026-12-01",
       "finding": "Cannot rebuild in the tree: the bare write reads the CC0 originals kept outside the repository ($PHOTO_1871_ORIGINALS, the evidence tree), so a clean clone has nothing to rebuild from; --check only re-hashes the committed maps against the SHA-256 their material.json records, and writes nothing. T-3951."
+    },
+    "interior_materials.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: two bare writes rewrote assets/textures/interiors_cc0/ (six KTX2 sheets and manifest.json) with identical bytes and changed no other file; interiors_trim_basecolor.ktx2 cut to its first 3000 bytes made --check exit 1 and the bare write restored the same bytes (--check then passed). --check writes nothing. --derive DIR is a second, separate write: it reads 1K CC0 originals kept outside the repository (as photo_1871_textures.py does) and writes assets/textures/interiors_cc0/masters/; four materials (pine_boards, lime_plaster, wallpaper_ground, grained_wood) name derivable sources, so their masters cannot be rebuilt from a clean clone, and --check re-hashes them against the SHA-256 each master's material.json records. T-4063.",
+      "placed": "Reads interiors/materials/library.json and the live materials' maps in assets/textures/photo_1871_cc0/ (photo_1871_textures.py's not-derivable output) and assets/textures/interiors_cc0/masters/ (its own --derive output, not derivable in the tree), and needs the pinned KTX-Software 4.3.2 `ktx` ktx2_sheets.py fetches; writes assets/textures/interiors_cc0/, which nothing else derives from yet. Its slot is after photo_1871_textures.py; settle that order, and whether the content build may fetch `ktx` for it, before it joins the manifest (T-4063)."
     },
     "build_goto_places.mjs": {
       "placement": "pending",

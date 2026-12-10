@@ -1,4 +1,159 @@
 export const CHANGELOG = [ // newest first
+  { v: 3673, ts: '2026-12-10T04:16:48.750Z', date: 'Dec 9, 2026, 10:16 PM CT', title: 'Downtown 1871 drawn to the 1868-9 insurance maps', kind: 'feature',
+    items: [
+      '276 downtown buildings now have the storeys and brick or frame the 1868-9 Sanborn sheets show.',
+      'New forms: one-storey stores, a three-storey frame store, half storeys under a gable, taller town houses.',
+      'Their interiors follow: 315 downtown interiors are now graded inferred from the sheets, up from 68.',
+    ] },
+  { v: 3672, ts: '2026-12-09T01:43:40.862Z', date: 'Dec 8, 2026, 7:43 PM CT', title: 'Nothing to see yet: a sign-off run for one shop', kind: 'chore',
+    items: [
+      'A browser smoke walks into the Lake Street slice building and stands at its nine critic camera spots on phone and desktop.',
+      'It checks each spot\'s floor, room and draw count, and saves a frame of each for an independent critic.',
+      'The sign-off\'s acceptance is read line by line, and nothing unmeasured counts as passed.',
+    ] },
+  { v: 3671, ts: '2026-12-09T00:59:21.358Z', date: 'Dec 8, 2026, 6:59 PM CT', title: '1871 asks less of a phone\'s memory', kind: 'fix',
+    items: [
+      'The 1871 city keeps fewer copies of what it has already drawn, so phones are less likely to reload the page.',
+    ] },
+  { v: 3670, ts: '2026-12-08T23:49:47.196Z', date: 'Dec 8, 2026, 5:49 PM CT', title: 'Nothing to see yet: rooms lit by their own lamps', kind: 'chore',
+    items: [
+      'Each building\'s rooms take their light from a probe grid baked a slice a frame, from their windows and lamps.',
+      'Lamps burn gas or kerosene in 1871, graded and cited; each room gets one box-projected reflection probe.',
+      'Exposure follows the eye\'s room, with no clipped blacks or blown windows at the critic anchors.',
+    ] },
+  { v: 3669, ts: '2026-12-08T23:49:47.196Z', date: 'Dec 8, 2026, 5:49 PM CT', title: '1871 loads again after the jump stalled', kind: 'fix',
+    items: [
+      'The jump to 1871 stalled on every device: the city looked for its new building sizes under names its model loader had changed.',
+      'It now finds them under either name, and a check holds every building form against the model file.',
+    ] },
+  { v: 3668, ts: '2026-12-08T23:09:42.120Z', date: 'Dec 8, 2026, 5:09 PM CT', title: 'Nothing to see yet: the street only through windows', kind: 'chore',
+    items: [
+      'Inside a building, the street is drawn only where a window or open door shows it.',
+      'On a phone, shop-front pictures no window shows are let go indoors and come back as you step out.',
+    ] },
+  { v: 3667, ts: '2026-12-08T23:04:52.618Z', date: 'Dec 8, 2026, 5:04 PM CT', title: 'Nothing to see yet: windows seen from inside', kind: 'chore',
+    items: [
+      'Each window is cut inside where the street sees it, with the painted head, sash bars and meeting rail.',
+      'Rooms dress their windows by kind: blinds, curtains or folding shutters, clear of the furniture.',
+      'The sun through the panes falls on the floors and walls of the rooms it lights.',
+    ] },
+  { v: 3666, ts: '2026-12-08T22:07:49.717Z', date: 'Dec 8, 2026, 4:07 PM CT', title: 'Nothing to see yet: every room is dressed', kind: 'chore',
+    items: [
+      'Every planned room gets rugs, covers, curtains, pictures, notices, small objects and wear by its kind, each graded.',
+      'Dressing never blocks a door, stair or walking route, and nothing in it belongs to a later year.',
+    ] },
+  { v: 3665, ts: '2026-12-08T22:07:49.717Z', date: 'Dec 8, 2026, 4:07 PM CT', title: 'Nothing to see yet: only rooms in view are drawn', kind: 'chore',
+    items: [
+      'Inside a building, only your room and the rooms seen through doors, arches and stair wells are drawn.',
+      'From the street, a building\'s rooms are drawn only once its door swings open.',
+    ] },
+  { v: 3664, ts: '2026-12-08T21:21:12.497Z', date: 'Dec 8, 2026, 3:21 PM CT', title: 'Nothing to see yet: every room is furnished', kind: 'chore',
+    items: [
+      'Every room of a planned interior gets period furniture by rule, each piece graded and its basis named.',
+      'Furniture keeps doors, stairs and walking routes clear, and a room\'s lamps hang apart, not in one spot.',
+    ] },
+  { v: 3663, ts: '2026-12-08T20:57:17.147Z', date: 'Dec 8, 2026, 2:57 PM CT', title: 'Nothing to see yet: stepping through doors into rooms', kind: 'chore',
+    items: [
+      'With ?interiors=1 in 1871, a door within 40 m is made ready before you reach it.',
+      'Climb the stoop, open the door, and the light eases from street to room in a second.',
+    ] },
+  { v: 3662, ts: '2026-12-08T20:57:17.147Z', date: 'Dec 8, 2026, 2:57 PM CT', title: 'Nothing to see yet: camera stands for judging interiors', kind: 'chore',
+    items: [
+      'Six fixed camera stands inside the Lake Street test building, checked to stand clear of walls and stairs and to look into the room.',
+      'A set of period pictures to judge rooms against, each tied to its source and its rights.',
+    ] },
+  { v: 3661, ts: '2026-12-08T20:07:55.816Z', date: 'Dec 8, 2026, 2:07 PM CT', title: 'Nothing to see yet: building interiors can be walked', kind: 'chore',
+    items: [
+      'Floors, stairs and landings of a planned interior now carry a visitor, room to room and floor to floor.',
+      'Nowhere too low to stand in can be walked, and every building has a door from the street.',
+    ] },
+  { v: 3660, ts: '2026-12-08T20:04:09.458Z', date: 'Dec 8, 2026, 2:04 PM CT', title: 'Nothing to see yet: 1868-9 insurance maps back interiors', kind: 'chore',
+    items: [
+      'Footprints were read off three 1868-9 insurance map sheets: storeys, brick or frame, and names like hotels.',
+      'Where a sheet agrees with the building drawn, 68 downtown interiors are now graded inferred, noting the 1868-9 date.',
+    ] },
+  { v: 3659, ts: '2026-12-08T19:12:10.480Z', date: 'Dec 8, 2026, 1:12 PM CT', title: 'Nothing to see yet: four more interior surfaces textured', kind: 'chore',
+    items: [
+      'Pine boards, lime plaster, wallpaper ground and grained wood now have photo-scanned textures, each checked against its brightness range.',
+      'Window glass still waits for a suitable public-domain scan.',
+    ] },
+  { v: 3658, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Wings, lighthouse and root houses walked into', kind: 'change',
+    items: [
+      'Taverns with wings, the Cobweb Castle, Wolf Point, Wabansia and Lee\'s Place now have rooms in every wing.',
+      'The 1832 lighthouse gets a keeper\'s door at its foot, and the fort\'s root houses a door in an upright end.',
+      'The Cobweb Castle\'s side rooms and Lee\'s lean-to door are raised to standing height.',
+    ] },
+  { v: 3657, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: '1871 houses stand on stoops; small buildings now fit', kind: 'change',
+    items: [
+      'Front doors open off their stoops, over stone foundations; low stables, small row houses and narrow sheds, works and villas get fewer bays or storeys.',
+      'Half the frame cottages stand a storey and a half, a gable window lighting the room upstairs.',
+      'Every 1871 interior can be planned, and none is too low to stand in.',
+    ] },
+  { v: 3656, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing to see yet: 1904 Prairie Avenue interiors', kind: 'chore',
+    items: [
+      'All 65 brick and stone houses on Prairie Avenue in 1904, and one frame house, now have rooms and beds for their census.',
+      'Two front doors below the main floor open on a sunken vestibule with steps up.',
+      '96 coach houses have a carriage room, stalls, a stair and a loft or coachman\'s room.',
+    ] },
+  { v: 3655, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: '1835 and 1812 doors and sheds raised to walk in', kind: 'change',
+    items: [
+      'Shed, barn and privy doors are now 1.9 m high, and no shed\'s eave stands under 2.25 m.',
+      'Low cottages, taverns, the fort\'s quarters and the 1812 log houses get storeys a person stands in.',
+      'Nearly every 1835 and 1812 building now has rooms, lit by candles, whale-oil lamps and hearths, never gas or kerosene.',
+    ] },
+  { v: 3654, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing to see yet: plans for stables, sheds and warehouses', kind: 'chore',
+    items: [
+      'Every stable, workshop, shed, warehouse and works in 1871 that can be walked into now gets a floor plan.',
+      'Every kind of building in the 1871 town is now planned by one generator or another.',
+    ] },
+  { v: 3653, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing to see yet: garrets under 1871 roofs', kind: 'chore',
+    items: [
+      'Houses with roofs high enough to stand in now get garrets, or attic chambers under a mansard, with a stair up.',
+      'A garret\'s ceiling slopes as its roof is drawn, and a mansard\'s dormers open from the room behind them.',
+    ] },
+  { v: 3652, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing you can see yet: a floor plan for every 1871 house', kind: 'chore',
+    items: [
+      'Every house and cottage in 1871 now gets its own floor plan: a parlor, a kitchen, a hall with its stair, and chambers upstairs.',
+      'Wide houses get a centre hall with rooms on both sides; the narrow cottages open straight into the front parlor, as the city\'s cottages did.',
+    ] },
+  { v: 3651, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing to see yet: interior rooms built as meshes', kind: 'chore',
+    items: [
+      'A building\'s planned rooms are now built into floors, walls with doors and windows cut, ceilings and stairs, off the main thread.',
+      'Each building draws in at most six batches, one per material, well inside the proposed interior budget.',
+    ] },
+  { v: 3650, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing you can see yet: a floor plan for every 1871 shop', kind: 'chore',
+    items: [
+      'Every shop and business block in 1871 now gets its own floor plan: sales room, back store, counting room, stair hall, offices and loft.',
+      'Each plan\'s stairs climb at a safe pitch, every room can be reached from the street, and every window seen outside has its window inside.',
+    ] },
+  { v: 3649, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing to see yet: interior materials with albedo checks', kind: 'chore',
+    items: [
+      'A library of seven interior surfaces, each with a calibrated brightness range its texture must meet.',
+      'Brick and painted cast iron are ready as compressed textures; five surfaces still wait for photographs.',
+    ] },
+  { v: 3648, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing to see yet: three 1868-9 Sanborn sheets pinned', kind: 'chore',
+    items: [
+      'Three 1868-9 Sanborn sheets of the business district are now pinned to the 1871 streets, within 3 to 11 metres.',
+      'Four more district sheets were read but show too few known street crossings to pin; each says why.',
+    ] },
+  { v: 3647, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing to see yet: the 1868-9 Sanborn atlas registered', kind: 'chore',
+    items: [
+      'Sanborn\'s 1868-9 insurance atlas of Chicago is now a source: 30 sheets, downtown, river fronts and lumber district, public domain.',
+    ] },
+  { v: 3646, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing to see yet: sources for 1871 interiors', kind: 'chore',
+    items: [
+      'Eleven new source records for 1871 rooms: Crosby\'s auditorium engraving, pattern books, the Clarke House, Holy Family\'s fittings.',
+      'Each carries its rights status; any still unchecked is cited in words only.',
+    ] },
+  { v: 3645, ts: '2026-12-08T17:46:14.422Z', date: 'Dec 8, 2026, 11:46 AM CT', title: 'Nothing you can see yet: the contract for walkable interiors', kind: 'chore',
+    items: [
+      'A plan format and check for building interiors, with a hand-laid three-storey store that passes it.',
+      'A gate that keeps a telephone, an electric lamp or Eastlake furniture out of an 1871 room.',
+    ] },
+  { v: 3644, ts: '2026-12-08T17:32:16.119Z', date: 'Dec 8, 2026, 11:32 AM CT', title: '1871 fits phone and Chromebook memory again', kind: 'fix',
+    items: [
+      'The far-off 1871 city takes less memory, so phones and Chromebooks stay within their budget. It looks the same.',
+    ] },
   { v: 3643, ts: '2026-12-08T13:55:28.575Z', date: 'Dec 8, 2026, 7:55 AM CT', title: 'Take a Jaunt through the 1893 world’s fair', kind: 'feature',
     items: [
       'Fly into the Midway and visit ten viewpoints around the World’s Columbian Exposition.',

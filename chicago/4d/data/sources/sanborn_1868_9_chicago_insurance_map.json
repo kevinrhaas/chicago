@@ -1,0 +1,29 @@
+{
+  "id": "sanborn_1868_9_chicago_insurance_map",
+  "type": "map",
+  "citation": "D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9. New York: D.A. Sanborn, 117 Broadway, 1869. Atlas: index map and 30 numbered double-leaf sheets, coloured, 50 ft to an inch. Boston Public Library, Leventhal Map Center, G1409.C6G475 S26 1869.",
+  "author": "D.A. Sanborn, C.E. (Daniel Alfred Sanborn, d. 1883)",
+  "date": "1869",
+  "describes_date": "1868-1869",
+  "repository": "Boston Public Library, Norman B. Leventhal Map & Education Center (call no. G1409.C6G475 S26 1869; digitised as Digital Commonwealth ark:/50959/ht250120r, images 06_01_016217 to 06_01_016247)",
+  "url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+  "locator": "Image 1 is the index map (title, key, scale note, street index and list of 'Specials'); image n is printed sheet n-1, checked on images 10, 30 and 31 (sheets 9, 29 and 30). Sheet 9 = Lake to Monroe St, Wells to Dearborn St, with the Court House square. IIIF manifest https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/manifest.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1869 (copyright entered 1869, S.D.N.Y., per the index sheet); public domain. The holder's own statement on the item and in its IIIF manifest: 'No known copyright restrictions. No known restrictions on use.' No scan is committed. Footprints read off sheets 9, 10 and 14 (T-4085) are in data/traces/sanborn_1868_9/readings.json.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4059) through the project browser: the Leventhal catalogue record and its MODS XML (extent '1 atlas (30, that is 31, double leaves) : color maps ; 70 cm'; 'Scale approximately 1:6,000', which is the index map's; bounding box -87.65 41.85 -87.62 41.90), the IIIF manifest (31 canvases, each about 7 950 x 5 960 px, IIIF Image API level 2; JPEG, TIFF and JP2 listed), and reduced IIIF views of the index (title block, scale note, key) and of sheets 9, 29 and 30. Nothing downloaded. An Allmaps georeference exists for image 31 only, from three points, and places it about 20 km south of its subject: not usable. The Newberry's guide lists no pre-1871 Chicago fire atlas of its own; UChicago's 'Before and After the Fire' maps include none; the Chicago History Museum's guide lists fire atlases from 1869 on but its finding aid was not read, so whether it holds a copy (perhaps corrected nearer 1871) is open.",
+  "note": "Sanborn's first Chicago atlas, surveyed in 1868-9 at 50 ft to an inch (the lumber districts on sheets 20-25 at a smaller scale), two to three years before the fire. Per the index map, numbered sheets 1-28 cover: the South Division business district from the river south to about Van Buren St, Wells St to the lake (e.g. sheet 9 above; 10 at State and Wabash; 11 from Lake St to the river east of Dearborn; 12 at the lake-front depot grounds; 14 from Monroe to Van Buren St between Clark and Wells, with the west side of Wells and insets of works); North Water St from St Clair St to the lake, north of the river mouth (13; T-4085 corrected 13 and 14 here against T-4060's reading of their printed numbers and streets); strips along State St (15-16) and Clark St (17) south to about 22nd St; both banks of the main river and its branches (3-4, 18-23, 26-28), including the South Branch to Halsted and Archer and the North Branch to about Chicago Av; the West Division beside the river from about Monroe St to Kinzie, Canal to Des Plaines St (5-7); the North Division west of Dearborn St from the river to about Chicago Av (1-2); and the West Side lumber slips south of 22nd St (24-25). Sheets 29-30 are railroad and industrial specials (Michigan Southern passenger station at Van Buren and Sherman, the 15th-16th St freight houses, railroad shops, a hide and leather works on Elston Road). Not covered: the residential North Division east of Dearborn, the South Side residential avenues off the State and Clark strips, and the West Division beyond the river blocks except the lumber district. By name these are data/context/1871.json's central_business and river_industry districts (2 007 + 2 337 of its 59 045 generic buildings) and parts of mixed_neighborhood and north_residential; that match was made by district name and streets, not by geometry. Buildings drawn were not counted.",
+  "what_it_supplies": [
+    "Footprints, street numbers and building or firm names, block by block, for the sheets' areas as surveyed in 1868-9",
+    "Per its key: height in feet or stories; brick, frame, stone or iron fronts; cornices; wall thickness; roof covering; fire walls; skylights; openings in division walls and iron shutters; window openings by story; stables, steam boilers, chimneys and hydrants",
+    "The railroad depots, freight houses and shops drawn as specials on sheets 29-30"
+  ],
+  "what_it_does_not_supply": [
+    "Anything as of October 1871 on its own authority: buildings raised or altered in 1869-71 are missing or wrong unless a later corrected copy turns up",
+    "Room layouts, furnishings or finishes: an insurance map draws the envelope, party walls and openings, not rooms",
+    "The residential districts outside the sheets listed in the note",
+    "A usable georeference: the one on Allmaps covers a single sheet and misplaces it"
+  ]
+}

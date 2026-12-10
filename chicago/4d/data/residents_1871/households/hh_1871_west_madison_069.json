@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_069",
  "scene": "1871",
- "name": "The Curry household at 55 N. Jefferson",
+ "name": "The Gray household at 207 W. Washington",
  "head": "hh_1871_west_madison_069_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0139_036_s_07",
+   "place_or_structure_id": "context1871_core_0673_002_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Curry at 55 N. Jefferson (p. 240); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles W. Gray at 207 W. Washington (p. 371); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 240",
-   "claim": "The head of the household as the alphabetical directory prints them: Curry Charles, (James Berry &Co.), r. 55 N. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 371",
+   "claim": "The head of the household as the alphabetical directory prints them: Gray Charles W., (Gray & Burbank), r. 207 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_069_1",
-   "name": "Charles Curry",
+   "name": "Charles W. Gray",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 240: printed 'Curry Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 371: printed 'Gray Charles W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 240)",
+     "value": "As Edwards' 1871 directory prints it (p. 371)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "55 N. Jefferson",
+     "value": "207 W. Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 240",
-     "claim": "Curry Charles, (James Berry &Co.), r. 55 N. Jefferson"
+     "locator": "p. 371",
+     "claim": "Gray Charles W., (Gray & Burbank), r. 207 W. Washington"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Curry living at 55 N. Jefferson (p. 240). He was born about 1813 in Norway and came to Chicago about 1865. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Charles W. Gray living at 207 W. Washington (p. 371). He was born about 1813 in Norway and came to Chicago about 1865. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_069_2",
-   "name": "Maria Curry",
+   "name": "Maria Gray",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_14_006",
  "scene": "1871",
- "name": "The Ryan household at Van Buren",
+ "name": "The Mackenzie household at 249 Clark",
  "head": "hh_1871_city_14_006_1",
  "division": "city_14",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0208_018_s_r04",
+   "place_or_structure_id": "context1871_core_0052_028_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew Ryan at Van Buren (p. 776); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John S. Mackenzie at 249 Clark (p. 597); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 776",
-   "claim": "The head of the household as the alphabetical directory prints them: Ryan Andrew, clerk, r. Van Buren. The rest of the household is reconstructed."
+   "locator": "p. 597",
+   "claim": "The head of the household as the alphabetical directory prints them: Mackenzie John S., dep. clerk Superior Court, r. 249 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_14_006_1",
-   "name": "Andrew Ryan",
+   "name": "John S. Mackenzie",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 39,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "clerk",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 776."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 776: printed 'Ryan Andrew', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 597: printed 'Mackenzie John S.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 776)",
+     "value": "As Edwards' 1871 directory prints it (p. 597)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Van Buren",
+     "value": "249 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Clerk",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A book and stationery store at 186 LaSalle",
+     "value": "A book and stationery store at 111 Monroe",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 776",
-     "claim": "Ryan Andrew, clerk, r. Van Buren"
+     "locator": "p. 597",
+     "claim": "Mackenzie John S., dep. clerk Superior Court, r. 249 Clark"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew Ryan, clerk, living at Van Buren (p. 776). He was born about 1832 in County Cork, Ireland and came to Chicago about 1847. He works as a clerk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a book and stationery store at 186 LaSalle. The family's church is Holy Family."
+     "Edwards' 1871 directory prints John S. Mackenzie living at 249 Clark (p. 597). He was born about 1832 in County Cork, Ireland and came to Chicago about 1847. On a working day he leaves home in the morning for work at a book and stationery store at 111 Monroe. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_006_2",
-   "name": "Rose Ryan",
+   "name": "Rose Mackenzie",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in County Cork, Ireland and came to Chicago about 1847. She keeps house for her husband Andrew and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1837 in County Cork, Ireland and came to Chicago about 1847. She keeps house for her husband John and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_006_3",
-   "name": "Martin Ryan",
+   "name": "Martin Mackenzie",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

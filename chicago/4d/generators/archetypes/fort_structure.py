@@ -45,7 +45,7 @@ from archetypes.fort_structure_params import (
     BARREL_EAVE_M,  # noqa: E402
     CUPOLA_CAP_PITCH_DEG, CUPOLA_EAVE_M, CUPOLA_HEIGHT_M, CUPOLA_SEAT_M,
     CUPOLA_PORT_W_M, CUPOLA_PORT_H_M, CUPOLA_PORT_IN_M,
-    CUPOLA_SIDE_M, FortStructureParams, tower_opening_layout, wall_openings,
+    CUPOLA_SIDE_M, FortStructureParams, tower_opening_layout, wall_openings, walked_entrance,
 )
 
 #: This archetype's roof COVERING, off the sheet's dealing rule (T-1487).
@@ -848,9 +848,13 @@ def _openings(b: MeshBuilder, p: FortStructureParams, lower_z: float,
 
 def _magazine_door(b: MeshBuilder, p: FortStructureParams, conf: float) -> None:
     """A powder magazine has one door and no windows. That is not a simplification;
-    it is the defining fact about the building type."""
+    it is the defining fact about the building type.
+
+    Its head is 1.92 m over a 0.02 m sill, 1.90 m clear (T-4099): it was 1.85 m, under
+    the 1.9 m the interior contract holds a walked door to, and the owner answered on
+    2026-12-08 that every building should be able to be walked into."""
     xm = p.width_m / 2.0
-    _opening(b, "y", p.depth_m, xm - 0.45, xm + 0.45, 0.02, 1.85, 1, conf,
+    _opening(b, "y", p.depth_m, xm - 0.45, xm + 0.45, 0.02, 1.92, 1, conf,
              kind="magazine")
 
 
@@ -1087,17 +1091,19 @@ def _root_house(b: MeshBuilder, p: FortStructureParams) -> None:
     w, d, h = p.width_m, p.depth_m, p.wall_height_m
     inset = min(w, d) * 0.22
     lo = [(0.0, 0.0), (w, 0.0), (w, d), (0.0, d)]
-    hi = [(inset, inset), (w - inset, inset), (w - inset, d - inset), (inset, d - inset)]
+    # T-4108: the door's end stands up, a face of planks and earth holding a door a
+    # visitor walks through, and the bank slopes over the room on its other sides
+    # (fort_structure_params.walked_entrance)
+    hi = [(inset, inset), (w - inset, inset), (w - inset, d), (inset, d)]
     for i in range(4):
         (ax, ay), (bx, by) = lo[i], lo[(i + 1) % 4]
         (cx, cy), (dx, dy) = hi[i], hi[(i + 1) % 4]
         b.add_poly([(ax, ay, 0.0), (bx, by, 0.0), (dx, dy, h), (cx, cy, h)],
                    conf, M_WALL)
     b.add_poly([(x, y, h) for x, y in hi], conf, M_WALL)
-    xm = w / 2.0
-    _panel(b, "y", d - inset * 0.35, xm - 0.42, xm + 0.42, 0.02, h * 0.72, 1,
-           conf, M_TRIM)
-    _panel(b, "y", d - inset * 0.35 + 0.01, xm - 0.34, xm + 0.34, 0.06, h * 0.66, 1,
+    _room, (u0, u1, z0, z1) = walked_entrance(p)
+    _panel(b, "y", d + 0.005, u0, u1, z0, z1, 1, conf, M_TRIM)
+    _panel(b, "y", d + 0.012, u0 + 0.08, u1 - 0.08, z0 + 0.04, z1 - 0.06, 1,
            conf, M_DARK)
 
 
@@ -1501,6 +1507,8 @@ def _tower_apertures(b: MeshBuilder, p: FortStructureParams, cx: float, cy: floa
     mats = openings.Mats(casing=M_TRIM, sash=M_TRIM,
                          glass=b.named_mat("lantern_glass", *openings.glass_material_spec()))
     for o in tower_opening_layout(p):
+        if o["kind"] != "window":
+            continue
         mapped = _TowerFacetBuilder(b, cx, cy, radius, p.taper, shaft, o["azimuth_deg"])
         openings.window(mapped, openings.Wall("y", 0., 1), o["u0"], o["u1"],
                         o["z0"], o["z1"], 1.0, mats, 1, None)
@@ -1806,7 +1814,8 @@ def _tower_stone_apertures(b,p: FortStructureParams,cx,cy,radius,shaft):
         # for these manually authored outward (tangent,height) polygons.
         def face(points,mat):
             mapped.add_poly(list(reversed(points)),1.,mat)
-        face([(u0,-depth,z0),(u1,-depth,z0),(u1,-depth,z1),(u0,-depth,z1)],glass)
+        # T-4108: the keeper's door is a dark recess too, not glazed
+        face([(u0,-depth,z0),(u1,-depth,z0),(u1,-depth,z1),(u0,-depth,z1)],glass if o['kind'] == 'window' else M_DARK)
         face([(u0,0,z0),(u1,0,z0),(u1,-depth,z0),(u0,-depth,z0)],M_WALL)
         face([(u1,0,z1),(u0,0,z1),(u0,-depth,z1),(u1,-depth,z1)],M_WALL)
         face([(u0,0,z1),(u0,0,z0),(u0,-depth,z0),(u0,-depth,z1)],M_WALL)

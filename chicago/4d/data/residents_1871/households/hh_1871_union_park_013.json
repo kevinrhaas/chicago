@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_013",
  "scene": "1871",
- "name": "The Jones household at 34 Warren av.",
+ "name": "The Bromley household at 61 Park av.",
  "head": "hh_1871_union_park_013_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0649_000_s_18",
+   "place_or_structure_id": "context1871_core_0567_001_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Richard Jones at 34 Warren av. (p. 481); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry A. Bromley at 61 Park av. (p. 152); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 481",
-   "claim": "The head of the household as the alphabetical directory prints them: Jones Richard, conduci<»r, r. 34 Warren av.. The rest of the household is reconstructed."
+   "locator": "p. 152",
+   "claim": "The head of the household as the alphabetical directory prints them: Bromley Henry A., hufialo robes, furs, etc. 199 Lake, r. 61 Park av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_013_1",
-   "name": "Richard Jones",
+   "name": "Henry A. Bromley",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 481: printed 'Jones Richard', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 152: printed 'Bromley Henry A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 481)",
+     "value": "As Edwards' 1871 directory prints it (p. 152)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "34 Warren av.",
+     "value": "61 Park av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "199 Lake",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 481",
-     "claim": "Jones Richard, conduci<»r, r. 34 Warren av."
+     "locator": "p. 152",
+     "claim": "Bromley Henry A., hufialo robes, furs, etc. 199 Lake, r. 61 Park av."
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Richard Jones living at 34 Warren av. (p. 481). He was born about 1816 in New York and came to Chicago about 1854. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Henry A. Bromley living at 61 Park av. (p. 152). He was born about 1816 in New York and came to Chicago about 1854. On a working day he leaves home in the morning for work at 199 Lake (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_013_2",
-   "name": "Caroline Jones",
+   "name": "Caroline Bromley",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in New York and came to Chicago about 1854. She keeps house for her husband Richard and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1822 in New York and came to Chicago about 1854. She keeps house for her husband Henry and their family on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_013_3",
-   "name": "Lucy Jones",
+   "name": "Lucy Bromley",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

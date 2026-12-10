@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_034",
  "scene": "1871",
- "name": "The Andrews household at 187 Wabash av.",
+ "name": "The Austin household at 140 Wabash av.",
  "head": "hh_1871_state_madison_034_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_wabash_0209_078",
+   "place_or_structure_id": "context1871_core_0209_024_s_r05",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Alfred H. Andrews at 187 Wabash av. (p. 81); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph S. Austin at 140 Wabash av. (p. 88); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 81",
-   "claim": "The head of the household as the alphabetical directory prints them: Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 88",
+   "claim": "The head of the household as the alphabetical directory prints them: Austin Joseph S., clerk Wobster Bros, r. 140 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_034_1",
-   "name": "Alfred H. Andrews",
+   "name": "Joseph S. Austin",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 33,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 88."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 81: printed 'Andrews Alfred H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 88: printed 'Austin Joseph S.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 81)",
+     "value": "As Edwards' 1871 directory prints it (p. 88)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "187 Wabash av.",
+     "value": "140 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
      "grade": "inferred"
+    },
+    {
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A boot and shoe store at 395 W. Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 81",
-     "claim": "Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av."
+     "locator": "p. 88",
+     "claim": "Austin Joseph S., clerk Wobster Bros, r. 140 Wabash av."
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Alfred H. Andrews living at 187 Wabash av. (p. 81). He was born about 1838 in Illinois and born in Chicago. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Joseph S. Austin, clerk, living at 140 Wabash av. (p. 88). He was born about 1838 in Illinois and born in Chicago. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a boot and shoe store at 395 W. Kinzie. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_034_2",
-   "name": "Caroline Andrews",
+   "name": "Caroline Austin",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Illinois and born in Chicago. She keeps house for her husband Alfred and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1839 in Illinois and born in Chicago. She keeps house for her husband Joseph and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_034_3",
-   "name": "Caroline Andrews",
+   "name": "Caroline Austin",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,85 +287,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1858 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_state_madison_034_9",
-   "name": "Christina Schmidt",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "24-24",
-    "low": 24,
-    "high": 24,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 24",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Hesse",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1847 in Hesse. She is the hired girl of the Andrews household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

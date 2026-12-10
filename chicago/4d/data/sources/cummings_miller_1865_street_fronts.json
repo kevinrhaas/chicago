@@ -1,0 +1,24 @@
+{
+  "id": "cummings_miller_1865_street_fronts",
+  "type": "book",
+  "citation": "Cummings, M. F., and C. C. Miller. Architecture. Designs for Street Fronts, Suburban Houses, and Cottages, Including Details, for Both Exterior and Interior, ... Comprising in All 382 Designs and 714 Illustrations. Troy, N.Y.: Young & Benson, 1865.",
+  "author": "Marcus Fayette Cummings and Charles Crosby Miller",
+  "date": "1865",
+  "describes_date": "1865",
+  "repository": "HathiTrust, from the University of California copy",
+  "url": "https://catalog.hathitrust.org/Record/100245943",
+  "locator": "The whole: 52 plates of fronts and details, interior details among them. No plate has been cited yet.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1865 in the United States; public domain. HathiTrust shows the copy in full view.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058): the HathiTrust catalogue record (title as quoted, 'Troy, N. Y., Young & Benson, 1865', '1 p. l., ii, [50] p. 52 pl. 35 x 28 cm', full view). The plates were not opened.",
+  "note": "A pattern book with commercial street fronts as well as houses, the nearest of these books to Chicago's business blocks and their shop interiors.",
+  "what_it_supplies": [
+    "street-front and house designs of 1865 with interior details: doors, windows, mantels, stairs, cornices"
+  ],
+  "what_it_does_not_supply": [
+    "proof that any Chicago building used a given design"
+  ]
+}

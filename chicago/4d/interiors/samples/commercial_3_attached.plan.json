@@ -1,0 +1,1359 @@
+{
+ "schema": "interior-plan/1",
+ "building": "sample_commercial_3",
+ "year": 1871,
+ "kit": "commercial_3",
+ "library": "rooms-1871",
+ "attached": true,
+ "footprint": {
+  "width_m": 9,
+  "depth_m": 22,
+  "eave_m": 11.5
+ },
+ "grade": "reconstructed",
+ "liberty": "L-interiors-generated",
+ "sources": [],
+ "note": "Laid out by hand at the commercial_3 template size (9 x 22 m, three storeys, attached row) to exercise the contract: a sales room, back store and counting room below; a stair hall, offices and a loft on each floor above. Opening positions are computed from the exterior rules.",
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 0,
+   "height_m": 4.491
+  },
+  {
+   "index": 1,
+   "floor_m": 4.491,
+   "height_m": 3.811
+  },
+  {
+   "index": 2,
+   "floor_m": 8.302,
+   "height_m": 3.198
+  }
+ ],
+ "rooms": [
+  {
+   "id": "g_sales",
+   "level": 0,
+   "kind": "sales_room",
+   "polygon": [
+    [
+     -4.5,
+     -11
+    ],
+    [
+     4.5,
+     -11
+    ],
+    [
+     4.5,
+     1
+    ],
+    [
+     -4.5,
+     1
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.191
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "g_back_store",
+   "level": 0,
+   "kind": "back_store",
+   "polygon": [
+    [
+     -4.5,
+     1
+    ],
+    [
+     1.5,
+     1
+    ],
+    [
+     1.5,
+     11
+    ],
+    [
+     -4.5,
+     11
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.191
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "g_counting",
+   "level": 0,
+   "kind": "counting_room",
+   "polygon": [
+    [
+     1.5,
+     1
+    ],
+    [
+     4.5,
+     1
+    ],
+    [
+     4.5,
+     11
+    ],
+    [
+     1.5,
+     11
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.591
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f1_front",
+   "level": 1,
+   "kind": "office",
+   "polygon": [
+    [
+     -4.5,
+     -11
+    ],
+    [
+     4.5,
+     -11
+    ],
+    [
+     4.5,
+     -7
+    ],
+    [
+     -4.5,
+     -7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.511
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f1_hall",
+   "level": 1,
+   "kind": "stair_hall",
+   "polygon": [
+    [
+     -4.5,
+     -7
+    ],
+    [
+     -3,
+     -7
+    ],
+    [
+     -3,
+     7
+    ],
+    [
+     -4.5,
+     7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.511
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f1_mid",
+   "level": 1,
+   "kind": "office",
+   "polygon": [
+    [
+     -3,
+     -7
+    ],
+    [
+     4.5,
+     -7
+    ],
+    [
+     4.5,
+     0
+    ],
+    [
+     -3,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.511
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f1_rear",
+   "level": 1,
+   "kind": "office",
+   "polygon": [
+    [
+     -3,
+     0
+    ],
+    [
+     4.5,
+     0
+    ],
+    [
+     4.5,
+     7
+    ],
+    [
+     -3,
+     7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.511
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f1_back",
+   "level": 1,
+   "kind": "loft",
+   "polygon": [
+    [
+     -4.5,
+     7
+    ],
+    [
+     4.5,
+     7
+    ],
+    [
+     4.5,
+     11
+    ],
+    [
+     -4.5,
+     11
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.511
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f2_front",
+   "level": 2,
+   "kind": "upper_room",
+   "polygon": [
+    [
+     -4.5,
+     -11
+    ],
+    [
+     4.5,
+     -11
+    ],
+    [
+     4.5,
+     -7
+    ],
+    [
+     -4.5,
+     -7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.898
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f2_hall",
+   "level": 2,
+   "kind": "stair_hall",
+   "polygon": [
+    [
+     -4.5,
+     -7
+    ],
+    [
+     -3,
+     -7
+    ],
+    [
+     -3,
+     7
+    ],
+    [
+     -4.5,
+     7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.898
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f2_mid",
+   "level": 2,
+   "kind": "upper_room",
+   "polygon": [
+    [
+     -3,
+     -7
+    ],
+    [
+     4.5,
+     -7
+    ],
+    [
+     4.5,
+     0
+    ],
+    [
+     -3,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.898
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f2_rear",
+   "level": 2,
+   "kind": "upper_room",
+   "polygon": [
+    [
+     -3,
+     0
+    ],
+    [
+     4.5,
+     0
+    ],
+    [
+     4.5,
+     7
+    ],
+    [
+     -3,
+     7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.898
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "f2_back",
+   "level": 2,
+   "kind": "loft",
+   "polygon": [
+    [
+     -4.5,
+     7
+    ],
+    [
+     4.5,
+     7
+    ],
+    [
+     4.5,
+     11
+    ],
+    [
+     -4.5,
+     11
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.898
+   },
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "portals": [
+  {
+   "id": "p0",
+   "kind": "doorway",
+   "rooms": [
+    "g_sales",
+    "g_back_store"
+   ],
+   "edge": [
+    [
+     -2.2,
+     1
+    ],
+    [
+     -1.2,
+     1
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p1",
+   "kind": "doorway",
+   "rooms": [
+    "g_sales",
+    "g_counting"
+   ],
+   "edge": [
+    [
+     2.5,
+     1
+    ],
+    [
+     3.4,
+     1
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "doorway",
+   "rooms": [
+    "g_back_store",
+    "g_counting"
+   ],
+   "edge": [
+    [
+     1.5,
+     8
+    ],
+    [
+     1.5,
+     8.9
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "doorway",
+   "rooms": [
+    "f1_hall",
+    "f1_front"
+   ],
+   "edge": [
+    [
+     -4.3,
+     -7
+    ],
+    [
+     -3.4,
+     -7
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "doorway",
+   "rooms": [
+    "f1_hall",
+    "f1_mid"
+   ],
+   "edge": [
+    [
+     -3,
+     -5.5
+    ],
+    [
+     -3,
+     -4.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "doorway",
+   "rooms": [
+    "f1_hall",
+    "f1_rear"
+   ],
+   "edge": [
+    [
+     -3,
+     3.6
+    ],
+    [
+     -3,
+     4.5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "doorway",
+   "rooms": [
+    "f1_hall",
+    "f1_back"
+   ],
+   "edge": [
+    [
+     -4.3,
+     7
+    ],
+    [
+     -3.4,
+     7
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "sliding_doors",
+   "rooms": [
+    "f1_mid",
+    "f1_rear"
+   ],
+   "edge": [
+    [
+     0,
+     0
+    ],
+    [
+     1.6,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "doorway",
+   "rooms": [
+    "f2_hall",
+    "f2_front"
+   ],
+   "edge": [
+    [
+     -4.3,
+     -7
+    ],
+    [
+     -3.4,
+     -7
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p9",
+   "kind": "doorway",
+   "rooms": [
+    "f2_hall",
+    "f2_mid"
+   ],
+   "edge": [
+    [
+     -3,
+     -5.5
+    ],
+    [
+     -3,
+     -4.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "doorway",
+   "rooms": [
+    "f2_hall",
+    "f2_rear"
+   ],
+   "edge": [
+    [
+     -3,
+     3.6
+    ],
+    [
+     -3,
+     4.5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p11",
+   "kind": "doorway",
+   "rooms": [
+    "f2_hall",
+    "f2_back"
+   ],
+   "edge": [
+    [
+     -4.3,
+     7
+    ],
+    [
+     -3.4,
+     7
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p12",
+   "kind": "sliding_doors",
+   "rooms": [
+    "f2_mid",
+    "f2_rear"
+   ],
+   "edge": [
+    [
+     0,
+     0
+    ],
+    [
+     1.6,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "window",
+   "rooms": [
+    "g_sales",
+    "outside"
+   ],
+   "edge": [
+    [
+     -4.329,
+     -11
+    ],
+    [
+     -1.671,
+     -11
+    ]
+   ],
+   "sill_m": 0.726,
+   "head_m": 3.439,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 0,
+    "bay": 0
+   }
+  },
+  {
+   "id": "p14",
+   "kind": "street_door",
+   "rooms": [
+    "g_sales",
+    "outside"
+   ],
+   "edge": [
+    [
+     -1.33,
+     -11
+    ],
+    [
+     1.33,
+     -11
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.091,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 0,
+    "bay": 1
+   }
+  },
+  {
+   "id": "p15",
+   "kind": "window",
+   "rooms": [
+    "g_sales",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.671,
+     -11
+    ],
+    [
+     4.329,
+     -11
+    ]
+   ],
+   "sill_m": 0.726,
+   "head_m": 3.439,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 0,
+    "bay": 2
+   }
+  },
+  {
+   "id": "p16",
+   "kind": "window",
+   "rooms": [
+    "f1_front",
+    "outside"
+   ],
+   "edge": [
+    [
+     -3.628,
+     -11
+    ],
+    [
+     -2.348,
+     -11
+    ]
+   ],
+   "sill_m": 0.708,
+   "head_m": 2.857,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 1,
+    "bay": 0
+   }
+  },
+  {
+   "id": "p17",
+   "kind": "window",
+   "rooms": [
+    "f1_front",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.628,
+     -11
+    ],
+    [
+     0.652,
+     -11
+    ]
+   ],
+   "sill_m": 0.708,
+   "head_m": 2.857,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 1,
+    "bay": 1
+   }
+  },
+  {
+   "id": "p18",
+   "kind": "window",
+   "rooms": [
+    "f1_front",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.372,
+     -11
+    ],
+    [
+     3.652,
+     -11
+    ]
+   ],
+   "sill_m": 0.708,
+   "head_m": 2.857,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 1,
+    "bay": 2
+   }
+  },
+  {
+   "id": "p19",
+   "kind": "window",
+   "rooms": [
+    "f2_front",
+    "outside"
+   ],
+   "edge": [
+    [
+     -3.652,
+     -11
+    ],
+    [
+     -2.323,
+     -11
+    ]
+   ],
+   "sill_m": 0.646,
+   "head_m": 2.758,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 2,
+    "bay": 0
+   }
+  },
+  {
+   "id": "p20",
+   "kind": "window",
+   "rooms": [
+    "f2_front",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.652,
+     -11
+    ],
+    [
+     0.677,
+     -11
+    ]
+   ],
+   "sill_m": 0.646,
+   "head_m": 2.758,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 2,
+    "bay": 1
+   }
+  },
+  {
+   "id": "p21",
+   "kind": "window",
+   "rooms": [
+    "f2_front",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.348,
+     -11
+    ],
+    [
+     3.677,
+     -11
+    ]
+   ],
+   "sill_m": 0.646,
+   "head_m": 2.758,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 0,
+    "floor": 2,
+    "bay": 2
+   }
+  },
+  {
+   "id": "p22",
+   "kind": "window",
+   "rooms": [
+    "g_counting",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.652,
+     11
+    ],
+    [
+     2.323,
+     11
+    ]
+   ],
+   "sill_m": 0.907,
+   "head_m": 3.873,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 0,
+    "bay": 0
+   }
+  },
+  {
+   "id": "p23",
+   "kind": "street_door",
+   "rooms": [
+    "g_back_store",
+    "outside"
+   ],
+   "edge": [
+    [
+     0.9,
+     11
+    ],
+    [
+     -0.9,
+     11
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 0,
+    "bay": 1
+   }
+  },
+  {
+   "id": "p24",
+   "kind": "window",
+   "rooms": [
+    "g_back_store",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.348,
+     11
+    ],
+    [
+     -3.677,
+     11
+    ]
+   ],
+   "sill_m": 0.907,
+   "head_m": 3.873,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 0,
+    "bay": 2
+   }
+  },
+  {
+   "id": "p25",
+   "kind": "window",
+   "rooms": [
+    "f1_back",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.652,
+     11
+    ],
+    [
+     2.323,
+     11
+    ]
+   ],
+   "sill_m": 0.77,
+   "head_m": 3.286,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 1,
+    "bay": 0
+   }
+  },
+  {
+   "id": "p26",
+   "kind": "hoist_door",
+   "rooms": [
+    "f1_back",
+    "outside"
+   ],
+   "edge": [
+    [
+     0.7,
+     11
+    ],
+    [
+     -0.7,
+     11
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.3,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 1,
+    "bay": 1
+   }
+  },
+  {
+   "id": "p27",
+   "kind": "window",
+   "rooms": [
+    "f1_back",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.348,
+     11
+    ],
+    [
+     -3.677,
+     11
+    ]
+   ],
+   "sill_m": 0.77,
+   "head_m": 3.286,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 1,
+    "bay": 2
+   }
+  },
+  {
+   "id": "p28",
+   "kind": "window",
+   "rooms": [
+    "f2_back",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.652,
+     11
+    ],
+    [
+     2.323,
+     11
+    ]
+   ],
+   "sill_m": 0.646,
+   "head_m": 2.758,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 2,
+    "bay": 0
+   }
+  },
+  {
+   "id": "p29",
+   "kind": "hoist_door",
+   "rooms": [
+    "f2_back",
+    "outside"
+   ],
+   "edge": [
+    [
+     0.7,
+     11
+    ],
+    [
+     -0.7,
+     11
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.3,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 2,
+    "bay": 1
+   }
+  },
+  {
+   "id": "p30",
+   "kind": "window",
+   "rooms": [
+    "f2_back",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.348,
+     11
+    ],
+    [
+     -3.677,
+     11
+    ]
+   ],
+   "sill_m": 0.646,
+   "head_m": 2.758,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": [],
+   "exterior": {
+    "side": 1,
+    "floor": 2,
+    "bay": 2
+   }
+  }
+ ],
+ "stairs": [
+  {
+   "id": "s0",
+   "from": {
+    "level": 0,
+    "room": "g_back_store"
+   },
+   "to": {
+    "level": 1,
+    "room": "f1_hall"
+   },
+   "polygon": [
+    [
+     -4.5,
+     1.2
+    ],
+    [
+     -3.45,
+     1.2
+    ],
+    [
+     -3.45,
+     6.8
+    ],
+    [
+     -4.5,
+     6.8
+    ]
+   ],
+   "width_m": 1.05,
+   "risers": 23,
+   "tread_m": 0.25,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "s1",
+   "from": {
+    "level": 1,
+    "room": "f1_hall"
+   },
+   "to": {
+    "level": 2,
+    "room": "f2_hall"
+   },
+   "polygon": [
+    [
+     -4.5,
+     -6.8
+    ],
+    [
+     -3.45,
+     -6.8
+    ],
+    [
+     -3.45,
+     -1.6
+    ],
+    [
+     -4.5,
+     -1.6
+    ]
+   ],
+   "width_m": 1.05,
+   "risers": 20,
+   "tread_m": 0.26,
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [
+  {
+   "id": "counter",
+   "room": "g_sales",
+   "group": "counter",
+   "at": [
+    2.5,
+    -4
+   ],
+   "facing_deg": 270,
+   "tags": [
+    "counter",
+    "pine"
+   ]
+  },
+  {
+   "id": "desk",
+   "room": "g_counting",
+   "group": "desk",
+   "at": [
+    3,
+    6
+   ],
+   "facing_deg": 0,
+   "tags": [
+    "standing_desk",
+    "walnut"
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "g_sales",
+   "kind": "gas_pendant",
+   "at": [
+    0,
+    3.9,
+    -6
+   ],
+   "tags": [
+    "gas"
+   ]
+  },
+  {
+   "id": "gas_2",
+   "room": "g_sales",
+   "kind": "gas_pendant",
+   "at": [
+    0,
+    3.9,
+    -1
+   ],
+   "tags": [
+    "gas"
+   ]
+  },
+  {
+   "id": "lamp_1",
+   "room": "g_counting",
+   "kind": "oil_lamp",
+   "at": [
+    3,
+    1,
+    6
+   ],
+   "tags": [
+    "kerosene"
+   ]
+  }
+ ]
+}

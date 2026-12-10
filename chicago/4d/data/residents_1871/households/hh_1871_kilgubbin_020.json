@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_020",
  "scene": "1871",
- "name": "The White household at 53 Wells av.",
+ "name": "The Callahan household at 57 Indiana",
  "head": "hh_1871_kilgubbin_020_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0149_005_s_r02",
+   "place_or_structure_id": "context1871_core_0098_008_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael White at 53 Wells av. (p. 944); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Callahan at 57 Indiana (p. 177); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 944",
-   "claim": "The head of the household as the alphabetical directory prints them: White Michael, lah, r. 53 Wells av.. The rest of the household is reconstructed."
+   "locator": "p. 177",
+   "claim": "The head of the household as the alphabetical directory prints them: Callahan John, cablneimkr, r. 57 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_020_1",
-   "name": "Michael White",
+   "name": "John Callahan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 944: printed 'White Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 177: printed 'Callahan John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 944)",
+     "value": "As Edwards' 1871 directory prints it (p. 177)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "53 Wells av.",
+     "value": "57 Indiana",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 944",
-     "claim": "White Michael, lah, r. 53 Wells av."
+     "locator": "p. 177",
+     "claim": "Callahan John, cablneimkr, r. 57 Indiana"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael White living at 53 Wells av. (p. 944). He was born about 1837 in County Limerick, Ireland and came to Chicago about 1863. The family's church is Holy Family."
+     "Edwards' 1871 directory prints John Callahan living at 57 Indiana (p. 177). He was born about 1837 in County Limerick, Ireland and came to Chicago about 1863. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_020_2",
-   "name": "Norah White",
+   "name": "Norah Callahan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in County Limerick, Ireland and came to Chicago about 1863. She keeps house for her husband Michael and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "She was born about 1838 in County Limerick, Ireland and came to Chicago about 1863. She keeps house for her husband John and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_020_3",
-   "name": "Rose White",
+   "name": "Rose Callahan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

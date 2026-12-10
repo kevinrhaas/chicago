@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1422,
+  "count": 1423,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93865,6 +93865,42 @@
       ],
       "work_refs": [
         "T-4053"
+      ]
+    },
+    {
+      "id": "L-interiors-generated-4055",
+      "title": "Generated interiors are reconstructions",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-07",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-07, asked for walkable, interactive, photographic interiors for every building, 1871 first and every scene year after it. Almost no ordinary building of 1871 has a surviving plan, so every interior not built to a source is generated: its rooms laid out by a room library and a generator from the building's own kit template, footprint and storeys, seeded by its id, under the plan contract in the project's notes on interiors."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the number and height of a building's storeys and where its windows, doors and shop front fall, read from the same rules that draw its outside (storey bands and bay kind in the city context emit generator), so every opening seen from the street has its opening inside."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every room of a generated interior, its use, shape, size, finish, furniture, lamps and occupants, and every stair. Each is graded `reconstructed` in its plan. The anachronism gate keeps out anything a dated source shows did not yet exist on the scene date (for 1871, Eastlake furniture, the telephone and the incandescent lamp)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a plan, insurance survey, engraving, photograph or description of a building's inside lifts that building's rooms out of this liberty: the 1868-9 Sanborn sheets for use, storeys and construction, and the landmarks' own engravings and descriptions (onward)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-07 (T-4055)."
+        }
+      ],
+      "work_refs": [
+        "T-4085",
+        "T-4086",
+        "T-4055"
       ]
     },
     {

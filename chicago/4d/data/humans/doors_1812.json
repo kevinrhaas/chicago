@@ -359,7 +359,7 @@
   {
    "structure": "first_fort_dearborn_magazine",
    "name": "First Fort Dearborn \u2014 magazine",
-   "asset_sha256": "3d51d6a46407deace244ec2286561fe29d370048c591e86164e04b9674a5c334",
+   "asset_sha256": "5e0e9f74b05ae0846c8efc479fce787d6755e2450738575573d5b6b38ce4b1bb",
    "placement": {
     "local_e": 1149.32,
     "local_n": 233.62,
@@ -398,7 +398,7 @@
        0.46
       ],
       "sill": 0.02,
-      "head": 1.85,
+      "head": 1.92,
       "leaf": {
        "front": 0,
        "back": -0.02,
@@ -407,7 +407,7 @@
         0.45
        ],
        "foot": 0.02,
-       "top": 1.85
+       "top": 1.92
       },
       "hinge": "right",
       "pair": false,
@@ -623,7 +623,7 @@
   {
    "structure": "first_fort_dearborn_small_house_ne",
    "name": "First Fort Dearborn \u2014 small house, north-east corner",
-   "asset_sha256": "1e275240d88cab9f5a9ac4a47d4fd90f7e08204e310cb630a00a003455633c8c",
+   "asset_sha256": "dcb988e6c5bd9d6655ec02a9886f8eb1e56c5fe68c4532544dd731d4abdfc2ab",
    "placement": {
     "local_e": 1165.84,
     "local_n": 234.78,
@@ -662,7 +662,7 @@
        0.432
       ],
       "sill": 0.015,
-      "head": 1.86,
+      "head": 1.88,
       "leaf": {
        "front": 0,
        "back": 0.0,
@@ -671,7 +671,7 @@
         0.422
        ],
        "foot": 0.015,
-       "top": 1.86
+       "top": 1.88
       },
       "hinge": "right",
       "pair": false,
@@ -710,7 +710,7 @@
   {
    "structure": "first_fort_dearborn_small_house_sw",
    "name": "First Fort Dearborn \u2014 small house, south-west corner",
-   "asset_sha256": "32a70d9d187a619d72b8cd3debf1de60be1700ad5dfebd9a08285beb1be02613",
+   "asset_sha256": "ae3657fc11a8d825486cacdff1b0f9159d9d6be5c180e7088a3d2fdc8e8a3420",
    "placement": {
     "local_e": 1139.72,
     "local_n": 208.44,
@@ -912,7 +912,7 @@
   {
    "structure": "first_fort_outer_agents_house",
    "name": "First Fort Dearborn \u2014 the Indian agent's house",
-   "asset_sha256": "dd794b8bae5923ede6fabf1da05b22afd61ee1b0f07845b565add376985e1b95",
+   "asset_sha256": "97724bfb9062560aef96ee70489042ad1b295fabd9405b673886c38c2ff00b04",
    "placement": {
     "local_e": 1060.9,
     "local_n": 175.71,
@@ -1000,7 +1000,7 @@
   {
    "structure": "first_fort_outer_armourers_shop",
    "name": "First Fort Dearborn \u2014 the armourer's shop",
-   "asset_sha256": "e2452824844baefb6c5d811fbdfee02deac30de9adf8e26ce4d804cb77b0116a",
+   "asset_sha256": "47a982c2c77af514eeb8326614d5d1f6826830aef87490647de8967c2218cf46",
    "placement": {
     "local_e": 1227.68,
     "local_n": 82.1,
@@ -1039,7 +1039,7 @@
        0.432
       ],
       "sill": 0.015,
-      "head": 1.86,
+      "head": 1.88,
       "leaf": {
        "front": 0,
        "back": 0.0,
@@ -1048,7 +1048,7 @@
         0.422
        ],
        "foot": 0.015,
-       "top": 1.86
+       "top": 1.88
       },
       "hinge": "right",
       "pair": false,
@@ -1087,7 +1087,7 @@
   {
    "structure": "first_fort_outer_bake_house",
    "name": "First Fort Dearborn \u2014 the bake house",
-   "asset_sha256": "1afe7f55a1552efc49f83718452ba3e090a7a85589155d7ba8fa9cbe53d95a04",
+   "asset_sha256": "e648672bb88b44439e872187270c35faff8c337cf907d40af13aa848dd85b793",
    "placement": {
     "local_e": 1061.44,
     "local_n": 187.99,
@@ -1126,7 +1126,7 @@
        0.432
       ],
       "sill": 0.015,
-      "head": 1.86,
+      "head": 1.88,
       "leaf": {
        "front": 0,
        "back": 0.0,
@@ -1135,7 +1135,7 @@
         0.422
        ],
        "foot": 0.015,
-       "top": 1.86
+       "top": 1.88
       },
       "hinge": "right",
       "pair": false,
@@ -1174,7 +1174,7 @@
   {
    "structure": "first_fort_outer_factory",
    "name": "First Fort Dearborn \u2014 the United States factory (the factor's house)",
-   "asset_sha256": "90f8de3ddbae5fc253ec4457f36f6ee120801699fecffad23d305f9cc3d0e49a",
+   "asset_sha256": "1c01df93b5c99c79c325f54265bd619f40262e3472b40f77458233374fd29488",
    "placement": {
     "local_e": 1062.33,
     "local_n": 224.72,
@@ -1262,7 +1262,7 @@
   {
    "structure": "first_fort_outer_interpreters_house",
    "name": "First Fort Dearborn \u2014 the interpreter's house",
-   "asset_sha256": "8786ee5f63adf0efce3fe4bbfdb7eaa6d4d7d52a5cdfe404c58a0f0e12e73a9d",
+   "asset_sha256": "97edfc0c065e59a3f9ebc19cc68cf54f04d1a76e7caf4d3cdc8239e64dbd86b7",
    "placement": {
     "local_e": 1037.55,
     "local_n": 188.57,
@@ -1350,7 +1350,7 @@
   {
    "structure": "first_fort_outer_merchants_shop",
    "name": "First Fort Dearborn \u2014 the merchant's shop",
-   "asset_sha256": "c9a282db82ed6dca6a981ae68512f0e8e9a7c47ca892e9e90011ed72222af315",
+   "asset_sha256": "caa6dd18fc35d305001a9100134eb919514db351609b2db5407ee4dbd06c5923",
    "placement": {
     "local_e": 1211.74,
     "local_n": 147.45,
@@ -1389,7 +1389,7 @@
        0.432
       ],
       "sill": 0.015,
-      "head": 1.86,
+      "head": 1.88,
       "leaf": {
        "front": 0,
        "back": 0.0,
@@ -1398,7 +1398,7 @@
         0.422
        ],
        "foot": 0.015,
-       "top": 1.86
+       "top": 1.88
       },
       "hinge": "right",
       "pair": false,
@@ -1437,7 +1437,7 @@
   {
    "structure": "first_fort_outer_stable_middle",
    "name": "First Fort Dearborn \u2014 the house in the factor's department",
-   "asset_sha256": "e184c496dcb60574c2c2451780e8129c1b5f10ec5bd05353407f51a21d8430ed",
+   "asset_sha256": "6953cd041936bcc0d3830b469f6ecc0fde97ff1e18bf1eb7de219a42cc2c8cf0",
    "placement": {
     "local_e": 1058.67,
     "local_n": 130.63,
@@ -1476,7 +1476,7 @@
        0.432
       ],
       "sill": 0.015,
-      "head": 1.86,
+      "head": 1.88,
       "leaf": {
        "front": 0,
        "back": 0.0,
@@ -1485,7 +1485,7 @@
         0.422
        ],
        "foot": 0.015,
-       "top": 1.86
+       "top": 1.88
       },
       "hinge": "right",
       "pair": false,
@@ -1524,7 +1524,7 @@
   {
    "structure": "first_fort_outer_stable_north",
    "name": "First Fort Dearborn \u2014 stable, north of three",
-   "asset_sha256": "e208e30d977b06aa6d31713c7264ce01d7d5d522acfc40bf248dbd8a0bf2113e",
+   "asset_sha256": "b519d70e57d3620c6d97d2f3c7a0b5ef8527058df026114a277524bb607dd133",
    "placement": {
     "local_e": 1058.7,
     "local_n": 145.14,
@@ -1563,7 +1563,7 @@
        0.432
       ],
       "sill": 0.015,
-      "head": 1.86,
+      "head": 1.88,
       "leaf": {
        "front": 0,
        "back": 0.0,
@@ -1572,7 +1572,7 @@
         0.422
        ],
        "foot": 0.015,
-       "top": 1.86
+       "top": 1.88
       },
       "hinge": "right",
       "pair": false,
@@ -1611,7 +1611,7 @@
   {
    "structure": "first_fort_outer_stable_south",
    "name": "First Fort Dearborn \u2014 stable, south of three",
-   "asset_sha256": "fb223fb9e3d385d70087bbdb0be5e7b2583cd458f9886b4a7e2624a9ce40b558",
+   "asset_sha256": "9958bb7329c5d28f9c561210e8cbfd5cc7560dcb37a0118f57d065b6b8394255",
    "placement": {
     "local_e": 1058.43,
     "local_n": 111.18,
@@ -1650,7 +1650,7 @@
        0.432
       ],
       "sill": 0.015,
-      "head": 1.86,
+      "head": 1.88,
       "leaf": {
        "front": 0,
        "back": 0.0,
@@ -1659,7 +1659,7 @@
         0.422
        ],
        "foot": 0.015,
-       "top": 1.86
+       "top": 1.88
       },
       "hinge": "right",
       "pair": false,
@@ -1962,7 +1962,7 @@
   {
    "structure": "kinzie_dairy_1812",
    "name": "The Kinzie dairy, behind the house",
-   "asset_sha256": "e365afa5f9f8c2b83c64e99c9c7edcc93964668dc8b55a695f7bf2b17c6bba73",
+   "asset_sha256": "b869ce752ef6842facd190a46bcd52efb8fb9f8e0c6975c30c9dbb171d3136db",
    "placement": {
     "local_e": 1157.0,
     "local_n": 359.5,
@@ -2001,7 +2001,7 @@
        0.432
       ],
       "sill": 0.015,
-      "head": 1.86,
+      "head": 1.88,
       "leaf": {
        "front": 0,
        "back": 0.0,
@@ -2010,7 +2010,7 @@
         0.422
        ],
        "foot": 0.015,
-       "top": 1.86
+       "top": 1.88
       },
       "hinge": "right",
       "pair": false,
@@ -2388,7 +2388,7 @@
   {
    "structure": "kinzie_stable_1812",
    "name": "The Kinzie stable, east of the house",
-   "asset_sha256": "9a0bd88ee3ab69910f4afb7f52c1082184d67994f0e97116632c3391cfbaa84f",
+   "asset_sha256": "d070607e42cbf8bdf120819e87258efdcd08ebc3c65df3f425e616e25646e648",
    "placement": {
     "local_e": 1183.583,
     "local_n": 357.718,
@@ -2427,7 +2427,7 @@
        0.77
       ],
       "sill": 0.02,
-      "head": 1.89,
+      "head": 2.02,
       "leaf": {
        "front": 0,
        "back": -0.045,
@@ -2436,7 +2436,7 @@
         0.76
        ],
        "foot": 0.02,
-       "top": 1.89
+       "top": 2.02
       },
       "hinge": "right",
       "pair": false,
@@ -2652,7 +2652,7 @@
   {
    "structure": "lees_place_cabin_1812",
    "name": "Lee's Place (Hardscrabble): the farm cabin on the South Branch",
-   "asset_sha256": "aacc7218e1880430627540ab0b538ab5115427e2f81ff6969d69d48bc3a71e11",
+   "asset_sha256": "b2aa46a3198d2adee34d3621d82ca745ccad4dddfb6ce5e69122a074e759d47c",
    "placement": {
     "local_e": -1648.36,
     "local_n": -4217.36,
@@ -2691,7 +2691,7 @@
        0.72
       ],
       "sill": 0.02,
-      "head": 1.84,
+      "head": 2.02,
       "leaf": {
        "front": 0,
        "back": -0.045,
@@ -2700,7 +2700,7 @@
         0.71
        ],
        "foot": 0.02,
-       "top": 1.84
+       "top": 2.02
       },
       "hinge": "right",
       "pair": false,
@@ -2767,7 +2767,7 @@
        0.72
       ],
       "sill": 0.02,
-      "head": 1.84,
+      "head": 2.02,
       "leaf": {
        "front": 0,
        "back": -0.045,
@@ -2776,7 +2776,7 @@
         0.71
        ],
        "foot": 0.02,
-       "top": 1.84
+       "top": 2.02
       },
       "hinge": "right",
       "pair": false,
@@ -2843,7 +2843,7 @@
        0.72
       ],
       "sill": 0.02,
-      "head": 1.84,
+      "head": 2.02,
       "leaf": {
        "front": 0,
        "back": -0.045,
@@ -2852,7 +2852,7 @@
         0.71
        ],
        "foot": 0.02,
-       "top": 1.84
+       "top": 2.02
       },
       "hinge": "right",
       "pair": false,

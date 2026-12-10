@@ -1,0 +1,53 @@
+{
+  "id": "pine_boards",
+  "library": "interiors_cc0",
+  "ticket": "T-4063",
+  "role": "plain pine floor and wall boards, scrubbed or oiled, never varnished: shop, kitchen, garret and stable floors",
+  "tile_m": [
+    2.0,
+    2.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "wood_floor_worn",
+    "url": "https://polyhaven.com/a/wood_floor_worn",
+    "license": "CC0 1.0",
+    "name": "Wood Floor Worn",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "originals_sha256": {
+      "wood_floor_worn_diff_1k.jpg": "db386853009b92b9edd7255b35c9f7b0d4b7de16837a7a9da8422148754bc758",
+      "wood_floor_worn_nor_gl_1k.jpg": "f428496e5d6c726d17d9ecea29c0acd8660348630acf791cea7bdd7f3c6e262b",
+      "wood_floor_worn_rough_1k.jpg": "9d7492db1197f1386466dfd7dd43f692446166c1433ddeebf66c10e8b226a6d0"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.3, gain 1.35, contrast flattened 0.2, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "pine_boards_basecolor.jpg",
+      "bytes": 149940,
+      "sha256": "b5efb0da46a6182d4f04474f693c665796f4e994cad22d8f39832483adf9ba0d"
+    },
+    "normal_gl": {
+      "file": "pine_boards_normal_gl.jpg",
+      "bytes": 162832,
+      "sha256": "d61b4938e896360f3265c43c4f88f04e4947832f66fc2abf64951f1c278c26a6"
+    },
+    "roughness": {
+      "file": "pine_boards_roughness.jpg",
+      "bytes": 13954,
+      "sha256": "192551b6e2aa9db2d5d2edabf15c0756806778413003e227243987bd3bc83b2b"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

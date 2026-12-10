@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_06_006",
  "scene": "1871",
- "name": "The Higgins household at 743 State",
+ "name": "The Sass household at ss. 19th",
  "head": "hh_1871_city_06_006_1",
  "division": "city_06",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_005_n_04",
+   "place_or_structure_id": "context1871_core_0078_004_n_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Richard J. Higgins at 743 State (p. 429); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frederick Sass at ss. 19th (p. 784); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 429",
-   "claim": "The head of the household as the alphabetical directory prints them: Higgins Richard J., (Higgins & Krelschmer), r. 743 State. The rest of the household is reconstructed."
+   "locator": "p. 784",
+   "claim": "The head of the household as the alphabetical directory prints them: Sass Frederick, laborer, r. ss. 19th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_06_006_1",
-   "name": "Richard J. Higgins",
+   "name": "Frederick Sass",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 38,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 784."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 429: printed 'Higgins Richard J.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 784: printed 'Sass Frederick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 429)",
+     "value": "As Edwards' 1871 directory prints it (p. 784)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "743 State",
+     "value": "ss. 19th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A flour and feed store at 1341 State",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 429",
-     "claim": "Higgins Richard J., (Higgins & Krelschmer), r. 743 State"
+     "locator": "p. 784",
+     "claim": "Sass Frederick, laborer, r. ss. 19th"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Richard J. Higgins living at 743 State (p. 429). He was born about 1833 in Scotland and came to Chicago about 1855. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. James's."
+     "Edwards' 1871 directory prints Frederick Sass, laborer, living at ss. 19th (p. 784). He was born about 1833 in Scotland and came to Chicago about 1855. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a flour and feed store at 1341 State. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_06_006_2",
-   "name": "Janet Higgins",
+   "name": "Janet Sass",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Scotland and came to Chicago about 1855. She keeps house for her husband Richard and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Clark Street and along the street. The family's church is St. James's."
+     "She was born about 1834 in Scotland and came to Chicago about 1855. She keeps house for her husband Frederick and their family in the city's outer streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_06_006_3",
-   "name": "Elizabeth Higgins",
+   "name": "Elizabeth Sass",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +287,7 @@
   },
   {
    "id": "hh_1871_city_06_006_4",
-   "name": "Jane Higgins",
+   "name": "Jane Sass",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -345,7 +356,7 @@
   },
   {
    "id": "hh_1871_city_06_006_5",
-   "name": "Margaret Higgins",
+   "name": "Margaret Sass",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -413,25 +424,99 @@
    }
   },
   {
-   "id": "hh_1871_city_06_006_9",
-   "name": "Emilie Lange",
-   "relationship": "servant",
+   "id": "hh_1871_city_06_006_6",
+   "name": "Alexander Sass",
+   "relationship": "son",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
     "mitchell_1870_chicago_map"
    ],
-   "sex": "female",
+   "sex": "male",
    "age_band": {
-    "value": "20-20",
-    "low": 20,
-    "high": 20,
+    "value": "12-12",
+    "low": 12,
+    "high": 12,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 12",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "British and Canadian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1859 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_06_006_10",
+   "name": "Thomas Roberts",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "27-27",
+    "low": 27,
+    "high": 27,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "servant",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -451,7 +536,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -461,22 +546,27 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 20",
+     "value": "About 27",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Hanover",
+     "value": "England",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "German",
+     "value": "British and Canadian",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Servant",
+     "value": "Freight handler",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A flour and feed store at 774 S. Halsted",
      "grade": "reconstructed"
     }
    ],
@@ -487,7 +577,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in Hanover. She is the hired girl of the Higgins household, living in, and has Sunday afternoons to herself."
+     "He was born about 1844 in England. He boards with the Sass household and works as a freight handler. On a working day he leaves home in the morning for work at a flour and feed store at 774 S. Halsted."
     ]
    }
   }

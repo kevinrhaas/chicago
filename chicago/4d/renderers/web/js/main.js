@@ -2959,6 +2959,32 @@ async function boot() {
       }
     } catch (error) { problems.push(`tunnels: ${error.message}`); }
   }
+  // T-4068: the door transition from street to room, behind `?interiors=1` on the 1871 town until
+  // the interiors are signed off (T-4075): a door within 40 m is prepared on a worker, its stoop is
+  // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
+  // crosses (interior-entry.js). The rooms are walked first, then the tunnels.
+  api.interiorEntry = null;
+  if (String(YEAR) === '1871' && new URLSearchParams(location.search).get('interiors') === '1') {
+    try {
+      const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
+      const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase),
+        dataBase: layerBase('context') ?? bases.dataBase, kitPath: contextCity.doc?.kit_definition ?? 'context/1871/kit.json' });
+      // T-4070: inside, the street drawn only through the openings, and the context town's pictures
+      // that nothing seen draws let go until they are wanted (street-through.js).
+      const streetThrough = await import('./street-through.js');
+      const street = {
+        cull: streetThrough.createStreetCull({ scene: scene3d, keep: (o) => !!o.userData?.streetKeep,
+          shadows: () => !!renderer.shadowMap?.enabled }),
+        release: streetThrough.createExteriorRelease({ THREE, renderer, roots: () => [contextCity?.group], problems,
+          uploadBytesPerFrame: (detailLevel === 'light' ? 4 : 16) * 1048576 }),
+        sphere: streetThrough.worldSphere,
+        residency: () => api.textureResidency,
+      };
+      api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
+        interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
+        ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null });
+    } catch (error) { problems.push(`interiors: ${error.message}`); }
+  }
   walker.resettle();
   const streetTrees = await createStreetTrees({
     dataBase: layerBase('street_trees'), sceneId: loaded.scene.id ?? YEAR, terrain, confidence,
@@ -10971,6 +10997,8 @@ async function boot() {
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
+    // T-4068: the doors round the visitor prepared, and the crossing's ease (behind ?interiors=1).
+    api.interiorEntry?.update(visualDt);
     if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
@@ -11141,7 +11169,9 @@ async function boot() {
       // T-2646: `renderer.render(scene3d, camera)`, and — only while a grade is
       // ghosted with the Confidence view on — that grade drawn see-through, last,
       // in a pass of its own (confidence.js § render).
+      api.interiorEntry?.beforeRender?.();   // T-4070: inside, the street only through the openings
       confidence.render(renderer, scene3d, camera);
+      api.interiorEntry?.afterRender?.();
       if (sharpenWanted({ enabled: sharpenOn, scale: governor.scale, xr: renderer.xr.isPresenting })) sharpen.apply();
       else sharpen.release();
       bootController.frameRendered();

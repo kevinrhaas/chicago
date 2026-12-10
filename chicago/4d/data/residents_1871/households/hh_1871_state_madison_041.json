@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_041",
  "scene": "1871",
- "name": "The Hart household at rear 88 Monroe",
+ "name": "The Potter household at 182 Dearborn",
  "head": "hh_1871_state_madison_041_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0130_015_s_r01",
+   "place_or_structure_id": "context1871_core_0059_002_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mary Hart at rear 88 Monroe (p. 405); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Haitic Potter at 182 Dearborn (p. 725); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 405",
-   "claim": "The head of the household as the alphabetical directory prints them: Hart Mary, Mr^, r. rear 88 Monroe. The rest of the household is reconstructed."
+   "locator": "p. 725",
+   "claim": "The head of the household as the alphabetical directory prints them: Potter Haitic Miss, no calling printed, r. 182 Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_041_1",
-   "name": "Mary Hart",
+   "name": "Haitic Potter",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 405: printed 'Hart Mary', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 725: printed 'Potter Haitic Miss', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 405)",
+     "value": "As Edwards' 1871 directory prints it (p. 725)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "rear 88 Monroe",
+     "value": "182 Dearborn",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 405",
-     "claim": "Hart Mary, Mr^, r. rear 88 Monroe"
+     "locator": "p. 725",
+     "claim": "Potter Haitic Miss, no calling printed, r. 182 Dearborn"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mary Hart living at rear 88 Monroe (p. 405). She was born about 1808 in New Hampshire and came to Chicago about 1869. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Haitic Potter living at 182 Dearborn (p. 725). She was born about 1808 in New Hampshire and came to Chicago about 1869. The family's church is Second Presbyterian."
     ]
    }
   }

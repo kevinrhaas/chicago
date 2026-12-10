@@ -940,6 +940,47 @@ class LogDwellingParams:
                 f"record the building as frame")
 
 
+# T-4099. NOTHING TOO LOW TO STAND IN. The owner answered on 2026-12-08: "nothing too
+# low to stand in should be possible all buildings should be able to be walked into".
+# A storey a visitor walks is at least 2.5 m floor to floor (2.2 m clear under a 0.3 m
+# floor, the interior contract's figure in docs/INTERIORS.md), and a door a visitor
+# walks through at least 1.9 m to its head (1.88 m clear over the 0.02 m sill), so a
+# record whose eave or door is lower is drawn with the one that can. Stated values stay
+# in the record; this is the drawing's floor under them, applied before validation.
+STANDING_STOREY_M = 2.5
+WALKED_DOOR_CLEAR_M = 1.88
+
+
+def _standing(p: "LogDwellingParams") -> None:
+    """Two storeys of log at 2.5 m a storey, and a stated front door at 1.88 m clear."""
+    if p.stories >= 2:
+        p.wall_height_m = max(p.wall_height_m, STANDING_STOREY_M * int(p.stories))
+    if p.door_h_m is not None and p.door_h_m < WALKED_DOOR_CLEAR_M:
+        p.door_h_m = WALKED_DOOR_CLEAR_M
+        # the set-out keeps 0.15 m of log over every head, and the windows share it
+        p.wall_height_m = max(p.wall_height_m, round(0.02 + WALKED_DOOR_CLEAR_M + 0.15, 3))
+    if p.compound_parts:
+        # an elbow's stated doors (the Wolf Point's 1.8 and 1.7 m) to 1.9 m at the head
+        head = round(0.02 + WALKED_DOOR_CLEAR_M, 3)
+        parts = []
+        for r, roof, axis, opening in p.compound_parts:
+            if isinstance(opening, (tuple, list)):
+                opening = type(opening)(
+                    (f, k, u0, u1, z0, max(z1, z0 + WALKED_DOOR_CLEAR_M, head) if k == "door" else z1)
+                    for f, k, u0, u1, z0, z1 in opening)
+            parts.append((r, roof, axis, opening))
+        p.compound_parts = type(p.compound_parts)(parts)
+    if p.compound_eave_heights_m is not None and p.roof_type == "gable":
+        # T-4108: each room of a compound open to its own gable at standing height inside
+        # its wall line, as a one-storey house is below (the Cobweb Castle's 2.0 m wings)
+        rise = 0.25 * math.tan(math.radians(p.roof_pitch_deg))
+        p.compound_eave_heights_m = tuple(max(h, round(2.25 - rise, 3)) for h in p.compound_eave_heights_m)
+    if p.stories == 1 and not p.loft and p.roof_type == "gable":
+        # one storey open to its gable: 2.1 m clear inside the wall line, under 0.15 m
+        # of rafter and board, where the roof stands 0.25 m of overhang over the wall head
+        rise = 0.25 * math.tan(math.radians(p.roof_pitch_deg))
+        p.wall_height_m = max(p.wall_height_m, round(2.25 - rise, 3))
+
 def from_phase(phase: dict, record: dict | None = None) -> LogDwellingParams:
     """Resolve one structure phase into generator parameters.
 
@@ -1090,6 +1131,7 @@ def from_phase(phase: dict, record: dict | None = None) -> LogDwellingParams:
         roof_colour=val("roof_colour"),
         confidence=confidences,
     )
+    _standing(p)
     p.validate()
     if p.compound_parts:
         # Reject a compound whose occupied plan differs from the authoritative

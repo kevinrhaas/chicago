@@ -108,6 +108,16 @@ const MAX_BRIGHTNESS_STOPS = 2;
 const BRIGHT_EXPOSURE_SHARE = 0.5;
 const BRIGHT_FILL_SHARE = 0.5;
 const BRIGHT_SKY_SHARE = 0.25;
+/**
+ * T-4068 (the door transition: "exposure and grade ease from street to room over about a
+ * second"). Stepping in off the street the eye opens up and the sky's fill falls away: at
+ * `setIndoor(1)` the exposure is raised INDOOR_EXPOSURE_STOPS and the environment's fill is
+ * scaled by INDOOR_FILL, so a room lit by its windows keeps about the light it had (2^0.75 x
+ * 0.6 = 1.01) while the street seen back through the door reads brighter, as it does from a
+ * room. Ours, not a record. At 0 (the street, and every capture) both are exactly 1.
+ */
+const INDOOR_EXPOSURE_STOPS = 0.75;
+const INDOOR_FILL = 0.6;
 
 /**
  * Putting the colour back into Preetham's horizon.
@@ -1186,7 +1196,13 @@ ${SKY_COMPOSITE_GLSL}
   const skySun = new THREE.Vector3();
   let grade = gradeAt(sun.elevationDeg);
   let keyElevation = sun.elevationDeg;
-  const exposureNow = () => BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt;
+  // T-4068: how far in from the street the eye is (0 street .. 1 room), set by setIndoor.
+  let indoor = 0;
+  // T-4072: the stops the room's own light meters (interior-light: setIndoorStops), else T-4068's.
+  let indoorStops = null;
+  const indoorExposure = () => (indoor > 0 ? 2 ** (indoor * (indoorStops ?? INDOOR_EXPOSURE_STOPS)) : 1);
+  const indoorFill = () => (indoor > 0 ? 1 + (INDOOR_FILL - 1) * indoor : 1);
+  const exposureNow = () => BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt * indoorExposure();
   // T-3428: the aid's fill lift, and what the sky and the haze are scaled by so they
   // rise by the sky's share only (the exposure would otherwise carry them its whole
   // share). All three are exactly 1 at 0.
@@ -1225,7 +1241,7 @@ ${SKY_COMPOSITE_GLSL}
       .lerp(new THREE.Vector3(...DUSK_SKY_ZENITH), grade.dusk).multiplyScalar(grade.moonSky);
     sky.material.uniforms.nightHorizon.value.set(...NIGHT_SKY_HORIZON)
       .lerp(new THREE.Vector3(...DUSK_SKY_HORIZON), grade.dusk).multiplyScalar(grade.moonSky);
-    scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift();
+    scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill();
     sky.material.uniforms.lowSunSky.value = grade.lowSunSky;
     sky.material.uniforms.floorHorizon.value.set(...SKY_FLOOR_HORIZON).multiplyScalar(grade.skyFloor);
     sky.material.uniforms.floorZenith.value.set(...SKY_FLOOR_ZENITH).multiplyScalar(grade.skyFloor);
@@ -1420,6 +1436,52 @@ ${SKY_COMPOSITE_GLSL}
     },
     /** The aid's current position, so a gate can assert it rather than assume it. */
     get brightness() { return brightness; },
+    /**
+     * T-4068: how far in from the street the eye is, 0 (the street) to 1 (a room), eased by
+     * the door transition (interior-entry.js). Moves the exposure and the fill only (see
+     * INDOOR_EXPOSURE_STOPS), two uniforms, so it is cheap every frame; 0 is the calibrated
+     * frame exactly.
+     */
+    setIndoor(mix) {
+      const m = Math.min(1, Math.max(0, Number(mix) || 0));
+      if (m === indoor) return m;
+      indoor = m;
+      renderer.toneMappingExposure = exposureNow();
+      scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill();
+      return m;
+    },
+    get indoor() { return indoor; },
+    /**
+     * T-4072: how many stops the eye opens by inside, metered from the room's own light
+     * (interiors/lib/light.mjs meterStops); null goes back to T-4068's fixed INDOOR_EXPOSURE_STOPS.
+     * One uniform, so it is cheap every frame.
+     */
+    setIndoorStops(stops) {
+      const s = stops === null || stops === undefined || !Number.isFinite(Number(stops)) ? null : Number(stops);
+      if (s === indoorStops) return s;
+      indoorStops = s;
+      if (indoor > 0) renderer.toneMappingExposure = exposureNow();
+      return s;
+    },
+    get indoorStops() { return indoorStops ?? INDOOR_EXPOSURE_STOPS; },
+    /**
+     * T-4072: the street's light as a room's windows see it, for interiors/lib/light.mjs, all
+     * linear rgb in scene units: key (the sun's or the night key's irradiance square to it) and
+     * keyDir (toward it, [east, north, up]), fillUp (the sky's on a level surface, the fill as
+     * world.js installs it, before setIndoor's), ground (the street's radiance), exposure (the
+     * street's, before setIndoor's), sunK and nightK (time-of-day.js's grade).
+     */
+    interiorDaylight() {
+      const k = light.intensity;
+      return {
+        key: [light.color.r * k, light.color.g * k, light.color.b * k],
+        keyDir: [dir.x, -dir.z, dir.y],
+        fillUp: FILL_UP.map((v) => v * grade.fillK * grade.envBoost * fillLift()),
+        ground: [groundMat.color.r, groundMat.color.g, groundMat.color.b],
+        exposure: BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt,
+        sunK: grade.sunK, nightK: grade.nightK,
+      };
+    },
     /** The calibrated position, named so the HUD does not restate the number. */
     baseExposure: BASE_EXPOSURE,
     maxBrightnessStops: MAX_BRIGHTNESS_STOPS,

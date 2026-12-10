@@ -86,7 +86,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4049 (2026-12-07): the arrival time-stream pools' 49 Wikipedia article records (Kevin:
 # hundreds of sourced Chicago events for the 1904 trip) read 405 766 on dev's 396 000;
 # 412 000, the compressed first-open limit unchanged, nothing cut.
-INDEX_BUDGET = 412_000
+# T-4058, T-4059, T-4063 (2026-12-08): the interiors' records (the household and builder's
+# guides, the Sanborn 1868-9 atlas, the Landmarks reports and the material scans) read 414 692
+# on dev's 412 000; 420 000, the compressed first-open limit unchanged, nothing cut.
+INDEX_BUDGET = 420_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

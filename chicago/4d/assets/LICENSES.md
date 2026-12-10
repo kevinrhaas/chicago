@@ -3873,6 +3873,59 @@ textures/photo_1871_cc0/tar_gravel/tar_gravel_normal_gl.jpg
 textures/photo_1871_cc0/tar_gravel/tar_gravel_roughness.jpg
 ```
 
+## Interior material library — `textures/interiors_cc0/` (T-4063)
+
+KTX2 array textures and a trim sheet for interior surfaces, written by
+`tools/interior_materials.py` from the library `interiors/materials/library.json`, which
+names the seven materials, the CC0 photo-scan behind each and its calibrated albedo range;
+`--check` is the albedo gate. Six materials are live. Two are read from maps already in this
+register under `textures/photo_1871_cc0/` and not copied: **brick** from Poly Haven
+[red_brick](https://polyhaven.com/a/red_brick) (`brick_common`) and **cast iron** from
+ambientCG [PaintedMetal012](https://ambientcg.com/view?id=PaintedMetal012)
+(`cast_iron_paint`). Four are masters derived here (`--derive`) from Poly Haven's 1K JPG
+sets, downloaded from dl.polyhaven.org outside the repository, each original's SHA-256 in
+the library and in the master's `material.json`: **pine boards** from
+[wood_floor_worn](https://polyhaven.com/a/wood_floor_worn) (Dimitrios Savva), **lime
+plaster** from [white_stucco](https://polyhaven.com/a/white_stucco) (Amal Kumar),
+**wallpaper ground** from [beige_wall_001](https://polyhaven.com/a/beige_wall_001)
+(Dimitrios Savva, Rico Cilliers) and **grained wood** from
+[dark_wood](https://polyhaven.com/a/dark_wood) (Dario Barresi, Dimitrios Savva, Rico
+Cilliers). Each asset page was read on 2026-12-08: its License field reads CC0 and links
+polyhaven.com/license, which states every asset is licensed CC0 (the CC0 1.0 Universal
+deed). Glass is pending a CC0 photo-scan; until one arrives its trim-sheet band is flat
+neutral grey (original project pixels) and it has no array layer. **Not published**:
+`tools/publish.sh` does not read this directory.
+
+| item | licence | cleared for | NOT cleared for |
+|---|---|---|---|
+| `textures/interiors_cc0/**` — Poly Haven [red_brick](https://polyhaven.com/a/red_brick), [wood_floor_worn](https://polyhaven.com/a/wood_floor_worn), [white_stucco](https://polyhaven.com/a/white_stucco), [beige_wall_001](https://polyhaven.com/a/beige_wall_001), [dark_wood](https://polyhaven.com/a/dark_wood); ambientCG [PaintedMetal012](https://ambientcg.com/view?id=PaintedMetal012); flat placeholder bands, `manifest.json` and each master's `material.json` are original project output | **CC0 1.0** (public domain dedication; no attribution required, credited here anyway) | Use, modification and redistribution, including the re-encoded, re-sized and banded KTX2 maps written from them | **Being described as evidence.** They are modern photographs of modern surfaces, a finish; no confidence tier rises because of them (as `textures/photo_1871_cc0/`, L-1871-photo-surfaces-3951). |
+
+```
+textures/interiors_cc0/interiors_basecolor_array.ktx2
+textures/interiors_cc0/interiors_normal_array.ktx2
+textures/interiors_cc0/interiors_roughness_array.ktx2
+textures/interiors_cc0/interiors_trim_basecolor.ktx2
+textures/interiors_cc0/interiors_trim_normal.ktx2
+textures/interiors_cc0/interiors_trim_roughness.ktx2
+textures/interiors_cc0/manifest.json
+textures/interiors_cc0/masters/grained_wood/grained_wood_basecolor.jpg
+textures/interiors_cc0/masters/grained_wood/grained_wood_normal_gl.jpg
+textures/interiors_cc0/masters/grained_wood/grained_wood_roughness.jpg
+textures/interiors_cc0/masters/grained_wood/material.json
+textures/interiors_cc0/masters/lime_plaster/lime_plaster_basecolor.jpg
+textures/interiors_cc0/masters/lime_plaster/lime_plaster_normal_gl.jpg
+textures/interiors_cc0/masters/lime_plaster/lime_plaster_roughness.jpg
+textures/interiors_cc0/masters/lime_plaster/material.json
+textures/interiors_cc0/masters/pine_boards/pine_boards_basecolor.jpg
+textures/interiors_cc0/masters/pine_boards/pine_boards_normal_gl.jpg
+textures/interiors_cc0/masters/pine_boards/pine_boards_roughness.jpg
+textures/interiors_cc0/masters/pine_boards/material.json
+textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_basecolor.jpg
+textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_normal_gl.jpg
+textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_roughness.jpg
+textures/interiors_cc0/masters/wallpaper_ground/material.json
+```
+
 
 `gltf/terrain__e1933_burnham_park.glb`, `gltf/water__e1933_burnham_park.glb`,
 `web/terrain__e1933_burnham_park.glb` and `web/water__e1933_burnham_park.glb`
