@@ -25290,8 +25290,10 @@ across-corner ring bury the corner by (the photographs show it flush). Its light
 cameras' readings, which disagree by about half a metre. Still the kit's and not the photographs':
 the oriel's cap at 10.9 m (K01 caps a round oriel across its corner at the eave; the photographs'
 cornice and cresting stand about a metre lower, on the flank's lower copper cornice, which K01
-does not lay), and its 0.12 m round underside (the photographs' copper bowl is about 0.7 m deep;
-K01's round apron stops at 0.5 m). The street gable over the oriel stays unbuilt: K01's wall gable
+does not lay). Its copper underside is now the photographs' depth (T-3783, 2026-12-10): a round
+apron of 0.6 m, 0.7 m from the lower tier's sill to its foot as photograph 106 reads it, once
+K08's round apron was taken from 0.5 m to 0.8 m; its section is the kit's quarter round where the
+photographs show a copper drum with a lip at its foot. The street gable over the oriel stays unbuilt: K01's wall gable
 is the element, but it lays its face only in stone and always stands pinnacles at its feet, where
 the photographs show red brick, copper rakes and a copper finial and no pinnacles.
 

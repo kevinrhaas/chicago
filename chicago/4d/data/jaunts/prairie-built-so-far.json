@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "content_version": 590157893,
+  "content_version": 508268300,
   "category": "Build log",
   "menu_group": "Build log",
-  "grade_band": "3-5",
+  "grade_band": "6-8",
   "featured": false,
   "review_required": false,
   "id": "prairie-built-so-far",
@@ -21,7 +21,7 @@
     "season": "summer"
   },
   "opening": {
-    "text": "WALK: BUILT SO FAR. The 50 most detailed of the 150 Prairie Avenue buildings modelled past their first rough model, in 1 area. A walk holds 50 stops, so 100 less detailed buildings wait outside it until they gain detail. Most detailed first, one area at a time, so the route does not double back. It is rewritten from the building records whenever one gains detail.",
+    "text": "WALK: BUILT SO FAR. The 50 most detailed of the 150 Prairie Avenue buildings modelled past their first rough model, in 2 areas. A walk holds 50 stops, so 100 less detailed buildings wait outside it until they gain detail. Most detailed first, one area at a time, so the route does not double back. It is rewritten from the building records whenever one gains detail.",
     "read_s": 28
   },
   "stops": [
@@ -1034,7 +1034,7 @@
         "kind": "structure",
         "id": "house_1625_prairie"
       },
-      "text": "McBirney House, 1625 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: 3 of the pictures on the Images tab show it. Next: Farwell House, 1623 Prairie.",
+      "text": "McBirney House, 1625 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: 3 of the pictures on the Images tab show it. Next: Hamline House, 1621 Prairie.",
       "read_s": 14,
       "evidence": [
         "stood-48",
@@ -1053,10 +1053,10 @@
       "id": "stop-49",
       "destination": {
         "kind": "structure",
-        "id": "house_1623_prairie"
+        "id": "house_1621_prairie"
       },
-      "text": "Farwell House, 1623 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: a picture on the Images tab shows it. Next: Hamline House, 1621 Prairie.",
-      "read_s": 13,
+      "text": "Hamline House, 1621 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: a picture on the Images tab shows it. Next: walk on to the Prairie Avenue area, starting at 217 East Twentieth Street — red brick corner rowhouse with a copper oriel, K01 frontage assembly.",
+      "read_s": 22,
       "evidence": [
         "stood-49",
         "tour"
@@ -1064,7 +1064,7 @@
       "links": [
         {
           "kind": "structure",
-          "id": "house_1623_prairie",
+          "id": "house_1621_prairie",
           "label": "About this building"
         }
       ],
@@ -1074,10 +1074,10 @@
       "id": "stop-50",
       "destination": {
         "kind": "structure",
-        "id": "house_1621_prairie"
+        "id": "house_217_e20th"
       },
-      "text": "Hamline House, 1621 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: a picture on the Images tab shows it. Last stop of the walk so far; it grows as more buildings are built out.",
-      "read_s": 18,
+      "text": "217 East Twentieth Street — red brick corner rowhouse with a copper oriel, K01 frontage assembly. DETAIL 4/5: a kit build matched to its picture; 2 solved pictures, 1 matching. Pictured: 2 of the pictures on the Images tab show it. Last stop of the walk so far; it grows as more buildings are built out.",
+      "read_s": 24,
       "evidence": [
         "stood-50",
         "tour"
@@ -1085,7 +1085,7 @@
       "links": [
         {
           "kind": "structure",
-          "id": "house_1621_prairie",
+          "id": "house_217_e20th",
           "label": "About this building"
         }
       ],
@@ -1718,7 +1718,7 @@
     },
     {
       "id": "stood-49",
-      "text": "Farwell House, 1623 Prairie stood on 1 July 1904, as its structure record carries it.",
+      "text": "Hamline House, 1621 Prairie stood on 1 July 1904, as its structure record carries it.",
       "sources": [
         "sanborn_1911_chicago_v3_sheet_20"
       ],
@@ -1727,12 +1727,12 @@
     },
     {
       "id": "stood-50",
-      "text": "Hamline House, 1621 Prairie stood on 1 July 1904, as its structure record carries it.",
+      "text": "217 East Twentieth Street — red brick corner rowhouse with a copper oriel, K01 frontage assembly stood on 1 July 1904, as its structure record carries it.",
       "sources": [
-        "sanborn_1911_chicago_v3_sheet_20"
+        "sanborn_1911_chicago_v3_sheet_35"
       ],
       "confidence": "inferred",
-      "reasoning": "The draft claims the 1904 target and no more: the 1911 sheet draws the building and the T-1840 census rules it present in 1904 (present_as_mapped). Its building and loss dates are the per-building ticket's to read."
+      "reasoning": "The house claims the 1904 target and no more: the 1911 sheet draws the building and the T-2982 census rules it present in 1904 (present_as_mapped); the 2009 photographs show it standing. No building or loss date is read for it here (T-3781)."
     }
   ],
   "liberties": [

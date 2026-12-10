@@ -3402,20 +3402,35 @@ export async function createYardGoods({
     return chunk;
   };
   /**
-   * WHERE A WOODPILE GOES (T-1959): into ONE mesh for the whole town, in a group of
-   * its own. Every chunk is a draw call wherever it is in view and a second one in the
-   * sun's pass, and the call budget is the one that binds — the worst stand reads 210
-   * of 215 without the woodpiles. Measured on the published mirror at `full`, at
-   * back-lot stands: chunks three cells across (19 of them) cost 9-20 calls, eight
-   * across (5) still 6-11, and goods chunks shared with one outlying mesh 2-6. One mesh
-   * costs exactly two, everywhere. What it gives up is the frustum's cull on three
-   * hundred piles of about a hundred triangles each — the cheaper side of the trade.
-   * It also keeps the goods' chunks exactly what the gate measures them as: timber,
-   * duck, brick and stone, and a pile reach written for the building material.
+   * WHERE A WOODPILE GOES (T-1959, re-cut by T-4129): into the woodpile mesh of its
+   * lot's `WOOD_CHUNK_M` cell, in a group of its own. T-1959 made it ONE mesh for the
+   * whole town because the call budget was then the one that bound — the worst stand
+   * read 210 of 215 calls without the woodpiles, and one mesh cost exactly two. What
+   * that gave up was the frustum's cull, in BOTH passes: a town-wide sphere is never
+   * outside the view and never outside the sun's ±240 m box, so every pile in 1835
+   * (426 lots, 48,850 triangles) was drawn twice in every frame wherever the visitor
+   * stood. Since T-2970 the ceiling is 7,800 driver draws and the triangles bind
+   * instead: at the Hiram shore pose (T-4127) Full read 3,662,253 against 3,630,000
+   * with this mesh's 97,700 in it. Cells of 240 m (1835: 38 of them, so at most 38
+   * draws in view and a handful in the sun's box) let the shadow pass skip every pile
+   * beyond the rig and the view skip the piles behind the eye. Nothing is simplified:
+   * a cell that is drawn is drawn whole, and a cell that is not was outside the frame.
+   * A lot is bucketed by its anchor, as the goods are, so its piles stay one mesh and
+   * one pick span. `far-merge.js` still folds far cells back together where it can,
+   * on the wood material only (its signature carries the material).
    */
+  /**
+   * The woodpiles' own grid (T-4129): twice the goods' `CHUNK_M`, and the half-width
+   * of the sun's box at `full` and `balanced` (`shadowReachM`, 240 m), so the shadow
+   * pass can leave out every cell that box does not reach. Coarser than the goods'
+   * because a pile is about a hundred triangles and a cell must hold enough of them
+   * to be worth its draw: 1835's 426 woodpile lots fall in 38 cells of 240 m against
+   * 94 of 120 m.
+   */
+  const WOOD_CHUNK_M = 240;
   const woodChunks = new Map();
-  const woodChunkAt = () => {
-    const key = 'w-town';
+  const woodChunkAt = (e, n) => {
+    const key = `w-${Math.floor(e / WOOD_CHUNK_M)},${Math.floor(n / WOOD_CHUNK_M)}`;
     let chunk = woodChunks.get(key);
     if (!chunk) {
       chunk = {
@@ -3515,7 +3530,7 @@ export async function createYardGoods({
       // is timber goods and goes in the goods' chunk, where it wears the board face's
       // grain the town's other casks wear; both chunks bank the lot's span.
       const goodsChunk = chunkAt(anchor[0], anchor[1]);
-      const chunkOf = (item) => (woodpile && WOOD_KINDS.has(item.kind) ? woodChunkAt() : goodsChunk);
+      const chunkOf = (item) => (woodpile && WOOD_KINDS.has(item.kind) ? woodChunkAt(anchor[0], anchor[1]) : goodsChunk);
       const froms = new Map();
       let drew = 0;
       for (const item of lot.items ?? []) {
@@ -3707,7 +3722,7 @@ export async function createYardGoods({
    * THE WOODPILE MESH HANGS IN A GROUP OF ITS OWN, named as this layer is, so the
    * furniture reach and the far merge (both of which find a layer by its group's
    * name) treat it exactly as they treat the goods. Its own group because it is its
-   * own grid: the goods' chunks are `CHUNK_M` cells and this is the whole town.
+   * own grid: the goods' chunks are `CHUNK_M` cells and these are `WOOD_CHUNK_M`.
    */
   const woodGroup = new THREE.Group();
   woodGroup.name = 'yard';
