@@ -1,0 +1,7 @@
+{
+  "title": "Nothing you can see: the depot pole's evidence check",
+  "kind": "chore",
+  "items": [
+    "A check builds the 1871 Union Depot at every detail level and fails if its yard pole or insulators drop out of the evidence view."
+  ]
+}

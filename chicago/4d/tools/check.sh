@@ -7588,6 +7588,16 @@ step "no landmark wall of any year stands bare: every face has its windows and d
 selftest "the bare-wall check fires on a bare box, a foot-only box and a blank stretch" \
   node tools/test_landmark_bare_walls.mjs --self-test
 
+# T-4018. A dressed landmark draws its own meshes (landmark-dress.js); on dev e485fe1656 the 1871
+# Union Depot's yard telegraph pole and insulators had no _confidence channel at any tier and the
+# insulators' material was never patched, so the evidence view could neither show nor hide them.
+# This builds every dressed landmark at full, balanced and light with the real confidence view and
+# holds every mesh to a channel at its declared grade, a patched material and the shared hide.
+step "every dressed landmark mesh carries its confidence grade at every tier (T-4018)" \
+  node tools/test_landmark_dress_confidence.mjs
+selftest "the dress-confidence check fires on the e485fe1656 pole and insulators and a wrong grade (T-4018)" \
+  node tools/test_landmark_dress_confidence.mjs --self-test
+
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level
 # and the slab dropped off the curb. The test slices the shipped helpers out of
