@@ -172,7 +172,7 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
   const teller = createTaleTeller({ interactions, scene: '1904', base: './', doc, fetchJson: async () => libs['1904'], storage: null,
     canFind: (id) => (id === 'pa1904_lee_blewett' ? 'Not out in town now' : true), find: (id) => { found = id; }, voice: () => voice });
   const thing = interactions.get('person:pa1904_lee_frances_glessner');
-  ok(interactions.actionsOf(thing).map((a) => a.id).join() === 'greet,tale,ask', 'the engine offers it, and Ask a question, on a registered person');
+  ok(interactions.actionsOf(thing).map((a) => a.id).join() === 'greet,life,tale,ask', 'the engine offers it, Tell me your story and Ask a question, on a registered person');
   ok(interactions.act(thing, 'tale').ok, 'and starts it');
   interactions.update(1);
   await new Promise((r) => setTimeout(r, 10));
@@ -359,6 +359,101 @@ for (const scene of SCENES) {
   const mourning = l04.tales.find((x) => x.id === 's04-ld-mourning');
   const wives = Object.values(l04.tellers).map(readTeller).filter((w) => w.roles.includes('wife'));
   ok(mourning && wives.length && wives.every((w) => !mourning.roles.some((r) => w.roles.includes(r))), '1904: a wife never tells of her husband dying');
+}
+
+// Kevin 2026-12-09 (1871, "one of these guys you could interact with and one you could not"):
+// a figure of the crowd no record names stands in for one of the town's own tellers of its
+// class, in both the stories' library and the street voices, the same one in each.
+{
+  const { extraId, extraLabel, standInOf, isExtra } = await import('../renderers/web/js/stand-ins.js');
+  const { tellerRowOf } = await import('../renderers/web/js/tales.js');
+  const { personVoice } = await import('../renderers/web/js/street-talk.js');
+  for (const scene of ['1812', '1835', '1871', '1904']) {
+    const lib = JSON.parse(fs.readFileSync(`${ROOT}data/tales/${scene}.json`, 'utf8'));
+    const street = JSON.parse(fs.readFileSync(`${ROOT}data/narration/street/${scene}.json`, 'utf8'));
+    for (const cls of ['m', 'f']) {
+      ok(lib.stand_ins?.[cls]?.length >= 8, `${scene}: the crowd has stand-ins of class ${cls}`);
+      ok(street.stand_ins?.[cls]?.length === lib.stand_ins[cls].length, `${scene}: street voices list the same stand-ins (${cls})`);
+    }
+    const cases = [['fire_0042', 'man_working_1871'], ['fire_0043', 'woman_1871_shawl'], ['fire_0044', 'girl_1871'], ['fire_0045', 'boy_1871']];
+    for (const [key, asset] of cases) {
+      const id = extraId(key, asset);
+      ok(isExtra(id) && !lib.tellers[id], `${scene}: ${id} is a crowd id, no teller row of its own`);
+      const row = tellerRowOf(lib, id);
+      ok(row, `${scene}: ${id} borrows a teller row`);
+      const who = readTeller(row);
+      ok(who.sex === (/woman|girl/.test(asset) ? 'f' : 'm'), `${scene}: ${id} is told as the sex its body is (${row})`);
+      const persona = personaOf(lib, id);
+      ok(!persona.who, `${scene}: ${id} is given no one's record`);
+      ok(pickTale(lib, id, {}, { random: seq(3) }), `${scene}: ${id} has a story to tell`);
+      ok(pickAsks(lib, id, {}, { random: seq(3) }).asks.length >= 3, `${scene}: ${id} has questions to answer`);
+      // 1871's crowds walk the fire night and the days after: they tell of those, never of the Sunday before.
+      for (const [date, adult, child] of scene === '1871' ? [['1871-10-08', 'fire_night', 'fire_child'], ['1871-10-12', 'after_fire', 'after_child']] : []) {
+        const role = /:[mf]c:/.test(id) ? child : adult;
+        const on = readTeller(tellerRowOf(lib, id, date));
+        ok(on.roles.join() === role && on.sex === who.sex, `1871 ${date}: ${id} is one of the crowd (${role})`);
+        for (let k = 0; k < 6; k++) {
+          const t = pickTale(lib, id, {}, { date, random: seq(k + 2) })?.tale;
+          ok(t?.roles.includes(role), `1871 ${date}: ${id} tells of it (${t?.id})`);
+        }
+        const asks = pickAsks(lib, id, {}, { date, random: seq(5) }).asks;
+        ok(asks.length >= 2 && asks.every((a) => a.roles.includes(role)), `1871 ${date}: ${id} answers of it (${asks.map((a) => a.id)})`);
+      }
+      const donor = standInOf(lib.stand_ins, id), voice = standInOf(street.stand_ins, id);
+      ok(!voice || voice === street.people[donor], `${scene}: ${id} speaks in its stand-in's voice`);
+      if (voice) ok(personVoice(street, id)?.voice === voice.split('/')[0], `${scene}: ${id} has that voice`);
+    }
+    ok(extraLabel(extraId('k', 'girl_1871')) === 'A girl in the crowd' && extraLabel('someone') === 'Someone in the crowd', 'crowd figures are named plainly');
+  }
+}
+
+// T-3553 (the owner 2026-12-09: nothing new is voiced before he approves a budget): an item marked
+// `voice: later` is never queued for recording.
+{
+  const { talesToVoice } = await import('./narrate_jaunts.mjs');
+  for (const scene of ['1871']) {
+    const lib = JSON.parse(fs.readFileSync(new URL(`../data/tales/${scene}.json`, import.meta.url)));
+    const street = JSON.parse(fs.readFileSync(new URL(`../data/narration/street/${scene}.json`, import.meta.url)));
+    const held = new Set([...lib.tales, ...lib.asks].filter((x) => x.voice === 'later').map((x) => x.id));
+    ok(held.size >= 30, `${scene}: the crowd's new stories and questions wait to be voiced`);
+    const queued = talesToVoice(lib, street).filter((t) => held.has(t.item.split('.')[0]));
+    ok(!queued.length, `${scene}: nothing marked voice: later is queued (${queued.slice(0, 3).map((t) => t.item).join(', ')})`);
+  }
+}
+
+// "Tell me your story" (Kevin 2026-12-09; 2026-12-10: "age and gender dependent ... I doubt a lot of
+// old women lumberers"): every story of one's own is cut from segments that fit the teller's sex and
+// age, one per slot, the same each time, and the hopes of a city about to burn end with the fire.
+{
+  const { lifeOf, readTeller } = await import('../renderers/web/js/tales.js');
+  const lib = JSON.parse(fs.readFileSync(new URL('../data/tales/1871.json', import.meta.url)));
+  const bySeg = new Map(lib.life.map((x) => [x.id, x]));
+  const BAND = { young: [16, 29], mid: [30, 49], old: [50, 200] };
+  const ids = Object.keys(lib.life_of);
+  ok(ids.length >= 1000, `1871: a thousand people or more have a story of their own (${ids.length})`);
+  ok(lib.life_slots.join() === 'roots,work,family,hopes', '1871: a story runs roots, work, family, hopes');
+  let bad = [];
+  for (const id of ids) {
+    const who = readTeller(lib.tellers[id] ?? '');
+    const story = lifeOf(lib, id, '1871-07-15');
+    if (!story || story.segments.length !== 4) { bad.push(`${id}: no whole story`); continue; }
+    const band = BAND[lib.life_of[id].split(',')[3]];
+    for (const sid of story.segments) {
+      const seg = bySeg.get(sid);
+      if (seg.sex && seg.sex !== who.sex) bad.push(`${id} (${who.sex}) tells ${sid}`);
+      const [lo = null, hi = null] = seg.age ?? [];
+      if ((lo != null && lo > band[1]) || (hi != null && hi < band[0])) bad.push(`${id} (${band}) tells ${sid}`);
+      if (who.age != null && ((lo != null && who.age < lo) || (hi != null && who.age > hi))) bad.push(`${id} (${who.age}) tells ${sid}`);
+    }
+    if (who.child) bad.push(`${id} is a child with a grown man's story`);
+    if (lifeOf(lib, id, '1871-07-15').id !== story.id) bad.push(`${id} tells it differently twice`);
+  }
+  ok(!bad.length, `1871: every story of one's own fits its teller's sex and age (${bad.slice(0, 4).join('; ')})`);
+  const women = Object.entries(lib.tellers).filter(([, r]) => readTeller(r).sex === 'f').map(([id]) => id);
+  ok(women.length > 100 && women.every((id) => !lib.life_of[id]), '1871: no woman is given a man\'s story');
+  ok(ids.every((id) => lifeOf(lib, id, '1871-10-12') === null), '1871: after the fire nobody tells the hopes they had before it');
+  const varied = new Set(ids.map((id) => lifeOf(lib, id, '1871-07-15').id));
+  ok(varied.size >= 100, `1871: the stories vary (${varied.size} different ones)`);
 }
 
 console.log(`test_tales: ${checks} checks passed`);

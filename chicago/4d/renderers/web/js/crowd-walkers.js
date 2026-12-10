@@ -31,6 +31,8 @@
  * twenty or more inside the near edge: a computer at Full draws two dozen whole, Balanced (an
  * integrated GPU) twelve, a phone six, the nearest (SWAP_M); the rest are the crowd's bodies.
  */
+
+import { extraId } from './stand-ins.js';
 export const CAP = Object.freeze({ full: 24, balanced: 12, light: 6 });
 /** At the cap, the furthest figure is given back for a walker this much nearer (m). */
 export const SWAP_M = 8;
@@ -177,6 +179,8 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       } catch (err) { problems?.push?.(`crowd walkers: ${p.key} could not be made (${err?.message ?? err})`); return null; }
       actor.e = rest[0].e; actor.n = rest[0].n; actor.heading = p.heading ?? 0; actor.standY = null;
       actor.crowdShown = true;
+      // Kevin 2026-12-09: someone you can still greet, hear a story from and ask (stand-ins.js).
+      actor.extraId = extraId(p.key, p.assetId);
       parent?.add?.(actor.root);
       actor.place?.();
       if (!actor.walkPath(rest, { speed: p.pace })) { try { actor.dispose(); } catch { /* */ } return null; }

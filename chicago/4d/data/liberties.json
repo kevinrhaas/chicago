@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1427,
+  "count": 1428,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -77791,6 +77791,44 @@
       ]
     },
     {
+      "id": "L-life-stories-3553",
+      "title": "Tell me your story: a person's own life, cut together from segments that fit them",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-09 (Chicago App Next, pp. 20-21): everyone in every year can be greeted, asked and told stories as in 1904, and a new Tell me your story, where a person no record tells of gets a story assembled from a reusable library of voiced segments (who they are, where from, work, family, goals) cut together seamlessly. He approved the plan on 2026-12-10, added *\"The stories are age and gender dependent yes, like I doubt a lot of old women lumberers\"*, and asked for the voiced pilot that day. A person's own story runs in four slots, roots, work, family, hopes (the research notes on life, built by the tales generator into the <scene> data `life`). Which segment fills a slot is read from the person's own card facts: where they were born (their community and birthplace), the calling the 1871 directory prints or their card gives, who else lives in their house (a wife, children, or none; a boarder; a son at home), and their age (16 to 29, 30 to 49, 50 and over). Where a slot's class holds two segments, a hash of the person picks, so they tell it the same way every time. A segment written for a sex or an age is never given anyone outside it (the tales test). Someone with no segment for a slot yet tells a story of the town instead. The hopes end with the fire: after 8 October 1871 nobody tells the hopes they had before it."
+        },
+        {
+          "label": "The pilot (2026-12-10)",
+          "text": "the men of 1871, sixteen and over, born in the eastern or western states, Ireland, the German lands, Britain or Canada, or of the city's Black community: 25 segments, about 1,700 men. They are recorded in the street's gentleman's voice only (the voices data `life`), so every cut is the same voice and the gap between them is a breath; a man voiced otherwise reads his story on the card."
+        },
+        {
+          "label": "Not invented",
+          "text": "the facts that choose the segments (each carries its own grade on the person's card); the city's common knowledge the segments speak of (the railroads reaching the lake, steerage crossings, the German North Side, the Black churches of a city of about 3,700 Black residents in 1870, the lake closing to shipping in winter, the river turned to flow from the lake through the deepened canal in July 1871)."
+        },
+        {
+          "label": "Invented",
+          "text": "every segment's words, and their particulars (a wage, two rooms, the chophouse on the corner): believable for the kind of life, not a claim about the person. A man whose card's birthplace or household is itself reconstructed tells a reconstructed life on a reconstructed fact. The card says so."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a record of a person's own life that their assembled story contradicts (they get their own); a person, sex, age or community the library has no segment for (women, children and Scandinavian, Bohemian and French Canadian men are next)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
       "id": "L-tales-3553",
       "title": "Tell me a story: everyone in town tells stories in their own voice",
       "section": "per_subject",
@@ -84137,7 +84175,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-12-10",
       "fields": [
         {
           "label": "Decision",
@@ -84166,6 +84204,10 @@
         {
           "label": "Recorded",
           "text": "2026-11-27 (T-3803)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-10 (T-4120, Kevin's testing notes of 2026-12-09: too many signs read only \"Saloon\"; a \"baking powder\" store). A front no directory firm stands on now takes, where the 1871 occupancy (T-4007) found a classified listing at that building's number, that listing's proprietor and trade (`tools/build_1871_storefront_names.py`, `data/context/1871/storefront_names.json`, page and line on the card; the building is inferred from its street's numbering, as above), and the classified listings on a directory face's number span that no firm sign carried are set on the face's free numbers the same way. A front with no listing keeps a trade word, now in the varied wording of the period's signs (\"SAMPLE ROOM\", \"LAGER BEER SALOON\", \"WINES, LIQUORS & CIGARS\"; reconstructed). A few classified headings too narrow to be a shop's sign by themselves are lettered as the trade that sold them (\"Baking Powder\" as GROCERIES & PROVISIONS, \"Neck Ties\" as GENTS' FURNISHING GOODS); hotels and banks are never lettered without a name. Each board's weathering (its age, frame, board ends, sanded ground, chips and streaks) is reconstructed, seeded per board; the boards near the eye are lettered again at the screen's resolution with the same lettering."
         }
       ],
       "work_refs": [

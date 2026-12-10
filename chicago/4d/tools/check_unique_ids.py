@@ -114,6 +114,38 @@ IDENTICAL_ONLY = [("tools/research_spend_baseline.json", "raised"),
 # leaves the same key elsewhere held, and an entry whose key has left its file is
 # reported so it is deleted rather than left to excuse a later list.
 MULTISETS: dict[tuple[str, str], str] = {
+    ("data/narration/street/1812.json", "m"):
+        "one stand-in's voice, parallel to data/tales/1812.json stand_ins.m: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1812.json", "f"):
+        "one stand-in's voice, parallel to data/tales/1812.json stand_ins.f: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1812.json", "mc"):
+        "one stand-in's voice, parallel to data/tales/1812.json stand_ins.mc: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1812.json", "fc"):
+        "one stand-in's voice, parallel to data/tales/1812.json stand_ins.fc: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1835.json", "m"):
+        "one stand-in's voice, parallel to data/tales/1835.json stand_ins.m: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1835.json", "f"):
+        "one stand-in's voice, parallel to data/tales/1835.json stand_ins.f: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1835.json", "mc"):
+        "one stand-in's voice, parallel to data/tales/1835.json stand_ins.mc: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1835.json", "fc"):
+        "one stand-in's voice, parallel to data/tales/1835.json stand_ins.fc: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1871.json", "m"):
+        "one stand-in's voice, parallel to data/tales/1871.json stand_ins.m: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1871.json", "f"):
+        "one stand-in's voice, parallel to data/tales/1871.json stand_ins.f: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1871.json", "mc"):
+        "one stand-in's voice, parallel to data/tales/1871.json stand_ins.mc: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1871.json", "fc"):
+        "one stand-in's voice, parallel to data/tales/1871.json stand_ins.fc: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1904.json", "m"):
+        "one stand-in's voice, parallel to data/tales/1904.json stand_ins.m: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1904.json", "f"):
+        "one stand-in's voice, parallel to data/tales/1904.json stand_ins.f: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1904.json", "mc"):
+        "one stand-in's voice, parallel to data/tales/1904.json stand_ins.mc: stand-ins share a voice (T-3553)",
+    ("data/narration/street/1904.json", "fc"):
+        "one stand-in's voice, parallel to data/tales/1904.json stand_ins.fc: stand-ins share a voice (T-3553)",
     ("data/context/1871/occupancy_listings.json", "st"):
         "one row's street, column-wise: many listings and anchors stand on the same street (T-4007)",
     ("data/context/1871/occupancy_listings.json", "cross"):
