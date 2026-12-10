@@ -8634,8 +8634,12 @@ for (const [label, viewport, touch] of [
           const first = a.stats();
           a.step();
           const settled = a.stats();
+          // Triangles are carried for the record, not asserted: this pose reads about
+          // 4.65 M against the 3.87 M X-RAY ceiling (docs/measurements/T-4020-xray-landing.json),
+          // which T-4127 owns. The draws, which T-4020 is about, are held below.
           return { e: a.walker.state.e, n: a.walker.state.n, first: first.drawCalls,
             settled: settled.drawCalls, budget: settled.budget.drawCalls,
+            triangles: settled.triangles, triangleBudget: settled.budget.triangles,
             ghosting: a.confidence.ghosting, ghostCalls: a.confidence.ghostStats.lastCalls };
         } finally {
           a.confidence.resetGrades();
