@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1420,
+  "count": 1421,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93768,6 +93768,48 @@
         "T-4085",
         "T-4086",
         "T-4055"
+      ]
+    },
+    {
+      "id": "L-1871-treks-4123",
+      "title": "Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-09 (\"Chicago App Next\"), asked for guided, game-like missions called treks: short, medium and long, with street-name directions and arrows, an end at any time and a Trek complete screen with a keepsake. He chose the four short walks first (2026-12-10). Each trek in the 1871 treks data is a few goals a visitor walks to on their own feet, checked where they stand (the walkthrough's trek code)."
+        },
+        {
+          "label": "What is attested",
+          "text": "every fact a goal tells, from the record its evidence cites: the LaSalle Street tunnel's opening, grade and length (Andreas); the North-Western's depot (Carbutt's photographs); Field, Leiter & Co. in Potter Palmer's marble building (Andreas); the White Stockings' grounds in Lake Park (Tribune, 28 January 1871); the Great Central Depot (the 1863 stereograph, Mitchell's map); the State Street horse cars leaving State and Randolph every minute and the firms of Booksellers' Row (Edwards 1871); the Palmer House (Andreas); the State Street swing bridge (Board of Public Works, 1871)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the tunnel's depth under the river, from its grade and length."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every errand, its premise and closing line (a visitor catching a train, meeting a cousin, carrying a list, joining an engine's crew) and its keepsake: no real person, errand or train is named. The goals, their order, where each is checked and how near counts; the par times, the goal clocks and the stars; the goal light, a column of warm light standing on the goal, which is a game marker and not a thing of 1871. The switching engine a trek boards is the trains' own reconstruction (`“The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct”`)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a period account of a particular errand or excursion along one of these ways could give a trek its own story in place of a made-up one."
+        },
+        {
+          "label": "Review",
+          "text": "node the treks test, the 1871 treks data, the walkthrough's trek code, the walkthrough's treks host code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4123)."
+        }
+      ],
+      "work_refs": [
+        "T-4123"
       ]
     },
     {

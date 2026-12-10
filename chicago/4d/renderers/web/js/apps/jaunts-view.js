@@ -135,6 +135,15 @@ export function mount(el, ctx = {}) {
   panels.jaunts.append(routeHost);
   routePanel?.destroy();
   routePanel = mountRoutePanel(routeHost, ctx);
+  // T-4123: the year's treks, above the jaunts (ctx.actions.treks; null in a year with none).
+  const trekHost = doc.createElement('div');
+  trekHost.className = 'nav-trek-host';
+  panels.jaunts.append(trekHost);
+  const showTreks = () => {
+    const treks = ctx.actions?.treks?.() ?? null;
+    if (!treks) return;
+    if (!trekHost.firstChild) treks.mountList(trekHost); else treks.refreshList();
+  };
   // T-3780: a student's class: Go with my teacher, Walk with my class, above everything.
   togetherPanel?.destroy();
   togetherPanel = null;
@@ -157,6 +166,7 @@ export function mount(el, ctx = {}) {
     }
     view.current = id;
     if (id === 'jaunts') {
+      showTreks();
       lend(doc.getElementById('welcome-jaunts-content'), panels.jaunts, lent);
       ctx.actions?.jauntList?.();
     } else if (id === 'goto') {

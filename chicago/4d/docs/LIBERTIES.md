@@ -49737,3 +49737,14 @@ What is the book's, and what is ours:
 **How to resolve:** a plan, insurance survey, engraving, photograph or description of a building's inside lifts that building's rooms out of this liberty: the 1868-9 Sanborn sheets for use, storeys and construction (T-4085), and the landmarks' own engravings and descriptions (T-4086 onward).
 **Ticket:** T-4055.
 **Recorded:** 2026-12-07 (T-4055).
+
+### L-1871-treks-4123 — Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars
+
+**Decision:** the owner, 2026-12-09 ("Chicago App Next"), asked for guided, game-like missions called treks: short, medium and long, with street-name directions and arrows, an end at any time and a Trek complete screen with a keepsake. He chose the four short walks first (2026-12-10). Each trek in `data/treks/1871.json` is a few goals a visitor walks to on their own feet, checked where they stand (`renderers/web/js/trek.js`).
+**What is attested:** every fact a goal tells, from the record its evidence cites: the LaSalle Street tunnel's opening, grade and length (Andreas); the North-Western's depot (Carbutt's photographs); Field, Leiter & Co. in Potter Palmer's marble building (Andreas); the White Stockings' grounds in Lake Park (Tribune, 28 January 1871); the Great Central Depot (the 1863 stereograph, Mitchell's map); the State Street horse cars leaving State and Randolph every minute and the firms of Booksellers' Row (Edwards 1871); the Palmer House (Andreas); the State Street swing bridge (Board of Public Works, 1871).
+**What is inferred:** the tunnel's depth under the river, from its grade and length.
+**What is reconstructed:** every errand, its premise and closing line (a visitor catching a train, meeting a cousin, carrying a list, joining an engine's crew) and its keepsake: no real person, errand or train is named. The goals, their order, where each is checked and how near counts; the par times, the goal clocks and the stars; the goal light, a column of warm light standing on the goal, which is a game marker and not a thing of 1871. The switching engine a trek boards is the trains' own reconstruction (`L-1871-trains-3945`).
+**How to resolve:** a period account of a particular errand or excursion along one of these ways could give a trek its own story in place of a made-up one.
+**Ticket:** T-4123.
+**Review:** `node tools/test_treks.mjs`, `data/treks/1871.json`, `renderers/web/js/trek.js`, `renderers/web/js/treks-host.js`.
+**Recorded:** 2026-12-10 (T-4123).

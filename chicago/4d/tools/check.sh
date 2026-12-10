@@ -525,6 +525,9 @@ step "Getting there is one choice, Teleport, Ride there, Fly over or Guide me, a
 # T-4031: Guide me — walking directions the visitor follows on foot.
 step "Guide me draws the planner's walking way, points the chip along it, plans again when the visitor strays, clears on arrival, by its key or Esc, and only on the maps (T-4031)" \
   node tools/test_guide_me.mjs
+# T-4123: Treks — game-like walks with goals, on the visitor's own feet.
+step "Treks check the visitor at each goal (reach, look, board), say the way in street names, keep time and stars, and every trek's facts are cited (T-4123)" \
+  node tools/test_treks.mjs
 # T-2653: Move's comfort settings.
 step "Move's Comfort holds the head bob, the eye height at its researched default with its Why, and snap-turn on touch (T-2653)" \
   node tools/test_move_comfort.mjs

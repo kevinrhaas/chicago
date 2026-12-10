@@ -1,0 +1,544 @@
+{
+ "schema_version": 1,
+ "scene": "1871",
+ "ticket": "T-4123",
+ "liberty": "L-1871-treks-4123",
+ "doc": "Treks: short game-like missions through the 1871 town (Kevin, 2026-12-09). Nothing carries the visitor: they walk, and each goal checks them (renderers/web/js/trek.js). Goal kinds: reach (on foot within r metres of at; with below_y, on ground lower than it), look (there, and facing look_at within within_deg), board (aboard the named vehicle; at is where to find it). A goal's way is the line the directions follow where the street router has none (a tunnel). par_s is the trek's three-star time. Coordinates are scene-local metres, east and north. Every fact a goal tells is in the trek's evidence, cited; the goals, their order, the clocks and the stars are ours (L-1871-treks-4123).",
+ "treks": [
+  {
+   "id": "under-the-river",
+   "kind": "trek",
+   "length": "short",
+   "minutes": 5,
+   "par_s": 270,
+   "title": "Under the River",
+   "premise": "The LaSalle Street tunnel opened on the Fourth of July. Walk under the river to the North-Western's depot before your train.",
+   "start": {
+    "at": [
+     572.0,
+     -262.0
+    ],
+    "yaw_deg": 270,
+    "label": "Clark and Randolph Streets, by the Court House square",
+    "how": "The State Street horse cars end at State and Randolph, two blocks east of the start along Randolph Street.",
+    "evidence": [
+     "horse-cars"
+    ]
+   },
+   "goals": [
+    {
+     "id": "tunnel-head",
+     "kind": "reach",
+     "at": [
+      456.6,
+      -262.0
+     ],
+     "r": 14,
+     "label": "The head of the LaSalle Street tunnel",
+     "text": "The tunnel's mouth, at LaSalle and Randolph. The roadway drops one foot in twenty, down under the river.",
+     "evidence": [
+      "tunnel-opened",
+      "tunnel-grade"
+     ]
+    },
+    {
+     "id": "under-the-river",
+     "kind": "reach",
+     "at": [
+      454.25,
+      35.0
+     ],
+     "r": 9,
+     "way": [
+      [
+       456.5,
+       -253.0
+      ],
+      [
+       454.25,
+       35.0
+      ]
+     ],
+     "label": "Under the river",
+     "text": "Right under the Chicago River now, the roadway more than thirty feet below its water.",
+     "evidence": [
+      "tunnel-depth"
+     ],
+     "below_y": -3.0
+    },
+    {
+     "id": "north-end",
+     "kind": "reach",
+     "at": [
+      451.9,
+      332.0
+     ],
+     "r": 14,
+     "way": [
+      [
+       454.25,
+       35.0
+      ],
+      [
+       452.0,
+       323.06
+      ]
+     ],
+     "label": "Out at the north end",
+     "text": "Up into the North Division at Michigan Street, 1,890 feet from where you went down.",
+     "evidence": [
+      "tunnel-length"
+     ]
+    },
+    {
+     "id": "nw-depot",
+     "kind": "look",
+     "at": [
+      327.0,
+      226.0
+     ],
+     "r": 18,
+     "look_at": [
+      300.0,
+      212.0
+     ],
+     "within_deg": 40,
+     "label": "The North-Western's Wells Street depot",
+     "text": "The North-Western's passenger depot, its head house on Wells Street. You made your train.",
+     "evidence": [
+      "nw-depot-photographs"
+     ]
+    }
+   ],
+   "complete": "Under the river and out again, and the train is still at the platform.",
+   "keepsake": {
+    "family": "Wayfinding",
+    "id": "trek-under-the-river",
+    "title": "Under the River",
+    "text": "Walked the LaSalle Street tunnel, new that summer, from Randolph Street to the North-Western's depot."
+   },
+   "evidence": [
+    {
+     "id": "tunnel-opened",
+     "confidence": "attested",
+     "sources": [
+      "andreas_1885_v2",
+      "colbert_chamberlin_1871_great_conflagration"
+     ],
+     "text": "The LaSalle Street tunnel opened to the public on 4 July 1871, three months before the fire.",
+     "locator": "Andreas vol. 2, 'LaSalle-street Tunnel', pp. 64-65; Colbert and Chamberlin, p. 153 ('opened three months before the fire')."
+    },
+    {
+     "id": "tunnel-grade",
+     "confidence": "attested",
+     "sources": [
+      "andreas_1885_v2"
+     ],
+     "text": "The roadway fell one foot in twenty from each end to the floor.",
+     "locator": "Andreas vol. 2, pp. 64-65: the grade 1 in 20 against Washington Street's 1 in 16."
+    },
+    {
+     "id": "tunnel-depth",
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2"
+     ],
+     "text": "The roadway lay about 34 feet below the river's water under the river.",
+     "reasoning": "From the tunnel's grade and length in Andreas, as the tunnel's card in this scene derives it (data/tunnels/1871.json)."
+    },
+    {
+     "id": "tunnel-length",
+     "confidence": "attested",
+     "sources": [
+      "andreas_1885_v2"
+     ],
+     "text": "The tunnel was 1,890 feet long.",
+     "locator": "Andreas vol. 2, pp. 64-65."
+    },
+    {
+     "id": "nw-depot-photographs",
+     "confidence": "attested",
+     "sources": [
+      "nypl_carbutt_193_cnw_depot",
+      "loc_stereo_1s47911_carbutt_cnw_elevator"
+     ],
+     "text": "Carbutt photographed the North-Western's depot: its brick head house on Wells Street and its train shed lettered PASSENGER DEPOT.",
+     "locator": "Carbutt nos. 193 and 195 (NYPL G90F176_016F; LC-DIG-stereo-1s47911)."
+    },
+    {
+     "id": "horse-cars",
+     "confidence": "attested",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "text": "The State Street horse cars left the corner of State and Randolph every minute.",
+     "locator": "Edwards 1871, City Railway and Omnibus Routes, printed p. 53: cars leave 'cor. of State and Randolph, via State to 22d, every minute'."
+    }
+   ]
+  },
+  {
+   "id": "up-michigan-avenue",
+   "kind": "trek",
+   "length": "short",
+   "minutes": 5,
+   "par_s": 210,
+   "title": "Up Michigan Avenue",
+   "premise": "A cousin arrives at the Great Central Depot this afternoon. Look in at Field's, pass the ball grounds, and meet the train.",
+   "start": {
+    "at": [
+     586.0,
+     -399.0
+    ],
+    "yaw_deg": 90,
+    "label": "Clark and Washington Streets, by the Court House",
+    "how": "From the State Street horse cars at State and Randolph, walk two blocks west and one block south.",
+    "evidence": [
+     "horse-cars"
+    ]
+   },
+   "goals": [
+    {
+     "id": "fields",
+     "kind": "look",
+     "at": [
+      833.5,
+      -400.0
+     ],
+     "r": 16,
+     "look_at": [
+      866.0,
+      -372.0
+     ],
+     "within_deg": 35,
+     "label": "Field, Leiter & Co.",
+     "text": "Field, Leiter & Co., in Potter Palmer's marble building at State and Washington.",
+     "evidence": [
+      "fields-building"
+     ]
+    },
+    {
+     "id": "ball-grounds",
+     "kind": "reach",
+     "at": [
+      1127.0,
+      -330.0
+     ],
+     "r": 20,
+     "label": "The White Stockings' ball grounds",
+     "text": "The White Stockings' new grounds in Lake Park, between Randolph and Madison.",
+     "evidence": [
+      "ball-grounds"
+     ]
+    },
+    {
+     "id": "great-central",
+     "kind": "look",
+     "at": [
+      1130.0,
+      -125.0
+     ],
+     "r": 20,
+     "look_at": [
+      1272.0,
+      -100.0
+     ],
+     "within_deg": 35,
+     "limit_s": 75,
+     "label": "The Great Central Depot, before the train",
+     "text": "The Great Central Depot, at the foot of Lake Street. The train is just pulling in.",
+     "evidence": [
+      "great-central"
+     ]
+    }
+   ],
+   "complete": "On the platform as the train comes in, with a story about the ball grounds.",
+   "keepsake": {
+    "family": "Wayfinding",
+    "id": "trek-up-michigan-avenue",
+    "title": "Up Michigan Avenue",
+    "text": "From the Court House past Field's and the White Stockings' grounds to the Great Central Depot."
+   },
+   "evidence": [
+    {
+     "id": "fields-building",
+     "confidence": "attested",
+     "sources": [
+      "andreas_1885_v2_buildings"
+     ],
+     "text": "Field, Leiter & Co. traded from the autumn of 1868 in Potter Palmer's marble building on the north-east corner of State and Washington Streets.",
+     "locator": "Andreas vol. 2, pp. 563, 694-695."
+    },
+    {
+     "id": "ball-grounds",
+     "confidence": "attested",
+     "sources": [
+      "chicago_tribune_1871_01_28_base_ball_grounds"
+     ],
+     "text": "The White Stockings' grounds were laid out in Lake Park between Randolph and Madison Streets, 355 feet wide.",
+     "locator": "Chicago Tribune, 28 January 1871, 'Grounds For The White Stockings'."
+    },
+    {
+     "id": "great-central",
+     "confidence": "attested",
+     "sources": [
+      "loc_stereo_1s01449_corlies_ic_depot_1863",
+      "mitchell_1870_chicago_map"
+     ],
+     "text": "The Great Central Depot stood east of Michigan Avenue at the foot of Lake Street, a stone front with three round arches over the tracks.",
+     "locator": "Stereograph no. 550 (1863), LC-DIG-stereo-1s01449; Mitchell's 1870 map for the place."
+    },
+    {
+     "id": "horse-cars",
+     "confidence": "attested",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "text": "The State Street horse cars left the corner of State and Randolph every minute.",
+     "locator": "Edwards 1871, City Railway and Omnibus Routes, printed p. 53: cars leave 'cor. of State and Randolph, via State to 22d, every minute'."
+    }
+   ]
+  },
+  {
+   "id": "state-street-errand",
+   "kind": "trek",
+   "length": "short",
+   "minutes": 5,
+   "par_s": 210,
+   "title": "The State Street Errand",
+   "premise": "A list in your pocket: a look at the horse cars, a bolt of cloth at Field's, a book on Booksellers' Row, a note to the Palmer House.",
+   "start": {
+    "at": [
+     830.0,
+     -114.0
+    ],
+    "yaw_deg": 180,
+    "label": "State and Lake Streets",
+    "how": "The State Street horse cars end at State and Randolph, one block south of the start.",
+    "evidence": [
+     "horse-cars"
+    ]
+   },
+   "goals": [
+    {
+     "id": "horse-cars",
+     "kind": "reach",
+     "at": [
+      831.2,
+      -253.7
+     ],
+     "r": 15,
+     "label": "State and Randolph, where the horse cars leave",
+     "text": "State and Randolph. The State Street cars leave this corner every minute.",
+     "evidence": [
+      "horse-cars"
+     ]
+    },
+    {
+     "id": "fields",
+     "kind": "look",
+     "at": [
+      822.0,
+      -372.0
+     ],
+     "r": 16,
+     "look_at": [
+      866.0,
+      -372.0
+     ],
+     "within_deg": 35,
+     "label": "Field, Leiter & Co.",
+     "text": "Field, Leiter & Co., marble from pavement to cornice. The cloth is bought.",
+     "evidence": [
+      "fields-building"
+     ]
+    },
+    {
+     "id": "booksellers-row",
+     "kind": "look",
+     "at": [
+      838.0,
+      -470.0
+     ],
+     "r": 18,
+     "look_at": [
+      879.0,
+      -469.0
+     ],
+     "within_deg": 35,
+     "label": "Booksellers' Row",
+     "text": "Booksellers' Row: Keen & Cooke, S. C. Griggs and the Western News Company, under one marble front.",
+     "evidence": [
+      "booksellers-row"
+     ]
+    },
+    {
+     "id": "palmer-house",
+     "kind": "look",
+     "at": [
+      842.0,
+      -858.0
+     ],
+     "r": 18,
+     "look_at": [
+      807.0,
+      -858.0
+     ],
+     "within_deg": 35,
+     "label": "The Palmer House",
+     "text": "The Palmer House at State and Quincy, eight storeys, opened last September. Note delivered.",
+     "evidence": [
+      "palmer-house"
+     ]
+    }
+   ],
+   "complete": "Every errand on the list, and down State Street in good time.",
+   "keepsake": {
+    "family": "Wayfinding",
+    "id": "trek-state-street-errand",
+    "title": "The State Street Errand",
+    "text": "Down State Street from Lake to Quincy: the horse cars, Field's, Booksellers' Row and the Palmer House."
+   },
+   "evidence": [
+    {
+     "id": "horse-cars",
+     "confidence": "attested",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "text": "The State Street horse cars left the corner of State and Randolph every minute.",
+     "locator": "Edwards 1871, City Railway and Omnibus Routes, printed p. 53: cars leave 'cor. of State and Randolph, via State to 22d, every minute'."
+    },
+    {
+     "id": "fields-building",
+     "confidence": "attested",
+     "sources": [
+      "andreas_1885_v2_buildings"
+     ],
+     "text": "Field, Leiter & Co. traded from the autumn of 1868 in Potter Palmer's marble building on the north-east corner of State and Washington Streets.",
+     "locator": "Andreas vol. 2, pp. 563, 694-695."
+    },
+    {
+     "id": "booksellers-row",
+     "confidence": "attested",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "sheahan_upton_1871_great_conflagration"
+     ],
+     "text": "Booksellers' Row, five-storey marble fronts on State Street, held Keen & Cooke at 113-115, S. C. Griggs at 117-119 and the Western News Company at 121-123.",
+     "locator": "Edwards 1871 for the firms and numbers; Sheahan and Upton, p. 193, for the row."
+    },
+    {
+     "id": "palmer-house",
+     "confidence": "attested",
+     "sources": [
+      "andreas_1885_v2_buildings"
+     ],
+     "text": "The first Palmer House, eight storeys at the north-west corner of State and Quincy, opened in September 1870.",
+     "locator": "Andreas vol. 2, p. 509."
+    }
+   ]
+  },
+  {
+   "id": "over-the-state-street-bridge",
+   "kind": "trek",
+   "length": "short",
+   "minutes": 5,
+   "par_s": 200,
+   "title": "Over the State Street Bridge",
+   "premise": "The North-Western's switching engine wants a hand for the afternoon. Cross the river and climb into its cab.",
+   "start": {
+    "at": [
+     699.0,
+     -106.0
+    ],
+    "yaw_deg": 90,
+    "label": "the Tremont House, at Lake and Dearborn Streets",
+    "how": "From the State Street horse cars at State and Randolph, walk a block north to Lake Street and a block west.",
+    "evidence": [
+     "horse-cars"
+    ]
+   },
+   "goals": [
+    {
+     "id": "state-and-lake",
+     "kind": "reach",
+     "at": [
+      829.8,
+      -114.0
+     ],
+     "r": 15,
+     "label": "State and Lake Streets",
+     "text": "State and Lake. North from here, State Street runs straight to the river.",
+     "evidence": []
+    },
+    {
+     "id": "state-street-bridge",
+     "kind": "reach",
+     "at": [
+      826.4,
+      62.0
+     ],
+     "r": 12,
+     "label": "The State Street bridge",
+     "text": "On the State Street bridge, a swing bridge over the main river. Keep moving, a schooner may want it open.",
+     "evidence": [
+      "state-street-bridge"
+     ]
+    },
+    {
+     "id": "switching-engine",
+     "kind": "board",
+     "vehicle": "switching_engine",
+     "at": [
+      800.0,
+      190.0
+     ],
+     "r": 20,
+     "label": "The switching engine on North Water Street",
+     "text": "In the cab. The North-Western's switching engine works its cars along North Water Street.",
+     "evidence": [
+      "switching-engine"
+     ]
+    }
+   ],
+   "complete": "Over the river and up on the footplate, with coal dust on your sleeve.",
+   "keepsake": {
+    "family": "Wayfinding",
+    "id": "trek-over-the-state-street-bridge",
+    "title": "Over the State Street Bridge",
+    "text": "Across the State Street bridge and into the cab of the North-Western's switching engine."
+   },
+   "evidence": [
+    {
+     "id": "state-street-bridge",
+     "confidence": "attested",
+     "sources": [
+      "chicago_public_works_1871",
+      "mitchell_1870_chicago_map"
+     ],
+     "text": "A swing bridge carried State Street over the main river in 1871.",
+     "locator": "Board of Public Works, tenth annual report (1871), the bridges; Mitchell's 1870 map."
+    },
+    {
+     "id": "switching-engine",
+     "confidence": "reconstructed",
+     "sources": [
+      "mitchell_1870_chicago_map",
+      "sheahan_upton_1871_great_conflagration"
+     ],
+     "text": "Mitchell's 1870 map draws a track along North Water Street east of the North-Western's depot; the engine working it, and its cars, are ours.",
+     "locator": "Mitchell 1870; Sheahan and Upton, p. 105 (the Galena branch's freight depot). Liberty L-1871-trains-3945."
+    },
+    {
+     "id": "horse-cars",
+     "confidence": "attested",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "text": "The State Street horse cars left the corner of State and Randolph every minute.",
+     "locator": "Edwards 1871, City Railway and Omnibus Routes, printed p. 53: cars leave 'cor. of State and Randolph, via State to 22d, every minute'."
+    }
+   ]
+  }
+ ]
+}

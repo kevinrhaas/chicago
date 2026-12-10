@@ -126,6 +126,8 @@ const COPIES = [
   ['data/landmarks/1904.json', 'data/landmarks/1904.json'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib (tunnels-1871.js).
   ['data/tunnels/1871.json', 'data/tunnels/1871.json'],
+  // T-4123: the treks (treks-host.js).
+  ['data/treks/', 'data/treks/'],
   ['data/street_surfaces/', 'data/street_surfaces/'],
   ['data/street_section/', 'data/street_section/'],
   ['data/street_trees/', 'data/street_trees/'],
