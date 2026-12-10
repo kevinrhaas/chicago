@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cityPlacements, fireRoar, fireCrackle, smoulder, openWind, crowdLevels, bellWindow, bellRound, bellHeard, clockMinutes,
-  createCityAudio, CITY_AUDIO_LIMITS, FALL_MODES, fallHeard } from '../renderers/web/js/city-audio.js';
+  createCityAudio, CITY_AUDIO_LIMITS, FALL_MODES, ENGINE_MODES, fallHeard } from '../renderers/web/js/city-audio.js';
 import { transportCandidates } from '../renderers/web/js/transport-audio.js';
 import { hoofCandidates, hoofRecording } from '../renderers/web/js/hoof-contact-events.js';
 import { waterKind, windGain, roamCueFor } from '../renderers/web/js/recorded-audio.js';
@@ -21,7 +21,7 @@ const src = (d, heat = 1, area = 300) => ({ x: d, y: 6, z: 0, heat, area, d });
 
 test('the 1871 city sounds are catalogued, CC0, sourced and only for 1871', () => {
   assert.deepEqual(Object.keys(placements).sort(), ['collapse-chimney', 'collapse-frame', 'collapse-masonry', 'collapse-whoosh',
-    'crowd-talk', 'fire-crackle', 'fire-crowd', 'fire-roar', 'open-wind', 'struck-bell']);
+    'crowd-talk', 'engine-chuff', 'engine-cock', 'engine-valve', 'engine-whistle', 'fire-crackle', 'fire-crowd', 'fire-roar', 'open-wind', 'struck-bell']);
   assert.deepEqual(cityPlacements(catalog, '1904'), {});
   assert.deepEqual(cityPlacements(catalog, '1835'), {});
   const intake = read('assets/audio/intake.json').assets;
@@ -40,6 +40,10 @@ test('the 1871 city sounds are catalogued, CC0, sourced and only for 1871', () =
   // T-3891: the falls are short single sounds, each from its own catalogued recording.
   for (const mode of Object.values(FALL_MODES)) assert(placements[mode] && !placements[mode].asset.loop && placements[mode].asset.duration_s < 6, mode);
   assert(JSON.stringify(read('data/liberties.json')).includes('L-1871-collapse-3891'));
+  // T-4121: the engines' beats, jets and whistle are single sounds; the safety valves a loop.
+  for (const mode of Object.values(ENGINE_MODES)) assert(placements[mode] && !placements[mode].asset.loop && placements[mode].asset.duration_s < 4, mode);
+  assert(placements['engine-valve'].asset.loop);
+  assert(JSON.stringify(read('data/liberties.json')).includes('L-1871-engine-sound-4121'));
 });
 
 test('the roar grows as the fire comes nearer and as more of the city burns, and loses its top far off', () => {
@@ -252,6 +256,46 @@ test('T-3891: a fall is heard once, where it fell, nearer louder and brighter, a
   const played = short().slice(before);
   assert.equal(played.length, 1, 'with every voice taken, only the fall beside the listener is heard');
   assert(ctx.sources.some((x) => x.stopAt !== undefined && x.buffer?.duration > 3), 'it takes the voice of a fainter fall');
+  assert(engine.state.decodedBytes <= CITY_AUDIO_LIMITS.decodedBytes);
+  engine.dispose();
+});
+
+test('T-4121: the engines are heard beat by beat, in time, nearer louder, a few voices at a time; standing valves as a loop', async () => {
+  const p = placements['engine-chuff'];
+  assert(fallHeard(p, 10, 1).gain > fallHeard(p, 10, 0.35).gain, 'an engine working hard is louder than one running easy');
+  assert(fallHeard(p, 10, 1).gain > fallHeard(p, 200, 1).gain && fallHeard(p, 10, 1).lowpassHz > fallHeard(p, 400, 1).lowpassHz);
+  assert(fallHeard(placements['engine-whistle'], 1200, 1), 'a whistle carries across the city');
+  assert.equal(fallHeard(placements['engine-cock'], 300, 1), null, 'the cocks\' hiss does not');
+  const ctx = context(), output = ctx.createGain();
+  const s = (id, kind, d, ageMs = 0, work = 1) => ({ id, kind, x: d, y: 4, z: 0, work, d, ageMs });
+  let city = { engines: { sounds: [], valves: [] } };
+  const engine = createCityAudio({ ctx, output, catalog: () => catalog,
+    environment: () => ({ camera: { position: { x: 0, y: 1.7, z: 0 } }, groundAt: () => 3, city1871: city }),
+    decodeAudio: async (bytes) => decoded(bytes.byteLength / 100),
+    fetcher: async (url) => { const a = catalog.assets.find((x) => String(url).endsWith(x.url));
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(Math.round(a.duration_s * 100)) }; } });
+  city.engines.sounds = [s(1, 'chuff', 20)];
+  engine.sync({ enabled: true, year: '1871' }); await flush();
+  const shots = () => ctx.sources.filter((x) => x.buffer && !x.loop && x.args);
+  // beats drawn 0, 120 and 240 ms before the read are placed the same moment after each was drawn
+  city.engines.sounds = [s(2, 'chuff', 20, 240), s(3, 'chuff', 20, 120), s(4, 'chuff', 20, 0), s(5, 'chuff', 20, 5000), s(6, 'whistle', 30)];
+  engine.sync({ enabled: true, year: '1871' });
+  const beats = shots().filter((x) => x.buffer.duration < 1).map((x) => x.args[0]).sort((a, b) => a - b);
+  assert.equal(beats.length, 3, 'each fresh beat once; a stale one not at all');
+  assert(Math.abs(beats[1] - beats[0] - 0.12) < 1e-9 && Math.abs(beats[2] - beats[1] - 0.12) < 1e-9, `in time: ${beats}`);
+  assert.equal(shots().filter((x) => x.buffer.duration > 3).length, 1, 'the whistle');
+  engine.sync({ enabled: true, year: '1871' });
+  assert.equal(shots().length, 4, 'nothing twice');
+  city.engines.sounds = Array.from({ length: 20 }, (_, i) => s(10 + i, 'chuff', 15));
+  engine.sync({ enabled: true, year: '1871' });
+  assert(shots().length <= 4 + CITY_AUDIO_LIMITS.engineVoices, 'a few voices at a time');
+  assert.equal(engine.state.voices.includes('engine-valve'), false);
+  city.engines.valves = [{ x: 30, y: 4.5, z: 0, d: 30 }, { x: 5, y: 4.5, z: 0, d: 5 }];
+  engine.sync({ enabled: true, year: '1871' }); await flush(); engine.sync({ enabled: true, year: '1871' });
+  assert(engine.state.voices.includes('engine-valve'), 'a standing engine blowing off');
+  assert.equal(ctx.sources.find((x) => x.loop && x.buffer?.duration > 3)?.to?.to?.to?.positionX?.value, 5, 'from the nearest');
+  city.engines.valves = [];
+  engine.sync({ enabled: true, year: '1871' });
   assert(engine.state.decodedBytes <= CITY_AUDIO_LIMITS.decodedBytes);
   engine.dispose();
 });
