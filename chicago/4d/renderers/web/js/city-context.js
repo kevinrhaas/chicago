@@ -1251,7 +1251,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     geometry.setAttribute('normal',compactNormals(nbuf)); // 2026-12-01: Int8 x 4, 4 bytes a vertex for 12
     geometry.setAttribute('uv',compactUnitUvs(uvbuf)); // T-4009: the atlas's own [0,1], Uint16 x 2 (each step a 65,535th of the sheet)
     geometry.setAttribute('color',new THREE.BufferAttribute(cbuf,3,true));
-    geometry.setAttribute('_confidence',new THREE.BufferAttribute(conf,1));
+    // 2026-12-09 (the owner's phone): a tile whose every corner is reconstructed (1) shares the one
+    // buffer of 1s (shared-ones.js); the tiles not drawn yet hold their page arrays on a phone.
+    geometry.setAttribute('_confidence',conf.every(v=>v===1) ? onesAttribute(vertexCount) : new THREE.BufferAttribute(conf,1));
     geometry.setIndex(new THREE.BufferAttribute(indices,1)); geometry.computeBoundingSphere(); geometry.computeBoundingBox();
     geometries.add(geometry);
     const mesh=new THREE.Mesh(geometry,farMaterial);
