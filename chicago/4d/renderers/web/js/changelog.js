@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3696, ts: '2026-12-10T19:10:40.903Z', date: 'Dec 10, 2026, 1:10 PM CT', title: 'The brick stable behind 2036 Prairie at 21st Street', kind: 'feature',
+    items: [
+      'Behind 2036 Prairie at 21st Street, a two-storey brick stable now fills the lot\'s width at the alley, as the 1911 map draws it.',
+      'It stands under the hipped roof and deck the map plans, with a carriage door on the alley and a door on 21st Street.',
+    ] },
   { v: 3695, ts: '2026-12-10T17:44:49.437Z', date: 'Dec 10, 2026, 11:44 AM CT', title: '2140 Prairie\'s front roof gains its three gables', kind: 'improve',
     items: [
       'The Tucker/Smith house\'s Prairie Avenue mansard now carries three crocketed gables, read off the 1898 plate and two later photographs.',
