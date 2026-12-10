@@ -166,7 +166,7 @@ slot: hopes
 fits: young
 sex: m
 age: 16-29
-to: 1871-10-07
+to: 1871-10-08
 
 What I want is a lot of my own, twenty-five feet on a good street, and a cottage on it. Land goes up every year in Chicago. If I don't buy soon, I'll never catch it.
 
@@ -175,7 +175,7 @@ slot: hopes
 fits: young
 sex: m
 age: 16-29
-to: 1871-10-07
+to: 1871-10-08
 
 I want to see what this city becomes. They say it will be the greatest in America before I'm old. I'd like to be somebody in it when it does, not just a face in the crowd at the bridge.
 
@@ -184,7 +184,7 @@ slot: hopes
 fits: mid
 sex: m
 age: 30-49
-to: 1871-10-07
+to: 1871-10-08
 
 I hope to put a little by. A few dollars a month in the savings bank, against sickness or a hard winter. A man my age has seen enough hard winters to know they come.
 
@@ -193,7 +193,7 @@ slot: hopes
 fits: mid
 sex: m
 age: 30-49
-to: 1871-10-07
+to: 1871-10-08
 
 I'd like to own the roof over my head before I'm much older. Rent goes into someone else's pocket every month, and a house of your own is the one thing in this city that stays put.
 
@@ -202,7 +202,7 @@ slot: hopes
 fits: old
 sex: m
 age: 50-
-to: 1871-10-07
+to: 1871-10-08
 
 At my age I hope for quiet. A chair by the window, a pipe, the evening paper, and to hear the city go on growing without my having to carry any of it.
 
@@ -211,6 +211,6 @@ slot: hopes
 fits: old
 sex: m
 age: 50-
-to: 1871-10-07
+to: 1871-10-08
 
 I'd like to live to see the river run clean and every street paved. Every alderman since I came has promised me both. They've got the river turned round this summer, so I live in hope.
