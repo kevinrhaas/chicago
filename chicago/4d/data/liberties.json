@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1420,
+  "count": 1421,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93769,6 +93769,36 @@
         "T-4085",
         "T-4086",
         "T-4055"
+      ]
+    },
+    {
+      "id": "L-1871-tree-walls-4117",
+      "title": "Street trees clear of the walls, and the tree's box drawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, standing on State Street between Harmon Court and Twelfth Street, saw \"trees breaking the building wall\" and trees intersecting the walkways. The reconstructed 1871 planting keeps its identities, spacing, age mix and species proxies, with two changes. First, every walk tree's trunk now stands at least 2.5 m from any wall: a context building, a landmark or a scene structure. A tree whose grown crown would reach a wall taller than its first limbs is planted smaller, so the crown clears the wall. The crown is taken as about 6.8 m across per unit of scale and its first limbs as about 8 m up, read off the grown elm's own proportions. No tree is planted below 0.45 of full size. Where even that does not fit, the tree moves along its walk, at most 4.2 m, as it does for a gate; otherwise the place stands empty. Second, the box each tree stands in is drawn near the eye: a low plank frame, about 3 ft square and 0.14 m high, round a square of dark earth cut in the walk, turned square to its file. The box's size comes from the planting's existing 0.9 m tree-box envelope. Its low form and finish are this project's, not a measured or pictured 1871 tree box: many period boxes were tall slatted guards, and no source here shows the ones on these streets."
+        },
+        {
+          "label": "Evidence",
+          "text": "in the core planting, 70 stems are dropped, 29 are shifted and 599 are planted smaller (median 0.65 of their size). That leaves 9,518 of 9,588. In the outer streets, 91 of 71,924 walk stems are dropped, 32 are shifted and 251 are planted smaller. At the owner's spot, the five trees before the ice company's depot and Henry Willets's works now clear their walls. No species, district density or source changes. The basis remains “The 1871 streetscape: fronts on the walk, lamps, telegraph poles, hitching posts, street trees and the Clark Street hack stand” and “The 1871 house streets beyond the business district planted with street trees, and the downtown fronts outside the stops given their name boards”."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated view or planting record of a block's trees and boxes could replace the general rule there."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
       ]
     },
     {
