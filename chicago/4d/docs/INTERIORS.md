@@ -711,9 +711,11 @@ rooms); from 954 of 24,903 stands on its walk, mostly the stair hall seeing elev
 textures at their RGBA8 worst is 17.5 of the phone's 40 MiB. `tools/test_interiors_models.mjs`
 holds all of it.
 
-Left for later: two critic anchors (`upper_through_sliding_doors`, `upper_front`) stand where
-T-4073 sets a work table, so the walk now holds the visitor off them; the models are not yet
-compared with an opened plate, photograph or museum piece.
+T-4126 moved two critic anchors off the work tables T-4073 sets, to the nearest clear floor of
+the walk in the same room with the same view: `upper_through_sliding_doors` from [0.93, 3.0] to
+[1.63, 3.0] (still through the sliding doors into f2_room1) and `upper_front` from [0, -12.3] to
+[0.06, -11.7] (still the three front windows). Left for later: the models are not yet compared
+with an opened plate, photograph or museum piece.
 
 ## The door transition (T-4068)
 
