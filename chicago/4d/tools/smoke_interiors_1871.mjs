@@ -52,15 +52,20 @@ function parseArgs(args) {
   return o;
 }
 
-async function serve(root, interiorsDir) {
+async function serve(root, interiorsDir, texturesDir = null) {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
     '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
     '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.wasm': 'application/wasm', '.bin': 'application/octet-stream' };
   const server = http.createServer((req, res) => {
     try {
       const p = decodeURIComponent(new URL(req.url, 'http://local').pathname);
-      const base = interiorsDir && p.startsWith('/interiors/') ? interiorsDir : root;
-      let file = path.resolve(base, `.${base === root ? p : p.slice('/interiors'.length)}`);
+      // T-4115: a texture the mirror lacks (the materials library is not published, nor are the
+      // masters its image fallback reads) from this checkout's assets/textures/
+      const TEX = '/data/textures/';
+      const fromCheckout = texturesDir && p.startsWith(TEX) && !fs.existsSync(path.resolve(root, `.${p}`));
+      const base = interiorsDir && p.startsWith('/interiors/') ? interiorsDir : fromCheckout ? texturesDir : root;
+      const strip = base === interiorsDir ? '/interiors'.length : base === texturesDir ? TEX.length - 1 : 0;
+      let file = path.resolve(base, `.${p.slice(strip)}`);
       if (file !== base && !file.startsWith(`${base}${path.sep}`)) throw Error('outside');
       if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
       res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
@@ -101,7 +106,8 @@ async function run(o) {
 
   const { chromium } = createRequire(import.meta.url)('playwright');
   fs.mkdirSync(o.out, { recursive: true });
-  const server = await serve(o.root, published ? null : path.join(ROOT, 'interiors'));
+  // T-4115: the materials library's textures, from this checkout where the mirror lacks them
+  const server = await serve(o.root, published ? null : path.join(ROOT, 'interiors'), path.join(ROOT, 'assets/textures'));
   const launch = { args: ['--no-sandbox', '--enable-unsafe-swiftshader'] };
   const exe = process.env.PW_EXECUTABLE || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   if (exe) launch.executablePath = exe;

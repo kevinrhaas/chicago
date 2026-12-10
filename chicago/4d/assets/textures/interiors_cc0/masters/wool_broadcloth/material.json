@@ -1,0 +1,44 @@
+{
+  "id": "wool_broadcloth",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "coat cloth: a dark navy wool fulled until its weave is felted over",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "wool_broadcloth",
+    "seed": 4115005,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "wool_broadcloth_basecolor.jpg",
+      "bytes": 22907,
+      "sha256": "66d5837228d47cbaa5a36b65bd459b39dec85250e668849aa15561e6cdf01500"
+    },
+    "normal_gl": {
+      "file": "wool_broadcloth_normal_gl.jpg",
+      "bytes": 13520,
+      "sha256": "a0e82bb53c840d740784b83846e01e6e09bd232c093f757a07cca92f620cf844"
+    },
+    "roughness": {
+      "file": "wool_broadcloth_roughness.jpg",
+      "bytes": 13239,
+      "sha256": "bab7b78e5b9e4bc0782bfb6657ff2af2ac75f955372e20d4f62d3c4bb479ad4f"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

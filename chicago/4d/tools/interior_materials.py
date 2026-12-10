@@ -10,6 +10,10 @@
     python3 tools/interior_materials.py --measure FILE --material ID
                                                     hold any base colour map to one material's
                                                     range (exit 1 when it is refused)
+    python3 tools/interior_materials.py --generate  write the masters of every material whose
+                                                    source is `procedural` (T-4115), painted by
+                                                    tools/interior_procedural.py from the recipe
+                                                    and seed its source names
     python3 tools/interior_materials.py --derive DIR
                                                     write the masters of every material whose
                                                     source names a `treat`, from the 1K CC0
@@ -27,6 +31,15 @@ in assets/textures/photo_1871_cc0/ and not copied. Pine boards, lime plaster, wa
 ground and grained wood are live from Poly Haven sets derived here into masters/ (each
 licence read on its asset page, 2026-12-08). Glass is pending: no CC0 scan of window glass
 has been found.
+
+T-4115 made window glass live and added the materials the dressing kit (T-4074) names: no CC0
+scan the repository uses or records fits them, so each is painted by a recipe in
+tools/interior_procedural.py (source `procedural`: the generator, its recipe, its seed and its
+bump, original project output on the terms of assets/textures/camp_1812_pbr/), and --generate
+writes its masters. Materials fall in two GROUPS, each its own set of arrays: `room`, the
+surfaces the page draws (the seven, and linen for the window dressing that `classes` maps the
+assembler's `textile` to), at `array`'s sizes; `dressing`, the dressing kit's materials, which
+nothing draws yet, at `dressing_array`'s smaller sizes. The trim sheet holds the room group.
 
 A NEW photo-scan comes in the way tools/photo_1871_textures.py brings its own: the 1K JPG
 originals are downloaded outside the repository (DIR/polyhaven/<asset>_{diff,nor_gl,rough}_1k.jpg
@@ -85,16 +98,27 @@ OUT = ROOT / 'assets' / 'textures' / 'interiors_cc0'
 #: The ticket's seven surfaces. A library that loses one is refused.
 REQUIRED = ('pine_boards', 'lime_plaster', 'wallpaper_ground', 'grained_wood', 'brick', 'cast_iron', 'glass')
 SOURCE_SITES = {'polyhaven': 'https://polyhaven.com/a/', 'ambientcg': 'https://ambientcg.com/view?id='}
+#: T-4115: a material painted in the repository, on the camp_1812_pbr library's terms.
+PROCEDURAL = 'procedural'
+PROCEDURAL_GENERATOR = 'tools/interior_procedural.py'
+PROCEDURAL_LICENSE = 'Project-permissive, CC0-equivalent (original procedural output)'
+GROUPS = ('room', 'dressing')
+DRESSING_KIT = ROOT / 'interiors' / 'furniture' / 'dressing-kit.json'
 TAILS = (0.5, 99.5)
 #: The flat fill of a pending band: neutral grey, a flat normal, a matte roughness.
 PLACEHOLDER = {'basecolor': (128, 128, 128), 'normal_gl': (128, 128, 255), 'roughness': (204, 204, 204)}
 MAPS = ('basecolor', 'normal_gl', 'roughness')
 ARRAY_FILES = {m: f'interiors_{m.split("_")[0]}_array.ktx2' for m in MAPS}
+#: T-4115: the dressing group's arrays, the same maps at its own sizes.
+DRESSING_FILES = {m: f'interiors_dressing_{m.split("_")[0]}_array.ktx2' for m in MAPS}
+GROUP_FILES = {'room': ARRAY_FILES, 'dressing': DRESSING_FILES}
 TRIM_FILES = {m: f'interiors_trim_{m.split("_")[0]}.ktx2' for m in MAPS}
-OUTPUTS = tuple(ARRAY_FILES.values()) + tuple(TRIM_FILES.values())
+OUTPUTS = tuple(ARRAY_FILES.values()) + tuple(DRESSING_FILES.values()) + tuple(TRIM_FILES.values())
 #: Masters derived here from downloaded originals (--derive), one directory per material.
 MASTERS_DIR = 'masters'
 MASTER_PX = {'basecolor': 1024, 'normal_gl': 1024, 'roughness': 512}
+#: A dressing material's masters are painted at its arrays' sizes (it is small in a room).
+DRESSING_MASTER_PX = {'basecolor': 512, 'normal_gl': 256, 'roughness': 256}
 JPEG_QUALITY = {'basecolor': 86, 'normal_gl': 90, 'roughness': 88}  # as photo_1871_textures.py
 
 LUT = np.array([K.srgb_to_linear(v) for v in range(256)], dtype=np.float64)
@@ -113,6 +137,22 @@ def srgb_band(lib: dict, cls: str) -> tuple[float, float]:
     """A class's band in linear light, from the sRGB code values the charts give."""
     lo, hi = lib['bands'][cls]['srgb']
     return float(LUT[lo]), float(LUT[hi])
+
+
+def group_of(m: dict) -> str:
+    """A material's group: `room` unless it says `dressing`."""
+    return m.get('group') or 'room'
+
+
+def kit_names(kit: dict) -> set[str]:
+    """Every material the dressing kit names: its pieces' own, their further ones, and its wants."""
+    out = set(kit.get('materials_wanted') or {})
+    for p in kit.get('pieces') or []:
+        if p.get('material'):
+            out.add(p['material'])
+        out.update(p.get('also') or [])
+        out.update(p.get('wants') or [])
+    return out
 
 
 def measure(image) -> dict:
@@ -186,6 +226,8 @@ def library_faults(lib: dict, root: Path = ROOT) -> list[str]:
         if not str(m['albedo'].get('basis') or '').strip():
             bad.append(f'{mid}: its albedo range gives no basis')
         status = m.get('status')
+        if group_of(m) not in GROUPS:
+            bad.append(f'{mid}: group {m.get("group")!r} is neither room nor dressing')
         cand = m.get('candidate')
         if cand is not None:
             pre = SOURCE_SITES.get(cand.get('site'))
@@ -202,11 +244,14 @@ def library_faults(lib: dict, root: Path = ROOT) -> list[str]:
                 bad.append(f'{mid}: pending, yet it names maps; make it live')
         elif status == 'live':
             src = m.get('source') or {}
-            if src.get('license') != 'CC0 1.0':
-                bad.append(f'{mid}: its source is not CC0 1.0')
-            pre = SOURCE_SITES.get(src.get('site'))
-            if not pre or src.get('url') != pre + str(src.get('asset')):
-                bad.append(f'{mid}: its source is not a Poly Haven or ambientCG asset page')
+            if src.get('site') == PROCEDURAL:
+                bad += procedural_faults(m)
+            else:
+                if src.get('license') != 'CC0 1.0':
+                    bad.append(f'{mid}: its source is not CC0 1.0')
+                pre = SOURCE_SITES.get(src.get('site'))
+                if not pre or src.get('url') != pre + str(src.get('asset')):
+                    bad.append(f'{mid}: its source is not a Poly Haven or ambientCG asset page')
             for k in MAPS:
                 p = (m.get('maps') or {}).get(k)
                 if not p:
@@ -216,7 +261,7 @@ def library_faults(lib: dict, root: Path = ROOT) -> list[str]:
             if not (isinstance(m.get('tile_m'), list) and len(m['tile_m']) == 2):
                 bad.append(f'{mid}: live, with no tile_m')
             own = [p for p in (m.get('maps') or {}).values() if master_owned(p)]
-            if own and not isinstance(src.get('treat'), dict):
+            if own and src.get('site') != PROCEDURAL and not isinstance(src.get('treat'), dict):
                 bad.append(f'{mid}: its maps are masters derived here, yet its source names no treat')
         else:
             bad.append(f'{mid}: status {status!r} is neither live nor pending')
@@ -224,13 +269,53 @@ def library_faults(lib: dict, root: Path = ROOT) -> list[str]:
     bands = trim.get('bands') or []
     if sum(b.get('px', 0) for b in bands) != trim.get('px'):
         bad.append(f"trim sheet: the bands' heights do not sum to {trim.get('px')} px")
-    if sorted(b.get('material') for b in bands) != sorted(ids):
-        bad.append('trim sheet: the bands do not name every material exactly once')
+    named = [b.get('material') for b in bands]
+    # T-4115: the trim sheet holds the ticket's seven; a dressing material is never on it
+    if sorted(n for n in named if n in REQUIRED) != sorted(REQUIRED) or len(set(named)) != len(named):
+        bad.append('trim sheet: the bands do not name every one of the seven surfaces exactly once')
+    by_id = {m.get('id'): m for m in mats}
+    for n in named:
+        if n not in by_id or group_of(by_id[n]) != 'room':
+            bad.append(f'trim sheet: band {n} is not a room material of the library')
+    # T-4115: a material class the assembler draws under another name is a live room material
+    for cls, mid in (lib.get('classes') or {}).items():
+        if cls == 'doc':
+            continue
+        m = by_id.get(mid)
+        if not m or m.get('status') != 'live' or group_of(m) != 'room':
+            bad.append(f'classes: {cls} is drawn as {mid}, which is not a live room material')
+    # T-4115: every material the dressing kit names is in the library, live or pending with its reason
+    kit_p = root / 'interiors' / 'furniture' / 'dressing-kit.json'
+    if kit_p.is_file():
+        for n in sorted(kit_names(json.loads(kit_p.read_text()))):
+            if n not in by_id:
+                bad.append(f'dressing kit: it names {n}, which the library does not hold')
     for b in bands:
         # halved for the 512 px normal and roughness sheets, and kept to whole 4x4 blocks
         if b.get('px', 0) % 8:
             bad.append(f"trim sheet: band {b.get('material')} is {b.get('px')} px, not a multiple of 8")
     return bad
+
+
+def procedural_faults(m: dict) -> list[str]:
+    """What is wrong with a material painted here (T-4115)."""
+    import interior_procedural as P
+    mid, src, bad = m.get('id'), m.get('source') or {}, []
+    if src.get('generator') != PROCEDURAL_GENERATOR:
+        bad.append(f'{mid}: painted, but its source does not name {PROCEDURAL_GENERATOR}')
+    if src.get('recipe') not in P.RECIPES:
+        bad.append(f"{mid}: painted by recipe {src.get('recipe')!r}, which {PROCEDURAL_GENERATOR} does not hold")
+    if src.get('license') != PROCEDURAL_LICENSE:
+        bad.append(f'{mid}: painted, but its licence is not {PROCEDURAL_LICENSE!r}')
+    if not isinstance(src.get('seed'), int) or not isinstance(src.get('bump'), (int, float)):
+        bad.append(f'{mid}: painted, with no seed or bump')
+    if not str(src.get('why') or '').strip():
+        bad.append(f'{mid}: painted, without saying why no CC0 scan was used')
+    return bad
+
+
+def master_px(m: dict) -> dict:
+    return DRESSING_MASTER_PX if group_of(m) == 'dressing' else MASTER_PX
 
 
 def master_owned(path: str) -> bool:
@@ -348,6 +433,47 @@ def derive(originals_dir: Path, root: Path = ROOT) -> list[str]:
     return done
 
 
+def procedural_record(m: dict, files: dict) -> dict:
+    src, px = m['source'], master_px(m)
+    import interior_procedural as P
+    return {
+        'id': m['id'], 'library': 'interiors_cc0', 'ticket': 'T-4115', 'role': m['role'],
+        'tile_m': m['tile_m'], 'group': group_of(m),
+        'source': {k: src[k] for k in ('site', 'generator', 'recipe', 'seed', 'bump', 'license') if k in src}
+                  | {'generator_version': P.VERSION},
+        'derived': {'basecolor': f"painted, {px['basecolor']} px sRGB", 'normal_gl': f"from the painted height, {px['normal_gl']} px linear",
+                    'roughness': f"painted, {px['roughness']} px linear"},
+        'maps': {k: {'file': Path(m['maps'][k]).name, 'bytes': len(v), 'sha256': sha(v)} for k, v in files.items()},
+        'confidence': 'reconstructed',
+        'note': 'Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871.',
+    }
+
+
+def generate(root: Path = ROOT) -> list[str]:
+    """Write the masters of every material painted here (T-4115). Returns their ids."""
+    import interior_procedural as P
+    lib = load(root / 'interiors' / 'materials' / 'library.json')
+    done = []
+    for m in lib['materials']:
+        src = m.get('source') or {}
+        if src.get('site') != PROCEDURAL:
+            continue
+        bad = procedural_faults(m) + [f"{m['id']}: {p} is not under assets/textures/interiors_cc0/{MASTERS_DIR}/"
+                                      for p in m['maps'].values() if not master_owned(p)]
+        if bad:
+            sys.exit(f'interior_materials: {bad[0]}; nothing painted')
+        maps = P.paint(src['recipe'], src['seed'], master_px(m), src['bump'])
+        files = {k: jpeg(maps[k], JPEG_QUALITY[k]) for k in MAPS}
+        for k, data in files.items():
+            p = root / m['maps'][k]
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+        (root / m['maps']['basecolor']).parent.joinpath('material.json').write_text(
+            json.dumps(procedural_record(m, files), indent=2) + '\n')
+        done.append(m['id'])
+    return done
+
+
 def master_faults(lib: dict, root: Path = ROOT) -> list[str]:
     """Every derived master is the bytes its material.json records."""
     bad = []
@@ -357,10 +483,13 @@ def master_faults(lib: dict, root: Path = ROOT) -> list[str]:
             continue
         rec_p = (root / own.get('basecolor', next(iter(own.values())))).parent / 'material.json'
         if not rec_p.is_file():
-            bad.append(f"{m['id']}: {rec_p.relative_to(root)} is missing; run --derive")
+            bad.append(f"{m['id']}: {rec_p.relative_to(root)} is missing; run --{'generate' if m['source'].get('site') == PROCEDURAL else 'derive'}")
             continue
         rec = json.loads(rec_p.read_text())
-        if rec.get('source', {}).get('url') != m['source']['url']:
+        if m['source'].get('site') == PROCEDURAL:
+            if (rec.get('source') or {}).get('recipe') != m['source'].get('recipe') or rec['source'].get('seed') != m['source'].get('seed'):
+                bad.append(f"{m['id']}: {rec_p.relative_to(root)} names another recipe or seed; run --generate")
+        elif rec.get('source', {}).get('url') != m['source']['url']:
             bad.append(f"{m['id']}: {rec_p.relative_to(root)} names another source")
         for k, p in own.items():
             want = (rec.get('maps') or {}).get(k) or {}
@@ -422,8 +551,12 @@ def save_master(im: Image.Image, path: Path) -> Path:
     return path
 
 
-def array_px(lib: dict, k: str) -> int:
-    return lib['array'][f'{k}_px']
+def array_px(lib: dict, k: str, group: str = 'room') -> int:
+    return lib['array' if group == 'room' else 'dressing_array'][f'{k}_px']
+
+
+def in_group(lib: dict, group: str) -> list[dict]:
+    return [m for m in live(lib) if group_of(m) == group]
 
 
 def build(root: Path = ROOT, out: Path = OUT) -> dict:
@@ -440,11 +573,16 @@ def build(root: Path = ROOT, out: Path = OUT) -> dict:
     files = {}
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        for k in MAPS:
-            px = array_px(lib, k)
-            pngs = [save_master(map_image(m, k, px, root), tmp / f"{m['id']}_{k}.png") for m in mats]
-            encode(exe, env, k, pngs, out / ARRAY_FILES[k], len(pngs))
-            files[ARRAY_FILES[k]] = {'px': px, 'layers': len(pngs)}
+        for group in GROUPS:
+            ms = in_group(lib, group)
+            if not ms:
+                continue
+            for k in MAPS:
+                px = array_px(lib, k, group)
+                pngs = [save_master(map_image(m, k, px, root), tmp / f"{m['id']}_{k}.png") for m in ms]
+                name = GROUP_FILES[group][k]
+                encode(exe, env, k, pngs, out / name, len(pngs))
+                files[name] = {'px': px, 'layers': len(pngs)}
         layout = None
         for k in MAPS:
             px = lib['trim_sheet']['px' if k == 'basecolor' else 'normal_px' if k == 'normal_gl' else 'roughness_px']
@@ -466,18 +604,24 @@ def build(root: Path = ROOT, out: Path = OUT) -> dict:
 def record(lib: dict, root: Path, measured: dict, files: dict, layout: list) -> dict:
     mats = {}
     for m in lib['materials']:
-        r = {'status': m['status'], 'class': m['class'], 'albedo_range': m['albedo']['mean_linear_luma'],
-             'verified': m['albedo'].get('verified', False)}
+        r = {'status': m['status'], 'group': group_of(m), 'class': m['class'],
+             'albedo_range': m['albedo']['mean_linear_luma'], 'verified': m['albedo'].get('verified', False)}
         if m['status'] == 'live':
-            r['source'] = m['source']['url']
+            src = m['source']
+            r['source'] = src['url'] if src.get('site') != PROCEDURAL else f"{PROCEDURAL_GENERATOR} {src['recipe']} (seed {src['seed']})"
+            r['tile_m'] = m['tile_m']
             r['measured'] = measured[m['id']]
             r['masters_sha256'] = {k: sha((root / m['maps'][k]).read_bytes()) for k in MAPS}
+            # T-4115: the page's image fallback reads the masters (paths under assets/)
+            r['maps'] = {k: m['maps'][k].removeprefix('assets/') for k in MAPS}
         else:
             r['pending'] = m['pending']
         mats[m['id']] = r
     return {'library': lib['library'], 'ticket': lib['ticket'],
             'library_sha256': sha((root / 'interiors' / 'materials' / 'library.json').read_bytes()),
-            'layers': [m['id'] for m in live(lib)],
+            'layers': [m['id'] for m in in_group(lib, 'room')],
+            'dressing_layers': [m['id'] for m in in_group(lib, 'dressing')],
+            'classes': {k: v for k, v in (lib.get('classes') or {}).items() if k != 'doc'},
             'trim_sheet': layout, 'files': files, 'materials': mats}
 
 
@@ -500,16 +644,22 @@ def output_faults(lib: dict, measured: dict, root: Path = ROOT, out: Path = OUT)
     man = json.loads(man_p.read_text())
     if man.get('library_sha256') != sha((root / 'interiors' / 'materials' / 'library.json').read_bytes()):
         bad.append('manifest.json: built from another library.json; run python3 tools/interior_materials.py')
-    if man.get('layers') != [m['id'] for m in live(lib)]:
-        bad.append(f"manifest.json: layers {man.get('layers')} are not the live materials in library order")
+    if man.get('layers') != [m['id'] for m in in_group(lib, 'room')]:
+        bad.append(f"manifest.json: layers {man.get('layers')} are not the live room materials in library order")
+    if man.get('dressing_layers') != [m['id'] for m in in_group(lib, 'dressing')]:
+        bad.append(f"manifest.json: dressing_layers {man.get('dressing_layers')} are not the live dressing materials in library order")
     for m in live(lib):
         rec = (man.get('materials') or {}).get(m['id']) or {}
         now = {k: sha((root / m['maps'][k]).read_bytes()) for k in MAPS if (root / m['maps'][k]).is_file()}
         if rec.get('masters_sha256') != now:
             bad.append(f"{m['id']}: its maps have changed since the sheets were built; rebuild")
+        if rec.get('maps') != {k: m['maps'][k].removeprefix('assets/') for k in MAPS}:
+            bad.append(f"{m['id']}: manifest.json does not name its masters as the library does; rebuild")
         if rec.get('measured') != measured.get(m['id']):
             bad.append(f"{m['id']}: manifest.json records {rec.get('measured')}, the map measures {measured.get(m['id'])}")
-    want = {**{f: len(live(lib)) for f in ARRAY_FILES.values()}, **{f: 1 for f in TRIM_FILES.values()}}
+    want = {**{f: len(in_group(lib, 'room')) for f in ARRAY_FILES.values()}, **{f: 1 for f in TRIM_FILES.values()}}
+    if in_group(lib, 'dressing'):
+        want |= {f: len(in_group(lib, 'dressing')) for f in DRESSING_FILES.values()}
     for name, layers in want.items():
         p = out / name
         rec = (man.get('files') or {}).get(name) or {}
@@ -564,7 +714,12 @@ def main():
     ap.add_argument('--measure', metavar='FILE')
     ap.add_argument('--material', metavar='ID')
     ap.add_argument('--derive', metavar='DIR', type=Path)
+    ap.add_argument('--generate', action='store_true')
     a = ap.parse_args()
+    if a.generate:
+        done = generate()
+        print(f"interior_materials: painted the masters of {', '.join(done) or 'no material'}")
+        return
     if a.derive:
         done = derive(a.derive)
         print(f"interior_materials: derived the masters of {', '.join(done) or 'no material'}")

@@ -127,7 +127,10 @@ class AlbedoGate(unittest.TestCase):
         self.assertTrue(any('glass is missing' in f for f in faults(drop)))
 
         def unreasoned(ms, lib):
-            ms['glass']['pending'] = ''
+            # T-4115: every material is live; one is made pending again here, with no reason
+            g = ms['glass']
+            g.update(status='pending', pending='', source=None)
+            g.pop('maps')
         self.assertTrue(any('no reason' in f for f in faults(unreasoned)))
 
         def not_cc0(ms, lib):
@@ -147,6 +150,9 @@ class AlbedoGate(unittest.TestCase):
         # The committed library may hold no candidate (each is promoted once its page is read),
         # so the check is shown on one put on a pending material here.
         ms = {m['id']: m for m in lib['materials']}
+        # T-4115: every material is live; glass is made pending again for the check
+        ms['glass'].update(status='pending', pending='a candidate in this test', source=None)
+        ms['glass'].pop('maps')
         pending = next(m for m in lib['materials'] if m['status'] == 'pending')
         pending['candidate'] = {'site': 'ambientcg', 'asset': 'TestScan001',
                                 'url': 'https://ambientcg.com/view?id=TestScan001', 'license_read': False}
@@ -174,6 +180,12 @@ class AlbedoGate(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     M.derive(orig, root)
             # each made a candidate again (its page unread): nothing is written
+            # the painted materials (T-4115) are another test's: pending here
+            lib.pop('classes', None)
+            for m in lib['materials']:
+                if (m.get('source') or {}).get('site') == M.PROCEDURAL:
+                    m.update(status='pending', pending='painted, in another test', source=None)
+                    m.pop('maps')
             for m in lib['materials']:
                 src = m.get('source') or {}
                 if isinstance(src.get('treat'), dict):
@@ -213,6 +225,58 @@ class AlbedoGate(unittest.TestCase):
             write()
             with self.assertRaises(SystemExit):
                 M.derive(orig, root)
+
+    def test_generate_paints_masters_only_for_a_procedural_source_and_check_holds_them(self):
+        """T-4115: --generate in a temporary tree; a painted source must name its generator, recipe and licence."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'interiors' / 'materials').mkdir(parents=True)
+            lib = copy.deepcopy(self.lib)
+            lib['materials'] = [m for m in lib['materials'] if m['id'] in ('glass', 'slate')]
+            (root / 'interiors' / 'materials' / 'library.json').write_text(json.dumps(lib))
+            self.assertEqual(sorted(M.generate(root)), ['glass', 'slate'])
+            slate = next(m for m in lib['materials'] if m['id'] == 'slate')
+            self.assertEqual(Image.open(root / slate['maps']['basecolor']).size, (512, 512))   # a dressing material
+            glass = next(m for m in lib['materials'] if m['id'] == 'glass')
+            self.assertEqual(Image.open(root / glass['maps']['basecolor']).size, (1024, 1024))  # a room material
+            self.assertEqual(M.master_faults(lib, root), [])
+            for m in lib['materials']:
+                self.assertEqual(M.refusals(m, M.measure(root / m['maps']['basecolor']), lib), [], m['id'])
+            # the committed masters are the bytes the generator paints (deterministic)
+            for m in lib['materials']:
+                for k in M.MAPS:
+                    self.assertEqual((root / m['maps'][k]).read_bytes(), (M.ROOT / m['maps'][k]).read_bytes(), f"{m['id']} {k}")
+            rec = json.loads((root / slate['maps']['basecolor']).parent.joinpath('material.json').read_text())
+            self.assertEqual(rec['source']['recipe'], 'slate')
+            self.assertEqual(rec['confidence'], 'reconstructed')
+            # an edited master, another seed, a missing generator and a borrowed licence are refused
+            flat((40, 40, 40), 512).save(root / slate['maps']['basecolor'], 'JPEG')
+            self.assertTrue(any('not the bytes its material.json records' in f for f in M.master_faults(lib, root)))
+            slate['source']['seed'] += 1
+            self.assertTrue(any('another recipe or seed' in f for f in M.master_faults(lib, root)))
+            slate['source'].update(generator='tools/somewhere_else.py', license='CC0 1.0', recipe='marble')
+            faults = M.procedural_faults(slate)
+            self.assertTrue(any('does not name tools/interior_procedural.py' in f for f in faults), faults)
+            self.assertTrue(any("recipe 'marble'" in f for f in faults), faults)
+            self.assertTrue(any('licence is not' in f for f in faults), faults)
+
+    def test_the_dressing_kit_classes_and_trim_sheet_are_held_to_the_library(self):
+        """T-4115: every material the dressing kit names is in the library; the trim sheet is the room's."""
+        lib = copy.deepcopy(self.lib)
+        kit = json.loads(M.DRESSING_KIT.read_text())
+        self.assertEqual(kit['materials_wanted'], {}, 'the dressing kit wants nothing the library lacks')
+        live = {m['id'] for m in M.live(lib)}
+        self.assertTrue(M.kit_names(kit) <= live, M.kit_names(kit) - live)
+        lib['materials'] = [m for m in lib['materials'] if m['id'] != 'willow']
+        self.assertTrue(any('names willow' in f for f in M.library_faults(lib)))
+        lib = copy.deepcopy(self.lib)
+        lib['trim_sheet']['bands'][-1]['material'] = 'brass'
+        faults = M.library_faults(lib)
+        self.assertTrue(any('band brass is not a room material' in f for f in faults), faults)
+        lib = copy.deepcopy(self.lib)
+        lib['classes']['textile'] = 'wool_blanket'
+        self.assertTrue(any('textile is drawn as wool_blanket' in f for f in M.library_faults(lib)))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)

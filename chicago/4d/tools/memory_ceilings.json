@@ -913,10 +913,10 @@
         "triangles": 24576
       },
       "kit_textures": {
-        "texels": 14680057,
+        "texels": 18874359,
         "source": "interiors/materials/library.json array and trim_sheet, assets/textures/interiors_cc0/manifest.json layers: 1024 px base colour, 512 px normal and roughness, six layers, and the trim sheet, full mip chains",
         "image_fallback_over_at_full": ["chromebook", "shared"],
-        "image_fallback": "ktx2.js falls back to the WebP/PNG image path (RGBA8, 4 bytes a texel) on a GPU with no block format or with ?ktx2=0: 56.0 MiB at Full, over the 40 MiB kit ceiling of the Chromebook and shared tiers; 14.0 at Light. The gate is the block-compressed path every 1871 device takes."
+        "image_fallback": "ktx2.js falls back to the WebP/PNG image path (RGBA8, 4 bytes a texel) on a GPU with no block format or with ?ktx2=0: 72.0 MiB at Full with T-4115's textiles and glass (56.0 with T-4063's alone), over the 40 MiB kit ceiling of the Chromebook and shared tiers; 18.0 at Light. The gate is the block-compressed path every 1871 device takes."
       },
       "light_two_held_bytes": 658071,
    "packed": "T-4114: the walk as the page holds it (walk.mjs packWalk): the bake's ceiling heights dropped and the room index a byte, 6 bytes a cell a layer, not 11; the prepared vertex arrays let go once the batches hold their own. Before: the slice 5,489,210 B (walk grid 3,587,232), the largest 24,130,084 B (walk grid 18,505,608).",

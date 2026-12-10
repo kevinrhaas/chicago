@@ -1,0 +1,44 @@
+{
+  "id": "linen",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "unbleached linen (holland): a window's roller blind, towels, samplers; the window dressing the assembler draws as `textile`",
+  "tile_m": [
+    0.25,
+    0.25
+  ],
+  "group": "room",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "linen",
+    "seed": 4115001,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 1024 px sRGB",
+    "normal_gl": "from the painted height, 1024 px linear",
+    "roughness": "painted, 512 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "linen_basecolor.jpg",
+      "bytes": 84028,
+      "sha256": "779098d143bd3a231406d52c8cf876dabd08870f05cce6f0fa438c10313444e1"
+    },
+    "normal_gl": {
+      "file": "linen_normal_gl.jpg",
+      "bytes": 300933,
+      "sha256": "ce1254cd7b85353f5d1351304cb602c8dd4d57800d67a1943ca074277d852fb6"
+    },
+    "roughness": {
+      "file": "linen_roughness.jpg",
+      "bytes": 17945,
+      "sha256": "64dfe9ef10c5b05cb7767b6829c3f9c6d33f1069319813a668c07dacb36740a8"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

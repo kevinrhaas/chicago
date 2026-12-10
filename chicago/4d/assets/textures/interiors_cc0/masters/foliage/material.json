@@ -1,0 +1,44 @@
+{
+  "id": "foliage",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "a potted plant's leaves seen together",
+  "tile_m": [
+    0.4,
+    0.4
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "foliage",
+    "seed": 4115022,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "foliage_basecolor.jpg",
+      "bytes": 26043,
+      "sha256": "d83bf9d203913efd436dddc75c208ed42a3b1a2bd48aedabc88ff711cecb0704"
+    },
+    "normal_gl": {
+      "file": "foliage_normal_gl.jpg",
+      "bytes": 4490,
+      "sha256": "6308628077f05db1e3a8498656298ae9fcf7080c079d5ffd885538e33dfc2bee"
+    },
+    "roughness": {
+      "file": "foliage_roughness.jpg",
+      "bytes": 3128,
+      "sha256": "f655a19b4043dec49de21aa5a4fcbc96addf9159cb043c006c2978c1e513ca5d"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

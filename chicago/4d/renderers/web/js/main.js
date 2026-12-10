@@ -172,7 +172,7 @@ import { createHouseErrands } from './house-errands.js';
 import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.js';
 import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
-import { initKTX2, ktx2State } from './ktx2.js';
+import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
 import { jobsState } from './jobs/pool.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
@@ -2974,7 +2974,11 @@ async function boot() {
     try {
       const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
       const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase),
-        dataBase: layerBase('context') ?? bases.dataBase, kitPath: contextCity.doc?.kit_definition ?? 'context/1871/kit.json' });
+        dataBase: layerBase('context') ?? bases.dataBase, kitPath: contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
+        // T-4115: the rooms' surfaces from the materials library, through the exterior's KTX2 loader
+        // (the light tier drops the top mip), else the masters as images, else flat finishes
+        THREE, problems, textures: { base: new URL('textures/interiors_cc0/', bases.assetBase), loadCompressed, countSheet,
+          light: ktx2State.dropTopMip } });
       // T-4070: inside, the street drawn only through the openings, and the context town's pictures
       // that nothing seen draws let go until they are wanted (street-through.js).
       const streetThrough = await import('./street-through.js');

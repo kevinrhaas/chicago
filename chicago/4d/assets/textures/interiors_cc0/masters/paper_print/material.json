@@ -1,0 +1,44 @@
+{
+  "id": "paper_print",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "printed paper seen across a room: prints, maps, notices, almanacs and book edges, a toned rag paper with columns of type (dashes, never letters) and an engraved block",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "paper_print",
+    "seed": 4115011,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "paper_print_basecolor.jpg",
+      "bytes": 143634,
+      "sha256": "5fe4717428c955feaf649459ee014eb276d534af96672c98d9e66d7d2951f04b"
+    },
+    "normal_gl": {
+      "file": "paper_print_normal_gl.jpg",
+      "bytes": 11077,
+      "sha256": "4e370b7578f416522cecfe7ea4bdb365a3ab95b18e6464d16fb1f62a4ac1358a"
+    },
+    "roughness": {
+      "file": "paper_print_roughness.jpg",
+      "bytes": 17103,
+      "sha256": "3a0586fe656f9a6adb528165148fbc9f4e301d279022f7d96ec1c2cfe5cdf387"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}
