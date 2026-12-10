@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3673, ts: '2026-12-10T04:16:48.750Z', date: 'Dec 9, 2026, 10:16 PM CT', title: 'Downtown 1871 drawn to the 1868-9 insurance maps', kind: 'feature',
+    items: [
+      '276 downtown buildings now have the storeys and brick or frame the 1868-9 Sanborn sheets show.',
+      'New forms: one-storey stores, a three-storey frame store, half storeys under a gable, taller town houses.',
+      'Their interiors follow: 315 downtown interiors are now graded inferred from the sheets, up from 68.',
+    ] },
   { v: 3672, ts: '2026-12-09T01:43:40.862Z', date: 'Dec 8, 2026, 7:43 PM CT', title: 'Nothing to see yet: a sign-off run for one shop', kind: 'chore',
     items: [
       'A browser smoke walks into the Lake Street slice building and stands at its nine critic camera spots on phone and desktop.',
