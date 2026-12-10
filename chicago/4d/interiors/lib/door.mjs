@@ -30,7 +30,7 @@ import { generateHousePlan, plans as housePlans } from './house.mjs';
 import { generateWorksPlan, plans as worksPlans } from './works.mjs';
 import { formOf, landing } from './exterior.mjs';
 import { assembleInterior, finishesOf, transferablesOf } from './assemble.mjs';
-import { bakeWalk, interiorWalk, cellOf, layerAt, toPlan, toWorld, contextFrame } from './walk.mjs';
+import { bakeWalk, packWalk, interiorWalk, cellOf, layerAt, toPlan, toWorld, contextFrame } from './walk.mjs';
 import { properlyCross } from './geometry.mjs';
 
 /** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
@@ -124,6 +124,8 @@ export function prepareEntry({ building, template, library }) {
   if (!bake.doors.length) return { ok: false, building: building.id, errors: bake.notes };
   // a flight's profile carries its height function; what goes home from a worker is data only
   for (const f of bake.flights) { const { at, ...profile } = f.profile; f.profile = profile; }
+  // T-4114: the page holds the walk without what only the bake needed (walk.mjs packWalk)
+  packWalk(bake);
   // T-4069: one part per room, so the page draws only the rooms in view (cells.mjs)
   const mesh = assembleInterior({ plan: g.plan, template: form, finishes: finishesOf(library), cells: true });
   return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), ms: Date.now() - t0 };

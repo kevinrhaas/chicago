@@ -22,6 +22,11 @@ are original generated project geometry. The inputs cite public-domain maps,
 engineering descriptions and gage records in the epoch's terrain spec and mask.
 The model uses the coordinate readings and reconstructed grades.
 
+`gltf/terrain__e1893_downtown.glb`, `gltf/water__e1893_downtown.glb`,
+`web/terrain__e1893_downtown.glb` and `web/water__e1893_downtown.glb` are
+original generated project geometry from dated map readings and US government
+records. Source scans remain with the holding libraries.
+
 ## Rights gating
 
 A source whose `rights_status` is `check_required` or `restricted` in `data/sources/`

@@ -278,6 +278,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     group.quaternion.setFromAxisAngle(up, -(building.bearing_deg ?? 0) * Math.PI / 180);
     const batches = B.toBatchedMeshes(THREE, res.mesh, materialFor);
     for (const b of batches) { b.renderOrder = ROOM_ORDER; b.castShadow = false; b.receiveShadow = true; group.add(b); }
+    // T-4114: the batches hold their own copy of every vertex; the prepared copy is let go (each
+    // class keeps its parts and rooms, which the cull and the census read, and the daylight's panes)
+    for (const c of res.mesh.classes) { c.position = c.normal = c.uv = c.index = null; }
     const entry = { id: r.id, r, res, frame, group, batches, doors: new Map(), things: [] };
     // T-4069: the rooms as cells, and the portals between them; shown nothing until the first cull
     if (C && res.mesh.classes.some((c) => c.cells)) {

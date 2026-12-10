@@ -132,6 +132,46 @@ const text = (el) => [el.textContent, ...el.children.map(text)].join('');
   assert.equal(panel.children.length, 0);
 }
 
+// The in-year link keeps the other four cards and jumps to a destination anchor.
+for (const [from, to, label, anchor] of [
+  ['1893', '1893_downtown', 'Downtown Chicago', 'congress_alley_elevated_approach'],
+  ['1893_downtown', '1893', 'Jackson Park Fairgrounds', 'south_side_elevated_fair_approach'],
+]) {
+  const doc = fakeDoc();
+  const panel = doc.createElement('div');
+  const stored = new Map();
+  const timers = [];
+  const landed = [];
+  const asked = [];
+  mount(panel, { scene: { id: from }, actions: {
+    jumpPose() { assert.fail('the district link should use its destination anchor'); },
+    confirmJump(to, go) { asked.push({ to, go }); },
+  } }, { doc, storage: { setItem: (key, value) => stored.set(key, value) },
+    wait: fn => timers.push(fn), go: href => landed.push(href) });
+  const entries = walk(panel);
+  const peer = entries.find(el => el.className.includes('nav-district'));
+  assert.equal(panel.children[0], peer);
+  assert.equal(peer.dataset.scene, to);
+  assert.ok(text(peer).includes(label) && text(peer).includes('Alley Elevated'));
+  assert.deepEqual(entries.filter(el => el.className.split(' ').includes('nav-jump')).map(el => el.dataset.year),
+    ['1835', '1904', '1812', '1871']);
+  assert.equal(peer.click({ ctrlKey: true }).defaultPrevented, false);
+  assert.equal(peer.click().defaultPrevented, true);
+  assert.equal(asked[0].to.place, label);
+  assert.equal(asked[0].to.year, 1893);
+  assert.equal(timers.length, 0);
+  asked[0].go();
+  assert.ok(text(doc.body).includes(`Jumping to ${label}`));
+  timers[0]();
+  const destination = new URL(landed[0], 'https://example.test/4d/walk/');
+  assert.equal(destination.pathname, '/4d/walk/');
+  assert.equal(destination.searchParams.get('year'), to);
+  assert.equal(destination.searchParams.get('anchor'), anchor);
+  assert.equal(destination.searchParams.has('moment'), false);
+  assert.equal(stored.get('chicago4d.jumped'), to);
+  unmount(panel);
+}
+
 // Escape (or Abort) during the ring stays put; reduced motion goes at once.
 {
   const doc = fakeDoc();
@@ -166,7 +206,7 @@ const text = (el) => [el.textContent, ...el.children.map(text)].join('');
   assert.match(main, /confirmJump: \(to, go\) => \(recallHome \? recallHome\.askJump\(to, [^\n]*\bgo\(\);? ?\}?\) : go\(\)\)/, 'the page asks before a Jump (T-3390); a jaunt under way ends first (teen playtest)');
   // T-3893: the year chip opens the time navigator; its Other years opens Jump, focus into it (T-3671).
   assert.match(main, /getElementById\('year-badge'\)\?\.addEventListener\('click', \(\) => \{ api\.timeNav\?\.toggle\(\); \}\)/, 'the year chip opens the time navigator (T-3893)');
-  assert.match(main, /year: \{ label: String\(YEAR\), open: \(\) => \{ void navigatorUi\?\.select\('jump', \{ focus: true \}\); \} \}/, 'its Other years opens Jump, focus into it (T-2626, T-3671)');
+  assert.match(main, /year: \{ label: String\(CIVIL_YEAR \?\? YEAR\), open: \(\) => \{ void navigatorUi\?\.select\('jump', \{ focus: true \}\); \} \}/, 'its Other years opens Jump, focus into it (T-2626, T-3671)');
 }
 
 
