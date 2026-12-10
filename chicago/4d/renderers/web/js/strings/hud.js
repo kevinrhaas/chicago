@@ -63,11 +63,18 @@ export default register('hud', {
   'drive.view.cab': 'From the cab',
   'drive.view.chase': 'From behind',
   'drive.view.overhead': 'From above',
+  // T-4118: and on anything else ridden: a saddle, a passenger's seat, a horse car's platform.
+  'drive.view.saddle': 'From the saddle',
+  'drive.view.seat': 'From your seat',
+  'drive.view.platform': 'From the platform',
   'drive.key.helm': 'Helm',
   'drive.key.box': 'Box',
   'drive.key.cab': 'Cab',
   'drive.key.chase': 'Behind',
   'drive.key.overhead': 'Above',
+  'drive.key.saddle': 'Saddle',
+  'drive.key.seat': 'Seat',
+  'drive.key.platform': 'Platform',
   'drive.key.title': 'The view: {now}. Change it (V)',
   // T-3945 ride: aboard a train (train-ride-1871.js), on the travel bar.
   'train.aboard': 'Aboard',

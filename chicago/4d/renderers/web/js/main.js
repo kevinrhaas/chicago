@@ -5159,6 +5159,7 @@ async function boot() {
     sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway].filter((x) => typeof x?.boardable === 'function'),
     say: (text) => hud.say(text),
     standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
+    groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
     onBoard: (on) => {
       if (!on) return;
       api.travel?.stop?.('board');
@@ -6294,7 +6295,7 @@ async function boot() {
       } catch { return ''; }
     },
     say: (line) => hud.say(line),
-    driving: () => !!(api.pilot?.active || api.townTransport?.ride?.driving || (api.trainRide?.active && api.trainRide.driving) || api.riding?.active),
+    driving: () => !!rideViewNow(), // T-4118: driving or riding anything, Y steps the view
   });
   api.gamepad = gamepad;
   mountControllerHud(document);
@@ -10061,7 +10062,8 @@ async function boot() {
       if (transitPainted) { transitPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
       return;
     }
-    const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name, note: '', stop: t('hud.transit.getOff') };
+    const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name, note: '', stop: t('hud.transit.getOff'),
+      view: driveViewKey({ cam: transitRide, seat: a.seated ? 'seat' : 'platform' }) }; // T-4118
     const key = JSON.stringify(state);
     if (key === transitPainted) return;
     transitPainted = key;
@@ -10120,7 +10122,7 @@ async function boot() {
     // T-3557: inside a closed carriage's cab, Riding in … · Get out.
     const state = { kind: 'ride', verb: t(a.mode === 'reins' ? 'hud.ride.driving' : ride.inCab ? 'hud.ride.inside' : 'hud.ride.aboard'),
       dest: short || a.name, destTitle: a.name, note: notes.join(' · '), stop: t(ride.inCab ? 'hud.ride.getOut' : 'hud.ride.getDown'),
-      view: ride.driving ? driveViewKey({ cam: ride, seat: 'box' }) : undefined }; // T-4118
+      view: driveViewKey(teamView(ride)) }; // T-4118: on the seat, with the reins or without
     const key = JSON.stringify(state);
     // Repainted on a change, and twice a second besides (a Go to's bar may have taken it).
     if (key === ridePainted && (ridePaintAt += elapsed) < .5) return;
@@ -10170,7 +10172,7 @@ async function boot() {
     const name = ride.car?.name ?? '';
     const state = { kind: 'ride', verb: t(ride.driving ? 'hud.train.driving' : cab ? 'hud.train.cab' : 'hud.train.aboard'),
       dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off'),
-      view: ride.driving ? driveViewKey({ cam: ride, seat: 'cab' }) : undefined }; // T-4118
+      view: driveViewKey(trainView(ride)) }; // T-4118: seated, with the throttle or without
     const key = JSON.stringify(state);
     if (key === trainPainted && (trainPaintAt += elapsed) < .5) return;
     trainPainted = key; trainPaintAt = 0;
@@ -10190,19 +10192,29 @@ async function boot() {
     else notes.push(t(`hud.riding.${ride.gait ?? 'standing'}`));
     notes.push(t(touch ? 'hud.riding.stick' : 'hud.riding.keys'));
     const name = ride.horse?.row?.name ?? '';
-    const state = { kind: 'ride', verb: t('hud.riding.verb'), dest: name, destTitle: name, note: notes.join(' · '), stop: t('hud.riding.down') };
+    const state = { kind: 'ride', verb: t('hud.riding.verb'), dest: name, destTitle: name, note: notes.join(' · '), stop: t('hud.riding.down'),
+      view: driveViewKey({ cam: ride, seat: 'saddle' }) }; // T-4118: the same view key as the drive bar's
     const key = JSON.stringify(state);
     if (key === ridingPainted && (ridingPaintAt += elapsed) < .5) return;
     ridingPainted = key; ridingPaintAt = 0;
     hud.travelBanner(state);
   }
-  // T-4118 (Kevin, 2026-12-09: "switch the camera ... for anything that you drive"): the drive in
-  // hand (a boat's helm, a team's reins, a train's throttle), the word for its own seat, and a
-  // step to its next view (drive-view.js: from the seat, from behind, from above).
-  function drivenNow() {
+  // T-4118 (Kevin, 2026-12-09: "switch the camera ... for anything that you drive"; "On that drive
+  // camera don't forget horses, anything you can get on and ride"): the ride the visitor is on (a
+  // boat's helm, a team's seat, a train, a saddle, a horse car or an omnibus, a crossing boat
+  // afloat), the word for its own seat, and a step to its next view (drive-view.js: from the seat,
+  // from behind, from above). Each ride starts its stint on its seat (the saddle: from behind).
+  function teamView(ride) { return ride?.aboard ? { cam: ride, seat: ride.inCab ? 'seat' : 'box' } : null; }
+  function trainView(ride) { return ride?.active && ride.seated ? { cam: ride, seat: ride.driving || ride.kind === 'loco' ? 'cab' : 'seat' } : null; }
+  function rideViewNow() {
     if (api.pilot?.active) return { cam: api.pilot, seat: 'helm' };
-    if (api.townTransport?.ride?.driving) return { cam: api.townTransport.ride, seat: 'box' };
-    if (api.trainRide?.active && api.trainRide.driving) return { cam: api.trainRide, seat: 'cab' };
+    const team = teamView(api.townTransport?.ride);
+    if (team) return team;
+    const train = trainView(api.trainRide);
+    if (train) return train;
+    if (api.riding?.active) return { cam: api.riding, seat: 'saddle' };
+    if (transitRide.aboard) return { cam: transitRide, seat: transitRide.aboard.seated ? 'seat' : 'platform' };
+    if (crossings?.afloat) return { cam: crossings, seat: 'seat' };
     return null;
   }
   function driveViewWord(d, kind) {
@@ -10210,7 +10222,7 @@ async function boot() {
     return t(`hud.drive.${kind}.${v === 'helm' || !v ? d.seat : v}`);
   }
   function cycleDriveView() {
-    const d = drivenNow();
+    const d = rideViewNow();
     if (!d || d.cam.cycleView?.() == null) return false;
     hud.say(driveViewWord(d, 'view'));
     return true;
@@ -10219,11 +10231,9 @@ async function boot() {
   function driveViewKey(d) {
     return d ? { label: driveViewWord(d, 'key'), title: t('hud.drive.key.title', { now: driveViewWord(d, 'view') }), press: cycleDriveView } : undefined;
   }
-  // T-3560: V changes the view in the saddle (from behind the horse, or from the saddle).
-  // T-4118: and while driving, steps the drive's camera.
+  // T-3560: V changes the view in the saddle. T-4118: on anything driven or ridden, V steps its camera.
   window.addEventListener('keydown', (e) => {
     if (isTyping(e.target) || e.repeat || e.key.toLowerCase() !== 'v') return;
-    if (api.riding?.active) { e.preventDefault(); api.riding.toggleView(); return; }
     if (cycleDriveView()) e.preventDefault();
   });
   const transportReducedMotion = motionQuery; // T-3671: Settings › Look › Motion (js/motion.js)

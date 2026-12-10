@@ -239,9 +239,13 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
   let cand = null, pickAt = 0;
   const pose = {}, lastPose = {}, tmpW = {}, tmpL = {};
   let insideNow = false;
-  // T-4118: with the throttle, the camera from the cab, from behind and above, or from overhead
-  // (drive-view.js); V steps through them. In the cab again when the throttle is handed back.
+  // T-4118: aboard, the camera from the cab or the coach's seat, from behind and above, or from
+  // overhead (drive-view.js); V steps through them, with the throttle or as a passenger (Kevin,
+  // 2026-12-09: "anything you can get on and ride"). In the seat again when the throttle changes
+  // hands (a new stint: `camRole`) and when the visitor gets off. `camEye`: where the eye was last
+  // frame, so a coach is drawn from outside once the eye has left it.
   const driveCam = createDriveView();
+  let camRole = null, camEye = null;
 
   // the inside of the coach the visitor sits in: one mesh, built the first time
   let interior = null;
@@ -345,7 +349,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     trains.setInside(null); insideNow = false;
     trains.alight();
     if (landing) landing.level = driveCam.view !== 'helm';
-    driveCam.reset();
+    driveCam.reset(); camRole = null; camEye = null;
     car = null; phase = null; eye = null; driving = false; speed = 0; notch = 0; braking = false; held = null; lastHeading = null; stand = null;
     onBoard(false, why);
   }
@@ -487,10 +491,10 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     get car() { return car; },
     get kind() { return car?.kind ?? null; },
     get driving() { return driving; },
-    /** T-4118: the camera with the throttle: 'helm' (the cab), 'chase' or 'overhead'. */
+    /** T-4118: the camera aboard: 'helm' (the cab, or the coach's seat), 'chase' or 'overhead'. */
     get view() { return driveCam.view; },
-    /** T-4118: the next view (V, the bar's view key); null unless the visitor has the throttle. */
-    cycleView() { return car && phase === 'seated' && driving ? driveCam.cycle() : null; },
+    /** T-4118: the next view (V, the bar's view key); null unless the visitor is seated aboard. */
+    cycleView() { return car && phase === 'seated' ? driveCam.cycle() : null; },
     get held() { return held; },
     /** Metres a second, the train the visitor is in. */
     get speed() {
@@ -529,8 +533,11 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
       if (car?.kind === 'coach') {
         const c = trains.poseOf(car.ref, pose);
         if (c) {
-          if (phase === 'seated') inNow = true;
-          else if (eye) { const l = worldToCar(c, eye.e, eye.n, eye.y, tmpL); inNow = Math.abs(l.x) < 1.42 && Math.abs(l.z) < c.length / 2 - 0.8 && l.y > 1.4; }
+          // T-4118: seated, inside while the view is the seat's, or the eye is on its way out of the coach.
+          if (phase === 'seated') {
+            const l = camEye ? worldToCar(c, camEye.e, camEye.n, camEye.y, tmpL) : null;
+            inNow = driveCam.view === 'helm' || (!!l && Math.abs(l.x) < 1.42 && Math.abs(l.z) < c.length / 2 - 0.3 && l.y > 1.4 && l.y < 4.2);
+          } else if (eye) { const l = worldToCar(c, eye.e, eye.n, eye.y, tmpL); inNow = Math.abs(l.x) < 1.42 && Math.abs(l.z) < c.length / 2 - 0.8 && l.y > 1.4; }
         }
       }
       if (inNow !== insideNow) { insideNow = inNow; trains.setInside(inNow ? car.ref : null); }
@@ -579,14 +586,19 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
       if (!at) return true;
       const seatAt = { e: at.e, n: at.n };
       let above = 0;
-      // T-4118: with the throttle, the view picked, never under the ground; handed back, the cab.
-      if (phase === 'seated' && driving) {
+      // T-4118: the view picked, with the throttle or without, never under the ground; the throttle
+      // changing hands starts a new stint in the seat.
+      const role = driving ? 'driving' : 'aboard';
+      if (phase === 'seated') {
+        if (camRole !== null && role !== camRole && driveCam.view !== 'helm') { driveCam.reset(); s.pitch = 0; }
+        camRole = role;
         const floor = (e, n) => groundAt(e, n);
         const placed = driveCam.place(at, { e: c.e, n: c.n, y: c.y, bearing: headingOf(c), length: c.length }, { floor, pitch: s.pitch });
         at = { e: placed.e, n: placed.n, y: placed.y };
         above = placed.above;
         if (placed.pitch !== null) s.pitch = placed.pitch;
       } else if (driveCam.view !== 'helm') { driveCam.reset(); s.pitch = 0; }
+      camEye = { e: at.e, n: at.n, y: at.y };
       s.e = at.e; s.n = at.n; s.eyeY = at.y;
       s.groundY = at.y - (WALK?.eyeHeight ?? 1.6);
       s.altitude = above; s.stepEase = 0; s.bob = 0;

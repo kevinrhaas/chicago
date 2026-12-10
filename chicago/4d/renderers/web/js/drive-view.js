@@ -20,6 +20,13 @@
  * of view glides there in under half a second (at once with reduced motion). The view lasts for the
  * stint at the helm: taking the helm again starts at the helm. No render pass, no geometry: one
  * pose a frame.
+ *
+ * Kevin, 2026-12-09: "On that drive camera don't forget horses, anything you can get on and ride."
+ * So every ride has the same three views on the same key, bar key and controller button: the
+ * saddle (riding.js, its own view from behind first, as it always was, then the saddle, then
+ * overhead), a seat or a platform as a passenger (a carriage's box or cab, a horse car, an
+ * omnibus, a train's coach, an 1812 crossing boat), as well as the helm, the box and the cab.
+ * 'helm' names the seat's own eye whatever the seat is; `views` sets the order and the first.
  */
 import { reducedMotion as motionReduced } from './motion.js';
 
@@ -31,8 +38,8 @@ const smooth = (t) => t * t * (3 - 2 * t);
 /** The views, in the order the key steps through them. */
 export const DRIVE_VIEWS = Object.freeze(['helm', 'chase', 'overhead']);
 /** The view after `view` (anything unknown is followed by the helm's). */
-export function nextDriveView(view) {
-  return DRIVE_VIEWS[(DRIVE_VIEWS.indexOf(view) + 1) % DRIVE_VIEWS.length];
+export function nextDriveView(view, views = DRIVE_VIEWS) {
+  return views[(views.indexOf(view) + 1) % views.length];
 }
 
 /** How long a change of view glides (s), how fast the chase eye swings after a turn (1/s), and
@@ -75,35 +82,42 @@ const aboveOf = (at, floor) => {
 };
 
 /**
- * One driver's view. `now()` in seconds; `reducedMotion()` true changes view at once (Settings ›
- * Look › Motion by default).
- * Returns `{ view, cycle(), reset(), place(seatEye, pose, { floor, pitch }) }`:
+ * One driver's (or rider's) view. `now()` in seconds; `reducedMotion()` true changes view at once
+ * (Settings › Look › Motion by default); `views` the views in the key's order, the first the one
+ * a stint starts with (the saddle's: chase, helm, overhead).
+ * Returns `{ view, cycle(), reset(), toSeat(), place(seatEye, pose, { floor, pitch, chase }) }`:
  * `place` takes the seat's eye `{ e, n, y }` and the vehicle's pose `{ e, n, y, bearing, length }`
  * and gives back the eye to use `{ e, n, y, pitch, above }`, where `pitch` is a pitch to set this
  * frame (while a change of view glides) or null (the visitor's own look stands), and `above` the
  * eye's height over the ground or water under it away from the helm (0 at the helm), for the
- * camera's near plane as a flight's altitude sets it.
+ * camera's near plane as a flight's altitude sets it. `chase`, an eye `{ e, n, y, pitch }`, stands
+ * for the view from behind where a ride has its own (the saddle's).
  */
 export function createDriveView({ now = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000,
-  reducedMotion = motionReduced } = {}) {
-  let view = 'helm', from = null, t0 = 0, follow = null, last = null, lastT = null, changed = false, toPitch = null;
+  reducedMotion = motionReduced, views = DRIVE_VIEWS } = {}) {
+  const first = views[0];
+  let view = first, from = null, t0 = 0, follow = null, last = null, lastT = null, changed = false, toPitch = null;
   return {
     get view() { return view; },
     /** The next view; the eye glides there from where it is. */
     cycle() {
-      view = nextDriveView(view);
+      view = nextDriveView(view, views);
       changed = true;
       return view;
     },
-    /** Back to the helm's view at once (the stint at the helm is over). */
-    reset() { view = 'helm'; from = null; follow = null; last = null; lastT = null; changed = false; toPitch = null; },
-    place(seat, pose, { floor = () => -Infinity, pitch = 0 } = {}) {
+    /** Back to the first view at once (the stint at the helm, or aboard, is over). */
+    reset() { view = first; from = null; follow = null; last = null; lastT = null; changed = false; toPitch = null; },
+    /** Glide back to the seat's own eye (getting off: the way down starts from the seat). */
+    toSeat() { if (view !== 'helm') { view = 'helm'; changed = true; } return view; },
+    place(seat, pose, { floor = () => -Infinity, pitch = 0, chase = null } = {}) {
       const t = now();
       const dt = lastT === null ? 0 : clamp(t - lastT, 0, 0.1);
       lastT = t;
       const bearing = Number.isFinite(pose?.bearing) ? pose.bearing : 0;
       follow = follow === null ? bearing : (follow + turn(follow, bearing) * (1 - Math.exp(-FOLLOW_RATE * dt)) + 360) % 360;
-      const target = view === 'helm' ? { e: seat.e, n: seat.n, y: seat.y, pitch: 0 } : viewEye(view, { ...pose, bearing: follow }, { floor });
+      const target = view === 'helm' ? { e: seat.e, n: seat.n, y: seat.y, pitch: 0 }
+        : view === 'chase' && chase ? { e: chase.e, n: chase.n, y: chase.y, pitch: Number.isFinite(chase.pitch) ? chase.pitch : 0 }
+          : viewEye(view, { ...pose, bearing: follow }, { floor });
       if (changed) {
         changed = false;
         from = last && !reducedMotion() ? { ...last, pitch } : null;

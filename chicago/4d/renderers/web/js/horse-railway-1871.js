@@ -1546,7 +1546,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     /**
      * T-3978: where a visitor riding car `id` stands this frame: a horse car's back platform beside
      * the conductor, the omnibus's box beside its driver. { e, n, y (their feet), heading, speed,
-     * halfWidth, seated } or null when the car is no longer drawn (out of service, out of reach).
+     * halfWidth, seated, body } or null when the car is no longer drawn (out of service, out of reach).
      */
     seat(id) {
       for (const line of lines) for (const c of line.cars) {
@@ -1559,7 +1559,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const at = local.applyMatrix4(b.root.matrixWorld);
         const de = Math.sin(p.yaw), dn = -Math.cos(p.yaw);
         const heading = ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
-        return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_ };
+        return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_,
+          // T-4118: the car's middle and length, for the views from behind and above (transit-ride.js)
+          body: { e: p.e, n: p.n, length: bus_ ? vc.body_m + .9 : car.body_m + 2 * car.platform_m } };
       }
       return null;
     },

@@ -249,8 +249,28 @@ console.log('transport boarding: all six driven rows carry a measured passenger 
   assert.deepEqual(actor.calls.at(-1), ['handBack']);
   assert.deepEqual(ids(h.thing), ['take-reins', 'get-down'], 'while the driver takes it back, the reins can be taken again');
   ride.hold(walker, { eyeHeight: 1.6 });
-  assert(ride.view === 'helm' && ride.cycleView() === null && walker.state.pitch === 0
+  assert(ride.view === 'helm' && walker.state.pitch === 0
     && Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) < 1e-6, 'T-4118: reins handed back, the eye is on the box again, level');
+  // T-4118 (Kevin, 2026-12-09: "anything you can get on and ride"): a passenger on the box steps
+  // the views too; the reins changing hands start a new stint, on the box.
+  {
+    const W = { eyeHeight: 1.6 };
+    const glide = () => { const t0 = Date.now(); while (Date.now() - t0 < 520) { /* the view glides 0.45 s */ } ride.hold(walker, W); };
+    assert.equal(ride.driving, false);
+    assert.equal(ride.cycleView(), 'chase', 'a passenger steps the view');
+    ride.hold(walker, W); glide();
+    assert(walker.state.eyeY > 3.5 && walker.state.pitch < 0 && Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) > 8,
+      `a passenger, from behind the team and above: ${JSON.stringify(walker.state)}`);
+    assert.equal(ride.cycleView(), 'overhead');
+    ride.hold(walker, W); glide();
+    assert(walker.state.eyeY >= 30 && walker.state.altitude > 25, 'a passenger, from above');
+    const was = actor.mode;
+    actor.mode = 'reins'; ride.hold(walker, W);
+    assert(ride.view === 'helm' && walker.state.pitch === 0 && Math.hypot(walker.state.e - actor.seat().e, walker.state.n - actor.seat().n) < 1e-6,
+      'the reins taken from a view overhead: a new stint, on the box, level');
+    actor.mode = was; ride.hold(walker, W);
+    assert.equal(ride.view, 'helm', 'handed back again: on the box');
+  }
   actor.mode = 'route';
 
   // 4. Get down from under the reins: the team is pulled up first, then the visitor lands
