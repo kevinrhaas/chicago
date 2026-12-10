@@ -1,8 +1,0 @@
-{
-  "title": "Woodpiles drawn only where you can see them",
-  "kind": "change",
-  "items": [
-    "1835's 426 woodpiles were one town-wide mesh, drawn twice every frame wherever you stood. They now sit in 240 m cells, so the view and the sun's shadow skip the ones out of frame.",
-    "At the Hiram's shore landing, Full drops 42,317 triangles to 3,583,577 (ceiling 3,630,000), for 26 more draws. The frame is pixel-identical."
-  ]
-}
