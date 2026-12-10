@@ -56,6 +56,11 @@ const BRICK_TINT = [[1, 1, 1], [1.05, 1.02, .98], [.92, .88, .88], [1.04, .97, .
 export const FRAME_PAINT = [[.98, .97, .94], [.98, .97, .94], [.96, .95, .91], [.98, .97, .94], [.95, .94, .90],
   [.97, .88, .70], [.83, .83, .81], [.80, .76, .64], [.76, .80, .72], [.62, .55, .45], [.66, .58, .48], [.72, .50, .40]];
 // a season's sun and soot on the duck: none of it new white (the photograph's are all a weathered grey)
+/** T-4125: how far the kit stand-in's plinth stands out of its walls, in kit metres
+ *  (city_context_emit.py: `m.box(-w/2-.04, w/2+.04, 0, .30, ...)`), and how far a facing laid
+ *  over a stand-in's wall keeps clear of the plinth's face so the two never share a plane. */
+export const PLINTH_OUT_M = .04;
+export const PLINTH_CLEAR_M = .015;
 const AWNING_TINT = [[.9, .89, .86], [.9, .86, .8], [.8, .82, .77], [.92, .85, .76], [.84, .8, .73]];
 
 export const jitterOf = (e, n) => ((Math.sin(e * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
@@ -972,7 +977,13 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         const [fe, fn] = sidePoint(sx * w / 2, -d / 2 - O);
         // An open side stands as far out of the stand-in as the front does, so its windows are
         // recessed as the front's are; a party wall is a facing just off the stand-in's.
-        const os = open ? O : .03;
+        // T-4125 (the owner's recording, Wabash between Washington and Randolph, 2026-12-10:
+        // "along the base of the building you can see the flicker"): the stand-in's plinth stands
+        // PLINTH_OUT_M (kit metres) out of its walls, scaled with the placement's width, so on a
+        // stand-in drawn at three quarters of its kit's width the 3 cm facing lay in the plinth's
+        // own face and the two fought over the bottom 30 cm. Every facing now clears the plinth.
+        const clear = PLINTH_OUT_M * (w / (Number(t.width_m) || w)) + PLINTH_CLEAR_M;
+        const os = Math.max(open ? O : .03, clear);
         const L = d + O;
         const brick = [1, 1, 1];
         if (open) [wall, span, wallColor] = frontWall;

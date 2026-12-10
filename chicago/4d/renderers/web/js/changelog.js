@@ -1,4 +1,17 @@
 export const CHANGELOG = [ // newest first
+  { v: 3701, ts: '2026-12-10T23:13:57.886Z', date: 'Dec 10, 2026, 5:13 PM CT', title: 'Nothing you can see: the full smoke runs again', kind: 'fix',
+    items: [
+      'The full smoke\'s first check had stopped on the people\'s frame-pixel setting; it passes again.',
+      'The everyday gate now catches that kind of break before a change lands.',
+    ] },
+  { v: 3700, ts: '2026-12-10T23:13:57.886Z', date: 'Dec 10, 2026, 5:13 PM CT', title: 'No more flicker along the foot of 1871 brick walls', kind: 'fix',
+    items: [
+      'Brick side walls near the walks no longer flicker against the stone base course as you walk past (Wabash between Washington and Randolph, and every block like it).',
+    ] },
+  { v: 3699, ts: '2026-12-10T21:09:33.359Z', date: 'Dec 10, 2026, 3:09 PM CT', title: '217 East Twentieth\'s copper oriel sits on its deep bowl', kind: 'improvement',
+    items: [
+      'The corner oriel on 20th Street now rests on a copper bowl about 0.7 m deep, as its 2009 photographs show.',
+    ] },
   { v: 3698, ts: '2026-12-10T20:52:11.653Z', date: 'Dec 10, 2026, 2:52 PM CT', title: 'Woodpiles drawn only where you can see them', kind: 'change',
     items: [
       '1835\'s 426 woodpiles were one town-wide mesh, drawn twice every frame wherever you stood. They now sit in 240 m cells, so the view and the sun\'s shadow skip the ones out of frame.',
