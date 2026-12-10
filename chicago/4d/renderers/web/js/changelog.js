@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3692, ts: '2026-12-10T16:06:40.448Z', date: 'Dec 10, 2026, 10:06 AM CT', title: 'The three-storey brick building behind 2140 Prairie', kind: 'feature',
+    items: [
+      'On the alley at 22nd Street, behind 2140 Prairie, a three-storey brick building now stands on the outline the 1911 fire-insurance map draws.',
+      'Three tiers of windows face the alley, the yard and 22nd Street, with a wagon door on the alley.',
+    ] },
   { v: 3691, ts: '2026-12-10T14:59:23.556Z', date: 'Dec 10, 2026, 8:59 AM CT', title: 'Walk into 1871 buildings on the dev site', kind: 'feature',
     items: [
       'Open 1871 with ?interiors=1 and downtown doors open onto their rooms.',
