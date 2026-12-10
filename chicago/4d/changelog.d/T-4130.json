@@ -1,8 +1,0 @@
-{
-  "title": "Nothing you can see: the full smoke runs again",
-  "kind": "fix",
-  "items": [
-    "The full smoke's first check had stopped on the people's frame-pixel setting; it passes again.",
-    "The everyday gate now catches that kind of break before a change lands."
-  ]
-}
