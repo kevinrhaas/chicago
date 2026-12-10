@@ -61,10 +61,10 @@
         14.222786390456768
       ],
       "rotation_y": 0,
-      "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91"
+      "glb_sha256": "57c9a1e2ad2c1c0073f291f7d7ec9760923ff8126654e617fa9478554ff74d08"
     }
   ],
-  "group_sha256": "1fc66e0374157c100b0e89fe921733d4e37fe7e3dca410144944e02b71ddfd6b",
+  "group_sha256": "6ea8d991005170ecbb32fd4b2bbdad9f0ff4e2ee9eaaca9e669eccbb64d93fc0",
   "side_by_side": "docs/RESEARCH/photo-match/house_213_e20th/jyoti_2009_225-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
