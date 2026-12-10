@@ -1698,8 +1698,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     /**
      * T-3978: where a visitor riding car `id` stands this frame: on the horse car's platform they
      * stepped onto (`u`; without it, the back one) across from its crewman, or on the omnibus's box
-     * beside its driver. { e, n, y (their feet), heading, speed, halfWidth, seated, platform } or null
-     * when the car is no longer drawn (out of service).
+     * beside its driver. { e, n, y (their feet), heading, speed, halfWidth, seated, platform, body } or null
+     * when the car is no longer drawn (out of service). `body` (T-4118) is the car's middle and length, for
+     * the views from behind and above (transit-ride.js).
      */
     seat(id, { u = null } = {}) {
       for (const line of lines) for (const c of line.cars) {
@@ -1719,7 +1720,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const yaw = bus_ ? p.yaw : p.bodyYaw;
         const de = Math.sin(yaw), dn = -Math.cos(yaw);
         const heading = ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
-        return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_, platform: bus_ ? null : sigma };
+        return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_, platform: bus_ ? null : sigma,
+          // T-4118: the car's middle and length, for the views from behind and above (transit-ride.js)
+          body: { e: p.e, n: p.n, length: bus_ ? vc.body_m + .9 : car.body_m + 2 * car.platform_m } };
       }
       return null;
     },

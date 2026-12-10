@@ -27,6 +27,8 @@ export default register('hud', {
   'fly.fly': 'Fly',
   'fly.back': 'Back to walking (F)',
   'fly.up': 'Free-fly — rise above the town (F)',
+  // T-4118 (Kevin, 2026-12-09): flying is an Expert mode feature.
+  'fly.expert': 'Flying is in Expert mode. Turn it on in Settings › Expert.',
   'notes.failed': 'The release notes could not load. Reopen this tab to retry.',
   'going': 'Going to',
   // T-3557: aboard a driven team (transport-interactions.js), on the travel bar and the hint line.
@@ -55,6 +57,25 @@ export default register('hud', {
   'pilot.ashore': 'Go ashore',
   'pilot.speed': '{knots} knots',
   'pilot.held': 'held: {why}',
+  // T-4118: the camera while driving (drive-view.js): V and the bar's view key step through them.
+  'drive.view.helm': 'From the helm',
+  'drive.view.box': 'From the box',
+  'drive.view.cab': 'From the cab',
+  'drive.view.chase': 'From behind',
+  'drive.view.overhead': 'From above',
+  // T-4118: and on anything else ridden: a saddle, a passenger's seat, a horse car's platform.
+  'drive.view.saddle': 'From the saddle',
+  'drive.view.seat': 'From your seat',
+  'drive.view.platform': 'From the platform',
+  'drive.key.helm': 'Helm',
+  'drive.key.box': 'Box',
+  'drive.key.cab': 'Cab',
+  'drive.key.chase': 'Behind',
+  'drive.key.overhead': 'Above',
+  'drive.key.saddle': 'Saddle',
+  'drive.key.seat': 'Seat',
+  'drive.key.platform': 'Platform',
+  'drive.key.title': 'The view: {now}. Change it (V)',
   // T-3945 ride: aboard a train (train-ride-1871.js), on the travel bar.
   'train.aboard': 'Aboard',
   'train.cab': 'In the cab of',

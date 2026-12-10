@@ -261,7 +261,12 @@ html:not([data-researcher-mode]) :is(
   .settings-group:has(#s-units),
   label.field:has(#s-quality), label.field:has(#s-governor), label.field:has(#s-antialias),
   #governor-line, #device-line,
-  #s-research > :not(h4):not(.check-field):not(#s-researcher-note)
+  #s-research > :not(h4):not(.check-field):not(#s-researcher-note),
+  /* T-4118 (Kevin, 2026-12-09: "put flying behind expert mode"): the fly key, Move's Fly and Go
+     to's Fly over. A visitor a ride left in the air keeps the key (and Move's Fly) to land. */
+  #btn-fly:not([aria-pressed="true"]),
+  #s-move .seg-btn[data-mode="fly"]:not(.is-on),
+  #s-arrive .seg-btn[data-arrive="fly"]
 ) { display: none !important; }
 /* Kevin, 2026-12-04: today's address shows by default (the readout's TODAY line); only the
    Google Street View window it opens is Expert. Off Expert the TODAY key is disabled by

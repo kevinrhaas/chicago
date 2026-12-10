@@ -487,6 +487,10 @@ step "A frame that throws is dropped, never the frame loop: the town never stand
   node tools/test_frame_faults.mjs
 step "People met and places found count only talks and footsteps in town, per year, bounded and local (T-3673)" \
   node tools/test_met_found.mjs
+step "The Log book reviews each year from records kept on this device only, and takes a trek's Recognition once (T-4118)" \
+  node tools/test_logbook.mjs
+step "Every Pack item rests on a held record, is taken only beside its seller or posted sheet, and each Use does what it says (T-4118)" \
+  node tools/test_pack.mjs
 step "The arrival clock forecasts downloads and never sits still on a slow link (T-2164)" \
   node tools/test_boot_forecast.mjs
 step "The welcome draws the town only when the town changed (T-2113)" \

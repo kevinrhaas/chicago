@@ -13,6 +13,8 @@ export default register('afterfire', {
   fireStartAt: 'The Great Fire starts at',
   afterStartAt: 'After the fire starts at',
   roamTab: 'Free roam',
+  // T-4118 (the owner, 2026-12-09): the three 1871 roams are the story's chapters, in order.
+  chapter: 'Chapter {n}',
   roamLine: 'Choose a roam: the city before the fire, the night it burned, or the burnt district after.',
   now: 'Now',
   leave: 'Leave the burnt district',

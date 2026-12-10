@@ -152,7 +152,7 @@ function fakeStorage() {
   const main = fs.readFileSync(path.join(WEB, 'js', 'main.js'), 'utf8');
   assert.match(main, /if \(by === 'hand' && openBuilding\(hit\.record\.id, \{ record: hit\.record \}\)\) return hit;/,
     'a click or tap opens the picked record in Inspect, including a layer-owned object');
-  assert.match(main, /onArrive: \(id\) => \{ hud\.setPanel\(false\); openBuilding\(id\);/, 'and so does an arrival');
+  assert.match(main, /onArrive: \(id\) => \{\s*hud\.setPanel\(false\); openBuilding\(id\);/, 'and so does an arrival');
   assert.match(main, /onInspect: \(id\) => openBuilding\(id\),/, 'and Home\'s Inspect key');
 }
 

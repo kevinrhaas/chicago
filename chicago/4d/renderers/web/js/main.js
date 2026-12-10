@@ -142,7 +142,9 @@ import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
 import { createUseOutline, personOutlined } from './use-outline.js';
 import { createFrameFaults } from './frame-faults.js'; // T-4052
-import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
+import { createMetFoundWatch, placeIndex, sceneTitle, metFound, placeTitle } from './met-found.js';
+import { logbook } from './logbook.js'; // T-4118: the Log book (local only)
+import { pack as packItems, offersAt as packOffers, itemWords as packWords } from './pack-items.js'; // T-4118: the Pack
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
 import { nearestFigure, personWins } from './figure-pick.js';
@@ -4600,6 +4602,8 @@ async function boot() {
     onShow: (record) => {
       tourCounts.opens++;
       countField('inspect'); // T-2660: the first since landing is the field log's
+      // T-4118: the Log book's places, a named building's card opened.
+      try { const named = placeTitle(sceneTitle(loaded.registry, record?.id)); if (named) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), 'inspected', record.id, named); } catch { /* a convenience */ }
       // T-2664: the first Reconstructed building's card says, once, what the word means.
       if (isReconstructed(record?.sidecar)) api.hints?.show('reconstructed');
       void ensureLiberties(); void ensureHouseholdNotes(record); void ensurePictures(); void ensureReaderText();
@@ -5164,6 +5168,7 @@ async function boot() {
     sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway].filter((x) => typeof x?.boardable === 'function'),
     say: (text) => hud.say(text),
     standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
+    groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
     onBoard: (on) => {
       if (!on) return;
       api.travel?.stop?.('board');
@@ -5566,7 +5571,7 @@ async function boot() {
         // from before it does anything reads as broken.
         travel?.applyPace();
       } else if (key === 'travelMode') {
-        travel?.setMode(value);
+        travel?.setMode(hud.travelModeNow ?? value); // T-4118: Fly over waits for Expert mode
       } else if (key === 'headBob') {
         travel?.setHeadBob(!!value);
       } else if (key === 'fov') {
@@ -6194,7 +6199,11 @@ async function boot() {
     // T-3531: across water no street crosses (1812's river), the nearest boat this side.
     boatway: (from, to, opts) => boatway(from, to, opts),
     // Arriving is what opens the card: the menu closes, the building's card opens.
-    onArrive: (id) => { hud.setPanel(false); openBuilding(id); lastArrival = { id, e: walker.state.e, n: walker.state.n }; },
+    onArrive: (id) => {
+      hud.setPanel(false); openBuilding(id); lastArrival = { id, e: walker.state.e, n: walker.state.n };
+      // T-4118: the Log book's places, a Go to that arrived.
+      try { const named = placeTitle(sceneTitle(loaded.registry, id)); if (named) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), 'arrived', id, named); } catch { /* a convenience */ }
+    },
     // T-4031: Guide me draws the way to the place's walking stand; the visitor walks it.
     guideTo: (target, to, callbacks) => guideMe.start({ ...to, label: guideLabel(target) }, callbacks),
   });
@@ -6226,7 +6235,7 @@ async function boot() {
   }, { capture: true });
   // The stored pace and travel mode, through the one function that writes WALK
   // (the slider values used to be copied into WALK by hand a few lines up).
-  travel.setMode(hud.settings.travelMode);
+  travel.setMode(hud.travelModeNow ?? hud.settings.travelMode); // T-4118: Fly over is Expert's
   travel.setHeadBob(hud.settings.headBob !== false);
   travel.applyPace();
 
@@ -6295,6 +6304,7 @@ async function boot() {
       } catch { return ''; }
     },
     say: (line) => hud.say(line),
+    driving: () => !!rideViewNow(), // T-4118: driving or riding anything, Y steps the view
   });
   api.gamepad = gamepad;
   mountControllerHud(document);
@@ -6343,7 +6353,7 @@ async function boot() {
   const xrOptions = {
     THREE, renderer, walker, intent, backends,
     fallback: () => (gateOpen ? null : (coarse ? touch : pointerlock)),
-    setFly: (on) => hud.setFly(on),
+    setFly: (on) => hud.flyByHand(on), // T-4118: a take-off by hand waits for Expert mode
     scale: vrScale({ headset, search: location.search }),
     onChange: (on) => {
       vrKey?.setAttribute('aria-pressed', String(on));
@@ -7938,6 +7948,15 @@ async function boot() {
           if (!fireBtn.querySelector('.menu-icon')) fireBtn.insertAdjacentHTML('afterbegin', iconSvg('night', 22));
           if (!afterBtn.querySelector('.menu-icon')) afterBtn.insertAdjacentHTML('afterbegin', iconSvg('day', 22));
           words(afterBtn, t('afterfire.welcome'), t('afterfire.welcomeSub'));
+          // T-4118 (the owner, 2026-12-09: "can you call them chapter 1 2 3 also to give people some
+          // structure to the narrative"): each roam card carries its chapter above its name.
+          [roamBtn, fireBtn, afterBtn].forEach((btn, i) => {
+            const title = btn?.querySelector('strong');
+            if (!title || btn.querySelector('.roam-chapter')) return;
+            const ch = document.createElement('small');
+            ch.className = 'roam-chapter'; ch.textContent = t('afterfire.chapter', { n: i + 1 });
+            title.before(ch);
+          });
           if (head) head.textContent = t('afterfire.roams');
         }).catch(() => {});
         // T-3863: Before the fire from Home is that roam: a fire or after-fire roam still open closes.
@@ -8816,6 +8835,8 @@ async function boot() {
     onYears: () => { void navigatorUi?.select('jump', { focus: true }); },
     // T-2630: the Navigator's Jaunts app hands back what it borrowed before the card shows.
     onShow: () => api.jauntsApp?.restore(),
+    // T-4118: Go to's Directory record key, beside a directory firm's row (the Map's, moved).
+    onRecord: (row) => inspectBusiness(row.id),
     // T-2613: into the town is the journey's next state — on a Jaunt, or exploring.
     // T-2620: in the town a pick goes through goToTarget (see goToPick); from the gate, in.
     enter: (target) => {
@@ -9369,7 +9390,25 @@ async function boot() {
     [-0.65, -0.4], [0.65, -0.4], [0, -0.65], [-0.3, 0.3], [0.3, 0.3], [0, 0.55]];
   const NEARBY_SIDE_FAN = [[0, 0], [-0.5, 0], [0.5, 0], [-0.4, -0.5], [0.4, -0.5], [0, -0.75]];
   const nearbyNdc = new THREE.Vector2(), nearbyUp = new THREE.Vector3(0, 1, 0), nearbyTurn = new THREE.Quaternion();
+  const nearbyAimRay = new THREE.Raycaster();
   const distanceWords = (m) => formatDistance(m, hud.settings.units);
+  // Kevin 2026-12-09 ("when you click on the thing can you pivot the view to be facing the thing
+  // you are clicking on?"): where a row's thing is, for the turn choosing it makes (faceNearby).
+  /** A person is faced at the chest (metres over their feet); anything else at eye level. */
+  const AIM_PERSON_M = 1.4;
+  const aimRoot = new THREE.Vector3();
+  function aimPerson(actor, thing = null, found = null) {
+    if (actor && !actor.disposed && !actor.indoors && actor.root && actor.root.visible !== false) {
+      actor.root.getWorldPosition(aimRoot);
+      if (Number.isFinite(aimRoot.x) && Number.isFinite(aimRoot.y)) return aimRoot.clone().setY(aimRoot.y + AIM_PERSON_M);
+    }
+    const at = thing?.at;
+    if (at) return enuToWorld(at[0], at[1], terrain.surfaceHeight(at[0], at[1]) + AIM_PERSON_M);
+    return found?.at ? found.at.clone() : null;
+  }
+  /** A point faced level, at the visitor's own eye: a building's front, a door, a gate, a tree. */
+  const aimLevel = (point) => (point ? new THREE.Vector3(point.x, walker.state.eyeY, point.z) : null);
+  const aimThing = (thing) => (thing?.at ? enuToWorld(thing.at[0], thing.at[1], walker.state.eyeY) : null);
   /** One action of a thing as a row; `live` re-reads what it says while the page is up. */
   function actionRow(thing, action, { id = action.id, door = false, named = door } = {}) {
     const style = actionStyle(action);
@@ -9519,7 +9558,12 @@ async function boot() {
   // crosshair's own pick, the one a tap would make, is still drawn.
   function lookOne(quarter, x, y) {
     const box = coarse && (quarter || x || y);
-    try { return hitUnderAim(nearbyNdc.set(x, y), { names: !quarter, pad: false, box }); } catch { return null; }
+    let found = null;
+    try { found = hitUnderAim(nearbyNdc.set(x, y), { names: !quarter, pad: false, box }); } catch { return null; }
+    // Where the look met it (a world point), so choosing its row turns the view to it.
+    const d = found?.hit?.distance ?? found?.hit?.depth;
+    if (found && Number.isFinite(d)) { nearbyAimRay.setFromCamera(nearbyNdc, camera); found.at = nearbyAimRay.ray.at(d, new THREE.Vector3()); }
+    return found;
   }
   function startLook() {
     const job = ++lookJob;
@@ -9600,6 +9644,7 @@ async function boot() {
   /** The page of a person picked by a click or a tap, as the Nearby menu's row for them. */
   function pickedRow(thing) {
     return { id: `p:${thing.id}`, title: thing.name, icon: 'People', actor: thing.actor ?? null,
+      aim: () => aimPerson(thing.actor, thing),
       rows: () => personRows({ thing, actor: thing.actor ?? null, name: thing.name }) };
   }
   /** How many named people drawn within NEARBY_PERSON_M are not among the key's own things
@@ -9696,34 +9741,38 @@ async function boot() {
     if (doorAction && !listed) {
       const row = actionRow(nearest, doorAction, { id: `${nearest.id}/door`, door: true });
       const place = nearest.structureId && sceneTitle(loaded.registry, nearest.structureId);
-      rows.push({ ...row, detail: [nearest.name, place && splitTitle(place)[0]].filter(Boolean).join(' · ') });
+      rows.push({ ...row, detail: [nearest.name, place && splitTitle(place)[0]].filter(Boolean).join(' · '), aim: () => aimThing(nearest) });
     }
     // T-3978: a train, a horse car or an omnibus going by: Board (or, aboard, Get off) leads, a
     // press away, since it will not wait.
     if (transit) for (const action of interactions.actionsOf(transit)) {
-      rows.push({ ...actionRow(transit, action, { id: `transit/${action.id}` }), detail: transit.name });
+      rows.push({ ...actionRow(transit, action, { id: `transit/${action.id}` }), detail: transit.name, aim: () => aimThing(transit) });
     }
     for (const who of [...people.values()].sort((a, b) => (!!b.close - !!a.close) || order(a, b))) {
       const key = who.thing?.id ?? who.actor?.personId ?? who.actor?.id ?? who.name;
       rows.push(oneChoice({ id: `p:${key}`, title: who.name, detail: where(who), icon: 'People', actor: who.actor,
-        rows: () => personRows(who) }));
+        aim: () => aimPerson(who.actor ?? who.thing?.actor, who.thing, who.found), rows: () => personRows(who) }));
     }
     for (const place of [...places.values()].sort(order)) {
       const [title] = splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id) ?? 'A building');
-      rows.push(oneChoice({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', rows: () => placeRows(place) }));
+      // Faced at its door where it has one in reach, else where the look met its front.
+      const aim = () => aimThing(place.things.find((t) => interactions.get(t.id) === t && t.at)) ?? aimLevel(place.found?.at);
+      rows.push(oneChoice({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', aim, rows: () => placeRows(place) }));
     }
     for (const o of others.sort(order)) {
       // T-4033: a document reads at once, as Examine does: Back puts its card away.
-      if (o.thing.kind === 'readable') { rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: 'story', read: () => api.readables?.open(o.thing.readable) }); continue; }
+      if (o.thing.kind === 'readable') { rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: 'story', aim: () => aimThing(o.thing), read: () => api.readables?.open(o.thing.readable) }); continue; }
       rows.push(oneChoice({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: o.thing.kind === 'gate' ? 'gate' : 'more',
-        rows: () => nearbyActions(o.thing) }));
+        aim: () => aimThing(o.thing), rows: () => nearbyActions(o.thing) }));
     }
+    // T-4118: what can be taken here for the Pack (a paper at its office, a directory at a stationer's).
+    for (const r of packNearby(e, n)) rows.push(r);
     const kinds = new Map();
     for (const [key, a] of [...around.entries()].sort((x, y) => order(x[1], y[1]))) {
       const [group, icon] = AROUND_KINDS[a.found.layer] ?? ['Other things', 'view'];
       const [title] = splitTitle(tagName(a.found.hit));
       if (!kinds.has(group)) kinds.set(group, { icon, items: [] });
-      kinds.get(group).items.push({ id: `a:${key}`, title, detail: where(a), icon, read: () => inspectHit(a.found, 'hand') });
+      kinds.get(group).items.push({ id: `a:${key}`, title, detail: where(a), icon, aim: () => aimLevel(a.found.at), read: () => inspectHit(a.found, 'hand') });
     }
     if (kinds.size) {
       const groups = [];
@@ -9764,7 +9813,7 @@ async function boot() {
     if (from && !from.panel && hud.panelOpen()) hud.setPanel(false);
   }
   const nearbyLabels = () => (controller.device ? `${controller.label(0)} select · ${controller.label(1)} back · ${controller.label(2)} close` : '');
-  let cardWasUp = false;
+  let cardWasUp = false, topKeptAt = 0;
   function paintNearby({ focus = true } = {}) {
     if (!nearbyPanel) return;
     const active = document.activeElement;
@@ -9774,8 +9823,27 @@ async function boot() {
     document.documentElement.toggleAttribute('data-nearby', nearbyMenu.active);
     document.getElementById('btn-interact')?.setAttribute('aria-expanded', String(nearbyMenu.active));
   }
+  /** Kevin 2026-12-09: the view is the visitor's own on foot; a ride, the helm, a saddle, a
+   *  carriage, a boat's crossing, a flight, a Go to, a walk with someone or a jaunt's stage
+   *  holds it, and choosing a row there turns nothing. */
+  const viewIsOwn = () => !gateOpen && !walker.state.flying && travel.state.phase === 'idle' && !follow.active
+    && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.townTransport?.ride?.aboard && !api.pilot?.active
+    && !api.riding?.active && !transitRide.aboard && !crossings.riding
+    && !['opening', 'travelling', 'closing', 'outcome'].includes(api.jaunts?.state?.phase);
+  /** Turn to face a chosen row's thing: about 0.4 s eased, at once under reduced motion. */
+  const FACE_S = 0.4;
+  function faceNearby(aim) {
+    if (!viewIsOwn()) return 0;
+    const point = typeof aim === 'function' ? aim() : aim;
+    const seconds = reducedMotion() ? 0 : FACE_S;
+    const turned = point ? walker.faceToward(point, { seconds }) : 0;
+    // The pick's "looked away" clock (interact.js keep) waits out the turn: the turn is not a look away.
+    if (turned) api.interactKey?.holdLook?.(seconds + 0.1);
+    return turned;
+  }
   nearbyMenu = createNearbyMenu({
     targets: nearbyTargets,
+    face: (aim) => faceNearby(aim),
     attend: (row) => (row.actor ? api.days?.attend?.(row.actor.id) : null),
     origin: () => { nearbyOpenedAt = [walker.state.e, walker.state.n]; startLook(); return { focus: document.activeElement }; },
     readerClose: closeReader,
@@ -9827,6 +9895,21 @@ async function boot() {
     page?.refresh?.();
     const inside = nearbyPanel?.contains(document.activeElement);
     if (page && !page.top && !page.paragraphs && rowsSignature(page.rows()) !== page.signature) paintNearby({ focus: inside });
+    // Kevin 2026-12-09 (Cornelius Potter, a row of Examine alone while he stood beside Edwin Bimey):
+    // the whole list is kept true while it is up, once a second after the look round: someone who
+    // walks up is listed, and a row that could only be examined becomes one to talk to. It is drawn
+    // again only when a row comes, goes or changes what it does (not for its distance or order).
+    else if (page?.top && lookAt >= NEARBY_POINTS.length && performance.now() - topKeptAt >= 1000) {
+      topKeptAt = performance.now();
+      const shape = (rows) => rows.map((r) => `${r.id}|${r.title}|${r.rows ? 'page' : r.run ? 'act' : r.read ? 'read' : ''}`).sort().join('\n');
+      const was = shape(page.rows());
+      page.fresh?.();
+      if (shape(page.rows()) !== was) {
+        const row = document.activeElement?.closest?.('#nearby-panel [data-choice]');
+        if (row) page.focus = row.dataset.choice;
+        paintNearby({ focus: inside });
+      }
+    }
     // A story or question card closed with its opener redrawn: focus comes back to the menu.
     const cardUp = !!document.querySelector('.tale-card:not([hidden])');
     if (cardWasUp && !cardUp && !inside && (document.activeElement === document.body || document.activeElement === canvas)) paintNearby();
@@ -9890,6 +9973,8 @@ async function boot() {
   const openReadable = (r) => readCard().then((card) => {
     if (document.pointerLockElement) { cardTookPointer = true; document.exitPointerLock?.(); }
     card.show(r);
+    // T-4118: the Log book's Things you read.
+    try { if (r?.id) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), 'read', r.id, r.title ?? ''); } catch { /* a convenience */ }
     return card;
   });
   void import('./readables.js').then((m) => m.createReadables({
@@ -9917,6 +10002,49 @@ async function boot() {
     },
     places: () => (metFoundPlaces ??= navigation.outlines ? placeIndex(navigation.outlines, (id) => sceneTitle(loaded.registry, id)) : null) });
   interactions.on((thing, event) => { if (event === 'done') try { api.metFound.talked(thing, thing.last?.id); } catch { /* nor a talk */ } });
+  // ---- T-4118: the Log book and the Pack (js/logbook.js, js/pack-items.js) ---------------- //
+  // Kevin, 2026-12-09: "Add log book and pack as main menu items and then you can review the log
+  // book and also collect things in your pack and use them". Both are kept in this browser only.
+  const logYear = String(loaded.scene.id ?? YEAR).slice(0, 4);
+  // The treks' way in (still being designed): api.logbook.award({ id, title, year, at }), or a
+  // 'chicago4d:logbook' event whose detail is { award: { … } }.
+  api.logbook = { award: (a) => logbook.award(a), awards: () => logbook.awards(), year: (y = logYear) => logbook.year(y), store: logbook };
+  logbook.listen(globalThis);
+  api.logbookPlace = (id) => placeTitle(sceneTitle(loaded.registry, id));
+  interactions.on((thing, event) => {
+    if (event !== 'done') return;
+    try {
+      const act = thing?.last?.id, who = thing?.personId ?? thing?.actor?.personId ?? null;
+      if (thing?.kind === 'person' && act === 'tale' && who) logbook.note(logYear, 'story', who, thing.name ?? '');
+      else if (thing?.kind === 'transit' && act === 'board' && api.transitRide?.aboard) {
+        const car = api.transitRide.aboard;
+        logbook.note(logYear, 'ride', car.kind ?? car.word ?? 'ride', car.name ?? car.word ?? '');
+      }
+    } catch { /* a convenience */ }
+  });
+  api.packItems = packItems;
+  // Arrival hands over the year's map (where no seller of one is placed in the town).
+  const packArrive = () => {
+    const got = packItems.arrive(logYear);
+    if (got.length) hud.say(t('pack.taken', { item: packWords(got[0]).title }));
+  };
+  journey.on(({ to }) => { if (to === 'landed') packArrive(); });
+  if (journey.state === 'landed' || journey.state === 'exploring') packArrive();
+  /** The Nearby menu's Take rows: what the Pack can take where the visitor stands. */
+  function packNearby(e, n) {
+    const year = String(loaded.scene.id ?? YEAR).slice(0, 4);
+    let offers = [];
+    try { offers = packOffers({ year, e, n, readables: api.readables?.list ?? [], businesses: directoryRows, has: (id) => packItems.has(id) }); } catch { offers = []; }
+    return offers.map((o) => ({
+      id: `pack:${o.item}`, title: o.title, detail: o.detail, icon: 'keep',
+      live: () => (packItems.has(o.item) ? { title: t('pack.held'), busy: true } : { title: o.title, busy: false }),
+      run: () => {
+        if (!packItems.add(o.item, o.from)) return false;
+        hud.say(t('pack.taken', { item: packWords(o.item).title }));
+        return true;
+      },
+    }));
+  }
   /** T-3557: Get down, from the travel bar's key: true when the visitor was aboard. */
   api.getDown = () => {
     // T-3945 ride: aboard a train, the bar's key is Get off (Climb down from a cab).
@@ -9945,7 +10073,8 @@ async function boot() {
       if (transitPainted) { transitPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
       return;
     }
-    const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name, note: '', stop: t('hud.transit.getOff') };
+    const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name, note: '', stop: t('hud.transit.getOff'),
+      view: driveViewKey({ cam: transitRide, seat: a.seated ? 'seat' : 'platform' }) }; // T-4118
     const key = JSON.stringify(state);
     if (key === transitPainted) return;
     transitPainted = key;
@@ -10003,7 +10132,8 @@ async function boot() {
     const short = interactions.get(`driver:${a.id}`)?.rideName;
     // T-3557: inside a closed carriage's cab, Riding in … · Get out.
     const state = { kind: 'ride', verb: t(a.mode === 'reins' ? 'hud.ride.driving' : ride.inCab ? 'hud.ride.inside' : 'hud.ride.aboard'),
-      dest: short || a.name, destTitle: a.name, note: notes.join(' · '), stop: t(ride.inCab ? 'hud.ride.getOut' : 'hud.ride.getDown') };
+      dest: short || a.name, destTitle: a.name, note: notes.join(' · '), stop: t(ride.inCab ? 'hud.ride.getOut' : 'hud.ride.getDown'),
+      view: driveViewKey(teamView(ride)) }; // T-4118: on the seat, with the reins or without
     const key = JSON.stringify(state);
     // Repainted on a change, and twice a second besides (a Go to's bar may have taken it).
     if (key === ridePainted && (ridePaintAt += elapsed) < .5) return;
@@ -10026,7 +10156,8 @@ async function boot() {
     notes.push(t(touch ? 'hud.pilot.stick' : 'hud.pilot.keys'));
     const verb = c.kind === 'bark_canoe' || c.kind === 'dugout' ? 'hud.pilot.paddle'
       : c.kind === 'rowboat' || c.kind === 'skiff' || c.kind === 'bateau' ? 'hud.pilot.oars' : 'hud.pilot.helm';
-    const state = { kind: 'ride', verb: t(verb), dest: c.name, destTitle: c.name, note: notes.join(' · '), stop: t('hud.pilot.ashore') };
+    const state = { kind: 'ride', verb: t(verb), dest: c.name, destTitle: c.name, note: notes.join(' · '), stop: t('hud.pilot.ashore'),
+      view: driveViewKey({ cam: helm, seat: 'helm' }) }; // T-4118
     const key = JSON.stringify(state);
     if (key === pilotPainted && (pilotPaintAt += elapsed) < .5) return;
     pilotPainted = key; pilotPaintAt = 0;
@@ -10051,7 +10182,8 @@ async function boot() {
     // on a phone the whole one pushed Get off past the screen's edge.
     const name = ride.car?.name ?? '';
     const state = { kind: 'ride', verb: t(ride.driving ? 'hud.train.driving' : cab ? 'hud.train.cab' : 'hud.train.aboard'),
-      dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off') };
+      dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off'),
+      view: driveViewKey(trainView(ride)) }; // T-4118: seated, with the throttle or without
     const key = JSON.stringify(state);
     if (key === trainPainted && (trainPaintAt += elapsed) < .5) return;
     trainPainted = key; trainPaintAt = 0;
@@ -10071,16 +10203,49 @@ async function boot() {
     else notes.push(t(`hud.riding.${ride.gait ?? 'standing'}`));
     notes.push(t(touch ? 'hud.riding.stick' : 'hud.riding.keys'));
     const name = ride.horse?.row?.name ?? '';
-    const state = { kind: 'ride', verb: t('hud.riding.verb'), dest: name, destTitle: name, note: notes.join(' · '), stop: t('hud.riding.down') };
+    const state = { kind: 'ride', verb: t('hud.riding.verb'), dest: name, destTitle: name, note: notes.join(' · '), stop: t('hud.riding.down'),
+      view: driveViewKey({ cam: ride, seat: 'saddle' }) }; // T-4118: the same view key as the drive bar's
     const key = JSON.stringify(state);
     if (key === ridingPainted && (ridingPaintAt += elapsed) < .5) return;
     ridingPainted = key; ridingPaintAt = 0;
     hud.travelBanner(state);
   }
-  // T-3560: V changes the view in the saddle (from behind the horse, or from the saddle).
+  // T-4118 (Kevin, 2026-12-09: "switch the camera ... for anything that you drive"; "On that drive
+  // camera don't forget horses, anything you can get on and ride"): the ride the visitor is on (a
+  // boat's helm, a team's seat, a train, a saddle, a horse car or an omnibus, a crossing boat
+  // afloat), the word for its own seat, and a step to its next view (drive-view.js: from the seat,
+  // from behind, from above). Each ride starts its stint on its seat (the saddle: from behind).
+  function teamView(ride) { return ride?.aboard ? { cam: ride, seat: ride.inCab ? 'seat' : 'box' } : null; }
+  function trainView(ride) { return ride?.active && ride.seated ? { cam: ride, seat: ride.driving || ride.kind === 'loco' ? 'cab' : 'seat' } : null; }
+  function rideViewNow() {
+    if (api.pilot?.active) return { cam: api.pilot, seat: 'helm' };
+    const team = teamView(api.townTransport?.ride);
+    if (team) return team;
+    const train = trainView(api.trainRide);
+    if (train) return train;
+    if (api.riding?.active) return { cam: api.riding, seat: 'saddle' };
+    if (transitRide.aboard) return { cam: transitRide, seat: transitRide.aboard.seated ? 'seat' : 'platform' };
+    if (crossings?.afloat) return { cam: crossings, seat: 'seat' };
+    return null;
+  }
+  function driveViewWord(d, kind) {
+    const v = d.cam.view;
+    return t(`hud.drive.${kind}.${v === 'helm' || !v ? d.seat : v}`);
+  }
+  function cycleDriveView() {
+    const d = rideViewNow();
+    if (!d || d.cam.cycleView?.() == null) return false;
+    hud.say(driveViewWord(d, 'view'));
+    return true;
+  }
+  /** The drive bar's view key (hud.js § paintViewKey); the bar repaints when its words change. */
+  function driveViewKey(d) {
+    return d ? { label: driveViewWord(d, 'key'), title: t('hud.drive.key.title', { now: driveViewWord(d, 'view') }), press: cycleDriveView } : undefined;
+  }
+  // T-3560: V changes the view in the saddle. T-4118: on anything driven or ridden, V steps its camera.
   window.addEventListener('keydown', (e) => {
-    if (!api.riding?.active || isTyping(e.target) || e.repeat || e.key.toLowerCase() !== 'v') return;
-    e.preventDefault(); api.riding.toggleView();
+    if (isTyping(e.target) || e.repeat || e.key.toLowerCase() !== 'v') return;
+    if (cycleDriveView()) e.preventDefault();
   });
   const transportReducedMotion = motionQuery; // T-3671: Settings › Look › Motion (js/motion.js)
   transportReducedMotion.addEventListener('change', resetVisualClock);
@@ -10440,10 +10605,21 @@ async function boot() {
     if (key) key.disabled = !expert;
     api.todayView?.setShown(expert && hud.settings.todayView === true, { quiet: true });
   };
+  // T-4118 (Kevin, 2026-12-09: "put flying behind expert mode"): turning Expert mode off while
+  // flying by hand lands you where you are, and Go to's Fly over stands down to Teleport (the
+  // stored choice comes back with Expert). A ride that flies for you (a Jaunt's glide, a flight
+  // where no street goes) is left to land itself.
+  const groundAgain = () => {
+    travel.setMode(hud.travelModeNow);
+    hud.paintMove?.();
+    if (api.researcher?.on || !hud.flying || travel.state.phase !== 'idle') return;
+    hud.setFly(false, { announce: false });
+  };
   simpleAgain();
   todayKeyMode();
   api.researcher?.onChange?.(simpleAgain);
   api.researcher?.onChange?.(todayKeyMode);
+  api.researcher?.onChange?.(groundAgain);
   paintChipDay(timeState.transient?.date); // T-3437: the Navigator's date is the Season's too
   // T-3022: Inspect opened on a building by hand is let go once the device leaves it.
   navigatorUi?.onChange?.(({ app, level }) => { if (handInspect && !handInspect.opening && (app !== 'inspect' || level === 0)) handInspect = null; });
@@ -10477,16 +10653,21 @@ async function boot() {
   // Confidence view, and the Evidence hub's Liberties (the arrival's intro marks its own).
   markTerms(document.getElementById('nav-home'));
   markTerms(document.querySelector('.ev-topic[data-topic="liberties"] .ev-topic-title'));
-  // T-2630 (§04 E, §07): the Navigator Home's three choices open the Jaunts app on their
-  // segment — Jaunts, Go to, Free roam — as the Welcome card's three do on the arrival.
+  // T-2630 (§04 E, §07): the Navigator Home's choices open Jaunts, Go to or Roam, as the
+  // Welcome card's do on the arrival. T-4118: each is its own app now (jaunts-view.js); the
+  // name is still called a segment, so every older caller lands where it did.
   api.openJaunts = async (segment = 'jaunts') => {
-    const ok = await navigatorUi?.select('jaunts');
-    if (ok) api.jauntsApp?.segment(segment, { by: 'hand' });
+    const id = ['jaunts', 'goto', 'roam'].includes(segment) ? segment : 'jaunts';
+    const ok = await navigatorUi?.select(id);
+    if (ok) await api.jauntsApp?.segment(id, { by: 'hand' });
     return !!ok;
   };
-  for (const choice of document.querySelectorAll('#nav-home [data-segment]')) {
-    choice.addEventListener('click', () => { void api.openJaunts(choice.dataset.segment); });
-  }
+  // Home's choices are drawn by home.js (T-4118: the arrival's own, for the year), so one
+  // listener on Home answers each, whenever it was made.
+  document.getElementById('nav-home')?.addEventListener('click', (event) => {
+    const choice = event.target?.closest?.('.nav-choices [data-segment]');
+    if (choice) void api.openJaunts(choice.dataset.segment);
+  });
   // T-2621: Back closes the Navigator before it leaves the page (nav-link.js), and a deep
   // link (?nav=app[:id]&tab=) opens its app once the landing is over. A link to an app the
   // rail does not have, or to a building this scene does not hold, is dropped quietly.
@@ -10578,12 +10759,17 @@ async function boot() {
     act: (id, app) => {
       if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
       else if (id === 'music') flipSoundKey(MUTE_KEYS.music);
+      // T-4118: Expert mode on or off, the same switch as Settings › Expert.
+      else if (id === 'expert' && api.researcher) hud.say(t(api.researcher.toggle() ? 'ring.key.expert.on' : 'ring.key.expert.off'));
       else if (app && navigatorUi?.has?.(app)) {
         if (navigatorUi.app === app && navigatorUi.level > 0) navigatorUi.close();
         else void navigatorUi.select(app, { focus: true });
       }
     } });
   paintSoundToggle();
+  const paintExpertKey = () => api.ring?.paint({ expert: api.researcher?.on === true });
+  paintExpertKey();
+  api.researcher?.onChange?.(paintExpertKey);
   // Use the usual arrival gate. Scene coverage and collision checks reject stale views;
   // a shared link cannot load another world or manufacture an out-of-bounds stand.
   if (sharedMoment) {
@@ -10819,8 +11005,8 @@ async function boot() {
       if (app === 'inspect' && tourApp !== 'inspect') tourCounts.opens++;
       tourApp = app;
       const level = navigatorUi?.level ?? 0;
-      // T-3897: Go to opened (Home's choice, or the segment's tab in Jaunts) is the Go to step.
-      const onGoto = app === 'jaunts' && level > 0 && api.jauntsApp?.current === 'goto';
+      // T-3897: Go to opened (Home's choice, or T-4118 its own rail key) is the Go to step.
+      const onGoto = app === 'goto' && level > 0;
       if (onGoto && !tourGoto) tourCounts.gotos++;
       tourGoto = onGoto;
       return { yawDeg: walker.bearingDeg, e: walker.state.e, n: walker.state.n, opens: tourCounts.opens,

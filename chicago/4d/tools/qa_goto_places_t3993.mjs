@@ -56,7 +56,7 @@ try {
   });
   console.log('audit', JSON.stringify(audit));
   const openGoTo = async (q) => page.evaluate(async (q) => {
-    const a = __chicago4d; await a.navigator.select('jaunts'); a.jauntsApp.segment('goto');
+    const a = __chicago4d; await a.navigator.select('goto');
     const s = document.getElementById('welcome-search'); s.value = q; s.dispatchEvent(new Event('input', { bubbles: true }));
     document.activeElement?.blur?.(); a.step();
     return [...document.querySelectorAll('.welcome-destination')].slice(0, 12).map((b) => b.textContent.replace(/\s+/g, ' ').trim());

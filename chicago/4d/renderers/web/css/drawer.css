@@ -351,6 +351,20 @@ body:is(.is-touch, .touch-first) .panel-close { margin-right: -6px; }
    so a "held: someone in the way" never pushes Get down off a 390 px screen. */
 .travel-banner[data-kind="ride"] strong { flex: none; }
 .travel-banner[data-kind="ride"] .tb-dist { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* T-4118: the camera key while driving (hud.js § paintViewKey): the view now, a press for the next. */
+.tb-view {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  min-height: 30px; padding: 5px 11px 5px 9px;
+  border: 1px solid var(--edge); border-radius: 999px;
+  background: transparent; color: var(--ink);
+  font: inherit; font-size: 12px; font-weight: 620; white-space: nowrap; cursor: pointer;
+  pointer-events: auto;
+}
+.tb-view[hidden] { display: none; }
+.tb-view:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--edge)); }
+.tb-view:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tb-view svg { flex: none; }
+@media (max-width: 520px) { .tb-view-word { display: none; } .tb-view { padding: 5px 8px; } }
 
 /* ---------------------------------------------------------- top-bar chips --- */
 /* Single-colour stroke glyphs in the pace chip: the same 16 px stroke family
@@ -390,6 +404,11 @@ body:is(.is-touch, .touch-first) .panel-close { margin-right: -6px; }
 }
 .pacing-read-out[hidden] { display: none; }
 .settings-group .field.row + .field.row { margin-top: -4px; }
+/* T-4118 (Kevin, 2026-12-09: "hide narrator selection in settings for now, given we mostly have
+   the cultivated essayist as our main narrator"): the Narrator row is out of sight for everyone.
+   The setting and its wiring stay (settings-app.js), so a stored choice still reads the jaunts and
+   the row comes back by deleting this rule; the settings search skips a row that is not laid out. */
+label.field:has(#s-narrator) { display: none; }
 
 /* Controls: the key list reads a touch calmer with a little more air. */
 .keys { gap: 8px 14px; }
