@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_009",
  "scene": "1871",
- "name": "James P. Moran's lodging at 217 Randolph",
+ "name": "James Burke's lodging at 206 Washington",
  "head": "hh_1871_court_house_009_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_013_n_r04",
+   "place_or_structure_id": "context1871_core_0210_008_s_r06",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James P. Moran at 217 Randolph (p. 641); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Burke at 206 Washington (p. 166); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 641",
-   "claim": "The head of the household as the alphabetical directory prints them: Moran James P., (Straub & Moran), \"r. 1485 State .Morau James, tailor, r. 217 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 166",
+   "claim": "The head of the household as the alphabetical directory prints them: Burke James, bartender, r. 206 Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_009_1",
-   "name": "James P. Moran",
+   "name": "James Burke",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 29,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "bartender",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 166."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 641: printed 'Moran James P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 166: printed 'Burke James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 641)",
+     "value": "As Edwards' 1871 directory prints it (p. 166)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "217 Randolph",
+     "value": "206 Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
+    },
+    {
+     "label": "Calling",
+     "value": "Bartender",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A saloon at 17 Michigan av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 641",
-     "claim": "Moran James P., (Straub & Moran), \"r. 1485 State .Morau James, tailor, r. 217 Randolph"
+     "locator": "p. 166",
+     "claim": "Burke James, bartender, r. 206 Washington"
     }
    ],
    "history": {
@@ -127,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James P. Moran living at 217 Randolph (p. 641). He was born about 1842 in County Kerry, Ireland and came to Chicago about 1847. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Holy Family."
+     "Edwards' 1871 directory prints James Burke, bartender, living at 206 Washington (p. 166). He was born about 1842 in County Kerry, Ireland and came to Chicago about 1847. He works as a bartender, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a saloon at 17 Michigan av.. The family's church is Holy Family."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_06_007",
  "scene": "1871",
- "name": "The Scanlon household at 781 Indiana av.",
+ "name": "The Regan household at 873 State",
  "head": "hh_1871_city_06_007_1",
  "division": "city_06",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0097_010_s_05",
+   "place_or_structure_id": "context1871_core_0193_001_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Scanlon at 781 Indiana av. (p. 787); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Cornelius Regan at 873 State (p. 745); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 787",
-   "claim": "The head of the household as the alphabetical directory prints them: Scanlon Patrick, machinist, r. 781 Indiana av.. The rest of the household is reconstructed."
+   "locator": "p. 745",
+   "claim": "The head of the household as the alphabetical directory prints them: Regan Cornelius, fireman, r. 873 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_06_007_1",
-   "name": "Patrick Scanlon",
+   "name": "Cornelius Regan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "machinist",
+    "value": "fireman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 787."
+    "note": "As Edwards' 1871 directory prints the calling, p. 745."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 787: printed 'Scanlon Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 745: printed 'Regan Cornelius', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 787)",
+     "value": "As Edwards' 1871 directory prints it (p. 745)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "781 Indiana av.",
+     "value": "873 State",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Machinist",
+     "value": "Fireman",
      "grade": "attested"
     },
     {
@@ -118,18 +118,13 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A smithy at 325 Wabash av.",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 787",
-     "claim": "Scanlon Patrick, machinist, r. 781 Indiana av."
+     "locator": "p. 745",
+     "claim": "Regan Cornelius, fireman, r. 873 State"
     }
    ],
    "history": {
@@ -138,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Scanlon, machinist, living at 781 Indiana av. (p. 787). He was born about 1812 in County Limerick, Ireland and came to Chicago about 1850. He works as a machinist, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a smithy at 325 Wabash av.. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Cornelius Regan, fireman, living at 873 State (p. 745). He was born about 1812 in County Limerick, Ireland and came to Chicago about 1850. He works as a fireman, and the household lives in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_06_007_2",
-   "name": "Sarah Scanlon",
+   "name": "Sarah Regan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1815 in County Limerick, Ireland and came to Chicago about 1850. She keeps house for her husband Patrick and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1815 in County Limerick, Ireland and came to Chicago about 1850. She keeps house for her husband Cornelius and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_06_007_3",
-   "name": "Honora Scanlon",
+   "name": "Honora Regan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +282,7 @@
   },
   {
    "id": "hh_1871_city_06_007_4",
-   "name": "Timothy Scanlon",
+   "name": "Timothy Regan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +361,7 @@
   },
   {
    "id": "hh_1871_city_06_007_5",
-   "name": "Rose Scanlon",
+   "name": "Rose Regan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

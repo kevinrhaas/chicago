@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_14_002",
  "scene": "1871",
- "name": "The Thompson household at 71 Quincy",
+ "name": "The Cherry household at 233 4th av.",
  "head": "hh_1871_city_14_002_1",
  "division": "city_14",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0164_003_s_r01",
+   "place_or_structure_id": "context1871_core_0077_000_s_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Alexander Thompson at 71 Quincy (p. 885); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel Cherry at 233 4th av. (p. 195); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 885",
-   "claim": "The head of the household as the alphabetical directory prints them: Thompson Alexander, janitor. Dearborn Theatre, r. 71 Quincy. The rest of the household is reconstructed."
+   "locator": "p. 195",
+   "claim": "The head of the household as the alphabetical directory prints them: Cherry Samuel, sailor, r. 233 4th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_14_002_1",
-   "name": "Alexander Thompson",
+   "name": "Samuel Cherry",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "janitor",
+    "value": "sailor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 885."
+    "note": "As Edwards' 1871 directory prints the calling, p. 195."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 885: printed 'Thompson Alexander', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 195: printed 'Cherry Samuel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 885)",
+     "value": "As Edwards' 1871 directory prints it (p. 195)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "71 Quincy",
+     "value": "233 4th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Janitor",
+     "value": "Sailor",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Dearborn Theatre, 111 Dearborn",
-     "grade": "inferred"
+     "value": "A shop on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 885",
-     "claim": "Thompson Alexander, janitor. Dearborn Theatre, r. 71 Quincy"
+     "locator": "p. 195",
+     "claim": "Cherry Samuel, sailor, r. 233 4th av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Alexander Thompson, janitor, living at 71 Quincy (p. 885). He was born about 1826 in New Hampshire and came to Chicago about 1860. He works as a janitor, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at Dearborn Theatre, 111 Dearborn (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Samuel Cherry, sailor, living at 233 4th av. (p. 195). He was born about 1826 in New Hampshire and came to Chicago about 1860. He works as a sailor, and the household lives in the city's outer streets. On a working day he goes down town to a shop on Lake Street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_002_2",
-   "name": "Clara Thompson",
+   "name": "Clara Cherry",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in New Hampshire and came to Chicago about 1860. She keeps house for her husband Alexander and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1827 in New Hampshire and came to Chicago about 1860. She keeps house for her husband Samuel and their family in the city's outer streets. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -296,7 +296,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in Connecticut. He boards with the Thompson household and works as a bookkeeper. On a working day he goes down town to a drug store on State Street."
+     "He was born about 1840 in Connecticut. He boards with the Cherry household and works as a bookkeeper. On a working day he goes down town to a drug store on State Street."
     ]
    }
   }

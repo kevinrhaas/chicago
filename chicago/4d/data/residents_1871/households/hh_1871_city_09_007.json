@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_city_15_010",
+ "id": "hh_1871_city_09_007",
  "scene": "1871",
- "name": "The Christopher household at W. 12th",
- "head": "hh_1871_city_15_010_1",
- "division": "city_15",
+ "name": "The Marx household at 9 Cedar",
+ "head": "hh_1871_city_09_007_1",
+ "division": "city_09",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0669_014_n_20",
+   "place_or_structure_id": "context1871_core_0049_000_n_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jacob Christopher at W. 12th (p. 199); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Susan Marx at 9 Cedar (p. 611); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
-  "value": "1851",
+  "value": "1863",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -36,27 +36,33 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 199",
-   "claim": "The head of the household as the alphabetical directory prints them: Christopher Jacob, carjHjnter, r. W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 611",
+   "claim": "The head of the household as the alphabetical directory prints them: Marx Susan, widow of Adam, r. 9 Cedar. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-   "id": "hh_1871_city_15_010_1",
-   "name": "Jacob Christopher",
+   "id": "hh_1871_city_09_007_1",
+   "name": "Susan Marx",
    "relationship": "head",
    "grade": "attested",
    "sources": [
     "edwards_chicago_directory_1871",
     "census_1870_us_vol1"
    ],
-   "sex": "male",
+   "sex": "female",
    "age_band": {
-    "value": "49-49",
-    "low": 49,
-    "high": 49,
+    "value": "53-53",
+    "low": 53,
+    "high": 53,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "widow",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 611."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,61 +81,66 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 199: printed 'Christopher Jacob', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 611: printed 'Marx Susan', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 199)",
+     "value": "As Edwards' 1871 directory prints it (p. 611)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. 12th",
+     "value": "9 Cedar",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
+     "label": "Calling",
+     "value": "Widow",
+     "grade": "attested"
+    },
+    {
      "label": "Age in 1871",
-     "value": "About 49",
+     "value": "About 53",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "the Rhine Province of Prussia",
+     "value": "County Galway, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "German (read from the printed name)",
+     "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 199",
-     "claim": "Christopher Jacob, carjHjnter, r. W. 12th"
+     "locator": "p. 611",
+     "claim": "Marx Susan, widow of Adam, r. 9 Cedar"
     }
    ],
    "history": {
     "title": "From the directory, and a reconstructed history",
     "grade": "reconstructed",
     "liberty": "L-1871-people-at-work-4023",
-    "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
+    "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jacob Christopher living at W. 12th (p. 199). He was born about 1822 in the Rhine Province of Prussia and came to Chicago about 1851. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Susan Marx, widow, living at 9 Cedar (p. 611). She was born about 1818 in County Galway, Ireland and came to Chicago about 1863. The family's church is Holy Family."
     ]
    }
   },
   {
-   "id": "hh_1871_city_15_010_2",
-   "name": "Barbara Christopher",
-   "relationship": "wife",
+   "id": "hh_1871_city_09_007_3",
+   "name": "Julia Marx",
+   "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
@@ -138,9 +149,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "47-47",
-    "low": 47,
-    "high": 47,
+    "value": "17-17",
+    "low": 17,
+    "high": 17,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -160,7 +171,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -170,22 +181,17 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 47",
+     "value": "About 17",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "the Rhine Province of Prussia",
+     "value": "County Galway, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Keeping house",
+     "value": "Irish",
      "grade": "reconstructed"
     }
    ],
@@ -196,7 +202,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1824 in the Rhine Province of Prussia and came to Chicago about 1851. She keeps house for her husband Jacob and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1854 in County Galway, Ireland and came to Chicago about 1863. On a weekday afternoon she goes down town to the stores, to a jeweller's on Clark Street and along the street."
     ]
    }
   }

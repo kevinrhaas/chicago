@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_047",
  "scene": "1871",
- "name": "The Cooper household at Fulton",
+ "name": "The Trainer household at S. Jefferson",
  "head": "hh_1871_west_madison_047_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0081_003_s_12",
+   "place_or_structure_id": "context1871_core_0184_035_s_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Cooper at Fulton (p. 224); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Trainer at S. Jefferson (p. 895); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 224",
-   "claim": "The head of the household as the alphabetical directory prints them: Cooper Frederick, laborer Chicago Dock Co, r. Fulton. The rest of the household is reconstructed."
+   "locator": "p. 895",
+   "claim": "The head of the household as the alphabetical directory prints them: Trainer James, stonecutter, r. S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_047_1",
-   "name": "Frederick Cooper",
+   "name": "James Trainer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "stonecutter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 224."
+    "note": "As Edwards' 1871 directory prints the calling, p. 895."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 224: printed 'Cooper Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 895: printed 'Trainer James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 224)",
+     "value": "As Edwards' 1871 directory prints it (p. 895)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Fulton",
+     "value": "S. Jefferson",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Stonecutter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "The yard of Oriental Mills",
+     "value": "Works at 456 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 224",
-     "claim": "Cooper Frederick, laborer Chicago Dock Co, r. Fulton"
+     "locator": "p. 895",
+     "claim": "Trainer James, stonecutter, r. S. Jefferson"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Cooper, laborer, living at Fulton (p. 224). He was born about 1828 in the Rhine Province of Prussia and came to Chicago about 1869. He works as a laborer, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at the yard of Oriental Mills. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints James Trainer, stonecutter, living at S. Jefferson (p. 895). He was born about 1828 in the Rhine Province of Prussia and came to Chicago about 1869. He works as a stonecutter, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at works at 456 5th av.. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_047_2",
-   "name": "Theresa Cooper",
+   "name": "Theresa Trainer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in the Rhine Province of Prussia and came to Chicago about 1869. She keeps house for her husband Frederick and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1834 in the Rhine Province of Prussia and came to Chicago about 1869. She keeps house for her husband James and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_047_3",
-   "name": "Sophia Cooper",
+   "name": "Sophia Trainer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_west_madison_047_4",
-   "name": "Friederike Cooper",
+   "name": "Friederike Trainer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_west_madison_047_5",
-   "name": "Joseph Cooper",
+   "name": "Joseph Trainer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -435,80 +435,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1857 in the Rhine Province of Prussia and came to Chicago about 1869. He lives at home and works as a clerk. On a working day he goes down town to a store on Lake Street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_west_madison_047_6",
-   "name": "Emilie Cooper",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "13-13",
-    "low": 13,
-    "high": 13,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 13",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "the Rhine Province of Prussia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1858 in the Rhine Province of Prussia and came to Chicago about 1869."
     ]
    }
   }

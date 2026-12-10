@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_014",
  "scene": "1871",
- "name": "The Yoe household at 103 W. Fulton",
+ "name": "The Hudson household at 110 S. Sangamon",
  "head": "hh_1871_west_madison_014_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0081_004_s_04",
+   "place_or_structure_id": "context1871_core_0625_000_n_16",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Samuel Yoe at 103 W. Fulton (p. 971); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Hudson at 110 S. Sangamon (p. 453); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 971",
-   "claim": "The head of the household as the alphabetical directory prints them: Yoe Samuel, railroad laborer, r. 103 W. Fulton. The rest of the household is reconstructed."
+   "locator": "p. 453",
+   "claim": "The head of the household as the alphabetical directory prints them: Hudson Thomas, salesman, r. 110 S. Sangamon. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_014_1",
-   "name": "Samuel Yoe",
+   "name": "Thomas Hudson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 31,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "salesman",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 453."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 971: printed 'Yoe Samuel', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 453: printed 'Hudson Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 971)",
+     "value": "As Edwards' 1871 directory prints it (p. 453)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "103 W. Fulton",
+     "value": "110 S. Sangamon",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Salesman",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on Lake Street, where its dray stands",
+     "value": "A grocery at 104 Harrison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 971",
-     "claim": "Yoe Samuel, railroad laborer, r. 103 W. Fulton"
+     "locator": "p. 453",
+     "claim": "Hudson Thomas, salesman, r. 110 S. Sangamon"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Samuel Yoe living at 103 W. Fulton (p. 971). He was born about 1840 in Massachusetts and came to Chicago about 1868. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Hudson, salesman, living at 110 S. Sangamon (p. 453). He was born about 1840 in Massachusetts and came to Chicago about 1868. He works as a salesman, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a grocery at 104 Harrison. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_014_2",
-   "name": "Anna Yoe",
+   "name": "Anna Hudson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in Massachusetts and came to Chicago about 1868. She keeps house for her husband Samuel and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1847 in Massachusetts and came to Chicago about 1868. She keeps house for her husband Thomas and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_014_3",
-   "name": "Clara Yoe",
+   "name": "Clara Hudson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +292,7 @@
   },
   {
    "id": "hh_1871_west_madison_014_4",
-   "name": "Frances Yoe",
+   "name": "Frances Hudson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +366,7 @@
   },
   {
    "id": "hh_1871_west_madison_014_5",
-   "name": "Hattie Yoe",
+   "name": "Hattie Hudson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

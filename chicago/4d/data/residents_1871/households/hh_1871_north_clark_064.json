@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_064",
  "scene": "1871",
- "name": "Edward Delaney's lodging at 147 Indiana",
+ "name": "William Larrabee's lodging at 381 Superior",
  "head": "hh_1871_north_clark_064_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_004_n_13",
+   "place_or_structure_id": "context1871_core_0194_004_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Delaney at 147 Indiana (p. 254); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Larrabee at 381 Superior (p. 534); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 254",
-   "claim": "The head of the household as the alphabetical directory prints them: Delaney Edward, laborer, r. 147 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 534",
+   "claim": "The head of the household as the alphabetical directory prints them: Larrabee William, lumber, r. 381 Superior. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_064_1",
-   "name": "Edward Delaney",
+   "name": "William Larrabee",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "lumber",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 254."
+    "note": "As Edwards' 1871 directory prints the calling, p. 534."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 254: printed 'Delaney Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 534: printed 'Larrabee William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 254)",
+     "value": "As Edwards' 1871 directory prints it (p. 534)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "147 Indiana",
+     "value": "381 Superior",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Lumber",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "The North-Western's freight house",
+     "value": "A lumber yard",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 254",
-     "claim": "Delaney Edward, laborer, r. 147 Indiana"
+     "locator": "p. 534",
+     "claim": "Larrabee William, lumber, r. 381 Superior"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Delaney, laborer, living at 147 Indiana (p. 254). He was born about 1833 in Lower Canada and came to Chicago about 1869. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at the North-Western's freight house. The family's church is Notre Dame."
+     "Edwards' 1871 directory prints William Larrabee, lumber, living at 381 Superior (p. 534). He was born about 1833 in Lower Canada and came to Chicago about 1869. He works as a lumber, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Notre Dame."
     ]
    }
   }

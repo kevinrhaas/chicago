@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_020",
  "scene": "1871",
- "name": "Mollie Monroe's lodging at 332 Clark",
+ "name": "Kate Buckley's lodging at 456 State",
  "head": "hh_1871_south_wabash_020_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_025_s_r06",
+   "place_or_structure_id": "context1871_core_0193_017_s_05",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mollie Monroe at 332 Clark (p. 638); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Kate Buckley at 456 State (p. 161); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 638",
-   "claim": "The head of the household as the alphabetical directory prints them: Monroe Mollie Miss, no calling printed, r. 332 Clark. The rest of the household is reconstructed."
+   "locator": "p. 161",
+   "claim": "The head of the household as the alphabetical directory prints them: Buckley Kate, no calling printed, r. 456 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_020_1",
-   "name": "Mollie Monroe",
+   "name": "Kate Buckley",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 638: printed 'Monroe Mollie Miss', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 161: printed 'Buckley Kate', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 638)",
+     "value": "As Edwards' 1871 directory prints it (p. 161)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "332 Clark",
+     "value": "456 State",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 638",
-     "claim": "Monroe Mollie Miss, no calling printed, r. 332 Clark"
+     "locator": "p. 161",
+     "claim": "Buckley Kate, no calling printed, r. 456 State"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mollie Monroe living at 332 Clark (p. 638). She was born about 1841 in Ohio and came to Chicago about 1859. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Kate Buckley living at 456 State (p. 161). She was born about 1841 in Ohio and came to Chicago about 1859. The family's church is Second Presbyterian."
     ]
    }
   }

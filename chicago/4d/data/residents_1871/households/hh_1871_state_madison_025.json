@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_025",
  "scene": "1871",
- "name": "George T. Kessler's lodging at 120 State",
+ "name": "John W. Scribner's lodging at Madison",
  "head": "hh_1871_state_madison_025_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_036_s_r06",
+   "place_or_structure_id": "context1871_core_0116_006_s_r03",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George T. Kessler at 120 State (p. 502); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John W. Scribner at Madison (p. 807); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 502",
-   "claim": "The head of the household as the alphabetical directory prints them: Kessler George T., (Collins, Kessler & Co.), r. 120 State. The rest of the household is reconstructed."
+   "locator": "p. 807",
+   "claim": "The head of the household as the alphabetical directory prints them: Scribner John W., cllv. Lyon & Uealy, r. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_025_1",
-   "name": "George T. Kessler",
+   "name": "John W. Scribner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 502: printed 'Kessler George T.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 807: printed 'Scribner John W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 502)",
+     "value": "As Edwards' 1871 directory prints it (p. 807)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "120 State",
+     "value": "Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -107,18 +107,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A bank at 162 LaSalle",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 502",
-     "claim": "Kessler George T., (Collins, Kessler & Co.), r. 120 State"
+     "locator": "p. 807",
+     "claim": "Scribner John W., cllv. Lyon & Uealy, r. Madison"
     }
    ],
    "history": {
@@ -127,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George T. Kessler living at 120 State (p. 502). He was born about 1839 in Holstein and came to Chicago about 1868. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John W. Scribner living at Madison (p. 807). He was born about 1839 in Holstein and came to Chicago about 1868. The family's church is St. Michael's."
     ]
    }
   }

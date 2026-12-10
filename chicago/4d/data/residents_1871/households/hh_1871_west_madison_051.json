@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_051",
  "scene": "1871",
- "name": "The Anderson household at 25 W. Quincy",
+ "name": "The Thompson household at N. Morgan",
  "head": "hh_1871_west_madison_051_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0234_000_s_13",
+   "place_or_structure_id": "context1871_core_0537_005_n_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Hans Anderson at 25 W. Quincy (p. 78); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Ole Thompson at N. Morgan (p. 886); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 78",
-   "claim": "The head of the household as the alphabetical directory prints them: Anderson Hans, cijrarmkr, r. 25 W. Quincy. The rest of the household is reconstructed."
+   "locator": "p. 886",
+   "claim": "The head of the household as the alphabetical directory prints them: Thompson Ole, carpctnter, r. N. Morgan. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_051_1",
-   "name": "Hans Anderson",
+   "name": "Ole Thompson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 78: printed 'Anderson Hans', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 886: printed 'Thompson Ole', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 78)",
+     "value": "As Edwards' 1871 directory prints it (p. 886)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "25 W. Quincy",
+     "value": "N. Morgan",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 78",
-     "claim": "Anderson Hans, cijrarmkr, r. 25 W. Quincy"
+     "locator": "p. 886",
+     "claim": "Thompson Ole, carpctnter, r. N. Morgan"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Hans Anderson living at 25 W. Quincy (p. 78). He was born about 1841 in Norway and came to Chicago about 1865. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Ole Thompson living at N. Morgan (p. 886). He was born about 1841 in Norway and came to Chicago about 1865. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_051_2",
-   "name": "Gunhild Anderson",
+   "name": "Gunhild Thompson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in Norway and came to Chicago about 1865. She keeps house for her husband Hans and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Dearborn Street and along the street. The family's church is Our Saviour's."
+     "She was born about 1847 in Norway and came to Chicago about 1865. She keeps house for her husband Ole and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Dearborn Street and along the street. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_051_3",
-   "name": "Jens Anderson",
+   "name": "Jens Thompson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_west_madison_051_4",
-   "name": "Erik Anderson",
+   "name": "Erik Thompson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +350,7 @@
   },
   {
    "id": "hh_1871_west_madison_051_5",
-   "name": "Ingeborg Anderson",
+   "name": "Ingeborg Thompson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

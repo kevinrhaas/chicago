@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_055",
  "scene": "1871",
- "name": "William Carney's lodging at 209 Randolph",
+ "name": "Theodore Kneip's lodging at 145 Washington",
  "head": "hh_1871_court_house_055_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_013_n_r03",
+   "place_or_structure_id": "context1871_core_0210_007_n_r01",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Carney at 209 Randolph (p. 183); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Theodore Kneip at 145 Washington (p. 513); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 183",
-   "claim": "The head of the household as the alphabetical directory prints them: Carney William, blacksmith, G. Dunning, r. 209 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 513",
+   "claim": "The head of the household as the alphabetical directory prints them: Kneip Theodore, machinist, 145 Dearborn, r. 145 Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_055_1",
-   "name": "William Carney",
+   "name": "Theodore Kneip",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "blacksmith",
+    "value": "machinist",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 183."
+    "note": "As Edwards' 1871 directory prints the calling, p. 513."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 183: printed 'Carney William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 513: printed 'Kneip Theodore', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 183)",
+     "value": "As Edwards' 1871 directory prints it (p. 513)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "209 Randolph",
+     "value": "145 Washington",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Blacksmith",
+     "value": "Machinist",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "G. Dunning, 49 Randolph",
+     "value": "145 Dearborn",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 183",
-     "claim": "Carney William, blacksmith, G. Dunning, r. 209 Randolph"
+     "locator": "p. 513",
+     "claim": "Kneip Theodore, machinist, 145 Dearborn, r. 145 Washington"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Carney, blacksmith, living at 209 Randolph (p. 183). He was born about 1848 in County Galway, Ireland and came to Chicago about 1860. He works as a blacksmith, and the household lives near the Court House square. On a working day he leaves home in the morning for work at G. Dunning, 49 Randolph (the directory prints it). The family's church is Holy Family."
+     "Edwards' 1871 directory prints Theodore Kneip, machinist, living at 145 Washington (p. 513). He was born about 1848 in County Galway, Ireland and came to Chicago about 1860. He works as a machinist, and the household lives near the Court House square. On a working day he leaves home in the morning for work at 145 Dearborn (the directory prints it). The family's church is Holy Family."
     ]
    }
   }

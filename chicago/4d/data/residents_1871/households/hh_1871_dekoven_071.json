@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_071",
  "scene": "1871",
- "name": "The Fischer household at 501 Lumber",
+ "name": "The Schrader household at Ewing",
  "head": "hh_1871_dekoven_071_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0151_l_018",
+   "place_or_structure_id": "context1871_core_0072_002_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph Fischer at 501 Lumber (p. 316); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Schrader at Ewing (p. 799); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 316",
-   "claim": "The head of the household as the alphabetical directory prints them: Fischer Joseph, butcher, r. 501 Lumber. The rest of the household is reconstructed."
+   "locator": "p. 799",
+   "claim": "The head of the household as the alphabetical directory prints them: Schrader John, laborer, r. Ewing. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_071_1",
-   "name": "Joseph Fischer",
+   "name": "John Schrader",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "butcher",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 316."
+    "note": "As Edwards' 1871 directory prints the calling, p. 799."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 316: printed 'Fischer Joseph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 799: printed 'Schrader John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 316)",
+     "value": "As Edwards' 1871 directory prints it (p. 799)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "501 Lumber",
+     "value": "Ewing",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Butcher",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A meat market at 185 18th",
+     "value": "A Michigan Southern freight house",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 316",
-     "claim": "Fischer Joseph, butcher, r. 501 Lumber"
+     "locator": "p. 799",
+     "claim": "Schrader John, laborer, r. Ewing"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Fischer, butcher, living at 501 Lumber (p. 316). He was born about 1845 in Hesse and came to Chicago about 1850. He works as a butcher, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a meat market at 185 18th. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Schrader, laborer, living at Ewing (p. 799). He was born about 1845 in Hesse and came to Chicago about 1850. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a Michigan Southern freight house. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_071_2",
-   "name": "Catharina Fischer",
+   "name": "Catharina Schrader",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in Hesse and came to Chicago about 1850. She keeps house for her husband Joseph and their family on the West Side near DeKoven Street. The family's church is St. Michael's."
+     "She was born about 1848 in Hesse and came to Chicago about 1850. She keeps house for her husband John and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_071_3",
-   "name": "Magdalena Fischer",
+   "name": "Magdalena Schrader",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_dekoven_071_4",
-   "name": "Wilhelmina Fischer",
+   "name": "Wilhelmina Schrader",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,6 +361,80 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1869 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_dekoven_071_5",
+   "name": "Peter Schrader",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "0-0",
+    "low": 0,
+    "high": 0,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "Under one",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At home",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1871 in Illinois and born in Chicago."
     ]
    }
   }

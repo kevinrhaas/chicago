@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_042",
  "scene": "1871",
- "name": "Patrick Thomas's lodging at 32 Superior",
+ "name": "Patrick J. Morrison's lodging at 17 W. Erie",
  "head": "hh_1871_milwaukee_avenue_042_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0194_016_n_09",
+   "place_or_structure_id": "context1871_core_0220_000_s_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Thomas at 32 Superior (p. 884); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick J. Morrison at 17 W. Erie (p. 644); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 884",
-   "claim": "The head of the household as the alphabetical directory prints them: Thomas Patrick, hib, r. 32 Superior. The rest of the household is reconstructed."
+   "locator": "p. 644",
+   "claim": "The head of the household as the alphabetical directory prints them: Morrison Patrick J., chainnkr, r. 17 W. Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_042_1",
-   "name": "Patrick Thomas",
+   "name": "Patrick J. Morrison",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 884: printed 'Thomas Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 644: printed 'Morrison Patrick J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 884)",
+     "value": "As Edwards' 1871 directory prints it (p. 644)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "32 Superior",
+     "value": "17 W. Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 884",
-     "claim": "Thomas Patrick, hib, r. 32 Superior"
+     "locator": "p. 644",
+     "claim": "Morrison Patrick J., chainnkr, r. 17 W. Erie"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Thomas living at 32 Superior (p. 884). He was born about 1846 in County Sligo, Ireland and came to Chicago about 1865. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick J. Morrison living at 17 W. Erie (p. 644). He was born about 1846 in County Sligo, Ireland and came to Chicago about 1865. The family's church is Holy Family."
     ]
    }
   }

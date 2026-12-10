@@ -58,7 +58,9 @@ const streetDoc=read('data/street_trees/1871.json');
 // trees and street trees replant along the drawn walks: 3383 and 9588 (the probe pair unchanged).
 // T-4117: a walk tree's trunk stands 2.5 m from every wall and its crown out of the walls above:
 // 70 stems too near a house front go, 9518 (the probe pair keep their places as .01962/.01963).
-assert.equal(doc.trees.length,3383,'the current context planting is preserved');
+// T-4117: Archer Road drawn across its gap and State Street past Thirty-first take three context
+// trees off the new carriageways: 3380.
+assert.equal(doc.trees.length,3380,'the current context planting is preserved');
 assert.equal(streetDoc.trees.length,9518,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;

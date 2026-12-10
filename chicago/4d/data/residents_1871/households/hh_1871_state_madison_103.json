@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_103",
  "scene": "1871",
- "name": "The Graves household at 182 State",
+ "name": "The Swett household at Madison",
  "head": "hh_1871_state_madison_103_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_033_s_r06",
+   "place_or_structure_id": "context1871_core_0116_006_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Harry Graves at 182 State (p. 371); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Leonard Swett at Madison (p. 874); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 371",
-   "claim": "The head of the household as the alphabetical directory prints them: Graves Harry, (Hoback & Graves), r. 182 State. The rest of the household is reconstructed."
+   "locator": "p. 874",
+   "claim": "The head of the household as the alphabetical directory prints them: Swett Leonard, (Higgins, Swett & Quigg), r. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_103_1",
-   "name": "Harry Graves",
+   "name": "Leonard Swett",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 371: printed 'Graves Harry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 874: printed 'Swett Leonard', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 371)",
+     "value": "As Edwards' 1871 directory prints it (p. 874)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "182 State",
+     "value": "Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 371",
-     "claim": "Graves Harry, (Hoback & Graves), r. 182 State"
+     "locator": "p. 874",
+     "claim": "Swett Leonard, (Higgins, Swett & Quigg), r. Madison"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Harry Graves living at 182 State (p. 371). He was born about 1817 in Vermont. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Leonard Swett living at Madison (p. 874). He was born about 1817 in Vermont. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_103_2",
-   "name": "Julia Graves",
+   "name": "Julia Swett",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in Vermont. She keeps house for her husband Harry and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1825 in Vermont. She keeps house for her husband Leonard and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -275,7 +275,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1853 in Norway. She is the hired girl of the Graves household, living in, and has Sunday afternoons to herself."
+     "She was born about 1853 in Norway. She is the hired girl of the Swett household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

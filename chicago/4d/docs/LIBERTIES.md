@@ -49744,3 +49744,17 @@ What is the book's, and what is ours:
 **How to resolve:** a dated view or planting record of a block's trees and boxes could replace the general rule there.
 **Ticket:** T-4117.
 **Recorded:** 2026-12-10 (T-4117).
+
+### L-1871-rail-swing-bridges-4117 — The railway bridges over the river swing for boats
+**Liberty:** the owner, 2026-12-09, steered a boat up the river into the North-Western's crossing at Kinzie Street and it passed through the railway deck. The 1871 Public Works report (p. 48) describes the city's street bridges as pivot bridges that swing for vessels; the railway decks drawn under L-1871-railways-3944 had no such behaviour. Each railway deck over water now swings on a centre pier for a boat you steer, as the street bridges do, and a closed bridge, street or railway, stops the boat instead of letting it pass through. A railway span stays shut while a train is within 220 m of it. The pivot, the span (the water's width plus 6 m, no more than 70 m), one bridge for a double track, the pier and the 220 m rule are this project's reconstruction, not a measured bridge.
+**Evidence:** six railway spans swing, the North-Western's at Kinzie Street (56 m) among them. Wikipedia's account of the Kinzie Street railroad bridge notes that an 1857 view appears to show a swing bridge there.
+**How to resolve:** a railway company's record or a dated view of each crossing (the Palmatary 1857 view among them) could set its form, span and pier.
+**Ticket:** T-4117.
+**Recorded:** 2026-12-10 (T-4117).
+
+### L-1871-streets-tracks-4117 — Horse-car tracks on drawn streets, fences off the tracks and carriageways
+**Liberty:** the owner, 2026-12-09, found fences across streets and tracks, a horse-car line running into a building, and a double track that met a single one untidily. Four changes follow. First, the Milwaukee Avenue cars now come up Canal Street from Lake Street and turn along Kinzie Street to the avenue. The 1870 map starts Milwaukee Avenue at Kinzie Street and draws the horse railway up Canal Street to it; before, the track cut straight across the blocks south of Kinzie. Second, Archer Road is drawn across the 250 m between its two drawn stretches south-west of Twenty-second Street, on the map's printed line, and State Street is carried south of Thirty-first Street to the city limit at Egan Avenue on today's line. The State Street cars still stop at Thirty-first Street, and the stable that stood across the end of their track is gone. State Street's line south of Thirty-first is not read from any source. Third, no lot fence, privy or other thing in a lot stands on a railway track (2.6 m each side of its centre), on a horse-car track (1.4 m), or out in a carriageway (more than 0.4 m inside its edge). Fourth, where a single line leaves the end of a double one, both tracks run on to it by a 12 m switch.
+**Evidence:** fences across railway tracks fell from 159 to 0, across horse-car tracks from 23 to 0, and across carriageways from 13 to 0. The horse-car tracks no longer cross any house.
+**How to resolve:** the Chicago City and West Division companies' own track plans, or a dated view of a junction or a street south of Thirty-first, could replace these reconstructions where they speak.
+**Ticket:** T-4117.
+**Recorded:** 2026-12-10 (T-4117).

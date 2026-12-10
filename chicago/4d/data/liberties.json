@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1421,
+  "count": 1423,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93791,6 +93791,66 @@
         {
           "label": "How to resolve",
           "text": "a dated view or planting record of a block's trees and boxes could replace the general rule there."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-rail-swing-bridges-4117",
+      "title": "The railway bridges over the river swing for boats",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, steered a boat up the river into the North-Western's crossing at Kinzie Street and it passed through the railway deck. The 1871 Public Works report (p. 48) describes the city's street bridges as pivot bridges that swing for vessels; the railway decks drawn under “the 1871 railways laid track by track: their alignments, yards, decks, the Great Central Depot, the lake edge's crib wall and where each track ends” had no such behaviour. Each railway deck over water now swings on a centre pier for a boat you steer, as the street bridges do, and a closed bridge, street or railway, stops the boat instead of letting it pass through. A railway span stays shut while a train is within 220 m of it. The pivot, the span (the water's width plus 6 m, no more than 70 m), one bridge for a double track, the pier and the 220 m rule are this project's reconstruction, not a measured bridge."
+        },
+        {
+          "label": "Evidence",
+          "text": "six railway spans swing, the North-Western's at Kinzie Street (56 m) among them. Wikipedia's account of the Kinzie Street railroad bridge notes that an 1857 view appears to show a swing bridge there."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a railway company's record or a dated view of each crossing (the Palmatary 1857 view among them) could set its form, span and pier."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-streets-tracks-4117",
+      "title": "Horse-car tracks on drawn streets, fences off the tracks and carriageways",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, found fences across streets and tracks, a horse-car line running into a building, and a double track that met a single one untidily. Four changes follow. First, the Milwaukee Avenue cars now come up Canal Street from Lake Street and turn along Kinzie Street to the avenue. The 1870 map starts Milwaukee Avenue at Kinzie Street and draws the horse railway up Canal Street to it; before, the track cut straight across the blocks south of Kinzie. Second, Archer Road is drawn across the 250 m between its two drawn stretches south-west of Twenty-second Street, on the map's printed line, and State Street is carried south of Thirty-first Street to the city limit at Egan Avenue on today's line. The State Street cars still stop at Thirty-first Street, and the stable that stood across the end of their track is gone. State Street's line south of Thirty-first is not read from any source. Third, no lot fence, privy or other thing in a lot stands on a railway track (2.6 m each side of its centre), on a horse-car track (1.4 m), or out in a carriageway (more than 0.4 m inside its edge). Fourth, where a single line leaves the end of a double one, both tracks run on to it by a 12 m switch."
+        },
+        {
+          "label": "Evidence",
+          "text": "fences across railway tracks fell from 159 to 0, across horse-car tracks from 23 to 0, and across carriageways from 13 to 0. The horse-car tracks no longer cross any house."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the Chicago City and West Division companies' own track plans, or a dated view of a junction or a street south of Thirty-first, could replace these reconstructions where they speak."
         },
         {
           "label": "Recorded",

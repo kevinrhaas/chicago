@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_16_006",
  "scene": "1871",
- "name": "Mrs. Mary Tyrrell's lodging at 1077 State",
+ "name": "Elizabeth Clark's lodging at 72 24th",
  "head": "hh_1871_city_16_006_1",
  "division": "city_16",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_5795_l_025",
+   "place_or_structure_id": "context1871_core_0780_005_s_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Mary Tyrrell at 1077 State (p. 902); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Elizabeth Clark at 72 24th (p. 202); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 902",
-   "claim": "The head of the household as the alphabetical directory prints them: Tyrrell Mary Mrs., seamstress, r. 1077 State. The rest of the household is reconstructed."
+   "locator": "p. 202",
+   "claim": "The head of the household as the alphabetical directory prints them: Clark Elizabeth, widow of E. J, r. 72 24th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_16_006_1",
-   "name": "Mrs. Mary Tyrrell",
+   "name": "Elizabeth Clark",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "seamstress",
+    "value": "widow",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 902."
+    "note": "As Edwards' 1871 directory prints the calling, p. 202."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 902: printed 'Tyrrell Mary Mrs.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 202: printed 'Clark Elizabeth', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 902)",
+     "value": "As Edwards' 1871 directory prints it (p. 202)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "1077 State",
+     "value": "72 24th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Seamstress",
+     "value": "Widow",
      "grade": "attested"
     },
     {
@@ -118,18 +118,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A shop on State Street",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 902",
-     "claim": "Tyrrell Mary Mrs., seamstress, r. 1077 State"
+     "locator": "p. 202",
+     "claim": "Clark Elizabeth, widow of E. J, r. 72 24th"
     }
    ],
    "history": {
@@ -138,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Mary Tyrrell, seamstress, living at 1077 State (p. 902). She was born about 1845 in Hesse-Darmstadt and came to Chicago about 1865. She works as a seamstress, and the household lives in the city's outer streets. On a working day she goes down town to a shop on State Street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Elizabeth Clark, widow, living at 72 24th (p. 202). She was born about 1845 in Hesse-Darmstadt and came to Chicago about 1865. The family's church is St. Michael's."
     ]
    }
   }

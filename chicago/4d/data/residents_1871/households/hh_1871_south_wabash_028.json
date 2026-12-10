@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_028",
  "scene": "1871",
- "name": "The Hicks household at 363 Clark",
+ "name": "The Montague household at 527 State",
  "head": "hh_1871_south_wabash_028_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_024_n_r05",
+   "place_or_structure_id": "context1871_core_0193_015_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Hicks at 363 Clark (p. 428); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Daniel Montague at 527 State (p. 638); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 428",
-   "claim": "The head of the household as the alphabetical directory prints them: Hicks William, plumber. Picket & Mason, r. 363 Clark. The rest of the household is reconstructed."
+   "locator": "p. 638",
+   "claim": "The head of the household as the alphabetical directory prints them: Montague Daniel, merchant, r. 527 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_028_1",
-   "name": "William Hicks",
+   "name": "Daniel Montague",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "plumber",
+    "value": "merchant",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 428."
+    "note": "As Edwards' 1871 directory prints the calling, p. 638."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,17 +76,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 428: printed 'Hicks William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 638: printed 'Montague Daniel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 428)",
+     "value": "As Edwards' 1871 directory prints it (p. 638)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "363 Clark",
+     "value": "527 State",
      "grade": "attested"
     },
     {
@@ -96,7 +96,7 @@
     },
     {
      "label": "Calling",
-     "value": "Plumber",
+     "value": "Merchant",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A brick building going up on the South Side near Clark Street",
+     "value": "A grocery at 135 22d",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 428",
-     "claim": "Hicks William, plumber. Picket & Mason, r. 363 Clark"
+     "locator": "p. 638",
+     "claim": "Montague Daniel, merchant, r. 527 State"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Hicks, plumber, living at 363 Clark (p. 428). He was born about 1821 in New Hampshire. He works as a plumber, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a brick building going up on the South Side near Clark Street. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Daniel Montague, merchant, living at 527 State (p. 638). He was born about 1821 in New Hampshire. He works as a merchant, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a grocery at 135 22d. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_028_2",
-   "name": "Lucy Hicks",
+   "name": "Lucy Montague",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in New Hampshire. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a drug store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1828 in New Hampshire. She keeps house for her husband Daniel and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a drug store on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_028_3",
-   "name": "Frances Hicks",
+   "name": "Frances Montague",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -277,6 +277,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1854 in New Hampshire."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_south_wabash_028_9",
+   "name": "Margaret Turner",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "24-24",
+    "low": 24,
+    "high": 24,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 24",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Canada West",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "British and Canadian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1847 in Canada West. She is the hired girl of the Montague household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

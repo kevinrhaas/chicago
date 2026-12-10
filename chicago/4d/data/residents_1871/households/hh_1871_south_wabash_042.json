@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_042",
  "scene": "1871",
- "name": "The Curran household at 3d av.",
+ "name": "The Nelson household at 80 Van Buren",
  "head": "hh_1871_south_wabash_042_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0196_001_n_r11",
+   "place_or_structure_id": "context1871_core_0208_009_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Martin Curran at 3d av. (p. 240); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Nelson at 80 Van Buren (p. 662); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 240",
-   "claim": "The head of the household as the alphabetical directory prints them: Curran Martin, soleculier, M. D. Wells & Co, r. 3d av.. The rest of the household is reconstructed."
+   "locator": "p. 662",
+   "claim": "The head of the household as the alphabetical directory prints them: Nelson Thomas, pamter, 78 Monroe, r. 80 Van Buren. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_042_1",
-   "name": "Martin Curran",
+   "name": "Thomas Nelson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 240: printed 'Curran Martin', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 662: printed 'Nelson Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 240)",
+     "value": "As Edwards' 1871 directory prints it (p. 662)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "3d av.",
+     "value": "80 Van Buren",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "M. D. Wells & Co, 114 Wabash av.",
-     "grade": "inferred"
+     "value": "78 Monroe",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 240",
-     "claim": "Curran Martin, soleculier, M. D. Wells & Co, r. 3d av."
+     "locator": "p. 662",
+     "claim": "Nelson Thomas, pamter, 78 Monroe, r. 80 Van Buren"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Martin Curran living at 3d av. (p. 240). He was born about 1833 in Connecticut and came to Chicago about 1845. On a working day he leaves home in the morning for work at M. D. Wells & Co, 114 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Nelson living at 80 Van Buren (p. 662). He was born about 1833 in Connecticut and came to Chicago about 1845. On a working day he leaves home in the morning for work at 78 Monroe (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_042_2",
-   "name": "Ellen Curran",
+   "name": "Ellen Nelson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in Connecticut and came to Chicago about 1845. She keeps house for her husband Martin and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1838 in Connecticut and came to Chicago about 1845. She keeps house for her husband Thomas and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_042_3",
-   "name": "Silas Curran",
+   "name": "Silas Nelson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_south_wabash_042_4",
-   "name": "Lucy Curran",
+   "name": "Lucy Nelson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -365,7 +365,7 @@
   },
   {
    "id": "hh_1871_south_wabash_042_5",
-   "name": "Emma Curran",
+   "name": "Emma Nelson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_055",
  "scene": "1871",
- "name": "The Coffey household at 568 S. Jefferson",
+ "name": "The Gates household at 484 W. 12th",
  "head": "hh_1871_dekoven_055_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_013_s_16",
+   "place_or_structure_id": "context1871_core_0241_016_n_11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Coffey at 568 S. Jefferson (p. 209); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Walter F. Gates at 484 W. 12th (p. 348); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 209",
-   "claim": "The head of the household as the alphabetical directory prints them: Coffey John, plumber, r. 568 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 348",
+   "claim": "The head of the household as the alphabetical directory prints them: Gates Walter F., clerk H. Flagg, jr, r. 484 W. 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_055_1",
-   "name": "John Coffey",
+   "name": "Walter F. Gates",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "plumber",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 209."
+    "note": "As Edwards' 1871 directory prints the calling, p. 348."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 209: printed 'Coffey John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 348: printed 'Gates Walter F.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 209)",
+     "value": "As Edwards' 1871 directory prints it (p. 348)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "568 S. Jefferson",
+     "value": "484 W. 12th",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Plumber",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A lumber yard",
+     "value": "A commission house at 193 Washington",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 209",
-     "claim": "Coffey John, plumber, r. 568 S. Jefferson"
+     "locator": "p. 348",
+     "claim": "Gates Walter F., clerk H. Flagg, jr, r. 484 W. 12th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Coffey, plumber, living at 568 S. Jefferson (p. 209). He was born about 1824 in Bohemia and came to Chicago about 1867. He works as a plumber, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a lumber yard. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints Walter F. Gates, clerk, living at 484 W. 12th (p. 348). He was born about 1824 in Bohemia and came to Chicago about 1867. He works as a clerk, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house at 193 Washington. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_055_2",
-   "name": "Terezie Coffey",
+   "name": "Terezie Gates",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in Bohemia and came to Chicago about 1867. She keeps house for her husband John and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
+     "She was born about 1826 in Bohemia and came to Chicago about 1867. She keeps house for her husband Walter and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_055_3",
-   "name": "František Coffey",
+   "name": "František Gates",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,90 +297,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1854 in Bohemia and came to Chicago about 1867. He lives at home and works as a laborer. On a working day he goes down town to a produce house on Lake Street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_dekoven_055_10",
-   "name": "Antonín Procházka",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "22-22",
-    "low": 22,
-    "high": 22,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "lumber shover",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 22",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Bohemia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Bohemian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Lumber shover",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A lumber yard",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1849 in Bohemia. He boards with the Coffey household and works as a lumber shover. On a working day he leaves home in the morning for work at a lumber yard."
     ]
    }
   }

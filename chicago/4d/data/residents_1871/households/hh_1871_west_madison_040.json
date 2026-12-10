@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_040",
  "scene": "1871",
- "name": "The Drake household at S. Green",
+ "name": "The Katz household at 96 W. Jackson",
  "head": "hh_1871_west_madison_040_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0583_002_s_10",
+   "place_or_structure_id": "context1871_core_0226_005_s_11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William H. Drake at S. Green (p. 275); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph V. Katz at 96 W. Jackson (p. 489); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 275",
-   "claim": "The head of the household as the alphabetical directory prints them: Drake William H., engraver, S. D.Childs, jr. & Co, r. S. Green. The rest of the household is reconstructed."
+   "locator": "p. 489",
+   "claim": "The head of the household as the alphabetical directory prints them: Katz Joseph V., salesman, J. M. Stine, Kramer <Sfc Co, r. 96 W. Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_040_1",
-   "name": "William H. Drake",
+   "name": "Joseph V. Katz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "engraver",
+    "value": "salesman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 275."
+    "note": "As Edwards' 1871 directory prints the calling, p. 489."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 275: printed 'Drake William H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 489: printed 'Katz Joseph V.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 275)",
+     "value": "As Edwards' 1871 directory prints it (p. 489)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "S. Green",
+     "value": "96 W. Jackson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Engraver",
+     "value": "Salesman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 378 5th av.",
-     "grade": "reconstructed"
+     "value": "J. M. Stine, Kramer &fc Co, 30 Randolph",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 275",
-     "claim": "Drake William H., engraver, S. D.Childs, jr. & Co, r. S. Green"
+     "locator": "p. 489",
+     "claim": "Katz Joseph V., salesman, J. M. Stine, Kramer <Sfc Co, r. 96 W. Jackson"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William H. Drake, engraver, living at S. Green (p. 275). He was born about 1822 in Westphalia and came to Chicago about 1849. He works as a engraver, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at works at 378 5th av.. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Joseph V. Katz, salesman, living at 96 W. Jackson (p. 489). He was born about 1822 in Westphalia and came to Chicago about 1849. He works as a salesman, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at J. M. Stine, Kramer &fc Co, 30 Randolph (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_040_2",
-   "name": "Caroline Drake",
+   "name": "Caroline Katz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Westphalia and came to Chicago about 1849. She keeps house for her husband William and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1827 in Westphalia and came to Chicago about 1849. She keeps house for her husband Joseph and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_040_3",
-   "name": "Sophia Drake",
+   "name": "Sophia Katz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

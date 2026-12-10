@@ -144,7 +144,10 @@ assert(standMen.length > 20, `men load the drays standing at the doors (${standM
 const walkers = doc.people.filter((p) => Array.isArray(p.commute));
 assert(walkers.length > 100, `some walk to work (${walkers.length})`);
 {
-  const w = walkers.find((p) => /_(shop|porter|lumber|works|dray_stand|carpenter)$/.test(p.routine));
+  // A walker whose working day has a walk to work in it (a dray-stand man has none: he stands at the
+  // stand all day), so the pick does not hang on which household the directory lists first (T-4117).
+  const w = walkers.find((p) => /_(shop|porter|lumber|works|dray_stand|carpenter)$/.test(p.routine)
+    && p.commute.length && doc.routines[p.routine].find((v) => !v.dates).spans.some((sp) => sp.commute === 'to'));
   const pts = { front: [0, 0, 0], front_end: [1, 0], stroll: [0, 0, 0], stroll_end: [1, 0], work: [50, 50, 90], work_end: [55, 50] };
   const e = { ...w, points: pts, walkTo: w.commute };
   const spans = doc.routines[w.routine].find((v) => !v.dates).spans;

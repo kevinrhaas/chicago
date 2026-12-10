@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_048",
  "scene": "1871",
- "name": "The Fitzpatrick household at rear 440 Clark",
+ "name": "The Porter household at Wabash av.",
  "head": "hh_1871_south_wabash_048_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_021_s_r02",
+   "place_or_structure_id": "context1871_wabash_0209_015",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Fitzpatrick at rear 440 Clark (p. 319); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Alfred L. Porter at Wabash av. (p. 724); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 319",
-   "claim": "The head of the household as the alphabetical directory prints them: Fitzpatrick John, engineer, r. rear 440 Clark. The rest of the household is reconstructed."
+   "locator": "p. 724",
+   "claim": "The head of the household as the alphabetical directory prints them: Porter Alfred L, clerk J. M. Adsit, r. Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_048_1",
-   "name": "John Fitzpatrick",
+   "name": "Alfred L. Porter",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,17 +54,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "engineer",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 319."
+    "note": "As Edwards' 1871 directory prints the calling, p. 724."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzpatrick John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 724: printed 'Porter Alfred L', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 319)",
+     "value": "As Edwards' 1871 directory prints it (p. 724)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "rear 440 Clark",
+     "value": "Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Engineer",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -113,13 +113,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A grocery at 97 W. Madison",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 319",
-     "claim": "Fitzpatrick John, engineer, r. rear 440 Clark"
+     "locator": "p. 724",
+     "claim": "Porter Alfred L, clerk J. M. Adsit, r. Wabash av."
     }
    ],
    "history": {
@@ -128,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Fitzpatrick, engineer, living at rear 440 Clark (p. 319). He was born about 1812 in Connecticut. He works as a engineer, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Alfred L. Porter, clerk, living at Wabash av. (p. 724). He was born about 1812 in Connecticut. He works as a clerk, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a grocery at 97 W. Madison. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_048_2",
-   "name": "Mary Fitzpatrick",
+   "name": "Mary Porter",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1813 in Connecticut. She keeps house for her husband John and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1813 in Connecticut. She keeps house for her husband Alfred and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_048_3",
-   "name": "Charles Fitzpatrick",
+   "name": "Charles Porter",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +297,7 @@
   },
   {
    "id": "hh_1871_south_wabash_048_4",
-   "name": "Mary Fitzpatrick",
+   "name": "Mary Porter",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,7 +366,7 @@
   },
   {
    "id": "hh_1871_south_wabash_048_5",
-   "name": "Frances Fitzpatrick",
+   "name": "Frances Porter",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -82,6 +82,11 @@ SCENE = ROOT / "data" / "scenes" / "1871.json"
 SIDECARS = ROOT / "data" / "sidecars" / "1871"
 SOURCES = ROOT / "data" / "sources"
 OUT = ROOT / "data" / "lots" / "1871.json"
+RAILWAY = ROOT / "data" / "railway" / "1871.json"                    # T-4117: no fence across a track
+HORSE_RAILS = ROOT / "data" / "transport" / "horse_railways_1871.json"
+RAIL_CLEAR_M = 2.6        # a steam track's half-width kept clear of fences: ties, ballast and the train's overhang
+HORSE_RAIL_CLEAR_M = 1.4  # a horse-car track's half-width: the gauge and the car's overhang
+ROAD_CORE_INSET_M = .4    # a fence may stand at a road's edge, never out in its carriageway
 TICKET = "T-3895"
 LIBERTY = "L-1871-lots-3895"
 SOURCE_IDS = ["loc_cph_3b04891_oleary_cottage", "andreas_1885_v2", "chicago_board_police_fire_1871_report",
@@ -559,6 +564,25 @@ def yard_trees():
     return [(r[0] / 100, r[1] / 100) for r in rows if len(r) >= 3 and int(r[2]) % 24 >= 12]
 
 
+def rail_runs():
+    """(a, b, width) for every steam-railway track and horse-car track (T-4117), so a lot's
+    fence never crosses one. Tracks on a deck over water are left out (no lot is there)."""
+    out = []
+    if RAILWAY.exists():
+        for t in json.loads(RAILWAY.read_text()).get("tracks", []):
+            pts = t.get("centreline_local_m") or []
+            for a, b in zip(pts, pts[1:]):
+                if math.dist(a, b) > .05:
+                    out.append((tuple(a), tuple(b), 2 * RAIL_CLEAR_M))
+    if HORSE_RAILS.exists():
+        for r in json.loads(HORSE_RAILS.read_text()).get("rails", []):
+            pts = r.get("pts") or []
+            for a, b in zip(pts, pts[1:]):
+                if math.dist(a, b) > .05:
+                    out.append((tuple(a), tuple(b), 2 * HORSE_RAIL_CLEAR_M))
+    return out
+
+
 class Lots:
     def __init__(self):
         self.ctx = json.loads(CONTEXT.read_text())
@@ -596,6 +620,16 @@ class Lots:
             if w["kind"] in ("road", "walk"):
                 pts = seg_rect(w["a"], w["b"], w["width_m"])
                 self.ogrid.add({"kind": w["kind"], "pts": pts}, pts)
+        # T-4117 (Kevin: "not smart to have fences in the middle of the street or the train
+        # tracks, please fix everywhere"): the carriageway, less a margin at its edges, and every
+        # railway and horse-car track are kept clear of fences and of the things set in a lot.
+        for w in self.ctx.get("walk_surfaces", []):
+            if w["kind"] == "road" and w["width_m"] > 2 * ROAD_CORE_INSET_M + .5:
+                pts = seg_rect(w["a"], w["b"], w["width_m"] - 2 * ROAD_CORE_INSET_M)
+                self.ogrid.add({"kind": "roadcore", "pts": pts}, pts)
+        for a, b, width in rail_runs():
+            pts = seg_rect(a, b, width)
+            self.ogrid.add({"kind": "rail", "pts": pts}, pts)
         for t in self.ctx.get("trees", []):
             r = .5
             pts = [(t["e"] - r, t["n"] - r), (t["e"] + r, t["n"] - r), (t["e"] + r, t["n"] + r), (t["e"] - r, t["n"] + r)]
@@ -693,7 +727,7 @@ class Lots:
         # comes forward to the first other thing behind it, and the sides come in to anything
         # beside it. Streets count; a tree inside the lot does not limit it.
         for loc, kind, oid in obstacles:
-            if kind in ("own", "tree"):
+            if kind in ("own", "tree", "roadcore"):
                 continue
             ox0, oy0, ox1, oy1 = aabb(loc)
             if not poly_overlaps_box(loc, left, y0, right, y1 - .05):
@@ -708,7 +742,7 @@ class Lots:
                 left = max(left, ox1 + .2)
             elif ox0 >= hw - .2:
                 right = min(right, ox0 - .2)
-            elif oy1 <= y1 and oy0 >= -d / 2 - .2 and kind in ("road", "walk"):
+            elif oy1 <= y1 and oy0 >= -d / 2 - .2 and kind in ("road", "walk", "rail"):
                 pass
             elif oy0 >= d / 2 - .2:
                 pass   # before the house: the walk or a stoop of the next row
@@ -1389,7 +1423,8 @@ def generate():
     L = Lots()
     lots = L.build()
     digest = hashlib.sha256()
-    for p in (CONTEXT, RINGS, LANDMARKS, INSIDE, SCENE, PLAN) + ((TREES,) if TREES.exists() else ()):
+    for p in (CONTEXT, RINGS, LANDMARKS, INSIDE, SCENE, PLAN) + ((TREES,) if TREES.exists() else ()) + tuple(
+            x for x in (RAILWAY, HORSE_RAILS) if x.exists()):
         digest.update(p.read_bytes())
     doc = {
         "_doc": (__doc__ or "").strip().split("\n\n")[0],

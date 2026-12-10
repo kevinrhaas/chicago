@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_005",
  "scene": "1871",
- "name": "The Burns household at 104 W. 12th",
+ "name": "The Gorman household at 194 W. 12th",
  "head": "hh_1871_twelfth_street_005_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0202_004_s_10",
+   "place_or_structure_id": "context1871_core_0202_007_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Burns at 104 W. 12th (p. 169); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Gorman at 194 W. 12th (p. 366); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 169",
-   "claim": "The head of the household as the alphabetical directory prints them: Burns Patrick, laborer, r. 104 W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 366",
+   "claim": "The head of the household as the alphabetical directory prints them: Gorman Michael, laborer, r. 194 W. 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_005_1",
-   "name": "Patrick Burns",
+   "name": "Michael Gorman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 169."
+    "note": "As Edwards' 1871 directory prints the calling, p. 366."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 169: printed 'Burns Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 366: printed 'Gorman Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 169)",
+     "value": "As Edwards' 1871 directory prints it (p. 366)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "104 W. 12th",
+     "value": "194 W. 12th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 169",
-     "claim": "Burns Patrick, laborer, r. 104 W. 12th"
+     "locator": "p. 366",
+     "claim": "Gorman Michael, laborer, r. 194 W. 12th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Burns, laborer, living at 104 W. 12th (p. 169). He was born about 1815 in County Donegal, Ireland and came to Chicago about 1857. He works as a laborer, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a Michigan Southern freight house. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Gorman, laborer, living at 194 W. 12th (p. 366). He was born about 1815 in County Donegal, Ireland and came to Chicago about 1857. He works as a laborer, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a Michigan Southern freight house. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_005_2",
-   "name": "Ann Burns",
+   "name": "Ann Gorman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1815 in County Donegal, Ireland and came to Chicago about 1857. She keeps house for her husband Patrick and their family on the South Side near Twelfth and State streets. The family's church is Holy Family."
+     "She was born about 1815 in County Donegal, Ireland and came to Chicago about 1857. She keeps house for her husband Michael and their family on the South Side near Twelfth and State streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_005_3",
-   "name": "Owen Burns",
+   "name": "Owen Gorman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_005_4",
-   "name": "Bartholomew Burns",
+   "name": "Bartholomew Gorman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -386,7 +386,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_005_5",
-   "name": "Catherine Burns",
+   "name": "Catherine Gorman",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -455,7 +455,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_005_6",
-   "name": "Sarah Burns",
+   "name": "Sarah Gorman",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

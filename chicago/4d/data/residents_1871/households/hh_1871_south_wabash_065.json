@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_065",
  "scene": "1871",
- "name": "The Tavlor household at 536 State",
+ "name": "The Rose household at 305 4th av.",
  "head": "hh_1871_south_wabash_065_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_015_s_02",
+   "place_or_structure_id": "context1871_core_0077_014_n_r11",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Harvey Tavlor at 536 State (p. 877); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Louisa Rose at 305 4th av. (p. 768); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 877",
-   "claim": "The head of the household as the alphabetical directory prints them: Tavlor Harvey Mrs, no calling printed, r. 536 State. The rest of the household is reconstructed."
+   "locator": "p. 768",
+   "claim": "The head of the household as the alphabetical directory prints them: Rose Louisa, Mrs, r. 305 4th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_065_1",
-   "name": "Mrs. Harvey Tavlor",
+   "name": "Louisa Rose",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 877: printed 'Tavlor Harvey Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 768: printed 'Rose Louisa', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 877)",
+     "value": "As Edwards' 1871 directory prints it (p. 768)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "536 State",
+     "value": "305 4th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Work",
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 877",
-     "claim": "Tavlor Harvey Mrs, no calling printed, r. 536 State"
+     "locator": "p. 768",
+     "claim": "Rose Louisa, Mrs, r. 305 4th av."
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Harvey Tavlor living at 536 State (p. 877). She was born about 1811 in Ohio and came to Chicago about 1846. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Louisa Rose living at 305 4th av. (p. 768). She was born about 1811 in Ohio and came to Chicago about 1846. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_065_3",
-   "name": "Anna Tavlor",
+   "name": "Anna Rose",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_south_wabash_065_4",
-   "name": "Thomas Tavlor",
+   "name": "Thomas Rose",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_south_wabash_065_5",
-   "name": "Helen Tavlor",
+   "name": "Helen Rose",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
