@@ -117,7 +117,7 @@ import { setPickRenderer, setPickLog, pickResources } from './gpu-pick.js';
 import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
 import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources,
-  closeUploadedImages, freeUploadedPictures, RELEASE_KEEP } from './upload-release.js';
+  closeUploadedImages, freeUploadedPictures, RELEASE_KEEP, setReadBackContext, pinReadBacks } from './upload-release.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
@@ -2375,6 +2375,9 @@ async function boot() {
     stencil: false,
   });
   installDisposalSafeCompilation(renderer);
+  // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
+  // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
+  if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
   /**
    * T-2716. The renderer's own `render`, taken before anything can swap it: the
    * flora's near deal pass is PLACEMENT, not a frame, and harnesses that hold or
@@ -3267,6 +3270,8 @@ async function boot() {
     import('./city-fire.js'),
     fetch(new URL('fire/1871.json', resolveBases().dataBase)).then((r) => { if (!r.ok) throw Error(`fire 1871: ${r.status}`); return r.json(); }),
   ]).then(([{ createCityFire }, doc]) => {
+    // T-4009: the fire rewrites the city's positions and colours; what it reads back stays.
+    pinReadBacks();
     fireState.engine = createCityFire({ doc, parent: scene3d, context: () => contextCity, buildings: () => buildings,
       tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n) });
     fireState.engine.onFire((iso) => { for (const fn of fireState.listeners) { try { fn(iso); } catch { /* its own */ } } });
@@ -4763,6 +4768,8 @@ async function boot() {
       ? { streets: contextCity.streetRows(), footprints: contextCity.mapFootprints?.() ?? [] } : null,
     // T-2626: the round instrument opens the Map app (its stub opens the whole field).
     onOpen: () => (navigatorUi ? navigatorUi.select('map', { focus: true }) : navigation.setFullVisible(true)),
+    // T-4009: a memory-saving phone holds the whole-field map picture under 3 Mpx (1871's was 7.5).
+    maxBackgroundPixels: lowMem && coarse ? 3_000_000 : Infinity,
   });
   if (contextCity?.transitMap) navigation.setTransit(contextCity.transitMap());
   // T-2626: the year chip opens the Jump app.
