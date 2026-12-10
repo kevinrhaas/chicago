@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3678, ts: '2026-12-10T06:23:23.378Z', date: 'Dec 10, 2026, 12:23 AM CT', title: 'Nothing to see yet: furniture models for the rooms', kind: 'chore',
+    items: [
+      'Every piece of furniture and dressing the rooms are given now has a simple model, dated to the years it serves.',
+      'Inside the 1871 test building they are drawn where they stand, and the walk keeps you off them.',
+    ] },
+  { v: 3677, ts: '2026-12-10T06:23:23.378Z', date: 'Dec 10, 2026, 12:23 AM CT', title: '1871 asks a little less of a phone\'s memory', kind: 'fix',
+    items: [
+      'The 1871 grounds and landmarks store their surfaces more compactly, with no change on screen.',
+    ] },
   { v: 3676, ts: '2026-12-10T05:59:06.820Z', date: 'Dec 9, 2026, 11:59 PM CT', title: 'Nothing to see yet: a lighter interior for phones', kind: 'chore',
     items: [
       'A prepared building\'s walk now takes six bytes a cell instead of eleven, the same floors and rooms.',
