@@ -351,15 +351,6 @@ const YOKE_BOW_DROP_M = 0.10;      // how far a bow's end shows below the beam
  */
 const CHUNK_M = 120;
 
-/**
- * The woodpiles' own grid (T-4129): twice the goods' cell, and the half-width of the
- * sun's box at `full` and `balanced` (`shadowReachM`, 240 m), so the shadow pass can
- * leave out every cell that box does not reach. Coarser than the goods' because a
- * pile is about a hundred triangles and a cell must hold enough of them to be worth
- * its draw: 1835's 426 woodpile lots fall in 38 cells of 240 m against 94 of 120 m.
- */
-const WOOD_CHUNK_M = 240;
-
 /** The shed's roof boards, as thick as a board and no thicker. */
 const DECK_T_M = 0.04;
 
@@ -3428,6 +3419,15 @@ export async function createYardGoods({
    * one pick span. `far-merge.js` still folds far cells back together where it can,
    * on the wood material only (its signature carries the material).
    */
+  /**
+   * The woodpiles' own grid (T-4129): twice the goods' `CHUNK_M`, and the half-width
+   * of the sun's box at `full` and `balanced` (`shadowReachM`, 240 m), so the shadow
+   * pass can leave out every cell that box does not reach. Coarser than the goods'
+   * because a pile is about a hundred triangles and a cell must hold enough of them
+   * to be worth its draw: 1835's 426 woodpile lots fall in 38 cells of 240 m against
+   * 94 of 120 m.
+   */
+  const WOOD_CHUNK_M = 240;
   const woodChunks = new Map();
   const woodChunkAt = (e, n) => {
     const key = `w-${Math.floor(e / WOOD_CHUNK_M)},${Math.floor(n / WOOD_CHUNK_M)}`;
