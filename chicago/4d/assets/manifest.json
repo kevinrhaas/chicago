@@ -288,7 +288,7 @@
       "baked_ao": false,
       "bytes": 165416,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "9ede4d3d34a15cb40c49af7667829d6e47e2e42cf503fe580a5c349ce51546fe",
+      "inputs_sha256": "72f5c404c45de975e487517231401a712633ffd3ec8597da6ca052c6319bf673",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "buckingham_house_2036_prairie_coach_house"
