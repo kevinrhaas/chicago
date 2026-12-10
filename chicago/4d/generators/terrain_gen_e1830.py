@@ -820,6 +820,11 @@ def round_waterline(h_ft, water, cell_m, sigma_m=ROUND_SIGMA_M, wide_m=ROUND_WID
     w = np.where(act & (den > 1e-3), 1.0 - t * t * (3.0 - 2.0 * t), 0.0)
     slope = sd * steep                            # crosses the datum on the new line, + on land
     out = h_ft * (1.0 - w) + slope * w
+    # ground that stays land is never cut down, nor water that stays water filled: only where the line
+    # moved does the ground change much, so a bluff at the waterline (the first fort's bank, where its
+    # covered way comes down to the river) keeps its top
+    out = np.where(~new_water & ~water, np.maximum(out, h_ft), out)
+    out = np.where(new_water & water, np.minimum(out, h_ft), out)
     # every cell stays on its new side: inside the band by the slope itself (smooth, so the line
     # stays a curve), past it by a shallow lip
     lip = np.minimum(np.abs(slope), ROUND_LIP_FT)

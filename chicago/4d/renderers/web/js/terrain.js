@@ -1747,12 +1747,14 @@ export function followEyeWater(mesh) {
   const A = pos.constructor;
   const g = new G();
   g.name = src.name;
-  const position = new A(new Float32Array(count * 3), 3);
+  // Rewritten whenever the eye crosses a step, so DYNAMIC: a phone's upload
+  // release (upload-release.js) keeps a dynamic geometry's arrays.
+  const position = new A(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('position', position);
   const normal = new Float32Array(count * 3);
   for (let i = 0; i < count; i += 1) normal[i * 3 + 1] = 1;
   g.setAttribute('normal', new A(normal, 3));
-  const uv = uvAt ? new A(new Float32Array(count * 2), 2) : null;
+  const uv = uvAt ? new A(new Float32Array(count * 2), 2).setUsage(THREE.DynamicDrawUsage) : null;
   if (uv) g.setAttribute('uv', uv);
   // Anything else the source carries (the confidence channel) is one value for
   // the whole sheet, its first corner's.
