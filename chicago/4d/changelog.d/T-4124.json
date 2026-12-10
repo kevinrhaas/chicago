@@ -1,8 +1,0 @@
-{
-  "title": "Walk into 1871 buildings on the dev site",
-  "kind": "feature",
-  "items": [
-    "Open 1871 with ?interiors=1 and downtown doors open onto their rooms.",
-    "Still a test: rooms and furniture are early, and phones may run out of memory."
-  ]
-}
