@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3683, ts: '2026-12-10T10:19:50.260Z', date: 'Dec 10, 2026, 4:19 AM CT', title: 'Tell me your story: 1871 townsmen tell their own lives', kind: 'feature',
+    items: [
+      'New after Greet: where they were born, their work, their family and their hopes.',
+      'About 1,700 men of 1871 tell a life fitting their birthplace, calling, household and age.',
+      '875 say it aloud; the rest show it on the card for now.',
+    ] },
+  { v: 3682, ts: '2026-12-10T10:19:50.260Z', date: 'Dec 10, 2026, 4:19 AM CT', title: 'Great Fire crowds can be greeted and asked now', kind: 'feature',
+    items: [
+      'Fire-night refugees and the sightseers after the fire answer Greet, Tell me a story and Ask a question.',
+      'They greet you in voices of their own kind, and their stories of the fire night and the ruins are written out for now.',
+      '1871 children and women have more questions to answer.',
+    ] },
   { v: 3681, ts: '2026-12-10T09:11:43.863Z', date: 'Dec 10, 2026, 3:11 AM CT', title: '1871 shop signs read sharp up close, with real names', kind: 'improvement',
     items: [
       'Boards near you, including the narrow ones by the doors, are lettered crisply at your screen\'s resolution.',
