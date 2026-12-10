@@ -1,7 +1,12 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "T-3923: the overture and finale cuts (score-overture-*, score-finale-*) were hosted by music workflow run 46525685048 and are verified in tools/audio-host-verification.json. Nothing to generate or host.",
+  "request": "T-4121: host the 1871 engines' chuff, cylinder-cock hiss, whistle and safety valve (2026-12-10)",
   "cues": "",
   "max_usd": 0,
-  "host": []
+  "host": [
+    "candidates/engine-chuff-1871.mp3",
+    "candidates/engine-cock-1871.mp3",
+    "candidates/engine-whistle-1871.mp3",
+    "candidates/engine-valve-1871.mp3"
+  ]
 }

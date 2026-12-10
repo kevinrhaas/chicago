@@ -798,6 +798,16 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const BEAT_M = (2 * Math.PI * DRIVER_R) / 4;
   const rings = new Map();             // trip -> { puffs: [], beat, lastRoll, blow, cock }
   let smokeT = 0;
+  // T-4121: what is heard of the engines (city-audio.js, `heard()`): each exhaust beat and each jet of the
+  // cylinder cocks where it is thrown out, a whistle as an engine starts away from a stand, and the
+  // standing engines whose safety valves are lifting. Wall-clock stamped, so the sound keeps their rhythm.
+  const sounds = [], valves = [];
+  let soundId = 0;
+  function heardAt(kind, p, work = 1) {
+    const now = performance.now();
+    sounds.push({ id: ++soundId, kind, x: p.x, y: p.y, z: p.z, work, t: now });
+    while (sounds.length && (sounds.length > 48 || now - sounds[0].t > 2000)) sounds.shift();
+  }
   const pv = new THREE.Vector3();
   function emit(R, kind, p, o) {
     if (R.puffs.length >= PUFF_RING) R.puffs.shift();
@@ -807,11 +817,16 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   /** Engine x's puffs this frame: its loco's matrix m, its fuel; the beats from how far its wheels turned. */
   function exhaust(x, m, fuel, dt) {
     let R = rings.get(x);
-    if (!R) { R = { puffs: [], beat: 0, lastRoll: x.roll, blow: 0, side: 0 }; rings.set(x, R); }
+    if (!R) { R = { puffs: [], beat: 0, lastRoll: x.roll, blow: 0, side: 0, still: 0 }; rings.set(x, R); }
     const dRoll = Math.abs(x.roll - R.lastRoll); R.lastRoll = x.roll;
     if (!(dt > 0)) return;
     const v = x.speed ?? 0, working = Math.min(1, 0.35 + v / 8);
     pv.set(0, LOCO.stackTop[fuel] + 0.05, LOCO.stackZ).applyMatrix4(m);
+    // T-4121: an engine that has stood a while whistles once as it starts away
+    if (v >= 0.05) {
+      if (R.still > 8) heardAt('whistle', new THREE.Vector3(0, LOCO.yB + 1.55, LOCO.domeZ + 0.55).applyMatrix4(m));
+      R.still = 0;
+    }
     if (dRoll > 0 && dRoll < 20) {
       R.beat += dRoll / BEAT_M;
       let n = 0;
@@ -819,6 +834,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         R.beat -= 1; n++;
         // the exhaust beat: thrown up out of the stack, then rising slowly, spreading, falling behind the train
         emit(R, fuel, pv, { life: 3.2 + 1.8 * (1 - working), v: 4 + 5 * working, size: 0.45, grow: 2.6 + 1.4 * working, a: 0.55 + 0.3 * working });
+        heardAt('chuff', pv, working);
         if (v < 3.2) {
           // starting away: the cylinder cocks open, a jet of steam out to each side at each beat
           R.side = 1 - R.side;
@@ -826,16 +842,18 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
           const q = new THREE.Vector3(s * (LOCO.cylX + 0.1), 0.42, LOCO.cylZ).applyMatrix4(m);
           const out = new THREE.Vector3(s, 0, 0.35).transformDirection(m).multiplyScalar(3.2);
           emit(R, 'steam', q, { life: 1.3, v: 0.4, size: 0.35, grow: 2.2, vx: out.x, vz: out.z, a: 0.8 });
+          heardAt('cock', q);
         }
       }
     }
     if (v < 0.05) {
       // standing: the blower's lazy smoke, and now and then the safety valves lifting on the dome
-      R.blow += dt;
+      R.blow += dt; R.still += dt;
       if (R.blow > 1.1) { R.blow = 0; emit(R, fuel, pv, { life: 7, v: 1.2, size: 0.4, grow: 2.2, a: 0.35 }); }
-      if (Math.floor(clock / 30) % 4 === 0 && Math.random() < dt * 6) {
+      if (Math.floor(clock / 30) % 4 === 0) {
         const q = new THREE.Vector3(0.17, LOCO.yB + 0.66 + 1.25, LOCO.domeZ - 0.16).applyMatrix4(m);
-        emit(R, 'steam', q, { life: 1.8, v: 3.5, size: 0.25, grow: 1.6, a: 0.7 });
+        valves.push({ x: q.x, y: q.y, z: q.z });
+        if (Math.random() < dt * 6) emit(R, 'steam', q, { life: 1.8, v: 3.5, size: 0.25, grow: 1.6, a: 0.7 });
       }
     }
   }
@@ -902,6 +920,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     if (!Number.isFinite(dt) || dt < 0) dt = 0;
     hide = hidden();
     group.visible = !hide;
+    valves.length = 0;
     if (!camera) return;
     // the clock: the scene's hour, then our own seconds; a jump of the scene's clock re-places everything
     const h = hour();
@@ -1019,6 +1038,14 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
 
   return {
     group, doc, update, bodiesNear,
+    /** T-4121: what is heard of the engines from (x, y, z), city-audio.js's `engines`: the beats, cock jets and
+     *  whistles of the last moments, each once by id ({ id, kind, x, y, z, work, d, ageMs }), and the standing
+     *  engines whose safety valves are lifting now ({ x, y, z, d }). Nothing while the trains are hidden. */
+    heard(x, y, z) {
+      if (hide || ![x, y, z].every(Number.isFinite)) return { sounds: [], valves: [] };
+      const now = performance.now(), d = (p) => Math.hypot(p.x - x, p.y - y, p.z - z);
+      return { sounds: sounds.map((s) => ({ ...s, d: d(s), ageMs: now - s.t })), valves: valves.map((v) => ({ ...v, d: d(v) })) };
+    },
     snapshot() {
       const shown = trips.filter(x => x.state === 'shown');
       return {

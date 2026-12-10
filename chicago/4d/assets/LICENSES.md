@@ -2914,6 +2914,10 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/675899_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675899/ | CC0-1.0 |
 | `audio/originals/intake/675900_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675900/ | CC0-1.0 |
 | `audio/originals/intake/244926_3983630-hq.mp3` | hnhnh — https://freesound.org/people/hnhnh/sounds/244926/ | CC0-1.0 |
+| `audio/originals/intake/623817_12923717-hq.mp3` | birdOfTheNorth — https://freesound.org/people/birdOfTheNorth/sounds/623817/ | CC0-1.0 |
+| `audio/originals/intake/71778_706955-hq.mp3` | Bidone — https://freesound.org/people/Bidone/sounds/71778/ | CC0-1.0 |
+| `audio/originals/intake/438640_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/438640/ | CC0-1.0 |
+| `audio/originals/intake/493558_10345385-hq.mp3` | Engineer_815 — https://freesound.org/people/Engineer_815/sounds/493558/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2927,6 +2931,10 @@ audio/evidence/wall-fall-1871.json
 audio/evidence/chimney-fall-1871.json
 audio/evidence/frame-fall-1871.json
 audio/evidence/roof-whoosh-1871.json
+audio/evidence/engine-chuff-1871.json
+audio/evidence/engine-whistle-1871.json
+audio/evidence/engine-cock-1871.json
+audio/evidence/engine-valve-1871.json
 ```
 
 
