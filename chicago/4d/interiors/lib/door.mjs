@@ -32,6 +32,10 @@ import { formOf, landing } from './exterior.mjs';
 import { assembleInterior, finishesOf, transferablesOf } from './assemble.mjs';
 import { bakeWalk, interiorWalk, cellOf, layerAt, toPlan, toWorld, contextFrame } from './walk.mjs';
 import { properlyCross } from './geometry.mjs';
+// T-4116: the rooms furnished (T-4073), dressed (T-4074) and drawn from the model kit
+import { furnishPlan } from './furnish.mjs';
+import { dressPlan, holdDressing } from './dress.mjs';
+import { instancesOf } from './models.mjs';
 
 /** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
 export const PREFETCH_M = 40;
@@ -112,21 +116,31 @@ const inBox = (x, z, pts) => {
 /**
  * Plan, walk, mesh and stoop of one building, for the worker (entry-worker.mjs) or the main
  * thread. payload { building ({ id, kit, e, n, width_m, depth_m, eave_m, bearing_deg, base_m,
- * row }), template (its kit.json template, variants and all), library (rooms-YYYY.json) }.
- * Answers { ok, building, plan, form, bake, mesh, stoop, ms } or { ok: false, errors }.
+ * row }), template (its kit.json template, variants and all), library (rooms-YYYY.json),
+ * kits (T-4116, optional: { period, dressing, models }, the period, dressing and model kits) }.
+ * Answers { ok, building, plan, form, bake, mesh, stoop, furniture, ms } or { ok: false, errors }.
+ * With kits the rooms are furnished and dressed, `furniture` is what they draw (models.mjs
+ * instancesOf) and the walk holds the visitor off what stands on the floor; without, as before.
  */
-export function prepareEntry({ building, template, library }) {
+export function prepareEntry({ building, template, library, kits = null }) {
   const t0 = Date.now();
   const g = planFor(building, template, library);
   if (!g?.ok) return { ok: false, building: building?.id, errors: g?.errors ?? ['no plan'] };
   const form = formOf(template, building);
-  const bake = bakeWalk(g.plan, { template: form });
+  let bake = bakeWalk(g.plan, { template: form });
   if (!bake.doors.length) return { ok: false, building: building.id, errors: bake.notes };
+  let furniture = null;
+  if (kits?.period && kits?.dressing && kits?.models) {
+    const f = furnishPlan(g.plan, { library, kit: kits.period, template: form, bake });
+    const d = dressPlan(f.plan, { kit: kits.dressing, library, template: form, bake });
+    furniture = instancesOf(d.plan, kits.models);
+    bake = holdDressing(bake, d.plan);
+  }
   // a flight's profile carries its height function; what goes home from a worker is data only
   for (const f of bake.flights) { const { at, ...profile } = f.profile; f.profile = profile; }
   // T-4069: one part per room, so the page draws only the rooms in view (cells.mjs)
   const mesh = assembleInterior({ plan: g.plan, template: form, finishes: finishesOf(library), cells: true });
-  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), ms: Date.now() - t0 };
+  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), furniture, ms: Date.now() - t0 };
 }
 export { transferablesOf, contextFrame, toPlan, toWorld };
 
