@@ -2,18 +2,18 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_106",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "d6c808e1d2aed101048ae2b6afeaa01154112fd24fcecafa83aff3ce9bf65d7e",
+  "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91",
   "camera_sha256": "0aa16eb558515463f690bc2a6dc01e6f8b61dd95eb4870a15b3e7b01ad5b45cb",
   "photo_sha256": "cd7323700ceea151af9a48c85b62fd5ddbf41723a7fba68ff8770910500431d0",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_106-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
     {
-      "what": "the steep gable with its finial over the east flank's front bay, rising behind the oriel's cresting: the build stands a plain hip there. Its face is the flank's, not the street's: T-3783 stood K01's street-front shaped gable (full front, 61-degree rakes) for a trial render, and from this camera it reads nearly edge-on, a thin sliver right of the oriel, where the photograph's face is seen broad and frontal as the flank is. K01 stands a gable over a side slope nowhere, and its hip's street slope leaves no side slope this near the front (liberty L-k01-217-e20th-3781)",
+      "what": "the steep gable with its finial over the oriel: re-read (T-3783, 2026-12-10) off the enlarged copy and Warren LeMay's 2022 street photograph (docs/LIBERTIES.md): it is a gable FACING THE STREET over the oriel, seen obliquely from this camera, its face red brick with a sunk ornamental panel, its rakes in copper, a copper finial at its apex and its left rake rising from the flank's upper brick; the build stands the plain hip there. K01's wall gable (k01_wall_gable, a pediment raised on the street wall over a bow, 1621's and 1811's) is the element, but the kit lays its face only in the dormer's limestone or the front's sandstone and always stands a pinnacle at each foot; a red-brick face without pinnacles is a kit extension in k01_frontage.py, which every K01 house's mesh hashes, so it is not laid here",
       "status": "open"
     },
     {
-      "what": "the oriel: it turns the north-east corner and rises to the wall head, as the photograph shows it: now a round oriel set across the corner (its ring 1.8 m in radius, 1.2 m out of the front and 0.3 m out of the flank), its walls carried to the eave at 10.95 m under a low copper cone, its first lights facing the corner's diagonal toward this camera (T-3783)",
+      "what": "the oriel's size and place: rebuilt (T-3783, 2026-12-10) on a ring 1.02 m in radius, its centre 0.4 m out from the front and 0.87 m in from the flank, so it springs from the corner and stands about 1.4 m out of the front; its silhouette now runs x 130-191 against the photograph's 133-190 (the camera was fitted with the house's corner at x 135, where the photograph's copper begins). As first built (1.8 m, centre 0.6 m behind the front) it ran x 91-195, lapping about 1.6 m back over the flank's brick",
       "status": "fixed"
     },
     {
@@ -25,19 +25,19 @@
       "status": "within tolerance"
     },
     {
-      "what": "the small turreted dormer on the flank's slope: now built, a slope dormer under a 60-degree hip with a light in its face, but it stands about 1 m lower and about 1.5 m further from the street than the photograph's (render x 30-83 px, top y 60, against the photograph's x 57-102, top y 17): K01 stands a dormer on the side slope no nearer the front than u 10.5 under the hip's street slope, and the photograph's rises from a brick band the build does not have (next difference)",
+      "what": "the small turreted dormer on the flank's slope: lifted 0.9 m with the wall head by #2635, it still stands about 0.8 m lower and about 0.8 m further from the street than the photograph's (render x 33-78, y 45-90 against the photograph's x 58-100, y 17-65); K01 refuses a slope dormer this tall nearer the hip's front slope (T-3783, 2026-12-10)",
       "status": "open"
     },
     {
-      "what": "the flank's wall head: the photograph's flank carries on about 1 m of red brick over its copper cornice, to a copper coping that the dormer and the gable rise from, and the oriel's cornice and cresting stand at that lower cornice. The build's wall head is the lower cornice's height (10.95 m), so its hip and dormer start about 1 m low, and the oriel's cornice stands about 0.6-0.8 m higher in the render than in the photograph (its cresting's top at y 48 px against 65). The third storey's head (below) is the same question: under a wall head about 1 m higher, K01's soffit clearance would not hold it down",
+      "what": "the copper cornices under the wall head: the flank's upper red brick is now built (#2635 raised the wall head to 11.85 m; it reads at the photograph's upper copper coping), but the photograph's lower copper cornice along the flank, and the oriel's own cornice with its cresting at that level (about 9.7-10.0 m through this camera), are not: K01 lays no cornice below the wall head and caps a round oriel across its corner at the eave, no more than a metre under it, so the oriel's cap stands at 10.9 m (T-3783, 2026-12-10)",
       "status": "open"
     },
     {
-      "what": "the oriel's lights: three to a tier round the corner, about 0.95 m across in copper piers; the photograph's read a little broader and its piers thinner, and the copper panel between the tiers carries a relief the build lays plain",
+      "what": "the oriel's lights: three to a tier, 0.6 m across (the photograph's about 0.6-0.65 m through this camera), at -65, -15 and 35 degrees; the lower tier 4.45-6.65 m and the upper 7.85-9.6 m over grade, lowered (T-3783, 2026-12-10) toward the cameras' readings (this one reads 3.85-6.15 and 7.15-9.2, the level camera 220 4.25-6.7 and a sill about 8.0): the two cameras disagree by about half a metre and the build stands between them",
       "status": "within tolerance"
     },
     {
-      "what": "how far the oriel stands out of the front: 1.2 m built against the 1911 sheet's bow of about 0.8 m (read at 0.2 m a row); the photograph, looking up from the corner's diagonal, does not measure it",
+      "what": "how far the oriel stands out of the front: about 1.4 m, read from both cameras' silhouettes, against the 1911 sheet's bow of about 0.8 m over 3.4 m (read at 0.2 m a row): the two photographs agree with each other and not with the sheet, and the image gate builds to the photographs; the disagreement is written in the record (T-3783, 2026-12-10)",
       "status": "within tolerance"
     },
     {
@@ -45,7 +45,11 @@
       "status": "fixed"
     },
     {
-      "what": "the east flank's third-storey light: its head stands about 0.6 m under the photograph's, just under the wall head. It is raised from 9.95 to 10.25 m, the highest a lintel stands under K01's clearance to this hip's 10.65 m soffit; the rest wants the lintel nearer the eave than K01's clearance allows, the photograph's head standing just under the copper band at the wall head",
+      "what": "the east flank's third-storey light: its head now stands at 10.75 m (#2635), where this camera's ray through the photograph's head reads about 10.7 m",
+      "status": "fixed"
+    },
+    {
+      "what": "the oriel's copper underside: the photograph's is a deep copper bowl, about 0.7 m from the lower tier's sill to its foot; the build turns its floor under on the kit's round apron of 0.12 m (K01 takes a round apron of 0.1-0.5 m and no deeper) (T-3783, 2026-12-10)",
       "status": "open"
     },
     {
@@ -53,7 +57,7 @@
       "status": "fixed"
     },
     {
-      "what": "the moulded brick ring round that ground light's arch: laid as a plain round-headed hole in the brick, the ring's mouldings being brick in the same red as the wall and a few centimetres proud",
+      "what": "the street front's two round-headed ground lights under the oriel: where the photograph puts them",
       "status": "within tolerance"
     },
     {

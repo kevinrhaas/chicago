@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3694, ts: '2026-12-10T17:17:19.746Z', date: 'Dec 10, 2026, 11:17 AM CT', title: '217 East Twentieth\'s copper oriel sized to its photographs', kind: 'fix',
+    items: [
+      'The corner oriel now springs from the corner and no longer wraps back along the side wall, as two 2009 photographs show it.',
+      'Its windows sit lower and narrower, three to each tier.',
+    ] },
   { v: 3693, ts: '2026-12-10T16:47:49.057Z', date: 'Dec 10, 2026, 10:47 AM CT', title: 'Nothing you can see: X-RAY at the Hiram landing measured', kind: 'chore',
     items: [
       'X-RAY at the Hiram\'s shore landing now draws 8,617 times a frame, inside its 8,900 limit (it was 11,865); the view itself is unchanged.',

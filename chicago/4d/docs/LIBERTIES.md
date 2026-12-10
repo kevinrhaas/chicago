@@ -25275,6 +25275,24 @@ The [street-facing photograph by Warren LeMay](https://www.flickr.com/photos/590
 oriel and has two arched lights. Fitting that gable and the street dormer remains open. The modern
 image is a reference for surviving form only.
 
+**Revised:** 2026-12-10 (T-3783). The oriel is resized to its two photographs. Both solved cameras
+were fitted with the house's corner where the photographs' copper begins (x 135 in 106, x 118 in
+220), so the oriel springs from the corner and does not lap back along the flank as the first
+build's ring did (1.8 m, its centre 0.6 m behind the front, 1.6 m of it over the flank's brick).
+A ring 1.02 m in radius, its centre 0.4 m out from the front and 0.87 m in from the flank, puts
+its silhouette within about 0.1 m of both photographs' edges and stands it about 1.4 m out of the
+front; the 1911 sheet's bow (about 0.8 m out over 3.4 m, read at 0.2 m a row) disagrees with both
+photographs and is set aside for them. Its 0.15 m past the flank's plane is the least K01 lets an
+across-corner ring bury the corner by (the photographs show it flush). Its lights are three a tier,
+0.6 m across, at bearings the kit's, lowered to 4.45-6.65 m and 7.85-9.6 m between the two
+cameras' readings, which disagree by about half a metre. Still the kit's and not the photographs':
+the oriel's cap at 10.9 m (K01 caps a round oriel across its corner at the eave; the photographs'
+cornice and cresting stand about a metre lower, on the flank's lower copper cornice, which K01
+does not lay), and its 0.12 m round underside (the photographs' copper bowl is about 0.7 m deep;
+K01's round apron stops at 0.5 m). The street gable over the oriel stays unbuilt: K01's wall gable
+is the element, but it lays its face only in stone and always stands pinnacles at its feet, where
+the photographs show red brick, copper rakes and a copper finial and no pinnacles.
+
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'
 
 **Decision:** 2140 Prairie Avenue (T-3770, piece 1 of T-1928, the S17A package of T-1837) is no longer a district
