@@ -251,6 +251,10 @@ function printReading(reading) {
       console.log(`  ${l.name.padEnd(20)} ${MB(l.cpuKept).padStart(9)} ${MB(l.gpuGeometry).padStart(10)}`
         + ` ${MB(l.textureBytes).padStart(10)} ${MB(l.cpuNeverUploaded ?? 0).padStart(10)}  (${l.textures} tex)`);
     }
+    for (const l of row.layers) {
+      const ks = Object.entries(l.kinds ?? {}).filter(([, v]) => v.pending + v.kept > 2e5).sort((x, y) => (y[1].pending + y[1].kept) - (x[1].pending + x[1].kept)).slice(0, 40);
+      for (const [k, v] of ks) console.log(`  DIAGKIND ${l.name} ${k} n=${v.n} pending ${MB(v.pending)} kept ${MB(v.kept)} :: ${Object.entries(v.attrs).map(([a, b]) => `${a}=${MB(b)}`).join(' ')}`);
+    }
     if (row.retainers?.length) {
       console.log(`  largest ArrayBuffer retainers (snapshot: ${MB(row.snapshot.arrayBufferBytes)} MB in`
         + ` ${row.snapshot.arrayBuffers} buffers):`);
@@ -531,15 +535,19 @@ function readLayers() {
     const row = { name: layer.name || `(${layer.type})`, cpuKept: 0, gpuGeometry: 0, textureBytes: 0,
       textures: 0, geometries: 0, cpuNeverUploaded: 0 };
     const add = (b) => { row.cpuKept += b.cpu; row.gpuGeometry += b.gpu; row.cpuNeverUploaded += b.pending; };
+    row.kinds = row.kinds || {};
     layer.traverse((o) => {
       const geo = o.geometry;
       if (geo && !seenGeo.has(geo)) {
         seenGeo.add(geo);
         row.geometries += 1;
-        for (const attr of Object.values(geo.attributes || {})) {
-          add(attrBytes(attr, false));
-        }
-        if (geo.index) add(attrBytes(geo.index, true));
+        const kind = `${(o.name || o.type).replace(/[-\d.,]+/g, '#').slice(0, 48)}|${o.userData?.contextTier ?? ''}|vis${o.visible ? 1 : 0}`;
+        const kd = row.kinds[kind] ??= { pending: 0, kept: 0, n: 0, attrs: {} };
+        kd.n += 1;
+        const tally = (attr, isIndex, nm) => { const b = attrBytes(attr, isIndex); add(b);
+          kd.pending += b.pending; kd.kept += b.cpu - b.pending; if (b.cpu) kd.attrs[nm] = (kd.attrs[nm] ?? 0) + b.cpu; };
+        for (const [nm, attr] of Object.entries(geo.attributes || {})) tally(attr, false, nm);
+        if (geo.index) tally(geo.index, true, 'index');
       }
       // An instanced or batched mesh's own matrices and colours are GPU buffers too.
       for (const extra of [o.instanceMatrix, o.instanceColor]) {
