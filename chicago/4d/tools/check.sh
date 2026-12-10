@@ -5233,6 +5233,8 @@ selftest "1871 storefront names refuse a misread, an agent's line and a lower-ca
   python3 -I tools/build_1871_storefront_names.py --self-test
 step "1871 shop boards near the eye are lettered sharp, hide their atlas copy, and give it back (T-4120)" \
   node tools/test_sign_closeups_1871.mjs
+step "1871 boards say whole, sensible words: headings read the right way round, pier boards keep whole words (Kevin 2026-12-10)" \
+  node tools/test_sign_words_1871.mjs
 
 # T-4007. Every 1871 shop, business block and works carries a use: the business Edwards' 1871
 # classified directory lists at its number, or an estimated trade from its street's listings.
