@@ -10,7 +10,7 @@
 //     window's glass does, and a wall does cross the middle of a wall with no opening;
 //   - every stair well open from the flight to the floor above, every floor's area the
 //     rooms' area less the wells;
-//   - the I02 budget: T-4056 has not priced it, so its starting proposal is the budget here:
+//   - the I02 budget, priced by T-4056 (tools/memory_ceilings.json interiors, the phone's tier):
 //     at most 60 draw calls inside and 25 MiB for one building. A draw call is a material
 //     class (one BatchedMesh, one multi-draw); its entries (one per level) are held to the
 //     same 60, which is what a GL without multi-draw would issue;
@@ -256,7 +256,7 @@ test('every finish in the room library has a material class of the interior kit'
     }
   }
   assert.equal(ROOF_M, 0.15, 'assemble.mjs draws ceilings under the roof with roof.mjs ROOF_M');
-  assert.equal(BUDGET.priced, false, 'T-4056 prices the budget; until then this test holds its starting proposal');
+  assert.equal(BUDGET.priced, true, 'T-4056 has priced the budget (tools/memory_ceilings.json interiors; test_interiors_ceilings.mjs)');
 });
 
 test('a ceiling under the roof is the roof the outside draws, less its rafters', () => {
@@ -332,7 +332,7 @@ test('the slice building assembles within the I02 budget, the same bytes every t
   }
   console.log(`interior assembly, the slice building ${SLICE} (${b.kit}, ${b.width_m} x ${b.depth_m} m, `
     + `${g.plan.levels.length} levels): ${fmt(mesh.stats)}, ${ms.toFixed(1)} ms on the main thread\n`
-    + `  budget (T-4056's starting proposal, not yet priced): ${BUDGET.drawCalls} draw calls, ${BUDGET.bytes / MiB} MiB\n`
+    + `  budget (T-4056, priced): ${BUDGET.drawCalls} draw calls, ${BUDGET.bytes / MiB} MiB\n`
     + `  ${lake.length} shop blocks front Lake Street; the largest, ${worst.id} (${worst.kit}): ${fmt(worst.s)}`);
 });
 

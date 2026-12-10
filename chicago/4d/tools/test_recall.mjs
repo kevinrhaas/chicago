@@ -204,6 +204,19 @@ function harness({ reduced = false, year = '1904' } = {}) {
   assert.doesNotMatch(text(find(h.doc, 'recall-confirm')), /jaunt/i, 'and nothing is said with no jaunt under way');
 }
 
+// A same-date transfer names the district in the existing confirmation.
+{
+  const h = harness({ year: '1893_downtown' });
+  let jumped = false;
+  h.r.askJump({ year: 1893, place: 'Jackson Park Fairgrounds', when: '1 July 1893' }, () => { jumped = true; });
+  const shade = find(h.doc, 'recall-confirm');
+  assert.match(text(shade), /Depart for Jackson Park Fairgrounds\?/);
+  assert.doesNotMatch(text(shade), /1893_downtown/);
+  assert.equal(jumped, false);
+  find(h.doc, 'recall-go').click();
+  assert.equal(jumped, true);
+}
+
 // ---- T-3390: a Jump to another year asks the same way: CANCEL / DEPART --------------
 {
   const h = harness();

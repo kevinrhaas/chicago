@@ -1,0 +1,9 @@
+{
+  "title": "Nothing to see yet: what one interior may cost",
+  "kind": "chore",
+  "items": [
+    "One walkable interior now has memory, draw-call and triangle ceilings for each 1871 device.",
+    "A test prices every kit's largest building; a browser job measures the slice building on a phone and desktop.",
+    "On today's readings no device has room for interiors yet; the owner decides how to make it."
+  ]
+}

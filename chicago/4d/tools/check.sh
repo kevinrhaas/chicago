@@ -5153,6 +5153,10 @@ step "1871 city, infrastructure and terrain are reproducible" \
   bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
+step "July 1893 downtown ground rederives from dated readings" \
+  python3 generators/downtown_1893_emit.py --check
+step "July 1893 downtown context rederives from dated readings" \
+  python3 tools/build_fair_context_1893_downtown.py --check
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the
@@ -9778,6 +9782,11 @@ step "Interior light from a probe grid, lamps and reflection probes; no clipped 
 # them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
 step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \
   node --test tools/test_interiors_outlook.mjs
+# T-4056: one walkable interior's ceilings per 1871 device tier (memory_ceilings.json `interiors`):
+# every kit's largest building, installed and lit, under its building and triangle ceilings, the
+# kit's textures under the kit's, the fit onto the street's reading argued, the browser reading held.
+step "One walkable interior is priced per 1871 tier: building, kit, draws and triangles (T-4056)" \
+  node --test tools/test_interiors_ceilings.mjs
 # T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \
