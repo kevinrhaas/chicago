@@ -1,9 +1,0 @@
-{
-  "title": "Phones load lighter 1871 landmark buildings",
-  "kind": "improvement",
-  "items": [
-    "At Light detail, each of the 256 1871 landmarks loads a lighter model of the same building.",
-    "It keeps the walls, openings and trim, and leaves out window bars, stone joints and every other bracket.",
-    "Balanced and Full still load the full models."
-  ]
-}

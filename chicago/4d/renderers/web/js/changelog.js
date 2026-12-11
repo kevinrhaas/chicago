@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3707, ts: '2026-12-11T04:33:57.480Z', date: 'Dec 10, 2026, 10:33 PM CT', title: 'Phones load lighter 1871 landmark buildings', kind: 'improvement',
+    items: [
+      'At Light detail, each of the 256 1871 landmarks loads a lighter model of the same building.',
+      'It keeps the walls, openings and trim, and leaves out window bars, stone joints and every other bracket.',
+      'Balanced and Full still load the full models.',
+    ] },
   { v: 3706, ts: '2026-12-11T03:50:45.527Z', date: 'Dec 10, 2026, 9:50 PM CT', title: '217 East Twentieth gets its steep front gable', kind: 'feature',
     items: [
       'Over 217 East Twentieth Street\'s copper corner oriel, its steep red-brick front gable now rises, with copper rakes and a copper finial.',
