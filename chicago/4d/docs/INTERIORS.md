@@ -1106,7 +1106,12 @@ building; `interiors/light/lamps.json` is the lamp kit.
   a lamplit room at night more than that between flame and corner. Where a room's range is more
   than the tone mapper holds, its shadows are lifted, light from every way at once, just enough to
   read at the stops of the brightest room it is seen from. This is a presentation choice, not
-  evidence: the eye's local adaptation, which one exposure cannot do.
+  evidence: the eye's local adaptation, which one exposure cannot do. Since T-4075 the lift and
+  the daylight's share of a room's bounce are not even through the room: each probe takes them by
+  its view of the room's windows and openings (`BOUNCE_FALLOFF`: 1 - 0.7 + 0.7 (view / mean)^0.6,
+  the bounce's weights averaging 1 over the room so its flux is the sphere's, the lift's never
+  under the room's lift), so a side-lit room is brightest by its windows and doors and dimmest in
+  its far corners, as the critic asked ("evenly lit", Dec 11 2026). The weights are ours.
 - **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
   for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
   are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
@@ -1288,7 +1293,10 @@ ground floor (laid at the base) and drew over its boards, so the sales floor rea
 `interior-entry.js` now hands main.js the held buildings' footprints (`GROUND_CUT_INSET_M`, 5 cm
 inside the walls) and the field is cut out under them with `terrain.setPassageGround`, after the
 town's own pieces. The run also gives the interiors their own clock at each stand (the held
-animation hands them a dt of 0, so the eye never adapted past the room it came in by).
+animation hands them a dt of 0, so the eye never adapted past the room it came in by). A room's
+fill light now falls off from its windows and doors (above, "The eye's adaptation"): the sales
+floor goes from sRGB 99 by the windows to 42 two thirds of the way back, and a windowless upper
+room from about 110 by its door to 45 in its far corner, where both read flat before.
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
