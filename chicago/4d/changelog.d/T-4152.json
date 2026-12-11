@@ -2,8 +2,10 @@
   "title": "1871 rides keep their view over bridges",
   "kind": "fix",
   "items": [
-    "Riding a horse car, omnibus or train, the view from behind stays behind it whichever way it runs.",
-    "Over a bridge that view stays on the deck instead of dropping among the piers.",
-    "The State Street viaduct now clears the switching engine's smokestack."
+    "The view from behind a horse car, omnibus or train stays behind it whichever way it runs.",
+    "Over a bridge it stays on the deck.",
+    "The State Street viaduct clears the switching engine's stack.",
+    "No lamp post or telegraph pole stands on a track.",
+    "A tender's rim no longer flickers."
   ]
 }
