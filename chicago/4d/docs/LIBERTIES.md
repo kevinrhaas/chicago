@@ -49910,3 +49910,13 @@ What is the book's, and what is ours:
 **Ticket:** T-4125.
 **Review:** fly over the bend north of the fort, where the north bank meets the spit's neck, and compare the bank with the traced line in the Evidence panel.
 **Recorded:** 2026-12-10 (T-4125).
+
+### L-1871-street-dirt-4138 — The 1871 dirt streets as dry packed earth with hoof marks and iron-tyre ruts; the rail yards as cinders with ballast, coal and ties
+
+**Decision:** the owner, 2026-12-11 (T-4138, his 1871 walk): Dearborn, LaSalle, Van Buren and the rail yards "read as modern grey asphalt with car-tyre ruts", and should read as packed earth, mud and cinders. `renderers/web/js/street-surfaces-1871.js` paints the dirt street (`1871_dirt`) as ochre packed earth, dusty after the dry October of 1871, with hoof-churned centres in each lane, droppings, dried puddle stains, pale dust at the kerbs, and bundles of narrow iron-tyre grooves on a 1.52 m track (no broad pair of car-tyre ruts); its photographed grit is lighter (0.5, was 0.85). `renderers/web/js/landmarks.js` gives the 1871 cinder grounds a warm black-brown with ballast flecks, spilled coal, puddle stains that shine, and a tie thrown down here and there; the made land of the Illinois Central's depot grounds takes the same litter more thinly and a warmer colour; the muddy fray at the grounds' edges is browner. The Nicholson block and stone-flag streets are unchanged.
+**Not invented:** which streets are earth, wood block or stone is the paving layer's (streets.glb), unchanged here; that the summer and early autumn of 1871 were very dry, as T-4117 records. The look aimed at is the Chicago History Museum's "Dearborn street looking north from Madison, before fire" (ICHi-050225), read by eye and not measured.
+**What is reconstructed:** every colour, the density of hoof marks, droppings and ruts, the wheel track and groove widths, the ballast, coal and tie patterns and their sizes; none is measured from a photograph.
+**How to resolve:** a dated photograph of an 1871 Chicago dirt street or rail yard at street level, in colour or with a known tone, would set the earth's and the cinders' colour and the ruts' depth.
+**Ticket:** T-4138.
+**Review:** stand at Dearborn and Madison (e 700, n -560), LaSalle and Washington (e 449, n -470), on Van Buren (e 700, n -1100), in the North-Western yard (e 122, n 136; e 160, n 118) and at the Great Central (e 1130, n -125) on Sunday 1871-10-08 at 16:00.
+**Recorded:** 2026-12-11 (T-4138).
