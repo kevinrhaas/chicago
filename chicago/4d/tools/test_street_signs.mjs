@@ -70,8 +70,10 @@ for (const scene of ['1871', '1904']) {
   // 1871: the own street is the walk's (the lamp's heading runs along it)
   if (scene === '1871') {
     const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-    const st = lamps.get('lamp.02208');
-    const row = signs.rows.find((r) => r[0] === 'lamp.02208');
+    // found by its streets: the lamps' short ids are renumbered whenever one is added or left out (T-4152)
+    const st = [...lamps.values()].find((it) => it.place === 'corner' && it.streets?.includes('State Street')
+      && it.streets.includes('Washington Street') && signs.rows.some((r) => r[0] === it.id));
+    const row = st && signs.rows.find((r) => r[0] === st.id);
     ok(row && st.face.startsWith(slug(signs.labels[row[1]].replace(/ ST\.$/, ''))), '1871: State and Washington: the own street is the walk the lamp stands on');
   }
 }
