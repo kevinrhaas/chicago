@@ -1292,7 +1292,13 @@ are, drawn in the floors' class so it costs no draw of its own. The town's field
 ground floor (laid at the base) and drew over its boards, so the sales floor read as paving:
 `interior-entry.js` now hands main.js the held buildings' footprints (`GROUND_CUT_INSET_M`, 5 cm
 inside the walls) and the field is cut out under them with `terrain.setPassageGround`, after the
-town's own pieces. The run also gives the interiors their own clock at each stand (the held
+town's own pieces. In 1871 the tunnels' own pieces (four approaches, two shafts, two stair wells)
+filled the field's eight quads, so the buildings' were dropped and the field still drew, lit by the
+street, white once the eye adapted to the room: `terrain.js` `PASS_CUT_MAX` is 16, warns past it,
+and `test_interiors_door.mjs` holds the tunnels' count plus `HELD` under it. The furniture had a
+like fault: `furniture-draw.mjs` copied each class's material with `clone()`, which drops the
+materials library's patch (`interiorSurface`), and a surfaced class's colour is white, so every
+piece drew white; the copy now keeps the patch. The run also gives the interiors their own clock at each stand (the held
 animation hands them a dt of 0, so the eye never adapted past the room it came in by). A room's
 fill light now falls off from its windows and doors (above, "The eye's adaptation"): the sales
 floor goes from sRGB 99 by the windows to 42 two thirds of the way back, and a windowless upper

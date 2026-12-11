@@ -497,3 +497,18 @@ test('a job the visitor has walked away from is dropped and the building now nea
   assert.ok(entry.entries.has(b.id), 'and built');
   entry.dispose();
 });
+
+test('the held buildings\' ground cuts fit after 1871\'s own (terrain.js PASS_CUT_MAX, T-4075)', async () => {
+  // The field is cut out under a held building's ground floor by the same passage quads as the
+  // tunnels' approaches, shafts and stair wells, which come first; at a cap of 8 the tunnels
+  // filled it and the field drew over the boards.
+  const { PASS_CUT_MAX } = await import('../renderers/web/js/terrain.js');
+  const { HELD } = await import('../renderers/web/js/interior-entry.js');
+  const doc = JSON.parse(fs.readFileSync(new URL('../data/tunnels/1871.json', import.meta.url), 'utf8'));
+  const approaches = doc.river_tunnels.reduce((s, t) => s + t.portals.length, 0);
+  const wells = doc.river_tunnels.reduce((s, t) => s + (t.foot_passage?.built ? t.foot_passage.stairs.length : 0), 0);
+  const shafts = 2;   // the Lake Tunnel's shore shaft and its crib's (tunnels-1871-walk.js)
+  const town = approaches + wells + shafts;
+  assert.ok(town + HELD <= PASS_CUT_MAX,
+    `${town} tunnel cuts and ${HELD} held buildings need ${town + HELD}; the field takes ${PASS_CUT_MAX}`);
+});

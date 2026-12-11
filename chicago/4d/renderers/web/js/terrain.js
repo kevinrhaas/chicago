@@ -1053,6 +1053,9 @@ export async function createTerrain({
      * corner. [] clears it. `surfaceHeight()` keeps reporting the field.
      */
     setPassageGround(pieces = []) {
+      if (Array.isArray(pieces) && pieces.length > PASS_CUT_MAX) {
+        console.warn(`terrain: ${pieces.length} passage cuts, only the first ${PASS_CUT_MAX} are drawn`);
+      }
       passageGround = Array.isArray(pieces) ? pieces.slice(0, PASS_CUT_MAX) : [];
       for (const m of [groundMat, groundBase?.material]) applyPassCut(m, passageGround);
     },
@@ -2882,8 +2885,12 @@ const GROUND_CUT_FRAGMENT = /* glsl */`
   }
 `;
 
-/** T-2976: the most sunk-ground quads one scene may cut (Glessner's carriage way is four). */
-export const PASS_CUT_MAX = 8;
+/** T-2976: the most sunk-ground quads one scene may cut (Glessner's carriage way is four).
+ *  T-4075: 16. 1871's tunnels alone hand in eight (the river tunnels' four open approaches, the
+ *  Lake Tunnel's two shafts, the Washington Street foot passage's two stair wells) and the held
+ *  interiors (interior-entry.js HELD, two) come after them, so at 8 their ground-floor cuts were
+ *  sliced off and the field still drew over the boards. */
+export const PASS_CUT_MAX = 16;
 
 /** T-2976: drop the ground inside any of the passage quads (world x, z; convex, either
  *  winding), behind one box test so the rest of the field pays a compare. */
