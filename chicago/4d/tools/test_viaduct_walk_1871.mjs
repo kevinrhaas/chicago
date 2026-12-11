@@ -118,4 +118,37 @@ const [a] = v.axis;
     assert.ok(Math.max(Math.abs(w.state.e - p.e), Math.abs(w.state.n - p.n)) > p.half - 1e-6, 'the walker is never inside a post');
   }
 }
-console.log(`viaduct walk 1871 OK — ${built.posts.length} posts solid, ${built.floors.filter((f) => f.clear_below_m > 0).length} deck strips walkable under`);
+// 3. Kevin, 2026-12-11 (North State and North Water streets): "i saw this smokestack just penerate the
+// walkway as i came over it". Every train way and switching run that passes under a viaduct clears its
+// deck's underside, the tallest stack (train-stock-1871.js LOCO.stackTop) and a margin over its rail.
+const { LOCO } = await import('../renderers/web/js/train-stock-1871.js');
+const { profileAt } = await import('../renderers/web/js/viaduct-1871.js');
+const trains = JSON.parse(fs.readFileSync(new URL('../data/transport/trains_1871.json', import.meta.url), 'utf8'));
+const STACK = Math.max(...Object.values(LOCO.stackTop)), MARGIN = 0.3, HALF_W = 1.4;
+const paths = [...Object.entries(trains.ways ?? {}).map(([id, w]) => ({ id, ...w })), ...(trains.locals ?? [])];
+let under = 0, tightest = Infinity;
+for (const v of doc.viaducts) {
+  const [a, b] = v.axis, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ue = (b[0] - a[0]) / len, un = (b[1] - a[1]) / len;
+  const deckD = v.deck_depth_m ?? 0.55;
+  for (const p of paths) {
+    for (let i = 1; i < (p.pts?.length ?? 0); i++) {
+      const [p0, p1] = [p.pts[i - 1], p.pts[i]], seg = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      for (let k = 0; k <= Math.ceil(seg / 0.5); k++) {
+        const f = seg > 0 ? Math.min(1, k * 0.5 / seg) : 0;
+        const e = p0[0] + (p1[0] - p0[0]) * f, n = p0[1] + (p1[1] - p0[1]) * f, rail = p.y[i - 1] + (p.y[i] - p.y[i - 1]) * f;
+        const s = (e - a[0]) * ue + (n - a[1]) * un, across = -(e - a[0]) * un + (n - a[1]) * ue;
+        if (Math.abs(across) > v.width_m / 2 + HALF_W || s < -HALF_W || s > len + HALF_W) continue;
+        let low = Infinity;
+        for (let d = -HALF_W; d <= HALF_W; d += 0.35) low = Math.min(low, profileAt(v.profile, Math.max(0, Math.min(len, s + d))) - deckD);
+        if (low <= ROAD + 0.05) continue;   // the deck is down at the street here: no train runs there
+        under++;
+        tightest = Math.min(tightest, low - rail - STACK);
+        assert.ok(low >= rail + STACK + MARGIN,
+          `${v.id}: ${p.id}'s track at (${e.toFixed(1)}, ${n.toFixed(1)}) passes ${(low - rail).toFixed(2)} m under its deck, short of a stack ${STACK} m tall and ${MARGIN} m to spare`);
+      }
+    }
+  }
+}
+assert.ok(under > 0, 'the North Water Street run is measured under the State Street viaduct');
+
+console.log(`viaduct walk 1871 OK — ${built.posts.length} posts solid, ${built.floors.filter((f) => f.clear_below_m > 0).length} deck strips walkable under; ${under} track samples under a deck, the tightest stack ${tightest.toFixed(2)} m under it`);

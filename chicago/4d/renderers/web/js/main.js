@@ -142,6 +142,7 @@ import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
+import { createFireRefuges } from './fire-refuges.js';
 import { createTownCrowd } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
@@ -3326,6 +3327,7 @@ async function boot() {
   ]).then(([{ createCityFire }, doc]) => {
     // T-4009: the fire rewrites the city's positions and colours; what it reads back stays.
     pinReadBacks();
+    fireState.doc = doc;   // T-4149: its refuges and goods, for the crowd's refugees
     fireState.engine = createCityFire({ doc, parent: scene3d, context: () => contextCity, buildings: () => buildings,
       tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n) });
     fireState.engine.onFire((iso) => { for (const fn of fireState.listeners) { try { fn(iso); } catch { /* its own */ } } });
@@ -4990,8 +4992,19 @@ async function boot() {
     if (daysScene === '1871' && inside) {
       const { placeTown1871, roadHeightOf } = await import('./town-1871.js');
       const roadHeight = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
+      // T-4152 (Kevin, 2026-12-11, a horse car over the Clark Street bridge): and on a river
+      // bridge its deck (walk_decks 'bridge', 4 cm over the street), where no road ribbon runs:
+      // the horse cars and their rails sat at the street's height under the planks there.
+      const bridgeDecks1871 = (api.contextCity?.decks ?? []).filter((d) => d?.kind === 'bridge' && Array.isArray(d.pts) && Number.isFinite(d.y))
+        .map((d) => { const es = d.pts.map((p) => p[0]), ns = d.pts.map((p) => p[1]);
+          return { pts: d.pts, y: d.y, e0: Math.min(...es), e1: Math.max(...es), n0: Math.min(...ns), n1: Math.max(...ns) }; });
+      const bridgeHeight1871 = (e, n) => {
+        for (const d of bridgeDecks1871) if (e >= d.e0 && e <= d.e1 && n >= d.n0 && n <= d.n1 && insideDeck(e, n, d.pts)) return d.y;
+        return null;
+      };
+      api.bridgeHeight1871 = bridgeHeight1871;
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
-      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
+      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? bridgeHeight1871(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
       // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
       // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).
@@ -5069,8 +5082,33 @@ async function boot() {
     standPlace.clear = outOfWalls.clear;
     api.standPlace = standPlace;
     const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
+    // T-4149 (the owner's 1871 walk, 2026-12-11: "during the Great Fire people idle and walk calmly"):
+    // while the fire burns, a townsperson whose home or work it has reached, or will within
+    // FIRE_AWAY_LEAD_MIN, is not at their everyday round: they are among the fleeing (fire-crowd.js
+    // draws the streets' crowd by the same map). Their catch minute is read once from the fire map.
+    const FIRE_AWAY_LEAD_MIN = 120;
+    const fireAway = String(YEAR) === '1871' ? (() => {
+      const caught = new Map();
+      let byPerson = null;
+      return (person) => {
+        const engine = fireState.engine;
+        if (!engine?.active || !Number.isFinite(engine.minute)) return false;
+        let m = caught.get(person);
+        if (m === undefined) {
+          byPerson ??= new Map((inside?.people ?? []).map((x) => [x.person, x]));
+          const x = byPerson.get(person);
+          m = Infinity;
+          if (x) {
+            const places = [x.near, ...Object.values(x.points ?? {})].filter((q) => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]));
+            for (const q of places) { const c = engine.catchAt(q[0], q[1]); if (Number.isFinite(c) && c < m) m = c; }
+          }
+          caught.set(person, m);
+        }
+        return engine.minute >= m - FIRE_AWAY_LEAD_MIN;
+      };
+    })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
-      doors, interactions, inside, spawn,
+      doors, interactions, inside, spawn, away: fireAway,
       // T-3553: a 1904 household takes turns out of its door, three at a time (prairie_people.py
       // OUT_AT_ONCE); a talk at its hour calls no fourth out of it.
       householdOut: String(YEAR) === '1904' ? 3 : Infinity,
@@ -5142,6 +5180,25 @@ async function boot() {
         },
       });
       api.fireCrowd = { get stats() { return fireCrowd?.stats ?? null; } };
+      // T-4149: the town's people, whose dresses the fire roam's staged figures wear (startFireScenes).
+      fireState.people = inside?.people ?? null;
+      // T-4149 (the owner's 1871 walk, 2026-12-11: "nobody reaches the Sands"): the grounds by the
+      // lake the people fled to, the Sands, the beach and Lincoln Park, filling from three on Monday
+      // morning (fire-refuges.js; data/fire/1871.json `refuges`), drawn by the same layer within its caps.
+      let refuges = null;
+      api.crowd.addSource({
+        outdoors: (v, within, limit) => {
+          const engine = fireState.engine, doc = fireState.doc;
+          if (!engine?.active || !Array.isArray(doc?.refuges) || !doc.refuges.length) return [];
+          refuges ??= createFireRefuges({ refuges: doc.refuges, minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [],
+            tier: () => api.crowd?.tier ?? detailLevel, isWater: (e, n) => terrain.isWater(e, n),
+            standable: (e, n) => !contextCity?.containsBuilding?.(e, n, 1.2),
+            clear: (doc.goods ?? []).flatMap((g) => (g.local_heaps ?? []).map((h) => [h[0], h[1], 1.8])),
+            after: () => api.postFire?.crowd ?? null });
+          return refuges.outdoors(v, within, limit);
+        },
+      });
+      api.fireRefuges = { get stats() { return refuges?.stats ?? null; } };
       // T-4141 (the owner's walkthrough, 2026-12-11: "downtown still had churchgoers, strollers,
       // hacks and horse cars"): the city before the fire, its streets' passers-by by the hour and the
       // day, most of them down town, each out of a door and in at another (town-crowd-1871.js). The
@@ -7774,6 +7831,22 @@ async function boot() {
     const roamDoc = fetch(new URL('fire/1871_scenes.json', resolveBases().dataBase))
       .then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const anchorOf = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
+    // T-4149 (the owner's 1871 walk, 2026-12-11: "one woman with an orange blob head"): an unnamed
+    // figure of the night's scenes stands in a body the 1904 or 1835 cast lent (a cook's, a maid's),
+    // which draws its own year's headwear (the 1904 cook's head cloth) unless it wears an 1871
+    // townsperson's dress: so each wears the dress of one of the town's own people in that body
+    // (`dress_of`, seeded by the figure), whose 1871 record leaves such pieces off
+    // (tools/town_people_1871.py). One given a coat of its own (`wear`), or a named person, keeps theirs.
+    const wearersOf = new Map();
+    for (const x of fireState.people ?? []) if (x?.asset_id && x.person) { if (!wearersOf.has(x.asset_id)) wearersOf.set(x.asset_id, []); wearersOf.get(x.asset_id).push(x.person); }
+    const dressed = (stage) => {
+      if (!stage?.cast || !wearersOf.size) return stage;
+      const cast = stage.cast.map((c) => {
+        const ws = c.dress && !c.dress_of && !c.person && c.wear === undefined ? wearersOf.get(c.dress) : null;
+        return ws?.length ? { ...c, dress_of: ws[Math.floor(scenesMod.hash01(`dress:${c.extra ?? c.name}`) * ws.length)] } : c;
+      });
+      return { ...stage, cast };
+    };
     const fs = { stage: makeStage(), stopStage, plan: null, seq: 0, since: 0, finder: null, draining: [], from: null, stops: null, stop: null,
       release() { fs.stage.release(); stopStage.release(); for (const d of fs.draining) d.release(); fs.draining = []; fs.plan = null; fs.stop = null; },
       update(dt) {
@@ -7794,17 +7867,19 @@ async function boot() {
           if (!fs.stops) void Promise.all([jauntDoc, roamDoc]).then(([doc, roam]) => { fs.stops ??= [...scenesMod.stopScenes(doc, anchorOf), ...scenesMod.roamScenes(roam)]; });
           const stop = scenesMod.stopAt(fs.stops, { visitor: at.visitor, minute: at.minute, current: fs.stop?.id ?? null });
           if ((stop?.id ?? null) !== (fs.stop?.id ?? null)) {
-            fs.stop = stop; fs.plan = null;
+            // T-4149: where the fire is on the scene's own place, its people go from it (fire-scenes.js roamStop).
+            fs.stop = stop ? scenesMod.roamStop(stop, at) : null; fs.plan = null;
             if (stop) {
-              stopStage.sync({ id: `fire-stop:${stop.id}:${++fs.seq}`, stage: stop.stage }, { arrived: true });
+              stopStage.sync({ id: `fire-stop:${stop.id}:${++fs.seq}`, stage: dressed(fs.stop.stage) }, { arrived: true });
               if (stop.caption) hud.say(stop.caption, 6000);
             } else stopStage.release();
           }
-          const only = fs.stop ? (fs.stop.teams ? 'none' : 'traffic') : null;
+          // T-4149: a scene whose people go from the fire leaves the street to the night's own groups too.
+          const only = fs.stop ? (fs.stop.teams ? 'none' : fs.stop.leaves ? null : 'traffic') : null;
           if (!scenesMod.planHolds(fs.plan, { ...at, clock: fs.stage.clock }) || (fs.plan.only ?? null) !== only) {
             fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq, only });
             if (fs.stage.active && !jumped) { fs.stage.drain(); fs.draining.push(fs.stage); fs.stage = makeStage(); }
-            if (fs.plan.stage) fs.stage.sync(fs.plan, { arrived: true }); else fs.stage.release();
+            if (fs.plan.stage) fs.stage.sync({ ...fs.plan, stage: dressed(fs.plan.stage) }, { arrived: true }); else fs.stage.release();
           }
         }
         fs.stage.update(dt);
