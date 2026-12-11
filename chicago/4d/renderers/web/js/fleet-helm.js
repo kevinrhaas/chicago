@@ -374,12 +374,13 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
           if (p.active) return 'Already at the helm';
           return null;
         },
-        steps: [{ label: 'Going aboard', seconds: 1.2, run: (t) => { if (t >= 1 && near) pilot()?.take(craftOf(near)); } }],
+        // T-3553: the step lasts while the eye goes aboard to her helm (boat-pilot.js, board-way.js)
+        steps: [{ label: 'Going aboard', run: (t) => { if (t === 0 && near) pilot()?.take(craftOf(near)); }, until: () => !pilot()?.stepping, timeout: 8 }],
       }],
       aboard: [{
         id: 'ashore', label: 'Go ashore', said: () => 'Ashore',
         refuse: () => (held ? null : 'Not aboard'),
-        steps: [{ label: 'Going ashore', seconds: 0.4, run: (t) => { if (t >= 1) pilot()?.leave(); } }],
+        steps: [{ label: 'Going ashore', run: (t) => { if (t === 0) pilot()?.leave(); }, until: () => !pilot()?.stepping, timeout: 8 }],
       }],
     },
   };
