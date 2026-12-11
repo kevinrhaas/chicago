@@ -273,14 +273,17 @@ export function dressPlan(plan, opts) {
         const w = Math.min(w0, W * 0.9), d = Math.min(d0, D * 0.9);
         if (w < w0 * 0.5) continue;
         const shelf = s.tags.some((x) => SHELF_TAGS.has(x)) && s.height_m > 1.4;
-        // T-4075: shelving is stocked at every height, eye height first, then the shelves under
-        // and over it (models.mjs instancesOf sets each row on the host's own shelf board)
-        const rows = shelf ? SHELF_ROWS_M.filter((y, k) => k === 0 || y + piece.height <= s.height_m - 0.1) : [null];
+        // T-4075: shelving is stocked at every height, a piece to the emptiest shelf (eye height
+        // first, then the shelves under and over it) (models.mjs instancesOf sets each row on the host's own shelf board)
+        const keyOf = (row) => (row === null ? s.id : `${s.id}@${row}`);
+        const rows = (shelf ? SHELF_ROWS_M.filter((y, k) => k === 0 || y + piece.height <= s.height_m - 0.1) : [null])
+          .map((row, k) => ({ row, k, used: usedOn.get(keyOf(row))?.length ?? 0 }))
+          .sort((a, b) => a.used - b.used || a.k - b.k).map((x) => x.row);   // the emptiest shelf first
         const ts = [];
         for (let t = -(W - w) / 2; t <= (W - w) / 2 + 1e-9; t += 0.1) ts.push(t);
         ts.sort((a, b) => Math.abs(a) - Math.abs(b));
         for (const row of rows) {
-          const key = row === null ? s.id : `${s.id}@${row}`;
+          const key = keyOf(row);
           const taken = [...(usedOn.get(key) ?? []), ...lampsOn(r, s)];
           const t = ts.find((t) => !taken.some(([a, b]) => t - w / 2 < b && t + w / 2 > a));
           if (t === undefined) continue;

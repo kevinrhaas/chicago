@@ -625,9 +625,12 @@ the room's floor: 0 on it, a table's top, a shelf's height, a wall piece's foot)
 (as a slot's), `footprint`, `height_m`, `on` (the slot or window it goes with), `blocks`,
 `tags`, `grade`, `basis`, `sources`, and `material` or `wants`.
 
-A shop's goods on shelving are stocked a row at a time (`SHELF_ROWS_M`: eye height first, then
-waist, the top board and near the floor, each only where the piece fits under the top), so a
-counter wall reads full rather than one strip of goods. `instancesOf` then stands each such
+A shop's goods on shelving are stocked across its rows (`SHELF_ROWS_M`: eye height, waist, the
+top board and near the floor, each only where the piece fits under the top), each piece to the
+emptiest, so a counter wall reads full rather than one strip of goods. A sales room's counters and
+shelving scale with its floor (`counter_run` and `wall_shelving`, one to four at 0.012 a square
+metre: the 1871 slice's 136 m² room has a counter and a shelving run down each side), with a
+clerk's high stool and the stock's crates and barrels (`stool`, `crates_and_barrels`). `instancesOf` then stands each such
 piece on the host's own board, the highest that `base_m` reaches and the piece fits under the
 next, so nothing floats between shelves or sinks through one.
 

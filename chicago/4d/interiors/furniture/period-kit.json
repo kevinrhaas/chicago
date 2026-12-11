@@ -171,8 +171,8 @@
     {"id": "peg_rail", "name": "Peg rail", "category": "Fittings", "description": "A rail of wall pegs, the least a lived-in room has.", "anchor": "hung", "footprint": [1.2, 0.1], "height": 0.15, "tags": ["pegs", "pine"], "basis": "reconstructed", "mount_m": 1.6, "w_range": [0.4, 1.2], "grade": "reconstructed"}
   ],
   "groups": {
-    "counter_run": [{"piece": "shop_counter", "n": 1}],
-    "wall_shelving": [{"piece": "wall_shelves", "n": 1}],
+    "counter_run": [{"piece": "shop_counter", "per_m2": 0.012, "min": 1, "max": 4}],
+    "wall_shelving": [{"piece": "wall_shelves", "per_m2": 0.012, "min": 1, "max": 4}],
     "show_case": [{"piece": "show_case", "n": 1}],
     "stove": [{"piece": "box_stove", "n": 1}],
     "crates_and_barrels": [{"piece": "barrel", "per_m2": 0.03, "min": 1, "max": 8}, {"piece": "crate", "per_m2": 0.03, "min": 1, "max": 8}],
