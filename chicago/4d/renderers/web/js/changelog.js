@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3704, ts: '2026-12-11T03:47:32.595Z', date: 'Dec 10, 2026, 9:47 PM CT', title: '1904 loads on computers with less browser memory', kind: 'fix',
+    items: [
+      'The Prairie Avenue houses let go of their source models while they are built, so loading needs less memory at its peak.',
+      'A 32-bit edition of Chrome is now recognised: the town loads lighter and the crash note says the 64-bit edition runs it.',
+    ] },
+  { v: 3703, ts: '2026-12-11T03:47:32.595Z', date: 'Dec 10, 2026, 9:47 PM CT', title: '1871 yard ground draws again; signs paint without a freeze', kind: 'fix',
+    items: [
+      'The yard ground under the 1871 streets draws again; it had been sent to the graphics card in a form it refused.',
+      'An unlit 1871 surface given the autumn colours no longer stops its shader from building.',
+      'The shop signs paint in short turns while 1871 loads, instead of holding the page for seconds.',
+    ] },
   { v: 3702, ts: '2026-12-10T23:58:43.184Z', date: 'Dec 10, 2026, 5:58 PM CT', title: '1871 shop boards read cleanly under one-storey cornices', kind: 'fix',
     items: [
       'A one-storey shop\'s name board now hangs clear of the cornice brackets, as at S. D. Haskell & Co., 23 and 25 Randolph.',

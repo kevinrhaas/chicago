@@ -1,9 +1,0 @@
-{
-  "title": "1871 yard ground draws again; signs paint without a freeze",
-  "kind": "fix",
-  "items": [
-    "The yard ground under the 1871 streets draws again; it had been sent to the graphics card in a form it refused.",
-    "An unlit 1871 surface given the autumn colours no longer stops its shader from building.",
-    "The shop signs paint in short turns while 1871 loads, instead of holding the page for seconds."
-  ]
-}
