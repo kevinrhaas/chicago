@@ -33,6 +33,18 @@
  * along the street instead, so a ring's fronts carry no seam. No geometry, no attribute, no texture
  * is added: two taps of the shared 256 px tile and some forty operations a fragment.
  *
+ * T-4144 (Kevin's 1871 walk, 2026-12-11: "no soot, staining or weathering, the glazing is flat
+ * black"): the wear is set to what ICHi-050225 and Carbutt's street views show of a front a few
+ * winters old under soft-coal smoke. Each detail front now takes its age from its own tint (its
+ * wall colour over the family's `match`, the very colour its stand-in wears), so neighbours differ
+ * and a front keeps its age across the ring's edge; the smoke darkens a masonry front more the
+ * higher it stands, its rain runs are stronger, painted brick chalks and flakes to the brick
+ * under it. `weatherParts` wears the fronts' parts sheet (cast iron, cornices, trim, canvas,
+ * boards) the same way and turns its panes into glazing: a polished surface that takes the sky
+ * and street (the scene's environment), behind it a shop's goods, a holland blind let part way
+ * down, lace or a dark room, pane by pane. The far forms' dark panes are polished too. Still no
+ * geometry and no texture: a few more operations a fragment on the same two taps.
+ *
  * Everything here is a reconstruction (L-1871-city-weathering-4025): which building is how old,
  * which roof is tin and which gravel, the blinds' colours. The photographs show the kinds; they do
  * not record these buildings.
@@ -47,6 +59,10 @@ const FRAME_SHUTTERED_COL = 6, FRAME_PLAIN_COL = 1;
 /** Share of frame fronts drawn with a plain sash and no blinds. */
 export const PLAIN_SASH_SHARE = 0.35;
 const FAMILY = { brick: 0, frame: 1, clapboard: 1, timber: 1, stone: 2, painted: 2, weathered: 3, boards: 3 };
+/** T-4144: a detail front's painted brick chalks and flakes (its own family in the front shader). */
+const FRONT_FAMILY = { ...FAMILY, painted: 4 };
+/** T-4144: the fronts' parts sheet (city_context_emit.py, 4 x 4): which cells are glazed, which are worn. */
+export const PARTS_GLASS = { shop_glass: [0, 0], shop_door: [1, 0], sash: [2, 0] };
 
 const patched = new WeakSet();
 
@@ -55,6 +71,7 @@ varying vec3 vCwP;
 varying vec3 vCwN;
 varying vec4 vCwId;
 uniform float uCwGround;
+uniform vec3 uCwMatch;
 float cwHash(vec3 q) { return fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 `;
 
@@ -70,10 +87,11 @@ function vertexBody(atlas) {
     cwW = modelMatrix * cwW;
     vCwP = cwW.xyz;
     vCwN = normalize(mat3(modelMatrix) * cwNo);
-    // the building's own seed: its tint, as the near and far tiers both carry it (bytes)
+    // the building's own seed: its tint, as the near and far tiers both carry it (bytes); a detail
+    // front's wall wears that tint times its family's match, so it divides the match back out (T-4144)
     vec3 cwC = vec3(0.5);
     #if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR)
-      cwC = clamp(vColor.rgb, 0.0, 1.0);
+      cwC = clamp(vColor.rgb / uCwMatch, 0.0, 1.0);
     #endif
     float cwSeed = cwHash(floor(cwC * 255.0 + 0.5));
     float cwRow = -1.0, cwCol = -1.0, cwRoof = 0.0;
@@ -119,6 +137,44 @@ float cwNoise(vec2 p) {
   float c = fract(sin(dot(i + vec2(0.0, 1.0), k)) * 43758.5453), d = fract(sin(dot(i + vec2(1.0, 1.0), k)) * 43758.5453);
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
+/** T-4144: what a pane shows: goods on shelves, a blind part way down, lace, or the dark room. */
+vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain) {
+  // the room behind: dark, warmer toward the floor
+  vec3 room = mix(vec3(0.012, 0.012, 0.013), vec3(0.03, 0.02, 0.013), l.y) * (0.7 + 0.6 * s2);
+  vec3 c = room;
+  if (shop > 0.5 && s1 < 0.4) {
+    // a shop window dressed with goods: shelves of bolts, boxes and jars, a show of them at the sill
+    float rows = 5.0 + floor(s2 * 3.0);
+    float ry = l.y * rows, row = floor(ry);
+    vec2 g = vec2(floor(l.x * (14.0 + 6.0 * fract(row * 0.37 + s2))), row);
+    float h = fract(sin(dot(g + s2 * 17.0, vec2(12.9898, 78.233))) * 43758.5453);
+    vec3 ware = h < 0.2 ? vec3(0.11, 0.04, 0.03) : h < 0.36 ? vec3(0.04, 0.05, 0.08) : h < 0.55 ? vec3(0.12, 0.1, 0.07)
+      : h < 0.66 ? vec3(0.05, 0.07, 0.04) : h < 0.78 ? vec3(0.16, 0.15, 0.13) : vec3(0.015);
+    // each piece stands on its shelf, some shorter than the shelf's height
+    float tall = 0.45 + 0.5 * fract(h * 7.3);
+    float piece = step(1.0 - tall, fract(ry)) * step(0.06, fract(l.x * (14.0 + 6.0 * fract(row * 0.37 + s2))));
+    float shelf = step(0.93, fract(ry));
+    float fill = step(0.22, l.y) * step(0.25, h);
+    c = mix(room, ware * (0.6 + 0.5 * l.y) * (0.8 + 0.4 * grain), fill * piece * 0.9);
+    c = mix(c, vec3(0.05, 0.035, 0.022), shelf * step(0.22, l.y));
+  } else if (s1 < 0.72) {
+    // a holland blind let part way down, its lath and pull at the foot
+    float down = 0.18 + 0.62 * s2;
+    float b = fract(s2 * 5.3 + s1 * 3.1);
+    vec3 blind = b < 0.35 ? vec3(0.3, 0.25, 0.16) : b < 0.6 ? vec3(0.07, 0.11, 0.065) : b < 0.8 ? vec3(0.34, 0.33, 0.29) : vec3(0.2, 0.13, 0.07);
+    blind *= 0.85 + 0.15 * sin(l.y * 60.0) * 0.5 + 0.1 * grain;
+    float on = 1.0 - step(down, l.y);
+    float lath = step(down - 0.025, l.y) * (1.0 - step(down + 0.005, l.y));
+    c = mix(room, blind, on);
+    c = mix(c, vec3(0.05, 0.035, 0.02), lath);
+  } else if (shop < 0.5 && s1 < 0.88) {
+    // lace at an upper window: pale panels either side, patterned
+    float side = smoothstep(0.42, 0.3, abs(l.x - 0.5)) ;
+    float lace = 0.6 + 0.4 * step(0.5, fract(l.x * 40.0 + floor(l.y * 30.0) * 0.5)) * step(0.4, fract(l.y * 30.0));
+    c = mix(vec3(0.34, 0.33, 0.3) * lace, room, side);
+  }
+  return c;
+}
 `;
 
 function fragmentBody(atlas, front) {
@@ -132,8 +188,8 @@ function fragmentBody(atlas, front) {
     vec4 cwB = texture2D(uCwGrime, cwPl * vec2(0.085, 0.085));
     vec4 cwF = texture2D(uCwGrime, cwPl * vec2(0.55, 0.55) + 0.37);
     vec4 cwS = texture2D(uCwGrime, cwPl * vec2(0.23, 0.11) + 0.71);
-    float cwSeed = ${front ? 'cwNoise(vCwP.xz * 0.075 + 3.1)' : 'vCwId.x'};
-    float cwAge = 0.3 + 0.7 * fract(cwSeed * 7.31);
+    float cwSeed = vCwId.x;
+    float cwAge = 0.2 + 0.8 * fract(cwSeed * 7.31);
     float cwFam = ${front ? 'uCwFamily' : 'vCwId.y < 3.5 ? vCwId.y : -1.0'};
     vec3 cwT = diffuseColor.rgb;
     vec3 cwTint = vec3(1.0);
@@ -191,17 +247,93 @@ function fragmentBody(atlas, front) {
           * (0.3 + 0.7 * cwAge) * (0.45 + 0.55 * (1.0 - smoothstep(0.5, 4.0, cwH)));
         cwC = mix(cwC, cwC * vec3(0.74, 0.7, 0.63) * (0.9 + 0.2 * cwF.g), cwWear * 0.55);
         cwC *= 1.0 - 0.2 * cwAge * smoothstep(0.5, 0.9, cwS.b);
-      } else if (cwFam > -0.5 && cwFam < 2.5) {
-        // masonry: soft-coal smoke and its runs down the face
-        cwC *= 1.0 - 0.14 * cwAge;
-        cwC *= 1.0 - 0.26 * cwAge * smoothstep(0.5, 0.9, cwS.b);
+      } else if (cwFam > -0.5 && cwFam < 2.5 || cwFam > 3.5) {
+        // masonry: soft-coal smoke, heavier the higher the wall stands (T-4144), and its runs down the face
+        float cwSoot = cwAge * (0.14 + 0.2 * smoothstep(3.0, 16.0, cwH)) * (0.7 + 0.6 * cwB.g);
+        if (cwFam > 1.5) cwC = mix(cwC, cwC * vec3(0.84, 0.8, 0.72), 0.55 * cwAge); // pale stone yellows and greys
+        if (cwFam > 3.5) {
+          // painted brick: the paint chalks, and flakes where the weather beats, the red brick showing
+          float cwFlake = smoothstep(0.7 - 0.12 * cwAge, 0.76 - 0.12 * cwAge, cwF.r * 0.5 + cwS.a * 0.3 + cwB.r * 0.2);
+          cwC = mix(cwC, vec3(cwLumC) * 1.04, 0.25 * cwAge);
+          cwC = mix(cwC, vec3(0.3, 0.13, 0.08) * (0.8 + 0.4 * cwF.g), cwFlake * (0.3 + 0.6 * cwAge));
+        }
+        cwC *= 1.0 - cwSoot;
+        cwC *= 1.0 - 0.42 * cwAge * smoothstep(0.45, 0.85, cwS.b);
+        cwC *= 1.0 - 0.18 * cwAge * smoothstep(0.6, 0.95, cwF.b);
       } else {
         cwC *= 1.0 - 0.12 * cwAge * smoothstep(0.55, 0.9, cwS.b);
       }
       // the street's mud, splashed up the lowest metre
       float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.5 + 0.35 * cwAge);
       cwC = mix(cwC, cwC * vec3(0.56, 0.5, 0.42), cwMud);
+      ${atlas ? `
+      // T-4144: a dark pane of the kit's windows is glass, polished to take the sky
+      if (vCwId.y < 3.5 || (vCwId.y > 4.5 && vCwId.y < 6.5)) {
+        vec3 cwTx = cwT / cwTint;
+        cwGlass = (1.0 - smoothstep(0.035, 0.06, dot(cwTx, vec3(0.2126, 0.7152, 0.0722)))) * step(cwTx.r, cwTx.b * 1.15);
+        #ifdef USE_MAP
+          // the shop window bay's plate glass (the sheet's fourth column, its four facade rows) is furnished
+          vec2 cwA = fract(vMapUv) * 8.0, cwAl = fract(cwA);
+          if (floor(cwA.x) > 2.5 && floor(cwA.x) < 3.5 && cwA.y < 4.0 && cwGlass > 0.0) {
+            vec2 cwPaneL = vec2((cwAl.x - 0.1) / 0.8, clamp((cwAl.y - 0.2) / 0.6, 0.0, 1.0));
+            vec3 cwIn = cwPaneContent(cwPaneL, fract(cwSeed * 3.71) * 0.72, fract(cwSeed * 11.3), 1.0, cwF.g);
+            cwT = mix(cwT, cwIn * cwTint * 2.0, cwGlass);
+            cwC = mix(cwC, cwIn * cwTint * 2.0, cwGlass);
+          }
+        #endif
+      }` : ''}
       diffuseColor.rgb = mix(cwT, cwC, cwWall);
+    }
+  }`;
+}
+
+/** T-4144: the fronts' parts sheet: its panes glazed and furnished, the rest worn as the walls are. */
+function partsBody() {
+  return `
+  {
+    vec3 cwN = normalize(vCwN);
+    float cwUp = abs(cwN.y);
+    vec2 cwPl = cwUp > 0.7 ? vCwP.xz : vec2(abs(cwN.x) > abs(cwN.z) ? vCwP.z : vCwP.x, vCwP.y);
+    vec4 cwB = texture2D(uCwGrime, cwPl * vec2(0.085, 0.085));
+    vec4 cwF = texture2D(uCwGrime, cwPl * vec2(0.55, 0.55) + 0.37);
+    vec4 cwS = texture2D(uCwGrime, cwPl * vec2(0.23, 0.11) + 0.71);
+    float cwH = vCwP.y - uCwGround;
+    vec2 cwCell = vec2(-1.0);
+    vec2 cwL = vec2(0.0);
+    #ifdef USE_MAP
+      cwCell = floor(vMapUv * 4.0);
+      cwL = fract(vMapUv * 4.0);
+    #endif
+    vec3 cwT = diffuseColor.rgb;
+    vec3 cwK = vec3(1.0);
+    #if defined(USE_COLOR)
+      cwK = max(vColor.rgb, vec3(0.002));
+    #endif
+    float cwAge = 0.25 + 0.75 * cwNoise(vCwP.xz * 0.11 + 7.3);
+    if (cwCell.y < 0.5 && cwCell.x < 2.5) {
+      // glazing: a pane's own two seeds ride its vertex colour's green and blue over its red (the
+      // red is the front's char, city-fire.js, which scales all three alike)
+      float cwChar = cwK.r;
+      vec3 cwTx = cwT / cwK;
+      float cwLum = dot(cwTx, vec3(0.2126, 0.7152, 0.0722));
+      float cwPane = (1.0 - smoothstep(0.06, 0.1, cwLum)) * step(cwTx.r, cwTx.b * 1.1);
+      float s1 = clamp((cwK.g / cwChar - 0.5) * 2.0, 0.0, 1.0), s2 = clamp((cwK.b / cwChar - 0.5) * 2.0, 0.0, 1.0);
+      vec3 c = cwPaneContent(cwL, s1, s2, step(cwCell.x, 0.5), cwF.g);
+      cwGlass = cwPane;
+      diffuseColor.rgb = mix(cwTx * cwChar, c * cwChar * 2.1, cwPane);
+    } else if (cwCell.y > 0.5 && cwCell.y < 1.5 && cwCell.x < 2.5 || cwCell.y > 2.5 && cwCell.y < 3.5 && cwCell.x < 1.5) {
+      // iron, cornice and trim, canvas and boards: grime, soot higher up, rain runs, the street's mud
+      float cwWall = 1.0 - smoothstep(0.45, 0.7, cwUp);
+      vec3 c = cwT;
+      float canvas = step(2.5, cwCell.y) * step(cwCell.x, 0.5);
+      c *= 1.0 + (cwB.r - 0.5) * 0.35 * cwAge;
+      c *= 1.0 - cwAge * (0.1 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.7 + 0.6 * cwB.g) * (1.0 - 0.5 * canvas);
+      c *= 1.0 - 0.36 * cwAge * smoothstep(0.45, 0.85, cwS.b) * cwWall;
+      // a season's sun and soot on the duck: stains and a darker hem
+      c = mix(c, c * vec3(0.8, 0.74, 0.62), canvas * cwAge * (0.35 * smoothstep(0.4, 0.8, cwF.r) + 0.25 * cwS.a));
+      float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.5 + 0.35 * cwAge);
+      c = mix(c, c * vec3(0.56, 0.5, 0.42), cwMud);
+      diffuseColor.rgb = c;
     }
   }`;
 }
@@ -212,27 +344,37 @@ function fragmentBody(atlas, front) {
  * colour; otherwise a detail front's wall of `family` (brick, stone, clapboard, painted), seeded by
  * place. `groundY` is the city's ground height (data/context/1871.json surface_heights_m.ground).
  */
-export function weatherCity(material, { atlas = true, family = null, groundY = 3.2 } = {}) {
+export function weatherCity(material, { atlas = true, family = null, groundY = 3.2, match: match3 = null, parts = false } = {}) {
   if (!material || patched.has(material)) return material;
   patched.add(material);
-  const front = !atlas;
+  const front = !atlas && !parts;
   const prior = material.onBeforeCompile;
   const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')
     ? String(material.customProgramCacheKey()) : (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile ? String(prior) : '');
   const grime = { value: grimeTexture() }, ground = { value: groundY }, fam = { value: FAMILY[family] ?? -1 };
+  const match = { value: new THREE.Vector3(...(front && match3 ? match3 : [1, 1, 1])) };
+  if (front) fam.value = FRONT_FAMILY[family] ?? -1;
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior.call(material, shader, renderer);
     if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
-    shader.uniforms.uCwGrime = grime; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam;
+    shader.uniforms.uCwGrime = grime; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam; shader.uniforms.uCwMatch = match;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${VERT}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${vertexBody(atlas)}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${FRAG}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>${fragmentBody(atlas, front)}`);
+      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;${parts ? partsBody() : fragmentBody(atlas, front)}`)
+      // T-4144: glass is polished: it takes the environment's sky and street at a glancing look
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.06, cwGlass);');
   };
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4025:${atlas ? 'atlas' : `front:${family}`}`;
-  material.userData.cityWeather = atlas ? 'atlas' : `front:${family}`;
+  const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4144:${kind}`;
+  material.userData.cityWeather = kind;
   material.needsUpdate = true;
   return material;
+}
+
+/** T-4144: weather the detail fronts' parts sheet (fronts_parts): glazing furnished and polished, the rest worn. */
+export function weatherParts(material, { groundY = 3.2 } = {}) {
+  return weatherCity(material, { atlas: false, parts: true, groundY });
 }

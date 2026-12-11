@@ -94374,8 +94374,8 @@
       ]
     },
     {
-      "id": "L-1871-street-dirt-4138",
-      "title": "The 1871 dirt streets as dry packed earth with hoof marks and iron-tyre ruts; the rail yards as cinders with ballast, coal and ties",
+      "id": "L-1871-fronts-variety-4144",
+      "title": "The 1871 downtown's generic shop fronts drawn each to its own template, weathered, glazed and furnished, with boards on the walk and on the awning frames",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -94384,32 +94384,33 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-11 (his 1871 walk): Dearborn, LaSalle, Van Buren and the rail yards \"read as modern grey asphalt with car-tyre ruts\", and should read as packed earth, mud and cinders. the walkthrough's street surfaces 1871 code paints the dirt street (1871 dirt) as ochre packed earth, dusty after the dry October of 1871, with hoof-churned centres in each lane, droppings, dried puddle stains, pale dust at the kerbs, and bundles of narrow iron-tyre grooves on a 1.52 m track (no broad pair of car-tyre ruts); its photographed grit is lighter (0.5, was 0.85). the walkthrough's landmarks code gives the 1871 cinder grounds a warm black-brown with ballast flecks, spilled coal, puddle stains that shine, and a tie thrown down here and there; the made land of the Illinois Central's depot grounds takes the same litter more thinly and a warmer colour; the muddy fray at the grounds' edges is browner. The Nicholson block and stone-flag streets are unchanged."
+          "text": "the owner, 2026-12-11 (his 1871 walk): the downtown fronts were \"one clean repeated template with slab awnings and dead black windows\"; weather and vary them toward the Dearborn Street look of the Chicago History Museum's photograph ICHi-050225, without new unique geometry (the downtown is held to its phone memory and light triangle ceilings)."
         },
         {
           "label": "Not invented",
-          "text": "which streets are earth, wood block or stone is the paving layer's (the streets model), unchanged here; that the summer and early autumn of 1871 were very dry, as earlier work records. The look aimed at is the Chicago History Museum's \"Dearborn street looking north from Madison, before fire\" (ICHi-050225), read by eye and not measured."
+          "text": "what the photograph's record describes ('Dearborn street looking north from Madison - before fire - storefronts and…): deep awnings with scalloped edges over the storefronts and over first-floor windows, name boards and painted wall names, boards on the walk and on the awning frames. The fronts' families, heads, cornices and storeys are those of `“The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures”`."
         },
         {
           "label": "What is reconstructed",
-          "text": "every colour, the density of hoof marks, droppings and ruts, the wheel track and groove widths, the ballast, coal and tie patterns and their sizes; none is measured from a photograph."
+          "text": "every front's draw: its window heads (from its family's own), round-headed top storey (one in four), heavy cornice (one in four), window width (full, 86% or 74%) and trim paint (its own, brown, slate grey or buff), taken from its id and redrawn when the front beside it on the same face would match (the light row draws no dearer head than its family's own, and no added top storey or cornice); a pictured building and a street profile's own heads, pairing and cornice are kept. The weathering's measures (age per front, soot rising with height, rain runs, a painted brick front chalking and flaking to its brick), the glazing's polish and what stands behind a pane (shelves of goods, a holland blind part way down, lace at an upper window, the dark room) by a seed per pane; the awnings' sag (0.05 to 0.1 m), the rolled awning's roll; a lettered board on the front rail of one let-down awning on about half the shops, an A-board on the walk with the shop's trade and number on about half; the far awnings' scalloped valance. None of the boards' wording is attested for its front: it is the front's directory firm or trade (`“The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures”`, `“The 1871 generic city weathered building by building: walls, roofs, blinds, neighbours' paint, the far shops' boards and awnings, the docks' goods and the made land”`)."
         },
         {
           "label": "How to resolve",
-          "text": "a dated photograph of an 1871 Chicago dirt street or rail yard at street level, in colour or with a known tone, would set the earth's and the cinders' colour and the ruts' depth."
+          "text": "a copy of ICHi-050225 or another 1871 Dearborn, State or Washington Street view at a resolution that reads the boards and the windows would set the boards' wording and number, the goods shown and the awnings' share rolled up block by block."
         },
         {
           "label": "Review",
-          "text": "stand at Dearborn and Madison (e 700, n -560), LaSalle and Washington (e 449, n -470), on Van Buren (e 700, n -1100), in the North-Western yard (e 122, n 136; e 160, n 118) and at the Great Central (e 1130, n -125) on Sunday 1871-10-08 at 16:00."
+          "text": "`api.contextCity.census.detail` (`templates`, `repeatedTemplates` 0, `rolled`, `walkBoards`, `frameBoards`); walk Dearborn south from Madison and State north from Washington at 16:00 on 8 October 1871."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4138)."
+          "text": "2026-12-11 (T-4144)."
         }
       ],
       "work_refs": [
-        "T-4138",
-        "T-4117"
+        "T-4144",
+        "T-4009",
+        "T-4010"
       ]
     },
     {
