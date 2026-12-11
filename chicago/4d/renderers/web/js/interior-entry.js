@@ -503,9 +503,17 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // T-4075: the lamps of the rooms in view (two draws at most)
       const lamps = x.lampFix ? x.lampFix.show(x.view.rooms) : 0;
       drawn += lamps;
+      // T-4075: the sun's patches on the levels in view, and each street door's leaf and mask, are
+      // draws of the interior's too (the phone's ceiling counts them), so the furniture leaves room
+      const levels = new Set();
+      for (const i of x.view.rooms) { const r = x.res.plan.rooms[i]; if (r) levels.add(r.level); }
+      x.sunLevels = levels;
+      const sun = x.light?.draw?.lit ? x.light.draw.showSun(x.view.rooms.size > 0, levels) : 0;
+      const doors = 2 * (x.doors?.size ?? 0);
+      drawn += sun + doors;
       // T-4116: the furniture of the rooms in view, within what the rooms leave of the interior's draws
       if (x.furniture) {
-        const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], FD.DRAWS_INSIDE - rooms - lamps);
+        const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], FD.DRAWS_INSIDE - rooms - lamps - sun - doors);
         drawn += made;
         census.furnitureMax = Math.max(census.furnitureMax, made);
         census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
@@ -617,7 +625,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         census.light.relights++;
         census.light.gpuBytes = Math.max(census.light.gpuBytes, L.draw.bytes);
       }
-      if (L.draw.lit) L.draw.showSun(!!x.view && (x.view.rooms?.size ?? 0) > 0);
+      if (L.draw.lit) L.draw.showSun(!!x.view && (x.view.rooms?.size ?? 0) > 0, x.sunLevels ?? null);
     }
     const t1 = now();
     census.light.sliceMsMax = Math.max(census.light.sliceMsMax, t1 - t0);

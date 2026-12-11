@@ -169,7 +169,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   };
   const own = new Map();          // batch -> { street (its material before), lit }
   const sunMeshes = [], staged = [];
-  let grid = null, refl = null, lit = false, sunShown = true;
+  let grid = null, refl = null, lit = false, sunShown = true, sunLevels = null;
 
   function litMaterial(base, sun) {
     const m = base.clone();
@@ -272,15 +272,21 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     commitSun() {
       for (const m of sunMeshes) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
       sunMeshes.length = 0;
-      for (const m of staged) { m.visible = sunShown; sunMeshes.push(m); }
+      for (const m of staged) { m.visible = sunShown && (!sunLevels || sunLevels.has(m.userData.interiorSun.level)); sunMeshes.push(m); }
       staged.length = 0;
       return sunMeshes.length;
     },
     /** T-4097: the fire in the building: its light in the rooms (rgb irradiance) and how charred they are (0..1). */
     setFire(rgb, char) { uniforms.uIPFire.value.fromArray(rgb); uniforms.uIPChar.value = Math.max(0, Math.min(1, char)); },
     get fire() { return { rgb: uniforms.uIPFire.value.toArray(), char: uniforms.uIPChar.value }; },
-    /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut). */
-    showSun(visible) { sunShown = visible; for (const m of sunMeshes) m.visible = visible; },
+    /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut),
+     * only on `levels` where given (T-4075: a patch is a draw). Answers how many are shown. */
+    showSun(visible, levels = null) {
+      sunShown = visible; sunLevels = levels;
+      let n = 0;
+      for (const m of sunMeshes) { m.visible = visible && (!levels || levels.has(m.userData.interiorSun.level)); if (m.visible) n++; }
+      return n;
+    },
     dispose() {
       for (const m of [...sunMeshes, ...staged]) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
       sunMeshes.length = 0; staged.length = 0;
