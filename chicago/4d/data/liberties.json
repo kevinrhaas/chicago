@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1436,
+  "count": 1437,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94374,8 +94374,8 @@
       ]
     },
     {
-      "id": "L-1871-fire-look-4148",
-      "title": "The Great Fire's flames in layers, its smoke in leaning columns, and the burning district one front from the air",
+      "id": "L-1871-street-crowd-4141",
+      "title": "1871's Sunday afternoon crowd on the downtown walks",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -94384,31 +94384,70 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the 1871 walkthrough of 2026-12-11 found the fire's flames flat cards on walls and roofs, its smoke round soft discs, and the South Side from 120 m over the Court House at 02:30 a scatter of small fires. The acceptance: flames layered so no flat card edge shows from any side, rising from windows, roofs and the gaps between buildings and lighting what is round them; smoke a continuous dense column leaning with the south-west wind; from the air at 01:30-03:00 one fire front with burnt ground behind it. the walkthrough's fort fire code draws each 1871 flame as two or three crossed, offset sheets turned to the eye (one on a phone's Light detail is two), each its own fire, their feet rounded and their tops and sides fading before the card's edge, with an orange wash on the wall behind it near the eye (Balanced and Full); the 1812 fort's fire is unchanged. the walkthrough's city fire code adds flames at two corners of each frame building alight, in the gaps between them; from above, the near windows give their share of the flames to the blocks alight beyond, which are drawn by their biggest buildings rather than one flame a cell. the walkthrough's fire front code draws one column of smoke over each fire, a ribbon turned to the eye with billows rising through it, dark off the flames and lit orange from below, leaning down the wind (columns over a whole district a few hundred metres high), and the burnt ground: a ragged soot-black lot under each burnt or burning building, its embers glowing while they last, and under a building still burning a bed of fire seen from the air, faded out as the eye comes within about 420 m (gone inside 150 m). The round puffs stay only over fires within about 45-165 m of the eye, as the column's first billows off the roof."
+          "text": "the owner's walkthrough, 2026-12-11: at four on Sunday 8 October a fixed camera on State Street saw *\"one or two people over four seconds\"*, and Dearborn, Randolph and Madison the same; *\"a Sunday is quieter than a weekday, but downtown still had churchgoers, strollers, hacks and horse cars\"*. The carded townspeople keep their own days (the walkthrough's human days code), and their Sunday strolls stay near their homes, so the business streets stood empty. the walkthrough's town crowd 1871 code adds the town's street crowd: on every street of the 1871 plan, people walk a stretch of 120 to 300 m one way on the walk on their right, out of a door and in at another (the stretch's ends lie inside the building line), each wearing the dress and looks of one of the scene's carded townspeople, at a stroll or an errand's pace."
         },
         {
-          "label": "Not invented",
-          "text": "the gale \"from a southwesterly direction\" (Andreas vol. 2 p. 727; the 1871 fire data wind), which every column leans down; where and when each building burns, chars and falls (the fire map, the walkthrough's fire map code, unchanged)."
+          "label": "What is attested",
+          "text": "that the city was at large on the Sunday afternoon and evening before the fire (the accounts of the night begin with people out); the streets, their walks and the buildings are the scene's own."
         },
         {
           "label": "What is reconstructed",
-          "text": "every flame's shape, layering and colour; the gap flames' places; how high, wide, dark and far down the wind each column goes; the burnt ground's black, ash and embers, and the bed of fire's brightness and reach past a lot's edge."
+          "text": "how many are out at each hour (the table `SUNDAY` in the module: a church-time lull at about eleven, the afternoon walk from three to six, fewer by night; `WEEKDAY` for other days); that downtown (the business district between the river and Harrison Street, State Street to the lake) is thickest and the outer streets about a fifth as thick; the stretches, the paces, which walk, and whose dress each wears; that each detail shows fewer (four in five on balanced, three in five on light), never none. No person of the crowd is named or carded: each is an anonymous figure in a townsperson's dress. Nobody's stretch lies within 2.6 m of a running railway track's centre line: a stretch that would cross one stops short and goes in at the building there (the walkers' days keep off the tracks the same way, the walkthrough's main code `onRail`), and a figure about to step into a moving car or engine waits for it to pass (the walkthrough's humans code `keepOff`, the walkthrough's crowd code `setSolid`)."
         },
         {
           "label": "How to resolve",
-          "text": "nothing in the sources gives a column's height or a flame's shape; a photograph or drawing made during the fire would set the columns' look."
+          "text": "a count or description of the downtown streets on an 1871 Sunday afternoon (a diary, a newspaper's Sunday notes, a photograph of State or Clark Street with its walks) would set the hour table and the district's share."
         },
         {
           "label": "Review",
-          "text": "the fire roam at the Tribune (e 683, n -498, 04:30), 120 m over the Court House (e 580, n -408, bearing 317, pitch -15, 01:30, 02:30 and 03:00), Parmelee's stables (00:30), the O'Leary barn (21:45) and the water works (03:30), each at Full and at Light on a 390x780 phone; node the qa city fire 1871 tool."
+          "text": "node the town crowd 1871 test; at 16:00 on 1871-10-08, stand on State Street at e 835, n -440 and look north."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4148)."
+          "text": "2026-12-11 (T-4141)."
         }
       ],
       "work_refs": [
-        "T-4148"
+        "T-4141"
+      ]
+    },
+    {
+      "id": "L-1871-hacks-4141",
+      "title": "Hacks and private carriages driving downtown on the Sunday afternoon",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's walkthrough, 2026-12-11: downtown at four on the Sunday was *\"nearly empty of people, horses and carriages\"*, and the acceptance asks for *\"carriages, hacks and horse cars moving\"*. the lay horse railways 1871 tool lays three rounds (the horse railways 1871 data `hacks.runs`), each a closed round of downtown streets driven on the right: hacks round the Court House square by Clark, Lake, State and Madison Streets; hacks by Wabash Avenue, Randolph, Dearborn and Monroe Streets; and private carriages out on the Sunday drive by Washington Street, Michigan Avenue along the lake, Adams and LaSalle Streets. Six work each round. the walkthrough's horse railway 1871 code drives them as it drives Parmelee's omnibuses (round and round, standing a while at two places on the round), draws each as a closed carriage on four wheels (smaller before), a door with a drop light between quarter lights in each side, a low curved roof, a coach box over a boot before the body with the driver on it and a pair of horses, and builds up to six near the eye (three on a phone) besides the horse cars. A hack or carriage waits for any car, omnibus or carriage standing in its way. Hacks and carriages are not boarded."
+        },
+        {
+          "label": "What is attested",
+          "text": "the Sherman House stereograph (John Carbutt, Stereographs of Chicago No. 52, LOC LC-DIG-stereo-1s12371, John Carbutt, '52.—Sherman House, cor) shows a rank of closed hacks standing for hire in Clark Street along the Court House square's fence (drawn standing since, the placements data hack stand clark court house_*). The streets are the scene's own."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that hacks plied these blocks and carriages drove out by Michigan Avenue on this Sunday; the three rounds, six on each, where each stands and for how long (40 s), the pace (a jog trot, about 2.4 m/s); the carriage's form and size (a coupe or clarence of the 1860s in general, not a drawing of a Chicago hack); the paint (a near-black body over a dark brown panel for the hacks, a dark blue body over a claret panel for the private carriages), since no source read gives either; the drivers, anonymous figures in a working man's dress; the pair."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the city's 1871 hack ordinance or licence returns (stands, numbers), a description or photograph of a Chicago hack or of the Sunday drive on Michigan Avenue, would set the rounds, the numbers and the carriage's form."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay horse railways 1871 tool --check; node the horse railway 1871 test; at 16:00 on 1871-10-08, stand on Clark Street at e 590, n -470 and look south."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4141)."
+        }
+      ],
+      "work_refs": [
+        "T-4141",
+        "T-3688"
       ]
     },
     {
