@@ -283,5 +283,8 @@
   ],
   "research_note": "FRANCIS YOTT'S LIVERY STABLE, STATE STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). Francis Yott's Livery Stable: livery, boarding and sale stable. No. 180 State Street. Read in: Edwards' Official Business Directory, 'Livery, Boarding and Sale Stables' (printed pp. 1044-1045; djvu.txt lines 275132-275185); the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/yott_stable_1871__stable_1871.light.glb"
+  }
 }

@@ -18,6 +18,13 @@ stay ONE closed solid with the hip and every cut is the union's:
 The pediment's horizontal and raking cornices are K10's dormer face (k10_frontage._dormer),
 laid as on any K10-dressed dormer. Every number a piece is cut to is the record's or is
 named here, and docs/LIBERTIES.md L-k01-1619-hamline-wall-gable-2428 says which.
+
+T-3783: 217 East Twentieth's front gable over its corner oriel, off a 2009 and a 2022 photograph:
+a face in the house's face brick (`face_fabric: face_brick`, face_in_brick), copper verge boards
+(`rake_fabric: copper`, on a hip roof only), a copper finial (`finial.fabric`), no pinnacles at
+its feet (`pinnacles` left out), brick rings over its lights (`voussoirs.fabric`), and its lights
+standing up in the pediment inside the rakes (`lights_in_pediment`, round heads allowed) under a
+sunk panel raised clear of them (`panel.base_m`). L-k01-217-e20th-3781 says which numbers are read.
 """
 
 from __future__ import annotations
@@ -64,7 +71,7 @@ def head(d, k6):
     v = _variant(d, k6)
     sw, sh = d["sash"]["width_m"], d["sash"]["height_m"]
     ros = k6.load()["arch"]["segmental"]["working_rise_over_span"]
-    rise = sw * ros if v["head"] == "segmental" else 0.0
+    rise = sw * ros if v["head"] == "segmental" else sw / 2 if v["head"] == "round" else 0.0   # T-3783: round
     return k6.Head(v["head"], -sw / 2, sw / 2, sh - rise, ros)
 
 
@@ -99,18 +106,33 @@ def cutters(a, k5, P, xf, ys, zc) -> list:
         rec = [(c - q[0], sill + q[1]) for q in hole]
         out.append(k5.extrude(rec, xf - rev, xf + 0.05, P, "reveal", "window", "reveal"))
     g = a.dormer_geom
+    if d["wall_gable"].get("face_fabric") == "face_brick":
+        face_in_brick(a)
+    if d["wall_gable"].get("rake_fabric") == "copper":
+        # T-3783: the verge boards up both rakes in sheet copper, the oriel's own metal (a
+        # hip's only verges are a gabled dormer's, so the record is held to a hip roof)
+        a.SHELL = dict(a.SHELL, verge="bay_copper")
     if "arch" in d["wall_gable"]:
         return out + arch_cutters(a, k5, P, xf, zc)
     pd, pa = pediment(d, g), d["wall_gable"]["panel"]
     m = pa["inset_m"]
-    y0, y1 = pd["foot"] + m, pd["inner"] - m * pd["cq"]
+    y0, y1 = (ys + pa["base_m"]) if "base_m" in pa else pd["foot"] + m, pd["inner"] - m * pd["cq"]
     hw = (y1 - y0) / g["dt"]
     if hw < 0.2:
         raise ValueError("the pediment's panel is narrower than its margins leave room for")
-    tri = [(zc + hw, y0), (zc - hw, y0), (zc, y1)]
+    tri = [(zc + hw, y0), (zc - hw, y0), (zc, y1)]   # (T-3783: from `base_m` over the face's foot)
     out.append(k5.extrude(tri, xf - pa["depth_m"], xf + 0.05, P, "dormer_face", "dormer_face", "hidden"))
     a.wall_gable = {"panel_m": [round(y0, 4), round(y1, 4), round(2 * hw, 4)]}
     return out
+
+
+def face_in_brick(a):
+    """T-3783: a wall gable laid in the house's face brick (217 East Twentieth's, red brick
+    carried up from the wall head between copper rakes in both 2009 photographs): the union's
+    dormer face and the lights' reveals bind to the street front's brick slot, as a shaped
+    gable's parapet does (T-3093), instead of the dormer's limestone. Bound on this house
+    only: the role table is copied onto the house, never edited on the class."""
+    a.SHELL = dict(a.SHELL, dormer_face=a.front_brick, reveal=a.front_brick)
 
 
 def arch(d, g) -> dict:
@@ -312,7 +334,7 @@ def dress(a, roof_seed):
     sw, sh, sill = d["sash"]["width_m"], d["sash"]["height_m"], d["sash"]["sill_m"]
     vs = wg.get("voussoirs")     # T-2917: under a great arch the lights stand between colonnettes
     top = sill + hd.apex() + (vs["ring_m"] if vs else 0.0)
-    if g["ys"] + top > pediment(d, g)["cornice_low"] - 0.02:
+    if not wg.get("lights_in_pediment") and g["ys"] + top > pediment(d, g)["cornice_low"] - 0.02:
         raise ValueError("the wall gable's voussoirs run into its cornice")
     roles = {r: ("limestone_trim" if m == "stone" else (m or "dormer_stone")) for r, m in a.K06_ROLES.items()}
     for at in ats:
@@ -334,20 +356,31 @@ def dress(a, roof_seed):
                             "proud_m": vs["proud_m"], "rise_m": round(hd.rise, 4)},
                            {"crown": k._add(O, k._add(k._mul(R, s), k._mul(k.Y, sill + hd.apex())))})
         L, Rr = s - sw / 2 - vs["side_m"], s + sw / 2 + vs["side_m"]
-        if hd.kind == "segmental":
+        if hd.kind in ("segmental", "round"):     # T-3783: a round head's ring springs level
             cx, cy, r = s, sill + hd.cy, hd.R
             a0 = math.atan2(sill + hd.spring - cy, sw / 2)
             stones = _wedges(cx, cy, r, a0, math.pi - a0, L, Rr, top)
         else:
             stones = [[(L, sill + hd.spring), (Rr, sill + hd.spring), (Rr, top), (L, top)]]
+        vmat = a.front_brick if vs.get("fabric") == "face_brick" else "limestone_trim"
         for poly in stones:
-            _prism(a, "limestone_trim", frame, k._inset(poly, [JOINT_M] * len(poly)), 0.0, vs["proud_m"], vseed, conf)
+            _prism(a, vmat, frame, k._inset(poly, [JOINT_M] * len(poly)), 0.0, vs["proud_m"], vseed, conf)
     if "arch" in wg:
         _arch_dress(a, frame, O, conf)
     # the pinnacles: square shafts either side of the face's foot, from under the wall
     # head (through the eave) past the face's eave, a cap and a pyramid over each (T-3064:
     # or, under a block, only to a band below the eave, the block taking the eave's end)
-    pn = wg["pinnacles"]
+    pn = wg.get("pinnacles")     # T-3783: absent where the gable stands without them
+    if pn:
+        _pinnacles(a, d, g, pn, wd, O, R, N, conf)
+    _finial(a, wg, g, O, R, N, zc, conf)
+
+
+def _pinnacles(a, d, g, pn, wd, O, R, N, conf):
+    """The pinnacles: square shafts either side of the face's foot (T-2428), or under a
+    block (T-3064), or engaged with the rake's end (T-2937)."""
+    k = _k01()
+    af = _af()
     hw = pn["shaft_m"] / 2
     heads = pn.get("heads")
     pd = pediment(d, g) if pn.get("engage") or heads else None
@@ -421,13 +454,19 @@ def dress(a, roof_seed):
             for (ya, yb_, hb) in ((yf, yf + BLOCK_PLINTH_M, bw), (yf + BLOCK_PLINTH_M, yt - BLOCK_CORNICE_M, bw - 0.04),
                                   (yt - BLOCK_CORNICE_M, yt, bw + 0.03)):
                 af._box(a, "limestone_trim", Fr, sc - hb, sc + hb, ya, yb_, -hb, hb, pseed, conf)
-    # the finial: a turned stone on the ridge over the pediment's apex, let into it
+
+
+def _finial(a, wg, g, O, R, N, zc, conf):
+    """The finial: a turned stone on the ridge over the pediment's apex, let into it (T-3783:
+    or turned in sheet copper, the bay's copper slot, where the record says so)."""
+    af = _af()
     fn = wg["finial"]
+    mat = "bay_copper" if fn.get("fabric") == "copper" else "limestone_trim"
     ya = g["ridge"] - FINIAL_SINK_M
     fseed = a.instance("k01.roof.gable_finial", "roof", {"height_m": fn["height_m"], "radius_m": fn["radius_m"]},
                        {"foot": (O[0], round(ya, 4), zc)})
     Fr = ((O[0], 0.0, zc), R, N)
     rr, hgt = fn["radius_m"], fn["height_m"]
-    af._frustum(a, "limestone_trim", Fr, 0.0, 0.0, ya, ya + 0.35 * hgt, rr * 0.7, rr, fseed, conf)
-    af._frustum(a, "limestone_trim", Fr, 0.0, 0.0, ya + 0.35 * hgt, ya + 0.55 * hgt, rr, rr * 0.45, fseed, conf)
-    af._frustum(a, "limestone_trim", Fr, 0.0, 0.0, ya + 0.55 * hgt, ya + hgt, rr * 0.45, 0.004, fseed, conf)
+    af._frustum(a, mat, Fr, 0.0, 0.0, ya, ya + 0.35 * hgt, rr * 0.7, rr, fseed, conf)
+    af._frustum(a, mat, Fr, 0.0, 0.0, ya + 0.35 * hgt, ya + 0.55 * hgt, rr, rr * 0.45, fseed, conf)
+    af._frustum(a, mat, Fr, 0.0, 0.0, ya + 0.55 * hgt, ya + hgt, rr * 0.45, 0.004, fseed, conf)

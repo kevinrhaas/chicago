@@ -26,6 +26,16 @@ export const jobsState = { mode: 'not started', reason: '', workers: 0,
   ran: { worker: 0, sync: 0 }, failed: [] };
 
 let pool = null;
+/**
+ * T-4132 (Bill Tyre's PC, 2026-12-10): how many workers the pool may start, set by main.js
+ * before the first job on a memory-saving device. Each worker is a whole script engine of
+ * its own inside the tab, so a tab with little room (a 32-bit browser's renderer, a Chrome
+ * that allows scripts about 1 GB) starts fewer. Unset: one fewer than the cores, at most 4.
+ */
+let workerLimit = Infinity;
+export function limitJobWorkers(n) {
+  if (Number.isFinite(n) && n >= 1) workerLimit = Math.floor(n);
+}
 let nextId = 1;
 
 function killSwitch() {
@@ -53,7 +63,7 @@ function start() {
   if (typeof Worker === 'undefined') { synchronous('no Worker here'); return pool; }
   if (killSwitch()) { synchronous('?jobs=0'); return pool; }
   const cores = Number(globalThis.navigator?.hardwareConcurrency) || 2;
-  const size = Math.max(1, Math.min(cores - 1, 4));
+  const size = Math.max(1, Math.min(cores - 1, 4, workerLimit));
   const url = new URL('./worker.js', import.meta.url);
   try {
     pool = { workers: [] };

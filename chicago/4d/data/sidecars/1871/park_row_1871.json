@@ -1445,5 +1445,8 @@
   ],
   "research_note": "PARK ROW, built by T-3955 for the 1871 scene to John Carbutt's stereograph '133. Park Rowe, Michigan Avenue' (Library of Congress, LC-DIG-stereo-1s47903; camera solved on its left frame) and the plate 'Park Row' in Jevne & Almini's Chicago Illustrated (1866-1867), with Sheahan's letterpress: 'Park Row takes its name from a block of brown stone buildings which for a long time stood alone, facing the south end of the Lake park, the right resting upon the Lake shore. Since then, other buildings of white stone have been built between the Row and Michigan Avenue.' Mitchell's 1870 map prints Park Pl. running east from Michigan Avenue at the park's south end, its south side a block reaching Twelfth Street. The row's houses stand on that street's south building line, 91.5 m north of Twelfth Street's north building line as Mitchell spaces them, with Park Row's north side (the park's south line) about 18.5 m north of the fronts. Sizes come through the photograph's solved camera, scaled by the row's length (105 m from the villa's west wall to the terrace's east end, Mitchell's block being about 114 m from Michigan Avenue to the shore). The photograph's camera solves to Michigan Avenue's west side, about 61 m west of the villa and 41 m north of the fronts.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/park_row_1871__row_1866_1871.light.glb"
+  }
 }

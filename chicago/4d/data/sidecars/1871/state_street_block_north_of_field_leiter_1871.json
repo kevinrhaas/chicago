@@ -440,5 +440,8 @@
   ],
   "research_note": "BRICK STORE BLOCK NORTH OF FIELD, LEITER & CO., built by T-3924 for the 1871 scene: the next front north of Field, Leiter & Co. on the east side of State Street between Randolph and Washington, as Andreas's engraving of the store (vol. 2, p. 563) draws it at its left edge: a four-storey brick block with round-arched windows and a shop front under an awning. Its name and occupants are not tied: Edwards' 1871 directory lists M. Campbell, hair goods and jewelry, at 101 State and George McElwain at 103 State, which the even spread of the block's numbers puts about here, but the store itself prints no number, so neither is placed in it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/state_street_block_north_of_field_leiter_1871__store_block_1868_1871.light.glb"
+  }
 }

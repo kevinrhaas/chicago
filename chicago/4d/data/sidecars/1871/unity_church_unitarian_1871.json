@@ -892,5 +892,8 @@
   ],
   "research_note": "UNITY CHURCH, built by T-3955 for the 1871 scene. Andreas: the society bought 'a lot on the corner of Walton Place and Dearborn Avenue' and built a stone church there, corner-stone 29 August 1867, dedicated 20 June 1869, cost with lot and organ $210,000; burned 8-9 October 1871, 'only its massive walls and towers remained' (vol. 2, p. 440, with an engraving 'Unity Church and ruins' not read here). Edwards's 1871 directory: 'Dearborn, cor. Whitney'; the 1871 plan names the street Whiting Street. The church faced Washington Square from the east side of Dearborn Avenue, its north tower at the corner. It replaces the massing block data/landmarks/research.json held at this corner (unity_church_1871).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/unity_church_unitarian_1871__church_1869_1871.light.glb"
+  }
 }

@@ -1143,5 +1143,8 @@
   ],
   "research_note": "THE EIGHTH PRESBYTERIAN CHURCH, built by T-3955 for the 1871 scene to the plate '8th Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the south-east across the corner, and Sheahan's letterpress to it: 'located at the north-west corner of West Washington and Robey Streets ... west of Union Park', 'built of wood', 'a front of fifty-four feet' and 'one hundred and seven feet in depth', 'the main tower is on the corner, and is surmounted by a graceful spire, which rises to the height of one hundred and seventy feet', entrances from Washington Street and from Robey Street and a rear one from Robey Street, the audience room 62 by 80 feet seating 750, the first storey eleven feet high. Andreas (vol. 2, p. 422) and Edwards's 1871 directory give the same corner.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/eighth_presbyterian_church_1871__church_1867_1871.light.glb"
+  }
 }

@@ -382,5 +382,8 @@
   ],
   "research_note": "THIRD PRECINCT POLICE STATION, HURON STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Third Precinct: Thos. D. Fox, captain; two sergeants and 48 patrolmen; the North Side Police Court (G. J. Dresser, justice). Huron Street between Clark and Dearborn Streets. Read in: City and County Record, 'Police Department', 'Stations and Precincts' (printed p. 34; djvu.txt lines 2257-2294); vol. 2, 'Police', precincts and stations 1863-1871 (pp. 84-86). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/third_precinct_police_station_1871__police_station_1871.light.glb"
+  }
 }

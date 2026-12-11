@@ -677,5 +677,8 @@
   ],
   "research_note": "McVICKER'S THEATRE, built by T-3920 for the 1871 scene: J. H. McVicker's theatre of 1857 on the south side of Madison Street between Dearborn and State, at Nos. 82 and 84 (Edwards 1871), rebuilt inside its old walls in the summer of 1871 and reopened on 29 August, six weeks before the fire (Andreas vol. 2, pp. 597-599). Built to Andreas's engraving of it (p. 598), drawn from the same spot as Jevne and Almini's 1866 plate. It replaces the restyled street fronts that stood for it (T-3804).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/mcvickers_theatre_1871__theatre_1857_1871.light.glb"
+  }
 }

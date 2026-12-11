@@ -851,5 +851,8 @@
   ],
   "research_note": "THE SOLDIERS' HOME, built by T-3955 for the 1871 scene to the plate 'Soldiers Home' in Jevne & Almini's Chicago Illustrated (1866-1867) and its letterpress ('near the south-eastern limits of the city, in the immediate vicinity of the Chicago University and of the Douglas Monument'; 'four stories high, and is built of brick, with basement and attic'). Andreas (vol. 2, pp. 311-313): the Langley estate 'at Cottage Grove, on the lake shore, near the projected Douglas monument'; the wing opened 13 May 1864; the main building, four storeys, 'a frontage of sixty-five feet on Douglas Place, the location being where is now the junction of Thirty-fifth Street and Lake Avenue', depth 65 feet, opened 10 May 1866; sold 3 June 1870; St. Joseph's Orphan Asylum in 1885. It stood, unburned, in October 1871. Its place in the scene is reconstructed against the Douglas tomb already standing (douglas_tomb_1871): south of the scene's Thirty-fifth Street, since the tomb's plot fills the north side to the railway, with its lake front about 65 m east of the tomb, where the railway ran.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/soldiers_home_1871__home_1866_1885.light.glb"
+  }
 }

@@ -37184,6 +37184,12 @@
           "domain": "structure",
           "structure": "house_217_e20th",
           "phase": "as_mapped_1904",
+          "aspect": "form.dormer"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_217_e20th",
+          "phase": "as_mapped_1904",
           "aspect": "form.eave_overhang_m"
         },
         {
@@ -37284,7 +37290,7 @@
         }
       ],
       "recorded": "2026-11-27",
-      "revised": "2026-12-10",
+      "revised": "2026-12-11",
       "fields": [
         {
           "label": "Decision",
@@ -37296,7 +37302,7 @@
         },
         {
           "label": "Covers",
-          "text": "`house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`."
+          "text": "`house_217_e20th.as_mapped_1904.form.dormer`, `house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`."
         },
         {
           "label": "Review",
@@ -37321,6 +37327,10 @@
         {
           "label": "Revised",
           "text": "2026-12-10 (T-3783). The oriel is resized to its two photographs. Both solved cameras were fitted with the house's corner where the photographs' copper begins (x 135 in 106, x 118 in 220), so the oriel springs from the corner and does not lap back along the flank as the first build's ring did (1.8 m, its centre 0.6 m behind the front, 1.6 m of it over the flank's brick). A ring 1.02 m in radius, its centre 0.4 m out from the front and 0.87 m in from the flank, puts its silhouette within about 0.1 m of both photographs' edges and stands it about 1.4 m out of the front; the 1911 sheet's bow (about 0.8 m out over 3.4 m, read at 0.2 m a row) disagrees with both photographs and is set aside for them. Its 0.15 m past the flank's plane is the least K01 lets an across-corner ring bury the corner by (the photographs show it flush). Its lights are three a tier, 0.6 m across, at bearings the kit's, lowered to 4.45-6.65 m and 7.85-9.6 m between the two cameras' readings, which disagree by about half a metre. Still the kit's and not the photographs': the oriel's cap at 10.9 m (K01 caps a round oriel across its corner at the eave; the photographs' cornice and cresting stand about a metre lower, on the flank's lower copper cornice, which K01 does not lay). Its copper underside is now the photographs' depth (T-3783, 2026-12-10): a round apron of 0.6 m, 0.7 m from the lower tier's sill to its foot as photograph 106 reads it, once K08's round apron was taken from 0.5 m to 0.8 m; its section is the kit's quarter round where the photographs show a copper drum with a lip at its foot. The street gable over the oriel stays unbuilt: K01's wall gable is the element, but it lays its face only in stone and always stands pinnacles at its feet, where the photographs show red brick, copper rakes and a copper finial and no pinnacles."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-11 (T-3783). The front gable is built. Warren LeMay's 2022 street photograph (`wlemay_cullerton_217_2022_52908293829`), read square to the front, shows a steep gable facing the street over the oriel: its rakes run from the front's corner to about 0.61 of the front's width, its apex stands at about 0.29, its face is red brick from the wall head up, with two round-arched lights in moulded brick rings just over the oriel's cresting and a carved relief in its head, and its rakes and finial are copper, with no pinnacles. K01's wall gable now takes a face in the house's face brick (`face_fabric: face_brick`), copper verge boards on a hip-roofed house (`rake_fabric`), a copper finial, no pinnacles, brick rings, and round-headed lights standing in the pediment (`lights_in_pediment`) with a sunk panel over them (`panel.base_m`). It is built 3.8 m across, centred 2.2 m from the oriel's end and pitched 60 degrees from 0.3 m over the wall head, so its apex stands about 15.7 m over grade. Every one of those numbers is a proportion read off the two photographs, not a measurement: reconstructed. Still the kit's and not the photographs': the face stops 0.3 m short of the corner (K01 keeps a wall gable inside the front's end), so the rake's foot is about 0.15 m in from it; the lights are 0.5 m across (the kit's least) where the photograph's read about 0.35-0.4 m; the carved relief is a plain sunk panel; and the rakes run straight where the photograph's kick out at their feet. From photograph 106 the gable reads about 0.4 m nearer the street end than the build. That camera was fitted on the flank and the oriel, and the street photograph puts the build within about 0.15 m, so the record calls this a disagreement between the two pictures."
         }
       ],
       "work_refs": [
@@ -84188,6 +84198,10 @@
         {
           "label": "Revised",
           "text": "2026-12-10 (T-4120, Kevin's testing notes of 2026-12-09: too many signs read only \"Saloon\"; a \"baking powder\" store). A front no directory firm stands on now takes, where the 1871 occupancy (T-4007) found a classified listing at that building's number, that listing's proprietor and trade (`tools/build_1871_storefront_names.py`, `data/context/1871/storefront_names.json`, page and line on the card; the building is inferred from its street's numbering, as above), and the classified listings on a directory face's number span that no firm sign carried are set on the face's free numbers the same way. A front with no listing keeps a trade word, now in the varied wording of the period's signs (\"SAMPLE ROOM\", \"LAGER BEER SALOON\", \"WINES, LIQUORS & CIGARS\"; reconstructed). A few classified headings too narrow to be a shop's sign by themselves are lettered as the trade that sold them (\"Baking Powder\" as GROCERIES & PROVISIONS, \"Neck Ties\" as GENTS' FURNISHING GOODS); hotels and banks are never lettered without a name. Each board's weathering (its age, frame, board ends, sanded ground, chips and streaks) is reconstructed, seeded per board; the boards near the eye are lettered again at the screen's resolution with the same lettering."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-10 (T-4131, Kevin: \"that sign does not make much sense\", S. D. Haskell & Co., 23 and 25 Randolph). A firm's trade line reads its classified heading the right way round and in full: a commission heading as the merchants' (\"Dry Goods Commission\" as DRY GOODS COMMISSION MERCHANTS), an inverted one turned (\"Hardware, Builders\" as BUILDERS' HARDWARE, \"Tobacco, Wholesale\" as WHOLESALE TOBACCO), a word the scan misread or cut short as the word (\"lawver\" as LAWYER, \"ticketagt\" as TICKET AGENT); the wording is reconstructed from the heading, the heading itself is the directory's. An entry's word that names no trade a board would carry (a capitalist, a bartender, the scan's \"cash\") letters nothing, and the firm's name stands alone; an advertisement's line the scan took for a firm (\"REAL ESTATE DEALER Nos.\") is not lettered. A pier board carries whole words of the trade (DRY GOODS), never a word cut short."
         }
       ],
       "work_refs": [

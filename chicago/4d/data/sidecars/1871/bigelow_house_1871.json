@@ -689,5 +689,8 @@
   ],
   "research_note": "THE BIGELOW HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 19) and the Tribune's description reprinted by Andreas (vol. 2, pp. 507-508): a hotel on the south-west corner of Dearborn and Adams Streets, 178 feet on Dearborn and 110 on Adams, its Dearborn and Adams fronts of Athens stone and the Quincy Street side of pressed brick, four storeys and a basement, 76 feet to the cornice and 115 to the top of the middle tower, in 'the German style' with a mansard roof and towers. It burned on the day it was to open: by four in the morning the fire 'had reached Dearborn Street, having included ... the new and unoccupied Bigelow House' (Andreas vol. 2, p. 739). No picture of it standing was found; its ruins are pictured in Andreas (p. 507), by Sheahan and Upton, and in five photographs in the C. R. Clark album (the Newberry). T-3953 (2026-12-01): the Clark album's photograph NL111HMX, the middle pavilion's ruin from Dearborn Street, was solved as a camera and the front rebuilt to it: the middle pavilion rises from the ground with a great round-arched entrance through its lower three levels, three windows to each storey over it and the middle tower over the cornice, and a colonnade with a balcony runs along the front either side of it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/bigelow_house_1871__hotel_1871.light.glb"
+  }
 }

@@ -62,6 +62,18 @@ BRICK = ROOT / "assets" / "textures" / "prairie_1904_brick"   # K03
 SHEETS = ROOT / "assets" / "textures" / "landmark_1871_sheets"   # T-3888: painted lettering
 
 CONF = {"attested": 0.0, "inferred": 0.5, "reconstructed": 1.0}
+#: T-4009 (the owner's phone, 2026-12-10): build the phone's lighter twin of a landmark. The
+#: same record, envelope, openings and confidence; it leaves out what a phone cannot spend
+#: memory on: the sash bars and frames inside the glass, the stone's course lines, every
+#: other cornice bracket and dentil, an iron railing's every other bar, and the faces of a
+#: sill, hood or bracket that lie against the wall. `build(params, light=True)` sets it.
+_LIGHT = False
+
+
+def _BACK():
+    """The face a box laid against the wall keeps behind it (its side 2, at d0): left out of
+    the light twin, where it is inside the wall (T-4009)."""
+    return (2,) if _LIGHT else ()
 
 #: name -> (library, fabric or None, linear colour, roughness, fire role, extra)
 MATERIALS = {
@@ -424,7 +436,7 @@ def wall(m: Mesh, fr: Frame, s0, s1, z0, z1, openings, mat, conf, course=None, r
         pieces.append((x, s1, z0, z1))
     for (a, b, za, zb) in pieces:
         m.quad(mat, fr.p(a, za), fr.p(b, za), fr.p(b, zb), fr.p(a, zb), conf, out)
-        if course:
+        if course and not _LIGHT:
             step = course
             z = math.floor(za / step) * step + step
             while z < zb - 0.02:
@@ -475,7 +487,9 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
         gd = -depth + 0.015
         bar = 0.05 if kind != "store" else 0.09
         bars = []
-        if kind == "store":
+        if _LIGHT and kind != "store":
+            pass   # T-4009: the light twin's glass is the glass alone, over its backing
+        elif kind == "store":
             n = max(1, round((b - a) / 1.6))
             for k in range(1, n):
                 bars.append(("v", a + (b - a) * k / n))
@@ -494,16 +508,18 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
             else:
                 m.quad(mat, fr.p(a, v - bar / 2, gd), fr.p(b, v - bar / 2, gd),
                        fr.p(b, v + bar / 2, gd), fr.p(a, v + bar / 2, gd), conf, fr.out)
-        if kind != "store":   # the frame round the sash, inside the reveal
+        if kind != "store" and not _LIGHT:   # the frame round the sash, inside the reveal
             f = 0.07
             m.quad("sash", fr.p(a, zs, gd), fr.p(b, zs, gd), fr.p(b, zs + f, gd), fr.p(a, zs + f, gd), conf, fr.out)
             m.quad("sash", fr.p(a, zs, gd), fr.p(a + f, zs, gd), fr.p(a + f, zt, gd), fr.p(a, zt, gd), conf, fr.out)
             m.quad("sash", fr.p(b - f, zs, gd), fr.p(b, zs, gd), fr.p(b, zt, gd), fr.p(b - f, zt, gd), conf, fr.out)
     # sill
     if kind not in ("store", "door_round", "door_flat", "door_pointed", "oculus"):
-        fr.fbox(m, trim, a - 0.1, b + 0.1, zs - 0.12, zs, -0.02, 0.09, conf, skip=("bottom",))
+        fr.fbox(m, trim, a - 0.1, b + 0.1, zs - 0.12, zs, -0.02, 0.09, conf, skip=("bottom",) + _BACK())
     hood = o.get("hood", "none")
-    if hood == "cornice":
+    if hood == "cornice" and _LIGHT:   # T-4009: the hood's frieze and cap as one block
+        fr.fbox(m, trim, a - 0.22, b + 0.22, zh + 0.05, zh + 0.44, -0.02, 0.12, conf, skip=_BACK())
+    elif hood == "cornice":
         fr.fbox(m, trim, a - 0.12, b + 0.12, zh + 0.05, zh + 0.30, -0.02, 0.06, conf, skip=("bottom",))
         fr.fbox(m, trim, a - 0.22, b + 0.22, zh + 0.30, zh + 0.44, -0.02, 0.17, conf)
     elif hood in ("arch", "segment") and len(arc) > 2:
@@ -521,11 +537,13 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
             q0, q1 = outp(p0), outp(p1)
             m.quad(trim, fr.p(p0[0], p0[1], 0.07), fr.p(q0[0], q0[1], 0.07),
                    fr.p(q1[0], q1[1], 0.07), fr.p(p1[0], p1[1], 0.07), conf, fr.out)
+            if _LIGHT:
+                continue   # T-4009: the band's face alone; its 7 cm edge is seen edge-on
             m.quad(trim, fr.p(q0[0], q0[1], 0.0), fr.p(q1[0], q1[1], 0.0),
                    fr.p(q1[0], q1[1], 0.07), fr.p(q0[0], q0[1], 0.07), conf,
                    (fr.t[0] * ((q0[0] + q1[0]) / 2 - cxz[0]), fr.t[1] * ((q0[0] + q1[0]) / 2 - cxz[0]),
                     (q0[1] + q1[1]) / 2 - cxz[1]))
-        fr.fbox(m, trim, cx - 0.12, cx + 0.12, zh - 0.10, zh + 0.22, -0.02, 0.12, conf, skip=("bottom",))
+        fr.fbox(m, trim, cx - 0.12, cx + 0.12, zh - 0.10, zh + 0.22, -0.02, 0.12, conf, skip=("bottom",) + _BACK())
     elif hood == "crown":
         # T-3688: a large curved pediment on two consoles over the window's head (the
         # Chamber of Commerce's upper windows): the consoles stand at the springing, the
@@ -549,7 +567,7 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
                    (fr.t[0] * ((s0_ + s1_) / 2 - cx), fr.t[1] * ((s0_ + s1_) / 2 - cx), (z0_ + z1_) / 2 - zc))
         fr.fbox(m, trim, cx - 0.16, cx + 0.16, zh - 0.15, zh + 0.34 + rise * 0.8, -0.02, 0.26, conf, skip=("bottom",))
     elif hood == "pediment":
-        fr.fbox(m, trim, a - 0.15, b + 0.15, zh + 0.05, zh + 0.25, -0.02, 0.12, conf, skip=("bottom",))
+        fr.fbox(m, trim, a - 0.15, b + 0.15, zh + 0.05, zh + 0.25, -0.02, 0.12, conf, skip=("bottom",) + _BACK())
         pk = zh + 0.25 + (b - a + 0.4) * 0.22
         tri = [fr.p(a - 0.2, zh + 0.25, 0.13), fr.p(b + 0.2, zh + 0.25, 0.13), fr.p(cx, pk, 0.13)]
         m.face(trim, tri, conf, fr.out)
@@ -658,7 +676,7 @@ def block_faces(m: Mesh, block, conf):
                 fr.fbox(m, WALL_MAT.get(pl["material"], pl["material"]) if pl.get("material") else mat,
                         ps - pw / 2, ps + pw / 2, zp, zt_, 0.0, pd, conf, skip=("bottom",))
                 # T-3918: a smooth pilaster (Field & Leiter's marble piers) has no channelled joints
-                z = zp + 0.5 if pl.get("joints", True) else zt_
+                z = zp + 0.5 if pl.get("joints", True) and not _LIGHT else zt_
                 while z < zt_ - 0.05:
                     m.quad("joint", fr.p(ps - pw / 2, z - 0.02, pd + 0.004), fr.p(ps + pw / 2, z - 0.02, pd + 0.004),
                            fr.p(ps + pw / 2, z + 0.02, pd + 0.004), fr.p(ps - pw / 2, z + 0.02, pd + 0.004), conf, fr.out)
@@ -682,7 +700,7 @@ def block_faces(m: Mesh, block, conf):
                 for end in (0, 1):
                     ln = 0.85 if (j + end) % 2 == 0 else 0.5
                     a, b = (0.0, ln) if end == 0 else (L - ln, L)
-                    fr.fbox(m, trim, a, b, z + 0.02, z + h - 0.02, -0.02, 0.035, conf, skip=("bottom",))
+                    fr.fbox(m, trim, a, b, z + 0.02, z + h - 0.02, -0.02, 0.035, conf, skip=("bottom",) + _BACK())
                 z += h
                 j += 1
     return zs_block[-1]
@@ -727,10 +745,10 @@ def sweep_box(m, mat, box, sides, z, profile, conf):
 def brackets(m, mat, box, sides, z, proj, spacing, conf):
     for side in sides:
         fr, L = face_frame(box, side)
-        n = max(2, int(L / spacing))
+        n = max(2, int(L / (spacing * (2 if _LIGHT else 1))))
         for i in range(n + 1):
             s = 0.3 + (L - 0.6) * i / n
-            fr.fbox(m, mat, s - 0.11, s + 0.11, z - 0.62, z - 0.3, 0.0, proj * 0.92, conf, skip=("top",))
+            fr.fbox(m, mat, s - 0.11, s + 0.11, z - 0.62, z - 0.3, 0.0, proj * 0.92, conf, skip=("top",) + _BACK())
 
 
 def battlement(m: Mesh, pts, z, spec, mat, conf):
@@ -760,17 +778,20 @@ def battlement(m: Mesh, pts, z, spec, mat, conf):
 def urn(m: Mesh, at, h, conf, mat="stone_trim"):
     """A stone urn on a pier: a square foot, a swelling body and a knob (T-3688)."""
     x, y, z = at
+    sides = 6 if _LIGHT else 8
     prof = [(0.22, 0.0), (0.22, 0.12), (0.10, 0.18), (0.10, 0.28), (0.26, 0.42), (0.30, 0.6),
             (0.24, 0.78), (0.12, 0.86), (0.07, 0.92), (0.07, 1.0)]
+    if _LIGHT:   # T-4009: the foot, the swell and the knob, six-sided
+        prof = [(0.22, 0.0), (0.22, 0.12), (0.10, 0.28), (0.30, 0.6), (0.12, 0.86), (0.07, 1.0)]
     for (ra, ta), (rb, tb) in zip(prof, prof[1:]):
-        ring_a = [(x + ra * h / 1.1 * math.cos(2 * math.pi * k / 8), y + ra * h / 1.1 * math.sin(2 * math.pi * k / 8)) for k in range(8)]
-        ring_b = [(x + rb * h / 1.1 * math.cos(2 * math.pi * k / 8), y + rb * h / 1.1 * math.sin(2 * math.pi * k / 8)) for k in range(8)]
-        for k in range(8):
-            j = (k + 1) % 8
-            am = 2 * math.pi * (k + 0.5) / 8
+        ring_a = [(x + ra * h / 1.1 * math.cos(2 * math.pi * k / sides), y + ra * h / 1.1 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
+        ring_b = [(x + rb * h / 1.1 * math.cos(2 * math.pi * k / sides), y + rb * h / 1.1 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
+        for k in range(sides):
+            j = (k + 1) % sides
+            am = 2 * math.pi * (k + 0.5) / sides
             m.quad(mat, (*ring_a[k], z + ta * h), (*ring_a[j], z + ta * h), (*ring_b[j], z + tb * h), (*ring_b[k], z + tb * h),
                    conf, (math.cos(am), math.sin(am), (ra - rb) * 2))
-    top = [(x + 0.07 * h / 1.1 * math.cos(2 * math.pi * k / 8), y + 0.07 * h / 1.1 * math.sin(2 * math.pi * k / 8), z + h) for k in range(8)]
+    top = [(x + 0.07 * h / 1.1 * math.cos(2 * math.pi * k / sides), y + 0.07 * h / 1.1 * math.sin(2 * math.pi * k / sides), z + h) for k in range(sides)]
     m.face(mat, top, conf, (0, 0, 1))
 
 
@@ -1128,6 +1149,8 @@ def railing(m: Mesh, fr: Frame, a, b, z, h, conf, kind="iron", d=0.0, along="s")
     iron = kind == "iron"
     mat = "iron" if iron else "stone_trim"
     rail, bar, gap, post, every = (0.06, 0.025, 0.2, 0.08, 3.0) if iron else (0.16, 0.13, 0.32, 0.36, 3.2)
+    if _LIGHT and iron:
+        gap *= 2   # T-4009: the light twin's railing has every other bar
     plinth = 0.04 if iron else 0.16
     t = 0.05 if iron else 0.3   # the rails' depth
 
@@ -1600,7 +1623,7 @@ def dentils(m, mat, box, sides, z, spacing, conf, size=0.14):
     """A dentil course: small blocks `spacing` apart under a cornice's lowest fascia."""
     for side in sides:
         fr, L = face_frame(box, side)
-        n = max(2, int(L / spacing))
+        n = max(2, int(L / (spacing * (2 if _LIGHT else 1))))
         for i in range(n):
             s = (L * (i + 0.5)) / n
             # front and underside only: the ends are 0.12 m and seen edge-on from the street,
@@ -1727,7 +1750,17 @@ def face_line(blocks, p):
     return dict(p, line=[[a[0], a[1]], [b[0], b[1]]])
 
 
-def build(params: LandmarkParams) -> Mesh:
+def build(params: LandmarkParams, light: bool = False) -> Mesh:
+    """The landmark's mesh; `light` builds the phone's lighter twin (T-4009, `_LIGHT`)."""
+    global _LIGHT
+    _LIGHT = bool(light)
+    try:
+        return _build(params)
+    finally:
+        _LIGHT = False
+
+
+def _build(params: LandmarkParams) -> Mesh:
     params.validate()
     c = params.composition
     m = Mesh()
@@ -1799,12 +1832,14 @@ def _pad(b: bytes, fill: bytes = b"\x00") -> bytes:
     return b + fill * ((4 - len(b) % 4) % 4)
 
 
-def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | None = None) -> bytes:
+def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | None = None,
+        light: bool = False) -> bytes:
     # The shell this building left: the composition's own `fire` block unless one is passed.
     src = fire if fire is not None else (params.composition.get("fire") or {})
     shell = {k: src[k] for k in ("fate", "left", "time") if k in src}
-    """The structure's GLB, glTF y-up: the frame's (x, y, z) is written as (x, z, -y)."""
-    m = build(params)
+    """The structure's GLB, glTF y-up: the frame's (x, y, z) is written as (x, z, -y).
+    `light` writes the phone's twin (T-4009): the same node, record and phase, lighter."""
+    m = build(params, light=light)
     tint = params.composition.get("tint") or {}
     bin_ = bytearray()
     views, accessors = [], []
@@ -1873,7 +1908,8 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
     name = f"{structure_id}__{phase_id}"
     extras = {"structure_id": structure_id, "phase_id": phase_id,
               "fire": {"roles": roles, **({"shell": shell} if shell else {})},
-              **({"flags": m.flags} if m.flags else {})}
+              **({"flags": m.flags} if m.flags else {}),
+              **({"detail": "light"} if light else {})}
     gltf = {"asset": {"version": "2.0", "generator": GENERATOR}, "scene": 0, "scenes": [{"nodes": [0]}],
             "nodes": [{"name": name, "mesh": 0, "extras": extras}],
             "meshes": [{"name": name, "primitives": primitives}], "materials": materials,

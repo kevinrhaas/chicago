@@ -82,6 +82,8 @@ export default register('arrival', {
   'device.software': 'software renderer',
   'device.chromebook': 'Chromebook',
   'device.shared': 'shared memory',
+  'device.bits32': '32-bit browser',
+  'device.roomShort': 'little browser memory',
   'device.memory': '{gb} GB',
   'device.cores': '{n} cores',
   'device.detail.full': 'Full detail',
