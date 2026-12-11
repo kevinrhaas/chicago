@@ -1381,6 +1381,10 @@ Each tread has a 25 mm nosing over its riser, and each side of a flight not run 
 gets a balustrade (`assemble.mjs balustrade`, sizes in `RAIL`): a newel on the first tread, a rail
 0.86 m above the line of the nosings to the head, and two square balusters a tread, all in the
 stair's class.
+Every doorway, archway, sliding-door opening and street or hoist door has a casing on each
+room's side (`assemble.mjs casing`, sizes in `CASING`): legs and a head 10 cm wide standing
+28 mm out, prouder than the skirting so the two never share a face, cut where the wall ends or
+the ceiling comes down; grained wood where the walls are finished, plain boards otherwise.
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to

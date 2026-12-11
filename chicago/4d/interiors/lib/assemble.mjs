@@ -62,6 +62,9 @@ const AREA_EPS = 1e-6;   // m²: a piece smaller than a square millimetre is dro
 export const PARTY_INSET_M = 0.03;
 /** T-4075: a skirting board along every wall's foot, its height and how far it stands proud. */
 export const SKIRTING = { height_m: 0.18, proud_m: 0.02 };
+/** T-4075: a door's casing, its width on the wall and how far it stands out (prouder than SKIRTING). */
+export const CASING = { w_m: 0.1, proud_m: 0.028 };
+const CASED = new Set(['doorway', 'archway', 'sliding_doors', 'street_door', 'hoist_door']);
 const partyEdge = (fp, p, q) => {
   const hw = (fp?.width_m ?? 0) / 2;
   return hw > 0 && [hw, -hw].some((x) => Math.abs(p[0] - x) < 0.02 && Math.abs(q[0] - x) < 0.02);
@@ -429,6 +432,32 @@ function joists(B, room, level, y0, regions, wells, cls) {
   }
 }
 
+/**
+ * A door's casing on one side of its wall: legs either side of the opening (u0 to u1 along the
+ * wall, head v1 over the floor) and a head over it, each CASING.w_m wide and standing
+ * CASING.proud_m into the room, cut where the wall ends or the ceiling (top(u)) comes down.
+ */
+function casing(put, at, n, y0, u0, u1, v1, len, top) {
+  const { w_m: C, proud_m: P } = CASING;
+  const pt = (u, v, o) => { const [x, z] = at(u); return [x + n[0] * o, y0 + v, z + n[1] * o]; };
+  const d = (() => { const [ax, az] = at(0), [bx, bz] = at(1); return [bx - ax, bz - az]; })();
+  const face = (ua, ub, va, vb) => {
+    put([pt(ua, va, P), pt(ub, va, P), pt(ub, vb, P), pt(ua, vb, P)], [[ua, va], [ub, va], [ub, vb], [ua, vb]], [n[0], 0, n[1]]);
+    put([pt(ua, va, 0), pt(ua, va, P), pt(ua, vb, P), pt(ua, vb, 0)], [[0, va], [P, va], [P, vb], [0, vb]], [-d[0], 0, -d[1]]);
+    put([pt(ub, va, 0), pt(ub, va, P), pt(ub, vb, P), pt(ub, vb, 0)], [[0, va], [P, va], [P, vb], [0, vb]], [d[0], 0, d[1]]);
+    put([pt(ua, vb, 0), pt(ub, vb, 0), pt(ub, vb, P), pt(ua, vb, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, 1, 0]);
+    if (va > 1e-3) put([pt(ua, va, 0), pt(ub, va, 0), pt(ub, va, P), pt(ua, va, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, -1, 0]);
+  };
+  const a = Math.max(0, u0 - C), b = Math.min(len, u1 + C);
+  const roof = Math.min(top(a), top(b), top((u0 + u1) / 2)) - 0.01;
+  const hv = Math.min(v1 + C, roof);
+  if (hv - v1 > 0.03) face(a, b, v1, hv);
+  const legTop = Math.min(v1, roof);
+  if (legTop < 0.3) return;
+  if (u0 - a > 0.03) face(a, u0, 0, legTop);
+  if (b - u1 > 0.03) face(u1, b, 0, legTop);
+}
+
 function dormerSteps(B, room, level, y0, g, regions, cls) {
   const [b0, b1, b2, b3] = g.box;                        // outer front, outer front, inner, inner
   const sides = [[b3, b0, [-1, 0]], [b1, b2, [1, 0]], [b2, b3, [0, 1]]];   // x0, x1 and the inner end
@@ -689,6 +718,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           continue;
         }
         strips = subtractConvex(strips, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+        // T-4075: a door's casing on this room's side: two legs and a head, a little prouder than the skirting
+        if (CASED.has(o.kind)) {
+          const wf = finishes?.[r.kind]?.walls;
+          casing((pts, uvs, nrm) => B.poly(FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards', L, pts, uvs, nrm, TAG.trim),
+            at, inward, y0, u0, u1, v1, len, (u) => valueIn(regionAt(regions, ...at(u)), ...at(u)));
+        }
         // glass in a window between two rooms, once, facing the first room it opens from
         if (o.kind === 'window' && o.rooms.find((x) => x !== 'outside') === r.id) {
           const g = regionAt(regions, ...at((u0 + u1) / 2));
