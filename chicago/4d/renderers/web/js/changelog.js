@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3718, ts: '2026-12-11T13:43:06.992Z', date: 'Dec 11, 2026, 7:43 AM CT', title: 'The Great Fire loads more smoothly on slower computers', kind: 'improvement',
+    items: [
+      'The loading screen no longer stands still for seconds at a time while 1871 builds.',
+      'Slower computers spend far less effort preparing the town\'s surfaces.',
+    ] },
   { v: 3717, ts: '2026-12-11T12:45:38.802Z', date: 'Dec 11, 2026, 6:45 AM CT', title: 'A sign-off run for the first walkable interior', kind: 'chore',
     items: [
       'An automated run walks through the Lake Street slice building at phone and desktop sizes, keeping a picture from each of its thirteen viewpoints.',
