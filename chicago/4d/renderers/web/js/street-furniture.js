@@ -78,6 +78,15 @@ const KINDS = ['gas_lamp', 'fire_hydrant', 'utility_pole', 'hitching_post',
 const POLE_CLASSES = ['street', 'alley', 'trolley', 'telegraph', 'telegraph_trunk'];
 // T-3951: the most a pole is drawn off the plumb, whatever its record says.
 const POLE_LEAN_MAX_DEG = 3;
+// T-4142: a wire is drawn as the share of a pixel it covers, not a solid pixel-wide line. A line of
+// one pixel is a 4 mm iron wire's width at about 7 m; past that a solid line is many times too wide,
+// and the dozens of wires on a pole's crossarms stacked into a dark beam down the block and drew
+// black lines along every street from the air. WIRE_DRAWN_M is the width the coverage is reckoned
+// for (No. 8 iron line is about 4.2 mm; half as wide again so a sunlit wire reads at the coverage the
+// eye gives it against the sky); past WIRE_FADE_M[0] the span fades out by WIRE_FADE_M[1], where it
+// is a fiftieth of a pixel anyway. Reconstructed presentation (L-1871-wire-draw-4142).
+const WIRE_DRAWN_M = 0.0065;
+const WIRE_FADE_M = [110, 240];
 // A hitching post is a little over a metre: past this it is a speck (the 1871 shop walks).
 const HITCH_FAR_M = { full: 120, balanced: 95, light: 60 };
 // T-3906: the street names on the lantern glass are letters about 5 cm high; past this they are a
@@ -1009,19 +1018,31 @@ export async function createStreetFurniture({
   let wires = null;
   // T-3951: the eye (x, z), the far ring and the near ring, set by the deal.
   const wireCull = { value: new THREE.Vector4(0, 0, 1e9, 1e9) };
+  // T-4142: the drawing buffer's height (px), the drawn width (m) and the fade's two distances (m).
+  const wireView = { value: new THREE.Vector4(900, WIRE_DRAWN_M, WIRE_FADE_M[0], WIRE_FADE_M[1]) };
   if (wirePos.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(wirePos, 3));
     while (wireSpan.length < (wirePos.length / 3) * 4) wireSpan.push(0, 0, -1e9, 0);
     g.setAttribute('aSpan', new THREE.Float32BufferAttribute(wireSpan, 4));
     g.computeBoundingSphere();
-    mats.wire = new THREE.LineBasicMaterial({ color: 0x1e201d });
+    // T-4142: blended by its pixel coverage (WIRE_DRAWN_M), never written to depth, so a wire thins and
+    // fades with distance instead of stacking into a bar.
+    mats.wire = new THREE.LineBasicMaterial({ color: 0x1e201d, transparent: true, depthWrite: false });
     mats.wire.name = 'street-furniture-wire';
     mats.wire.onBeforeCompile = (shader) => {
       shader.uniforms.uWireCull = wireCull;
-      shader.vertexShader = 'attribute vec4 aSpan;\nuniform vec4 uWireCull;\n' + shader.vertexShader.replace(
+      shader.uniforms.uWireView = wireView;
+      shader.vertexShader = 'attribute vec4 aSpan;\nuniform vec4 uWireCull;\nuniform vec4 uWireView;\nvarying float vWireCover;\n' + shader.vertexShader.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
+        {
+          // the wire's width in pixels at this depth (a perspective camera; uWireView.x the buffer's
+          // height in pixels), as the share of the one-pixel line it lights, then the far fade
+          float depth = max(-mvPosition.z, 0.05);
+          float px = uWireView.y * projectionMatrix[1][1] * 0.5 * uWireView.x / depth;
+          vWireCover = clamp(px, 0.0, 1.0) * (1.0 - smoothstep(uWireView.z, uWireView.w, depth));
+        }
         {
           float dSpan = distance(aSpan.xy, uWireCull.xy);
           // past the far ring a pole is not drawn, so neither is a wire to it; a lower arm's wire
@@ -1031,11 +1052,21 @@ export async function createStreetFurniture({
           }
         }`,
       );
+      shader.fragmentShader = 'varying float vWireCover;\n' + shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\n        diffuseColor.a *= vWireCover;\n        if (diffuseColor.a < 0.004) discard;',
+      );
     };
-    mats.wire.customProgramCacheKey = () => 'street-furniture-wire|cull';
+    mats.wire.customProgramCacheKey = () => 'street-furniture-wire|cull|cover';
     wires = new THREE.LineSegments(g, mats.wire);
     wires.name = 'street-furniture-wires';
     wires.castShadow = false; wires.receiveShadow = false;
+    wires.renderOrder = 1;   // over the opaque town, like the other blended threads
+    const bufferSize = new THREE.Vector2();
+    wires.onBeforeRender = (renderer) => {
+      renderer.getDrawingBufferSize(bufferSize);
+      wireView.value.x = bufferSize.y;
+    };
     group.add(wires);
     stats.wireSegments = wirePos.length / 6;
   }

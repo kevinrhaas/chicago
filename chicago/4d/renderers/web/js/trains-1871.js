@@ -285,7 +285,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
 
   // the smoke and steam: billboards let go from each locomotive near the eye; coal smoke dark, wood smoke grey, steam white
-  const PUFF_RING = 44, smokeCap = 6 * PUFF_RING;
+  // T-4146: a running engine lets go a puff about every 1/16 s (a plume, not a string of balls), each living a few seconds
+  const PUFF_RING = 120, smokeCap = 6 * PUFF_RING;
   const puffTex = (() => {
     if (!dom) return null;
     const cv = dom.createElement('canvas'); cv.width = cv.height = 64;
@@ -794,7 +795,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   // spread and drift on the wind; the stack beats four times a turn of the drivers, harder the faster and the harder it works
   const smokeM = new THREE.Matrix4(), smokeQ = new THREE.Quaternion(), smokeP = new THREE.Vector3(), smokeSc = new THREE.Vector3();
   const wind = { e: 1.1, n: 0.6 };   // a light south-west wind, as on the day (the fire ran before it)
-  const SMOKE_COLOR = { coal: C('#4a4541'), wood: C('#958e83'), steam: C('#f1f0ec') };
+  const SMOKE_COLOR = { coal: C('#4a4541'), wood: C('#857e74'), steam: C('#f1f0ec') };   // T-4146: wood a shade deeper
   const BEAT_M = (2 * Math.PI * DRIVER_R) / 4;
   const rings = new Map();             // trip -> { puffs: [], beat, lastRoll, blow, cock }
   let smokeT = 0;
@@ -808,32 +809,50 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     sounds.push({ id: ++soundId, kind, x: p.x, y: p.y, z: p.z, work, t: now });
     while (sounds.length && (sounds.length > 48 || now - sounds[0].t > 2000)) sounds.shift();
   }
-  const pv = new THREE.Vector3();
+  const pv = new THREE.Vector3(), pvLast = new THREE.Vector3();
+  // T-4146: the smoke clock at the END of the frame being drawn (smokeT moves on after the engines are read), so a puff
+  // let go this frame is as young as it should be however long the frame was, never aged by the whole of a long one
+  let frameEnd = 0;
   function emit(R, kind, p, o) {
     if (R.puffs.length >= PUFF_RING) R.puffs.shift();
-    R.puffs.push({ x: p.x, y: p.y, z: p.z, t: smokeT, kind, life: o.life, v: o.v ?? 0, size: o.size ?? 0.6, grow: o.grow ?? 3,
-      vx: o.vx ?? 0, vz: o.vz ?? 0, a: o.a ?? 0.7 });
+    R.puffs.push({ x: p.x, y: p.y, z: p.z, t: frameEnd - (o.age0 ?? 0), kind, life: o.life, v: o.v ?? 0, size: o.size ?? 0.6, grow: o.grow ?? 3,
+      vx: o.vx ?? 0, vz: o.vz ?? 0, a: o.a ?? 0.7, k: o.k ?? 1.6, buoy: o.buoy ?? 0.45 });
   }
+  // T-4146: the plume. The stack's exhaust leaves it as a continuous column (PLUME_HZ puffs a second, set down along the
+  // stack's path through the frame and aged to match, so a fast train or a slow frame leaves no gaps), carrying most of
+  // the engine's own speed off the stack and losing it to the air within a second or two, so the column bends back
+  // from the stack and streams out behind with the train's speed and the wind. Thrown up a metre or two, it rises
+  // slowly after, widens and thins out over its life; each exhaust beat (four a turn of the drivers) thickens it.
+  // Before, a beat threw one small puff up at 4-9 m/s that only faded in after leaving the stack: the stack showed
+  // nothing and a few dark balls hung metres over the train (T-4146).
+  const PLUME_HZ = 16, CARRY = 0.85;
+  // how thick each fuel's column is: wood smoke is paler, so it is let go thicker to read against the sky as a plume
+  const PLUME_DENSITY = { coal: 1, wood: 2.2 };
+  const PLUME_MOUTH = { coal: 0.42, wood: 0.8 };   // the column's width as it leaves the straight stack's cap, the balloon's netting
   /** Engine x's puffs this frame: its loco's matrix m, its fuel; the beats from how far its wheels turned. */
   function exhaust(x, m, fuel, dt) {
     let R = rings.get(x);
-    if (!R) { R = { puffs: [], beat: 0, lastRoll: x.roll, blow: 0, side: 0, still: 0 }; rings.set(x, R); }
-    const dRoll = Math.abs(x.roll - R.lastRoll); R.lastRoll = x.roll;
-    if (!(dt > 0)) return;
-    const v = x.speed ?? 0, working = Math.min(1, 0.35 + v / 8);
     pv.set(0, LOCO.stackTop[fuel] + 0.05, LOCO.stackZ).applyMatrix4(m);
+    // an engine come near the eye starts its plume from the next frame: the first has no path through the frame to lay it on
+    if (!R) { rings.set(x, { puffs: [], beat: 0, lastRoll: x.roll, blow: 0, side: 0, still: 0, due: 0, last: pv.clone() }); return; }
+    const dRoll = Math.abs(x.roll - R.lastRoll); R.lastRoll = x.roll;
+    pvLast.copy(R.last); R.last.copy(pv);
+    if (!(dt > 0)) return;
+    frameEnd = smokeT + dt;
+    const v = x.speed ?? 0, working = Math.min(1, 0.35 + v / 8);
+    // the stack's own velocity this frame (a jump of more than 20 m is a re-placing, not motion)
+    const jumped = pv.distanceTo(pvLast) > 20;
+    const svx = jumped ? 0 : (pv.x - pvLast.x) / dt, svz = jumped ? 0 : (pv.z - pvLast.z) / dt;
     // T-4121: an engine that has stood a while whistles once as it starts away
     if (v >= 0.05) {
       if (R.still > 8) heardAt('whistle', new THREE.Vector3(0, LOCO.yB + 1.55, LOCO.domeZ + 0.55).applyMatrix4(m));
       R.still = 0;
     }
+    let beats = 0;
     if (dRoll > 0 && dRoll < 20) {
       R.beat += dRoll / BEAT_M;
-      let n = 0;
-      while (R.beat >= 1 && n < 4) {
-        R.beat -= 1; n++;
-        // the exhaust beat: thrown up out of the stack, then rising slowly, spreading, falling behind the train
-        emit(R, fuel, pv, { life: 3.2 + 1.8 * (1 - working), v: 4 + 5 * working, size: 0.45, grow: 2.6 + 1.4 * working, a: 0.55 + 0.3 * working });
+      while (R.beat >= 1 && beats < 4) {
+        R.beat -= 1; beats++;
         heardAt('chuff', pv, working);
         if (v < 3.2) {
           // starting away: the cylinder cocks open, a jet of steam out to each side at each beat
@@ -841,15 +860,28 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
           const s = R.side ? 1 : -1;
           const q = new THREE.Vector3(s * (LOCO.cylX + 0.1), 0.42, LOCO.cylZ).applyMatrix4(m);
           const out = new THREE.Vector3(s, 0, 0.35).transformDirection(m).multiplyScalar(3.2);
-          emit(R, 'steam', q, { life: 1.3, v: 0.4, size: 0.35, grow: 2.2, vx: out.x, vz: out.z, a: 0.8 });
+          emit(R, 'steam', q, { life: 1.3, v: 0.4, size: 0.35, grow: 2.2, vx: out.x + svx * CARRY, vz: out.z + svz * CARRY, a: 0.8 });
           heardAt('cock', q);
         }
       }
     }
-    if (v < 0.05) {
+    if (v >= 0.05) {
+      // working: the column, thicker for the beats in this frame; a long frame (a tab come back, a jump of the clock)
+      // lets go only its last quarter second, so nothing is left hanging from where the engine was a while ago
+      R.due += Math.min(dt, 0.25) * PLUME_HZ;
+      const n = Math.min(8, Math.floor(R.due)); R.due -= n;
+      for (let i = 0; i < n; i++) {
+        const u = (i + 1) / n;                                   // where along this frame's path, and how old
+        const p = new THREE.Vector3().lerpVectors(pvLast, pv, jumped ? 1 : u);
+        const beat = beats > 0 && i === n - 1;
+        emit(R, fuel, p, { age0: (1 - u) * Math.min(dt, 0.25), life: 3.6 + 2.2 * (1 - working), v: 1.6 + 1.6 * working + (beat ? 1.0 : 0), k: 2.6,
+          buoy: 0.25, size: PLUME_MOUTH[fuel] ?? 0.42, grow: 2.0 + 1.2 * working, vx: svx * CARRY, vz: svz * CARRY,
+          a: Math.min(0.85, (0.2 + 0.1 * working) * (beat ? 1.4 : 1) * (PLUME_DENSITY[fuel] ?? 1)) });
+      }
+    } else {
       // standing: the blower's lazy smoke, and now and then the safety valves lifting on the dome
-      R.blow += dt; R.still += dt;
-      if (R.blow > 1.1) { R.blow = 0; emit(R, fuel, pv, { life: 7, v: 1.2, size: 0.4, grow: 2.2, a: 0.35 }); }
+      R.due = 0; R.blow += dt; R.still += dt;
+      if (R.blow > 0.35) { R.blow = 0; emit(R, fuel, pv, { life: 7, v: 0.9, k: 2, buoy: 0.4, size: 0.4, grow: 2.4, a: 0.3 }); }
       if (Math.floor(clock / 30) % 4 === 0) {
         const q = new THREE.Vector3(0.17, LOCO.yB + 0.66 + 1.25, LOCO.domeZ - 0.16).applyMatrix4(m);
         valves.push({ x: q.x, y: q.y, z: q.z });
@@ -867,16 +899,17 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         if (f < 0 || f > 1) continue;
         const i = cursor[smoke.name] ?? 0;
         if (i >= smoke.instanceMatrix.count) return;
-        const k = 1.6, rise = q.v * (1 - Math.exp(-k * age)) / k + 0.45 * age;    // thrown up, slowed by the air, then buoyant
-        const drag = (1 - Math.exp(-2.2 * age)) / 2.2;
+        const rise = q.v * (1 - Math.exp(-q.k * age)) / q.k + q.buoy * age;    // thrown up, slowed by the air, then buoyant
+        const drag = (1 - Math.exp(-1.4 * age)) / 1.4;                         // the speed it left with, lost to the air
         smokeP.set(q.x + wind.e * age + q.vx * drag, q.y + rise, q.z - wind.n * age + q.vz * drag);
-        const size = q.size + q.grow * Math.pow(f, 0.6);
+        const size = q.size + q.grow * Math.pow(f, 0.75);
         smokeSc.set(size, size, size);
         smokeQ.copy(camera.quaternion);
         smokeM.compose(smokeP, smokeQ, smokeSc);
         smoke.setMatrixAt(i, smokeM);
         smoke.setColorAt(i, SMOKE_COLOR[q.kind]);
-        puffAlpha.setX(i, q.a * Math.pow(1 - f, 1.3) * Math.min(1, age / 0.15));
+        // full at the stack (no fade-in), thinning as it spreads
+        puffAlpha.setX(i, q.a * Math.pow(1 - f, 1.8) * Math.min(1, age / 0.04));
         cursor[smoke.name] = i + 1;
       }
     }
