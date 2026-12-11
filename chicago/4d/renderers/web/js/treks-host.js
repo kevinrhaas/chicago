@@ -26,7 +26,7 @@ export async function mountTreks({
   dataBase, year, walker, router, say = () => {}, units = () => 'imperial', scene = null,
   groundAt = () => 0, streetLines = [], vehicles = () => ({}), vehicleAt = () => null, busy = () => false,
   othersOpen = () => false, beforeStart = () => {}, award = null, setRoute = () => {}, storage = globalThis.localStorage,
-  doc = globalThis.document, fetcher = globalThis.fetch,
+  doc = globalThis.document, fetcher = globalThis.fetch, chime = null,
 } = {}) {
   let data = null;
   try {
@@ -54,7 +54,9 @@ export async function mountTreks({
     lightOn = !!on; beacon.setLight(lightOn);
     try { storage?.setItem?.(LIGHT_KEY, lightOn ? 'on' : 'off'); } catch { /* not kept */ }
   }
-  const banner = mountTrekBanner({ doc, parent: doc?.body, onEnd: () => end(), onLight: setLight, light: () => lightOn });
+  const banner = mountTrekBanner({ doc, parent: doc?.body, onEnd: () => end(), onLight: setLight, light: () => lightOn,
+    // T-4153: a choice at a goal, picked on the card: its outcome moves the pack and the clock.
+    onChoose: (goalId, choiceId) => { const out = run?.choose?.(goalId, choiceId) ?? null; if (out) paint(); return out; } });
 
   // The trek's own Guide me: a leg with a `way` (the tunnel) follows it; any other leg is planned
   // on the walking router, as Guide me plans it.
@@ -94,10 +96,17 @@ export async function mountTreks({
   }
 
   function paint() {
-    if (!run || run.phase === 'complete' || run.phase === 'ended') { banner.paint(null); return; }
+    // The last goal's moment holds the card until the Trek complete screen (finish).
+    if (run?.phase === 'complete') return;
+    if (!run || run.phase === 'ended') { banner.paint(null); return; }
     const p = where(), g = run.goal;
-    const n = run.phase === 'getting-there' ? t('trek.goal.start') : t('trek.goal', { n: run.index + 1, count: run.count });
-    let direction = '', turn = 0, left = '', done = false;
+    const there = run.phase === 'getting-there';
+    const n = there ? t('trek.goal.start') : t('trek.goal', { n: run.index + 1, count: run.count });
+    // T-4153: the goal said as a task to do; the start leg as getting to the start.
+    const task = there ? t('trek.task.start', { place: g?.label ?? '' }) : (g?.task ?? g?.label ?? '');
+    const goalById = new Map(run.trek.goals.map((x) => [x.id, x]));
+    const goalsDone = there ? [] : run.done.map((d) => ({ task: goalById.get(d.id)?.task ?? goalById.get(d.id)?.label ?? d.id, took: clockText(d.took_s) }));
+    let direction = '', turn = 0, left = '', arrived = false;
     const target = goalPoint(g);
     if (guide.active) {
       const view = guide.view;
@@ -116,11 +125,12 @@ export async function mountTreks({
       direction = t('trek.head.plain', { dir: cardinalWord(b) });
       turn = turnOf(p.bearingDeg ?? 0, b);
       left = t('trek.left', { distance: dist(Math.hypot(target[0] - p.e, target[1] - p.n)) });
-    } else done = true;
+    } else arrived = true;
     const leftS = run.timeLeft();
     const clock = leftS == null ? clockText(run.elapsed)
       : leftS >= 0 ? t('trek.clock.left', { time: clockText(leftS) }) : t('trek.clock.late');
-    banner.paint({ n, goal: g?.label ?? '', direction, turn, left, clock, timed: leftS != null, late: leftS != null && leftS < 0, done });
+    banner.paint({ n, goal: task, title: run.trek.title, count: there ? 0 : run.count, index: run.index, goalsDone, how: there ? (run.trek.start?.how ?? '') : (g?.how ?? ''), pack: there ? [] : run.pack, more: there ? 0 : run.count - run.index - 1,
+      direction, turn, left, clock, timed: leftS != null, late: leftS != null && leftS < 0, done: arrived });
   }
 
   function stop() {
@@ -130,13 +140,16 @@ export async function mountTreks({
     setRoute(null);
   }
 
-  async function finish(result) {
+  async function finish(result, holdMs = 0) {
     const trek = run.trek;
-    stop();
     const { newBest } = recordFinish(storage, trek.id, result);
     if (trek.keepsake && award) {
       try { await award({ id: `trek-${trek.id}`, keepsake: { ...trek.keepsake, family: trek.keepsake.family ?? 'Wayfinding' } }); } catch { /* the record still stands */ }
     }
+    // T-4153: the last goal's moment on the card first, then the screen.
+    if (holdMs > 0) await new Promise((r) => setTimeout(r, holdMs));
+    if (!run || run.trek !== trek || run.phase !== 'complete') { listView?.refresh(); return; }
+    stop();
     listView?.refresh();
     const i = treks.indexOf(trek), next = treks[(i + 1) % treks.length];
     const pick = await showTrekResult({ doc, kind: 'complete', trek, result, newBest, hasNext: treks.length > 1 });
@@ -162,16 +175,20 @@ export async function mountTreks({
   function onEvent(ev) {
     if (!ev) return;
     if (ev.type === 'started') {
-      say(t('trek.start.said', { title: run.trek.title, goal: run.goal?.label ?? '' }));
+      say(t('trek.start.said', { title: run.trek.title, goal: run.goal?.task ?? run.goal?.label ?? '' }));
       aim();
-    } else if (ev.type === 'goal') {
+    } else if (ev.type === 'goal' || ev.type === 'complete') {
+      // T-4153 (the owner, 2026-12-11: "when i hit a goal waypoint ... something should happen and
+      // nothing happened, i just got a new waypoint"): the goal's moment on the card itself, its
+      // place and its line of story, a soft bell, then the next goal marked new.
       const beat = ev.beat === true ? ` ${t('trek.goal.beat')}.` : ev.beat === false ? ` ${t('trek.goal.late')}.` : '';
-      say(`${ev.goal.text ?? ev.goal.label}${beat}`);
+      const last = ev.type === 'complete';
+      const hold = banner.reached({ n: ev.index + 1, count: run.count, place: ev.goal.label, text: `${ev.goal.text ?? ''}${beat}`.trim(), last,
+        goalId: ev.goal.id, moment: ev.moment ?? null });
+      try { chime?.ring?.(); } catch { /* sound is never the trek's fault */ }
       lastGoalSaid = ev.goal.id;
-      aim();
-    } else if (ev.type === 'complete') {
-      say(ev.goal.text ?? ev.goal.label);
-      void finish(ev.result);
+      if (last) { guide.cancel('replaced'); beacon.set(null); setRoute(null); void finish(ev.result, Math.min(hold, 4500)); }
+      else aim();
     }
   }
 
@@ -191,9 +208,10 @@ export async function mountTreks({
       else walkThere = true;
     }
     run = createTrekRun(trek, { now: () => gameT, from: walkThere ? where() : null });
+    try { chime?.prepare?.(); } catch { /* no sound yet */ }
     tick = TICK_S;
     lastGoalSaid = null;
-    if (run.phase === 'running') say(t('trek.start.said', { title: trek.title, goal: run.goal?.label ?? '' }));
+    if (run.phase === 'running') say(t('trek.start.said', { title: trek.title, goal: run.goal?.task ?? run.goal?.label ?? '' }));
     else say(t('trek.start.far', { title: trek.title, place: trek.start?.label ?? '', distance: dist(Math.hypot(s[0] - p.e, s[1] - p.n)) }));
     aim();
     paint();
@@ -217,7 +235,7 @@ export async function mountTreks({
     records: () => readRecords(storage),
     get state() {
       return run ? { id: run.trek.id, phase: run.phase, index: run.index, count: run.count, goal: run.goal?.id ?? null,
-        elapsed: run.elapsed, result: run.result } : null;
+        elapsed: run.elapsed, result: run.result, pack: run.pack, chosen: run.chosen, choosing: banner.choosing } : null;
     },
     get active() { return !!run; },
     get light() { return lightOn; },

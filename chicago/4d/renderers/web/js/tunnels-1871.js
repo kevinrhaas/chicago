@@ -40,6 +40,8 @@ import { createTunnelWalk, profileAt, frameOf, tunnelCrowd, fireMinute, cribPent
 import { paintSurface } from './street-surfaces-1871.js';
 import { spokedWheelGeometry } from './weathering.js';
 
+/** T-4153: a standing eye over the feet (walker.js WALK.eyeHeight is about this; a seat is lower). */
+const EYE_M = 1.6;
 const CONF = { attested: 0, documented: 0, inferred: 0.5, reconstructed: 1 };
 const W3 = (e, n, y) => [e, y, -n];
 
@@ -914,7 +916,8 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   function underDatum(camera) {
     if (!camera) return false;
     const e = camera.position.x, n = -camera.position.z;
-    if (camera.position.y < street - 0.2 && (walk.riverAt(e, n) || walk.passageAt(e, n))) return true;
+    // T-4153: inside a cut, the covered way or the passage, never the bank over the covered way.
+    if (camera.position.y < street - 0.2 && walk.insideAt(e, n, camera.position.y, EYE_M)) return true;
     if (camera.position.y > 0.35) return false;
     if (walk.shaftNear(e, n, walk.shafts[0].r + 0.5)) return true;
     const { s, x } = walk.lake.frame.local(e, n);
@@ -925,7 +928,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
    * tunnels open at both ends of the arch, out along their line; the Lake Tunnel only up its shafts. */
   out.soundPlace = ({ e, n, y } = {}) => {
     if (![e, n, y].every(Number.isFinite)) return null;
-    const at = y < street - 0.2 ? walk.riverAt(e, n) : null;
+    const at = y < street - 0.2 && walk.insideAt(e, n, y, EYE_M) ? walk.riverAt(e, n) : null;
     if (at && !walk.isOpen(at.r, at.s)) {
       const f = at.r.f;
       return { kind: 'tunnel', id: at.r.t.id ?? 'river_tunnel', openings: [[at.r.p0, -1], [at.r.p1, 1]].map(([s0, k]) => {
@@ -933,7 +936,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         return { e: pe, n: pn, ne: f.ue * k, nn: f.un * k, open: 1 };
       }) };
     }
-    if (y < street - 1.5 && walk.passageAt(e, n)) return { kind: 'tunnel', id: 'foot_passage', openings: [] };
+    if (y < street - 1.5 && walk.passageAt(e, n) && walk.insideAt(e, n, y, EYE_M)) return { kind: 'tunnel', id: 'foot_passage', openings: [] };
     if (y > 0.35) return null;
     const { s, x } = walk.lake.frame.local(e, n);
     if (s > -5 && s < walk.lake.length + 5 && Math.abs(x) < 3) {
