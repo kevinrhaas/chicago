@@ -27,7 +27,7 @@
  *     town draws (door.mjs stoopOf, a port of the generator's entrance()), walked as treads.
  *   - THE DOOR. The town paints its doors on the front. At each street door of a prepared
  *     building a leaf is hung on one jamb, and the opening is cut through the paint for the eye:
- *     a mask the door's size, a couple of centimetres proud of the wall, drawn before everything
+ *     a mask the door's size, 10 cm proud of the wall (past a shopfront's door), drawn before everything
  *     else that is opaque and only into the depth buffer, after the rooms and the leaf; so from
  *     the street the painted door gives way to the leaf, and the open leaf to the room behind
  *     it. From inside the mask faces away and is not drawn, and the street is seen through the
@@ -96,8 +96,9 @@ const LEAF_COLOUR = 0x4b3626;
 /** The rooms and the leaves are drawn first, then the door masks, then the town (see the header). */
 export const ROOM_ORDER = -20;
 export const MASK_ORDER = -19;
-/** The mask stands this far proud of the wall's face. */
-const MASK_PROUD_M = 0.02;
+/** The mask stands this far proud of the wall's face: past the detailed shopfront's door, drawn
+ *  6 cm out (city-fronts.js), short of its piers, cornice and boards (16 cm and more). */
+const MASK_PROUD_M = 0.1;
 
 /**
  * Load the interiors' code and data (dev tree: chicago/4d/interiors/ beside data/).

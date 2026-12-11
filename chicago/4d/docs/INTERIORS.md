@@ -754,9 +754,13 @@ interiors are signed off (T-4075); without it nothing loads and the page is what
 - **The door.** A leaf hangs on one jamb of each street door (ours: nothing records which) and
   Interact swings it inward through 90 degrees in 1.6 s; it will not close on a visitor in its
   sweep, and shut it is a wall held 0.2 m off from either side. The town paints its doors on the
-  front, so a mask the door's size, 2 cm proud of the wall, is drawn into the depth buffer only,
+  front, so a mask the door's size, 10 cm proud of the wall, is drawn into the depth buffer only,
   after the rooms and the leaf and before the town: from the street the painted door gives way to
-  the leaf and the open leaf to the room. From inside it faces away and is not drawn. The
+  the leaf and the open leaf to the room. From inside it faces away and is not drawn. 10 cm clears
+  the detailed shopfront's door, drawn 6 cm out (`city-fronts.js`), and stays behind its piers,
+  cornice and boards. That shopfront keeps its stand-in's bays, so its door is drawn in the bay
+  the building's own door is hung in, as wide as it (T-4075: Kevin found an open door drawn shut,
+  and Open door at a front whose drawn door was a bay away from the real one). The
   building's own footprint leaves the walker's push-out while it is prepared; its walls hold.
 - **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
   a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to

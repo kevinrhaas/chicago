@@ -561,3 +561,34 @@ test('the town\'s stone base under a held ground floor is cut out with the field
   assert.equal(W.setHoldCut([]), 0);
   assert.equal(W.holdCutState.count.value, 0);
 });
+
+// T-4075 (Kevin, 2026-12-11: "when I open a door from the outside it does not appear to be open
+// ... other times I can select open door and then nothing happens and I can't go in"): the
+// detailed shopfront drew its door in a bay of its own, a bay off the building's real door on
+// every front of an even count of bays, and 6 cm out, in front of the mask that opens it.
+test('a shopfront draws its door where the building\'s own door is hung, behind the mask (city-fronts.js, T-4075)', async () => {
+  const { shopDoorOf } = await import('../renderers/web/js/city-fronts.js');
+  const src = fs.readFileSync(new URL('../renderers/web/js/interior-entry.js', import.meta.url), 'utf8');
+  const proud = +src.match(/const MASK_PROUD_M = ([\d.]+)/)[1];
+  const fronts = fs.readFileSync(new URL('../renderers/web/js/city-fronts.js', import.meta.url), 'utf8');
+  const doorOut = +fronts.match(/part\('shop_door', cx - dh, cx \+ dh, 0, [^)]*\), ([\d.]+)\)/)[1];
+  assert.ok(proud > doorOut + 0.02 && proud < 0.16, `the mask (${proud} m out) stands in front of the drawn door (${doorOut} m) and behind the piers (0.16 m)`);
+  let checked = 0;
+  const byKit = new Map();
+  for (const b of buildings) {
+    const t = template(b.kit);
+    if (!t?.shop || (byKit.get(b.kit) ?? 0) >= 40) continue;
+    const g = D.planFor(b, t, library);
+    if (!g?.ok) continue;
+    const doors = g.plan.portals.filter((p) => p.exterior?.side === 0 && p.kind === 'street_door');
+    if (!doors.length) continue;
+    byKit.set(b.kit, (byKit.get(b.kit) ?? 0) + 1);
+    const f = shopDoorOf({ id: b.id, w: b.width_m, h: b.eave_m, t });
+    const near = doors.map((p) => ({ x: (p.edge[0][0] + p.edge[1][0]) / 2, w: Math.hypot(p.edge[1][0] - p.edge[0][0], p.edge[1][1] - p.edge[0][1]) }))
+      .sort((p, q) => Math.abs(p.x - f.x) - Math.abs(q.x - f.x))[0];
+    assert.ok(Math.abs(near.x - f.x) < 0.02, `${b.id} (${b.kit}, ${b.width_m} m): the front draws its door at x ${f.x.toFixed(2)}, the building's is at ${near.x.toFixed(2)}`);
+    assert.ok(f.half * 2 <= near.w + 0.002 && near.w - f.half * 2 < 0.25, `${b.id}: drawn door ${(f.half * 2).toFixed(2)} m wide, the building's ${near.w.toFixed(2)} m`);
+    checked++;
+  }
+  assert.ok(byKit.size >= 4 && checked >= 100, `shops of ${byKit.size} kits, ${checked} fronts checked`);
+});
