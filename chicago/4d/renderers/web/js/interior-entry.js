@@ -139,9 +139,11 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  * @param {object} [o.street]     T-4070: { cull, release, sphere, residency } (street-through.js
  *                                createStreetCull, createExteriorRelease, worldSphere, and a getter for
  *                                texture residency); without it the street is drawn whole
+ * @param {object|function} [o.fire]  T-4097: city-fire's page face (main.js api.fire: stateAt(e, n)),
+ *                                or a getter for it; without it no fire reaches a room
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
-  libs, ground = null, problems = [], prepare = null, street = null }) {
+  libs, ground = null, problems = [], prepare = null, street = null, fire = null }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -346,7 +348,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const side = portal?.exterior?.side;
     const [me, mn] = D.toWorld(entry.frame, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     const thing = {
-      id: `interior:${entry.id}:${d.portal}`, kind: 'door', name: side === 0 ? 'Front door' : side === 1 ? 'Back door' : 'Door',
+      // T-4097: the building's own door, so the walls (sound-walls.js) hear the street through it as it opens
+      id: `interior:${entry.id}:${d.portal}`, structureId: entry.id, kind: 'door', name: side === 0 ? 'Front door' : side === 1 ? 'Back door' : 'Door',
       states: ['closed', 'open'], state: 'closed', at: [me, mn], reach: D.REACH_M, swing: 0,
       actions: {
         closed: [{ id: 'open', label: 'Open door', to: 'open',
@@ -544,6 +547,42 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     meter(dt, day?.d);
     census.light.meterMsMax = Math.max(census.light.meterMsMax, now() - t1);
   }
+  // --- T-4097: the fire, when its clock reaches a building with someone inside ---------------
+  // Nothing moves the visitor or shuts the building: the rooms take the fire's light, flickering,
+  // and char as the street's shell does (city-fire stateAt at the building, read four times a
+  // second); the roar comes through the walls as any sound does (sound-walls.js).
+  const FIRE_S = 0.25;
+  const FIRE_RGB = [3.2, 1.25, 0.32];   // the fire's light in a room at full heat (the probes' irradiance units)
+  const fireFace = () => (typeof fire === 'function' ? fire() : fire);
+  census.fire = { burning: 0, burningMax: 0, glowMax: 0, charMax: 0 };
+  let fireSince = FIRE_S, fireT = 0;
+  function fireNow(dt) {
+    fireT += Math.max(0, dt);
+    fireSince += Math.max(0, dt);
+    const read = fireSince >= FIRE_S;
+    if (read) fireSince = 0;
+    const F = fireFace();
+    let burning = 0;
+    for (const x of live()) {
+      if (read || !x.fire) {
+        let st = null;
+        try { st = F?.stateAt?.(x.r.e, x.r.n) ?? null; } catch { st = null; }
+        const on = !!st && (st.phase === 'burning' || st.phase === 'burnt');
+        x.fire = { phase: st?.phase ?? 'none', heat: on ? +st.heat || 0 : 0, char: on ? +st.char || 0 : 0,
+          embers: on ? +st.embers || 0 : 0, smoke: on ? +st.smoke || 0 : 0, glow: 0 };
+      }
+      const f = x.fire, hot = Math.max(f.heat, 0.35 * f.embers);
+      const flick = hot > 0 ? 0.78 + 0.14 * Math.sin(fireT * 11.3) + 0.08 * Math.sin(fireT * 23.7 + 1.3) : 0;
+      f.glow = hot * flick;
+      x.light?.draw?.setFire?.(FIRE_RGB.map((c) => c * f.glow), f.char);
+      if (f.heat > 0.05) burning++;
+      census.fire.glowMax = Math.max(census.fire.glowMax, f.glow);
+      census.fire.charMax = Math.max(census.fire.charMax, f.char);
+    }
+    census.fire.burning = burning;
+    census.fire.burningMax = Math.max(census.fire.burningMax, burning);
+  }
+
   /** The eye's room metered, and the exposure eased toward it (eye adaptation). */
   function meter(dt, d) {
     if (!world?.setIndoorStops || !d) return;
@@ -669,6 +708,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       outlookNow(dt);    // T-4070
       releaseNow(dt);
       relight(dt);   // T-4072
+      fireNow(dt);   // T-4097
       return mix;
     },
     /**
@@ -692,6 +732,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     afterRender() { ST?.cull?.restore(); },
     /** T-4070: the street as the eye sees it now (outlook.mjs), or null on the street. */
     get outlook() { return look.at ? look.now : null; },
+    /** T-4097: the fire in a prepared building: { phase, heat, char, embers, smoke, glow } (or null). */
+    fireOf(id) { return entries.get(id)?.fire ?? null; },
     /** The street doors of the prepared buildings: { id (interact), building, portal, state, swing }. */
     doors() {
       const out = [];

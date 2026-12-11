@@ -1296,3 +1296,30 @@ placeholder and the dressing wanted 22 materials the library lacked; T-4115 bind
 textures, paints the glass and adds the 22: The rooms' surfaces, below.) T-4056 is pricing the interior memory,
 draw-call and triangle ceilings; where its ceilings differ from I02's 60 draws and the 1871
 ceilings above, the run's draw check and these lines are read again against them.
+
+## The muffled street and the fire arriving indoors (T-4097)
+
+The ticket: room tone by kind; the street muffled through walls and closed doors (T-4037); when
+the fire clock reaches a block, a visitor inside is not locked out or moved (owner, 2026-12-07).
+Acceptance: smoke assertions for the muffled street and for fire reaching an occupied interior.
+
+- **The street through the walls.** Each street door `interior-entry.js` hangs is an Interact
+  thing with `structureId` set to its building, so `sound-walls.js` (main.js `openings(id)`)
+  counts it as that building's opening: inside with the door shut the street's bed is the walls'
+  muffle; as the leaf swings it comes through the doorway (`openness`, the door's own `swing`).
+- **The fire.** `createInteriorEntry({ fire })` takes main.js `api.fire` (a getter: it is set
+  later in boot). Four times a second each prepared building reads `stateAt(e, n)` at itself
+  (city-fire, which burns every building as frame); while it burns or glows, `lit.mjs setFire`
+  adds an orange, flickering irradiance (`uIPFire`, the probes' units) to every room surface and
+  darkens their albedo by its char (`uIPChar`, up to 88 per cent). Nothing moves the visitor,
+  closes a door or lets the building go; the roar is heard as any source in the listener's own
+  building is. `fireOf(id)` and `census.fire` report it.
+- **The checks.** `test_interiors_door.mjs`: inside the slice, the walls hear the building with
+  its front door as an opening, and the street falls quieter and duller once it is shut.
+  `test_interiors_light.mjs`: the fire's light and char reach a lit building's patched material,
+  flicker, are read at the building four times a second, and leave the visitor where they stood.
+  `smoke_interiors_1871.mjs` (`judgeIndoors`), after the anchor frames, at both viewports: the
+  same walls check in the page, and the fire brought to the slice twelve minutes after it catches
+  (`api.fire.catchAt`, `api.fire.set`), burning and lighting the room with the visitor unmoved.
+- **Room tone is not yet drawn.** `docs/AUDIO.md` allows recorded sources only, and the catalogue
+  has no recorded quiet-room tone; a room's own tone waits on one.

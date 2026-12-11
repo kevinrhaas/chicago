@@ -234,7 +234,9 @@ test("lit.mjs's patch takes the street's light off the rooms, and only theirs", 
   assert.equal(sh.uniforms.uIPGrid, u.uIPGrid, 'the building\'s uniforms, shared by reference');
   assert.match(sh.fragmentShader, /#include <lights_physical_pars_fragment>\n\n#undef RE_Direct/, 'direct lights (the sun, the night key) are off');
   assert.ok(!sh.fragmentShader.includes('#include <lights_fragment_maps>'), 'the environment map (the sky fill) is off');
-  assert.match(sh.fragmentShader, /irradiance = ipIrradiance\( ipP, ipN, ipRoom \);/);
+  assert.match(sh.fragmentShader, /irradiance = ipIrradiance\( ipP, ipN, ipRoom \) \+ uIPFire;/, 'the probes\' light, and the fire\'s (T-4097)');
+  assert.match(sh.fragmentShader, /material\.diffuseColor \*= 1\.0 - 0\.88 \* uIPChar;/, 'charred as the fire passes');
+  assert.match(sh.fragmentShader, /uniform vec3 uIPFire;[^\n]*\nuniform float uIPChar;/);
   assert.match(sh.fragmentShader, /radiance = mix\( ipReflect\(/);
   assert.ok(!/IP_SUN/.test(sh.fragmentShader.split('\n')[0]), 'a room surface has no sun of its own');
   const sun = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
@@ -558,6 +560,63 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   assert.ok(sunMeshes.length > 0, 'the sun\'s patches are drawn at 16:00');
   entry.dispose();
   assert.equal(x.light.draw.lit, false, 'let go, its light is let go too');
+});
+
+// T-4097: the fire, when its clock reaches a lit building with the visitor inside. Nothing moves
+// the visitor or shuts the building; the rooms take the fire's flickering light and char.
+test('the fire reaches a lit building: its rooms glow and char, and the visitor stays where they are', async () => {
+  const { createInteriorEntry } = await import('../renderers/web/js/interior-entry.js');
+  const batched = await import('../interiors/lib/batched.mjs');
+  const cells = await import('../interiors/lib/cells.mjs');
+  const job = await import('../interiors/lib/entry-job.mjs');
+  const b = slice.b;
+  const r = { id: b.id, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, bearing: b.bearing_deg, base: b.base_m, row: b.row };
+  const frame = D.contextFrame(b);
+  const [se, sn] = D.toWorld(frame, 0, -b.depth_m / 2 + 3);   // in the sales room
+  const { day } = streetAt(sceneJson.lighting.local_time);
+  const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps };
+  const state = { e: se, n: sn, groundY: frame.y, eyeY: frame.y + 1.6, flying: false };
+  const walker = { state, setSubsurface() {}, setContextFootprints() {} };
+  const world = { setIndoor() {}, setIndoorStops() {},
+    interiorDaylight: () => ({ key: day.key, keyDir: day.keyDir, fillUp: day.fillUp, ground: day.ground, exposure: day.exposure, sunK: day.sunK, nightK: 0 }) };
+  // city-fire's face as main.js has it: the fire's state at a place, by its clock
+  const fire = { phase: 'before', heat: 0, char: 0, asked: [] };
+  const face = { stateAt: (e, n) => { fire.asked.push([e, n]); return { phase: fire.phase, heat: fire.heat, char: fire.char, embers: 0, smoke: 0 }; } };
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, contextCity: { footprintsNear: () => [r] }, world, libs,
+    prepare: (p) => D.prepareEntry(p), fire: () => face });
+  entry.scan();
+  await entry.pending;
+  await new Promise((res) => setTimeout(res, 0));
+  const x = entry.entries.get(b.id);
+  for (let i = 0; i < 600 && (!x.light.draw.lit || x.light.job); i++) entry.update(1 / 60);
+  assert.ok(x.light.draw.lit, 'lit before the fire');
+  const u = x.light.draw.uniforms;
+  assert.ok(u.uIPFire && u.uIPChar, "the rooms' material takes the fire's light and char");
+  assert.equal(u.uIPFire.value.length(), 0, 'no fire light before it comes');
+  assert.equal(entry.fireOf(b.id).phase, 'before');
+  // the front reaches the building
+  Object.assign(fire, { phase: 'burning', heat: 0.8, char: 0.3 });
+  const glows = [];
+  for (let i = 0; i < 60; i++) { entry.update(1 / 60); if (i >= 16) glows.push(u.uIPFire.value.x); }   // read within a quarter second
+  const f = entry.fireOf(b.id);
+  assert.equal(f.phase, 'burning');
+  assert.ok(Math.min(...glows) > 0, 'the rooms take the fire\'s light');
+  assert.ok(Math.max(...glows) - Math.min(...glows) > 0.05, 'and it flickers');
+  assert.ok(u.uIPFire.value.x > u.uIPFire.value.y && u.uIPFire.value.y > u.uIPFire.value.z, 'an orange light');
+  assert.equal(u.uIPChar.value, 0.3, 'the rooms char as the shell does');
+  assert.ok(fire.asked.every(([e, n]) => e === b.e && n === b.n), 'asked at the building');
+  assert.ok(fire.asked.length <= (60 + 600) / 15 + 2, `read four times a second, not every frame (${fire.asked.length})`);
+  assert.equal(entry.census.fire.burning, 1);
+  // nothing moves the visitor or lets the building go
+  assert.deepEqual([state.e, state.n], [se, sn], 'the visitor stays where they stood');
+  assert.ok(entry.entries.has(b.id), 'the building stays installed');
+  assert.ok(D.inRoom(x.res, x.frame, state.e, state.n, state.groundY), 'and the visitor in its room');
+  // burnt out: the char stays, the light goes with the heat
+  Object.assign(fire, { phase: 'burnt', heat: 0, char: 1 });
+  for (let i = 0; i < 30; i++) entry.update(1 / 60);
+  assert.equal(u.uIPFire.value.length(), 0, 'the light goes with the heat');
+  assert.equal(u.uIPChar.value, 1);
+  entry.dispose();
 });
 
 // --- 8. the grid's window light and daylight.mjs's sun patches (T-4071) ----------------------------

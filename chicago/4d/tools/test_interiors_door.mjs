@@ -295,7 +295,7 @@ async function crossing(b) {
     if (log.enteredAt !== null && entry.crossing.mix === 1) { log.full = k * DT; break; }
   }
   const leaf = x.doors.get(d.portal);
-  return { entry, log, ms, before, indoor, x, leaf, d, frame, scene };
+  return { entry, log, ms, before, indoor, x, leaf, d, frame, scene, walker, interactions, city };
 }
 
 for (const id of [SLICE, MANSARD]) {
@@ -406,4 +406,39 @@ test('the worker prepares what the main thread does, and a failed worker falls b
   const d = here.bake.doors[0];
   const L = here.bake.layers.find((q) => q.key === d.key);
   assert.equal(L.kind[cellOf(here.bake, ...d.out)], 1);
+});
+
+// T-4097: the street heard through the building's own door, as the walls (sound-walls.js) hear
+// any building's: muffled through its walls with the door shut, more of it as the door opens.
+test('inside, the street comes through the walls and the open door (sound-walls.js)', async () => {
+  const { createSoundWalls, openness } = await import('../renderers/web/js/sound-walls.js');
+  const b = buildings.find((q) => q.id === SLICE);
+  const { entry, walker, interactions, city, d, frame } = await crossing(b);
+  // the page's own hooks (main.js): the context rows near, and the doors Interact keeps for the building
+  const walls = createSoundWalls({
+    near: (e, n) => city.footprintsNear(e, n),
+    openings: (id) => interactions.list.filter((t) => t.structureId === id && (t.kind === 'door' || t.kind === 'gate'))
+      .map((t) => ({ e: t.at[0], n: t.at[1], open: openness(t) })),
+  });
+  const eye = () => ({ x: walker.state.e, y: walker.state.groundY + 1.6, z: -walker.state.n });
+  let st;
+  for (let k = 0; k < 400; k++) st = walls.tick(eye());
+  assert.equal(st.place?.kind, 'building', 'the visitor is heard as inside a building');
+  assert.equal(st.place?.id, b.id, 'this building');
+  assert.ok(st.place.openings >= 1, `its street doors are its openings (${st.place.openings})`);
+  assert.ok(st.place.open > 0.9, 'the front door open');
+  const open = st.bed;
+  // shut the door behind the visitor, a few steps further in, clear of the leaf's sweep
+  const deeper = D.toWorld(frame, d.in[0] - 3 * d.normal[0], d.in[1] - 3 * d.normal[1]);
+  for (let k = 0; k < 4 * 60; k++) { stepToward(walker, ...deeper); entry.update(DT); interactions.update(DT); }
+  const door = entry.doors().find((q) => q.portal === d.portal);
+  const shut = interactions.act(door.id);
+  assert.ok(shut.ok, `the door closes: ${shut.why ?? ''}`);
+  for (let k = 0; k < 3 * 60; k++) interactions.update(DT);
+  assert.equal(interactions.list.find((t) => t.id === door.id).state, 'closed');
+  for (let k = 0; k < 10; k++) st = walls.tick(eye());
+  assert.equal(st.place.open, 0, 'no opening open');
+  assert.ok(st.bed.gain < open.gain && st.bed.hz < open.hz, `the street muffled with the door shut (${JSON.stringify(open)} -> ${JSON.stringify(st.bed)})`);
+  assert.ok(st.bed.gain < 0.5, `through the walls alone, the street is quiet (${st.bed.gain})`);
+  entry.dispose();
 });

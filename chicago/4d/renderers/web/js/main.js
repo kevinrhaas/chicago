@@ -3015,6 +3015,7 @@ async function boot() {
       };
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
+        fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null });
     } catch (error) { problems.push(`interiors: ${error.message}`); }
   }
