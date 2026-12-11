@@ -28,7 +28,7 @@ import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, p
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
-import { weatherCity } from './city-weather-1871.js';
+import { weatherCity, weatherParts } from './city-weather-1871.js';
 
 /** T-4025: the colour a placement wears for a tone (city-context.js place): its facade's tint, a
  * frame house's paint, else the plain tone (rounded, as a key). */
@@ -714,7 +714,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (!object.isMesh) return;
     for (const m of [object.material].flat()) {
       if (m?.name==='city_context_1871_atlas') weatherCity(m,{atlas:true,groundY});
-      else if (/^fronts_(brick|stone|clapboard|painted)$/.test(m?.name ?? '')) weatherCity(m,{atlas:false,family:m.name.slice(7),groundY});
+      // T-4144: a detail front's age from its own tint (its wall colour over its family's match)
+      else if (/^fronts_(brick|stone|clapboard|painted)$/.test(m?.name ?? '')) weatherCity(m,{atlas:false,family:m.name.slice(7),groundY,match:definition.fronts?.materials?.[m.name.slice(7)]?.match ?? null});
+      // T-4144: the fronts' parts: glazing furnished and polished, iron, trim and canvas worn
+      else if (m?.name==='fronts_parts') weatherParts(m,{groundY});
     }
   });
   remember(kit.scene);
