@@ -498,6 +498,8 @@ console.log('PASS dayless handback survives unavailable/rejected/throwing routes
     PATH_STAND_TURN_DEG: Number(source.match(/const PATH_STAND_TURN_DEG = ([0-9.]+);/)[1]),
     // T-3553: a drawn figure's turn a frame is capped (turnLimit), and a walk ended on the ground stands on it.
     GROUND_EPS_M: Number(source.match(/export const GROUND_EPS_M = ([0-9.]+);/)[1]),
+    // T-4141: no train goes by here (the module's keep-off, set by the layer, is unset).
+    keepOff: null, KEEP_OFF_AHEAD_M: Number(source.match(/export const KEEP_OFF_AHEAD_M = ([0-9.]+);/)[1]),
     turnLimit: vm.runInNewContext(`(${method('function turnLimit(actor, dt)', '\n}\n')}\n})`, {
       PATH_TURN_DEG_S: Number(source.match(/export const PATH_TURN_DEG_S = ([0-9.]+);/)[1]),
       TURN_FRAME_MAX_DEG: Number(source.match(/export const TURN_FRAME_MAX_DEG = ([0-9.]+);/)[1]), Math }),
