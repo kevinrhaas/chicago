@@ -29,6 +29,7 @@ import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
 import { openingParts, archOutline } from './landmark-openings.js';
+import { churchLights, OPENING_PALETTE, WALL_MATS } from './landmark-openings.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
@@ -959,7 +960,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const segs = CYL_SEGMENTS[detail] ?? 12;
   const colour = new Map();
   const colourOf = (mat, jitter) => {
-    const hex = doc.materials?.[mat]?.hex ?? '#9a9a9a';
+    const hex = doc.materials?.[mat]?.hex ?? OPENING_PALETTE[mat] ?? '#9a9a9a';
     if (!doc.fade || !fade) {
       if (!colour.has(mat)) colour.set(mat, hexRGB(hex));
       return colour.get(mat);
@@ -1001,8 +1002,18 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       const c = colourOf(mat, jitter);
       const cr = Math.min(255, Math.round(c.r * 255)); const cg = Math.min(255, Math.round(c.g * 255)); const cb = Math.min(255, Math.round(c.b * 255));
       const photo = massPhotoLayer(mat);
+      // T-4147 (the owner's 1871 walk, St. James' on Prairie Avenue): a gable's end is the wall it
+      // stands on carried up to the ridge, not the roof's dark; drawn in the roof's colour it read as
+      // a black hole under the eaves. The wall is the box of a wall material right under the gable.
+      const gableWall = shape === 'gable' && !thin ? (L.parts ?? []).find((q) => q[0] === 'box' && WALL_MATS.has(q[7])
+        && Math.abs(q[1] - dx) < 0.05 && Math.abs(q[2] - dz) < 0.05 && Math.abs(q[3] + q[5] - y0) < 0.05
+        && q[4] >= w - 0.05 && q[6] >= d - 0.05) : null;
+      const wc = gableWall ? colourOf(gableWall[7], jitter) : null;
       const { pos: P, nor: N, col: C, idx: I, lay: Y } = A;
       for (const f of (thin ? thinFaces(w, h, d, shape) : faces(shape, w, h, d, segs, shape === 'box' && y0 > 0.25))) {
+        const end = wc && f.p.length === 3;
+        const fr = end ? Math.min(255, Math.round(wc.r * 255)) : cr; const fg = end ? Math.min(255, Math.round(wc.g * 255)) : cg;
+        const fb = end ? Math.min(255, Math.round(wc.b * 255)) : cb; const fp = end ? massPhotoLayer(gableWall[7]) : photo;
         const v0 = P.length / 3;
         // the builder's frame (x across = v, z along = u) into world (x = e, z = -n)
         const wn = [f.n[0] * v[0] + f.n[2] * u[0], f.n[1], -(f.n[0] * v[1] + f.n[2] * u[1])];
@@ -1010,8 +1021,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
           const lx = px + dx; const lz = pz + dz;
           P.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
           N.push(wn[0], wn[1], wn[2]);
-          C.push(cr, cg, cb);
-          Y.push(photo);
+          C.push(fr, fg, fb);
+          Y.push(fp);
         }
         // a fan, wound counter-clockwise as seen from outside (the frame change mirrors it)
         for (let k = 1; k < f.p.length - 1; k++) {
@@ -1023,7 +1034,10 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         }
       }
     };
-    for (const p of dressed ? [] : L.parts) {
+    // T-4147: a church's own window slots are drawn as its lancets (landmark-openings.js), not as slots
+    const lit = dressed ? null : new Set(churchLights(L).map((c) => c.index));
+    for (const [pi, p] of (dressed ? [] : L.parts).entries()) {
+      if (lit.has(pi)) continue;
       const [shape, , , y0, w, h, d, mat] = p;
       if (detail === 'light' && mat.startsWith('stock')) continue;   // T-3874: the yards' stock, a far speck on a weak machine
       if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };
