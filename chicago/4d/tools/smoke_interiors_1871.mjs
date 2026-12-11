@@ -379,6 +379,39 @@ async function run(o) {
                       material: [].concat(h.object.material ?? []).map((m) => m?.name || m?.type).join(','),
                       order: h.object.renderOrder }));
                   } catch (error) { return `error: ${error.message}`; }
+                })(),
+                // which layer draws the floor at the visitor's feet: the pixel low in the frame,
+                // drawn again with each mesh over the eye's spot hidden in turn (a raycast cannot
+                // see a shader's discard, nor read the batched ground)
+                floor_by: await (async () => {
+                  try {
+                    const T = await import('three');
+                    let sc = x.group ?? null;
+                    while (sc?.parent) sc = sc.parent;
+                    if (!sc) return null;
+                    const gl = a.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+                    const px = new Uint8Array(4);
+                    const look = () => { a.step(); gl.readPixels(Math.floor(w / 2), Math.floor(h * 0.08), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; };
+                    const base = look(), eye = a.camera.position, cands = [];
+                    sc.traverse((o) => {
+                      if (!o.isMesh || !o.visible) return;
+                      let box;
+                      try { box = new T.Box3().setFromObject(o); } catch { return; }
+                      if (box.min.x <= eye.x && box.max.x >= eye.x && box.min.z <= eye.z && box.max.z >= eye.z
+                        && box.min.y <= eye.y && box.max.y >= eye.y - 2.5) cands.push(o);
+                    });
+                    const by = [];
+                    for (const o of cands.slice(0, 40)) {
+                      o.visible = false;
+                      const c = look();
+                      o.visible = true;
+                      if (Math.abs(c[0] - base[0]) + Math.abs(c[1] - base[1]) + Math.abs(c[2] - base[2]) > 6) {
+                        by.push({ name: o.name || o.type, material: [].concat(o.material ?? []).map((m) => m?.name || m?.type).join(','), order: o.renderOrder, to: c });
+                      }
+                    }
+                    a.step();
+                    return { pixel: base, candidates: cands.length, by };
+                  } catch (error) { return `error: ${error.message}`; }
                 })() };
             }, { pose, id: b.id, room: stand.room });
             const shot = await (await page.evaluateHandle(() => window.__chicago4d.renderer.domElement)).asElement().screenshot({ type: 'png' });
