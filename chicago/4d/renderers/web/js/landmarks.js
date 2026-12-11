@@ -1068,7 +1068,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     // T-3879: a ground marked `clears` (a depot's yard, its line through the lots) takes the
     // context city's generic stand-ins off it, as a landmark's footprint does; it is not solid
     clears: (doc.grounds ?? []).filter((g) => g.clears)
-      .flatMap((g) => g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true }))),
+      // T-4139: a ground whose `clears_pts` outlines the part of it that clears (its street front keeps its houses)
+      .flatMap((g) => (g.clears_pts ? [{ id: `ground:${g.id}:clears`, pts: g.clears_pts, ground: true }]
+        : g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true })))),
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
     pickAt: () => null,
     dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); },

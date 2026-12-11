@@ -846,8 +846,10 @@ def build() -> dict:
     wcell = wall_index()
     fitted = {"shrunk": 0, "wall_moved": 0, "wall_dropped": 0}
 
+    yards = rail_yards()
+
     def tree_blocked(w, t, p, want=1.0, hk=1.0):
-        if tree_in_way(w, t, ways) or on_crossing(p, TREE_BOX_R_M, ccell):
+        if tree_in_way(w, t, ways) or on_crossing(p, TREE_BOX_R_M, ccell) or in_yard(p, yards):
             return True
         if crown_fit(p, want, wcell, hk, TREE_WALL_CLEAR_M + 0.03) < min(want, TREE_FIT_MIN + 0.01):
             return "wall"
@@ -911,7 +913,7 @@ def build() -> dict:
     oways = house_ways(ctx, outer_walks, landmarks)
 
     def outer_blocked(w, t, p, want=1.0, hk=1.0):
-        if tree_in_way(w, t, oways) or on_crossing(p, TREE_BOX_R_M, ccell):
+        if tree_in_way(w, t, oways) or on_crossing(p, TREE_BOX_R_M, ccell) or in_yard(p, yards):
             return True
         if crown_fit(p, want, wcell, hk, TREE_WALL_CLEAR_M + 0.03) < min(want, TREE_FIT_MIN + 0.01):
             return "wall"
@@ -1267,6 +1269,24 @@ def walk_local(w, p):
     t = dx * w.ue + dy * w.un
     off = dx * -w.un + dy * w.ue
     return t, w.w / 2 + w.side * off
+
+
+def rail_yards():
+    """T-4139: the grounds that clear the city off them (a depot's yard; data/landmarks/1871.json
+    `clears`, or the part `clears_pts` outlines): no street tree stands in one, where its tracks
+    cross the street and no house fronts the walk."""
+    doc = json.loads(LANDMARKS_1871.read_text())
+    out = []
+    for g in doc.get("grounds", []):
+        if g.get("clears_pts"):
+            out.append([tuple(q) for q in g["clears_pts"]])
+        elif g.get("clears"):
+            out += [[tuple(q) for q in poly["pts"]] for poly in g.get("polys", [])]
+    return out
+
+
+def in_yard(p, yards):
+    return any(inside(p, poly) for poly in yards)
 
 
 def landmark_footprints():

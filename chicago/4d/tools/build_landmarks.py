@@ -562,6 +562,13 @@ def freight_house_parts(f):
         z = -d / 2 + (k + 0.5) * pitch
         _opening(parts, w / 2, track, z, 1.1, min(3.6, pitch * 0.58), min(4.4, eave * 0.62), brick)
         _opening(parts, w / 2, team, z, 1.25, min(3.0, pitch * 0.5), min(3.3, eave * 0.48), brick)
+        # T-4139: each opening's sliding plank door on its iron track, run shut over two bays in
+        # three and back along the wall beside the third
+        for side, y0, ow, oh in ((track, 1.1, min(3.6, pitch * 0.58), min(4.4, eave * 0.62)),
+                                 (team, 1.25, min(3.0, pitch * 0.5), min(3.3, eave * 0.48))):
+            _plank_door(parts, w / 2, side, z, y0, ow, oh, k % 3 == (1 if side == track else 2), pitch)
+    for side, y0, oh in ((track, 1.1, min(4.4, eave * 0.62)), (team, 1.25, min(3.3, eave * 0.48))):
+        parts.append(["box", side * (w / 2 + 0.2), 0, y0 + oh + 0.12, 0.1, 0.12, d - 0.4, "iron_dark"])
     if brick:
         for k in range(bays + 1):
             z = -d / 2 + k * pitch
@@ -583,15 +590,88 @@ def freight_house_parts(f):
         for k in range(bays + 1):
             z = -d / 2 + k * pitch
             parts.append(["box", team * (w / 2 + tw - 0.2), z, 1.2, 0.22, cy - 1.2, 0.22, "timber_grey"])
-    # each gable end: a wide door and a pale name board under the gable
+    # each gable end: a wide door and a pale name board under the gable. T-4139 (the owner: "a plain
+    # brick box, flat black door"): the door is a framed opening with its two plank leaves run back
+    # on their track, a loading platform before it at car-floor height with its steps, and the
+    # windows each side have their sills, heads and sash bars
+    dw, dh = round(min(4.2, w * 0.25), 2), round(min(4.6, eave * 0.66), 2)
     for sz in (-1, 1):
         z = sz * (d / 2 + 0.05)
-        parts.append(["box", 0, z, 0.9, round(min(4.2, w * 0.25), 2), round(min(4.6, eave * 0.66), 2), 0.14, "glass_dark"])
+        parts.append(["box", 0, z, 1.1, dw, dh - 0.2, 0.14, "glass_dark"])
+        for sx in (-1, 1):
+            parts.append(["box", sx * (dw / 2 + 0.12), z + sz * 0.06, 1.0, 0.24, dh, 0.2, "timber_grey"])   # the jambs
+            parts.append(["box", sx * (dw * 0.75 + 0.1), z + sz * 0.16, 1.15, dw / 2, dh - 0.35, 0.09, "timber_door"])   # a leaf, run back
+            parts.append(["box", sx * (dw * 0.75 + 0.1), z + sz * 0.22, 1.15 + (dh - 0.35) / 2 - 0.08, dw / 2 - 0.1, 0.16, 0.05, "timber_grey"])   # its rail
+            parts.append(["box", sx * (dw * 0.75 + 0.1), z + sz * 0.22, 1.25, 0.14, dh - 0.6, 0.05, "timber_grey"])   # its stile
+        parts.append(["box", 0, z + sz * 0.06, 1.0 + dh, dw + 0.6, 0.3, 0.22, "timber_grey"])              # the head
+        parts.append(["box", 0, z + sz * 0.2, 1.0 + dh + 0.32, dw * 2.2, 0.1, 0.12, "iron_dark"])          # the door track
+        if fr.get("end_platform", True):
+            parts.append(["box", 0, z + sz * (1.3 + 0.07), 0, dw + 2.4, 1.1, 2.6, "timber_pier"])          # the end platform
+            for k in range(3):
+                parts.append(["box", dw / 2 + 0.6, z + sz * (2.85 + 0.35 * k), 0, 1.2, 0.8 - 0.3 * k, 0.35, "timber_pier"])
         parts.append(["box", 0, z, eave - 0.2, round(w * 0.5, 2), 0.9, 0.16, "frame_white"])
         if brick:
             for k in (-1, 1):
-                parts.append(["box", k * w * 0.32, z, 2.0, 1.0, 2.2, 0.14, "glass_dark"])
+                x = k * w * 0.32
+                parts.append(["box", x, z, 2.0, 1.0, 2.2, 0.14, "glass_dark"])
+                parts.append(["box", x, z + sz * 0.08, 1.88, 1.25, 0.14, 0.24, "stone_pale"])           # the sill
+                parts.append(["box", x, z + sz * 0.06, 4.2, 1.3, 0.3, 0.2, "brick_dark"])               # the head
+                parts.append(["box", x, z + sz * 0.1, 2.0, 0.07, 2.2, 0.05, "timber_grey"])            # the sash bars
+                parts.append(["box", x, z + sz * 0.1, 3.05, 1.0, 0.07, 0.05, "timber_grey"])
+    _platform_goods(parts, w, d, track, team, fr)
     return finish(parts)
+
+
+def _plank_door(parts, x_face, side, z, y0, ow, oh, open_, pitch):
+    """T-4139: a freight house's sliding door: a leaf of upright planks with its rails and brace, hung
+    on the iron track over its opening, shut over the opening or run back along the wall beside it."""
+    x = side * (x_face + 0.16)
+    zc = z + (min(ow * 0.95, pitch - ow - 0.3) if open_ else 0.0)
+    lw, lh = ow + 0.16, oh + 0.1
+    parts.append(["box", x, zc, y0 - 0.05, 0.08, lh, lw, "timber_door"])
+    xo = side * (x_face + 0.22)
+    for yy in (y0 + 0.25, y0 + lh * 0.5, y0 + lh - 0.4):
+        parts.append(["box", xo, zc, yy, 0.05, 0.16, lw - 0.1, "timber_grey"])
+
+
+def _platform_goods(parts, w, d, track, team, fr):
+    """T-4139: the freight on a house's platforms, set out for the cars or the wagons: crates and
+    cases, barrels on end, sacks and bales, in lots along the platform with room to work between.
+    The goods and their places are this project's (L-1871-rail-yards-4139)."""
+    if fr.get("goods") is False:
+        return
+    seed = int(d * 31 + w * 7)
+    def rnd():
+        nonlocal seed
+        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+        return seed / 0x7FFFFFFF
+    for side, y0, pw in ((track, 1.1, fr.get("track_platform_w", 2.4)), (team, 1.2, fr.get("team_platform_w", 3.6))):
+        if side == track and not fr.get("platform", True):
+            continue
+        x0 = side * (w / 2 + 0.3)
+        lim = pw * 0.42 if side == track else pw - 1.3    # clear of a car's side, and room to pass
+        z = -d / 2 + 4 + rnd() * 6
+        while z < d / 2 - 4:
+            kind = rnd()
+            n = 2 + int(rnd() * 4)
+            for k in range(n):
+                zz = z + k * 1.0
+                xs = x0 + side * (0.5 + rnd() * max(0.05, lim - 0.5))
+                if kind < 0.4:
+                    s = 0.7 + rnd() * 0.3
+                    parts.append(["box", round(xs, 2), round(zz, 2), y0, round(s, 2), round(s * (0.6 + rnd() * 0.5), 2), round(s * 0.9, 2), "lumber"])
+                    if rnd() < 0.5:
+                        parts.append(["box", round(xs, 2), round(zz, 2), round(y0 + s * 0.8, 2), round(s * 0.8, 2), round(s * 0.5, 2), round(s * 0.7, 2), "lumber"])
+                elif kind < 0.7:
+                    parts.append(["cylinder", round(xs, 2), round(zz, 2), y0, 0.62, 0.86, 0.62, "stock_brown"])
+                    if rnd() < 0.35:
+                        parts.append(["cylinder", round(xs, 2), round(zz + 0.05, 2), y0 + 0.86, 0.62, 0.86, 0.62, "stock_brown"])
+                elif kind < 0.88:
+                    for j in range(1 + int(rnd() * 3)):
+                        parts.append(["box", round(xs, 2), round(zz, 2), round(y0 + j * 0.32, 2), 0.62, 0.32, 0.92, "stock_white"])
+                else:
+                    parts.append(["box", round(xs, 2), round(zz, 2), y0, 0.9, 0.85, 1.25, "stock_roan"])
+            z += n * 1.0 + 5 + rnd() * 9
 
 
 def pier_parts(f):
@@ -1721,6 +1801,8 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
                      # T-3879: a yard the sources fill with the railway's own tracks and houses
                      # clears the context city's generic stand-ins off its ground (landmarks.js)
                      **({"clears": True} if g.get("clears") else {}),
+                     # T-4139: or only the part of it an outline gives (a yard whose street front keeps its houses)
+                     **({"clears_pts": [[round(v, 1) for v in q] for q in g["clears"]]} if isinstance(g.get("clears"), list) else {}),
                      **({"lanes": lanes} if lanes else {}),
                      # T-3888 round 5: lines drawn over the ground in order (a ball field's chalk)
                      **({"lines": [{"a": [round(v, 2) for v in ln["a"]], "b": [round(v, 2) for v in ln["b"]],

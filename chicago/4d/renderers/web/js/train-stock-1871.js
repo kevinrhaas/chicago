@@ -64,6 +64,8 @@ const P = Object.freeze({
   jacket: F('#5f6d77', 0.32, 0.62), brass: F('#c49a45', 0.26, 0.92), brassDull: F('#a98438', 0.4, 0.85),
   steel: F('#8e9499', 0.3, 0.9), red: F('#8c2b1b', 0.55, 0.05), redDark: F('#5e1d13', 0.6, 0.05),
   livery: F('#ffffff', 0.45, 0.04, 1), liveryShade: F('#cfcfcf', 0.5, 0.04, 1), gilt: F('#c9a55a', 0.35, 0.75),
+  // T-4139: a body's painted sheathing, its boards drawn by stockMaterial (livery 2: the road's paint, in boards)
+  sheath: F('#ffffff', 0.62, 0.02, 2),
   wood: F('#6b4527', 0.6, 0.02), woodVarnish: F('#7d4f2a', 0.38, 0.03), deck: F('#5a4630', 0.85, 0.02),
   roof: F('#3b3530', 0.85, 0.05), glass: F('#1b1f22', 0.08, 0.3), lamp: F('#f3e7bd', 0.15, 0.1), white: F('#e8e3d4', 0.3, 0.05),
   coal: F('#101012', 0.5, 0.04), cord: F('#6d5236', 0.92, 0.01), logEnd: F('#9c7a52', 0.9, 0.01), lumber: F('#b9935e', 0.85, 0.01),
@@ -708,7 +710,7 @@ export function coachGeometry({ length = 16.4, baggage = false } = {}) {
   const zb = length / 2 - 0.75, zp = length / 2 - 0.05, ys = 1.02, yw = 1.28, ye = 3.36;
   B.box(-1.45, ys, -zb, 1.45, yw, zb, P.dark);                                              // the sills
   underframe(B, zb, ys);
-  B.box(-1.45, yw, -zb, 1.45, ye, zb, P.livery);
+  B.box(-1.45, yw, -zb, 1.45, ye, zb, P.sheath);                                           // the body, sheathed in boards
   // the panelled side below the windows (battens), the belt rail, the window posts and sashes
   if (!baggage) {
     const rows = Math.round((2 * zb - 1.2) / 1.15), step = (2 * zb - 1.2) / rows;
@@ -781,7 +783,7 @@ export function boxGeometry() {
   const B = builder();
   B.box(-1.35, 1.0, -4.65, 1.35, 1.2, 4.65, P.dark);
   underframe(B, 4.6, 1.0);
-  B.box(-1.35, 1.2, -4.6, 1.35, 3.38, 4.6, P.livery);
+  B.box(-1.35, 1.2, -4.6, 1.35, 3.38, 4.6, P.sheath);
   for (let z = -4.5; z < 4.55; z += 0.16) B.skin(1.352, 1.22, z - 0.007, 3.36, z + 0.007, P.liveryShade);   // the boards' seams
   for (let k = -3; k <= 3; k++) if (k !== 0) B.pair(1.352, 1.22, k * 1.3 - 0.05, 1.38, 3.35, k * 1.3 + 0.05, P.liveryShade);   // the posts
   for (const s of [-1, 1]) {                                                                // the braces, diagonals between the posts
@@ -855,7 +857,7 @@ export function coachMidGeometry({ length = 16.4, baggage = false } = {}) {
   const B = builder();
   const zb = length / 2 - 0.75, zp = length / 2 - 0.05, ys = 1.02, yw = 1.28, ye = 3.36;
   B.box(-1.45, ys, -zb, 1.45, yw, zb, P.dark);
-  B.box(-1.45, yw, -zb, 1.45, ye, zb, P.livery);
+  B.box(-1.45, yw, -zb, 1.45, ye, zb, P.sheath);
   if (!baggage) {
     const rows = Math.round((2 * zb - 1.2) / 1.15), step = (2 * zb - 1.2) / rows;
     for (let i = 0; i < rows; i++) { const z = -zb + 0.6 + step * (i + 0.5); B.skinMid(1.456, 2.12, z - 0.3, 2.92, z + 0.3, P.glass); }
@@ -876,7 +878,7 @@ export function coachMidGeometry({ length = 16.4, baggage = false } = {}) {
 export function boxMidGeometry() {
   const B = builder();
   B.box(-1.35, 1.0, -4.65, 1.35, 1.2, 4.65, P.dark);
-  B.box(-1.35, 1.2, -4.6, 1.35, 3.38, 4.6, P.livery);
+  B.box(-1.35, 1.2, -4.6, 1.35, 3.38, 4.6, P.sheath);
   B.skinMid(1.36, 1.3, -0.8, 3.15, 0.8, P.liveryShade);
   B.box(-1.45, 3.38, -4.75, 1.45, 3.48, 4.75, P.roof);
   B.box(-0.25, 3.48, -4.75, 0.25, 3.54, 4.75, P.deck);
@@ -926,16 +928,33 @@ export function farBoxGeometry() {
 export function stockMaterial(material) {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aLivery;\nattribute vec2 aFinish;\nvarying vec2 vFinish;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinish = aFinish;')
+      .replace('#include <common>', '#include <common>\nattribute float aLivery;\nattribute vec2 aFinish;\nvarying vec2 vFinish;\nvarying vec4 vSheath;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinish = aFinish;\n'
+        // T-4139: where the body is sheathed (livery 2), the board's run across the face in the car's own frame
+        + 'vSheath = vec4(abs(normal.x) > 0.6 ? position.z : position.x, position.y, step(1.5, aLivery), abs(normal.y) < 0.6 ? 1.0 : 0.0);')
       .replace('#include <color_vertex>', THREE.ShaderChunk.color_vertex.replace('vColor.rgb *= instanceColor.rgb;',
-        'vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, aLivery);'));
+        'vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, min(aLivery, 1.0));'));
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vFinish;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vFinish;\nvarying vec4 vSheath;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  // T-4139 ("the passing car looks like a modern steel boxcar"): an 1871 car's body is wood, painted:
+  // upright tongue-and-groove boards some 3 in wide, each its own shade of the paint, a dark groove
+  // between; fading to their average where a board is under a pixel or two.
+  if (vSheath.z * vSheath.w > 0.5) {
+    float bt = vSheath.x / 0.078;
+    float bw = fwidth(bt);
+    float near = 1.0 - smoothstep(0.18, 0.45, bw);
+    float bd = abs(fract(bt) - 0.5);
+    float groove = smoothstep(0.5 - 0.07 - bw, 0.5 - 0.02, bd);
+    float bk = fract(sin(floor(bt) * 12.9898 + 4.1) * 43758.5453);
+    float grain = 0.5 + 0.5 * sin(vSheath.y * (5.0 + 9.0 * bk) + bk * 31.0 + sin(bt * 6.2832) * 0.6);
+    float shade = (0.9 + 0.16 * bk + 0.05 * grain) * (1.0 - 0.5 * groove);
+    diffuseColor.rgb *= mix(0.95, shade, near);
+  }`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
   roughnessFactor = clamp(vFinish.x + (roughnessFactor - ${BASE_ROUGH.toFixed(3)}), 0.06, 1.0);
   metalnessFactor = vFinish.y;`);
   };
-  material.customProgramCacheKey = () => 'trains1871-livery-finish';
+  material.customProgramCacheKey = () => 'trains1871-livery-finish-sheath';
   return material;
 }

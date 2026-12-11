@@ -135,6 +135,10 @@
   "coal": {
    "hex": "#2e2c2a",
    "burns_as": "frame"
+  },
+  "timber_door": {
+   "hex": "#6a4b36",
+   "burns_as": "frame"
   }
  },
  "ground_kinds": {
