@@ -83,6 +83,19 @@ jobs:
           f="signoff-${{ matrix.viewport }}/report.json"
           [ -f "$f" ] && node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const[k,v]of Object.entries(r.viewports)){console.log(k,JSON.stringify({run:v.run,checks:v.checks,errors:v.errors,failed_requests:v.failed_requests,memory:v.memory},null,1))}' "$f" || echo "no report"
 
+      - name: Print the frames into the log (the artifact is not readable everywhere)
+        if: always()
+        working-directory: chicago/4d
+        run: |
+          d="signoff-${{ matrix.viewport }}/frames/${{ matrix.viewport }}"
+          [ -d "$d" ] || { echo "no frames"; exit 0; }
+          for f in "$d"/*.png; do
+            echo "FRAME-BEGIN $(basename "$f" .png) $(sha256sum "$f" | cut -c1-64)"
+            base64 -w 0 "$f"; echo
+            echo "FRAME-END $(basename "$f" .png)"
+          done
+          for f in signoff-${{ matrix.viewport }}/scores.blank.*.json; do [ -f "$f" ] && { echo "SHEET-BEGIN $f"; cat "$f"; echo "SHEET-END"; }; done
+
       - name: Keep the frames, the sheet and the report
         if: always()
         uses: actions/upload-artifact@v4
