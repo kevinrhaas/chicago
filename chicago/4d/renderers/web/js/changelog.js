@@ -1,4 +1,23 @@
 export const CHANGELOG = [ // newest first
+  { v: 3714, ts: '2026-12-11T08:21:58.754Z', date: 'Dec 11, 2026, 2:21 AM CT', title: 'Nothing you can see: the 1834 river keeps its ruled bank', kind: 'fix',
+    items: [
+      'The library re-encoded three pieces of the 1834 Wright map; our readings stand, the change is recorded, and rebuilds carry on.',
+      'Re-tracing the river now keeps the south bank on the line the owner ruled for, instead of quietly putting Wright\'s line back.',
+    ] },
+  { v: 3713, ts: '2026-12-11T08:21:58.754Z', date: 'Dec 11, 2026, 2:21 AM CT', title: 'The phone interior check counts the rooms alone', kind: 'chore',
+    items: [
+      'Draws inside a room are no longer mixed up with the town loading outside.',
+    ] },
+  { v: 3712, ts: '2026-12-11T08:21:58.754Z', date: 'Dec 11, 2026, 2:21 AM CT', title: 'Nothing you can see: the depot pole\'s evidence check', kind: 'chore',
+    items: [
+      'A check builds the 1871 Union Depot at every detail level and fails if its yard pole or insulators drop out of the evidence view.',
+    ] },
+  { v: 3711, ts: '2026-12-11T08:21:58.754Z', date: 'Dec 11, 2026, 2:21 AM CT', title: 'Console: archive reviewed reports, messages and more', kind: 'feature',
+    items: [
+      'Archive files a crash, bug report or message out of the inbox; Archived shows them and Unarchive brings one back.',
+      'People, cloud sessions and the preview waitlist archive the same way. Nothing is deleted.',
+      'Overview and the inbox badge count only what is not archived.',
+    ] },
   { v: 3710, ts: '2026-12-11T05:26:27.164Z', date: 'Dec 10, 2026, 11:26 PM CT', title: '1871 on phones holds less memory as you look around', kind: 'fix',
     items: [
       'Phones let go of each 1871 building\'s spare shape copy once drawn, and fetch it back only for a tap or the fire.',
