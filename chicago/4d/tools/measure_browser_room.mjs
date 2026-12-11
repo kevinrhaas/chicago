@@ -45,8 +45,9 @@
  *   5. IT LOADED. Ready inside the clock, entered at spawn, no crashed renderer, no page error.
  *
  * Ceilings follow memory_ceilings.json's rule, tighter, because the test PC's margin is thin
- * (32-bit virtual peak 3.31-3.44 GB on dev 2026-12-11; tabs died at 3.42-3.61): each reading
- * plus 5 %, rounded up to 25 MiB. A change that needs more argues its number there.
+ * (32-bit virtual peak 3.28-3.44 GB on dev 2026-12-11; tabs died at 3.42-3.61): each reading
+ * plus the smaller of 5 % and 100 MiB, rounded up to 25 MiB. A change that needs more argues
+ * its number there.
  *
  * `--self-test` boots 1904 with `?wasm-cap=0`, the transcoder as it was before T-4132, and
  * must go red on rule 2 and rule 3 as soon as that thread starts (about a minute): the gate

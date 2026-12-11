@@ -11,7 +11,7 @@
  *     here with the loader that caps it, so a new decoder is a red until someone says how;
  *   - the pricing matches the test PC's readings (release-check-2026-12-10);
  *   - the ledger's peak: one capped transcoder fits the ceiling, the T-4132 pair does not;
- *   - the ceilings file follows its rule and covers every year the promotion loads;
+ *   - the ceilings file follows its rule (the 32-bit tab's margin on the test PC was 60-170 MB) and covers every year the promotion loads;
  *   - the workflows: the PR gate requires the job, the promotion runs it before merging.
  */
 import assert from 'node:assert/strict';
@@ -111,12 +111,13 @@ check('one capped transcoder and today\'s helpers fit every year\'s room; the T-
   assert.equal(ended.peakThreads, 1);
 });
 
-check('the ceilings follow their rule (reading + 5 %, up to 25 MiB) and cover every year the promotion loads', () => {
+check('the ceilings follow their rule (reading + the smaller of 5 % and 100 MiB, up to 25 MiB) and cover every year the promotion loads', () => {
   const step = 25 * 1048576;
   for (const y of YEARS) {
     const c = ceilings.years[y];
     assert.ok(c, `${y} has no ceiling`);
-    const ruled = Math.ceil(c.committed_reading_bytes * 1.05 / step) * step;
+    const r = c.committed_reading_bytes;
+    const ruled = Math.ceil((r + Math.min(r * 0.05, 100 * 1048576)) / step) * step;
     assert.ok(c.committed_peak_bytes >= ruled || c.raised_by, `${y}: committed ceiling under its own rule`);
     assert.ok(c.committed_peak_bytes <= ruled || c.raised_by, `${y}: committed ceiling above its rule with no raised_by argued`);
     assert.ok(Number.isInteger(c.threads) && c.threads >= 1);

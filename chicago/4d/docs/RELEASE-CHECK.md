@@ -26,8 +26,9 @@ naming itself:
 | load peak | the renderer's committed memory at its highest, from the first byte to 15 s after entering the town, over the year's ceiling |
 | it loaded | ready, entered, no crash, no page error |
 
-Ceilings are in `tools/browser_room_ceilings.json` (reading + 5 %, rounded up to 25 MiB:
-tighter than the memory gate's 10 %, because the 32-bit tab's margin is a few hundred MB). A
+Ceilings are in `tools/browser_room_ceilings.json` (reading + the smaller of 5 % and 100 MiB,
+rounded up to 25 MiB: tighter than the memory gate's 10 %, because the 32-bit tab's margin on
+the test PC was 60-170 MB on 2026-12-11). A
 change that needs more argues its new number there, with its reading, in the same PR.
 
 - **Every PR into `dev`**: `chicago-4d-check.yml`'s `32-bit browser room` job (part of the
@@ -58,7 +59,7 @@ not i386), cold-loads each year from `dev.chicago.polecat.live/4d/dev/`, enters 
 settles 30 s, and samples the renderer's VIRTUAL size (the 32-bit tab's whole address space,
 which is what ran out). A run fails on a crash, an unresponsive tab, no ready in 10 minutes, a
 page error, or a page that did not read 32-bit; it is marked THIN above 3,450 MB virtual (tabs
-died at 3.42-3.61 GB; dev passed at 3.31-3.44 on 2026-12-11). Results go to
+died at 3.42-3.61 GB; dev passed at 3.28-3.44 on 2026-12-11, first run of this tool 3/3 PASS). Results go to
 `Documents\release-check-<date>\pc-32bit-*.json`.
 
 Then, as on 2026-11-30, the same years in 64-bit Edge for load time and freezes.
