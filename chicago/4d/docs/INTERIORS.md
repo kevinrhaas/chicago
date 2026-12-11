@@ -1280,8 +1280,10 @@ The critic's first scores on those frames (mean 3.9 of 10, phone) put darkness f
 neighbour's arched brick showing on the side walls and the HUD over the frames. The second pass:
 the town overlaps attached neighbours by up to 2 cm, so `assemble.mjs` draws a blank side wall
 `PARTY_INSET_M` (3 cm) in, where the room's own face is nearest; the run hides every element
-but the canvas while the stands are shot; and the meter may open `WINDOW_OVER_STOPS` past the
-windows' line (above, "The eye's adaptation").
+but the canvas while the stands are shot; the meter may open `WINDOW_OVER_STOPS` past the
+windows' line (above, "The eye's adaptation"); and every wall carries a pine skirting board
+(`SKIRTING`, 18 cm high and 2 cm proud, tagged `skirting`) along its foot, cut where its openings
+are, drawn in the floors' class so it costs no draw of its own.
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to

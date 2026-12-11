@@ -47,7 +47,7 @@ export const WAINSCOT_M = 0.9;
 export const STAIR_CLASS = 'grained_wood';
 export const WELL_CLASS = 'lime_plaster';
 /** Surface kinds, written per triangle only when a job asks for `debug` (the tests). */
-export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6, sash: 7, dressing: 8, trim: 9 };
+export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6, sash: 7, dressing: 8, trim: 9, skirting: 10 };
 /** T-4071: the walls of a finished room, which take a casing and a stool round a window. */
 const FINE_WALLS = new Set(['lime_plaster', 'lime_plaster_painted', 'wallpaper', 'grained_wainscot_plaster']);
 
@@ -59,6 +59,8 @@ const AREA_EPS = 1e-6;   // m²: a piece smaller than a square millimetre is dro
 // shows between them, which put the neighbour's outer brick in front of the rooms' side walls.
 // A blank wall on the footprint's side line is drawn this far in, so the room's own face is nearest.
 export const PARTY_INSET_M = 0.03;
+/** T-4075: a skirting board along every wall's foot, its height and how far it stands proud. */
+export const SKIRTING = { height_m: 0.18, proud_m: 0.02 };
 const partyEdge = (fp, p, q) => {
   const hw = (fp?.width_m ?? 0) / 2;
   return hw > 0 && [hw, -hw].some((x) => Math.abs(p[0] - x) < 0.02 && Math.abs(q[0] - x) < 0.02);
@@ -590,6 +592,21 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           if (lo.length && area2(lo) > AREA_EPS) put('grained_wood', lo);
           if (hi.length && area2(hi) > AREA_EPS) put('lime_plaster', hi);
         } else put(wc, s);
+      }
+      // the skirting: the strips' foot, stood proud of the wall, with its top; cut where they are
+      const skirtCls = 'pine_boards';   // the floors' class: no draw of its own
+      const { height_m: sh, proud_m: so } = SKIRTING;
+      const off = (u, v, o) => { const [x, z] = at(u); return [x + inward[0] * o, y0 + v, z + inward[1] * o]; };
+      for (const s of strips) {
+        const sk = clip(s, [0, -1, sh]);
+        if (sk.length < 3 || area2(sk) <= AREA_EPS) continue;
+        B.poly(skirtCls, L, sk.map(([u, v]) => off(u, v, so)), sk, [inward[0], 0, inward[1]], TAG.skirting);
+        const top = sk.filter(([, v]) => Math.abs(v - sh) < 1e-6).map(([u]) => u);
+        if (top.length < 2) continue;
+        const u0 = Math.min(...top), u1 = Math.max(...top);
+        if (u1 - u0 < 1e-3) continue;
+        B.poly(skirtCls, L, [off(u0, sh, 0), off(u1, sh, 0), off(u1, sh, so), off(u0, sh, so)],
+          [[u0, 0], [u1, 0], [u1, so], [u0, so]], [0, 1, 0], TAG.skirting);
       }
     }
   }
