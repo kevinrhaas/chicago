@@ -452,6 +452,8 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const bake = {
     layout, lamps, surface, paneArea,
     get done() { return next >= N; },
+    /** T-4096: per room id, true (lit) or false (out) by the visitor's hand; unset, the lamplighter's rule. */
+    lampsSet: new Map(),
     get progress() { return next / N; },
     get ms() { return msSpent; },
     get slices() { return slices; },
@@ -503,7 +505,11 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
       yield;
       const lit = new Uint8Array(rooms.length);
       const lampOnly = bounceOf([], surface, lampFlux);
-      for (let i = 0; i < rooms.length; i++) lit[i] = lampsIn[i].length && luminance(dayOnly[i]) < luminance(lampOnly[i]) ? 1 : 0;
+      // T-4096: a visitor who lights a room's lamps, or puts them out, is obeyed over the rule
+      for (let i = 0; i < rooms.length; i++) {
+        const asked = bake.lampsSet.get(rooms[i].id);
+        lit[i] = lampsIn[i].length && (asked ?? luminance(dayOnly[i]) < luminance(lampOnly[i])) ? 1 : 0;
+      }
       yield;
       const bounce = bounceOf(links, surface, rooms.map((_, i) => dayFlux[i].map((v, c) => v + (lit[i] ? lampFlux[i][c] : 0))));
       yield;
