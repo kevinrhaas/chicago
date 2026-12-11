@@ -29,6 +29,7 @@ import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity } from './city-weather-1871.js';
+import { createCheckpoint } from './boot-phases.js';
 
 /** T-4025: the colour a placement wears for a tone (city-context.js place): its facade's tint, a
  * frame house's paint, else the plain tone (rounded, as a key). */
@@ -671,6 +672,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     catch (error) { problems.push(`1871 viaducts: ${error.message}`); }
   }
   const geometries = new Set(), materials = new Set(), textures = new Set();
+  // T-4107 (the low-end PC, 2026-12-11): building the city stood the page still twice for 5-8 s
+  // (the streets' surfaces and the rows, then the fronts, the river front and the signs). The
+  // same work, with the page let paint between its steps and every few hundred rows.
+  const breathe = createCheckpoint({ budgetMs: 150 });
+  const pause = async () => { const p = breathe(); if (p) await p; };
   // Confidence must discard/dither the sun's depth pass as well as the colour
   // pass. Keep one depth owner per colour material, as buildings.js does: a
   // global shared owner can retain another caster's cached map uniforms.
@@ -792,6 +798,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // remain resident; shared materials/textures are released with the layer.
     for (const geometry of sourceGeometries) { geometry.dispose(); geometries.delete(geometry); }
   }
+  await pause();
   // T-3685: the streets' painted surfaces (wood block, boulders, dirt, planks)
   // and the raised walks' kerb boards and crossing steps, from the floors.
   const surfacing=dressStreetSurfaces(infrastructureMeshes,{walkSurfaces:doc.walk_surfaces ?? [],
@@ -808,6 +815,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  await pause();
   const collisions = new Map();
   const collisionCellM = 64;
   function indexCollision(r) {
@@ -916,7 +924,26 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const x=sx*Math.max(r.w/2-REACH_M,0), z=sz*Math.max(r.d/2-REACH_M,0);
     return [r.e+r.cos*x+r.sin*z, r.n+r.sin*x-r.cos*z];
   });
-  const droppedByStructure = r => placed.some(f => r.e+r.radius >= f.e0 && r.e-r.radius <= f.e1
+  // T-4107: the structures are looked up in a 64 m grid of their bounds, not scanned whole for each
+  // of the ~38,500 rows (1.5-2 s of the low-end PC's 1871 load). The same structures pass the same
+  // test, in the same order, so the same rows drop.
+  const PLACED_CELL_M = 64, placedCells = new Map();
+  placed.forEach((f, i) => {
+    for (let ce = Math.floor(f.e0/PLACED_CELL_M); ce <= Math.floor(f.e1/PLACED_CELL_M); ce++)
+      for (let cn = Math.floor(f.n0/PLACED_CELL_M); cn <= Math.floor(f.n1/PLACED_CELL_M); cn++) {
+        const key = `${ce},${cn}`;
+        if (!placedCells.has(key)) placedCells.set(key, []);
+        placedCells.get(key).push(i);
+      }
+  });
+  const placedNear = r => {
+    const seen = new Set();
+    for (let ce = Math.floor((r.e-r.radius)/PLACED_CELL_M); ce <= Math.floor((r.e+r.radius)/PLACED_CELL_M); ce++)
+      for (let cn = Math.floor((r.n-r.radius)/PLACED_CELL_M); cn <= Math.floor((r.n+r.radius)/PLACED_CELL_M); cn++)
+        for (const i of placedCells.get(`${ce},${cn}`) ?? []) seen.add(i);
+    return [...seen].sort((a, b) => a - b).map(i => placed[i]);
+  };
+  const droppedByStructure = r => placedNear(r).some(f => r.e+r.radius >= f.e0 && r.e-r.radius <= f.e1
     && r.n+r.radius >= f.n0 && r.n-r.radius <= f.n1 && (inside(r.e,r.n,f.pts)
       || f.pts.some(([e,n]) => contains(r,e,n,0))
       || !r.wall?.building && innerCorners(r).some(([e,n]) => inside(e,n,f.pts)) && (out.census.reaching = (out.census.reaching ?? 0) + 1)));
@@ -949,6 +976,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.riverProps=riverDoc?.props ?? null;
   const lotFootprints=[];
   for (const row of wallRows) {
+    { const p = breathe(); if (p) await p; }
     const name = enumValue('kit', value(row, 'kit'));
     const kitT = templates.get(name);
     if (!kitT) throw Error(`1871 context: unknown kit ${name}`);
@@ -993,7 +1021,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // survey, 2026-12-06: one white frame shop after another up North Clark Street). A generic row
   // whose side neighbour has its form and its colour takes the next tone of its palette that
   // differs from both neighbours. Rows a street's own views restyled (street_walls.json) keep theirs.
+  await pause();
   out.census.retoned=retoneNeighbours(lotFootprints,value,columns);
+  await pause();
   // T-3870: the yard ground round the stops, cut lot by lot round the buildings (and the landmarks) standing on it.
   if (surfacing.layYardLots) {
     const lotMap=surfacing.layYardLots([...lotFootprints,...placed]);
@@ -1161,7 +1191,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     confidence?.patch(material); materials.add(material); facadeMaterials.set(source,material);
     return material;
   };
+  await pause();
   for (const tile of tiles.values()) {
+    await pause();
     tile.nearMeshes=[];
     const farParts=[];
     for (const [name,tileRows] of tile.sets) {
@@ -1278,6 +1310,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     mesh.userData.treeCount=farParts.length-mesh.userData.buildingCount;
     tile.farMesh=mesh; meshes.push(mesh); group.add(mesh);
   }
+  await pause();
   // T-3686: a row front stands back of its street's walk by the corridor's
   // margin; that strip is paved in the walk's own planking, front to walk,
   // so the business streets read as built up, not as lawns before shops.
@@ -1426,6 +1459,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.census.signs={...planned.census,pages:painted.pages,density:painted.density,textureMiB:+((painted.bytes ?? 0)/1048576).toFixed(1)};
       } catch (error) { problems.push(`1871 shop signs: ${error.message}`); }
     }
+    await pause();
     fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt});
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     // T-4120: the boards nearest the eye lettered again at the screen's own density (sign-closeups-1871.js)
@@ -1454,6 +1488,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     directoryFrames=[];
     out.census.detail={...fronts.census,showM:fronts.showM};
   }
+  await pause();
   // T-3947: the docks' cribs and posts, and the goods and gear on them (river-front-1871.js).
   let riverFront=null;
   if (doc.scene==='1871') try {
@@ -1462,6 +1497,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     for (const mesh of riverFront.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     out.census.riverFront=riverFront.census;
   } catch (error) { problems.push(`1871 river front: ${error.message}`); }
+  await pause();
   out.census.meshes=meshes.length;
   out.census.triangles=meshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   out.census.kitBytes=definition.asset_bytes;
