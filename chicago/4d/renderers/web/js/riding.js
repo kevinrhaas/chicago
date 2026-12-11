@@ -47,7 +47,7 @@ import { footprintAt, overlaps } from './transport-crossings.js';
 import { footprintOfPose } from './team-drive.js';
 import { visitorActor } from './visitor-person.js';
 import { createDriveView } from './drive-view.js';
-import { createBoardWay, saddleKeys, toFrame, eyeTo, eyeOf } from './board-way.js';
+import { createBoardWay, saddleKeys, toFrame, eyeTo, eyeOf, bearingTo } from './board-way.js';
 
 const DEG = Math.PI / 180;
 export const LOAD_M = 90, DROP_M = 140;
@@ -856,7 +856,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
           const r = toFrame(fr, st.to.e, st.to.n).r, g = floorAt(st.to.e, st.to.n);
           boardWay.begin({ dir: 'off', from: eyeOf(walker), frame: fr, follow: false, eyeH, ground: floorAt,
             nodes: [...saddleKeys({ side: Math.abs(r) < .3 ? -1 : Math.sign(r), seatEye: st.seatEye }).reverse(),
-              { e: st.to.e, n: st.to.n, y: (Number.isFinite(g) ? g : fr.y) + eyeH, bearing: st.pose.bearing }] });
+              { e: st.to.e, n: st.to.n, y: (Number.isFinite(g) ? g : fr.y) + eyeH, bearing: bearingTo(st.to.e, st.to.n, fr.e, fr.n) }] });
         }
         const q = boardWay.place(null, null);
         if (q) { eyeTo(walker, q, eyeH); if (!q.done) return true; }
@@ -904,8 +904,8 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         { e: p.e, n: p.n, y: p.y, bearing: p.bearing, length: R.footprint_m.ahead + R.footprint_m.behind },
         { floor: ground, pitch: s.pitch, chase: behind });
       const { e, n, y } = placed;
-      // The rider's figure is seen from anywhere but his own eye.
-      if (b.rider) b.rider.actor.root.visible = cam.view !== 'helm';
+      // The rider's figure is seen from anywhere but his own eye (nor while the view glides out of his head).
+      if (b.rider) b.rider.actor.root.visible = cam.view !== 'helm' && Math.hypot(e - seat.x, n + seat.z, y - eyeSmooth) > 1.1;
       if (first && cam.view === 'chase') s.pitch = behind.pitch;
       if (placed.pitch !== null) s.pitch = placed.pitch;
       s.e = e; s.n = n; s.eyeY = y;
@@ -924,7 +924,8 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       if (land) {
         const to = dismountSpot(h.pose, standable);
         if (!to) { say('Nowhere to get down here'); return null; }
-        landing = { ...to, bearing: h.pose.bearing }; // beside the horse, facing the way it faces
+        // beside the horse, facing the way it faces (T-3553: facing the horse, after the way down)
+        landing = { ...to, bearing: boardWay.moves ? bearingTo(to.e, to.n, h.pose.e, h.pose.n) : h.pose.bearing };
         // T-3553: and first the eye gets down from the saddle to it (hold).
         if (boardWay.moves) stepping = { pose: { ...h.pose }, to, seatEye: seatEyeUp ?? 2, begun: false };
       }

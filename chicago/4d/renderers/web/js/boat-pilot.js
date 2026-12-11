@@ -23,7 +23,7 @@
  */
 import { bearingToYaw } from './angles.js';
 import { createDriveView } from './drive-view.js';
-import { createBoardWay, hullKeys, toFrame, eyeTo, eyeOf } from './board-way.js';
+import { createBoardWay, hullKeys, toFrame, eyeTo, eyeOf, bearingTo } from './board-way.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -219,7 +219,7 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
           const landEye = (Number.isFinite(g) ? g : fr.y) + eyeH;
           boardWay.begin({ dir: 'off', from: eyeOf(walker), frame: fr, follow: false, eyeH, ground: floorAt,
             nodes: [...hullKeys({ side: Math.sign(lf.r) || 1, beam: st.beam, f: clamp(lf.f, -st.length / 2 + 0.8, st.length / 2 - 0.8),
-              fromEye: landEye - fr.y, deckEye: st.deckEye }).reverse(), { e: st.to.e, n: st.to.n, y: landEye }] });
+              fromEye: landEye - fr.y, deckEye: st.deckEye }).reverse(), { e: st.to.e, n: st.to.n, y: landEye, bearing: bearingTo(st.to.e, st.to.n, fr.e, fr.n) }] });
         }
         const q = boardWay.place(null, null);
         if (q) { eyeTo(walker, q, eyeH); if (!q.done) return true; }

@@ -37,7 +37,7 @@
  * under the strut between a swing bridge's two trusses (STREET_CHASE_UP_M).
  */
 import { createDriveView } from './drive-view.js';
-import { createBoardWay, sideKeys, toFrame, fromFrame, eyeTo, eyeOf } from './board-way.js';
+import { createBoardWay, sideKeys, toFrame, fromFrame, eyeTo, eyeOf, bearingTo } from './board-way.js';
 
 /** How far above a horse car or an omnibus the view from behind stands at most (m): under the
  *  light strut between a swing bridge's bowstring trusses, 5.2 m over the deck on the lowest of the
@@ -225,7 +225,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
           const g = ground(st.spot[0], st.spot[1]);
           const eyeH = WALK?.eyeHeight ?? 1.6;
           boardWay.begin({ dir: 'off', from: eyeOf(walker), frame: fr, follow: false, eyeH, ground,
-            nodes: [...stepKeys(seat, fr, lf.r).reverse(), { e: st.spot[0], n: st.spot[1], y: (Number.isFinite(g) ? g : seat.y - 0.7) + eyeH, bearing: seat.heading }] });
+            nodes: [...stepKeys(seat, fr, lf.r).reverse(), { e: st.spot[0], n: st.spot[1], y: (Number.isFinite(g) ? g : seat.y - 0.7) + eyeH, bearing: bearingTo(st.spot[0], st.spot[1], seat.e, seat.n) }] });
         }
         const p = boardWay.place(null, null);
         if (p) { eyeTo(walker, p, WALK?.eyeHeight ?? 1.6); if (!p.done) return true; }

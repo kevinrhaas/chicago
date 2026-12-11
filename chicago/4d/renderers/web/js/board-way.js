@@ -193,6 +193,9 @@ export function createBoardWay({ now = () => (globalThis.performance?.now?.() ??
   return out;
 }
 
+/** The compass bearing from (e0, n0) toward (e1, n1): getting down, the visitor ends facing what they got off. */
+export const bearingTo = (e0, n0, e1, n1) => wrap(Math.atan2(e1 - e0, n1 - n0) / DEG);
+
 /** The walker's eye put where a way says (and the walker told). Always true. */
 export function eyeTo(walker, p, eyeH = 1.6) {
   const s = walker.state;
