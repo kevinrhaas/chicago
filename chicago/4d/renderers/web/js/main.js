@@ -3038,6 +3038,23 @@ async function boot() {
       }
     } catch (error) { problems.push(`tunnels: ${error.message}`); }
   }
+  // T-4147: the Lake Park lagoon's own water (lagoon-1871.js): murk, a wind ripple and a shore
+  // that wanders, chained onto the town's water sheet inside the plan's lagoon. Not awaited: the
+  // plan is read after the town is up, and the sheet recompiles once when it arrives.
+  api.lagoon1871 = null;
+  if (String(YEAR) === '1871' && terrain.water) {
+    void (async () => {
+      try {
+        const plan = await (await fetch(new URL('context/1871/plan.json', bases.dataBase))).json();
+        const lagoon = (plan.water_polygons ?? []).find((w) => w.id === 'lake_park_lagoon');
+        if (!lagoon) return;
+        const { createLagoon1871 } = await import('./lagoon-1871.js');
+        api.lagoon1871 = createLagoon1871({ water: terrain.water, ring: lagoon.polygon, three: THREE,
+          heightAt: (e, n) => terrain.surfaceHeight(e, n), waterY: lagoon.water_level_m ?? 0,
+          filledNorthOf: lagoon.filled_north_of_n_m ?? null });
+      } catch (error) { problems.push(`lagoon: ${error.message}`); }
+    })();
+  }
   // T-4068: the door transition from street to room, behind `?interiors=1` on the 1871 town until
   // the interiors are signed off (T-4075): a door within 40 m is prepared on a worker, its stoop is
   // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
@@ -11454,6 +11471,8 @@ async function boot() {
       if (q) { eyeTo(walker, q, WALK.eyeHeight); visitorCarried = true; }
       if (!q || q.done) { const done = eyeWayDone; eyeWayDone = null; try { done?.(); } catch (error) { problems.push(`eye way: ${error.message}`); } }
     }
+    // T-4147: the lagoon's ripple moves.
+    api.lagoon1871?.update(visualDt);
     // T-4068: the doors round the visitor prepared, and the crossing's ease (behind ?interiors=1).
     api.interiorEntry?.update(visualDt);
     if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
