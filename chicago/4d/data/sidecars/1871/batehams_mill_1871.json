@@ -460,5 +460,8 @@
   ],
   "research_note": "BATEHAM'S MILLS, built by T-3831 for the 1871 scene. William B. Bateham, alderman of the Ninth Ward in 1871 (Edwards 1871), owned 'a shingle mill, box factory and furniture factory' on Canal Street just south of Harrison (Andreas vol. 2, p. 717). 'Bateham's three-story-and-attic mill. The building was two hundred and forty-five by sixty in size ... Eighty feet west of the main mill was another of the same length, and forty feet in width. The south-west corner of the mills almost touched the church on the northeast corner of Clinton and Mather streets ... Eleven feet south of the mills stood a three-story building, fifty by seventy feet, siding on Mather Street' (the Roelle furniture-finishing works). In the yard were 'a thousand cords of fire-kindling wood, in piles twenty-five feet high, and also six hundred thousand feet of furniture lumber'. 'A match factory stood at the rear of the shingle mill' (p. 713). The men were driven from the works by the heat at half-past ten. No picture of the mills is known.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/batehams_mill_1871__mill_1871.light.glb"
+  }
 }

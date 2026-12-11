@@ -188,6 +188,30 @@ export const SEASON_VERTEX_ASSIGN = `
     vChiSeasonUp = normalize((vec4(transformedNormal, 0.0) * viewMatrix).xyz).y;
   }
 `;
+/** T-3728 (low-end PC run on dev, 2026-12-10): an unlit material (MeshBasicMaterial without an
+ *  environment map) never computes transformedNormal, so the assignment above left its program
+ *  unlinked: "useProgram: program not valid", then GL_INVALID_ENUM on every draw of it. Such a
+ *  material takes its surface's facing from the normal attribute instead, through the same
+ *  matrices; a geometry without normals reads as facing up. */
+export const SEASON_VERTEX_ASSIGN_UNLIT = `
+  {
+    vec4 chiSeasonP = vec4(transformed, 1.0);
+    vec4 chiSeasonN = vec4(normal, 0.0);
+    #ifdef USE_BATCHING
+      chiSeasonP = batchingMatrix * chiSeasonP;
+      chiSeasonN = batchingMatrix * chiSeasonN;
+    #endif
+    #ifdef USE_INSTANCING
+      chiSeasonP = instanceMatrix * chiSeasonP;
+      chiSeasonN = instanceMatrix * chiSeasonN;
+    #endif
+    vChiSeasonXZ = (modelMatrix * chiSeasonP).xz;
+    vec3 chiSeasonW = (modelMatrix * chiSeasonN).xyz;
+    vChiSeasonUp = dot(chiSeasonW, chiSeasonW) > 0.0 ? normalize(chiSeasonW).y : 1.0;
+  }
+`;
+/** Whether a material's vertex shader has transformedNormal for SEASON_VERTEX_ASSIGN to read. */
+export const computesNormal = (material) => !(material?.isMeshBasicMaterial && !material.envMap);
 export const SEASON_FRAGMENT_DECL = 'varying vec2 vChiSeasonXZ;\nvarying float vChiSeasonUp;\nuniform float uChiSeasonKind;\n';
 /** After `#include <color_fragment>`, where the albedo is final. */
 export const SEASON_FRAGMENT_APPLY = `
@@ -229,7 +253,8 @@ export function patchSeason(material, kind = 1) {
     seasonShaderUniforms(shader);
     shader.uniforms.uChiSeasonKind = seasonKind;
     shader.vertexShader = SEASON_VERTEX_DECL + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>' + SEASON_VERTEX_ASSIGN);
+      '#include <begin_vertex>', '#include <begin_vertex>'
+        + (computesNormal(material) ? SEASON_VERTEX_ASSIGN : SEASON_VERTEX_ASSIGN_UNLIT));
     shader.fragmentShader = SEASON_FRAGMENT_DECL + SEASON_HEAD + shader.fragmentShader.replace(
       '#include <color_fragment>', '#include <color_fragment>' + SEASON_FRAGMENT_APPLY);
   };

@@ -632,5 +632,8 @@
   ],
   "research_note": "FRANK MUNROE'S GREEN ROOM, built by T-3925 for the 1871 scene: the two-storey frame saloon next east of McVicker's Theatre on the south side of Madison Street, its false front lettered SANDS PALE CREAM ALE and GREEN ROOM, the number 76 over its door, as Andreas's engraving of the theatre draws it (vol. 2, p. 598). Edwards' 1871 directory has 'Munroe F. A., saloon, 76 Madison'. The engraving shows the theatre's 1857 setting; that the saloon still stood as drawn in 1871 rests on the directory's same name at the same number.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/green_room_saloon_1871__saloon_by_1871.light.glb"
+  }
 }

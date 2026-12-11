@@ -1162,5 +1162,8 @@
   ],
   "research_note": "THE CHURCH OF THE HOLY FAMILY, built by T-4005 for the 1871 scene: the Jesuits' church on Twelfth Street at May Street, its corner-stone blessed 25 August 1857 and dedicated 15 August 1860 (Andreas vol. 2, p. 403), a church 'of plain Gothic style' seating two thousand (p. 402). Transepts were added in 1862 and the nave lengthened to 180 feet with a new front in 1866; the tall tower, 236 feet, came only in 1874 (Wikipedia; the parish's architectural notes), so the 1871 church stands here without it. Andreas's engraving (p. 401) draws it after the tower was built. It replaces the landmark massing holy_family_twelfth_may in 1871. The church before its tower is drawn in the lithograph 'Jesuite Church' published by Jevne & Almini (loc_jevne_almini_jesuite_church_plate, found by T-4024): its front then stood between two square corner towers. The church is built to it through a solved camera (T-4024).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/holy_family_church_1871__church_1866_1871.light.glb"
+  }
 }

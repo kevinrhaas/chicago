@@ -222,6 +222,52 @@
      ],
      "note": "Slate on the roof over the east flank in photograph 106, its rakes and the oriel's cornice in copper."
     },
+    "dormer": {
+     "value": {
+      "width_m": 3.8,
+      "face_setback_m": 0.0,
+      "face_height_m": 0.3,
+      "face_thickness_m": 0.25,
+      "pitch_deg": 60,
+      "verge_m": 0.15,
+      "sash": {
+       "sill_m": 0.5,
+       "width_m": 0.5,
+       "height_m": 0.8,
+       "variant": "k06.opening.sash_round_fanlight",
+       "at_m": [
+        -0.4,
+        0.4
+       ]
+      },
+      "v_m": 2.2,
+      "wall_gable": {
+       "face_fabric": "face_brick",
+       "lights_in_pediment": true,
+       "voussoirs": {
+        "ring_m": 0.12,
+        "proud_m": 0.03,
+        "fabric": "face_brick"
+       },
+       "panel": {
+        "inset_m": 0.2,
+        "depth_m": 0.05,
+        "base_m": 1.8
+       },
+       "finial": {
+        "height_m": 0.6,
+        "radius_m": 0.08,
+        "fabric": "copper"
+       },
+       "rake_fabric": "copper"
+      }
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "wlemay_cullerton_217_2022_52908293829"
+     ],
+     "note": "T-3783: the FRONT GABLE over the corner oriel, built as K01's wall gable (the K05 dormer with its face on the street wall's plane). Warren LeMay's 2022 street photograph shows it square-on: a steep gable facing the street, its rakes from the front's corner to about 0.61 of the front's width and its apex at about 0.29, its face red brick carried up from the wall head, two round-arched lights with moulded brick rings standing in it just over the oriel's cresting, a carved relief in its head, copper rakes and a copper finial, and no pinnacles; Jyoti Srivastava's 2009 photograph 106 (cited in text only, its rights unresolved) shows the same gable from the passage, its left rake rising from the flank's upper brick. Built 3.8 m across (the most K01 lets a wall gable stand on this front, 0.3 m inside its end) centred 2.2 m from the oriel's end, pitched 60 degrees from 0.3 m over the wall head to an apex about 15.7 m over grade; its face the front's red pressed brick (face_fabric face_brick), its verge boards copper (rake_fabric), a copper finial 0.6 m high; two round-headed lights 0.5 m across (the kit's least) and 0.8 m high, sills 0.5 m over the face's foot, 0.8 m apart, under 0.12 m brick rings (lights_in_pediment); and the relief laid as a sunk panel from 1.8 m up. The proportions are read off the photographs, not measured, so the whole is reconstructed (docs/LIBERTIES.md L-k01-217-e20th-3781, revised 2026-12-11)."
+    },
     "stoop_width_m": {
      "value": 1.2,
      "confidence": "reconstructed",

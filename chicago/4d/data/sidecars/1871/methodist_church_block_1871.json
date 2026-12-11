@@ -435,5 +435,8 @@
   ],
   "research_note": "THE METHODIST CHURCH BLOCK: the First Methodist Episcopal Church's building of 1858-1859 at Clark and Washington Streets, across from the Court House square, a four-storey marble business block with stores below, offices over them, and the church's audience room, seating two thousand, in the two storeys above. It burned in the fire.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/methodist_church_block_1871__block_1859_1871.light.glb"
+  }
 }

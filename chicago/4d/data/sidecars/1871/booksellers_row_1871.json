@@ -474,5 +474,8 @@
   ],
   "research_note": "BOOKSELLERS' ROW, built by T-3886 from Davis's bird's-eye view (key no. 4) and Andreas's engraving (vol. 2, p. 484): the row of five-storey marble fronts on State Street, 190 feet deep (Sheahan and Upton, p. 193), that held Keen & Cooke at 113-115, S. C. Griggs at 117-119 and the Western News Company at 121-123 State Street (Edwards's 1871 directory). The engraving draws the Western News Company's name painted on the row's bare south wall. Burned 9 October 1871; its ruins are pictured beside it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/booksellers_row_1871__row_1869_1871.light.glb"
+  }
 }

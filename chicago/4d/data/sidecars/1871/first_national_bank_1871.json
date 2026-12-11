@@ -629,5 +629,8 @@
   ],
   "research_note": "THE FIRST NATIONAL BANK, built by T-3886 from Davis's bird's-eye view and Andreas's engraving of it before the fire (vol. 2, p. 626): the bank's own building on the south-west corner of State and Washington Streets (Edwards's 1871 directory), five storeys over a basement, its entrance up a flight of steps in the cut-off corner. 'The great fire partially destroyed the bank building'; its safes and vaults were 'quite unharmed' (Andreas vol. 2, p. 626), and the bank rebuilt on the same corner by 1 January 1872.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/first_national_bank_1871__bank_1868_1871.light.glb"
+  }
 }

@@ -769,5 +769,8 @@
   ],
   "research_note": "LILL & DIVERSEY'S CHICAGO BREWERY, built by T-4005 for the 1871 scene. Andreas vol. 1, p. 564: William Lill and William Haas began brewing in September 1839, set up by William B. Ogden at the corner of Pine Street and Chicago Avenue, at first about nine barrels a week; Michael Diversey became Lill's partner, and under Lill & Diversey the 'Chicago Brewery' grew by 1857 to be the most extensive of its kind in the West, 'the buildings covering a whole block'. Andreas vol. 2, p. 741, on the night of the fire: the pumping works stood on the block north of Chicago Avenue; 'Lill's brewery occupied a corresponding block on the south side of the avenue. This immense establishment extended from Pine Street to the lake.' A small paint and carpenter shop the company had built on piles eighty feet out in the lake, 775 feet east of Pine Street, was the first building on the North Side to take fire, from brands blown across the river. The ruins are engraved on p. 743. Ruger's view of 1868 draws the brewery's long four-storey range on the avenue with a cupola at its Pine Street end. It replaces the generic works massing data/landmarks/research.json held here (lill_brewery_1871).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/lill_diversey_brewery_1871__brewery_1857_1871.light.glb"
+  }
 }

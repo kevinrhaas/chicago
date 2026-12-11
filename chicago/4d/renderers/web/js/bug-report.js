@@ -34,6 +34,7 @@
  * anyway (main.js § bugShot), and the console tap keeps the last ERRORS_KEPT lines.
  */
 
+import { bitnessNow, readBitness } from './browser-room.js';
 import { autoId, deviceClass } from './visitor-store.js';
 import { t } from './strings/index.js';
 import './strings/bugs.js';
@@ -100,6 +101,8 @@ export function deviceFacts(win = globalThis) {
     touchPoints: n.maxTouchPoints ?? 0,
     heapMB: mb(mem?.usedJSHeapSize),
     heapLimitMB: mb(mem?.jsHeapSizeLimit),
+    // T-4132: the browser's word size (32 or 64), where it has said (browser-room.js).
+    bitness: bitnessNow()?.bitness || '',
     connection: n.connection?.effectiveType || '',
   };
 }
@@ -178,6 +181,8 @@ export function createBugReports({
   hookConsole = true,
 } = {}) {
   const loc = win.location || {};
+  // T-4132: asked now, so a report filed after sign-in says whether the browser is 32-bit.
+  void readBitness(win.navigator);
   const site = siteOf(loc.hostname);
   const live = sendsFrom({ config, hostname: loc.hostname, webdriver: !!win.navigator?.webdriver });
   const mailedByFunction = !!config?.mail?.function;

@@ -289,5 +289,8 @@
   ],
   "research_note": "BATEHAM'S WEST MILL, built by T-3831 for the 1871 scene: 'Eighty feet west of the main mill was another of the same length, and forty feet in width. The south-west corner of the mills almost touched the church' (Andreas vol. 2, p. 717). No picture of it is known.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/batehams_west_mill_1871__mill_1871.light.glb"
+  }
 }

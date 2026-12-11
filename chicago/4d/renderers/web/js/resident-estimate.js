@@ -28,6 +28,8 @@ function accumulator(renderer) {
     const data = attr.isInterleavedBufferAttribute ? attr.data : attr;
     if (seenGeo.has(data)) return 0;
     seenGeo.add(data);
+    // T-4009: an array read back off the GPU on demand is not read back to be measured.
+    if (data.userData?.readBack) return data.userData.readBack.bytes;
     if (data.array?.byteLength) return data.array.byteLength;
     if (data.userData?.uploadBytes) return data.userData.uploadBytes;
     const count = data.count ?? attr.count ?? 0;

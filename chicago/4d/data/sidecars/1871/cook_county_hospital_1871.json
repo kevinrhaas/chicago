@@ -508,5 +508,8 @@
   ],
   "research_note": "COOK COUNTY HOSPITAL, EIGHTEENTH AND ARNOLD STREETS, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). The county's hospital (George W. Reynolds, warden); the amphitheatre where Rush Medical College lectured. Arnold Street, corner of Eighteenth. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539): the City Hospital built 1856-1857, 'the corner of Arnold and Eighteenth streets; the main building seventy feet long by fifty-five feet wide and four stories high, with a wing on the south side sixty-three feet long by sixty feet wide'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/cook_county_hospital_1871__hospital_1871.light.glb"
+  }
 }

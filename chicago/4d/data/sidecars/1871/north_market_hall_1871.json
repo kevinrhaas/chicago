@@ -339,5 +339,8 @@
   ],
   "research_note": "NORTH MARKET HALL, MICHIGAN STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). North Market Hall: the North Division's market, its hall over it (August VonderWense, janitor). Michigan Street near North Clark. Read in: 'Halls and Buildings': 'North Market Hall - Michigan, nr. N. Clark' (djvu.txt line 7318); alphabetical directory: 'VonderWense August, janitor, North Market Hall'; vol. 2, 'Police', the precincts of 1863; 'Fires', 1868. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/north_market_hall_1871__market_hall_1871.light.glb"
+  }
 }

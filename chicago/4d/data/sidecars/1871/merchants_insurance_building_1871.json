@@ -491,5 +491,8 @@
   ],
   "research_note": "THE MERCHANTS' INSURANCE COMPANY'S BUILDING, built by T-3886 from Davis's bird's-eye view (key no. 27, 'Sheridan's Head-quarters'): the company's building on the north-west corner of LaSalle and Washington Streets ('Merchants Ins. Co. Building, LaSalle, nw. cor. Washington'; the 'Headquarters Military Division of the Missouri - Offices, LaSalle, Northwest cor. Washington', Lieutenant General P. H. Sheridan commanding; Edwards's 1871 directory). Colbert and Chamberlin (pp. 207-208) name it among LaSalle Street's 'stone palaces of trade', 'the Merchants' Insurance building, where were General Sheridan's headquarters and the offices of the Western Union Telegraph', and say the telegraph operators there, 'opposite' the Court House, left when it was attacked. Andreas (vol. 2, p. 721, quoting) has kegs of powder thrown into the basement of 'the grand business palace of the Merchants' Insurance Company' to stop the fire, without effect. The company's advertisement opposite the directory's title page engraves the building: four storeys of stone over a basement, an arched ground storey, paired round-headed windows above, a pedimented LaSalle Street front, the company's name along the Washington Street parapet and a flag at the corner.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/merchants_insurance_building_1871__office_1870_1871.light.glb"
+  }
 }
