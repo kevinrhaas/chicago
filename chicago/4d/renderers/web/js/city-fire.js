@@ -41,6 +41,7 @@ import { createFireFx } from './fort-fire.js';
 import { onDaylight } from './time-of-day.js';
 import { createFireMap, burnState, blownState, minutesOf, isoOf, hash01 } from './fire-map.js';
 import { createFireGoods } from './fire-goods.js';
+import { buildGroundMap, setFireGround, patchFireGround, KIND as GROUND_KIND } from './fire-ground.js';
 import { createCollapse, collapsePlan, progressOf, classifyKit, sectionsAlong, sectionOrder, stumpOf, seedOf, STEPS, SECTION_M, MODE } from './fire-collapse.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -92,13 +93,17 @@ function teachNamed(material) {
   const prior = material.onBeforeCompile;
   material.onBeforeCompile = function cityFireNamed(shader, renderer) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `#ifdef USE_BATCHING_COLOR
+    // three defines USE_BATCHING_COLOR in the vertex shader only; the fragment shader of a batch
+    // with colours knows them by USE_COLOR_ALPHA (WebGLProgram's prefixFragment). Behind the
+    // first, this line never compiled in, and a burnt named building kept the sky's sheen at every
+    // distance (the owner, 2026-12-11: "the buildings were unburnt for a period of time").
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `#ifdef USE_COLOR_ALPHA
         if (vColor.a < ${(1 + SOOT_ALPHA) / 2}) { outgoingLight *= ${SOOT_LIGHT[1]}; diffuseColor.a = 1.0; }
       #endif
       #include <opaque_fragment>`);
   };
   const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
-  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-v1`;
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-v2`;
   material.needsUpdate = true;
 }
 
@@ -448,6 +453,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       } else if (tierName === 'far' && o.isMesh && Array.isArray(o.userData.ranges)) {
         const index = o.geometry.index?.array, pos = o.geometry.getAttribute('position'), col = o.geometry.getAttribute('color');
         if (!index || !pos || !col) return;
+        // Kevin 2026-12-11: a burnt landmark keeps the fire's black past its weathering (fire-ground.js `ruin`)
+        if (/^landmark(s|-openings):/.test(o.name)) patchFireGround(o.material, GROUND_KIND.ruin);
         for (const range of o.userData.ranges) {
           const rec = recordOf(range.row, byRow);
           if (!rec) continue;
@@ -1242,6 +1249,13 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   }
 
   const listeners = new Set();
+  // The burnt district's streets (fire-ground.js): the minute the fire reached each 16 m of the
+  // district, read by the street materials, built once on the first fire time.
+  let ground;
+  const groundOf = () => {
+    if (ground === undefined) { try { ground = buildGroundMap(map); } catch (err) { console.warn('[fire] ground', err); ground = null; } }
+    return ground;
+  };
   const api = {
     /** T-3816: the burning district's light near the eye, 0..1 (strongest by night, near it). */
     get glow() { return minute === null ? 0 : glowNear; },
@@ -1271,6 +1285,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (m === null || m === undefined || !Number.isFinite(m)) {
         if (minute !== null) {
           minute = null;
+          setFireGround(null, null);
           restoreCity();
           fx?.clear(); plume?.clear();
           for (const l of lights) l.intensity = 0;
@@ -1291,6 +1306,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (tier() !== budgetTier) api.retier();
       bindCity(); bindNamed();
       minute = m; stateClock = Infinity;
+      setFireGround(groundOf(), minute);
       stateAll(); lastMinute = minute;
       for (const fn of listeners) { try { fn(api.iso); } catch { /* the listener's own */ } }
       return api;
@@ -1369,6 +1385,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     catchTime(e, n) { const m = map.catchAt(e, n); return m === null ? null : isoOf(m); },
     /** T-3816: the minute (fire-map.js's clock) the fire reaches a place, or null where it never burned. */
     catchMinute(e, n) { return map.catchAt(e, n); },
+    /** The burnt district's ground (fire-ground.js buildGroundMap): its texture and box, or null. */
+    ground() { return groundOf(); },
     /** What the fire is doing at a place now: { phase, heat, ... } ('none' outside the district). */
     stateAt(e, n) {
       const tc = map.catchAt(e, n);
@@ -1475,6 +1493,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       visual += step;
       FIRE_UNIFORMS.uFireTime.value = visual % 600;
       if (advance && rate > 0) minute += step * rate / 60;
+      setFireGround(groundOf(), minute);
       if (context() !== city || buildings() !== namedLayer) { bindCity(); bindNamed(); lastMinute = null; }
       stateClock += step;
       if (lastMinute === null || (minute !== lastMinute && stateClock > 0.25)) {
