@@ -944,12 +944,14 @@ at least 8.0 with no axis under 7, in at most four iterations. `interiors/lib/cr
 the axes, each with what it asks of a room (atmosphere indoors is the depth of a deep shop and
 the street bright through its glass, not fog).
 
-- **Anchors.** `interiors/critic/anchors-1871.json` stands nine cameras in the slice building
-  (`context1871_core_0108_006_n_r03`) in its plan's frame (`at` = [x, z]; `yaw_deg` 0 looks at
+- **Anchors.** `interiors/critic/anchors-1871.json` stands thirteen cameras in the slice building
+  (`context1871_core_0108_006_n_r03`, planned as the town places it: see "Signing off the slice")
+  in its plan's frame (`at` = [x, z]; `yaw_deg` 0 looks at
   the front wall, 90 toward +X; eye 1.6 m): the sales room from the street door and toward its
-  glass, the back store, the first-floor stair hall and front office, the second-floor rooms
-  through their sliding doors, and (T-4071) the second-floor front room and the two lofts at the
-  back, so that every window of the slice is seen from inside. Each is checked against the generated plan: inside its room,
+  glass, the back store, the first-floor stair hall and front office, the top-floor rooms
+  through their sliding doors, (T-4071) the second-floor front room and the two lofts at the
+  back, and (T-4075) the third and fourth floors front and back, so that every window of the
+  slice is seen from inside. Each is checked against the generated plan: inside its room,
   0.4 m clear of every wall, off every flight and well, 0.2 m of headroom over the eye, and a
   view at least 2 m deep, followed through open portals until a wall, a closed door or glass
   stops it. Together they stand on every storey and in daylight. `anchorPose` carries an anchor
@@ -1264,10 +1266,19 @@ never weakened to pass: critic mean at least 8.0 with no axis under 7; phone and
 and frame gates green; new smoke assertions at both viewports. The slice is
 `context1871_core_0108_006_n_r03` (above, "Drawing a plan").
 
+The town does not draw the slice as the context sheet lists it. Lake Street's wall
+(`data/context/1871/street_walls.json` `rows`, T-3804) restyles it to a five-storey
+`commercial_5`, attached, and the page plans its rooms from that. The first sign-off run
+(2026-12-11) caught the critic planning the sheet's three-storey `commercial_3` instead, so the
+page's plan and the sheet's differed and one stand fell in the wrong room. `critic.mjs asPlaced`
+now applies a street's restyle before any plan, in the critic, its tests and the run, and the
+anchors were set again for five storeys (two moved, the sliding-door view taken to the top floor,
+whose doors stand open, and four added on the third and fourth floors).
+
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
   prepare it, opens its front door with Interact, walks the real walker in, and stands at each of
-  the nine critic anchors in the frame the page placed the building with. It asserts
+  the thirteen critic anchors in the frame the page placed the building with. It asserts
   (`interiors/lib/signoff.mjs judgeRun`): no interiors problem on the page; the page plans the
   slice as the critic sheet does; at each anchor the visitor on that room's floor, inside, the
   room drawn, at most 60 room entries drawn and a lit frame. It saves each anchor's frame with its

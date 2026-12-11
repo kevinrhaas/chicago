@@ -5,10 +5,10 @@
  *   node tools/smoke_interiors_1871.mjs [--root site/4d] [--viewport mobile|desktop|both] [--out DIR]
  *
  * Boots the published /1871/?interiors=1 as a visitor arrives, stands in front of the slice
- * building (interiors/critic/anchors-1871.json: context1871_core_0108_006_n_r03, a three-storey
- * commercial_3 on Lake Street), waits for interior-entry.js to prepare it 40 m out, opens its
+ * building (interiors/critic/anchors-1871.json: context1871_core_0108_006_n_r03 on Lake Street,
+ * which the street restyles to a five-storey commercial_5: critic.mjs asPlaced), waits for interior-entry.js to prepare it 40 m out, opens its
  * front door with Interact, walks the real walker in through it, then stands at each of the
- * nine critic anchors and asserts (interiors/lib/signoff.mjs judgeRun): the interiors loaded
+ * critic anchors and asserts (interiors/lib/signoff.mjs judgeRun): the interiors loaded
  * with no problem; the page planned the slice as the critic sheet does; at each anchor the
  * visitor stands on that room's floor, inside, the room drawn, at most 60 room entries drawn
  * (I02's proposal until T-4056 prices it) and a lit frame.
@@ -34,7 +34,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { generatePlan } from '../interiors/lib/generate.mjs';
 import { standsFor, judgeRun, withFrames } from '../interiors/lib/signoff.mjs';
-import { checkAnchors, blankScoresheet } from '../interiors/lib/critic.mjs';
+import { asPlaced, checkAnchors, blankScoresheet } from '../interiors/lib/critic.mjs';
 import { decodeBuildings } from './smoke_city_1871.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -95,7 +95,9 @@ async function run(o) {
   const references = readRepo('interiors/critic/references-1871.json');
   const kit = readRepo('data/context/1871/kit.json');
   const library = readRepo('interiors/library/rooms-1871.json');
-  const repoBuilding = (readRepo('data/context/1871.json').buildings).find((b) => b.id === anchorsDoc.building);
+  // As the town places it: the street's restyle first, or the sheet plans a building the page never draws.
+  const repoBuilding = asPlaced((readRepo('data/context/1871.json').buildings).find((b) => b.id === anchorsDoc.building),
+    readRepo('data/context/1871/street_walls.json'));
   const g = generatePlan(repoBuilding, kit.templates.find((t) => t.id === repoBuilding.kit), library);
   if (!g.ok) throw Error(`the slice does not plan: ${g.errors.join('; ')}`);
   const sheetDigest = createHash('sha256').update(JSON.stringify(g.plan)).digest('hex');
@@ -225,7 +227,7 @@ async function run(o) {
             runRec.walked_in_detail = `stood at ${walked.e.toFixed(2)}, ${walked.n.toFixed(2)} on ${walked.ground.toFixed(2)} m, ${walked.inside ? 'in a room' : 'not in a room'}`;
           } else runRec.door_state = 'no front door hung';
 
-          // the nine anchors, in the frame the page placed the building with
+          // the anchors, in the frame the page placed the building with
           const frameDir = path.join(o.out, 'frames', vp.name);
           fs.mkdirSync(frameDir, { recursive: true });
           const anchorsChecked = checkAnchors(plan, anchorsDoc, references);
