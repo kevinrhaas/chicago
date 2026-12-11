@@ -256,7 +256,11 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       if (riding.stepOn) {
         riding.stepOn = false;
         const eyeH = WALK?.eyeHeight ?? 1.6, fr = frameOf(seat), from = eyeOf(walker);
-        if (from) boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seatEyeOf(seat, eyeH), endBearing: seat.heading, eyeH,
+        // standing on an end platform, the eye ends looking out over that end (on the back platform
+        // that is behind the car, never into its end wall); a seat amidships faces the way it heads
+        const mid = seat.body && [seat.body.e, seat.body.n].every(Number.isFinite) ? seat.body : null;
+        const outward = mid && Math.hypot(seat.e - mid.e, seat.n - mid.n) > 1 ? bearingTo(mid.e, mid.n, seat.e, seat.n) : seat.heading;
+        if (from) boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seatEyeOf(seat, eyeH), endBearing: outward, eyeH,
           ground: (e, n) => walker.surfaceAt?.(e, n) ?? groundAt(e, n), nodes: [...stepKeys(seat, fr, toFrame(fr, from.e, from.n).r), 'seat'] });
       }
       if (boardWay.active) {
