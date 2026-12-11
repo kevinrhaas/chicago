@@ -49920,3 +49920,12 @@ What is the book's, and what is ours:
 **Ticket:** T-4142.
 **Review:** Lake Street at e 650, n -110 looking east, and downtown from 700 m (e 700, n -500), against the before pictures in the PR.
 **Recorded:** 2026-12-11 (T-4142).
+
+### L-1871-engine-plume-4146 — The 1871 engines' smoke drawn as a continuous plume from the stack that streams back with the train
+
+**Decision:** the owner's 1871 walkthrough, 2026-12-11 (T-4146): running on the Illinois Central trestle, the 4-4-0's stack "gives no plume" while "a separate grey smoke blob floats high above the train and does not follow it". Each exhaust beat had thrown one small puff up out of the stack at 4 to 9 m/s that only faded in once clear of it, so the stack showed nothing and three or four dark balls hung some metres over the engine. `renderers/web/js/trains-1871.js` now lets the smoke go as a column, sixteen puffs a second laid along the stack's path through each frame, each leaving with most of the engine's speed and losing it to the air within a second or two, thrown up a metre or two and then rising slowly, so the plume leaves the stack, bends back over the train and streams out behind it with the train's speed and the wind, widening and thinning to nothing over four to six seconds. Each exhaust beat (still four a turn of the drivers, and still heard, L-1871-engine-sound-4121) thickens the column. Wood smoke, paler, is let go thicker and from the balloon stack's wider mouth. This amends the smoke's "beat, colour, rise and drift" reconstructed under L-1871-locomotive-4121, which stands for everything else.
+**What is reconstructed:** all of the plume's numbers: its rate, how much of the engine's speed a puff keeps and how fast it loses it, its throw and rise, its widening, its life, its density for each fuel and its colours. Period photographs of moving trains show a plume laid back over the train from the stack; none on disk is measured.
+**How to resolve:** an 1871 photograph or stereograph of a Chicago train under way, to set the plume's angle, length and tone against.
+**Ticket:** T-4146.
+**Review:** film four seconds beside the engine of cbq-in-133 on the Illinois Central trestle (about e 1296, n -857) and compare with the before film in the PR; `node tools/test_trains_1871.mjs`.
+**Recorded:** 2026-12-11 (T-4146).
