@@ -686,7 +686,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       riding = h; h.speed = 0; blocked = null; lastBearing = null; eyeSmooth = null;
       cmd = { forward: 0, turn: 0, gear: 0 }; urged = { gear: 0 };
       cam.reset();
-      stepOn = true; stepping = null; landing = null; boardWay.cancel();
+      stepOn = boardWay.moves; stepping = null; landing = null; boardWay.cancel();
       onMount(h, true);
       try { await seatRider(h, { own: true }); } catch (error) { problems.push(`riding: ${error.message}`); }
       if (riding === h) poseRider(h);
@@ -926,7 +926,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         if (!to) { say('Nowhere to get down here'); return null; }
         landing = { ...to, bearing: h.pose.bearing }; // beside the horse, facing the way it faces
         // T-3553: and first the eye gets down from the saddle to it (hold).
-        if (!reducedMotion?.()) stepping = { pose: { ...h.pose }, to, seatEye: seatEyeUp ?? 2, begun: false };
+        if (boardWay.moves) stepping = { pose: { ...h.pose }, to, seatEye: seatEyeUp ?? 2, begun: false };
       }
       stepOn = false; boardWay.cancel();
       riding = null; h.speed = 0; blocked = null; lastBearing = null; cmd = { forward: 0, turn: 0, gear: 0 }; urged = { gear: 0 };
@@ -1029,15 +1029,14 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
             if (!h.built) return 'The horse is coming';
             return null;
           },
-          steps: [{ label: 'Foot in the stirrup', seconds: 0, run: t => { if (t >= 1) void ride.mount(h); } },
-            { label: 'Up into the saddle', until: () => !ride.stepping, timeout: 6 }],
+          // T-3553: the step lasts while the eye swings up into the saddle (at once under reduced motion)
+          steps: [{ label: 'Foot in the stirrup', run: t => { if (t === 0) void ride.mount(h); }, until: () => !ride.stepping, timeout: 6 }],
         }],
         riding: [
           { id: 'view', label: 'Change the view', said: () => SADDLE_VIEW_WORDS[cam.view],
             refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'View', seconds: 0, run: t => { if (t >= 1) ride.toggleView(); } }] },
           { id: 'dismount', label: 'Get down', said: '',
-            refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'Getting down', seconds: 0, run: t => { if (t >= 1) ride.leave(); } },
-              { label: 'Getting down', until: () => !ride.stepping, timeout: 6 }] },
+            refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'Getting down', run: t => { if (t === 0) ride.leave(); }, until: () => !ride.stepping, timeout: 6 }] },
         ],
       },
     };

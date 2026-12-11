@@ -100,8 +100,8 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       if (target.car.kind === 'train' && target.car.speed > BOARD_MAX_M_S) return 'Too fast to board: wait for it to slow';
       return null;
     },
-    steps: [{ label: 'Stepping aboard', seconds: 0, run: (t) => { if (t === 0) start(); } },
-      { label: 'Stepping aboard', until: () => !ride.stepping, timeout: 6 }],
+    // T-3553: the step lasts while the eye walks on (at once under reduced motion)
+    steps: [{ label: 'Stepping aboard', run: (t) => { if (t === 0) start(); }, until: () => !ride.stepping, timeout: 6 }],
   };
   const alight = {
     id: 'alight', label: 'Get off', iconName: 'back', to: 'off', said: '',
@@ -111,8 +111,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       if (riding.kind === 'train' && s && s.speed > BOARD_MAX_M_S) return 'Too fast to step down: wait for it to slow';
       return null;
     },
-    steps: [{ label: 'Stepping down', seconds: 0, run: (t) => { if (t === 0) leave('off'); } },
-      { label: 'Stepping down', until: () => !ride.stepping, timeout: 6 }],
+    steps: [{ label: 'Stepping down', run: (t) => { if (t === 0) leave('off'); }, until: () => !ride.stepping, timeout: 6 }],
   };
   const thing = { id: 'transit:board', name: 'Train', kind: 'transit', states: ['off', 'on'], state: 'off',
     at: null, reach: BOARD_REACH_M + 1.5, actions: { off: [board], on: [alight] } };
@@ -120,7 +119,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
   function start() {
     if (!target) return false;
     const { source, car } = target;
-    riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null, travel: null, stepOn: true };
+    riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null, travel: null, stepOn: boardWay.moves };
     stepping = null; landing = null; boardWay.cancel();
     thing.state = 'on'; thing.name = car.name;
     say(`Aboard the ${car.name}`);
@@ -143,7 +142,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       // Down from the view behind or overhead, the visitor looks level again (T-4118).
       landing = { e: spot[0], n: spot[1], bearing: s.heading, level: cam.view !== 'helm' };
       // T-3553: and first the eye steps down off the car to that spot (hold).
-      stepping = { seat: s, spot, begun: false };
+      if (boardWay.moves) stepping = { seat: s, spot, begun: false };
     }
     boardWay.cancel();
     cam.reset();

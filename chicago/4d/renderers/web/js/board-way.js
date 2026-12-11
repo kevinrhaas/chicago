@@ -30,6 +30,7 @@
  * Nothing here knows THREE or the walker beyond its state, so the tests run it as plain numbers.
  * A reconstructed motion (docs/LIBERTIES.md L-board-way-3553), never a claim about anyone's journey.
  */
+import { reducedMotion as motionReduced } from './motion.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -95,8 +96,8 @@ export function hullKeys({ side = 1, beam = 3, f = 0, fromEye = 1.8, deckEye = 1
 }
 
 /**
- * One rider's way on or off. `now()` in seconds, `reducedMotion()` true: no way (the ride cuts as
- * it always did). Returns { active, begin(o), place(frame, seatEye), cancel() }:
+ * One rider's way on or off. `now()` in seconds, `reducedMotion()` true (Settings › Look › Motion
+ * when not given): no way, the ride cuts as it always did. Returns { active, begin(o), place(frame, seatEye), cancel() }:
  *
  *   begin({ nodes, from, frame, seatEye, endBearing, follow, ground, eyeH }) → true if a way started
  *     from      { e, n, y, bearing, pitch } the eye where it is now (pitch in radians)
@@ -105,7 +106,7 @@ export function hullKeys({ side = 1, beam = 3, f = 0, fromEye = 1.8, deckEye = 1
  *   place(frame, seatEye) → { e, n, y, bearing, pitch, t, done } the eye this frame
  */
 export function createBoardWay({ now = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000,
-  reducedMotion = () => false, pace = WAY } = {}) {
+  reducedMotion = motionReduced, pace = WAY } = {}) {
   let way = null;
 
   /** A node in the world for this frame. */
@@ -125,6 +126,8 @@ export function createBoardWay({ now = () => (globalThis.performance?.now?.() ??
 
   const out = {
     get active() { return !!way; },
+    /** Whether a way would be walked now (false under reduced motion). */
+    get moves() { try { return !reducedMotion(); } catch { return true; } },
     /** 'on' or 'off' while a way runs, else null. */
     get dir() { return way?.dir ?? null; },
     begin({ dir = 'on', nodes = [], from = null, frame = null, seatEye = null, endBearing = null, follow = dir === 'on',
