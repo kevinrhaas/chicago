@@ -322,6 +322,14 @@ for (const id of [SLICE, MANSARD]) {
     assert.ok(nrm.x * d.normal[0] + nrm.z * d.normal[1] > 0, 'the mask faces out of the building');
     assert.ok(mask.material.colorWrite === false && mask.renderOrder === MASK_ORDER && leaf.pivot.children[0].renderOrder === ROOM_ORDER);
     assert.ok(scene.children.length === 1, 'one building in the scene');
+    // Kevin 2026-12-11, a glow on the doors you can open: the mask hides the leaf from the street, so
+    // the line is drawn on a hidden mark the opening's size just in front of the mask (use-outline.js)
+    const mark = leaf.thing.outline(), box = new THREE.Box3().setFromBufferAttribute(mark.geometry.attributes.position);
+    assert.ok(mark.isMesh && mark.visible === false && mark.userData.outlineOnly, 'the door outlines its own hidden doorway mark');
+    const mc = [0, 1, 2, 3, 4, 5].reduce((c, i) => c.add(v(i)), new THREE.Vector3()).multiplyScalar(1 / 6);
+    const ahead = (mark.position.x - mc.x) * d.normal[0] + (mark.position.z - mc.z) * d.normal[1];
+    assert.ok(ahead > 0.005 && ahead < 0.05, `the mark stands ${ahead.toFixed(3)} m in front of the mask`);
+    assert.ok(Math.abs((box.max.y - box.min.y) - (leaf.leaf.head - leaf.leaf.foot)) < 1e-6 && Math.abs(mark.position.y - (leaf.leaf.head + leaf.leaf.foot) / 2) < 1e-6, 'and is the opening\'s height');
     // the ease: street to room in about a second, never backwards on the way in
     assert.ok(log.full - log.enteredAt <= D.EASE_S + 2 * DT && log.full - log.enteredAt >= D.EASE_S - 2 * DT, `eased in ${(log.full - log.enteredAt).toFixed(2)} s`);
     for (let k = 1; k < indoor.length; k++) assert.ok(indoor[k] >= indoor[k - 1], 'the ease only rises on the way in');
@@ -357,8 +365,11 @@ test('the ease runs a second either way, turns round mid-way without a jump, and
   assert.equal(c.mix, 1);
   for (k = 0; k < 120 && c.update(DT, false) > 0; k++);
   assert.ok(Math.abs((k + 1) * DT - D.EASE_S) < 2 * DT, `out in ${((k + 1) * DT).toFixed(2)} s`);
+  // Kevin 2026-12-11: "Yes turn interiors on by default"; ?interiors=0 turns them off.
   assert.equal(interiorsWanted('?interiors=1'), true);
-  assert.equal(interiorsWanted(''), false);
+  assert.equal(interiorsWanted(''), true);
+  assert.equal(interiorsWanted('?seed=4075'), true);
+  assert.equal(interiorsWanted('?interiors=0'), false);
 });
 
 /** A node worker thread with a browser Worker's face (test_interiors_assemble.mjs). */

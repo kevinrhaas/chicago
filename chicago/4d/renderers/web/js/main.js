@@ -144,7 +144,7 @@ import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
-import { createUseOutline, personOutlined } from './use-outline.js';
+import { createUseOutline, personOutlined, createDoorGlow, glowDoors } from './use-outline.js';
 import { createFrameFaults } from './frame-faults.js'; // T-4052
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound, placeTitle } from './met-found.js';
 import { logbook } from './logbook.js'; // T-4118: the Log book (local only)
@@ -3013,12 +3013,12 @@ async function boot() {
       }
     } catch (error) { problems.push(`tunnels: ${error.message}`); }
   }
-  // T-4068: the door transition from street to room, behind `?interiors=1` on the 1871 town until
-  // the interiors are signed off (T-4075): a door within 40 m is prepared on a worker, its stoop is
+  // T-4068: the door transition from street to room, on the 1871 town by default since Kevin's
+  // "Yes turn interiors on by default" (2026-12-11; `?interiors=0` turns it off): a door within 40 m is prepared on a worker, its stoop is
   // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
   // crosses (interior-entry.js). The rooms are walked first, then the tunnels.
   api.interiorEntry = null;
-  if (String(YEAR) === '1871' && new URLSearchParams(location.search).get('interiors') === '1') {
+  if (String(YEAR) === '1871' && new URLSearchParams(location.search).get('interiors') !== '0') {
     try {
       const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
       const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase),
@@ -10066,6 +10066,15 @@ async function boot() {
     enabled: () => !gateOpen && !walker.state.flying && !pendingPhoto
       && !api.townTransport?.ride?.aboard && !api.townTransport?.ride?.actor && !api.trainRide?.active && !api.riding?.active && !api.pilot?.active,
     height: () => renderer.getDrawingBufferSize(outlineSize).y });
+  // Kevin 2026-12-11: "something discrete marking the doors you can open so we don't just try random
+  // doors, like a gentle glow outline understated": the same line, fainter, on the shut doors and gates
+  // near that open (use-outline.js createDoorGlow), while Glow on doors you can open is on.
+  api.doorGlow = createDoorGlow({ scene: scene3d,
+    doors: () => glowDoors(interactions.list, walker.state.e, walker.state.n,
+      { exclude: hud.settings.useOutline !== false ? (interactKey.lead ?? interactKey.current) : null }),
+    enabled: () => hud.settings.doorGlow !== false && !gateOpen && !walker.state.flying && !pendingPhoto
+      && !api.townTransport?.ride?.aboard && !api.trainRide?.active && !api.riding?.active && !api.pilot?.active,
+    height: () => renderer.getDrawingBufferSize(outlineSize).y });
   // T-4033: documents a visitor can read where they lie (data/readables/<scene>.json, tools/readables.py):
   // a paper on its office wall, a notice on its board, a paper on a front walk. Fetched after the town
   // is up and off the boot path; each is an Interact thing (the Nearby menu lists it), and Interact
@@ -11319,7 +11328,7 @@ async function boot() {
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
-    // T-4068: the doors round the visitor prepared, and the crossing's ease (behind ?interiors=1).
+    // T-4068: the doors round the visitor prepared, and the crossing's ease (1871; off with ?interiors=0).
     api.interiorEntry?.update(visualDt);
     if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
@@ -11484,6 +11493,7 @@ async function boot() {
     api.sound?.workFrame({ active: !visualHeld && frameDt > 0 && !transportReducedMotion.matches });
 
     api.useOutline?.update(elapsed);
+    api.doorGlow?.update(elapsed);
     // T-2113. Under the gate, draw only a frame that differs from the last one
     // drawn: the first, one a capture or a test asked for, or one in which
     // something the renderer reads has moved. Out in the town, every frame.

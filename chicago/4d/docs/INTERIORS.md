@@ -738,8 +738,9 @@ unchanged.
 
 The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
 pattern); the visitor walks through while exposure and grade ease from street to room over
-about a second. No fade, no loading screen." On the 1871 town behind `?interiors=1` until the
-interiors are signed off (T-4075); without it nothing loads and the page is what it was.
+about a second. No fade, no loading screen." On the 1871 town by default since Kevin's "Yes turn
+interiors on by default" (2026-12-11; behind `?interiors=1` until then). `?interiors=0` turns them
+off, and then nothing loads and the page is what it was.
 
 - **Prefetch.** `renderers/web/js/interior-entry.js` reads the context town round the visitor
   four times a second; the nearest building with a planner whose front door is within 40 m is
@@ -762,6 +763,14 @@ interiors are signed off (T-4075); without it nothing loads and the page is what
   the building's own door is hung in, as wide as it (T-4075: Kevin found an open door drawn shut,
   and Open door at a front whose drawn door was a bay away from the real one). The
   building's own footprint leaves the walker's push-out while it is prepared; its walls hold.
+- **The doors that open glow.** Kevin, 2026-12-11: "something discrete marking the doors you can
+  open so we don't just try random doors, like a gentle glow outline understated". The shut doors
+  and gates within 24 m that Interact can open, the nearest six, carry the use-outline's line at
+  0.4 of its strength (`use-outline.js` `createDoorGlow`); the one the key names keeps the full
+  line. An interior's door is ready once its building is prepared, 40 m out, so it glows exactly
+  when Open door will work. The mask hides the leaf from the street, and a line drawn on the leaf
+  with it, so an interior door's line is drawn on a hidden box the opening's size 1 cm in front of
+  the mask. Settings › Display › Nearby people, Glow on doors you can open, on by default.
 - **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
   a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to
   0.6, so a room keeps about its light while the street seen back through the door reads

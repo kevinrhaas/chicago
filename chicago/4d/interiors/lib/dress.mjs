@@ -60,6 +60,20 @@ export function familyOf(kit, year, kind) {
  * dressed, bare: [room ids], layers: { textile: n rooms, ... }, full: rooms with all four
  * layers, dropped: [fitting ids], unmapped: [room kinds the kit has no family for] }.
  */
+/**
+ * Whether the window itself (window.mjs, the room kind's `windows` in the room library) already
+ * draws this window piece: its blind for a shade, its curtains for curtains. T-4075 (Kevin,
+ * 2026-12-11, "Flashy surface ... the arch over the windows"): both were drawn, the kit's shade a
+ * hand's breadth over the window's own blind, and the two fought where they met.
+ */
+export function drawnAtWindow(windows, piece) {
+  if (!windows || !piece) return false;
+  const tags = piece.tags ?? [];
+  if (Array.isArray(windows.blind) && (tags.includes('window_shade') || tags.includes('blind'))) return true;
+  if (windows.curtains && tags.includes('curtain')) return true;
+  return false;
+}
+
 export function dressPlan(plan, opts) {
   const { kit } = opts;
   if (!kit?.pieces || !kit?.families) throw new Error('dressPlan needs the dressing kit');
@@ -498,6 +512,7 @@ export function dressPlan(plan, opts) {
     if (e.years && (yr < e.years[0] || yr > e.years[1])) return false;
     const floor = finishOf(r);
     if (e.floor_not && e.floor_not.some((x) => floor.includes(x))) return false;
+    if (piece.place === 'window' && drawnAtWindow(library?.kinds?.[r.kind]?.windows, piece)) return false;
     return true;
   };
   const report = { rooms: rooms.length, dressed: 0, bare: [], layers: Object.fromEntries(LAYERS.map((l) => [l, 0])), full: 0, dropped: [], unmapped: [] };

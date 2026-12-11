@@ -161,6 +161,9 @@ export const PLAIN = { head: 'flat', lights: [1, 1], meeting: false, kind: 'plai
  * (u, v), dressed: what hangs in it, lights: the panes the bars divide the glass into, form: the
  * head, lights and meeting rail it was drawn to, with its sill, spring and crown (v) }.
  */
+/** How far a finished window's stool stands over the reveal's sill (m): its top is never in the sill's plane. */
+export const STOOL_PROUD_M = 0.004;
+
 export function drawWindow(ctx) {
   const { put, p, d, n, y0, u0, u1, sill, head, top, glazing = PLAIN, wallClass, fine, sashClass, dressing, seed, tags } = ctx;
   const clear = ctx.clear ?? (() => true);
@@ -259,7 +262,8 @@ export function drawWindow(ctx) {
     casingTop = Math.max(...outer.map((q) => q[1]));
     const [st, sd] = SASH.stool_m;
     if (clear(u0 - C - 0.02, u1 + C + 0.02, sill - st, sill, sd)) {
-      box('grained_wood', u0 - C - 0.02, u1 + C + 0.02, sill - st, sill, 0, sd, 'ftblr', trimTag);
+      // its top a few millimetres over the reveal's sill, never in its plane (T-4075: the two flickered)
+      box('grained_wood', u0 - C - 0.02, u1 + C + 0.02, sill - st, sill + STOOL_PROUD_M, 0, sd, 'ftblr', trimTag);
       const a0 = sill - st - SASH.apron_m;
       if (a0 > 0.05 && clear(u0 - C, u1 + C, a0, sill - st, 0.02)) box('grained_wood', u0 - C, u1 + C, a0, sill - st, 0, 0.02, 'fblr', trimTag);
     }

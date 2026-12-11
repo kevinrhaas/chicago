@@ -26,7 +26,7 @@
  *                 their own floors, looking as they look; a second and a half of frames for the
  *                 street's pictures to go or come back (T-4070), then read both ways.
  *   out again ... back at the street stand, the door left open, the pictures given back.
- *   control ..... the same build booted WITHOUT `?interiors=1`: spawn and the street stand, read
+ *   control ..... the same build booted with `?interiors=0` (on by default since 2026-12-11): spawn and the street stand, read
  *                 the same way. The difference is what the interiors cost with nothing entered.
  *
  * At every stand the interiors' own share is read three ways:
@@ -69,8 +69,8 @@
  * an anchor the eye cannot stand in, and on a page error. The whole tab's total is held by the
  * memory gate's own jobs; it is printed here beside its ceiling, not gated twice.
  *
- * The publish does not ship `interiors/` yet (it stays behind `?interiors=1` until T-4075's
- * sign-off), so this server answers `/interiors/` from the source tree when the mirror lacks it.
+ * The publish ships `interiors/` since T-4124; this server still answers `/interiors/` from the
+ * source tree when the mirror lacks it (a mirror from before then).
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -435,7 +435,7 @@ async function boot(vp, interiors) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   const t0 = Date.now();
-  await page.goto(`http://127.0.0.1:${PORT}/1871/${interiors ? '?interiors=1' : ''}`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${PORT}/1871/${interiors ? '?interiors=1' : '?interiors=0'}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__chicago4d?.ready === true, null, { timeout: 600_000 });
   if (vp.tier) {
     const now = await page.evaluate(() => window.__chicago4d.detail);
@@ -618,7 +618,7 @@ for (const vp of VIEWPORTS) {
   console.log(`  the visit read in ${row.seconds.read} s`);
   await ctx.close();
   if (CONTROL) {
-    console.log(`/1871/ ${vp.label} (control, no ?interiors=1)`);
+    console.log(`/1871/?interiors=0 ${vp.label} (control, interiors off)`);
     const c = await boot(vp, false);
     try {
       const control = { stands: [], errors: c.errors, seconds: { boot: c.bootS } };

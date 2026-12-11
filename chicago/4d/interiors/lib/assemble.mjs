@@ -426,6 +426,24 @@ function dormerSteps(B, room, level, y0, g, regions, cls) {
   }
 }
 
+/**
+ * Whether the line w across a flight (its side), from a0 to a1 along it, lies on the edges of a room
+ * polygon for at least nine tenths of its length: a side against the room's wall.
+ */
+export function alongWall(polygon, alongX, w, a0, a1, eps = 1e-3) {
+  const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+  if (!(hi - lo > 1e-6) || !Array.isArray(polygon)) return false;
+  let covered = 0;
+  for (let i = 0; i < polygon.length; i++) {
+    const p = polygon[i], q = polygon[(i + 1) % polygon.length];
+    const pw = alongX ? p[1] : p[0], qw = alongX ? q[1] : q[0];
+    if (Math.abs(pw - w) > eps || Math.abs(qw - w) > eps) continue;
+    const pa = alongX ? p[0] : p[1], qa = alongX ? q[0] : q[1];
+    covered += Math.max(0, Math.min(hi, Math.max(pa, qa)) - Math.max(lo, Math.min(pa, qa)));
+  }
+  return covered >= 0.9 * (hi - lo);
+}
+
 function emitFlight(B, s, below, above, levels, stairs = null) {
   const lvA = levels[below.level], lvB = levels[above.level];
   const H = lvB.floor_m - lvA.floor_m, n = s.risers, r = H / n, t = s.tread_m, run = (n - 1) * t;
@@ -452,6 +470,9 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
   for (let i = 0; i < n - 1; i++) side.push([i * t, (i + 1) * r], [(i + 1) * t, (i + 1) * r]);
   side.push([run, (n - 1) * r - SOFFIT_M], [aSoffit, 0]);
   for (const [w, nw] of [[w0, -1], [w1, 1]]) {
+    // T-4075: a string run along the room's wall is hidden by it, and its face would lie in the plane
+    // of the wall the next room sees (the two flickered there); only an open side is drawn
+    if (alongWall(below.polygon, alongX, w, foot, foot + dir * run)) continue;
     for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw));
   }
   const sa = run - aSoffit, sy = (n - 1) * r - SOFFIT_M, sl = Math.hypot(sa, sy);
@@ -622,6 +643,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const regions = regionsOf.get(below.id);
     const yF = levels[above.level].floor_m, yB = levels[below.level].floor_m;
     const poly = s.polygon, ccw = signedArea(poly) > 0;
+    // T-4075 (Kevin, 2026-12-11, "Flashy surface on the top step"): the flight's top riser stands on
+    // the well's edge at its head, from its last tread up to the floor above; the slab's edge there
+    // is drawn only below that riser, so the two never share a plane.
+    const fd = flightDirection(s, below, above, stairs), ax = fd.alongX ? 0 : 1;
+    const headAt = (fd.dir > 0 ? (fd.alongX ? fd.box[0] : fd.box[1]) : (fd.alongX ? fd.box[2] : fd.box[3])) + fd.dir * (s.risers - 1) * s.tread_m;
+    const riserFoot = yB + (yF - yB) * (s.risers - 1) / s.risers;
     for (let i = 0; i < poly.length; i++) {
       const p = poly[i], q = poly[(i + 1) % poly.length];
       const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
@@ -629,9 +656,11 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
       const inward = ccw ? [-d[1], d[0]] : [d[1], -d[0]];
       const ya = yB + ceilingAt(regions, ...p), yb = yB + ceilingAt(regions, ...q);
-      if (yF - Math.max(ya, yb) < 1e-6) continue;
-      B.poly(WELL_CLASS, below.level, [[p[0], ya, p[1]], [q[0], yb, q[1]], [q[0], yF, q[1]], [p[0], yF, p[1]]],
-        [[0, ya], [len, yb], [len, yF], [0, yF]], [inward[0], 0, inward[1]], TAG.well);
+      const atHead = Math.abs(p[ax] - headAt) < 1e-3 && Math.abs(q[ax] - headAt) < 1e-3;
+      const yTop = atHead ? Math.min(yF, riserFoot) : yF;
+      if (yTop - Math.max(ya, yb) < 1e-6) continue;
+      B.poly(WELL_CLASS, below.level, [[p[0], ya, p[1]], [q[0], yb, q[1]], [q[0], yTop, q[1]], [p[0], yTop, p[1]]],
+        [[0, ya], [len, yb], [len, yTop], [0, yTop]], [inward[0], 0, inward[1]], TAG.well);
     }
   }
 

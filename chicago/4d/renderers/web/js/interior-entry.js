@@ -7,8 +7,9 @@
  * limit during the crossing on the phone profile. The owner, 2026-12-08: every building can be
  * walked into, and nothing lower than a person stands is walkable.
  *
- * Behind `?interiors=1` on the 1871 town until the interiors are signed off (T-4075): without it
- * nothing here is loaded and the page is what it was.
+ * On by default on the 1871 town (Kevin 2026-12-11: "Yes turn interiors on by default"; it was
+ * behind `?interiors=1` until then). `?interiors=0` turns it off, and then nothing here is loaded
+ * and the page is what it was.
  *
  * HOW IT GOES, a frame at a time (update):
  *   - PREFETCH. Four times a second the context town's buildings round the visitor are read
@@ -55,9 +56,12 @@
  * job and every mesh build to before the visitor is within reach of the door.
  */
 
-/** The page's switch: `?interiors=1`. */
+/** The doorway mark's thickness (m), for the outline only: a box this deep in front of the mask. */
+export const DOOR_MARK_M = 0.02;
+
+/** The page's switch: on unless `?interiors=0` (Kevin 2026-12-11: on by default). */
 export function interiorsWanted(search = globalThis.location?.search ?? '') {
-  try { return new URLSearchParams(search).get('interiors') === '1'; } catch { return false; }
+  try { return new URLSearchParams(search).get('interiors') !== '0'; } catch { return true; }
 }
 
 /**
@@ -207,6 +211,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   };
   const leafMaterial = new THREE.MeshStandardMaterial({ color: LEAF_COLOUR, roughness: 0.6, name: 'interior_door_leaf' });
   const maskMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, name: 'interior_door_mask' });
+  // Kevin 2026-12-11 (a glow on the doors you can open, use-outline.js createDoorGlow): the doorway's
+  // mark for the line. The mask hides the leaf from the street, and the line drawn on the leaf with
+  // it, so the line is drawn on a thin box the opening's size just in front of the mask instead;
+  // the box itself is never drawn (`outlineOnly`, hidden).
+  const markMaterial = new THREE.MeshBasicMaterial({ name: 'interior_door_mark' });
 
   const visitor = () => walker.state;
   const recordOf = (r) => recordOfRow(r, city()?.rowValue);
@@ -371,6 +380,14 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     mask.name = `interior_door_mask:${entry.id}:${d.portal}`;
     mask.castShadow = false; mask.receiveShadow = false;
     entry.group.add(mask);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), out = p + DOOR_MARK_M / 2 + 0.005;
+    const mark = new THREE.Mesh(new THREE.BoxGeometry(len, h, DOOR_MARK_M), markMaterial);
+    mark.position.set((a[0] + b[0]) / 2 + n[0] * out, (leaf.foot + leaf.head) / 2, (a[1] + b[1]) / 2 + n[1] * out);
+    mark.rotation.y = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+    mark.visible = false;
+    mark.userData.outlineOnly = true;
+    mark.name = `interior_door_mark:${entry.id}:${d.portal}`;
+    entry.group.add(mark);
     const portal = entry.res.plan.portals.find((q) => q.id === d.portal);
     const side = portal?.exterior?.side;
     const [me, mn] = D.toWorld(entry.frame, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
@@ -378,6 +395,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // T-4097: the building's own door, so the walls (sound-walls.js) hear the street through it as it opens
       id: `interior:${entry.id}:${d.portal}`, structureId: entry.id, kind: 'door', name: side === 0 ? 'Front door' : side === 1 ? 'Back door' : 'Door',
       states: ['closed', 'open'], state: 'closed', at: [me, mn], reach: D.REACH_M, swing: 0,
+      outline: () => mark,   // the doorway, in front of the mask (use-outline.js); Kevin 2026-12-11
       actions: {
         closed: [{ id: 'open', label: 'Open door', to: 'open',
           steps: [{ label: 'Opening', seconds: D.SWING_S, run: (t) => setSwing(t) }] }],

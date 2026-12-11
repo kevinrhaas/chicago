@@ -150,7 +150,7 @@ const COPIES = [
   // is a verbatim copy under a different prefix and belongs here rather than
   // in TRANSFORMED.
   ['data/textures/', 'assets/textures/'],
-  // T-4124: the walkable 1871 interiors behind ?interiors=1, beside data/ as the page finds them.
+  // T-4124: the walkable 1871 interiors (on by default since 2026-12-11), beside data/ as the page finds them.
   ['interiors/', 'interiors/'],
 ];
 
