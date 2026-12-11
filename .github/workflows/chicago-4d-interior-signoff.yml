@@ -76,6 +76,13 @@ jobs:
         working-directory: chicago/4d
         run: node tools/smoke_interiors_1871.mjs --viewport ${{ matrix.viewport }} --out "$PWD/signoff-${{ matrix.viewport }}"
 
+      - name: Show the run's report (the artifact is not readable everywhere)
+        if: always()
+        working-directory: chicago/4d
+        run: |
+          f="signoff-${{ matrix.viewport }}/report.json"
+          [ -f "$f" ] && node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const[k,v]of Object.entries(r.viewports)){console.log(k,JSON.stringify({run:v.run,checks:v.checks,errors:v.errors,failed_requests:v.failed_requests,memory:v.memory},null,1))}' "$f" || echo "no report"
+
       - name: Keep the frames, the sheet and the report
         if: always()
         uses: actions/upload-artifact@v4

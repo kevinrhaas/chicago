@@ -166,6 +166,13 @@ async function run(o) {
         }
         runRec.installed = installed;
         runRec.why = installed ? null : await page.evaluate(() => (window.__chicago4d.interiorEntry ? 'not prepared in 120 s' : 'no interiorEntry on the page'));
+        // what the prefetch did meanwhile: its census, the buildings it holds and whether a job waits
+        runRec.prefetch = await page.evaluate(() => {
+          const ie = window.__chicago4d.interiorEntry;
+          if (!ie) return null;
+          const { jobMs, installMs, ...c } = ie.census ?? {};
+          return { census: c, job_ms: jobMs, install_ms: installMs, held: [...(ie.entries?.keys?.() ?? [])], pending: !!ie.pending };
+        });
         runRec.problems = await page.evaluate(() => [...(window.__chicago4d.problems ?? [])].map(String));
         if (installed) {
           const at = await page.evaluate((id) => {
