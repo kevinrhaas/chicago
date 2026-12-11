@@ -97,7 +97,7 @@ Every engine in the city was there, and they fought it all night with the wind p
 ## s71-ts-clerk
 roles: tradesman, youth
 sex: m
-age: -35
+age: 16-35
 title: A clerk's wages
 
 I am a clerk in a commission house on South Water Street: grain, flour, pork. Twelve dollars a week, which is good, and I sleep in a boarding house on Wabash with four other clerks in two rooms.
@@ -342,6 +342,17 @@ title: Sunday errands
 On Sunday I am sent on all the errands, because my brothers are at the river and my sister is too little. This morning it was to the druggist for my mother's headache powders, and then to my aunt's on Clark Street with a pie, and then back for the dish.
 
 The whole city smells of smoke today from last night's fire. My aunt says it is a judgement. My mother says it is the dry weather. The druggist says it is bad for trade, because nobody comes out when the wind is like this. I think it is all three.
+
+## s71-yo-papers
+roles: youth
+sex: m
+age: 9-17
+voice: later
+title: Calling the papers
+
+I am at the newspaper office door before it is light, with all the other boys, and when the presses stop they count the papers out to us and we run. The first boy to his corner sells the most. I have my own corner, and nobody else calls there, because I was there first and I mean to keep it.
+
+You do not call the name of the paper. Nobody buys a name. You call what is in it, the biggest thing, as loud as you can, and I read the head lines while I run so I know what to call. In the afternoon I go back for the evening papers. The money goes to my mother, all but a penny for a doughnut.
 
 ## s71-yo-school
 roles: youth, child

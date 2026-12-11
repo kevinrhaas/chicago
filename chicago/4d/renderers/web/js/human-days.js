@@ -141,7 +141,8 @@ export const DAY_ACTIVITIES = Object.freeze(['stand', 'talk', 'work', 'walk']);
 /** Seconds: at each work spot; at each end of a walk; a speaker's turn in a talk. */
 export const WORK = Object.freeze({ at_s: [7, 18], first_s: [0, 9] });
 /** T-3553: work done sat, kneeling or crouched at one place (human-tasks.js), not moved about. */
-const STILL_TASKS = new Set(['sew', 'whittle', 'eat', 'cook', 'scrub', 'wash', 'scrape', 'cut', 'smoke', 'clean_gun', 'harness', 'brush', 'fish', 'play']);
+const STILL_TASKS = new Set(['sew', 'whittle', 'eat', 'cook', 'scrub', 'wash', 'scrape', 'cut', 'smoke', 'clean_gun', 'harness', 'brush', 'fish', 'play',
+  'jacks', 'top', 'skip']);
 export const WALK = Object.freeze({ pause_s: [3, 9] });
 export const TALK = Object.freeze({ speak_s: [2.6, 6.8], nod_p: 0.4 });
 /** Within this of the visitor a person walks between places; beyond it, is put there. */
@@ -1405,7 +1406,10 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     const asset = String(p.actor.instance?.appearance?.asset_id ?? '');
     const month = Number(String(date() ?? '').slice(5, 7)) || null;
     const who = { child: !!p.child || /child|toddler|_boy_|_girl_/.test(asset), month, scene: p.actor.instance?.scene ?? null, id: keyOf(p),
-      female: p.actor.variation?.sex === 'female' || /woman|lady|girl|maid|cook|dress|errand/.test(asset) };
+      female: p.actor.variation?.sex === 'female' || /woman|lady|girl|maid|cook|dress|errand/.test(asset),
+      // T-3553 (Kevin 2026-12-11): a youth of working age (a newsboy of fourteen) is at their work, not
+      // at marbles; a household's little ones play one game together; a toddler only watches some.
+      youth: /(^|_)teen(_|$)/.test(asset), toddler: /toddler/.test(asset), group: p.entry?.home ?? null };
     p.taskWho = who;
     if (act === 'stand') return idleTask(span.doing, who);
     return act === 'work' || act === 'walk' ? taskFor(span.doing, who) : null;
@@ -1999,8 +2003,11 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           if (t === 0) { api.pause(p.id); const v = visitor(); if (v) a.turnTo?.(bearing(v.e - a.e, v.n - a.n)); a.actions?.greet?.(); }
           if (t >= 1) openCard(a);
         } }] },
-        ...api.outdoorActivities(p.id).map(activity => ({ id: `activity:${activity.id}`, ...routineOffer(activity), said: '', steps: [],
-          refuse() { const r = api.request(p.id, activity.id); return r.ok ? null : r.why; } })),
+        // T-3553 (Kevin 2026-12-11: a newsboy offered "Prepare food" and "Outdoor tasks" twice each):
+        // each named by the work it is, and one offer of each name (offersOf).
+        ...offersOf(api.outdoorActivities(p.id), (activity) => taskOf(p, activity.span, activity.span.activity ?? 'stand'), hour())
+          .map(({ activity, offer }) => ({ id: `activity:${activity.id}`, ...offer, said: '', steps: [],
+            refuse() { const r = api.request(p.id, activity.id); return r.ok ? null : r.why; } })),
         { id: 'go_inside', label: 'Go inside', detail: 'Enter the nearest available building', said: '', steps: [],
           refuse() { const r = api.request(p.id, null, { inside: 'nearest' }); return r.ok ? null : r.why; } },
         ...(api.residence(p.id) ? [{ id: 'go_home', label: 'Go home', detail: 'Return to their residence', said: '', steps: [],
@@ -2828,22 +2835,70 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   return api;
 }
 
-/** Short 1812 action names, with the full reconstructed description in the detail. */
-export function routineOffer(activity) {
+/**
+ * T-3553 (Kevin 2026-12-11): what an offer is called by the work its span has the person at
+ * (human-tasks.js kind), for the kinds whose name says the work better than any word of the span:
+ * the 1871 city's trades and the children's games. `routineOffer` reads these first.
+ */
+export const KIND_OFFERS = Object.freeze({
+  papers: ['Sell newspapers', '▤'], basket: ['Peddle wares', '⚒'], trowel: ['Lay brick', '⚒'], hod: ['Carry the hod', '⚒'],
+  bricks: ['Carry bricks', '⚒'], hammer: ['Nail boards', '⚒'], saw: ['Saw boards', '⚒'], shovel: ['Shovel', '⚒'],
+  shovel_sand: ['Shovel sand', '⚒'], shovel_grain: ['Shovel grain', '⚒'], barrel: ['Roll kegs', '⚒'], boards: ['Carry boards', '⚒'],
+  sack: ['Carry sacks', '⚒'], beat_rug: ['Beat the rugs', '⌂'], patrol: ['Walk the beat', '↗'],
+  play: ['Play marbles', '◌'], jacks: ['Play jacks', '◌'], top: ['Spin a top', '◌'], skip: ['Skip rope', '◌'],
+});
+/** And these, where a span's words name nothing the rules below know (else "Outdoor tasks"). */
+const KIND_FALLBACK = Object.freeze({
+  carry: ['Carry goods', '⚒'], scrub: ['Scrub', '⌂'], wash: ['Do the washing', '⌂'], sweep: ['Sweep', '⌂'],
+  water: ['Fetch water', '◒'], wood: ['Carry wood', '⚒'], inspect: ['Look things over', '↗'], smoke: ['Take a breather', '◌'],
+  sew: ['Mend and repair', '⚒'], cook: ['Prepare food', '♨'],
+});
+
+/** Short action names, with the full reconstructed description in the detail. `kind`: the work the
+ *  span has the person at (human-tasks.js), when it is known. */
+export function routineOffer(activity, kind = null) {
   const text = activity.label ?? '';
+  // Whole words only: "calling the papers at the corner" is not corn (Kevin 2026-12-11).
   const rules = [
-    [/sentry|patrol|walking.*post/i, 'Walk the post', '↗'], [/guard|watch|orderly/i, 'Keep watch', '◉'],
-    [/rank|fatigue party/i, 'Daily duties', '⚒'], [/smoking/i, 'Take a breather', '◌'],
-    [/play|younger child|children/i, 'Play nearby', '↗'],
-    [/garden|cornfield|plants/i, 'Tend garden', '❧'],
-    [/water/i, 'Fetch water', '◒'], [/wood|fire|kettle/i, 'Tend the hearth', '♨'],
-    [/pony|horse|bridle|stable/i, 'Tend horses', '♞'], [/canoe|boat|paddle/i, 'Tend boats', '⚒'],
-    [/fish/i, 'Fishing tasks', '⚒'], [/skin|sew|mend|moccasin|equipment|gear/i, 'Mend and repair', '⚒'],
-    [/corn|meal|meat|cook|bake/i, 'Prepare food', '♨'],
-    [/walk|taking the air|rounds|river|bank/i, 'Take a walk', '↗'],
-    [/mat|lodge|house/i, 'Household tasks', '⌂'], [/order|inspect|office/i, 'Daily rounds', '↗'],
+    [/\b(sentry|patrol)|walking.*post/i, 'Walk the post', '↗'], [/\b(guard|watch|orderly)/i, 'Keep watch', '◉'],
+    [/\brank\b|fatigue party/i, 'Daily duties', '⚒'], [/\bsmoking\b|\ba pipe\b/i, 'Take a breather', '◌'],
+    [/\bplay|younger child|\bchildren\b/i, 'Play nearby', '↗'],
+    [/\bgarden|cornfield|\bplants\b/i, 'Tend garden', '❧'],
+    [/\bwater/i, 'Fetch water', '◒'], [/\b(wood|fire|kettle)/i, 'Tend the hearth', '♨'],
+    [/\b(pony|horse|bridle|stable)/i, 'Tend horses', '♞'], [/\b(canoe|boat|paddle)/i, 'Tend boats', '⚒'],
+    [/\bfish/i, 'Fishing tasks', '⚒'], [/(skin|\bsew|\bmend|moccasin|equipment|\bgear)/i, 'Mend and repair', '⚒'],
+    [/\b(corn|meal|meat)\b|\bcook|\bbak(e|ing)/i, 'Prepare food', '♨'],
+    [/\berrands?\b/i, 'Run errands', '↗'], [/\bmarketing\b|\bparcels\b|\bthe stores\b|in the windows/i, 'Go to the shops', '↗'],
+    [/\b(walk|walking|stroll)|taking the air|\brounds\b|\briver\b|\bbank\b/i, 'Take a walk', '↗'],
+    [/\bmats?\b|\blodge|\bhouse/i, 'Household tasks', '⌂'], [/\b(order|inspect|office)/i, 'Daily rounds', '↗'],
   ];
   if (activity.span?.activity === 'talk') return { label: 'Chat together', icon: '💬', detail: text };
+  const own = kind && KIND_OFFERS[kind];
+  if (own) return { label: own[0], icon: own[1], detail: text };
   const rule = rules.find(([pattern]) => pattern.test(text));
-  return { label: rule?.[1] ?? 'Outdoor tasks', icon: rule?.[2] ?? '⚒', detail: text };
+  if (rule) return { label: rule[1], icon: rule[2], detail: text };
+  const fall = kind && KIND_FALLBACK[kind];
+  return { label: fall?.[0] ?? 'Outdoor tasks', icon: fall?.[1] ?? '⚒', detail: text };
+}
+
+/**
+ * The offers of a person's outdoor `activities` (outdoorActivities), one of each name (Kevin
+ * 2026-12-11: a newsboy's corner and his walk along the street in the morning and again in the
+ * evening were four offers under two names): of two with one name, the one whose hours hold `hour`,
+ * else the next to come, else the first. `kindOf(activity)`: the work it has them at, or null.
+ * -> [{ activity, offer }].
+ */
+export function offersOf(activities = [], kindOf = () => null, hour = null) {
+  const byName = new Map();
+  const rank = (a) => {
+    const { from = 0, to = 24 } = a.span ?? {};
+    if (!Number.isFinite(hour)) return 2;
+    return hour >= from && hour < to ? 0 : from >= hour ? 1 : 2;
+  };
+  for (const activity of activities) {
+    const offer = routineOffer(activity, kindOf(activity));
+    const was = byName.get(offer.label);
+    if (!was || rank(activity) < rank(was.activity)) byName.set(offer.label, { activity, offer });
+  }
+  return activities.map((a) => [...byName.values()].find((x) => x.activity === a)).filter(Boolean);
 }

@@ -100,12 +100,14 @@ const round = (k, girth, flip = false) => ({ ...k, girth, flip, turn: 0.05 });
 // And a thin thing pinched in the fist (a spoon, a pipe), kept turned as keyed.
 const thin = (k, girth) => ({ ...k, girth });
 
+/** How far before a player the jackstones lie (TASKS.jacks). */
+const JACKS_AT = 0.34;
 /**
  * The kinds of work. Each: `cycle` (seconds, before the person's own pace), `body(u, d, own)` the
  * pose a fraction `u` (0-1) into the cycle, `hands(u, own)` the held hands or null, `tool` what
  * each hand holds (task-props.js TOOLS), `props` things on the ground [kind, forward, out, turn],
  * and `carry`: the tool stays in the hand on the walk between spots (a pail of water, an armful
- * of wood) and the arms keep its hold.
+ * of wood) and the arms keep its hold; `rope`: a skipping rope between the hands (humans.js).
  */
 export const TASKS = Object.freeze({
   // Weeding and picking: on the knees at the edge of the bed, sat back toward the heels and leaning
@@ -425,6 +427,51 @@ export const TASKS = Object.freeze({
     cycle: 5.2, label: 'playing marbles', props: [['marbles', 0.62, 0, 0]],
     body: (u, d, own) => playBody(u, d, own, playStyle(own)),
     skirt: { body: (u, d, own) => playBody(u, d, own, playStyle(own, { skirt: true })) },
+  },
+  // T-3553 (owner, 2026-12-11: "there are an inordinate amount of kids playing marbles all over the
+  // streets can you give them and any people other things to do"): the street games of the period's
+  // children besides marbles, each read from how the games are drawn and described in the period's
+  // books of games (jackstones, tops, the skipping rope); keys and timings reconstructed
+  // (L-human-tasks-3553). Which game a child is at is their household's and their own (gameFor).
+  // Jackstones: on both knees, sat back, the ball tossed up out of the right hand, the left hand down
+  // to sweep up the jacks before it falls, the ball caught.
+  jacks: {
+    cycle: 2.4, label: 'playing jacks', tool: { r: 'jack_ball' }, props: [['jacks', JACKS_AT, 0, 0]],
+    body: (u, d, own) => jacksBody(u, d, own),
+    hands: (u) => keyed(u, [
+      [0, R([0.1, -0.34, 0.26], [0, 0, 1], [0, 1, 0], [-0.9, -0.4, -0.2])],
+      [0.16, R([0.1, -0.38, 0.27], [0, 0, 1], [0, 1, 0], [-0.9, -0.4, -0.2])],
+      [0.26, R([0.1, -0.12, 0.24], [0, 0, 1], [0, 1, 0], [-0.9, -0.3, -0.2])],
+      [0.5, R([0.1, -0.16, 0.25], [0, 0, 1], [0, 1, 0], [-0.9, -0.3, -0.2])],
+      [0.62, R([0.1, -0.34, 0.26], [0, 0, 1], [0, 1, 0], [-0.9, -0.4, -0.2])],
+      [1, R([0.1, -0.34, 0.26], [0, 0, 1], [0, 1, 0], [-0.9, -0.4, -0.2])],
+    ]),
+  },
+  // A spinning top: the cord wound on, the arm back, the top flung down and the cord snapped back,
+  // and then watched, bent over it, as it hums on the planks.
+  top: {
+    cycle: 3.6, label: 'spinning a top', tool: { r: 'cord' }, props: [['top', 0.6, 0.06, 0]],
+    body: (u, d) => standing(d, { tip: 6 + 14 * pulse(u, 0.3, 0.14) + 12 * smooth((u - 0.4) / 0.15) * (1 - smooth((u - 0.9) / 0.1)),
+      stance: 0.3, look: -14 - 20 * smooth((u - 0.32) / 0.1) * (1 - smooth((u - 0.9) / 0.1)), lean: 3 * pulse(u, 0.28, 0.12) }),
+    hands: (u) => keyed(u, [
+      [0, R([-0.02, -0.5, 0.14], [0, -0.3, 0.95], [1, 0, 0], [-0.9, -0.3, -0.3])],
+      [0.18, R([0.0, 0.04, -0.04], [0, 0.3, -0.95], [1, 0, 0], [-0.7, 0.4, -0.4])],
+      [0.3, R([0.0, -0.5, 0.46], [0, -0.6, 0.8], [1, 0, 0], [-0.9, -0.3, -0.2])],
+      [0.42, R([0.02, -0.42, 0.3], [0, -0.3, 0.95], [1, 0, 0], [-0.9, -0.3, -0.3])],
+      [0.6, R([-0.02, -0.5, 0.16], [0, -0.3, 0.95], [1, 0, 0], [-0.9, -0.3, -0.3])],
+      [1, R([-0.02, -0.5, 0.14], [0, -0.3, 0.95], [1, 0, 0], [-0.9, -0.3, -0.3])],
+    ]),
+  },
+  // The skipping rope: a handle in each hand at the hips, the wrists turning it over (humans.js lays
+  // the rope between the hands, over the head and under the feet), a hop as it passes under.
+  skip: {
+    cycle: 0.9, label: 'skipping rope', tool: { r: 'rope_handle', l: 'rope_handle' }, rope: true,
+    body: (u, d) => skipBody(u, d),
+    hands: (u) => {
+      const a = u * Math.PI * 2, c = Math.cos(a) * 0.05, sn = Math.sin(a) * 0.05;
+      return { r: R([-0.1, -0.44 + c, 0.12 + sn], [0, 0.2, 0.98], [1, 0, 0], [-0.9, -0.4, -0.2]),
+        l: L([0.1, -0.44 + c, 0.12 + sn], [0, 0.2, 0.98], [-1, 0, 0], [0.9, -0.4, -0.2]) };
+    },
   },
   // Looking things over: walking the place, hands behind the back (human-actions.js `behind`).
   inspect: { cycle: 6, label: 'looking things over', handPose: 'behind', body: null },
@@ -788,6 +835,26 @@ function playBody(u, d, own, style) {
   }
   return { ...body, side: style.side };
 }
+/** A child at jackstones (TASKS.jacks): sat back on the heels as at marbles, leant in over the jacks
+ *  as the left hand goes down to them while the ball is up. */
+function jacksBody(u, d, own) {
+  const body = playBody(0.05, d, own, { kind: 'kneel', side: 'r' });
+  const pick = pulse(u, 0.4, 0.16);
+  const k = d.thigh / DIMS.thigh;
+  const rest = [lerp(0.03 * k, body.hip[0], 0.4) + 0.04, lerp(KNEE_Y, body.hip[1], 0.4) + 0.05, 0.11];
+  return { ...body, tip: body.tip + 30 * pick, look: body.look - 10 * pick,
+    hands: { a: null, b: H(mix(rest, [JACKS_AT - 0.06, 0.03, 0.04], pick), [0.6, 0.4, -0.3]) } };
+}
+/** A child at the skipping rope (TASKS.skip): up off the ground as the rope passes under (mid-cycle,
+ *  when humans.js has it at the feet), down and the knees eased between. */
+const SKIP_HOP_M = 0.07;
+function skipBody(u, d) {
+  const hop = SKIP_HOP_M * pulse(u, 0.5, 0.2) * (d.thigh / DIMS.thigh + 0.4) / 1.4;
+  const give = 0.035 * pulse(u, 0.0, 0.2);
+  return { tip: 2, hip: [0, d.hipY - 0.02 - give + hop], lean: 0, look: -4,
+    a: { ankle: [0.05, ANKLE_Y + hop], foot: -8 * pulse(u, 0.5, 0.2) }, b: { ankle: [-0.05, ANKLE_Y + hop], foot: -8 * pulse(u, 0.5, 0.2) } };
+}
+
 /**
  * The places round one marbles ring at `centre` ({e, n}) for `count` players: player `i`'s spot,
  * a seat's distance from the middle (PLAY_RING; wider when five would sit closer than `apart_m`),
@@ -1083,19 +1150,75 @@ const RULES = [
   [/inspect|checking|looking over|seeing to|check the/i, 'inspect'],
 ];
 const GROWING = new Set([4, 5, 6, 7, 8, 9]);
+/** The children's games (GAMES): play, never work; in after dark. */
+export const GAME_KINDS = new Set(['play', 'jacks', 'top', 'skip']);
 /**
  * The kind of work `doing` names, or null. `who`: { child, month (1-12), adult } (all optional).
  * A child is given only a child's share: play, or the carrying of wood and water.
  */
-export function taskFor(doing, { child = false, month = null } = {}) {
+export function taskFor(doing, who = {}) {
+  const { child = false, youth = false, month = null } = who;
   const text = String(doing ?? '');
   if (!text) return null;
   let kind = null;
   for (const [re, k] of RULES) if (re.test(text)) { kind = k; break; }
   if (kind === 'weed' && Number.isFinite(month) && !GROWING.has(month) && !/gather|picking|vegetables/i.test(text)) kind = 'rake';
-  if (child && kind && !['play', 'wood', 'water', 'eat', 'carry', 'weed', 'fish'].includes(kind)) kind = /water/i.test(text) ? 'water' : /wood/i.test(text) ? 'wood' : 'play';
+  // A working youth (a newsboy of fourteen, Kevin 2026-12-11: "he played marbles" at his corner) is
+  // at the work their day names; a younger child at a child's share of it, or at play.
+  if (child && !youth && kind && !CHILD_KINDS.has(kind)) kind = /water/i.test(text) ? 'water' : /wood/i.test(text) ? 'wood' : 'play';
+  if (kind === 'play') kind = gameFor(who);
+  else if (kind && VARIETY[kind] && String(who.scene) === '1871' && VARIETY[kind].when.test(text)) kind = pick(VARIETY[kind].of, `chore:${who.id ?? 'human'}`);
   return kind;
 }
+
+/** What a child (not a working youth) is given of the work a span names. */
+const CHILD_KINDS = new Set(['play', 'wood', 'water', 'eat', 'carry', 'weed', 'fish', 'papers', 'sweep', 'basket']);
+/** `[kind, weight]` drawn by a seed. */
+function pick(of, key) {
+  const total = of.reduce((a, [, w]) => a + w, 0);
+  let r = seededRandom(key)() * total;
+  for (const [k, w] of of) { r -= w; if (r < 0) return k; }
+  return of.at(-1)[0];
+}
+/**
+ * T-3553 (Kevin 2026-12-11: "an inordinate amount of kids playing marbles all over the streets can you
+ * give them and any people other things to do"). The games of the walk. A household's children are at
+ * one sort of game together (`group`: their home): down on the planks round one ring (marbles, and
+ * jackstones), or up on their feet (tops, and the skipping rope), so town-1871.js rings only the
+ * kneelers; within it the girls more often at jacks and the rope, the boys at marbles and tops, as the
+ * period's books of children's games have them. One child in four is at a small chore of the house
+ * instead (the step swept, water or wood carried in). A toddler kneels at the ring with the others,
+ * and only watches a game that wants a big child's hands (null: they stand by).
+ */
+export const GAMES = Object.freeze({
+  kneel: Object.freeze({ m: Object.freeze([['play', 4], ['jacks', 1]]), f: Object.freeze([['jacks', 3], ['play', 1]]) }),
+  stand: Object.freeze({ m: Object.freeze([['top', 3], ['skip', 1]]), f: Object.freeze([['skip', 3], ['top', 1]]) }),
+  chores: Object.freeze([['sweep', 2], ['water', 1], ['wood', 1]]),
+});
+/** Of households, the share whose children kneel round a ring (the rest are on their feet). */
+const KNEEL_SHARE = 0.55;
+const CHORE_SHARE = 0.25;
+/** The sort of game a household's children are at: 'kneel' (a ring) or 'stand'. */
+export function householdGame(group) {
+  return seededRandom(`games:${group ?? 'human'}`)() < KNEEL_SHARE ? 'kneel' : 'stand';
+}
+export function gameFor({ id = 'human', group = null, female = false, toddler = false, scene = null } = {}) {
+  // The 1871 city's (where Kevin saw it): the other years' children keep their own play.
+  if (String(scene) !== '1871') return 'play';
+  if (!toddler && seededRandom(`chore-or-game:${id}`)() < CHORE_SHARE) return pick(GAMES.chores, `chore:${id}`);
+  const sort = householdGame(group ?? id);
+  if (toddler && sort === 'stand') return null;
+  return pick(GAMES[sort][female ? 'f' : 'm'], `game:${id}`);
+}
+/**
+ * A span every one of a kind of person has at the same hour (every housewife's morning "scrubbing the
+ * step and the washing") is done each in their own way at it: one scrubs the step, one sweeps the
+ * walk, one beats a rug, one is at the tub (Kevin 2026-12-11, "and any people other things to do").
+ * `when` the words it applies to; `of` the kinds and their weights, drawn by the person.
+ */
+const VARIETY = Object.freeze({
+  scrub: Object.freeze({ when: /scrubbing the step and the washing/i, of: [['scrub', 3], ['sweep', 3], ['beat_rug', 1.5], ['wash', 2]] }),
+});
 
 /**
  * T-3553: the other work a span's words name once its garden is taken out of them ("milking, the hens
@@ -1115,13 +1238,13 @@ export function besideGarden(doing, who = {}) {
  * something else they are at (a council, a muster, a sentry's post, a watch): those stand as they
  * are. The choice per person is fixed by their id.
  */
-export function idleTask(doing, { child = false, female = false, scene = null, id = 'human', month = null } = {}) {
+export function idleTask(doing, { child = false, youth = false, female = false, scene = null, id = 'human', month = null, group = null, toddler = false } = {}) {
   const text = String(doing ?? '');
   if (/council|muster|sentry|guard|watch|parade|tattoo|retreat|command|drill|orderly|gate|wharf|boat|landing|trading|waiting|standing|killed|fight|mounted|riding|column|march|shout|listening|defending|beside|behind|corporal|officer|orders/i.test(text)) return null;
-  const found = taskFor(text, { child, month });
+  const found = taskFor(text, { child, youth, month, id, female, group, toddler, scene });
   if (found) return found;
   if (!/(at|before|by) (the|his|her) (lodge|yard|door|camp|house|quarters|fire)|^(up|morning|evening|back|resting|sitting|idling|up before)/i.test(text)) return null;
-  if (child) return 'play';
+  if (child && !youth) return gameFor({ id, female, group, toddler, scene });
   const r = seededRandom(`idle:${id}`)();
   if (String(scene) === '1904') return null;   // a Prairie Avenue household does not sit in the street
   if (/morning|up |up$|first light|dawn/i.test(text)) return female ? (r < 0.6 ? 'cook' : 'water') : (r < 0.5 ? 'wood' : 'split');
@@ -1139,7 +1262,7 @@ const SUN = [null, [7.3, 16.7], [6.9, 17.3], [6.2, 17.9], [5.4, 18.4], [4.7, 19.
 const TWILIGHT_H = 0.5;
 /** Kinds that need daylight: none of them is done by a lantern or the fire's light. */
 const DAYLIGHT = new Set(['weed', 'hoe', 'rake', 'sweep', 'split', 'pound', 'sew', 'whittle', 'clean_gun', 'scrub',
-  'wash', 'scrape', 'cut', 'fish', 'play',
+  'wash', 'scrape', 'cut', 'fish', 'play', 'jacks', 'top', 'skip',
   // T-4023: and the 1871 trades out of doors: no building, yard or street trade after dark.
   'saw', 'hammer', 'trowel', 'bricks', 'shovel', 'boards', 'beat_rug', 'basket', 'papers', 'hod', 'shovel_sand', 'shovel_grain']);
 /** Months each seasonal kind is done in: the garden grows April to September, its leaves are raked
@@ -1173,7 +1296,7 @@ export function taskNow(kind, { hour = null, month = null, child = false, female
   const r = seededRandom(`now:${id}`)();
   if (why === 'too dark') {
     if (child) return null;
-    if (kind === 'fish' || kind === 'play') return null;
+    if (kind === 'fish' || GAME_KINDS.has(kind)) return null;
     return female ? (r < 0.6 ? 'cook' : 'water') : (r < 0.6 ? 'smoke' : 'wood');
   }
   // Out of season: a garden in the cold months becomes the firewood; a wash or a scrub indoors work.

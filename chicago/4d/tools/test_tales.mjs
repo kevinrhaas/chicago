@@ -456,4 +456,32 @@ for (const scene of SCENES) {
   ok(varied.size >= 100, `1871: the stories vary (${varied.size} different ones)`);
 }
 
+
+// Kevin 2026-12-11: Nils Ward, a newsboy of 14 (1871), told "My wife makes him leave his boots on the
+// step". A grown life (a husband or wife of one's own, one's eldest) is never told by anyone under 16
+// (build_tales.py WED_AGE), and a carded youth draws no grown trade's stories.
+{
+  const WED = /\bmy (?:late )?(?:husband|wife)\b|\bthe wife\b|\bmy youngest\b|\bmy (?:eldest|own) (?:boy|girl|son|daughter)\b/i;
+  for (const scene of ['1812', '1835', '1871', '1904']) {
+    const lib = JSON.parse(fs.readFileSync(`${ROOT}data/tales/${scene}.json`, 'utf8'));
+    const items = [...lib.tales, ...Object.values(lib.personal ?? {}).flat(), ...lib.asks, ...Object.values(lib.personal_asks ?? {}).flat()];
+    for (const t of items) {
+      const words = [...(t.text ?? []), t.q ?? '', ...(t.a ?? []), ...(t.more ?? []).flatMap((m) => [m.q, ...m.a])].join(' ');
+      if (WED.test(words)) ok((t.age?.[0] ?? 0) >= 16, `${scene}: ${t.id} speaks of ${words.match(WED)[0]} and is told by nobody under 16`);
+    }
+  }
+  const l71 = JSON.parse(fs.readFileSync(`${ROOT}data/tales/1871.json`, 'utf8'));
+  const nils = 'hh_1871_milwaukee_avenue_031_5';
+  ok(readTeller(l71.tellers[nils]).roles.join() === 'youth', `1871: Nils Ward (newsboy, 14) is a youth (${l71.tellers[nils]})`);
+  const heard = {}, told = new Set();
+  for (let i = 0; i < 40; i += 1) {
+    const got = pickTale(l71, nils, heard, { date: '1871-07-15', random: seq(i + 3) });
+    told.add(got.tale.id); noteTold(heard, nils, got.tale.id);
+  }
+  ok(!told.has('s71-wm-stockyards') && !told.has('s71-wm-lumber') && told.has('s71-yo-papers'), `1871: Nils tells a newsboy's stories, never the yards or the lumber (${[...told]})`);
+  for (const [pid, row] of Object.entries(l71.tellers)) {
+    const who = readTeller(row);
+    if (who.age != null && who.age < 17 && !who.child) ok(!who.roles.some((r) => ['workman', 'tradesman', 'gentleman', 'woman', 'lady', 'driver'].includes(r)), `1871: ${pid} (${row}) takes no grown role`);
+  }
+}
 console.log(`test_tales: ${checks} checks passed`);

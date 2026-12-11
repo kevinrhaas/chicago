@@ -4995,7 +4995,9 @@ async function boot() {
       // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
       // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).
       const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null,
-        parked: api.parkedTransport?.records ?? [] });
+        parked: api.parkedTransport?.records ?? [],
+        // T-3553 (Kevin 2026-12-11): a ring before the door only for the households whose children kneel at their game.
+        ringed: (home) => humanTasks.householdGame(home) === 'kneel' });
       // Each moored hull's own hands, for the helm to take with her (fleet-helm.js).
       api.fleetHands = new Map();
       for (const entry of inside.people ?? []) {
