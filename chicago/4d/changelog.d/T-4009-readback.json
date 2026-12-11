@@ -1,8 +1,0 @@
-{
-  "title": "1871 on phones holds less memory as you look around",
-  "kind": "fix",
-  "items": [
-    "Phones let go of each 1871 building's spare shape copy once drawn, and fetch it back only for a tap or the fire.",
-    "The map's picture is smaller on phones, and street trees keep room only for the trees near you, with nothing drawn differently."
-  ]
-}

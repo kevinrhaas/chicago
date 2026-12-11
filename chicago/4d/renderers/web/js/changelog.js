@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3710, ts: '2026-12-11T05:26:27.164Z', date: 'Dec 10, 2026, 11:26 PM CT', title: '1871 on phones holds less memory as you look around', kind: 'fix',
+    items: [
+      'Phones let go of each 1871 building\'s spare shape copy once drawn, and fetch it back only for a tap or the fire.',
+      'The map\'s picture is smaller on phones, and street trees keep room only for the trees near you, with nothing drawn differently.',
+    ] },
+  { v: 3709, ts: '2026-12-11T05:26:27.164Z', date: 'Dec 10, 2026, 11:26 PM CT', title: 'Pointing at a person no longer stops the page when their face changes', kind: 'fix',
+    items: [
+      'The fine line round the person you would talk to now follows their face as it changes, so the page no longer stops when you look at someone.',
+    ] },
   { v: 3708, ts: '2026-12-11T05:13:04.969Z', date: 'Dec 10, 2026, 11:13 PM CT', title: '1904 and 1871 load in 32-bit Chrome', kind: 'fix',
     items: [
       'Texture decoding no longer reserves memory it never uses, so 32-bit Chrome stops running out of memory loading 1904 or 1871.',
