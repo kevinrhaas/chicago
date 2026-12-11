@@ -47,6 +47,7 @@ import { footprintAt, overlaps } from './transport-crossings.js';
 import { footprintOfPose } from './team-drive.js';
 import { visitorActor } from './visitor-person.js';
 import { createDriveView } from './drive-view.js';
+import { createBoardWay, saddleKeys, toFrame, eyeTo, eyeOf } from './board-way.js';
 
 const DEG = Math.PI / 180;
 export const LOAD_M = 90, DROP_M = 140;
@@ -581,6 +582,11 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
   let cmd = { forward: 0, turn: 0, gear: 0 }, urged = { gear: 0 };
   const clock = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000;
   let blocked = null, lastBearing = null, landing = null, eyeSmooth = null;
+  // T-3553 (Kevin, 2026-12-11: "all of them should have a boarding and deboarding animation not just
+  // flash jump"): mounting, the eye walks to the horse's near side, puts a foot in the iron and swings
+  // up over its back into the saddle; getting down, the same the other way (board-way.js).
+  const boardWay = createBoardWay({ reducedMotion: () => !!reducedMotion?.() });
+  let stepOn = false, stepping = null, seatEyeUp = null;
 
   function place(h, dt = 0) {
     const b = h.built;
@@ -680,6 +686,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       riding = h; h.speed = 0; blocked = null; lastBearing = null; eyeSmooth = null;
       cmd = { forward: 0, turn: 0, gear: 0 }; urged = { gear: 0 };
       cam.reset();
+      stepOn = true; stepping = null; landing = null; boardWay.cancel();
       onMount(h, true);
       try { await seatRider(h, { own: true }); } catch (error) { problems.push(`riding: ${error.message}`); }
       if (riding === h) poseRider(h);
@@ -697,7 +704,9 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     },
 
     /** T-4118: the next view (V, the bar's view key, a pad's Y); null unless riding. */
-    cycleView() { return riding ? cam.cycle() : null; },
+    cycleView() { return riding && !boardWay.active ? cam.cycle() : null; },
+    /** T-3553: true while the eye swings up into the saddle or gets down. */
+    get stepping() { return !!(stepOn || stepping || boardWay.active); },
     /** The next view, said (Interact's Change the view). */
     toggleView() { if (ride.cycleView()) say(SADDLE_VIEW_WORDS[cam.view]); return cam.view; },
 
@@ -836,6 +845,23 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     hold(walker, WALK) {
       const s = walker?.state;
       if (!s) return false;
+      const eyeH = WALK?.eyeHeight ?? 1.6;
+      const floorAt = (e, n) => walker.surfaceAt?.(e, n) ?? ground(e, n);
+      if (stepping && !riding) {
+        // T-3553: down from the saddle: over the back, a foot in the iron, down beside the horse.
+        const st = stepping;
+        if (!st.begun) {
+          st.begun = true;
+          const fr = { e: st.pose.e, n: st.pose.n, y: st.pose.y ?? ground(st.pose.e, st.pose.n), bearing: st.pose.bearing };
+          const r = toFrame(fr, st.to.e, st.to.n).r, g = floorAt(st.to.e, st.to.n);
+          boardWay.begin({ dir: 'off', from: eyeOf(walker), frame: fr, follow: false, eyeH, ground: floorAt,
+            nodes: [...saddleKeys({ side: Math.abs(r) < .3 ? -1 : Math.sign(r), seatEye: st.seatEye }).reverse(),
+              { e: st.to.e, n: st.to.n, y: (Number.isFinite(g) ? g : fr.y) + eyeH, bearing: st.pose.bearing }] });
+        }
+        const q = boardWay.place(null, null);
+        if (q) { eyeTo(walker, q, eyeH); if (!q.done) return true; }
+        stepping = null;
+      }
       if (landing && !riding) {
         const l = landing; landing = null;
         walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: l.bearing, pitch_deg: 0 });
@@ -854,6 +880,24 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       const raw = seat.y + R.eye_above_seat_m;
       const steady = p.y + (b.tack.spec.saddle.axis_y_m ?? 1.05) + .45 + R.eye_above_seat_m;
       eyeSmooth = still ? steady : raw;
+      seatEyeUp = eyeSmooth - p.y;
+      // T-3553: mounting, the eye walks to the near side and swings up into the saddle first; the
+      // view the ride starts with (from behind) glides on from the saddle once the eye is there.
+      if (stepOn) {
+        stepOn = false;
+        const from = eyeOf(walker), fr = { e: p.e, n: p.n, y: p.y, bearing: p.bearing };
+        if (from) boardWay.begin({ dir: 'on', from, frame: fr, seatEye: { e: seat.x, n: -seat.z, y: eyeSmooth }, endBearing: p.bearing,
+          eyeH, ground: floorAt, nodes: [...saddleKeys({ side: -1, seatEye: seatEyeUp }), 'seat'] });
+      }
+      if (boardWay.active) {
+        const q = boardWay.place({ e: p.e, n: p.n, y: p.y, bearing: p.bearing }, { e: seat.x, n: -seat.z, y: eyeSmooth });
+        if (q) {
+          if (b.rider) b.rider.actor.root.visible = false;
+          eyeTo(walker, q, eyeH);
+          if (q.done) { cam.arrive({ e: q.e, n: q.n, y: q.y }); lastBearing = p.bearing; }
+          return true;
+        }
+      }
       // T-4118: the view picked (drive-view.js): behind the horse, the saddle, or above; a change glides.
       const behind = cam.view === 'chase' ? behindEye(p, bearing, { camera: R.camera, standable, ground }) : null;
       const placed = cam.place({ e: seat.x, n: -seat.z, y: eyeSmooth },
@@ -881,7 +925,10 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         const to = dismountSpot(h.pose, standable);
         if (!to) { say('Nowhere to get down here'); return null; }
         landing = { ...to, bearing: h.pose.bearing }; // beside the horse, facing the way it faces
+        // T-3553: and first the eye gets down from the saddle to it (hold).
+        if (!reducedMotion?.()) stepping = { pose: { ...h.pose }, to, seatEye: seatEyeUp ?? 2, begun: false };
       }
+      stepOn = false; boardWay.cancel();
       riding = null; h.speed = 0; blocked = null; lastBearing = null; cmd = { forward: 0, turn: 0, gear: 0 }; urged = { gear: 0 };
       cam.reset();
       const r = h.built?.rider;
@@ -982,13 +1029,15 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
             if (!h.built) return 'The horse is coming';
             return null;
           },
-          steps: [{ label: 'Foot in the stirrup', seconds: reducedMotion() ? 0 : .7, run: t => { if (t >= 1) void ride.mount(h); } }],
+          steps: [{ label: 'Foot in the stirrup', seconds: 0, run: t => { if (t >= 1) void ride.mount(h); } },
+            { label: 'Up into the saddle', until: () => !ride.stepping, timeout: 6 }],
         }],
         riding: [
           { id: 'view', label: 'Change the view', said: () => SADDLE_VIEW_WORDS[cam.view],
             refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'View', seconds: 0, run: t => { if (t >= 1) ride.toggleView(); } }] },
           { id: 'dismount', label: 'Get down', said: '',
-            refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'Getting down', seconds: reducedMotion() ? 0 : .5, run: t => { if (t >= 1) ride.leave(); } }] },
+            refuse: () => (riding === h ? null : 'Not riding'), steps: [{ label: 'Getting down', seconds: 0, run: t => { if (t >= 1) ride.leave(); } },
+              { label: 'Getting down', until: () => !ride.stepping, timeout: 6 }] },
         ],
       },
     };
