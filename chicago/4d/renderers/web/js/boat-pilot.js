@@ -126,7 +126,7 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
   // flash jump and you are driving"): taking a boat, the eye walks to her side, over the rail and to
   // the helm; going ashore, back over the rail to the spot on the bank or the deck (board-way.js).
   const boardWay = createBoardWay({ ...(reducedMotion ? { reducedMotion } : {}), ...(now ? { now } : {}) });
-  let stepOn = false, stepping = null;
+  let stepOn = false, stepping = null, boardedFrom = null;
   // T-4118: from the helm, from behind and above, or from overhead (drive-view.js); V steps through them.
   const eye = createDriveView({ reducedMotion });
   const pilot = {
@@ -148,7 +148,7 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
       craft = c;
       cruise = 0; astern = false; rudder = 0; speed = 0; blocked = null; lastBearing = null;
       eye.reset();
-      stepOn = boardWay.moves; stepping = null; landing = null; boardWay.cancel();
+      stepOn = boardWay.moves; stepping = null; landing = null; boardedFrom = null; boardWay.cancel();
       try { c.begin(); } catch { /* the layer keeps the boat as it was */ }
       onBoard(c, true);
       return true;
@@ -248,6 +248,8 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
           const fAt = clamp(lf.f, -L / 2 + 0.8, L / 2 - 0.8);
           const far = Math.hypot(Math.max(0, Math.abs(lf.r) - half), Math.max(0, Math.abs(lf.f) - L / 2)) > 8;
           const nodes = hullKeys({ side: Math.sign(lf.r) || 1, beam: craft.beam ?? 2, f: fAt, fromEye: far ? 0.9 : from.y - water, deckEye: h.y });
+          // where they stepped aboard is where they step off again, while she still lies there
+          boardedFrom = far ? null : { e: from.e, n: from.n };
           boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seat, endBearing: p.bearing, eyeH, ground: floorAt, nodes: [...nodes, 'seat'] });
         }
       }
@@ -292,7 +294,12 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
           }
           return null;
         };
-        to = near(c.beam / 2 + 0.8, reach + c.length / 2, 1, 36);
+        // T-3553: back onto the quay or bank they stepped aboard from, while she still lies alongside it
+        if (boardedFrom && standable(boardedFrom.e, boardedFrom.n)) {
+          const lf = toFrame({ e: p.e, n: p.n, bearing: p.bearing }, boardedFrom.e, boardedFrom.n);
+          if (Math.abs(lf.r) - c.beam / 2 <= 6 && Math.abs(lf.f) - c.length / 2 <= 2) to = { ...boardedFrom, d: Math.hypot(boardedFrom.e - p.e, boardedFrom.n - p.n) };
+        }
+        to ??= near(c.beam / 2 + 0.8, reach + c.length / 2, 1, 36);
         if (!to) { to = near(reach + c.length / 2, 1600, 8, 48); far = !!to; }
         if (!to) { say('No shore to put you on'); return null; }
         // Ashore from the view behind or overhead, the visitor looks level again (T-4118).
