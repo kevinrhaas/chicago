@@ -1,0 +1,25 @@
+{
+ "id": "newberry_clark_st_pauls_universalist",
+ "type": "photograph",
+ "citation": "C. R. Clark, photograph, 'Chicago pre-fire: St. Paul's Church' (1860s). The Newberry Library, NBY 1421.",
+ "author": "C. R. Clark",
+ "date": "1860/1869",
+ "describes_date": "the street before the fire (1860s)",
+ "url": "https://commons.wikimedia.org/wiki/File:Chicago_pre-fire,_St._Paul's_Church_(NBY_1421).jpg",
+ "repository": "Wikimedia Commons, file 'Chicago pre-fire, St. Paul's Church (NBY 1421).jpg', the Newberry Library's digitised copy (Chicago pre-fire photographs, NBY 1421).",
+ "locator": "The whole card: St. Paul's Universalist Church at Wabash Avenue and Van Buren Street, its spire over the corner, a photograph gallery's house to its left lettered PHOTOGRAPH GALLERY; young trees in boxes along the walk before both, a grass plot between walk and roadway, a carriage.",
+ "access_notes": "Read 2026-12-11 (T-4158) as the Commons 1920 px copy; not committed (read for what stands along the walks, no camera solved).",
+ "note": "A photograph of the 1860s; the card's own number and title are printed on its mount.",
+ "what_it_supplies": [
+  "young street trees in boxes along Wabash Avenue before St. Paul's and the house beside it"
+ ],
+ "what_it_does_not_supply": [
+  "the kind of tree",
+  "colour"
+ ],
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "The Newberry Library 'makes its collections available for any lawful purpose, commercial or non-commercial, without licensing or permission fees to the library'; a photograph of the 1860s, public domain by age; Commons marks it public domain.",
+ "asset_use": "cross_check",
+ "verified": true
+}
