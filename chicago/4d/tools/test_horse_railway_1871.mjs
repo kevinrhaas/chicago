@@ -285,8 +285,42 @@ snap = rail.snapshot();
 assert.ok(snap.cellsShown > 0, 'the track near State and Washington is drawn');
 const near = rail.nearest(830, -300);
 assert.ok(near && near.d < 160, `a State Street car is within reach (${near?.d?.toFixed(0)} m)`);
+// Kevin, 2026-12-11 (State Street at Marble Place: "distance trolley cars just kind of appear out
+// of no where"): past the built reach, and until a car's built self is drawn, each car is its card,
+// out to CARD_FAR, coming in by distance, nearest first
+{
+  const listed = rail.cardList();
+  assert.ok(listed.some(c => c.d > R.REACH.full + 20 && c.d < R.CARD_FAR.full), 'cars past the built reach are drawn, as cards');
+  assert.ok(listed.some(c => c.d < R.REACH.full), 'a car in reach but not yet built is its card meanwhile');
+  assert.ok(listed.every(c => c.d < R.CARD_FAR.full) && listed.length <= R.CARD_CAP.full, 'none past the cards\' reach, CARD_CAP at most');
+  assert.ok(listed.every((c, i) => !i || c.d >= listed[i - 1].d), 'nearest first');
+  assert.ok(listed.every(c => c.d > R.CARD_FAR.full * (1 - R.CARD_FADE) || c.fade === 1), 'inside the fade band a card is whole');
+  for (const level of ['full', 'balanced', 'light']) {
+    assert.equal(R.cardFade(0, level), 1); assert.equal(R.cardFade(R.CARD_FAR[level] + 1, level), 0);
+    assert.ok(R.CARD_FAR[level] > R.REACH[level] + 200, `${level}: the cards reach well past the built cars`);
+    for (let d = 0; d < 1000; d += .5) assert.ok(Math.abs(R.cardFade(d + .5, level) - R.cardFade(d, level)) < .01, `${level}: the fade is gradual at ${d} m`);
+  }
+  // walk south down State Street from Madison for two minutes: no car comes into sight whole
+  for (const level of ['full', 'light']) {
+  const walk = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 9.25, date: () => '1871-07-15', detail: () => level });
+  const eye = new THREE.Vector3(level === 'full' ? 836 : 600, 1.6, 560);
+  let prev = new Map(), most = 0, jumps = [];
+  for (let f = 0; f < 1200; f++) {
+    eye.z += .14;                            // 1.4 m/s south, frames of 0.1 s
+    walk.update(.1, eye);
+    const now = new Map(walk.cardList().map(c => [c.id, c]));
+    most = Math.max(most, now.size);
+    for (const [id, c] of now) if (f && c.fade - (prev.get(id)?.fade ?? 0) > .05) jumps.push(`${id} at ${c.d} m: ${prev.get(id)?.fade ?? 0} -> ${c.fade}`);
+    prev = now;
+  }
+  assert.deepEqual(jumps, [], `${level}: no card comes in whole, at the reach's edge or the cap's`);
+  console.log(`test_horse_railway_1871: ${level} cards: ${most} at most on the walk, ${listed.length} at State and Washington`);
+  walk.dispose();
+  }
+}
 const night = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 1.5, date: () => '1871-10-09' });
 night.update(.016, new THREE.Vector3(830, 4, 300));
+assert.equal(night.cardList().length, 0, 'no card out of service hours');
 assert.equal(night.running, false);
 assert.equal(night.snapshot().built.length, 0);
 rail.dispose(); night.dispose();
