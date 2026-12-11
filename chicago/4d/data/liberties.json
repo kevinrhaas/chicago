@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1435,
+  "count": 1436,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94371,6 +94371,45 @@
       ],
       "work_refs": [
         "T-4125"
+      ]
+    },
+    {
+      "id": "L-1871-street-dirt-4138",
+      "title": "The 1871 dirt streets as dry packed earth with hoof marks and iron-tyre ruts; the rail yards as cinders with ballast, coal and ties",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11 (his 1871 walk): Dearborn, LaSalle, Van Buren and the rail yards \"read as modern grey asphalt with car-tyre ruts\", and should read as packed earth, mud and cinders. the walkthrough's street surfaces 1871 code paints the dirt street (1871 dirt) as ochre packed earth, dusty after the dry October of 1871, with hoof-churned centres in each lane, droppings, dried puddle stains, pale dust at the kerbs, and bundles of narrow iron-tyre grooves on a 1.52 m track (no broad pair of car-tyre ruts); its photographed grit is lighter (0.5, was 0.85). the walkthrough's landmarks code gives the 1871 cinder grounds a warm black-brown with ballast flecks, spilled coal, puddle stains that shine, and a tie thrown down here and there; the made land of the Illinois Central's depot grounds takes the same litter more thinly and a warmer colour; the muddy fray at the grounds' edges is browner. The Nicholson block and stone-flag streets are unchanged."
+        },
+        {
+          "label": "Not invented",
+          "text": "which streets are earth, wood block or stone is the paving layer's (the streets model), unchanged here; that the summer and early autumn of 1871 were very dry, as earlier work records. The look aimed at is the Chicago History Museum's \"Dearborn street looking north from Madison, before fire\" (ICHi-050225), read by eye and not measured."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every colour, the density of hoof marks, droppings and ruts, the wheel track and groove widths, the ballast, coal and tie patterns and their sizes; none is measured from a photograph."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph of an 1871 Chicago dirt street or rail yard at street level, in colour or with a known tone, would set the earth's and the cinders' colour and the ruts' depth."
+        },
+        {
+          "label": "Review",
+          "text": "stand at Dearborn and Madison (e 700, n -560), LaSalle and Washington (e 449, n -470), on Van Buren (e 700, n -1100), in the North-Western yard (e 122, n 136; e 160, n 118) and at the Great Central (e 1130, n -125) on Sunday 1871-10-08 at 16:00."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4138)."
+        }
+      ],
+      "work_refs": [
+        "T-4138",
+        "T-4117"
       ]
     },
     {
