@@ -94374,8 +94374,8 @@
       ]
     },
     {
-      "id": "L-1871-wire-draw-4142",
-      "title": "The 1871 telegraph and fire-alarm wires drawn as thin hung wire: their width by the pixel they cover, faded with distance, a deeper sag",
+      "id": "L-1871-street-crowd-4141",
+      "title": "1871's Sunday afternoon crowd on the downtown walks",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -94384,36 +94384,36 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner's 1871 walkthrough, 2026-12-11: looking down Lake, Randolph and Madison Streets the spans crossing the far block \"merge into one solid dark beam, like a footbridge across every block\", and from 700 m up the wires are \"thick black lines down every street centre\". Every wire was a solid line one pixel wide at any distance, so a pole's crossarms of wires stacked into a bar and the lines stayed as wide from the air as at the kerb. the walkthrough's street furniture code now blends each wire by the share of a pixel it covers at its distance (reckoned for a wire 6.5 mm wide), so it is a dark thread near the eye and thins to nothing; past 110 m it fades out by 240 m. The 1871 spans' sag goes from 1.4% to 2.2% of their length (about 0.9 m in a 40 m span; the 1871 street furniture data wire model sag frac, written by the lay 1871 street furniture tool), so a span hangs rather than reads as a rod."
+          "text": "the owner's walkthrough, 2026-12-11: at four on Sunday 8 October a fixed camera on State Street saw *\"one or two people over four seconds\"*, and Dearborn, Randolph and Madison the same; *\"a Sunday is quieter than a weekday, but downtown still had churchgoers, strollers, hacks and horse cars\"*. The carded townspeople keep their own days (the walkthrough's human days code), and their Sunday strolls stay near their homes, so the business streets stood empty. the walkthrough's town crowd 1871 code adds the town's street crowd: on every street of the 1871 plan, people walk a stretch of 120 to 300 m one way on the walk on their right, out of a door and in at another (the stretch's ends lie inside the building line), each wearing the dress and looks of one of the scene's carded townspeople, at a stroll or an errand's pace."
         },
         {
-          "label": "Not invented",
-          "text": "where the lines run and what they rest on stays as “The 1871 telegraph lines strung pole to pole: no wire to nowhere, none through a building, every line's end guyed” records it; No. 8 iron line, the common telegraph wire of the period, is about 4.2 mm thick."
+          "label": "What is attested",
+          "text": "that the city was at large on the Sunday afternoon and evening before the fire (the accounts of the night begin with people out); the streets, their walks and the buildings are the scene's own."
         },
         {
           "label": "What is reconstructed",
-          "text": "the drawn width (half as wide again as the iron, so a sunlit wire reads against the sky as the eye sees it, not as the arithmetic says), the fade's two distances, and the sag (no source on disk gives a Chicago line's sag in 1871; a warm October afternoon's slack iron line is assumed). The same drawing applies to the Court House's fire-alarm wires and to the 1904 trolley wires."
+          "text": "how many are out at each hour (the table `SUNDAY` in the module: a church-time lull at about eleven, the afternoon walk from three to six, fewer by night; `WEEKDAY` for other days); that downtown (the business district between the river and Harrison Street, State Street to the lake) is thickest and the outer streets about a fifth as thick; the stretches, the paces, which walk, and whose dress each wears; that each detail shows fewer (four in five on balanced, three in five on light), never none. No person of the crowd is named or carded: each is an anonymous figure in a townsperson's dress. Nobody's stretch lies within 2.6 m of a running railway track's centre line: a stretch that would cross one stops short and goes in at the building there (the walkers' days keep off the tracks the same way, the walkthrough's main code `onRail`), and a figure about to step into a moving car or engine waits for it to pass (the walkthrough's humans code `keepOff`, the walkthrough's crowd code `setSolid`)."
         },
         {
           "label": "How to resolve",
-          "text": "a stereograph that shows a span's sag against a known pole spacing; a measured reading of how wires of the period show in the Carbutt views at known distances."
+          "text": "a count or description of the downtown streets on an 1871 Sunday afternoon (a diary, a newspaper's Sunday notes, a photograph of State or Clark Street with its walks) would set the hour table and the district's share."
         },
         {
           "label": "Review",
-          "text": "Lake Street at e 650, n -110 looking east, and downtown from 700 m (e 700, n -500), against the before pictures in the PR."
+          "text": "node the town crowd 1871 test; at 16:00 on 1871-10-08, stand on State Street at e 835, n -440 and look north."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4142)."
+          "text": "2026-12-11 (T-4141)."
         }
       ],
       "work_refs": [
-        "T-4142"
+        "T-4141"
       ]
     },
     {
-      "id": "L-1871-engine-plume-4146",
-      "title": "The 1871 engines' smoke drawn as a continuous plume from the stack that streams back with the train",
+      "id": "L-1871-hacks-4141",
+      "title": "Hacks and private carriages driving downtown on the Sunday afternoon",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -94422,27 +94422,32 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner's 1871 walkthrough, 2026-12-11: running on the Illinois Central trestle, the 4-4-0's stack \"gives no plume\" while \"a separate grey smoke blob floats high above the train and does not follow it\". Each exhaust beat had thrown one small puff up out of the stack at 4 to 9 m/s that only faded in once clear of it, so the stack showed nothing and three or four dark balls hung some metres over the engine. the walkthrough's trains 1871 code now lets the smoke go as a column, sixteen puffs a second laid along the stack's path through each frame, each leaving with most of the engine's speed and losing it to the air within a second or two, thrown up a metre or two and then rising slowly, so the plume leaves the stack, bends back over the train and streams out behind it with the train's speed and the wind, widening and thinning to nothing over four to six seconds. Each exhaust beat (still four a turn of the drivers, and still heard, “The 1871 engines heard: each exhaust beat, the cylinder cocks' jets, a whistle starting away, and the safety valves blowing on a standing engine”) thickens the column. Wood smoke, paler, is let go thicker and from the balloon stack's wider mouth. This amends the smoke's \"beat, colour, rise and drift\" reconstructed under “The 1871 engines rebuilt as American-type 4-4-0s from the photographs of No. 119 and Jupiter, their motion working, coal or wood by road”, which stands for everything else."
+          "text": "the owner's walkthrough, 2026-12-11: downtown at four on the Sunday was *\"nearly empty of people, horses and carriages\"*, and the acceptance asks for *\"carriages, hacks and horse cars moving\"*. the lay horse railways 1871 tool lays three rounds (the horse railways 1871 data `hacks.runs`), each a closed round of downtown streets driven on the right: hacks round the Court House square by Clark, Lake, State and Madison Streets; hacks by Wabash Avenue, Randolph, Dearborn and Monroe Streets; and private carriages out on the Sunday drive by Washington Street, Michigan Avenue along the lake, Adams and LaSalle Streets. Six work each round. the walkthrough's horse railway 1871 code drives them as it drives Parmelee's omnibuses (round and round, standing a while at two places on the round), draws each as a closed carriage on four wheels (smaller before), a door with a drop light between quarter lights in each side, a low curved roof, a coach box over a boot before the body with the driver on it and a pair of horses, and builds up to six near the eye (three on a phone) besides the horse cars. A hack or carriage waits for any car, omnibus or carriage standing in its way. Hacks and carriages are not boarded."
+        },
+        {
+          "label": "What is attested",
+          "text": "the Sherman House stereograph (John Carbutt, Stereographs of Chicago No. 52, LOC LC-DIG-stereo-1s12371, John Carbutt, '52.—Sherman House, cor) shows a rank of closed hacks standing for hire in Clark Street along the Court House square's fence (drawn standing since, the placements data hack stand clark court house_*). The streets are the scene's own."
         },
         {
           "label": "What is reconstructed",
-          "text": "all of the plume's numbers: its rate, how much of the engine's speed a puff keeps and how fast it loses it, its throw and rise, its widening, its life, its density for each fuel and its colours. Period photographs of moving trains show a plume laid back over the train from the stack; none on disk is measured."
+          "text": "that hacks plied these blocks and carriages drove out by Michigan Avenue on this Sunday; the three rounds, six on each, where each stands and for how long (40 s), the pace (a jog trot, about 2.4 m/s); the carriage's form and size (a coupe or clarence of the 1860s in general, not a drawing of a Chicago hack); the paint (a near-black body over a dark brown panel for the hacks, a dark blue body over a claret panel for the private carriages), since no source read gives either; the drivers, anonymous figures in a working man's dress; the pair."
         },
         {
           "label": "How to resolve",
-          "text": "an 1871 photograph or stereograph of a Chicago train under way, to set the plume's angle, length and tone against."
+          "text": "the city's 1871 hack ordinance or licence returns (stands, numbers), a description or photograph of a Chicago hack or of the Sunday drive on Michigan Avenue, would set the rounds, the numbers and the carriage's form."
         },
         {
           "label": "Review",
-          "text": "film four seconds beside the engine of cbq-in-133 on the Illinois Central trestle (about e 1296, n -857) and compare with the before film in the PR; node the trains 1871 test."
+          "text": "python3 the lay horse railways 1871 tool --check; node the horse railway 1871 test; at 16:00 on 1871-10-08, stand on Clark Street at e 590, n -470 and look south."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4146)."
+          "text": "2026-12-11 (T-4141)."
         }
       ],
       "work_refs": [
-        "T-4146"
+        "T-4141",
+        "T-3688"
       ]
     },
     {
