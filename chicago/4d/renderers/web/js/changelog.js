@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3717, ts: '2026-12-11T12:45:38.802Z', date: 'Dec 11, 2026, 6:45 AM CT', title: 'A sign-off run for the first walkable interior', kind: 'chore',
+    items: [
+      'An automated run walks through the Lake Street slice building at phone and desktop sizes, keeping a picture from each of its thirteen viewpoints.',
+      'The interior checks now plan the slice as the town draws it, a five-storey Lake Street block, with viewpoints on every floor.',
+    ] },
   { v: 3716, ts: '2026-12-11T11:20:26.989Z', date: 'Dec 11, 2026, 5:20 AM CT', title: 'Inspect the furniture inside, and light the lamps', kind: 'feature',
     items: [
       'Inside, tap a piece of furniture or a fitting for its card: what it is, its grade and its records.',

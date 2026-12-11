@@ -40,6 +40,7 @@ import { groupOf } from '../interiors/lib/furnish.mjs';
 import { familyOf } from '../interiors/lib/dress.mjs';
 import { prepareEntry } from '../interiors/lib/door.mjs';
 import { cellGraph, visibleRooms, drawnOf } from '../interiors/lib/cells.mjs';
+import { asPlaced } from '../interiors/lib/critic.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -147,7 +148,10 @@ test('the whole kit, with the materials\' textures, inside the phone\'s 40 MiB',
 // --- the slice, as the page prepares it ----------------------------------------------------
 const kit1871 = read('data/context/1871/kit.json');
 const context = read('data/context/1871.json');
-const buildings = context.buildings ?? context;
+// T-4075: the slice as the town places it (its street restyles it to a five-storey commercial_5:
+// critic.mjs asPlaced), as the page and the critic plan it.
+const buildings = (context.buildings ?? context).map((b) => (b.id === 'context1871_core_0108_006_n_r03'
+  ? asPlaced(b, read('data/context/1871/street_walls.json')) : b));
 const kits = { period: fk, dressing: dk, models: mk };
 let slice = null;
 function prepared() {

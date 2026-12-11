@@ -1016,6 +1016,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     for (const tile of tiles.values()) for (const rows of tile.sets.values()) for (const r of rows) if (!r.isTree && r.pts) list.push(r.pts);
     return list;
   };
+  // T-4075: a placed row's own field, packed (columns) or not, for the interiors' planner
+  out.rowValue = (row,key,fallback=null) => {
+    if (row == null) return fallback;
+    const v = value(row,key,fallback);
+    return typeof v === 'number' && doc.enums?.[key] ? enumValue(key,v) : v;
+  };
   out.footprintsNear = (e,n) => collisions.get(`${Math.floor(e/collisionCellM)},${Math.floor(n/collisionCellM)}`) ?? [];
   // T-3691 (the owner, 2026-11-21, on The Last Sunday: "we ran into a wall ... the default walk
   // should follow sidewalks etc"): the route planner is handed what the walker meets here, the
