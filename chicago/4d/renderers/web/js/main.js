@@ -238,6 +238,7 @@ import { isoOf as fireMapIsoOf, minutesOf as fireMapMinutesOf } from './fire-map
 import { loadModernStreets } from './modern-streets.js';
 import { resolveSharpness } from './sharpness.js';
 import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
+import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
@@ -11530,6 +11531,10 @@ async function boot() {
       // ghosted with the Confidence view on — that grade drawn see-through, last,
       // in a pass of its own (confidence.js § render).
       api.interiorEntry?.beforeRender?.();   // T-4070: inside, the street only through the openings
+      // Kevin 2026-12-11 (a State Street horse car's conductor, his shirt through his coat every
+      // second frame on Balanced): a frame that skips the sun's shadow map still poses every body
+      // for the view (skins-current.js).
+      keepSkinsCurrent(renderer);
       confidence.render(renderer, scene3d, camera);
       api.interiorEntry?.afterRender?.();
       if (sharpenWanted({ enabled: sharpenOn, scale: governor.scale, xr: renderer.xr.isPresenting })) sharpen.apply();
