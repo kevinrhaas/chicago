@@ -239,10 +239,10 @@ test("lit.mjs's patch takes the street's light off the rooms, and only theirs", 
   assert.equal(sh.uniforms.uIPGrid, u.uIPGrid, 'the building\'s uniforms, shared by reference');
   assert.match(sh.fragmentShader, /#include <lights_physical_pars_fragment>\n\n#undef RE_Direct/, 'direct lights (the sun, the night key) are off');
   assert.ok(!sh.fragmentShader.includes('#include <lights_fragment_maps>'), 'the environment map (the sky fill) is off');
-  assert.match(sh.fragmentShader, /irradiance = ipIrradiance\( ipP, ipN, ipRoom \) \+ uIPFire;/, 'the probes\' light, and the fire\'s (T-4097)');
+  assert.match(sh.fragmentShader, /irradiance = ipIrradiance\( ipP, ipN, ipNg, ipRoom \) \+ uIPFire;/, 'the probes\' light, and the fire\'s (T-4097)');
   assert.match(sh.fragmentShader, /material\.diffuseColor \*= 1\.0 - 0\.88 \* uIPChar;/, 'charred as the fire passes');
   assert.match(sh.fragmentShader, /uniform vec3 uIPFire;[^\n]*\nuniform float uIPChar;/);
-  assert.match(sh.fragmentShader, /radiance = mix\( ipReflect\(/);
+  assert.match(sh.fragmentShader, /vec3 ipSeen = min\( ipReflect\(.*\n.*radiance = mix\( ipSeen,/);
   assert.ok(!/IP_SUN/.test(sh.fragmentShader.split('\n')[0]), 'a room surface has no sun of its own');
   const sun = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
   LT.patchShader(sun, u, { sun: true });

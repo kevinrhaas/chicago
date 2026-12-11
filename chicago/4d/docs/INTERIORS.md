@@ -1366,6 +1366,14 @@ A dog-leg keeps its flights close to the wall at the end they turn at unless ful
 upper floors in the walk test. Over 118 sampled flights the feet boxed in by a wall or a door
 fell from 64 to 6, the rest in halls and garrets too short for more.
 
+A second critic on that run's phone frames (mean 4.4) found a torn, milky band across the
+floors and ceilings of the back lofts. Two faults: `lit.mjs` found a surface's probe (and so its
+room's reflection) from three's `geometryNormal`, which is the relief's normal, so the lookup
+crossed a probe's edge grain by grain; it now uses `nonPerturbedNormal`. And the room's
+reflection probe holds the street through the glass, stops over the room, so matt boards seen
+at a glance wore it as a sheen where a probe stood in the room and none where the probe fell in
+the wall; the reflection is held to `IP_REFL_MAX` (1.5) times the room's mean light.
+
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
   prepare it, opens its front door with Interact, walks the real walker in, and stands at each of

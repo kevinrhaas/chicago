@@ -23,8 +23,8 @@
 // surface lit, tone-mapped once, not a second layer added after the tone mapper.
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4072-probe-grid-1';
-const SUN_KEY = 't4072-probe-grid-sun-1';
+export const LIT_KEY = 't4072-probe-grid-2';
+const SUN_KEY = 't4072-probe-grid-sun-2';
 
 const PARS = /* glsl */ `
 #undef RE_Direct
@@ -38,16 +38,19 @@ uniform float uIPFace;
 uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
+#define IP_REFL_MAX 1.5
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
 #endif
 // three's getLightProbeGridIrradiance (0.185), on our grid, in the plan's frame; and the room
-// of the probe nearest the sample (light.mjs packs it in the slot three leaves spare)
-vec3 ipIrradiance( vec3 p, vec3 n, out float room ) {
+// of the probe nearest the sample (light.mjs packs it in the slot three leaves spare). The probe
+// is found from the surface's own normal (ng), not the relief's: a normal map moved the lookup
+// across a probe's edge grain by grain and drew the room's edge torn (T-4075).
+vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 	vec3 rm1 = uIPRes - 1.0;
 	vec3 range = uIPMax - uIPMin;
-	vec3 q = p + n * ( range / rm1 ) * 0.5;
+	vec3 q = p + ng * ( range / rm1 ) * 0.5;
 	vec3 uvw = clamp( ( q - uIPMin ) / range, 0.0, 1.0 );
 	float pz = uIPRes.z + 2.0;
 	ivec3 ni = ivec3( floor( uvw * rm1 + 0.5 ) );
@@ -97,8 +100,9 @@ const MAPS = /* glsl */ `
 	vec3 ipW = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;
 	vec3 ipP = ( uIPWorldToPlan * vec4( ipW, 1.0 ) ).xyz;
 	vec3 ipN = normalize( mat3( uIPWorldToPlan ) * ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
+	vec3 ipNg = normalize( mat3( uIPWorldToPlan ) * ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	float ipRoom;
-	irradiance = ipIrradiance( ipP, ipN, ipRoom ) + uIPFire;
+	irradiance = ipIrradiance( ipP, ipN, ipNg, ipRoom ) + uIPFire;
 	material.diffuseColor *= 1.0 - 0.88 * uIPChar;
 	#ifdef IP_SUN
 		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
@@ -108,7 +112,10 @@ const MAPS = /* glsl */ `
 		vec3 ipE = ( uIPWorldToPlan * vec4( cameraPosition, 1.0 ) ).xyz;
 		vec3 ipR = reflect( normalize( ipP - ipE ), ipN );
 		vec3 ipDiffuse = irradiance * RECIPROCAL_PI;
-		radiance = mix( ipReflect( ipP, ipR, ipRoom, ipDiffuse ), ipDiffuse, smoothstep( 0.25, 1.0, material.roughness ) );
+		// the reflection held to IP_REFL_MAX times the room's mean light: the probe's face holds the
+		// street through the glass, stops over the room, and laid a milky sheen on matt boards (T-4075)
+		vec3 ipSeen = min( ipReflect( ipP, ipR, ipRoom, ipDiffuse ), ipDiffuse * IP_REFL_MAX );
+		radiance = mix( ipSeen, ipDiffuse, smoothstep( 0.25, 1.0, material.roughness ) );
 	#endif
 }
 `;
