@@ -636,5 +636,8 @@
   ],
   "research_note": "ILLINOIS RIVER ELEVATOR, built by T-3946 for the 1871 scene. Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Illinois River Elevator, Edward Hempstead, receiving from the Canal, nominal capacity 200,000 bushels. 'Finley & Ballard ... built the Illinois River Elevator, and commenced business in 1865' (Andreas vol. 2, p. 374). No picture of it is known; it is built in the form the pictures of the Central and North-Western elevators show. Every elevator in Chicago had 'one side fronting navigable water, the other adjoining their tracks' (Andreas vol. 2, p. 373): the marine legs and spouts on its river face, the siding and car doors on its land side, the engine house and stack at one end.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/illinois_river_elevator_1871__elevator_1871.light.glb"
+  }
 }

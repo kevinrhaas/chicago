@@ -63,8 +63,13 @@ def records(only=None):
                 yield st, phase, scenes
 
 
-def glb_for(st: dict, phase: dict, scenes) -> bytes:
-    return landmark_1871.glb(landmark_1871_params.from_phase(phase, st), st["id"], phase["id"])
+def glb_for(st: dict, phase: dict, scenes, light: bool = False) -> bytes:
+    return landmark_1871.glb(landmark_1871_params.from_phase(phase, st), st["id"], phase["id"], light=light)
+
+
+#: T-4009: every landmark also has a phone twin, `<name>.light.glb` beside it (the sidecar's
+#: `asset_lods.light`, loaded at the `light` tier). The same record and phase, a lighter mesh.
+LIGHT_SUFFIX = ".light.glb"
 
 
 def main(argv=None) -> int:
@@ -78,24 +83,25 @@ def main(argv=None) -> int:
     manifest = json.loads(MANIFEST.read_text())
     wrote, bad = [], []
     for st, phase, scenes in records(only):
-        name = f"{st['id']}__{phase['id']}.glb"
-        data = glb_for(st, phase, scenes)
-        if args.check:
-            have = (GLTF / name).read_bytes() if (GLTF / name).exists() else None
-            if have != data:
-                bad.append(f"{name}: the committed GLB is not what its record builds "
-                           f"({'missing' if have is None else f'{len(have)} vs {len(data)} bytes'}) — "
-                           f"run python3 generators/landmark_1871_emit.py --only {st['id']}")
-            continue
-        (GLTF / name).write_bytes(data)
-        manifest["assets"][name] = {
-            "kind": "generated", "generator": "generators/landmark_1871_emit.py",
-            "structure_id": st["id"], "phase_id": phase["id"], "archetype": ARCHETYPE,
-            "inputs_sha256": mesh_inputs.structure_inputs_sha(st, phase, ARCHETYPE),
-            "bytes": len(data), "baked_ao": False,
-        }
-        wrote.append(name)
-        print(f"landmark_1871_emit: wrote assets/gltf/{name} ({len(data)} bytes)")
+        for light in (False, True):
+            name = f"{st['id']}__{phase['id']}" + (LIGHT_SUFFIX if light else ".glb")
+            data = glb_for(st, phase, scenes, light=light)
+            if args.check:
+                have = (GLTF / name).read_bytes() if (GLTF / name).exists() else None
+                if have != data:
+                    bad.append(f"{name}: the committed GLB is not what its record builds "
+                               f"({'missing' if have is None else f'{len(have)} vs {len(data)} bytes'}) — "
+                               f"run python3 generators/landmark_1871_emit.py --only {st['id']}")
+                continue
+            (GLTF / name).write_bytes(data)
+            manifest["assets"][name] = {
+                "kind": "generated", "generator": "generators/landmark_1871_emit.py",
+                "structure_id": st["id"], "phase_id": phase["id"], "archetype": ARCHETYPE,
+                "inputs_sha256": mesh_inputs.structure_inputs_sha(st, phase, ARCHETYPE),
+                "bytes": len(data), "baked_ao": False, **({"detail": "light"} if light else {}),
+            }
+            wrote.append(name)
+            print(f"landmark_1871_emit: wrote assets/gltf/{name} ({len(data)} bytes)")
     if args.check:
         for b in bad:
             print(f"  ✗ {b}", file=sys.stderr)

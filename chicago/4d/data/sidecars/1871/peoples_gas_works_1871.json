@@ -610,5 +610,8 @@
   ],
   "research_note": "THE PEOPLE'S GAS LIGHT AND COKE COMPANY'S WORKS, built by T-4005 for the 1871 scene: the West Side's gas works, 'Centre av. bet. Lumber and 22d' (Edwards 1871), built after the company bought the West Side's mains from the Chicago Gas Light and Coke Company in 1862; by 1871 they fed sixty miles of mains (Andreas vol. 2, p. 702). Ruger's view of 1868 and Davis's of 1871 both draw a great round gasholder on the West Side's bank of the South Branch here. Not in the scene before.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/peoples_gas_works_1871__gas_works_1868_1871.light.glb"
+  }
 }

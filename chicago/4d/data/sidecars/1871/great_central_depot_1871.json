@@ -2332,5 +2332,8 @@
   ],
   "research_note": "THE GREAT CENTRAL DEPOT, built by T-3944 for the 1871 scene to the 1863 stereograph of its south front (Library of Congress LC-DIG-stereo-1s01449, Corlies) and Kurz's 1866 view of the depot grounds (LC-USZ62-1394): the pale stone screen across the south end with its three round arches over the tracks, the stepped gable rising to a raised centre bay with three small round-headed windows under a little pitched roof, a round-headed window over each side arch and three over the centre one, and the square pavilion with a low hipped roof at the screen's west end; behind it the long wooden train shed. The shed's width (166 ft) and height (36 ft), its wooden structure under a Howe-truss roof and the three masonry arches fronting it are read from Wikipedia's account; its length is the depot ground's, the arched roof and its smoke lantern are this project's (Kurz draws a long dark roof, not its profile). It replaces T-3888's massing (data/landmarks/research.json great_central_depot_1871), which gives way to it. Andreas also draws the depot from the lake in 1868 (vol. 2, p. 128; andreas_1885_v2_great_central_depot_1868_plate, found by T-4024).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/great_central_depot_1871__depot_1856_1871.light.glb"
+  }
 }

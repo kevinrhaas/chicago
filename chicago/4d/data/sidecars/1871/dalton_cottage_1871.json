@@ -305,5 +305,8 @@
   ],
   "research_note": "DALTON'S COTTAGE, built by T-3689 for the 1871 scene: the one-storey frame house next east of the O'Learys, forty feet deep on cedar posts four feet high, set back so that its front stood two feet south of the O'Leary cottages' north end, with three windows in its west wall facing the O'Leary yard (Andreas vol. 2, pp. 711-712). It burned in the first minutes of the fire.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/dalton_cottage_1871__cottage_1871.light.glb"
+  }
 }

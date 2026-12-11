@@ -57,8 +57,20 @@ export function hasInspectionLod(record) {
     && record.sidecar.asset_lods.light.length > 0;
 }
 
+/** T-4009: a phone twin — the same record and phase built lighter by its own generator
+ * (the 1871 landmarks), loaded only at Light. Unlike the Glessner comparison build it is
+ * not a tier to switch to: a building keeps the model it booted with. */
+export function hasPhoneTwin(record) {
+  const asset = record?.sidecar?.asset;
+  return record?.id !== 'glessner_house' && typeof asset === 'string'
+    && record.sidecar.asset_lods?.light === asset.replace(/\.glb$/, '.light.glb');
+}
+
 export function detailAssetPath(record, detail) {
-  return hasInspectionLod(record) && (detail === 'balanced' || detail === 'light')
+  if (hasInspectionLod(record) && (detail === 'balanced' || detail === 'light')) {
+    return record.sidecar.asset_lods.light;
+  }
+  return hasPhoneTwin(record) && detail === 'light'
     ? record.sidecar.asset_lods.light : record.sidecar.asset;
 }
 

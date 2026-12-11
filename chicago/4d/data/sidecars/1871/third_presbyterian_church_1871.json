@@ -1049,5 +1049,8 @@
   ],
   "research_note": "THE THIRD PRESBYTERIAN CHURCH, built by T-3955 for the 1871 scene to the plate 'Third Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the south-east across West Washington Street with the long side to the viewer and the tower and spire on the Carpenter Street front, and Sheahan's letterpress: 'situated upon the North-west corner of West Washington and South Carpenter Streets. It is built of stone - the Athens stone of Illinois. The walls are rock faced, while the towers and trimmings are of dressed stone ... The front is divided into three entrances, the main one in the centre, with a smaller door-way upon the right and left'. Andreas gives the same corner (vol. 1), the remodelling and the chapel on the west side in the summer of 1871 (vol. 2, pp. 418-419) and the sale of the building to St. Paul's Reformed Episcopal Church in 1877-1878 (vol. 3). It replaces the landmark massing third_presbyterian_1871, a brick block the research list put on the north-east corner.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/third_presbyterian_church_1871__church_1858_1871.light.glb"
+  }
 }

@@ -241,5 +241,8 @@
   ],
   "research_note": "A one-storey front next east of Frank Munroe's Green Room on the south side of Madison Street between State and Dearborn, built by T-3925 from the left edge of Andreas's engraving of McVicker's Theatre (vol. 2, p. 598), where its cornice and door show behind the horse car. Its occupant is not known; its width beyond the picture's edge and its depth are reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/madison_low_front_east_of_green_room_1871__shop_by_1871.light.glb"
+  }
 }

@@ -1812,3 +1812,15 @@ the published tree, so the 1871 doors open on the site. Before T-4117's raise, i
 The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves to
 **757 MiB**: 757 + 138.5 = 895.5 MiB, 58 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 25. The 1871 landmarks' phone twins, 757 -> 782 MiB (T-4009, 2026-12-10)
+
+T-4009 gives each of the 256 1871 landmarks a lighter twin of the same record and phase,
+`<name>.light.glb`, which a phone loads at Light (about 30% fewer triangles; the full models
+are unchanged and still load at Balanced and Full). Their web derivatives add about 24 MiB to
+the published tree: `share_glb_sheets.mjs` ships each texture sheet once, so a twin adds only
+its geometry and its own bytes. The PR's published tree read 781.18 MiB against 757.
+
+The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves to
+**782 MiB**: 782 + 138.5 = 920.5 MiB, 33 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.

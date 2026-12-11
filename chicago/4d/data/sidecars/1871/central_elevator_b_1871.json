@@ -1089,5 +1089,8 @@
   ],
   "research_note": "ILLINOIS CENTRAL ELEVATOR B, built by T-3946 for the 1871 scene. Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Illinois Central Elevator B, J. & E. Buckingham, receiving from the Illinois Central R. R. and Canal, nominal capacity 1,600,000 bushels. 'Two years later they built another, of equal size, which they called elevator \"B\"'; enlarged in 1869 'to a capacity of one million five hundred thousand bushels' (Andreas vol. 2, pp. 374-375). It is built to the 1859 Harper's Weekly engraving of the Illinois Central's depot (Library of Congress LC-USZ62-65013). Every elevator in Chicago had 'one side fronting navigable water, the other adjoining their tracks' (Andreas vol. 2, p. 373): the marine legs and spouts on its river face, the siding and car doors on its land side, the engine house and stack at one end.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/central_elevator_b_1871__elevator_1871.light.glb"
+  }
 }

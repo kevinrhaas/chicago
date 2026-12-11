@@ -881,5 +881,8 @@
   ],
   "research_note": "THE SOUTH-EAST CORNER OF CLINTON AND MATHER, built by T-3846 for the 1871 scene. No account or directory entry describes the south-east corner of Clinton and Mather. The numbers of South Canal and South Clinton Streets south of Mather in Edwards' 1871 directory are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and the houses of labourers, teamsters and carpenters: a street of small frame shops and cottages, so a corner store and frame houses are drawn here (reconstructed) and not the context city's three-storey warehouse. Nothing here is a reading of a picture or a description of these lots.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/clinton_mather_se_row_1871__row_1871.light.glb"
+  }
 }

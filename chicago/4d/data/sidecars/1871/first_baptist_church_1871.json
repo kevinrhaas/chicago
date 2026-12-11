@@ -905,5 +905,8 @@
   ],
   "research_note": "THE FIRST BAPTIST CHURCH, built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 and Sheahan's letterpress: of stone, 90 ft front by 120 ft, its main tower and stone spire 225 ft and a minor tower of 104 ft. Untouched by the fire of 1871, it burned in the fire of July 1874.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/first_baptist_church_1871__church_1866_1871.light.glb"
+  }
 }

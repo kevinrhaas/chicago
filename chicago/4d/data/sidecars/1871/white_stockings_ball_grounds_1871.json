@@ -2474,5 +2474,8 @@
   ],
   "research_note": "THE WHITE STOCKINGS' BALL GROUNDS, built by T-3888 for the 1871 scene, replacing the earlier massing on Kevin's 2026-11-29 ruling that the ground should read as a real ballpark. WHERE: the Tribune of 28 January 1871 put the ground 'between Randolph and Madison streets' in Lake Park, '355 feet in width'; Davis draws it across Michigan Avenue from Dearborn Park, south of the Great Central Depot; Bales puts the grandstand in the north-west corner and the first-base line along Michigan Avenue, with the Illinois Central beyond left field. So the fence's west side runs 2 m off Michigan Avenue's east walk and its north side just south of Randolph Street, squared to the avenue; the ground is the Tribune's 355 ft (108 m) east and west and 140 m north and south, a little under the 'double that length' the Tribune said could be fenced (reconstructed, in Davis's proportion). The scene's water had run north to Randolph here; the Lake Park lagoon now begins south of Washington Street (data/context/1871/plan.json), since the ground was filled by the spring. WHAT: everything inside the fence is reconstructed — the fence's height and carpentry, the grandstand's two wings and roof, the open seats, the ladies' seats (Project Ballpark: men and women sat in separate sections), the club house where Davis draws a building, the scoreboard, the gates and ticket office. The advertisers' boards name real firms at their 1871 directory addresses, painted by tools/paint_landmark_sheets.py from data/landmarks/sheets/white_stockings_ball_grounds_1871.json; that they advertised here is this project's. The diamond's 90-foot paths and the pitcher's 45-foot point are the 1871 rules.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/white_stockings_ball_grounds_1871__grounds_1871.light.glb"
+  }
 }

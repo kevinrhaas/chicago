@@ -328,5 +328,8 @@
   ],
   "research_note": "THE ILLINOIS CENTRAL LAND DEPARTMENT, built by T-3920 for the 1871 scene: the railroad's land office building on the east side of Michigan Avenue between Lake and South Water Streets (Edwards 1871), where the company sold the lands of its federal grant. The C. R. Clark album photographed its ruins (the Newberry); no picture of it standing is known, so its form is reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/illinois_central_land_department_1871__office_1871.light.glb"
+  }
 }

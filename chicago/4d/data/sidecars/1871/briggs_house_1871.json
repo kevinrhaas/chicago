@@ -707,5 +707,8 @@
   ],
   "research_note": "THE BRIGGS HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 48): William Briggs's hotel of 1853 on Randolph Street at the corner of Fifth Avenue (Andreas vol. 2, p. 507; Edwards's 1871 directory), burned in the night of 8-9 October 1871; 'the dome in the Briggs House caught fire' (Sheahan and Upton). Leslie's cut of the crowd in Wells Street in front of it (28 October 1871) shows part of its front, five storeys with an arched ground storey; no picture of the whole was found, so its size is this project's. T-3953 (2026-12-01) looked again for a picture of it and found none of the whole building beyond Leslie's crowd scene already cited: the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed. Kurz drew the hotel for Chicago Illustrated in July 1866 (newberry_kurz_1866_briggs_house_plate, found by T-4024): the corner from across Randolph Street and Fifth Avenue, nine bays to Randolph and twenty-one to Fifth Avenue, five storeys of buff brick, its name lettered across both fronts. T-4024 solved a camera on it and rebuilt the hotel to it (data/reference_views/briggs_house_1871/).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/briggs_house_1871__hotel_1853_1871.light.glb"
+  }
 }
