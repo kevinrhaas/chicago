@@ -254,11 +254,12 @@ async function run(o) {
               a.walker.state.groundY = pose.floor_y;   // the floor the teleport lands on (refY)
               a.walker.teleport({ local_e: pose.e, local_n: pose.n, yaw_deg: pose.yaw_deg, pitch_deg: pose.pitch_deg });
               for (let i = 0; i < 6; i++) { a.step(); await new Promise((r) => setTimeout(r, 0)); }
-              // the eye adapts to a room over light.mjs ADAPT_S, in the page's own time: let it settle
-              // (steps a frame apart, until the metered stops hold still), or the frame is shot at the
-              // last stand's exposure, with this room's shadows lifted for its own
-              for (let i = 0, still = 0, was = NaN; i < 120 && still < 3; i++) {
-                await new Promise((r) => setTimeout(r, 40)); a.step();
+              // the eye adapts to a room over light.mjs ADAPT_S of the page's visual time, which the
+              // held animation stops (step() hands the interiors a dt of 0): give the interiors that
+              // time here, half a second a call, until the metered stops hold still, or the frame is
+              // shot at the stops the eye had on coming in, with this room's shadows lifted for its own
+              for (let i = 0, still = 0, was = NaN; i < 40 && still < 2; i++) {
+                ie.update(0.5); a.step();
                 const now = ie.census.light?.stops;
                 still = Number.isFinite(now) && Math.abs(now - was) < 0.01 ? still + 1 : 0;
                 was = now;
