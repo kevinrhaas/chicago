@@ -20,7 +20,9 @@
  * Usage (Windows example):
  *   set PW_EXECUTABLE=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
  *   node tools/measure_program_links.mjs --url "https://dev.chicago.polecat.live/4d/dev/walk/?year=1871" --out t4107-links
- * Options: --ablate N (default 6), --repeat N (time each program N times, default 1),
+ * Options: --ablate N (default 6), --repeat N (time each program N times, default 1; a second
+ *   link of the same source hits the driver's own cache in ~10 ms even with the caches off,
+ *   so only the first run of each is a cold link),
  *   --timeout-s N (boot timeout, default 900), --headed (show the windows).
  * Writes <out>/sources.json, <out>/links.json and prints the tables.
  */
@@ -133,6 +135,8 @@ await page.goto('about:blank');
 const timeAll = async (jobs) => page.evaluate(async ({ jobs, repeat }) => {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { antialias: false });
+  // a batched mesh's program needs the multi-draw extension switched on, as three does
+  gl.getExtension('WEBGL_multi_draw');
   const one = (vs, fs) => {
     const t0 = performance.now();
     const v = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(v, vs); gl.compileShader(v);
@@ -157,7 +161,7 @@ const timeAll = async (jobs) => page.evaluate(async ({ jobs, repeat }) => {
 const progs = captured.programs.filter((p) => p.gl2 !== false);
 const base = await timeAll(progs.map((p, id) => ({ id, vs: p.vs, fs: p.fs })));
 const rows = base.map((r) => ({ ...r, name: progs[r.id].name, fsKB: Math.round(progs[r.id].fs.length / 1024),
-  min: Math.min(...r.ms), season: /uChiSeasonKind/.test(progs[r.id].fs), photo: /PHOTO_|uPhoto/.test(progs[r.id].fs) }));
+  min: r.ms[0], season: /uChiSeasonKind/.test(progs[r.id].fs), photo: /PHOTO_|uPhoto/.test(progs[r.id].fs) }));
 const total = rows.reduce((s, r) => s + r.min, 0);
 console.log(`\nALONE: ${rows.length} programs, ${(total / 1000).toFixed(1)} s of linking one after another (${rows.filter((r) => !r.ok).length} failed)`);
 const byName = new Map();
@@ -175,7 +179,7 @@ for (const r of top) {
     if (vs !== p.vs || fs !== p.fs) jobs.push({ id: feature, vs, fs });
   }
   const timed = await timeAll(jobs);
-  ablations.push({ name: r.name, ms: r.min, without: Object.fromEntries(timed.map((t) => [t.id, t.ok ? Math.round(Math.min(...t.ms)) : `failed: ${t.log}`])) });
+  ablations.push({ name: r.name, ms: r.min, without: Object.fromEntries(timed.map((t) => [t.id, t.ok ? Math.round(t.ms[0]) : `failed: ${t.log}`])) });
 }
 console.log('\nCOSTLIEST, with one feature taken out (ms):');
 for (const a of ablations) console.log(`${a.name} ${a.ms.toFixed(0)} ms ->`, JSON.stringify(a.without));
