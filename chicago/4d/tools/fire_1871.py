@@ -394,6 +394,32 @@ def problems(doc: dict) -> list[str]:
                     bad.append(f"goods {g['id']}: window {w} is not inside the fire with a share in (0, 1]")
             except (KeyError, ValueError):
                 bad.append(f"goods {g['id']}: window hours are not YYYY-MM-DDTHH:MM")
+    # T-4149: the grounds the people fled to (the Sands, the beach, Lincoln Park), filled by the hour.
+    rids = set()
+    for r in doc.get("refuges", []):
+        if r.get("id") in rids:
+            bad.append(f"refuge {r.get('id')}: duplicate id")
+        rids.add(r.get("id"))
+        cite(f"refuge {r.get('id')}", r.get("sources"))
+        if r.get("grade") not in GRADES:
+            bad.append(f"refuge {r.get('id')}: grade {r.get('grade')}")
+        if not r.get("locator") or not r.get("note"):
+            bad.append(f"refuge {r.get('id')}: needs a locator for what is attested and a note for what is reconstructed")
+        poly = r.get("local") or []
+        if len(poly) < 3 or polygon_area(poly) <= 0:
+            bad.append(f"refuge {r.get('id')}: its ground is not a polygon")
+        if not (0 < (r.get("per_m2") or 0) <= 0.1):
+            bad.append(f"refuge {r.get('id')}: per_m2 {r.get('per_m2')} outside (0, 0.1]")
+        try:
+            hours = [(stamp(t), k) for t, k in r.get("hours") or []]
+            if len(hours) < 2 or any(not (start <= t <= end) or not (0 <= k <= 1) for t, k in hours) \
+                    or any(b[0] <= a[0] for a, b in zip(hours, hours[1:])):
+                bad.append(f"refuge {r.get('id')}: hours must rise through the fire, each share in [0, 1]")
+            sh = r.get("shore")
+            if sh is not None and not (start <= stamp(sh["from"]) < stamp(sh["to"]) <= end):
+                bad.append(f"refuge {r.get('id')}: shore hours outside the fire")
+        except (KeyError, ValueError, TypeError):
+            bad.append(f"refuge {r.get('id')}: hours are not [YYYY-MM-DDTHH:MM, share]")
     for z in doc["zones"]:
         if z.get("burnt_at"):
             try:
@@ -446,7 +472,11 @@ def self_test() -> int:
     broken["structures"]["chicago_water_tower_1871"] = {"fate": "survives", "burning_by": {"t": "1871-10-09T03:00", "grade": "inferred", "sources": ["andreas_1885_v2"], "note": "x"}}
     broken["goods"][0]["local_heaps"] = broken["goods"][0]["local_heaps"][1:]
     broken["goods"][0]["local_ground"] = broken["goods"][0]["local_ground"][1:]
+    broken["refuges"][0]["hours"] = [["1871-10-09T04:00", 0.5], ["1871-10-09T03:00", 1]]
+    broken["refuges"][1]["sources"] = []
     found = problems(broken)
+    assert any("refuge the_sands: hours must rise" in p for p in found), found
+    assert any("refuge lake_shore: no sources" in p for p in found), found
     assert any("field_leiter_1871: burning_by 1871-10-11T08:00 outside" in p for p in found), found
     assert any("chicago_water_tower_1871: a survivor" in p for p in found), found
     assert any("heaps are stale" in p for p in found), found
@@ -456,7 +486,7 @@ def self_test() -> int:
     assert any("stale" in p for p in found), found
     print("FIRE 1871 SELF-TEST PASS — corners carried by the controls' fit, river reaches sliced both ways, "
           "unresolved sources, hours outside the fire and stale outlines refused; a landmark's burning_by "
-          "outside the fire or on a survivor, and stale heaps of goods, refused")
+          "outside the fire or on a survivor, stale heaps of goods, and a refuge's hours out of order or uncited, refused")
     return 0
 
 
