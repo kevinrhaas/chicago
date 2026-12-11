@@ -1296,3 +1296,24 @@ placeholder and the dressing wanted 22 materials the library lacked; T-4115 bind
 textures, paints the glass and adds the 22: The rooms' surfaces, below.) T-4056 is pricing the interior memory,
 draw-call and triangle ceilings; where its ceilings differ from I02's 60 draws and the 1871
 ceilings above, the run's draw check and these lines are read again against them.
+
+## Inspecting a room, and its lamps (T-4096)
+
+Every piece of furniture (`furnish.mjs` slots) and every fitting (`dress.mjs`) is inspectable.
+`interiors/lib/inspect.mjs` `packInspect` packs each one's box (the box `models.mjs` draws it in)
+with its piece, basis, grade and material when the building is prepared (`door.mjs` hands it over
+as `res.inspect`, a few kilobytes a building). On the page, `interior-entry.js` `pickAt` meets the
+camera's ray with the boxes of the rooms in view (12 m at most), and main.js's pick and look take
+the nearest of it and the town's own layers. The card says what the piece is, the room it stands
+in, its grade, the basis its place rests on and that basis's records; the records are copied from
+`data/sources` into `interiors/furniture/sources.json` (`node tools/interior_card_sources.mjs`),
+so the card cites them by name without the whole source index.
+
+The lamps of the room the visitor stands in are an Interact thing: "Light the lamps" or "Put out
+the lamps" sets the room in `light.mjs`'s `lampsSet`, which the relight obeys over the
+lamplighter's rule, and the room is relit. Not done here: drawers that open, and leaves on the
+inner doorways (no model has a drawer and only street doors are hung).
+
+`tools/test_interiors_inspect.mjs` holds the copy to `data/sources`, every inspectable thing of a
+building of each kit to its sources (a grade other than reconstructed names one; the card cites
+each by name), the pick's box geometry, and the page's pick and lamps.
