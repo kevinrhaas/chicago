@@ -42,6 +42,8 @@
  */
 import { streetChains, alongChain, stretch, withEnds, hash01 } from './fire-crowd.js';
 import { minutesOf } from './fire-map.js';
+import { castAt, PACES as STAGE_PACES } from './jaunt-stage.js';
+export { hash01 };
 
 /** How long one plan loops (s), after which it is planned again where the visitor is. */
 export const LOOP_S = 480;
@@ -227,6 +229,80 @@ export function stopScenes(jaunt, anchorAt) {
       teams: Array.isArray(st.stage.teams) && st.stage.teams.length > 0 });
   }
   return out;
+}
+
+/**
+ * T-4149 (the owner's 1871 walk, 2026-12-11, at Crosby's at three and the Sherman House at ten
+ * past two: "people idle and walk calmly"; the acceptance: "people near the fire front hurry away
+ * from it carrying bundles ... and nobody idles beside a burning building"). A stop's scene is the
+ * jaunt's own, staged for its hour: a few stood watching the building go, the rest getting away,
+ * their walks ending a few metres off where the jaunt's visitor stands. Free roam plays it for
+ * STOP_AFTER_MIN after the hour, with the fire come to that very street. So in free roam, where
+ * the fire is on a castmate's place (its catch from FRONT_BEHIND_MIN before the roam's minute to
+ * FRONT_AHEAD_MIN after it), they watch a moment and go: the watchers after WATCH_S (staggered,
+ * a second or two apart), the walkers on from the end of their own walk, each along the street the
+ * way the fire reaches later (awayAlong) for LEAVE_M at a hurry, and in at a building's front
+ * there (INSIDE_M, T-3553), out of sight. Where the fire passed long since (the Sands, the Tribune,
+ * Field, Leiter's at eight, the Ogden house) or never comes (the old cemetery), and anyone the
+ * scene gives a part of its own (riding, borne, wading, up on a roof, seated, at a task), the
+ * scene stays as the jaunt stages it. Reconstructed (L-1871-fire-night-3814): who goes and when
+ * is a seeded choice; that people went from the fire with what they held is the accounts'.
+ */
+export const WATCH_S = 5;
+export const LEAVE_M = 70;
+export const FRONT_BEHIND_MIN = 90;
+export const FRONT_AHEAD_MIN = 20;
+
+/** When a castmate's own beats are done (s): their last walk's end, or their last beat. */
+function beatsEnd(c) {
+  let end = 0;
+  for (const b of c.beats ?? []) {
+    if (!Number.isFinite(b.t)) continue;
+    let t = b.t;
+    if (Array.isArray(b.walk) && b.walk.length) {
+      const way = [castAt(c, b.t), ...b.walk.map((q) => (Array.isArray(q) ? { e: q[0], n: q[1] } : q))];
+      let len = 0;
+      for (let i = 1; i < way.length; i++) len += Math.hypot(way[i].e - way[i - 1].e, way[i].n - way[i - 1].n);
+      const speed = Number.isFinite(b.pace) ? b.pace : STAGE_PACES[b.pace] ?? 1.3;
+      t += len / Math.max(0.3, speed);
+    }
+    end = Math.max(end, t);
+  }
+  return end;
+}
+
+/**
+ * The stop's scene as free roam plays it at `minute` (see WATCH_S): the same stop with its
+ * stage's cast given their way off where the fire is on them, and `leaves: true` when any is.
+ */
+export function roamStop(stop, { minute, catchAt = () => null, finder = null } = {}) {
+  if (!stop?.stage?.cast || !Number.isFinite(minute) || !finder) return stop;
+  const front = (e, n) => { const m = catchAt(e, n); return finite(m) && m >= minute - FRONT_BEHIND_MIN && m <= minute + FRONT_AHEAD_MIN; };
+  let goes = 0;
+  const cast = stop.stage.cast.map((c) => {
+    // A part of the scene's own: kept as the jaunt stages it.
+    if (c.person || c.ride || c.bier || c.mount || Number.isFinite(c.wade) || (Number.isFinite(c.up) && c.up > 0.5)
+      || (c.pose && c.pose !== 'stand') || (c.beats ?? []).some((b) => b.borne || b.act || b.hands || (b.pose && b.pose !== 'stand'))) return c;
+    const end = beatsEnd(c);
+    const at = castAt(c, end + 0.01);
+    if (at.hidden || !front(at.e, at.n)) return c;
+    const near = finder.nearest(at.e, at.n);
+    if (!near) return c;
+    const { c: ch, s } = near;
+    const dir = awayAlong(ch, s, catchAt, towardFire(at.e, at.n, minute, catchAt));
+    const s1 = Math.max(1, Math.min(ch.len - 1, s + dir * LEAVE_M));
+    if (Math.abs(s1 - s) < 20) return c;
+    const k = goes++;
+    const off = ch.width / 2 + Math.max(0.9, (ch.walk || 2.4) / 2) + (hash01(`${stop.id}:${c.extra ?? k}:lane`) - 0.5) * 0.8;
+    const way = withEnds(ch, s, s1, stretch(ch, s, s1, off), INSIDE_M, ch.walk || 2.4).slice(2).map(([e, n]) => [round2(e), round2(n)]);
+    const still = !(c.beats ?? []).some((b) => Array.isArray(b.walk));
+    const t = round2(Math.max(end, 0) + (still ? WATCH_S + k * 1.6 + hash01(`${stop.id}:${c.extra ?? k}:watch`) * 2 : 0.6 + hash01(`${stop.id}:${c.extra ?? k}:on`) * 1.2));
+    const len = pathLen([[at.e, at.n], ...way]);
+    const pace = c.dress && /child/.test(c.dress) ? 'brisk' : 'hurry';
+    const speed = STAGE_PACES[pace] ?? 2;
+    return { ...c, beats: [...(c.beats ?? []), { t, walk: way, pace }, { t: round2(t + len / speed + 0.8), hide: true }] };
+  });
+  return goes ? { ...stop, stage: { ...stop.stage, cast }, leaves: true } : stop;
 }
 
 /**
