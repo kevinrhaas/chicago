@@ -231,6 +231,15 @@ async function run(o) {
           const frameDir = path.join(o.out, 'frames', vp.name);
           fs.mkdirSync(frameDir, { recursive: true });
           const anchorsChecked = checkAnchors(plan, anchorsDoc, references);
+          // Frames are what the critic scores, so they hold the room alone: every element beside the
+          // canvas's own line of ancestors (the HUD, the "click to look around" veil) is hidden while
+          // the stands are shot, then shown again.
+          await page.evaluate(() => {
+            const hidden = [];
+            for (let el = window.__chicago4d.renderer.domElement; el && el !== document.body; el = el.parentElement)
+              for (const sib of el.parentElement?.children ?? []) if (sib !== el && sib.style.visibility !== 'hidden') { hidden.push([sib, sib.style.visibility]); sib.style.setProperty('visibility', 'hidden', 'important'); }
+            window.__shotHidden = hidden;
+          });
           for (const stand of standsFor(plan, anchorsDoc)) {
             const rec = { stand, pose: null, reading: null };
             runRec.stands.push(rec);
@@ -265,6 +274,7 @@ async function run(o) {
             row.frames[stand.id] = { png: path.relative(o.out, png), sha256: createHash('sha256').update(shot).digest('hex') };
             row.memory[stand.id] = await heap(cdp);
           }
+          await page.evaluate(() => { for (const [el, v] of window.__shotHidden ?? []) v ? el.style.setProperty('visibility', v) : el.style.removeProperty('visibility'); window.__shotHidden = null; });
           const sheet = blankScoresheet({ plan, building: { ...b, base_m: at.frame.y }, anchorsDoc, references,
             readings: anchorsChecked.anchors, planDigest: runRec.plan_digest, viewport: vp.name, harness: 'tools/smoke_interiors_1871.mjs' });
           fs.writeFileSync(path.join(o.out, `scores.blank.${vp.name}.json`), `${JSON.stringify(withFrames(sheet, row.frames, vp.name), null, 2)}\n`);

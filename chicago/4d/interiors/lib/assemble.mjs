@@ -55,6 +55,14 @@ const ROOF_M = 0.15;      // roof.mjs ROOF_M: rafters and boards under a roof's 
 const OVER_M = 0.34;      // exterior.mjs: the roof overhangs every wall by this much
 const SOFFIT_M = 0.18;    // a flight's depth below the line of its steps
 const AREA_EPS = 1e-6;   // m²: a piece smaller than a square millimetre is dropped
+// T-4075: the town lets attached neighbours overlap a building by up to 2 cm so no seam of sky
+// shows between them, which put the neighbour's outer brick in front of the rooms' side walls.
+// A blank wall on the footprint's side line is drawn this far in, so the room's own face is nearest.
+export const PARTY_INSET_M = 0.03;
+const partyEdge = (fp, p, q) => {
+  const hw = (fp?.width_m ?? 0) / 2;
+  return hw > 0 && [hw, -hw].some((x) => Math.abs(p[0] - x) < 0.02 && Math.abs(q[0] - x) < 0.02);
+};
 const EPS = 1e-9;
 
 // --- plane polygons ------------------------------------------------------------------
@@ -517,7 +525,11 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       if (len < 1e-6) continue;
       const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
       const inward = ccw ? [-d[1], d[0]] : [d[1], -d[0]];
-      const at = (u) => [p[0] + d[0] * u, p[1] + d[1] * u];
+      // only a blank side wall is a party wall: one with a window or door in it faces open ground
+      const inset = partyEdge(plan.footprint, p, q) && !portals.some((o) => o.kind !== 'blind' && o.rooms.includes(r.id)
+        && onSegment(o.edge[0], p, q, 0.01) && onSegment(o.edge[1], p, q, 0.01)) ? PARTY_INSET_M : 0;
+      const pw = [p[0] + inward[0] * inset, p[1] + inward[1] * inset];   // where the wall's face is drawn
+      const at = (u) => [pw[0] + d[0] * u, pw[1] + d[1] * u];
       // the wall rises to the ceiling, in strips between where the ceiling bends or steps
       const cuts = breaksAlong(regions, p, d, len);
       let strips = [];
@@ -542,12 +554,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const wf = finishes?.[r.kind]?.walls;
           const w = drawWindow({
             put: (cls, pts, uvs, nrm, tag) => B.poly(cls, L, pts, uvs, nrm, tag),
-            p, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
+            p: pw, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
             dressing: finishes?.[r.kind]?.windows ?? null, seed: `${plan.building ?? ''}/${o.id}`,
             tags: { sash: TAG.sash, trim: TAG.trim, dressing: TAG.dressing, glass: TAG.glass, wall: TAG.wall },
-            clear: clearOf(plan.slots, r.id, p, d, inward, y0),
+            clear: clearOf(plan.slots, r.id, pw, d, inward, y0),
           });
           strips = subtractConvex(strips, w.cut);
           windows.push({ portal: o.id, room: r.id, level: L, exterior: o.exterior ?? null, kind: ex?.kind ?? 'plain',
@@ -572,7 +584,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       const put = (cls, poly) => B.poly(cls, L, poly.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }),
         poly, [inward[0], 0, inward[1]], TAG.wall);
       for (const s of strips) {
-        if (s.length >= 3 && area2(s) > AREA_EPS) daylight.receivers.push({ room: r.id, level: L, cls: wc, floor: false, y0, p, d, n: inward, poly: s });
+        if (s.length >= 3 && area2(s) > AREA_EPS) daylight.receivers.push({ room: r.id, level: L, cls: wc, floor: false, y0, p: pw, d, n: inward, poly: s });
         if (wc === 'wainscot') {
           const lo = clip(s, [0, -1, WAINSCOT_M]), hi = clip(s, [0, 1, -WAINSCOT_M]);
           if (lo.length && area2(lo) > AREA_EPS) put('grained_wood', lo);

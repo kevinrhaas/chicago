@@ -1100,7 +1100,8 @@ building; `interiors/light/lamps.json` is the lamp kit.
   Filmic); there is no LUT here or in the street, so there is none of the interior's own.
 - **The eye's adaptation (a liberty, ours).** `world.js setIndoorStops` eases the street's
   exposure by the stops `meterStops` reads from the eye's room and the rooms it sees: its key to
-  mid-grey, no window seen past sRGB 252 and no surface under sRGB 2. A daylit back room holds
+  mid-grey, no window seen more than `WINDOW_OVER_STOPS` (2) past sRGB 252 and no surface under
+  sRGB 2. The street may glow white through the glass so the room reads (Kevin, Dec 11 2026). A daylit back room holds
   12 to 13 stops between its window and its darkest wainscot, more than the tone mapper's 11, and
   a lamplit room at night more than that between flame and corner. Where a room's range is more
   than the tone mapper holds, its shadows are lifted, light from every way at once, just enough to
@@ -1274,6 +1275,13 @@ page's plan and the sheet's differed and one stand fell in the wrong room. `crit
 now applies a street's restyle before any plan, in the critic, its tests and the run, and the
 anchors were set again for five storeys (two moved, the sliding-door view taken to the top floor,
 whose doors stand open, and four added on the third and fourth floors).
+
+The critic's first scores on those frames (mean 3.9 of 10, phone) put darkness first, then the
+neighbour's arched brick showing on the side walls and the HUD over the frames. The second pass:
+the town overlaps attached neighbours by up to 2 cm, so `assemble.mjs` draws a blank side wall
+`PARTY_INSET_M` (3 cm) in, where the room's own face is nearest; the run hides every element
+but the canvas while the stands are shot; and the meter may open `WINDOW_OVER_STOPS` past the
+windows' line (above, "The eye's adaptation").
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to

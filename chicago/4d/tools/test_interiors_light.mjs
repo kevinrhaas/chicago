@@ -7,7 +7,8 @@
  * The ticket: "A LightProbeGrid baked over a few frames at load; gas jets or oil lamps by room
  * kind; one box-projected reflection probe per room; one tone mapper and LUT shared with the
  * street." Acceptance: "No clipped blacks or blown windows at the critic anchors" and "Bake time
- * measured on the phone profile."
+ * measured on the phone profile." Kevin let the windows go white on Dec 11 2026 (T-4075): the
+ * windows may now blow, up to light.mjs WINDOW_OVER_STOPS past the old line, so the rooms read.
  *
  *   1. The lamps: every lamp kind a room library hangs is in the lamp kit; every basis's records
  *      resolve in data/sources and are cited only inside the years the basis speaks for; every
@@ -27,7 +28,7 @@
  *      building), at five hours of the scene's day (the scene's own 16:00 among them), shaded as
  *      lit.mjs shades (the grid's diffuse light, the sun's patches), its windows showing the
  *      street at its brightest, tone-mapped by the street's ACES Filmic at the metered exposure:
- *      no pixel clipped to black and no window pixel blown to white.
+ *      no pixel clipped to black, and the eye opened no further than the windows' allowance.
  *   6. What it costs: the grid and the reflection probes, CPU and GPU, of the two buildings held at
  *      once, and the bake's time on the phone profile, printed and held under stated limits.
  *   7. The page: a building installed with the light libraries bakes, relights and puts the
@@ -387,7 +388,10 @@ function onPatch(patch, p, n) {
 const W = 64, H = 36, FOV = 62;
 const readings = [];
 
-test('no clipped blacks or blown windows at the critic anchors, at five hours of the scene\'s day', () => {
+// T-4075 (Kevin, Dec 11 2026, "Let windows go white"): a window may blow, the meter opening up
+// to WINDOW_OVER_STOPS past the line that kept it short of white, so the rooms read; no surface
+// of the room clips to black, and no room is held darker than the window allowance makes it.
+test('no clipped blacks at the critic anchors, windows no brighter than the allowance, at five hours of the scene\'s day', () => {
   const parts = surfaces(slice.mesh);
   const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
   while (!bake.step());
@@ -452,7 +456,13 @@ test('no clipped blacks or blown windows at the critic anchors, at five hours of
       if (process.env.LIGHT_READINGS) console.log(JSON.stringify(reading));
       assert.equal(black, 0, `${hh} ${a.id}: ${black} pixels clipped to black (${JSON.stringify(reading)})`);
       assert.ok(lo >= 1, `${hh} ${a.id}: a pixel reads ${lo}, clipped (${JSON.stringify(reading)})`);
-      assert.equal(blown, 0, `${hh} ${a.id}: ${blown} window pixels blown to white (${JSON.stringify(reading)})`);
+      // the meter's own bound: never more stops than the allowance past the brightest window in view
+      const m = L.meterView(v.meter, ri, inView);
+      if (m.window > 0) {
+        const toWhite = Math.log2((L.acesInputFor(L.WINDOW_OUT) * 0.6) / (m.window * (1 - L.GLASS_OPACITY) * day.exposure));
+        assert.ok(stops <= toWhite + L.WINDOW_OVER_STOPS + 1e-9, `${hh} ${a.id}: the eye opens ${stops.toFixed(2)} stops, past the windows' allowance (${(toWhite + L.WINDOW_OVER_STOPS).toFixed(2)})`);
+      }
+      reading.blown = blown;
     }
   }
   assert.ok(readings.some((x) => x.windows > 0), 'some anchor looks at a window');

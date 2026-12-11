@@ -48,8 +48,8 @@
 // THE METER. The street's exposure is the street's; stepping in, world.js setIndoor eases it by
 // `stops` (T-4068's fixed 0.75 was that number before this). `meter` chooses them: enough to
 // bring the room's mean radiance to KEY_V at the tone mapper's input, but never so many that
-// the brightest thing its windows show would pass WINDOW_V, short of the tone mapper's white,
-// and never fewer than STOPS_MIN. The tone mapper is the street's own (ACES Filmic, three's
+// the brightest thing its windows show would pass WINDOW_OUT by more than WINDOW_OVER_STOPS
+// (the street may glow white through the glass), and never fewer than STOPS_MIN. The tone mapper is the street's own (ACES Filmic, three's
 // fit), ported below so the tests read a frame as the page draws it.
 
 import { strictlyInside, properlyCross, signedArea, interiorPoint } from './geometry.mjs';
@@ -549,14 +549,14 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
       /**
        * Per room, the irradiance (luminance, all ways) its shadows need lifting by, or 0: the
        * fewest stops the meter would open by for it or a room it is seen from (a key to
-       * mid-grey, but no window in the building past the tone mapper's white: a room may be seen
+       * mid-grey, but no window in the building more than WINDOW_OVER_STOPS past white: a room may be seen
        * from another that looks out of it, through a door or two), and its darkest finish's
        * light lifted to show at those stops.
        */
       function adaptLift(m, exposure) {
         if (!(exposure > 0)) return rooms.map(() => 0);
         const brightest = Math.max(0, ...m.map((x) => x.window));
-        const toWindow = brightest > 0 ? Math.log2((WIN_IN * 0.6) / (brightest * (1 - GLASS_OPACITY) * exposure)) : Infinity;
+        const toWindow = brightest > 0 ? Math.log2((WIN_IN * 0.6) / (brightest * (1 - GLASS_OPACITY) * exposure)) + WINDOW_OVER_STOPS : Infinity;
         const own = rooms.map((_, i) => Math.min(m[i].key > 0 ? Math.log2((KEY_V * 0.6) / (m[i].key * exposure)) : Infinity, toWindow));
         // a room is seen from its neighbours through their doors and wells, two rooms off at
         // most, at their stops: its shadows lifted for the brightest-lit of them
@@ -946,8 +946,15 @@ export function outsideMax(day, normals = [null]) {
 
 /** The room's mean radiance at the tone mapper's input (a mid-grey's, ours). */
 export const KEY_V = 0.25;
-/** The brightest a window may read: a channel at 0.97 (sRGB code 252), short of white. */
+/** A window's brightest channel at 0.97 (sRGB code 252), short of white: the line the meter reads from. */
 export const WINDOW_OUT = 0.97;
+/**
+ * How many stops past WINDOW_OUT the meter may open for a dark room (T-4075, Kevin, Dec 11 2026:
+ * "Let windows go white"). Holding every window short of white left daylit back rooms 2 to 4
+ * stops under mid-grey; the street through the glass may now glow white at its brightest so the
+ * room reads, as a photograph exposed for the room would show it.
+ */
+export const WINDOW_OVER_STOPS = 2;
 /** The darkest a room's surface may read: sRGB code 2, short of black. */
 export const DARK_OUT = srgbToLinear(2 / 255);
 /** The adaptation lift keeps the darkest this many stops off black. */
@@ -968,7 +975,7 @@ const WIN_IN = acesInputFor(WINDOW_OUT), DARK_IN = acesInputFor(DARK_OUT);
 export function meterStops({ key, dark = 0, window = 0 }, exposure) {
   if (!(key > 0)) return STOPS_DEFAULT;
   const toKey = Math.log2((KEY_V * 0.6) / (key * exposure));
-  const toWindow = window > 0 ? Math.log2((WIN_IN * 0.6) / (window * (1 - GLASS_OPACITY) * exposure)) : Infinity;
+  const toWindow = window > 0 ? Math.log2((WIN_IN * 0.6) / (window * (1 - GLASS_OPACITY) * exposure)) + WINDOW_OVER_STOPS : Infinity;
   const toDark = dark > 0 ? Math.log2((DARK_IN * 0.6) / (dark * exposure)) : -Infinity;
   let s = Math.min(toKey, toWindow);
   if (toDark <= toWindow) s = Math.max(s, toDark);
