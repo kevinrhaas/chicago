@@ -512,3 +512,52 @@ test('the held buildings\' ground cuts fit after 1871\'s own (terrain.js PASS_CU
   assert.ok(town + HELD <= PASS_CUT_MAX,
     `${town} tunnel cuts and ${HELD} held buildings need ${town + HELD}; the field takes ${PASS_CUT_MAX}`);
 });
+
+test('the town\'s stone base under a held ground floor is cut out with the field (city-weather-1871.js, T-4075)', async () => {
+  // commercial_3, the slice's kit, stands on a base whose top covers its footprint 0.3 m up: over
+  // a ground floor laid at the base it drew a sunlit slab across the shop's boards.
+  const W = await import('../renderers/web/js/city-weather-1871.js');
+  const { HELD } = await import('../renderers/web/js/interior-entry.js');
+  assert.ok(HELD <= W.HOLD_CUT_MAX, `${HELD} held buildings, the town's bases are cut for ${W.HOLD_CUT_MAX}`);
+  const glb = fs.readFileSync(new URL('../data/context/1871/kit.glb', import.meta.url));
+  const jl = glb.readUInt32LE(12), g = JSON.parse(glb.subarray(20, 20 + jl).toString('utf8')), bin = 20 + jl + 8;
+  const read = (i) => {
+    const a = g.accessors[i], bv = g.bufferViews[a.bufferView], n = { SCALAR: 1, VEC3: 3 }[a.type];
+    const T = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array }[a.componentType];
+    const off = bin + (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), stride = bv.byteStride ?? n * T.BYTES_PER_ELEMENT;
+    return Array.from({ length: a.count }, (_, k) => Array.from({ length: n }, (__, c) =>
+      new T(glb.buffer.slice(glb.byteOffset + off + k * stride + c * T.BYTES_PER_ELEMENT, glb.byteOffset + off + k * stride + (c + 1) * T.BYTES_PER_ELEMENT))[0]));
+  };
+  const node = g.nodes.find((x) => x.name === 'commercial_3__near');
+  let top = -Infinity;
+  for (const p of g.meshes[node.mesh].primitives) {
+    const P = read(p.attributes.POSITION), I = p.indices !== undefined ? read(p.indices).map((v) => v[0]) : P.map((_, k) => k);
+    for (let k = 0; k < I.length; k += 3) {
+      const [a, b, c] = [P[I[k]], P[I[k + 1]], P[I[k + 2]]];
+      const ux = b[0] - a[0], uz = b[2] - a[2], vx = c[0] - a[0], vz = c[2] - a[2];
+      const flat = a[1] === b[1] && b[1] === c[1] && Math.abs(uz * vx - ux * vz) > 1;   // a wide level face
+      if (flat && a[1] < 1 && a[1] > 0.01) top = Math.max(top, a[1]);
+    }
+  }
+  const ctx = JSON.parse(fs.readFileSync(new URL('../data/context/1871.json', import.meta.url), 'utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('../data/context/1871/kit.json', import.meta.url), 'utf8'));
+  const b = (ctx.buildings ?? ctx).find((x) => x.id === 'context1871_core_0108_006_n_r03');
+  const t = kit.templates.find((x) => x.id === b.kit);
+  const [lo, hi] = W.HOLD_CUT_BAND_M;
+  for (const y of [top, top * b.eave_m / t.eave_m]) assert.ok(y > lo && y < hi, `the base's top ${y.toFixed(3)} m lies in the cut's band ${lo}–${hi} m`);
+  // the cut is packed as the field's is, and cleared with []
+  const pts = [[0, 0], [4, 0], [4, 9], [0, 9]];
+  assert.equal(W.setHoldCut([{ id: 'a', pts, floor_y: 3.2 }]), 1);
+  assert.equal(W.holdCutState.count.value, 1);
+  assert.deepEqual(W.holdCutState.quads.value[0].toArray(), [0, -0, 4, -0]);
+  assert.equal(W.holdCutState.floors.value[0], 3.2);
+  // and it reaches the buildings' own shader
+  const T3 = await import('three');
+  const m = W.weatherCity(new T3.MeshStandardMaterial());
+  const shader = { uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>', fragmentShader: '#include <common>\n#include <color_fragment>' };
+  m.onBeforeCompile(shader, null);
+  assert.equal(shader.uniforms.uCwHoldN, W.holdCutState.count);
+  assert.match(shader.fragmentShader, /uCwHoldCut\[2 \* i\][\s\S]*discard/);
+  assert.equal(W.setHoldCut([]), 0);
+  assert.equal(W.holdCutState.count.value, 0);
+});

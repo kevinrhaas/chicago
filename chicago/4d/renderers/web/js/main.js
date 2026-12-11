@@ -3043,8 +3043,12 @@ async function boot() {
         fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
         // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces
-        groundCut: (cuts) => terrain.setPassageGround?.([...passageGround, ...cuts.map((c) => ({ id: c.id, pts: c.pts,
-          z: c.pts.map(([e, n]) => c.floor_y - (terrain.surfaceHeight?.(e, n) ?? c.floor_y)) }))]) });
+        // and the town's buildings' stone bases over them (city-weather-1871.js setHoldCut)
+        groundCut: (cuts) => {
+          contextCity?.holdCut?.(cuts);
+          terrain.setPassageGround?.([...passageGround, ...cuts.map((c) => ({ id: c.id, pts: c.pts,
+            z: c.pts.map(([e, n]) => c.floor_y - (terrain.surfaceHeight?.(e, n) ?? c.floor_y)) }))]);
+        } });
     } catch (error) { problems.push(`interiors: ${error.message}`); }
   }
   walker.resettle();

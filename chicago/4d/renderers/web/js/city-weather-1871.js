@@ -105,7 +105,39 @@ function vertexBody(atlas) {
   }`;
 }
 
+/**
+ * T-4075: the held interiors' ground floors. The kit's business blocks stand on a stone base whose
+ * top (0.3 m up in commercial_3) covers the whole footprint, so a ground floor laid at the base
+ * (interiors/lib/door.mjs) was drawn over by it: the shop's boards under a sunlit slab, white at
+ * the room's exposure. While a building is held (interior-entry.js groundCut), every flat face of
+ * the town's buildings a hand's breadth to half a metre over its ground floor, inside its walls,
+ * is dropped. Its walls and the street's step stay, as do sills higher up.
+ */
+export const HOLD_CUT_MAX = 4;
+export const HOLD_CUT_BAND_M = [0.05, 0.5];
+const holdCut = {
+  quads: { value: Array.from({ length: HOLD_CUT_MAX * 2 }, () => new THREE.Vector4()) },
+  floors: { value: new Array(HOLD_CUT_MAX).fill(0) },
+  count: { value: 0 },
+};
+/** `cuts` as interior-entry.js groundCut hands them: { pts: four [e, n], floor_y }, [] for none. */
+export function setHoldCut(cuts = []) {
+  const use = (Array.isArray(cuts) ? cuts : []).filter((c) => c?.pts?.length === 4 && Number.isFinite(c.floor_y)).slice(0, HOLD_CUT_MAX);
+  use.forEach((c, i) => {
+    const xz = c.pts.map(([e, n]) => [e, -n]);
+    holdCut.quads.value[2 * i].set(xz[0][0], xz[0][1], xz[1][0], xz[1][1]);
+    holdCut.quads.value[2 * i + 1].set(xz[2][0], xz[2][1], xz[3][0], xz[3][1]);
+    holdCut.floors.value[i] = c.floor_y;
+  });
+  holdCut.count.value = use.length;
+  return use.length;
+}
+export const holdCutState = holdCut;
+
 const FRAG = `
+uniform vec4 uCwHoldCut[${HOLD_CUT_MAX * 2}];
+uniform float uCwHoldY[${HOLD_CUT_MAX}];
+uniform float uCwHoldN;
 uniform sampler2D uCwGrime;
 uniform float uCwGround;
 uniform float uCwFamily;
@@ -127,6 +159,20 @@ function fragmentBody(atlas, front) {
     vec3 cwN = normalize(vCwN);
     float cwUp = abs(cwN.y);
     float cwWall = 1.0 - smoothstep(0.45, 0.7, cwUp);
+    if (uCwHoldN > 0.5 && cwUp > 0.9) {
+      for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
+        if (float(i) >= uCwHoldN) break;
+        float cwHh = vCwP.y - uCwHoldY[i];
+        if (cwHh < ${HOLD_CUT_BAND_M[0].toFixed(2)} || cwHh > ${HOLD_CUT_BAND_M[1].toFixed(2)}) continue;
+        vec4 cwAB = uCwHoldCut[2 * i]; vec4 cwCD = uCwHoldCut[2 * i + 1];
+        vec2 cwQ = vCwP.xz;
+        float k1 = (cwAB.z - cwAB.x) * (cwQ.y - cwAB.y) - (cwAB.w - cwAB.y) * (cwQ.x - cwAB.x);
+        float k2 = (cwCD.x - cwAB.z) * (cwQ.y - cwAB.w) - (cwCD.y - cwAB.w) * (cwQ.x - cwAB.z);
+        float k3 = (cwCD.z - cwCD.x) * (cwQ.y - cwCD.y) - (cwCD.w - cwCD.y) * (cwQ.x - cwCD.x);
+        float k4 = (cwAB.x - cwCD.z) * (cwQ.y - cwCD.w) - (cwAB.y - cwCD.w) * (cwQ.x - cwCD.z);
+        if ((k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0) || (k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0)) discard;
+      }
+    }
     // the face's own plane: along it and up it on a wall, the ground plane on a roof
     vec2 cwPl = cwUp > 0.7 ? vCwP.xz : vec2(abs(cwN.x) > abs(cwN.z) ? vCwP.z : vCwP.x, vCwP.y);
     vec4 cwB = texture2D(uCwGrime, cwPl * vec2(0.085, 0.085));
@@ -224,6 +270,7 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior.call(material, shader, renderer);
     if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
     shader.uniforms.uCwGrime = grime; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam;
+    shader.uniforms.uCwHoldCut = holdCut.quads; shader.uniforms.uCwHoldY = holdCut.floors; shader.uniforms.uCwHoldN = holdCut.count;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${VERT}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${vertexBody(atlas)}`);

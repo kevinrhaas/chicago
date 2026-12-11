@@ -28,7 +28,7 @@ import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, p
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
-import { weatherCity } from './city-weather-1871.js';
+import { weatherCity, setHoldCut } from './city-weather-1871.js';
 import { createCheckpoint } from './boot-phases.js';
 
 /** T-4025: the colour a placement wears for a tone (city-context.js place): its facade's tint, a
@@ -726,6 +726,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   remember(kit.scene);
   let floors=createContextFloorIndex(doc.walk_surfaces ?? []);
   out.floorHeight=(e,n,fromY)=>floors.heightAt(e,n,fromY);
+  // T-4075: the held interiors' ground floors, cut out of the buildings' stone bases
+  out.holdCut=(cuts)=>setHoldCut(cuts);
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
   out.census.floorCells=floors.cells;
   const infrastructureMeshes=[];

@@ -1310,7 +1310,15 @@ inside the walls) and the field is cut out under them with `terrain.setPassageGr
 town's own pieces. In 1871 the tunnels' own pieces (four approaches, two shafts, two stair wells)
 filled the field's eight quads, so the buildings' were dropped and the field still drew, lit by the
 street, white once the eye adapted to the room: `terrain.js` `PASS_CUT_MAX` is 16, warns past it,
-and `test_interiors_door.mjs` holds the tunnels' count plus `HELD` under it. The furniture had a
+and `test_interiors_door.mjs` holds the tunnels' count plus `HELD` under it. That was not all of
+it: the next run's ground floor was still white. The kit's business blocks stand on a stone base
+whose top covers the whole footprint 0.3 m up (`commercial_3__near`), so the town's own building
+drew a sunlit slab over the shop's boards, under the visitor's feet. The same cuts now go to
+`city-weather-1871.js` `setHoldCut` (through the context city's `holdCut`), and the town's
+buildings drop every level face 5 to 50 cm over a held ground floor inside its walls
+(`HOLD_CUT_BAND_M`); the walls, the door's step and the sills above stay. The sign-off run's
+`under_eye` reading, which names what lies under the eye, now reads each mesh on its own, since
+one unreadable mesh had left it empty. The furniture had a
 like fault: `furniture-draw.mjs` copied each class's material with `clone()`, which drops the
 materials library's patch (`interiorSurface`), and a surfaced class's colour is white, so every
 piece drew white; the copy now keeps the patch. The run also gives the interiors their own clock at each stand (the held
