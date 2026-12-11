@@ -61,6 +61,7 @@ import { overlaps } from './transport-crossings.js';
 import { createFireMap, minutesOf } from './fire-map.js';
 import { weather, spokedWheelGeometry } from './weathering.js';
 import { lightMaterial } from './figure-light.js';
+import { cardMaterial } from './crowd.js';
 
 export const CELL_M = 256;
 const TRACK_ORDER = STREET_DECAL_ORDER.crossings + 0.05;
@@ -70,6 +71,29 @@ export const CAP = Object.freeze({ full: 6, balanced: 4, light: 2 });
 /** T-4141: how many hacks and private carriages are built at once (within REACH), by detail, besides the cars. */
 export const HACK_CAP = Object.freeze({ full: 6, balanced: 4, light: 3 });
 const TRACK_REACH = Object.freeze({ full: 700, balanced: 550, light: 380 });
+/**
+ * Kevin, 2026-12-11 (State Street at Marble Place: "distance trolley cars just kind of appear out of
+ * no where ... you can see them pop in in the distance"): past REACH, or past the CAP nearest, a car,
+ * omnibus or hack was not drawn at all, so it came into being whole at the reach's edge. Every one of
+ * them out to CARD_FAR is now drawn as a card, a picture baked from its own body, paint and team
+ * (traffic-cards.js does the same for the town's wagons), CARD_CAP of them at most, nearest first.
+ * A card comes in by distance over the reach's last CARD_FADE (a screen-door fade, crowd.js), stands
+ * in for a car until the built one is drawn (its horses load), and goes over CARD_OUT_S once it is.
+ */
+export const CARD_FAR = Object.freeze({ full: 820, balanced: 640, light: 440 });
+export const CARD_CAP = Object.freeze({ full: 72, balanced: 56, light: 40 });
+export const CARD_FADE = .22;
+export const CARD_OUT_S = .5;
+/** Headings a card is baked from, and a heading's picture (pixels, 2:1), by detail. */
+export const CARD_YAWS = 16;
+const CARD_CELL = Object.freeze({ full: [128, 64], balanced: [128, 64], light: [96, 48] });
+/** The cards' picture read this many mip levels finer, and its outline kept above this alpha. */
+const CARD_MIP_BIAS = -1.5, CARD_ALPHA_TEST = .3;
+/** How much of a card's picture a car at `dist` m shows (1 inside, 0 past CARD_FAR), by distance alone. */
+export function cardFade(dist, level = 'full') {
+  const far = CARD_FAR[level] ?? CARD_FAR.full, from = far * (1 - CARD_FADE);
+  return dist <= from ? 1 : dist >= far ? 0 : (far - dist) / (far - from);
+}
 const ACCEL_S = 4;
 const HOLD_GIVE_UP_S = 25;
 /** Kevin, 2026-12-09 (riding the State Street car: "frame jumpiness"): a car held by what is in its
@@ -1005,7 +1029,7 @@ export function transitMap(doc) {
  * footprints a car must not drive into ({ print } lists: teams, riders); `visitor()` { e, n } or null.
  */
 export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('../', import.meta.url), height,
-  humans = () => null, confidence = null, detail = () => 'full', coarse = false, problems = [],
+  renderer = null, humans = () => null, confidence = null, detail = () => 'full', coarse = false, problems = [],
   hour = () => null, date = () => null, hidden = () => false, visitor = () => null, blockers = () => [],
   // T-3844: the fire time in force ('YYYY-MM-DDTHH:MM', city-fire.js's clock, which a jaunt's fire
   // stop sets), or null: the city before the fire. By default read off the page's handle (main.js
@@ -1387,6 +1411,175 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     b.root.removeFromParent(); b.straps.removeFromParent(); b.straps.dispose?.();
   }
 
+  // ---- the cards (Kevin, 2026-12-11: CARD_FAR) ----------------------------------------------
+  // One atlas row a kind (a company's cars, the omnibus, the hack, the carriage), baked when the
+  // first of its kind is wanted as a card; one draw for every card. Without a renderer (a test)
+  // nothing is baked and no card drawn, but which cars would be is still worked out (cardList).
+  const cardKinds = new Map();         // operator -> { row, line, status, size, centre }
+  for (const line of lines) if (!cardKinds.has(line.service.operator)) cardKinds.set(line.service.operator, { row: cardKinds.size, line, status: 'new', size: 1, centre: [0, 0] });
+  const cards = { atlas: null, mesh: null, pos: null, cell: null, cap: 0, cellPx: null, list: [], drawn: 0, baked: 0 };
+  let disposed = false;
+  const cardLevel = () => (coarse || detail() === 'light' ? 'light' : detail() === 'balanced' ? 'balanced' : 'full');
+  function cardsReady(level) {
+    const want = CARD_CELL[level];
+    if (cards.atlas && cards.cellPx === want) return true;
+    if (!renderer) return false;
+    dropCards();
+    cards.cellPx = want;
+    cards.atlas = new THREE.WebGLRenderTarget(CARD_YAWS * want[0], cardKinds.size * want[1], {
+      type: THREE.UnsignedByteType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+    cards.atlas.texture.colorSpace = THREE.SRGBColorSpace;
+    cards.atlas.texture.name = 'horse_car_cards';
+    const cap = CARD_CAP.full, quad = new THREE.PlaneGeometry(1, .5).translate(0, .25, 0);
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = quad.index;
+    for (const k of ['position', 'normal', 'uv']) geometry.setAttribute(k, quad.attributes[k]);
+    cards.pos = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+    cards.cell = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+    cards.pos.setUsage(THREE.DynamicDrawUsage); cards.cell.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('iPos', cards.pos); geometry.setAttribute('iCell', cards.cell);
+    geometry.instanceCount = 0;
+    cards.cap = cap;
+    const material = cardMaterial(cards.atlas.texture, CARD_YAWS, cardKinds.size, CARD_YAWS);
+    // A car and its team fill half their card's height and a sixth of its width end on: down the
+    // mip chain their outline thins below the people's alpha test and a car far off vanished. The
+    // picture is read finer (a mip bias) and kept at a lower test.
+    const crowdCompile = material.onBeforeCompile;
+    material.onBeforeCompile = (shader, r) => {
+      crowdCompile(shader, r);
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
+        `vec4 sampledDiffuseColor = texture2D(map, vMapUv, ${CARD_MIP_BIAS.toFixed(1)}); diffuseColor *= sampledDiffuseColor;`);
+    };
+    const crowdKey = material.customProgramCacheKey;
+    material.customProgramCacheKey = () => `${crowdKey()}|horse-car-card-v1`;
+    material.alphaTest = CARD_ALPHA_TEST;
+    cards.mesh = new THREE.Mesh(geometry, material);
+    cards.mesh.name = 'horse_car_cards';
+    cards.mesh.frustumCulled = false;
+    cards.mesh.raycast = () => {};      // a picture, not a thing to aim at or board
+    group.add(cards.mesh);
+    for (const k of cardKinds.values()) if (k.status === 'ready') k.status = 'new';
+    return true;
+  }
+  function dropCards() {
+    if (cards.mesh) { cards.mesh.removeFromParent(); cards.mesh.geometry.dispose(); cards.mesh.material.dispose(); cards.mesh = null; }
+    cards.atlas?.dispose(); cards.atlas = null; cards.cellPx = null;
+  }
+  /** Stand a kind's vehicle and team as a built one goes (body, paint, lettering, wheels, its horses
+   *  ahead in their rest pose), and bake its CARD_YAWS headings into its row, lit flat. */
+  async function bakeCard(kind) {
+    const k = cardKinds.get(kind);
+    k.status = 'loading';
+    const line = k.line, { service } = line, vc = line.car ?? car;
+    let lease = null; const coats = [], horses = [];
+    try {
+      const T = await getTools();
+      lease = await acquireDraftHorse({ url: T.url(T.spec.file), sha256: T.spec.sha256, materialVariant: T.spec.material_variant, loader: T.loader });
+      if (disposed || !cards.atlas) { k.status = 'new'; return; }
+      const team = new THREE.Group();
+      team.add(new THREE.Mesh(geomFor(service.operator), bodyMat(service.operator)));
+      if (line.kind !== 'hack' && line.kind !== 'carriage') team.add(new THREE.Mesh(line.omnibus ? busLettering : lettering, letterMat(service)));
+      if (line.omnibus) for (const w of omnibusWheelPlaces(vc)) {
+        const key = `${service.operator}:${w.d.toFixed(3)}`;
+        if (!busWheelGeom.has(key)) busWheelGeom.set(key, omnibusWheelGeometry(w.d, companyOf(service).livery));
+        const m = new THREE.Mesh(busWheelGeom.get(key), bodyMat(service.operator)); m.position.set(w.x, w.r, w.z); team.add(m);
+      } else {
+        if (!carWheelGeom.has(service.operator)) carWheelGeom.set(service.operator, carWheelsetGeometry(car, doc.companies[service.operator].livery, doc.gauge_m));
+        for (const z of [-car.wheelbase_m / 2, car.wheelbase_m / 2]) { const m = new THREE.Mesh(carWheelGeom.get(service.operator), bodyMat(service.operator)); m.position.set(0, car.wheel_d_m / 2, z); team.add(m); }
+      }
+      // its horses on ahead of its leading end (+z), abreast, as placeBuilt draws them on the way
+      const sides = two ? [-1, 1] : [0];
+      sides.forEach((side, i) => {
+        const h = cloneSkinned(lease.asset.scene);
+        coats.push(applyHorseAppearance(h, { recipe: T.recipe, sourceSha: T.spec.sha256, scene: '1871', row: `horse_car_${service.id}_0`,
+          individual: i === 0 ? 'left' : 'right', confidence }));
+        h.position.set(side * vc.horse_half_spacing_m, 0, vc.horse_ahead_m);
+        team.add(h); horses.push(h);
+      });
+      team.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(team);
+      const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
+      const w = Math.max(Math.hypot(size.x, size.z), size.y * 2) + .3;
+      const scene = new THREE.Scene();
+      scene.add(team);
+      scene.add(new THREE.AmbientLight(0xffffff, Math.PI * .85));
+      const key = new THREE.DirectionalLight(0xffffff, .6); key.position.set(.3, 1, .4); scene.add(key);
+      const cam = new THREE.OrthographicCamera(-w / 2, w / 2, w / 4, -w / 4, .1, 100);
+      // compiled off the frame first, with the atlas bound as the bake draws (traffic-cards.js, T-3728)
+      let warmed = null;
+      const was = renderer.getRenderTarget();
+      try { renderer.setRenderTarget(cards.atlas); warmed = renderer.compileAsync?.(scene, cam); } catch { /* the bake's draw compiles them */ }
+      renderer.setRenderTarget(was);
+      await warmed?.catch?.(() => {});
+      if (disposed || !cards.atlas) { k.status = 'new'; return; }
+      const atlas = cards.atlas, [cw, ch] = cards.cellPx;
+      const prevTarget = renderer.getRenderTarget(), prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
+      renderer.setClearColor(0x000000, 0);
+      for (let i = 0; i < CARD_YAWS; i++) {
+        const a = i * Math.PI * 2 / CARD_YAWS;
+        cam.position.set(centre.x + Math.sin(a) * 40, w / 4, centre.z + Math.cos(a) * 40);
+        cam.lookAt(centre.x, w / 4, centre.z); cam.updateMatrixWorld();
+        atlas.viewport.set(i * cw, k.row * ch, cw, ch); atlas.scissor.set(i * cw, k.row * ch, cw, ch); atlas.scissorTest = true;
+        renderer.setRenderTarget(atlas);
+        renderer.render(scene, cam);
+      }
+      atlas.scissorTest = false; atlas.viewport.set(0, 0, atlas.width, atlas.height); atlas.scissor.set(0, 0, atlas.width, atlas.height);
+      renderer.setRenderTarget(prevTarget); renderer.setClearColor(prevClear, prevAlpha);
+      k.size = w; k.centre = [centre.x, centre.z]; k.status = 'ready'; cards.baked++;
+    } catch (error) {
+      k.status = 'failed';
+      problems.push(`horse railways: ${kind}'s card: ${error.message}`);
+    } finally {
+      for (const h of horses) { const sk = new Set(); h.traverse(n => { if (n.isSkinnedMesh) sk.add(n.skeleton); }); for (const x of sk) x.dispose(); h.removeFromParent(); }
+      for (const coat of coats) coat?.dispose?.();
+      lease?.release();
+    }
+  }
+  /** Which cars are drawn as cards this frame, and how much of each: every one within CARD_FAR not
+   *  drawn built (or still going over to its built self), nearest first, CARD_CAP at most (fading out
+   *  short of the first past the cap). */
+  function updateCards(dt, eye, show, level) {
+    const list = cards.list; list.length = 0;
+    if (show && eye) {
+      for (const line of lines) for (const c of line.cars) {
+        if (!c.pose) continue;
+        // a built car's card goes over CARD_OUT_S; one let go is a card again at once
+        c.cardOut = c.built ? Math.min(1, (c.cardOut ?? 0) + Math.max(0, dt) / CARD_OUT_S) : 0;
+        if (c.cardOut >= 1) continue;
+        const dist = Math.hypot(c.pose.e - eye.x, c.pose.n + eye.z), fade = cardFade(dist, level) * (1 - c.cardOut);
+        if (fade > 0) list.push({ line, c, dist, fade });
+      }
+      list.sort((a, b) => a.dist - b.dist);
+      // more than the cap: the cards fade out short of the first one past it (its distance moves
+      // as the cars do, never by a jump), so the cap's edge never drops or brings in a whole card
+      const cap = CARD_CAP[level];
+      if (list.length > cap) {
+        const edge = list[cap].dist, band = Math.max(30, edge * CARD_FADE);
+        for (const x of list) x.fade *= Math.min(1, Math.max(0, (edge - x.dist) / band));
+        list.length = cap;
+        while (list.length && !(list[list.length - 1].fade > 0)) list.pop();
+      }
+    }
+    cards.drawn = 0;
+    if (!list.length || !cardsReady(level)) { if (cards.mesh) cards.mesh.visible = false; return; }
+    let n = 0;
+    cards.waiting = 0;
+    for (const { line, c, fade } of list) {
+      const k = cardKinds.get(line.service.operator);
+      if (k.status === 'new') void bakeCard(line.service.operator);
+      if (k.status !== 'ready' || n >= cards.cap) { cards.waiting++; continue; }
+      const yaw = c.pose.yaw, co = Math.cos(yaw), sn = Math.sin(yaw);
+      const x = c.pose.e + k.centre[0] * co + k.centre[1] * sn, z = -c.pose.n - k.centre[0] * sn + k.centre[1] * co;
+      cards.pos.setXYZW(n, x, ground(x, -z), z, yaw);
+      cards.cell.setXYZW(n, k.size, k.row * CARD_YAWS, fade, 1);
+      n++;
+    }
+    cards.drawn = n;
+    cards.mesh.geometry.instanceCount = n;
+    cards.mesh.visible = n > 0;
+    for (const a of [cards.pos, cards.cell]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, n * 4); }
+  }
+
   const teamRound = teamRoundPath(car.horse_ahead_m);
   /** T-3868: where the neck yoke hangs from a horse's collar: the fitted collar's throat, or under the plain collar. */
   const neckYokeEnd = h => (h.tack && h.tack.mesh.visible ? h.tack.band('full_collar', 'bottom') : h.yoke());
@@ -1739,6 +1932,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     for (const line of lines) for (const c of line.cars) {
       if (c.built && !keep.has(c)) { release(c.built); c.built = null; c.lastS = null; }
     }
+    // Kevin, 2026-12-11: every car not drawn built, out to CARD_FAR, as its card (none pops in)
+    try { updateCards(paused ? 0 : dt, cameraPosition, showCars, level); } catch (error) { problems.push(`horse railways: cards: ${error.message}`); }
     if (!showCars) return;
     for (const { line, c } of drawn) {
       if (!c.built && !c.building) {
@@ -1864,7 +2059,20 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     },
     /** Jump the clock (a test or a stand): seconds. */
     setClock(t) { clock = t; },
+    /** Kevin, 2026-12-11: the cars drawn as cards this frame: { id, kind, d, fade }, nearest first. */
+    cardList() { return cards.list.map(({ line, c, dist, fade }) => ({ id: c.id, kind: line.kind ?? 'car', d: +dist.toFixed(1), fade: +fade.toFixed(3) })); },
+    /** The cards' atlas and how many were drawn ({ drawn, baked, kinds, atlas: [w, h] | null, bytes }). */
+    cardCensus() { return { drawn: cards.drawn, listed: cards.list.length, waiting: cards.waiting ?? 0, frame, baked: cards.baked, kinds: [...cardKinds.values()].map(k => k.status),
+      atlas: cards.atlas ? [cards.atlas.width, cards.atlas.height] : null, bytes: cards.atlas ? Math.round(cards.atlas.width * cards.atlas.height * 4 * 4 / 3) : 0 }; },
+    /** The cards' atlas read back, for a QA tool ({ width, height, pixels } RGBA, bottom row first); null before the first card. */
+    cardAtlas() {
+      if (!cards.atlas || !renderer) return null;
+      const { width, height } = cards.atlas, pixels = new Uint8Array(width * height * 4);
+      renderer.readRenderTargetPixels(cards.atlas, 0, 0, width, height, pixels);
+      return { width, height, pixels };
+    },
     dispose() {
+      disposed = true; dropCards();
       for (const line of lines) for (const c of line.cars) { release(c.built); c.built = null; }
       for (const cell of cells) { cell.mesh.geometry.dispose(); cell.bed?.geometry.dispose(); cell.warped?.geometry.dispose(); }
       trackMat.dispose(); pathMat.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose(); busLettering?.dispose();

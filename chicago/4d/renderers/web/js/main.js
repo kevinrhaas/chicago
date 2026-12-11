@@ -5357,7 +5357,7 @@ async function boot() {
   api.horseRailway = null;
   if (String(YEAR) === '1871') {
     import('./horse-railway-1871.js').then(({ mountHorseRailway1871, transitMap }) => mountHorseRailway1871({
-      dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
+      dataBase: bases.dataBase, confidence, problems, coarse: lowMem, renderer,
       detail: () => detailLevel,
       height: (e, n) => api.roadHeight1871?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? NaN,
       humans: () => api.humans ?? null,
