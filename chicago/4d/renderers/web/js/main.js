@@ -4989,8 +4989,19 @@ async function boot() {
     if (daysScene === '1871' && inside) {
       const { placeTown1871, roadHeightOf } = await import('./town-1871.js');
       const roadHeight = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
+      // T-4152 (Kevin, 2026-12-11, a horse car over the Clark Street bridge): and on a river
+      // bridge its deck (walk_decks 'bridge', 4 cm over the street), where no road ribbon runs:
+      // the horse cars and their rails sat at the street's height under the planks there.
+      const bridgeDecks1871 = (api.contextCity?.decks ?? []).filter((d) => d?.kind === 'bridge' && Array.isArray(d.pts) && Number.isFinite(d.y))
+        .map((d) => { const es = d.pts.map((p) => p[0]), ns = d.pts.map((p) => p[1]);
+          return { pts: d.pts, y: d.y, e0: Math.min(...es), e1: Math.max(...es), n0: Math.min(...ns), n1: Math.max(...ns) }; });
+      const bridgeHeight1871 = (e, n) => {
+        for (const d of bridgeDecks1871) if (e >= d.e0 && e <= d.e1 && n >= d.n0 && n <= d.n1 && insideDeck(e, n, d.pts)) return d.y;
+        return null;
+      };
+      api.bridgeHeight1871 = bridgeHeight1871;
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
-      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
+      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? bridgeHeight1871(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
       // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
       // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).

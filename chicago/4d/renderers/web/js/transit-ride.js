@@ -24,13 +24,25 @@
  * behind and above, from overhead. Each boarding starts on the seat; getting off, the visitor
  * looks level again.
  *
- * A source is { boardable(e, n, r) → cars, seat(id) → { e, n, y, heading, speed, end, body } | null }
- * (body: { e, n, length }, the car's middle and length, for the views from behind and above):
- * trains-1871.js and horse-railway-1871.js answer for theirs. Nothing here knows THREE.
+ * A source is { boardable(e, n, r) → cars, seat(id) → { e, n, y, heading, travel, speed, end, body } | null }
+ * (`travel`: the way it goes, when that is not the way it faces, or null standing)
+ * (body: { e, n, y, length }, the car's middle, the height it runs at and its length, for the
+ * views from behind and above): trains-1871.js and horse-railway-1871.js answer for theirs.
+ * Nothing here knows THREE.
+ *
+ * Kevin, 2026-12-11, on a horse car crossing the Clark Street bridge in the view from behind: "we
+ * crossed a bridge and it got weird". The view was hung from the ground under the car, which on a
+ * bridge is the river: the eye sank under the deck among the piers. It hangs from the car now
+ * (`body.y`, the deck it runs on), and on a street car or an omnibus it stays low enough to pass
+ * under the strut between a swing bridge's two trusses (STREET_CHASE_UP_M).
  */
 import { createDriveView } from './drive-view.js';
 import { createBoardWay, sideKeys, toFrame, fromFrame, eyeTo, eyeOf } from './board-way.js';
 
+/** How far above a horse car or an omnibus the view from behind stands at most (m): under the
+ *  light strut between a swing bridge's bowstring trusses, 5.2 m over the deck on the lowest of the
+ *  1871 bridges (generators/city_1871_emit.py bridge_dress), with room for the eye's near plane. */
+export const STREET_CHASE_UP_M = 4.2;
 /** How near a car's flank the visitor may be to step aboard (m). */
 export const BOARD_REACH_M = 6;
 /** A train faster than this cannot be boarded or left (m/s): a walking-pace crawl through the streets is fine. */
@@ -63,16 +75,17 @@ export function flankOf(car, e, n) {
  * @param {(key: string) => string} [o.t]                     the UI's words
  * @param {(e: number, n: number) => number} [o.groundAt]     the ground's height there (the views keep above it)
  * @param {() => boolean} [o.reducedMotion]                   a change of view is not glided (Settings › Look › Motion when not given)
+ * @param {() => number} [o.now]                             the clock in seconds (a test's; performance.now when not given)
  */
 export function createTransitRide({ sources, say = () => {}, standable = () => true, onBoard = () => {}, t = (k) => k,
-  groundAt = () => NaN, reducedMotion } = {}) {
+  groundAt = () => NaN, reducedMotion, now } = {}) {
   const list = () => (typeof sources === 'function' ? sources() : sources).filter(Boolean);
-  const cam = createDriveView(reducedMotion ? { reducedMotion, land: true } : { land: true });
+  const cam = createDriveView({ land: true, ...(reducedMotion ? { reducedMotion } : {}), ...(now ? { now } : {}) });
   // T-3553 (Kevin, 2026-12-11: "all of them should have a boarding and deboarding animation not just
   // flash jump"): the eye walks to the car's side, up its step onto the platform or the box, and
   // down again to where it is set down (board-way.js).
-  const boardWay = createBoardWay(reducedMotion ? { reducedMotion } : {});
-  let riding = null;     // { source, id, name, word, lastHeading, last, stepOn }
+  const boardWay = createBoardWay({ ...(reducedMotion ? { reducedMotion } : {}), ...(now ? { now } : {}) });
+  let riding = null;     // { source, id, name, word, lastHeading, last, travel, stepOn }
   let landing = null;    // where to set the walker down, the frame after
   let stepping = null;   // getting off: { seat, spot, level, begun } while the eye steps down
   let target = null;     // the car Board would take now: { source, car }
@@ -107,7 +120,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
   function start() {
     if (!target) return false;
     const { source, car } = target;
-    riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null, stepOn: true };
+    riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null, travel: null, stepOn: true };
     stepping = null; landing = null; boardWay.cancel();
     thing.state = 'on'; thing.name = car.name;
     say(`Aboard the ${car.name}`);
@@ -250,9 +263,19 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       }
       // T-4118: the view picked (the seat's, behind, above), never under the street.
       const body = seat.body && [seat.body.e, seat.body.n].every(Number.isFinite) ? seat.body : { e: seat.e, n: seat.n, length: 8 };
-      const g = groundAt(body.e, body.n);
+      // The height the car runs at (a bridge deck, the street), never the ground under it: on a
+      // bridge that is the river (Kevin, 2026-12-11).
+      const g = Number.isFinite(body.y) ? body.y : groundAt(body.e, body.n);
+      const street = riding.kind === 'horsecar' || riding.kind === 'omnibus';
+      // Kevin, 2026-12-11, on a State Street car going back the way it came: "Behind" stood before the
+      // team, looking back at the horse. The views from behind and above follow the way the car GOES
+      // (`travel`), which on a double-ended car or a train backing is not the way it faces; standing,
+      // the last way it went.
+      if (Number.isFinite(seat.travel)) riding.travel = seat.travel;
+      const way = Number.isFinite(riding.travel) ? riding.travel : seat.heading;
       const placed = cam.place({ e: seat.e, n: seat.n, y: seat.y + (WALK?.eyeHeight ?? 1.6) * (seat.seated ? 0.75 : 1) },
-        { e: body.e, n: body.n, y: Number.isFinite(g) ? g : seat.y, bearing: seat.heading, length: body.length },
+        { e: body.e, n: body.n, y: Number.isFinite(g) ? g : seat.y, bearing: way, length: body.length,
+          upMax: street ? STREET_CHASE_UP_M : Infinity },
         { floor: groundAt, pitch: s.pitch });
       s.e = placed.e; s.n = placed.n; s.eyeY = placed.y;
       if (placed.pitch !== null) s.pitch = placed.pitch;
