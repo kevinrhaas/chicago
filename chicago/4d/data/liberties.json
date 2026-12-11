@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1437,
+  "count": 1438,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94371,6 +94371,46 @@
       ],
       "work_refs": [
         "T-4125"
+      ]
+    },
+    {
+      "id": "L-1871-fronts-variety-4144",
+      "title": "The 1871 downtown's generic shop fronts drawn each to its own template, weathered, glazed and furnished, with boards on the walk and on the awning frames",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11 (his 1871 walk): the downtown fronts were \"one clean repeated template with slab awnings and dead black windows\"; weather and vary them toward the Dearborn Street look of the Chicago History Museum's photograph ICHi-050225, without new unique geometry (the downtown is held to its phone memory and light triangle ceilings)."
+        },
+        {
+          "label": "Not invented",
+          "text": "what the photograph's record describes ('Dearborn street looking north from Madison - before fire - storefronts and…): deep awnings with scalloped edges over the storefronts and over first-floor windows, name boards and painted wall names, boards on the walk and on the awning frames. The fronts' families, heads, cornices and storeys are those of `“The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures”`."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every front's draw: its window heads (from its family's own), round-headed top storey (one in four), heavy cornice (one in four), window width (full, 86% or 74%) and trim paint (its own, brown, slate grey or buff), taken from its id and redrawn when the front beside it on the same face would match (the light row draws no dearer head than its family's own, and no added top storey or cornice); a pictured building and a street profile's own heads, pairing and cornice are kept. The weathering's measures (age per front, soot rising with height, rain runs, a painted brick front chalking and flaking to its brick), the glazing's polish and what stands behind a pane (shelves of goods, a holland blind part way down, lace at an upper window, the dark room) by a seed per pane; the awnings' sag (0.05 to 0.1 m), the rolled awning's roll; a lettered board on the front rail of one let-down awning on about half the shops, an A-board on the walk with the shop's trade and number on about half; the far awnings' scalloped valance. None of the boards' wording is attested for its front: it is the front's directory firm or trade (`“The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures”`, `“The 1871 generic city weathered building by building: walls, roofs, blinds, neighbours' paint, the far shops' boards and awnings, the docks' goods and the made land”`)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a copy of ICHi-050225 or another 1871 Dearborn, State or Washington Street view at a resolution that reads the boards and the windows would set the boards' wording and number, the goods shown and the awnings' share rolled up block by block."
+        },
+        {
+          "label": "Review",
+          "text": "`api.contextCity.census.detail` (`templates`, `repeatedTemplates` 0, `rolled`, `walkBoards`, `frameBoards`); walk Dearborn south from Madison and State north from Washington at 16:00 on 8 October 1871."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4144)."
+        }
+      ],
+      "work_refs": [
+        "T-4144",
+        "T-4009",
+        "T-4010"
       ]
     },
     {
