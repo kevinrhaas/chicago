@@ -1283,7 +1283,12 @@ the town overlaps attached neighbours by up to 2 cm, so `assemble.mjs` draws a b
 but the canvas while the stands are shot; the meter may open `WINDOW_OVER_STOPS` past the
 windows' line (above, "The eye's adaptation"); and every wall carries a pine skirting board
 (`SKIRTING`, 18 cm high and 2 cm proud, tagged `skirting`) along its foot, cut where its openings
-are, drawn in the floors' class so it costs no draw of its own.
+are, drawn in the floors' class so it costs no draw of its own. The town's field lay level with the
+ground floor (laid at the base) and drew over its boards, so the sales floor read as paving:
+`interior-entry.js` now hands main.js the held buildings' footprints (`GROUND_CUT_INSET_M`, 5 cm
+inside the walls) and the field is cut out under them with `terrain.setPassageGround`, after the
+town's own pieces. The run also gives the interiors their own clock at each stand (the held
+animation hands them a dt of 0, so the eye never adapted past the room it came in by).
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to

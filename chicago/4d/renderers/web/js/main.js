@@ -3015,7 +3015,10 @@ async function boot() {
       };
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
-        ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null });
+        ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
+        // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces
+        groundCut: (cuts) => terrain.setPassageGround?.([...passageGround, ...cuts.map((c) => ({ id: c.id, pts: c.pts,
+          z: c.pts.map(([e, n]) => c.floor_y - (terrain.surfaceHeight?.(e, n) ?? c.floor_y)) }))]) });
     } catch (error) { problems.push(`interiors: ${error.message}`); }
   }
   walker.resettle();

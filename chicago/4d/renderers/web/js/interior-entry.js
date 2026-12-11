@@ -78,6 +78,8 @@ export const SCAN_S = 0.25;
 export const SCAN_M = 2;
 /** At most this many buildings prepared at once: the one being walked and the next. */
 export const HELD = 2;
+/** T-4075: how far inside a held building's walls the field is cut out under its ground floor. */
+export const GROUND_CUT_INSET_M = 0.05;
 
 // T-4115: every class is drawn from the materials library (interiors/lib/surfaces.mjs: the KTX2
 // arrays, or the image fallback, base colour, normal and roughness by the class's layer), and the
@@ -150,6 +152,9 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  * @param {object} [o.prior]      the subsurface already there (the tunnels'), asked after the rooms
  * @param {object} o.libs         loadInteriorLibs()'s answer (the tests hand theirs in)
  * @param {(e,n,refY)=>number|null} [o.ground]  the town's own floor (a raised plank walk)
+ * @param {(cuts)=>void} [o.groundCut]  T-4075: the field cut out under the held buildings' ground
+ *                                floors, each { id, pts: four [e, n] corners, floor_y }, [] for none
+ *                                (main.js hands it to terrain.setPassageGround with its own pieces)
  * @param {string[]} [o.problems]
  * @param {(payload)=>Promise} [o.prepare]  the job runner (default: entry-job.mjs prepareOffThread)
  * @param {object} [o.street]     T-4070: { cull, release, sphere, residency } (street-through.js
@@ -157,7 +162,7 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  *                                texture residency); without it the street is drawn whole
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
-  libs, ground = null, problems = [], prepare = null, street = null }) {
+  libs, ground = null, groundCut = null, problems = [], prepare = null, street = null }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -329,6 +334,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     scene.add(group);
     lightUp(entry);   // T-4072: its light baked from here on, a slice a frame
     entries.set(r.id, entry);
+    cutGround();
     census.installed++;
     census.installMs.push(now() - t0);
     return entry;
@@ -418,8 +424,26 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     return best;
   }
+  /**
+   * T-4075: the town's field lies level with a ground floor laid at the base, and drew over the
+   * boards (the slice's sales floor read as paving). Each held building's footprint, a few
+   * centimetres inside its walls, is cut out of the field while its rooms are held.
+   */
+  function cutGround() {
+    if (!groundCut) return;
+    const cuts = [];
+    for (const x of entries.values()) {
+      const fp = x.res?.plan?.footprint, lv = x.res?.plan?.levels?.[0];
+      if (!fp?.width_m || !fp?.depth_m || !lv) continue;
+      const hw = fp.width_m / 2 - GROUND_CUT_INSET_M, hd = fp.depth_m / 2 - GROUND_CUT_INSET_M;
+      cuts.push({ id: x.id, floor_y: x.frame.y + lv.floor_m,
+        pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([px, pz]) => D.toWorld(x.frame, px, pz)) });
+    }
+    try { groundCut(cuts); } catch (error) { problems.push(`interiors: ground cut: ${error.message}`); }
+  }
   function release(x) {
     entries.delete(x.id);
+    cutGround();
     scene.remove(x.group);
     // T-4116: the shared model kit's geometry is no building's to dispose
     x.group.traverse((o) => { if (o.geometry && !o.geometry.userData?.sharedKit) o.geometry.dispose?.(); if (o.isBatchedMesh) o.dispose?.(); });
