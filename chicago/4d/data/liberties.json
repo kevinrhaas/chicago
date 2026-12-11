@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1439,
+  "count": 1440,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94371,6 +94371,44 @@
       ],
       "work_refs": [
         "T-4125"
+      ]
+    },
+    {
+      "id": "L-1871-fire-look-4148",
+      "title": "The Great Fire's flames in layers, its smoke in leaning columns, and the burning district one front from the air",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the 1871 walkthrough of 2026-12-11 found the fire's flames flat cards on walls and roofs, its smoke round soft discs, and the South Side from 120 m over the Court House at 02:30 a scatter of small fires. The acceptance: flames layered so no flat card edge shows from any side, rising from windows, roofs and the gaps between buildings and lighting what is round them; smoke a continuous dense column leaning with the south-west wind; from the air at 01:30-03:00 one fire front with burnt ground behind it. the walkthrough's fort fire code draws each 1871 flame as two or three crossed, offset sheets turned to the eye (one on a phone's Light detail is two), each its own fire, their feet rounded and their tops and sides fading before the card's edge, with an orange wash on the wall behind it near the eye (Balanced and Full); the 1812 fort's fire is unchanged. the walkthrough's city fire code adds flames at two corners of each frame building alight, in the gaps between them; from above, the near windows give their share of the flames to the blocks alight beyond, which are drawn by their biggest buildings rather than one flame a cell. the walkthrough's fire front code draws one column of smoke over each fire, a ribbon turned to the eye with billows rising through it, dark off the flames and lit orange from below, leaning down the wind (columns over a whole district a few hundred metres high), and the burnt ground: a ragged soot-black lot under each burnt or burning building, its embers glowing while they last, and under a building still burning a bed of fire seen from the air, faded out as the eye comes within about 420 m (gone inside 150 m). The round puffs stay only over fires within about 45-165 m of the eye, as the column's first billows off the roof."
+        },
+        {
+          "label": "Not invented",
+          "text": "the gale \"from a southwesterly direction\" (Andreas vol. 2 p. 727; the 1871 fire data wind), which every column leans down; where and when each building burns, chars and falls (the fire map, the walkthrough's fire map code, unchanged)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every flame's shape, layering and colour; the gap flames' places; how high, wide, dark and far down the wind each column goes; the burnt ground's black, ash and embers, and the bed of fire's brightness and reach past a lot's edge."
+        },
+        {
+          "label": "How to resolve",
+          "text": "nothing in the sources gives a column's height or a flame's shape; a photograph or drawing made during the fire would set the columns' look."
+        },
+        {
+          "label": "Review",
+          "text": "the fire roam at the Tribune (e 683, n -498, 04:30), 120 m over the Court House (e 580, n -408, bearing 317, pitch -15, 01:30, 02:30 and 03:00), Parmelee's stables (00:30), the O'Leary barn (21:45) and the water works (03:30), each at Full and at Light on a 390x780 phone; node the qa city fire 1871 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4148)."
+        }
+      ],
+      "work_refs": [
+        "T-4148"
       ]
     },
     {
