@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3720, ts: '2026-12-11T13:51:42.637Z', date: 'Dec 11, 2026, 7:51 AM CT', title: 'The brick stable behind 2126 Prairie, with the step in its alley wall', kind: 'feature',
+    items: [
+      'Behind 2126 Prairie, a two-storey brick stable now stands as the 1911 map draws it, its alley wall stepping out to the alley at its south end.',
+      'The step is a bay whose roof runs on down the main roof\'s slope, with a window where the map marks one.',
+    ] },
+  { v: 3719, ts: '2026-12-11T13:51:42.637Z', date: 'Dec 11, 2026, 7:51 AM CT', title: 'Stay indoors as the 1871 fire arrives', kind: 'feature',
+    items: [
+      'When the fire reaches a building you are inside, its rooms glow and flicker with firelight and blacken as the walls do.',
+      'Nobody moves you out: you can stay and watch it come.',
+      'Inside, the street is muffled through the walls and comes through the front door as it opens.',
+    ] },
   { v: 3718, ts: '2026-12-11T13:43:06.992Z', date: 'Dec 11, 2026, 7:43 AM CT', title: 'The Great Fire loads more smoothly on slower computers', kind: 'improvement',
     items: [
       'The loading screen no longer stands still for seconds at a time while 1871 builds.',
