@@ -41,6 +41,7 @@ import { createFireFx } from './fort-fire.js';
 import { onDaylight } from './time-of-day.js';
 import { createFireMap, burnState, blownState, minutesOf, isoOf, hash01 } from './fire-map.js';
 import { createFireGoods } from './fire-goods.js';
+import { createShellRubble } from './fire-shell-rubble.js';
 import { createCollapse, collapsePlan, progressOf, classifyKit, sectionsAlong, sectionOrder, stumpOf, seedOf, STEPS, SECTION_M, MODE } from './fire-collapse.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -69,6 +70,7 @@ function burntMult(kind, st, k) {
 function shellOf(rec, share = SHELL_WHOLE_SHARE) { return hash01(`${rec.key}:shell`) < share ? 2 : 1; }
 /** T-3863: a frame heap's colour goes to the ashes' own grey, whatever its paint was. */
 function ashOver(kind, st, c, k) { return kind === 'frame' && st.ash > 0 ? lerp(c, ASH[k], 0.8 * st.ash) : c; }
+const TREE_WITH_M = 14;               // T-4149: a tree this near a named structure burns by its hour
 const TREE_BARE_MIN = 12;             // T-3751: minutes after the front before a tree's leaves are gone
 /** T-3869: the fire glow's light on the town at full strength (night, at the front). */
 const GLOW_K = 2.2;
@@ -79,6 +81,10 @@ export const SHELL_WHOLE_SHARE = 0.4;
 /** T-3863: the light a sooted wall gives back, as a share of what it would (lightest run, blackest):
  *  the colour multiplier alone leaves the sky's sheen, so a black wall still read mid-grey. */
 const SOOT_LIGHT = ['0.7', '0.3'];
+/** T-4149: a named shell whose walls stand breaks this many minutes after its rise is done
+ *  (half an hour or so after it is alight), and its walls stand to this share of their height. */
+export const BROKE_MIN = Object.freeze([24, 36]);
+export const SHELL_STANDS = Object.freeze([0.6, 0.86]);
 /** T-3863: a named building's burnt piece carries this alpha in its batch colour, so its shader
  *  (teachNamed) knows it is sooted; any other piece keeps 1. */
 export const SOOT_ALPHA = 0.999;
@@ -428,7 +434,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   const treeCatch = new Map();
   const kitCache = new WeakMap();
   // T-3891: the pieces that fall (fire-collapse.js), and what is heard of them (`heard().falls`).
-  let collapse = null, fallId = 0;
+  let collapse = null, fallId = 0, rubble = null;
   const falls = [], eye = new THREE.Vector3(Infinity, 0, Infinity);
   // T-3917: the flash of a powder blast (fire-map.js `blastAt`), drawn for the half second after it.
   const flashes = [], blasted = [];
@@ -510,6 +516,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     group.add(chimneys);
     try { goods = createFireGoods({ doc, map, parent: group, groundAt }); } catch (error) { goods = null; console.warn('[fire] goods', error); }
     collapse = createCollapse({ parent: group, fx, tier: () => budgetTier, onFall: heardFall });
+    // T-4149: what fell off the broken shells, at their feet.
+    rubble = createShellRubble({ parent: group, tier: () => budgetTier });
   }
 
   // ── the city's buildings ───────────────────────────────────────────────────────────────────
@@ -737,8 +745,18 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       for (const piece of nb.pieces) piece.at = p.fall_start_min + p.fall_min * (0.05 + 0.6 * (1 - piece.hfrac) + 0.3 * hash01(`${rec.key}:${piece.i}:at`));
       return nb.plan = { roof: p.fall_start_min, heap: p.fall_start_min + p.fall_min + 0.5 };
     }
-    const p = { roof_fall_min: 40, ...(map.model.masonry ?? {}) };
-    return nb.plan = { roof: p.roof_fall_min + 14 * h('roof'), heap: Infinity };
+    const p = { rise_min: 9, roof_fall_min: 40, ...(map.model.masonry ?? {}) };
+    const roof = p.roof_fall_min + 14 * h('roof');
+    if (rec.fate !== 'walls_stand') return nb.plan = { roof, heap: Infinity, broke: Infinity, stands: 1 };
+    // T-4149 (the owner's 1871 walk, 2026-12-11: Crosby's at three a whole black front; the
+    // acceptance: "A building whose burning_by time has passed shows as a smoking ruin with fallen
+    // pieces, not a whole black or lit volume"): a named shell whose walls stand loses its roof and
+    // the top of its walls together, half an hour or so after it is alight (BROKE_MIN), the walls
+    // left standing to a seeded share of their height (SHELL_STANDS), as the near kit's broken
+    // shells are (fire-collapse.js MODE.brokenShell). Its pieces are whole fronts, not sections, so
+    // the break is level, not ragged. Reconstructed (L-1871-collapse-3891).
+    const broke = Math.min(roof, p.rise_min + BROKE_MIN[0] + (BROKE_MIN[1] - BROKE_MIN[0]) * h('broke'));
+    return nb.plan = { roof: broke, heap: Infinity, broke, stands: SHELL_STANDS[0] + (SHELL_STANDS[1] - SHELL_STANDS[0]) * h('stands') };
   }
   /** A named piece seen to fall: high up it drops, at the foot it goes over away from the middle. */
   function spawnNamed(nb, p, color) {
@@ -792,8 +810,13 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       // T-3891: a piece stands until it falls (seen falling where the eye is near), and a
       // structure brought down settles, every piece, to a black heap where it stood.
       const state = nb.rec.fate === 'collapses' ? (m >= plan.heap ? 'heap' : m >= p.at ? 'gone' : 'stand')
-        : roofPiece && m >= plan.roof ? 'gone' : 'stand';
+        : roofPiece && m >= plan.roof ? 'gone' : m >= plan.broke ? 'broken' : 'stand';
       if (state === p.k) continue;
+      // T-4149: seen breaking, the top of a front comes down off it.
+      if (spawn && state === 'broken' && p.k === 'stand' && !p.shellGone && p.box.max.y - nb.ground > 4) {
+        const top = nb.ground + (p.box.max.y - nb.ground) * plan.stands;
+        spawnNamed(nb, { ...p, box: { min: { x: p.box.min.x, y: top, z: p.box.min.z }, max: p.box.max } }, p.paint ? [col.r * 0.6, col.g * 0.6, col.b * 0.6] : [0.03, 0.025, 0.02]);
+      }
       if (spawn && state === 'gone' && p.k === 'stand') {
         spawnNamed(nb, p, p.paint ? [col.r * 0.6, col.g * 0.6, col.b * 0.6] : [0.03, 0.025, 0.02]);
         if (roofPiece && nb.rec.fate !== 'collapses') heardFall('whoosh', { x: nb.cx, y: (p.box.min.y + p.box.max.y) / 2, z: nb.cz }, 0.8);
@@ -801,18 +824,29 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       p.k = state;
       if (state === 'stand') { p.batch.setMatrixAt(p.i, p.matrix); continue; }
       if (state === 'gone') { p.batch.setMatrixAt(p.i, m4.makeScale(0, 0, 0)); continue; }
-      // The heap: crushed onto its sills where it stood. World metres about the foot, then into
-      // the batch's own frame.
+      // The heap: crushed onto its sills where it stood; T-4149: a broken shell, its walls broken
+      // off at `stands` of their height. World metres about the foot, then into the batch's own frame.
       m4.makeTranslation(-nb.cx, -nb.ground, -nb.cz)
-        .premultiply(s4.makeScale(1, 0.12, 1))
+        .premultiply(s4.makeScale(1, state === 'broken' ? plan.stands : 0.12, 1))
         .premultiply(s4.makeTranslation(nb.cx, nb.ground, nb.cz));
       if (!p.batch.matrixWorld.equals(IDENTITY)) m4.premultiply(s4.copy(p.batch.matrixWorld).invert()).multiply(p.batch.matrixWorld);
       p.batch.setMatrixAt(p.i, m4.multiply(p.matrix));
     }
+    // T-4149: a broken shell's fallen stone at its foot (fire-shell-rubble.js).
+    if (rubble && nb.rec.fate === 'walls_stand') {
+      const r = nb.rec;
+      rubble.set(nb.id, m >= plan.broke, { x0: r.x - r.w / 2, x1: r.x + r.w / 2, z0: r.z - r.d / 2, z1: r.z + r.d / 2 }, nb.ground);
+    }
   }
   function restoreNamed() {
     for (const nb of named) for (const p of nb.pieces) { p.batch.setMatrixAt(p.i, p.matrix); if (p.paint) p.batch.setColorAt(p.i, v4.set(p.paint.r, p.paint.g, p.paint.b, 1)); p.k = 'stand'; }
-    for (const nb of named) nb.rec.code = -1;
+    rubble?.clear();
+    // T-4149 (the owner's 1871 walk, 2026-12-11: St. Paul's whole beside its burnt trees, Field &
+    // Leiter's block lit behind the front): the pose kept is forgotten too. Only the record's code
+    // was cleared, so a fire put out and set again at the same minute (the roam opened afresh, a
+    // stop's hour set twice) found the structure's own code unchanged and never posed it again:
+    // every named building stood whole and unburnt until the clock moved its state.
+    for (const nb of named) { nb.rec.code = -1; nb.code = -1; }
   }
 
   // ── the state of every building at the fire time ──────────────────────────────────────────
@@ -1530,7 +1564,18 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (minute === null) return false;
       const k = `${Math.round(e * 10)},${Math.round(n * 10)}`;
       let tc = treeCatch.get(k);
-      if (tc === undefined) { tc = map.catchAt(e, n, null); treeCatch.set(k, tc); }
+      if (tc === undefined) {
+        tc = map.catchAt(e, n, null);
+        // T-4149 (the owner's 1871 walk, 2026-12-11: "Trees burn with their buildings"): a tree by a
+        // named structure the accounts time (burning_by: Field, Leiter's at eight, St. Paul's at ten
+        // to ten) burns with it, not by the map's hour for its ground.
+        let best = TREE_WITH_M;
+        for (const nb of named) {
+          const r = nb.rec, de = Math.max(0, Math.abs(e - r.e) - r.w / 2), dn = Math.max(0, Math.abs(n - r.n) - r.d / 2), d = Math.hypot(de, dn);
+          if (d <= best && r.tc !== null && Number.isFinite(r.tc)) { best = d; tc = r.tc; }
+        }
+        treeCatch.set(k, tc);
+      }
       return tc !== null && minute - tc >= TREE_BARE_MIN;
     },
     /**
@@ -1658,6 +1703,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       chimneys?.removeFromParent(); chimneys?.geometry.dispose(); chimneys?.material.dispose(); chimneys = null;
       goods?.dispose(); goods = null;
       collapse?.dispose(); collapse = null;
+      rubble?.dispose(); rubble = null;
       for (const rec of recs) rec.emit = null;
       build();
     },
@@ -1678,6 +1724,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       }
       if (camera) { draw(step, camera); placeChimneys(camera); }
       if (collapse) { collapse.setNight(night); collapse.update(step); }
+      if (rubble && camera) rubble.update(camera.getWorldPosition(eye));
     },
     /** Run the drawn fire on for `seconds` (the smoke and sparks fill in) without moving the fire time. */
     warm(seconds = 8, camera = null) {
@@ -1712,7 +1759,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       fx?.dispose(); plume?.dispose();
       sky?.geometry.dispose(); sky?.material.dispose();
       chimneys?.geometry.dispose(); chimneys?.material.dispose();
-      goods?.dispose(); collapse?.dispose();
+      goods?.dispose(); collapse?.dispose(); rubble?.dispose();
       group.removeFromParent(); lightRig.removeFromParent();
     },
   };
