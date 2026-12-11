@@ -344,8 +344,13 @@ async function run(o) {
             readings: anchorsChecked.anchors, planDigest: runRec.plan_digest, viewport: vp.name, harness: 'tools/smoke_interiors_1871.mjs' });
           fs.writeFileSync(path.join(o.out, `scores.blank.${vp.name}.json`), `${JSON.stringify(withFrames(sheet, row.frames, vp.name), null, 2)}\n`);
           // T-4097, after the frames (the fire chars the rooms): the street through the walls, and the fire arriving
-          const stand0 = runRec.stands.filter((r) => r.pose && !r.stand.missing)
-            .sort((p, q) => p.stand.floor_m - q.stand.floor_m)[0]?.pose ?? null;   // the lowest floor's
+          // the lowest floor's, the one farthest from the street door, clear of the leaf's sweep (the
+          // five-storey slice puts sales_from_door 1.25 m behind the door, where Interact will not shut it)
+          const placed = runRec.stands.filter((r) => r.pose && !r.stand.missing);
+          const lowest = Math.min(...placed.map((r) => r.stand.floor_m));
+          const fromDoor = (r) => (at.door ? Math.hypot(r.pose.e - at.door.at[0], r.pose.n - at.door.at[1]) : 0);
+          const stand0 = placed.filter((r) => r.stand.floor_m === lowest)
+            .sort((p, q) => fromDoor(q) - fromDoor(p))[0]?.pose ?? null;
           if (stand0 && at.door) Object.assign(runRec, await indoors(page, { id: b.id, door: at.door.id, pose: stand0 }));
         }
         runRec.problems = await page.evaluate(() => [...(window.__chicago4d.problems ?? [])].map(String));
