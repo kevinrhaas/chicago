@@ -245,7 +245,9 @@ html, body {
   padding: 13px 18px;
   font: inherit;
   font-weight: 600;
-  color: #17140c;
+  /* T-4008: the ink paired with the accent. The fixed near-black read 2.5:1 on the light
+     tones' deepened accents (TRY AGAIN on the welcome screen, which no machine rule restyles). */
+  color: var(--accent-ink, #17140c);
   background: var(--accent);
   border: 0;
   border-radius: 10px;
@@ -2742,7 +2744,9 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 #welcome-search, .jaunt-filters input, .jaunt-find-row input {
   box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; padding: 8px 12px 8px 33px;
   font: inherit; font-size: 16px; color: var(--ink); background: var(--panel-solid);
-  border: 1px solid var(--edge); border-radius: 999px;
+  /* T-4008: the field's edge at 3:1 (WCAG 1.4.11). Its fill is the panel's own, so the edge is
+     all that finds it, and this id rule outranks skins.css's --control-edge for every field. */
+  border: 1px solid var(--control-edge, var(--edge)); border-radius: 999px;
 }
 .welcome-kinds { display: flex; flex-shrink: 0; overflow-x: auto; gap: 5px; scrollbar-width: none; }
 .welcome-kinds button { min-height: 34px; padding: 0 9px; font-size: 12px; min-width: 40px; flex: none; border-radius: 999px; color: var(--ink-dim); background: none; }

@@ -1874,6 +1874,8 @@ export default {
  "Reading": "Leyendo",
  "software renderer": "renderizado por software",
  "shared memory": "memoria compartida",
+ "32-bit browser": "navegador de 32 bits",
+ "little browser memory": "poca memoria del navegador",
  "Full detail": "Detalle completo",
  "Balanced detail": "Detalle equilibrado",
  "Light detail": "Detalle ligero",

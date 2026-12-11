@@ -528,7 +528,8 @@ export function seatJointFloor(material) {
 export async function createBuildings({ registry, confidence, terrain, checkpoint = () => null,
   onProgress = () => {}, preserveMaterials = false, lowSpec = false, glass = DEFAULT_GLASS,
   spatialCells = null, collectViewBackings = false, shadowCasters = null,
-  colourTwins = false, coarseTwins = false, farColourTier = null, farColourMaxPixels = FAR_COLOUR_MAX_PIXELS }) {
+  colourTwins = false, coarseTwins = false, farColourTier = null, farColourMaxPixels = FAR_COLOUR_MAX_PIXELS,
+  releaseSource = null }) {
   const group = new THREE.Group();
   group.name = 'structures';
   const problems = [];
@@ -691,9 +692,30 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   const cutsCells = !!spatialCells || preserveMaterials;
   const coalesce = { on: cutsCells && COALESCE_ON, joined: 0 };
 
+  /**
+   * T-4132 (Bill Tyre's PC, 2026-12-10): `releaseSource(row)` lets go of a row's source
+   * geometry once every mesh it brings has been copied out (normalizeGeometry makes the
+   * batch's own arrays), so a memory-saving device never holds all of the town's source
+   * models beside those copies; 1904's ~200 MB of them was there at the top of its load.
+   * A GLB may stand for more than one row, so it goes with the last row that reads it.
+   */
+  const readersLeft = new Map();
+  if (releaseSource) {
+    for (const r of registry.values()) if (r.gltf) readersLeft.set(r.gltf, (readersLeft.get(r.gltf) ?? 0) + 1);
+  }
+  const doneWith = (record) => {
+    if (!releaseSource || !record?.gltf) return;
+    const left = (readersLeft.get(record.gltf) ?? 1) - 1;
+    readersLeft.set(record.gltf, left);
+    if (left > 0) return;
+    for (const r of registry.values()) if (r.gltf === record.gltf) releaseSource(r);
+  };
   let completed = 0;
+  let previous = null;
   onProgress(0, registry.size);
   for (const record of registry.values()) {
+    doneWith(previous);
+    previous = record;
     onProgress(completed++, registry.size);
     const pause = checkpoint(); if (pause) await pause;
     if (!record.gltf) continue;
@@ -940,6 +962,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       }
     }
   }
+  doneWith(previous);
   await Promise.all(partitions);
   for (const [, bucket] of groups) bucket.entries = bucket.entries.flat();
 
@@ -1358,7 +1381,14 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
     batch.userData.confidenceRanges = [];
     let backingPositionVersion, backingIndexVersion, backingConfidenceVersion;
 
+    // T-4132: on a memory-saving device each piece's own arrays are let go once the batch
+    // holds its copy (addGeometry copies), so they can be collected while the next pieces
+    // are laid in, not all at the end. A piece a far twin reads (`twinOf`) is kept.
+    const twinRead = lowSpec ? new Set(bucket.entries.filter((e) => e.twinOf).map((e) => e.twinOf)) : null;
+    let laid = null;
     for (const entry of bucket.entries) {
+      if (laid && !twinRead.has(laid)) laid.geo = null;
+      laid = lowSpec ? entry : null;
       const { record, geo, base, factors, occludesView, bodyRole, planar } = entry;
       const pause = checkpoint(); if (pause) await pause;
       compactGeometry(geo, plan);

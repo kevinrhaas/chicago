@@ -687,25 +687,33 @@ async function sliceBatchBounds(batch, wait) {
  * cache). Idempotent: a row already released is passed over.
  */
 export function releaseSources(registry) {
-  for (const row of registry.values()) {
-    if (!row.gltf || row.sourceReleased) continue;
-    const buffers = new Set();
-    row.gltf.scene?.traverse((o) => {
-      const geo = o.geometry;
-      if (!geo) return;
-      for (const attr of [...Object.values(geo.attributes), geo.index]) {
-        const array = attr?.isInterleavedBufferAttribute ? attr.data.array : attr?.array;
-        if (array?.buffer) buffers.add(array.buffer);
-      }
-      for (const name of Object.keys(geo.attributes)) geo.deleteAttribute(name);
-      geo.setIndex(null);
-      geo.dispose();
-    });
-    collapseScene(row);
-    row.sourceReleased = true;
-    census.sources += 1;
-    for (const buffer of buffers) census.sourceBytes += buffer.byteLength;
-  }
+  for (const row of registry.values()) releaseSourceRow(row);
+}
+
+/**
+ * One registry row's source geometry let go (releaseSources, one row). T-4132: the
+ * buildings' build calls it as it finishes with each GLB, on a memory-saving device, so the
+ * 1904 load never holds every source model beside its batches' copies. A GLB shared by
+ * several rows must be let go only after the last of them is built (buildings.js counts).
+ */
+export function releaseSourceRow(row) {
+  if (!row?.gltf || row.sourceReleased) return;
+  const buffers = new Set();
+  row.gltf.scene?.traverse((o) => {
+    const geo = o.geometry;
+    if (!geo) return;
+    for (const attr of [...Object.values(geo.attributes), geo.index]) {
+      const array = attr?.isInterleavedBufferAttribute ? attr.data.array : attr?.array;
+      if (array?.buffer) buffers.add(array.buffer);
+    }
+    for (const name of Object.keys(geo.attributes)) geo.deleteAttribute(name);
+    geo.setIndex(null);
+    geo.dispose();
+  });
+  collapseScene(row);
+  row.sourceReleased = true;
+  census.sources += 1;
+  for (const buffer of buffers) census.sourceBytes += buffer.byteLength;
 }
 
 /**
