@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3721, ts: '2026-12-11T16:11:38.928Z', date: 'Dec 11, 2026, 10:11 AM CT', title: 'The Great Fire draws far landmarks lighter at Light detail', kind: 'improvement',
+    items: [
+      'At Light detail, landmarks two kilometres away and more draw from a simpler shape that looks the same, keeping busy downtown views within budget.',
+    ] },
   { v: 3720, ts: '2026-12-11T13:51:42.637Z', date: 'Dec 11, 2026, 7:51 AM CT', title: 'The brick stable behind 2126 Prairie, with the step in its alley wall', kind: 'feature',
     items: [
       'Behind 2126 Prairie, a two-storey brick stable now stands as the 1911 map draws it, its alley wall stepping out to the alley at its south end.',

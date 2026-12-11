@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "aic_1898_plate",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
+ "glb_sha256": "c268039939f07b61f1665e15e5b9104be9ca610770a170ae5222766e01a9b866",
  "camera_sha256": "b34ab259665b438f92d8abc99bb59c22bfea0ae1ab0faa07aaa9dcc56327d300",
  "photo_sha256": "28e0229cae9352ee7e23f516e06c9e5c3328860341e878faa67c3d5c4f142d6a",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/aic_1898_plate-side-by-side.jpg",
@@ -65,9 +65,9 @@
    "status": "not shown"
   },
   {
-   "what": "the round tower's upper storey (found in T-3801): the plate draws engaged colonnettes and string courses round the drum under its corbels; the build's drum is plain brick between its lights",
-   "status": "open"
+   "what": "the round tower's upper storey (found in T-3801): the plate draws engaged colonnettes and string courses round the drum under its corbels. Now built (K08's drum dress, T-3801): four engaged stone colonnettes 0.16 m square at bearings -33, 24, 56 and 88 degrees (the pair at 24 and 56 flanking the upper light), each standing 0.18 m before the drum from 0.75 m under the wall head up to the corbel row's foot, under a capital and over a 0.3 m pendant, on a stone string course 0.14 m high round the drum 0.75 m under the wall head; the picture's upper course is the frieze's foot at the wall head, within about 0.2 m. On the plate the three shafts toward the camera print at about x 659, 710 and 752 px against the plate's 637, 687 and 752, the drum itself about 15-25 px east on this camera (its recorded offset), so each within about 10 px of its place on the drum",
+   "status": "fixed"
   }
  ],
- "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }
