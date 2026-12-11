@@ -323,5 +323,8 @@
   ],
   "research_note": "CHICAGO HOSPITAL FOR WOMEN AND CHILDREN, NORTH STATE STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Dr. Mary H. Thompson's hospital and dispensary. No. 402 North State Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539); the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'Dearborn Avenue' (p. 33). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/womens_childrens_hospital_1871__hospital_1871.light.glb"
+  }
 }

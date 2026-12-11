@@ -329,5 +329,8 @@
   ],
   "research_note": "BRICK BLOCK EAST OF FIELD, LEITER & CO., built by T-3924 for the 1871 scene: the next front east of Field, Leiter & Co. on the north side of Washington Street between State and Wabash, a brick block of three storeys much lower than the store, drawn at the right edge of Andreas's engraving of the store (vol. 2, p. 563) and seen beyond the telegraph poles in the C. R. Clark album's photograph of it (the Newberry). Its name and occupants are not tied: the directory's numbers on this face are spread evenly in data/context/1871/directory_fronts.json, which does not reach a firm to this lot.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/washington_street_block_east_of_field_leiter_1871__block_1868_1871.light.glb"
+  }
 }

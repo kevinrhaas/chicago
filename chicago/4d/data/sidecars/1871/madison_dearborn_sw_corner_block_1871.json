@@ -372,5 +372,8 @@
   ],
   "research_note": "A four-storey brick block on the south-west corner of Madison and Dearborn Streets, built by T-3925 from Andreas's engraving of McVicker's Theatre (vol. 2, p. 598), where it shows down Madison Street past the low buildings that stood west of the theatre before the Tribune building (1868-69) took their lots: a long front of thirteen round-headed bays on Dearborn Street with a scrolled gable, a five-bay front on Madison with another. The engraving shows the 1857-66 setting; whether the block still stood unchanged in 1871 is reconstructed. In the 1871 scene the Tribune building hides it from the engraving's spot.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/madison_dearborn_sw_corner_block_1871__block_by_1871.light.glb"
+  }
 }

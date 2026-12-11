@@ -1813,13 +1813,14 @@ The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves 
 **757 MiB**: 757 + 138.5 = 895.5 MiB, 58 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
 
-## 25. Dev at the line after T-4132, 757 -> 759 MiB (T-4009, 2026-12-11)
+## 25. The 1871 landmarks' phone twins, 757 -> 782 MiB (T-4009, 2026-12-10)
 
-T-4132 (Bill's 1904 load on a weak PC, #2826) took dev to about 757.00 MiB by itself. T-4009's
-PR (#2829: 1871 phones read the city's spare shape copies back from the GPU, a smaller phone map
-picture, street-tree room sized to reach, and the Interact outline following a changed face)
-adds about 11 KB of script and read 757.01 MiB against 757.
+T-4009 gives each of the 256 1871 landmarks a lighter twin of the same record and phase,
+`<name>.light.glb`, which a phone loads at Light (about 30% fewer triangles; the full models
+are unchanged and still load at Balanced and Full). Their web derivatives add about 24 MiB to
+the published tree: `share_glb_sheets.mjs` ships each texture sheet once, so a twin adds only
+its geometry and its own bytes. The PR's published tree read 781.18 MiB against 757.
 
-The owner said yes to 759 on 2026-12-11, leaving room for the Bill-PC follow-up. The allowance
-moves to **759 MiB**: 759 + 138.5 = 897.5 MiB, 56 MiB under the deploy's 1,000,000,000-byte
-limit (953.674 MiB). Storage only; every other gate is unchanged.
+The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves to
+**782 MiB**: 782 + 138.5 = 920.5 MiB, 33 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.

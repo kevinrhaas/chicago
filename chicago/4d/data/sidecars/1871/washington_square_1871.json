@@ -384,5 +384,8 @@
   ],
   "research_note": "WASHINGTON SQUARE, built by T-3689 for the 1871 scene: the open square on the North Side between Clark and Dearborn Streets, south of Mahlon D. Ogden's house. 'Washington Square had been filled with fugitives earlier in the night, but they had been compelled to flee, leaving their household goods scattered on the ground. These light goods quickly vanished in the flames'; 'the open square immediately south of it' is one reason Andreas gives that the Ogden house was ordinarily beyond danger (Andreas vol. 2, p. 759). The square is laid on today's Washington Square Park, between Clark, Dearborn and Walton Streets; its fence is reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/washington_square_1871__square_1860_1871.light.glb"
+  }
 }

@@ -361,5 +361,8 @@
   ],
   "research_note": "ST. PAUL'S PARISH SCHOOL, built by T-3831 for the 1871 scene: 'the parish school $5,000' (Andreas vol. 2, p. 406), 'St. Paul's Parish School, $5,000' among the fire's Catholic losses (Sheahan and Upton), kept by the Sisters of Loretto at Clinton Street corner Mather from 1868 to 1871. Where it stood on the parish's ground and how it looked are not recorded: it is set on Clinton Street north of the priest's house and drawn as a two-storey frame school. T-3953 (2026-12-01) looked again for a picture of it and found none: the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_pauls_school_1871__school_1868_1871.light.glb"
+  }
 }

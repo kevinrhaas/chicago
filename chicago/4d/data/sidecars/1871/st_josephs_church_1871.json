@@ -759,5 +759,8 @@
   ],
   "research_note": "ST. JOSEPH'S CHURCH, built by T-4005 for the 1871 scene from the plate of its ruin in Andreas vol. 2, p. 406. Andreas: during the pastorate of Rev. Louis M. Fink 'a church-building was erected on the northeast corner of Chicago Avenue and Cass Street. It was commenced in 1862, and so far completed as to be used for public worship in the latter part of that year. On the 2d of November, during religious services, the gallery gave way' and its people fell to the floor below, injuring many but killing none. 'The building, when completed, would seat one thousand people, and cost $60,000. It was dedicated March 19, 1865.' Under Rev. Leander Schnerr 'the great fire destroyed the church, inflicting a loss on the parish of about $100,000.' The 1871 directory lists St. Joseph's (German), Cass corner Chicago av., with four Benedictine priests, and the Convent of the Benedictine Fathers at the same corner, whose house the plate shows against the church's front. It replaces the massing block data/landmarks/research.json held at this corner (st_josephs_chicago_cass_1871).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_josephs_church_1871__church_1865_1871.light.glb"
+  }
 }

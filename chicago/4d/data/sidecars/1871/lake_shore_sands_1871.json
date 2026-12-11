@@ -378,5 +378,8 @@
   ],
   "research_note": "THE LAKE SHORE SANDS by the old City Cemetery and Lincoln Park, built by T-3689 for the 1871 scene: the open shore where the people of the North Side fled from the fire on Monday 9 October 1871. Refugees were 'at Lincoln Park and the old cemetery to the south of it, and along the Lake-shore Drive' (Colbert and Chamberlin, p. 265); 'along the beach were judges, merchants, doctors, workingmen, women and children' (Sheahan and Upton, pp. 113-114). The strip follows the 1871 plan's shore line (Mitchell's 1870 map) along the cemetery; how wide the sand ran is reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/lake_shore_sands_1871__shore_1860_1871.light.glb"
+  }
 }

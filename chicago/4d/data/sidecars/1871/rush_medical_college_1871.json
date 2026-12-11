@@ -709,5 +709,8 @@
   ],
   "research_note": "RUSH MEDICAL COLLEGE, rebuilt by T-3888 from Andreas's engraving 'Rush Medical College' (vol. 2, p. 521) on Kevin's 2026-11-29 ruling that the 1871 landmarks read as photographic matches. Andreas: the new edifice was 'sixty feet on Dearborn Street, by seventy-two feet on Indiana Street', with two lecture rooms of 625 seats each. The engraving shows a brick building of four storeys over a raised basement, round-headed windows, the tall windows of the lecture rooms, a bracketed cornice, square brick pinnacles at the corners and a gable over the Indiana Street face with the college's name over its door. The corner (north-east of the crossing) is the earlier massing's choice, kept; the storey heights are scaled to the engraving. T-3953 (2026-12-01): the engraving's camera was solved (data/reference_views/rush_medical_college_1871/) and the building matched to it: the cornice is level all round at about 19.7 m, with a pediment over the middle of each front and the roof flat behind; the gable to Indiana Street the earlier massing drew is not in the engraving.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/rush_medical_college_1871__college_1867_1871.light.glb"
+  }
 }

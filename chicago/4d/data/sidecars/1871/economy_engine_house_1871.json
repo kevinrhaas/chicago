@@ -344,5 +344,8 @@
   ],
   "research_note": "ECONOMY ENGINE HOUSE, TWENTY-SECOND STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Economy steam fire engine No. 8 (Thomas Barry, foreman). No. 284 Twenty-second Street. Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99): 'Economy' organised 1861 at No. 265 Eighteenth Street. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/economy_engine_house_1871__engine_house_1871.light.glb"
+  }
 }

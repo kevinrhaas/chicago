@@ -390,5 +390,8 @@
   ],
   "research_note": "THE BLOCK AT 51 TO 55 DEARBORN STREET, built by T-3927 for the 1871 scene: the ornate pale stone front with the heavy bracketed cornice and balustrade that Carbutt's stereograph of the Tremont House shows as the second front south of the hotel on the east side of Dearborn Street. By the directory's numbering it stands at Nos. 51 to 55, where Edwards' 1871 directory puts the bankers A. C. & O. F. Badger, the Commercial National Bank, the general offices of the Chicago & Alton Railroad, a railroad ticket office and Blaney Hall, where lodges met.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/dearborn_51_55_block_1871__block_1866_1871.light.glb"
+  }
 }

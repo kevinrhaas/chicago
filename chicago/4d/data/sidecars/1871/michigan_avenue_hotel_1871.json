@@ -320,5 +320,8 @@
   ],
   "research_note": "THE MICHIGAN AVENUE HOTEL, built by T-3886 from Davis's bird's-eye view (key no. 23): opened in September 1870 on the south-west corner of Michigan Avenue and Congress Street (Andreas vol. 2, p. 509). It stood through the fire: 'the south side of Congress was saved, the Michigan Avenue Hotel standing upon the corner like the huge battlement of a fortress' (Andreas vol. 2, p. 740, quoting the Evening Post). No picture of it was read; its size and form are this project's. T-3953 (2026-12-01) looked again for a picture of it and found none of the building itself (the Clark album's 'From Michigan Ave. Hotel North' prints were taken from its roof and show the burnt district, not the hotel): the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/michigan_avenue_hotel_1871__hotel_1870_1871.light.glb"
+  }
 }

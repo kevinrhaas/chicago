@@ -671,5 +671,8 @@
   ],
   "research_note": "THE ILLINOIS CENTRAL ROUND HOUSE, built by T-3955 for the 1871 scene to the plate 'Illinois Central Round House' in Jevne & Almini's Chicago Illustrated (1866-1867, page 144 of the Commons scan). Sheahan's letterpress (page 145): 'This view is taken from a point south of the Round House and shops of the Illinois Central Railroad, looking north. The buildings are about a mile and a quarter from the great Central Depot ... When erected, they were far beyond the inhabited part of the city, but are now three miles within its improved limits. The breakwater ... is extended continuously from the depot to this point, and for miles further south.' Mitchell's 1870 map draws one round house (a circle) and two long shops on made ground east of the Illinois Central's tracks near Fourteenth Street; the 1871 directory's fire-alarm list has box 31 on 'Indiana avenue, near Ill. C. R. R. roundhouse'. The plate shows, left of this domed house, a second curved building with an arcade of arches and smoke jacks, and a tall stack to its right; neither is built here.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/ic_round_house_1871__round_house_1866_1871.light.glb"
+  }
 }
