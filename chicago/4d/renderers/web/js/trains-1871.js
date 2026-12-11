@@ -68,6 +68,8 @@ export const SMOKE_M = Object.freeze({ full: 700, balanced: 450, light: 260 });
 export const LETTER_M = Object.freeze({ full: 240, balanced: 170, light: 110 });
 /** Past this a train may appear or be drawn away even inside the frustum (smaller than a pixel or two in the haze). */
 export const VANISH_M = 2600;
+/** T-4141: half a car's width (m), with its steps and eaves: the body people keep off (trainAt), as the walker's discs (bodiesNear, 1.42 m). */
+export const CAR_HALF_W = 1.45;
 const STEP_M = 4;
 const DAY = 86400;
 
@@ -1005,6 +1007,26 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     return out;
   }
 
+  /**
+   * T-4141 (the owner's walkthrough, 2026-12-11: "the moving freight car passes through him"): whether
+   * (e, n) is within `pad` m of a train on its trip (a car's body, CAR_HALF_W either side of its line,
+   * its length end to end), this frame. The people keep off it (humans.js keepOff, crowd.js solid):
+   * one about to step into a car waits; one already in its way walks on out of it.
+   */
+  function trainAt(e, n, pad = 0.4) {
+    if (hide || !movingCars.length) return false;
+    const w = CAR_HALF_W + pad;
+    for (const c of movingCars) {
+      const reach = c.length / 2 + w;
+      const de = e - c.e, dn = n - c.n;
+      if (de > reach || de < -reach || dn > reach || dn < -reach) continue;
+      const ue = Math.sin(c.yaw), un = -Math.cos(c.yaw);
+      const along = de * ue + dn * un, across = de * un - dn * ue;
+      if (Math.abs(along) < c.length / 2 + pad && Math.abs(across) < w) return true;
+    }
+    return false;
+  }
+
   /** T-3945 ride: a trip as the ride reads it, or null when it is not on the scene. */
   function tripInfo(id) {
     const x = tripById.get(id);
@@ -1037,7 +1059,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
 
   return {
-    group, doc, update, bodiesNear,
+    group, doc, update, bodiesNear, trainAt,
     /** T-4121: what is heard of the engines from (x, y, z), city-audio.js's `engines`: the beats, cock jets and
      *  whistles of the last moments, each once by id ({ id, kind, x, y, z, work, d, ageMs }), and the standing
      *  engines whose safety valves are lifting now ({ x, y, z, d }). Nothing while the trains are hidden. */

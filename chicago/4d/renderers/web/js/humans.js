@@ -90,6 +90,18 @@ const fightMotions = () => fightModule;
 export function useFightMotions(motions) { fightModule = motions ?? null; }
 
 /** § 8: the LODs each scene-detail tier may draw. `light` stays the floor. */
+/**
+ * T-4141 (the owner's walkthrough, 2026-12-11: a walker in a moving freight car's way, "the moving
+ * freight car passes through him"): where a moving thing's body is this frame, `(e, n) => boolean`
+ * (trains-1871.js trainAt), or null. A walker whose next step goes into one waits where they are
+ * until it has gone by; one already in it walks on out of it. Set by the layer (`setKeepOff`).
+ */
+let keepOff = null;
+/** T-4141: set what the walkers keep off (`(e, n) => boolean`), or null for nothing. */
+export function setHumanKeepOff(fn) { keepOff = typeof fn === 'function' ? fn : null; return !!keepOff; }
+/** T-4141: how far ahead of a walker (m) a step is looked at for a train going by. */
+export const KEEP_OFF_AHEAD_M = 0.6;
+
 export const HUMAN_TIERS = Object.freeze({ full: [0, 1, 2, 3], balanced: [1, 2, 3], light: [2, 3] });
 
 /** Camera distance, metres, at which each LOD gives way to the next one down. */
@@ -2219,6 +2231,7 @@ export class HumanActor {
     this.pathV = speed;
     const a0 = p.pts[p.leg], b0 = p.pts[p.leg + 1];
     const off = turnToward(pathBearing(p, this.e, this.n));
+    const was = keepOff ? { leg: p.leg, t: p.t, e: this.e, n: this.n, y: this.standY } : null;
     // A figure facing well away from its way turns before it walks on.
     let left = speed * dt * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
     while (left > 0 && p.leg < p.pts.length - 1) {
@@ -2233,6 +2246,14 @@ export class HumanActor {
     this.e = a.e + (b.e - a.e) * p.t;
     this.n = a.n + (b.n - a.n) * p.t;
     this.standY = a.y !== null && b.y !== null ? a.y + (b.y - a.y) * p.t : null;
+    // T-4141: a step into a train going by is not taken: they wait for it where they stand.
+    if (was && (this.e !== was.e || this.n !== was.n)) {
+      let into = false;
+      const de = this.e - was.e, dn = this.n - was.n, L = Math.hypot(de, dn) || 1;
+      try { into = !!keepOff(this.e + (de / L) * KEEP_OFF_AHEAD_M, this.n + (dn / L) * KEEP_OFF_AHEAD_M) && !keepOff(was.e, was.n); } catch { into = false; }
+      if (into) { p.leg = was.leg; p.t = was.t; this.e = was.e; this.n = was.n; this.standY = was.y; this.pathV = 0; this.waitingFor = 'train'; this.place(); return; }
+      this.waitingFor = null;
+    }
     if (p.leg >= p.pts.length - 1) {
       p.arrived = true;
       this.pathV = 0;
@@ -2538,6 +2559,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
      * standing discs `{ e, n, r, id }` in local ENU. Only the layer's own, on foot or seated:
      * a driver on his box goes with his vehicle. `reach` is a box half-width, metres.
      */
+    /** T-4141: what the walkers keep off, `(e, n) => boolean` (a train going by), or null. */
+    setKeepOff(fn) { return setHumanKeepOff(fn); },
+
     bodiesNear(e, n, reach = 2.5, y0 = -Infinity, y1 = Infinity) {
       const out = [];
       if (!shown || disposed) return out;
