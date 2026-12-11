@@ -41,6 +41,7 @@
 
 import * as THREE from 'three';
 import { patchLeafLight } from './leaf-light.js';
+import { patchLeafSoft } from './leaf-soft.js';
 import { buildTreeTemplate, archFor, mulberry32 } from './tree-model.js';
 import { loadCompressed, countSheet } from './ktx2.js';
 import { instanceDraws, patchInstancedDraws, extraSlots } from './batch-instance.js';
@@ -704,6 +705,7 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   leafMat.userData.treeLeafFlutter = leafFlutter;
   patchWind(leafMat, uWind, { leaves: leafFlutter });
   patchLeafLight(leafMat, { lowSpec });
+  patchLeafSoft(leafMat, { lowSpec });   // T-4147: no edge-on streaks, soft leaf rims
   if (fade) { patchFade(woodMat); patchFade(leafMat); }
   confidence?.patch(woodMat);
   confidence?.patch(leafMat);

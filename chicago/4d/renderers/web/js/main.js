@@ -3022,6 +3022,23 @@ async function boot() {
       }
     } catch (error) { problems.push(`tunnels: ${error.message}`); }
   }
+  // T-4147: the Lake Park lagoon's own water (lagoon-1871.js): murk, a wind ripple and a shore
+  // that wanders, chained onto the town's water sheet inside the plan's lagoon. Not awaited: the
+  // plan is read after the town is up, and the sheet recompiles once when it arrives.
+  api.lagoon1871 = null;
+  if (String(YEAR) === '1871' && terrain.water) {
+    void (async () => {
+      try {
+        const plan = await (await fetch(new URL('context/1871/plan.json', bases.dataBase))).json();
+        const lagoon = (plan.water_polygons ?? []).find((w) => w.id === 'lake_park_lagoon');
+        if (!lagoon) return;
+        const { createLagoon1871 } = await import('./lagoon-1871.js');
+        api.lagoon1871 = createLagoon1871({ water: terrain.water, ring: lagoon.polygon, three: THREE,
+          heightAt: (e, n) => terrain.surfaceHeight(e, n), waterY: lagoon.water_level_m ?? 0,
+          filledNorthOf: lagoon.filled_north_of_n_m ?? null });
+      } catch (error) { problems.push(`lagoon: ${error.message}`); }
+    })();
+  }
   // T-4068: the door transition from street to room, behind `?interiors=1` on the 1871 town until
   // the interiors are signed off (T-4075): a door within 40 m is prepared on a worker, its stoop is
   // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
@@ -4991,8 +5008,19 @@ async function boot() {
     if (daysScene === '1871' && inside) {
       const { placeTown1871, roadHeightOf } = await import('./town-1871.js');
       const roadHeight = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
+      // T-4152 (Kevin, 2026-12-11, a horse car over the Clark Street bridge): and on a river
+      // bridge its deck (walk_decks 'bridge', 4 cm over the street), where no road ribbon runs:
+      // the horse cars and their rails sat at the street's height under the planks there.
+      const bridgeDecks1871 = (api.contextCity?.decks ?? []).filter((d) => d?.kind === 'bridge' && Array.isArray(d.pts) && Number.isFinite(d.y))
+        .map((d) => { const es = d.pts.map((p) => p[0]), ns = d.pts.map((p) => p[1]);
+          return { pts: d.pts, y: d.y, e0: Math.min(...es), e1: Math.max(...es), n0: Math.min(...ns), n1: Math.max(...ns) }; });
+      const bridgeHeight1871 = (e, n) => {
+        for (const d of bridgeDecks1871) if (e >= d.e0 && e <= d.e1 && n >= d.n0 && n <= d.n1 && insideDeck(e, n, d.pts)) return d.y;
+        return null;
+      };
+      api.bridgeHeight1871 = bridgeHeight1871;
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
-      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
+      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? bridgeHeight1871(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
       // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
       // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).
@@ -11424,6 +11452,8 @@ async function boot() {
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
+    // T-4147: the lagoon's ripple moves.
+    api.lagoon1871?.update(visualDt);
     // T-4068: the doors round the visitor prepared, and the crossing's ease (behind ?interiors=1).
     api.interiorEntry?.update(visualDt);
     if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
