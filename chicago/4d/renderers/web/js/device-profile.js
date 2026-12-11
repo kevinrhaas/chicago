@@ -48,6 +48,8 @@
  * and pays no benchmark. `?device=weak` is the visitor's way down.
  */
 
+import { readBitness, heapLimitMB, shortOfRoom } from './browser-room.js';
+
 /** The classes, weakest first. */
 export const DEVICE_CLASSES = Object.freeze(['weak', 'standard', 'strong']);
 
@@ -179,6 +181,11 @@ export function classify(signals, bench, { forced = null, stepDown = 0, touch = 
     cls = 'weak';
     why = `a Chromebook: graphics sharing the system's memory (${shortGpu(signals.renderer)}`
       + `${signals.memoryGB ? `, ${signals.memoryGB} GB` : ''})`;
+  } else if (!touch && shortOfRoom(signals)) {
+    // T-4132 (Bill Tyre's PC): a computer whose browser gives a page little room (the 32-bit
+    // edition, a small script allowance) takes the memory diet whatever its graphics.
+    cls = 'weak';
+    why = shortOfRoom(signals);
   } else if (!touch && sharesSystemMemory(signals.renderer)) {
     // T-3537: a phone keeps Light whatever its class, so only a computer is moved.
     cls = 'weak';
@@ -528,6 +535,9 @@ export async function profileDevice({
       memoryGB: Number(nav?.deviceMemory) || null,
       // T-3552: an automated browser (Playwright, WebDriver) says so; a visitor's does not.
       automated: nav ? !!nav.webdriver : null,
+      // T-4132: how much room the browser gives a page (browser-room.js).
+      heapLimitMB: heapLimitMB(win),
+      bitness: (await readBitness(nav)).bitness,
       screen: win?.screen ? [win.screen.width, win.screen.height] : null,
       dpr: Number(win?.devicePixelRatio) || 1,
     };

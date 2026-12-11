@@ -35,6 +35,8 @@ let loader = null;
 let dropTopMip = false;
 let rendererRef = null;
 let glbLoader = null;
+/** T-4132: transcoder threads asked for by initKTX2 (null = three's own default, 4). */
+let workerLimit = null;
 const lightGlbVariants = new WeakMap();
 const pendingAliasTextures = new WeakMap();
 /** What the boot found, for `__chicago4d.ktx2` and the memory meter's report. */
@@ -62,13 +64,18 @@ function anyTarget(cfg) {
  * Called once from main.js with the live renderer. `textures` is the device profile's
  * texture tier; `disabled` is the `?ktx2=0` kill switch.
  */
-export function initKTX2(renderer, { textures = 'full', disabled = false } = {}) {
+export function initKTX2(renderer, { textures = 'full', disabled = false, workers = null } = {}) {
   dropTopMip = textures === 'light';
+  // T-4132: transcoder threads, each a script engine and a WebAssembly heap of its own in
+  // the tab. three's default is 4; a memory-saving device (main.js `lowMem`) asks for fewer.
+  workerLimit = Number.isFinite(workers) && workers >= 1 ? Math.floor(workers) : null;
+  ktx2State.workers = workerLimit ?? 4;
   ktx2State.dropTopMip = dropTopMip;
   rendererRef = renderer;
   if (disabled) { ktx2State.reason = 'off (?ktx2=0)'; return null; }
   try {
     const l = new KTX2Loader();
+    if (workerLimit) l.setWorkerLimit(workerLimit);
     l.detectSupport(renderer);
     const cfg = l.workerConfig;
     ktx2State.formats = Object.keys(cfg || {}).filter((k) => cfg[k]).map((k) => k.replace('Supported', ''));
@@ -167,6 +174,7 @@ function rgbaGlbLoader() {
   if (glbLoader || !rendererRef) return glbLoader;
   try {
     const l = new KTX2Loader();
+    if (workerLimit) l.setWorkerLimit(workerLimit);
     l.detectSupport(rendererRef);
     // No block format: the transcoder falls through to RGBA32 for every texture.
     for (const k of Object.keys(l.workerConfig || {})) l.workerConfig[k] = false;

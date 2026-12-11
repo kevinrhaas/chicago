@@ -18,6 +18,7 @@
  * more than the town draws.
  */
 import { scoreProfile, sharesSystemMemory, shortGpu } from './device-profile.js';
+import { shortOfRoom } from './browser-room.js';
 import { t } from './strings/index.js';
 import './strings/arrival.js';
 
@@ -46,6 +47,9 @@ export function arrivalDeviceStatus({ profile, detail, sharpness, lowMemory = fa
     chromebook ? t('arrival.device.chromebook') : null,
     gpu === 'GPU not reported' ? null : gpu,
     chromebook || (!touch && sharesSystemMemory(s.renderer)) ? t('arrival.device.shared') : null,
+    // T-4132: a computer's browser short of room says so (browser-room.js): Bill Tyre's PC.
+    touch ? null : String(s.bitness) === '32' ? t('arrival.device.bits32')
+      : shortOfRoom(s) ? t('arrival.device.roomShort') : null,
     s.memoryGB ? t('arrival.device.memory', { gb: s.memoryGB >= 8 ? '8+' : String(s.memoryGB) }) : null,
     s.cores ? t('arrival.device.cores', { n: s.cores }) : null,
   ].filter(Boolean);

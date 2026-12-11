@@ -916,6 +916,19 @@ function paintSign(ctx, s, x, y, w, h) {
  * a page (one draw a cell); the density is scaled down until all fit the tier.
  * Writes each sign's `uv` [u0, vTop, u1, vBottom] and `page`.
  */
+/** Give the page back to the frame every PAINT_SLICE_MS of painting. T-3728 (low-end PC run on
+ * dev, 2026-12-10): the near atlas painted its boards in one block, and T-4120's weathering made
+ * that block a 5 s freeze in the 1871 load on a UHD 630 PC; a phone paints a thousand and more. */
+const PAINT_SLICE_MS = 40;
+function paintSlice() {
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < PAINT_SLICE_MS) return;
+    await new Promise((r) => setTimeout(r, 0));
+    since = performance.now();
+  };
+}
+
 export async function paintSigns(plans, cellOf, detail, problems = []) {
   const tier = TIER[detail] ?? TIER.full;
   await loadFonts(problems);
@@ -944,7 +957,9 @@ export async function paintSigns(plans, cellOf, detail, problems = []) {
     pages.push(canvas);
   }
   const ctxs = pages.map(c => c.getContext('2d'));
+  const slice = paintSlice();
   for (const it of placed.items) {
+    await slice();
     paintSign(ctxs[it.page], it.s, it.x, it.y, it.w, it.h);
     // Inset half a texel so mips never bleed a neighbour in.
     it.s.page = it.page; it.s.texW = it.w; it.s.texH = it.h;
@@ -1091,13 +1106,12 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
     ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
     awnings.push([(x + 2) / tier.w, 1 - (y + 2) / tier.h, (x + w - 2) / tier.w, 1 - (y + h - 2) / tier.h]);
   });
-  let n = 0;
+  const slice = paintSlice();
   for (const it of placed.items) {
+    await slice();
     paintSign(ctx, it.s, it.x, it.y, it.w, it.h);
     it.s.page = 0; it.s.texW = it.w; it.s.texH = it.h;
     it.s.uv = [(it.x + 0.5) / tier.w, 1 - (it.y + 0.5) / tier.h, (it.x + it.w - 0.5) / tier.w, 1 - (it.y + it.h - 0.5) / tier.h];
-    // Give the page back to the frame now and then: a phone paints a thousand and more boards.
-    if (++n % 250 === 0) await new Promise((r) => setTimeout(r, 0));
   }
   const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;

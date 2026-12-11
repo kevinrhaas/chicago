@@ -148,6 +148,23 @@ check('T-3537: an integrated GPU on a computer is weak whatever its benchmark; a
   assert.ok(score < 40 && ['poor', 'low'].includes(grade.id), `the meter no longer promises Good: ${score} ${grade.id}`);
   assert.equal(dp.shortGpu(IGPUS[0]), 'Intel(R) UHD Graphics 630');
 });
+check("T-4132: a computer whose browser gives a page little room is weak whatever its graphics; a phone is not moved", () => {
+  const room = { ...GPU, renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0)', cores: 12, memoryGB: 8 };
+  const fast = { fill: 9, verts: 0.9 }; // above the ceiling: strong on the benchmark alone
+  assert.equal(dp.classify({ ...room, heapLimitMB: 4192, bitness: '64' }, fast).cls, 'strong');
+  // Bill Tyre's Chrome, 2026-12-10: 1,120 MB for scripts.
+  const bill = dp.classify({ ...room, heapLimitMB: 1120 }, fast);
+  assert.equal(bill.cls, 'weak');
+  assert.match(bill.why, /gives a page's scripts 1120 MB/);
+  const bits32 = dp.classify({ ...room, heapLimitMB: 1120, bitness: '32' }, fast);
+  assert.equal(bits32.cls, 'weak');
+  assert.match(bits32.why, /a 32-bit browser/);
+  assert.equal(dp.classify({ ...room, heapLimitMB: 1120 }, fast, { touch: true }).cls, 'strong', 'a phone is judged as a phone');
+  assert.equal(dp.classify({ ...room, heapLimitMB: 1120 }, fast, { forced: 'standard' }).cls, 'standard', '?device= still forces');
+  assert.equal(dp.classify({ ...room, heapLimitMB: null, bitness: '' }, fast).cls, 'strong', 'a browser that says nothing is not moved');
+  assert.equal(dp.decide('weak').lowMemory, true, 'and so takes the memory diet');
+});
+
 check('T-3537: a weak computer boots Balanced, blurrier, with the phone memory diet; a standard one keeps Full without it', () => {
   const weak = dp.decide('weak', { touch: false, cores: 12 });
   assert.equal(weak.detail, 'balanced', 'people, horses and carriages stay (owner, 2026-11-10)');
