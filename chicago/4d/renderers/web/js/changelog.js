@@ -1,4 +1,32 @@
 export const CHANGELOG = [ // newest first
+  { v: 3702, ts: '2026-12-10T23:58:43.184Z', date: 'Dec 10, 2026, 5:58 PM CT', title: '1871 shop boards read cleanly under one-storey cornices', kind: 'fix',
+    items: [
+      'A one-storey shop\'s name board now hangs clear of the cornice brackets, as at S. D. Haskell & Co., 23 and 25 Randolph.',
+      'Pier boards by the doors keep whole words (DRY GOODS), and back-to-front directory headings read naturally.',
+      'Names in the inlined Tuscan letters are no longer struck through.',
+    ] },
+  { v: 3701, ts: '2026-12-10T23:13:57.886Z', date: 'Dec 10, 2026, 5:13 PM CT', title: 'Nothing you can see: the full smoke runs again', kind: 'fix',
+    items: [
+      'The full smoke\'s first check had stopped on the people\'s frame-pixel setting; it passes again.',
+      'The everyday gate now catches that kind of break before a change lands.',
+    ] },
+  { v: 3700, ts: '2026-12-10T23:13:57.886Z', date: 'Dec 10, 2026, 5:13 PM CT', title: 'No more flicker along the foot of 1871 brick walls', kind: 'fix',
+    items: [
+      'Brick side walls near the walks no longer flicker against the stone base course as you walk past (Wabash between Washington and Randolph, and every block like it).',
+    ] },
+  { v: 3699, ts: '2026-12-10T21:09:33.359Z', date: 'Dec 10, 2026, 3:09 PM CT', title: '217 East Twentieth\'s copper oriel sits on its deep bowl', kind: 'improvement',
+    items: [
+      'The corner oriel on 20th Street now rests on a copper bowl about 0.7 m deep, as its 2009 photographs show.',
+    ] },
+  { v: 3698, ts: '2026-12-10T20:52:11.653Z', date: 'Dec 10, 2026, 2:52 PM CT', title: 'Woodpiles drawn only where you can see them', kind: 'change',
+    items: [
+      '1835\'s 426 woodpiles were one town-wide mesh, drawn twice every frame wherever you stood. They now sit in 240 m cells, so the view and the sun\'s shadow skip the ones out of frame.',
+      'At the Hiram\'s shore landing, Full drops 42,317 triangles to 3,583,577 (ceiling 3,630,000), for 26 more draws. The frame is pixel-identical.',
+    ] },
+  { v: 3697, ts: '2026-12-10T20:23:25.843Z', date: 'Dec 10, 2026, 2:23 PM CT', title: 'X-RAY draws each see-through building once', kind: 'improvement',
+    items: [
+      'X-RAY now draws see-through buildings, trees and reeds once instead of twice: the Hiram\'s shore landing costs a fifth fewer triangles and looks the same.',
+    ] },
   { v: 3696, ts: '2026-12-10T19:10:40.903Z', date: 'Dec 10, 2026, 1:10 PM CT', title: 'The brick stable behind 2036 Prairie at 21st Street', kind: 'feature',
     items: [
       'Behind 2036 Prairie at 21st Street, a two-storey brick stable now fills the lot\'s width at the alley, as the 1911 map draws it.',

@@ -2217,6 +2217,13 @@ step "a K01 shaped gable takes a carved crest and a door's pilasters take pinnac
 step "a K08 oriel takes a carved apron band of rosettes under its lights (T-3365)" \
   python3 tools/test_k08_apron_band.py
 
+# T-3783. A K08 oriel's round apron as deep as 217 East Twentieth's copper bowl (0.6 m of the
+# kit's 0.1-0.8 m, 0.5 m until then): held on the committed record at both tiers, its underside
+# meeting the wall's face at both ends on a ring set across the corner; a round too deep for its
+# plan, one over 0.8 m and a foot further under the floor than its radius each refused.
+step "a K08 oriel's round apron turns under as deep as 217 East Twentieth's copper bowl (T-3783)" \
+  python3 tools/test_k08_round_apron_deep.py
+
 # T-3365. The moulded hoods of a K01 named-window front's lights (2009 Prairie, the Chicagology
 # photograph): a drip band with label stops and a carved pendant over the paired light, standing
 # proud of the shaped gable's slab; consoles under the oriel; a splayed key in place of the small
@@ -5233,6 +5240,8 @@ selftest "1871 storefront names refuse a misread, an agent's line and a lower-ca
   python3 -I tools/build_1871_storefront_names.py --self-test
 step "1871 shop boards near the eye are lettered sharp, hide their atlas copy, and give it back (T-4120)" \
   node tools/test_sign_closeups_1871.mjs
+step "1871 boards say whole, sensible words: headings read the right way round, pier boards keep whole words (Kevin 2026-12-10)" \
+  node tools/test_sign_words_1871.mjs
 
 # T-4007. Every 1871 shop, business block and works carries a use: the business Edwards' 1871
 # classified directory lists at its number, or an estimated trade from its street's listings.

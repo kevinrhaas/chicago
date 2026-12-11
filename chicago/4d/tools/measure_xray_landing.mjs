@@ -2,6 +2,7 @@
  * THE SAUGANASH X-RAY AT BOTH OF ITS STANDS, BY GRADE AND PASS — T-4020.
  *
  *   node tools/measure_xray_landing.mjs [--root ../../site/4d] [--json out.json]
+ *        [--rows N] [--shots <dir>]
  *
  * Desktop stage 2 measures the Full X-RAY budget after the visitor takes the Hiram's
  * helm, goes ashore and frames the Sauganash Hotel. Until T-4020 the pending shore
@@ -17,6 +18,15 @@
  * draw to its pass (shadow / ordinary / ghost) and object, taken by wrapping
  * `renderBufferDirect` and reading the meter around each call. `accounted` must equal
  * the meter or the attribution is wrong. A measurement, not a gate.
+ *
+ * T-4128 added two options. `--rows N` keeps the N heaviest and busiest objects of
+ * every reading instead of ten; each row is [key, driver draws, triangles, calls,
+ * calls three split into a back-then-front pair (a transparent DoubleSide material)]. `--shots <dir>` writes the canvas of every reading
+ * as `<pose>-<mode>.png` (read in the same task as its frame, so the drawing buffer
+ * still holds it). Two boots do NOT render the same frame (the water and the rigging
+ * move between them), so a before/after is read inside ONE boot: where the confidence
+ * API has `ghostSinglePass`, each stand also reads `twoPass` (the ghost drawn back
+ * then front, as before T-4128) and `again` (single, to show the frame is repeatable).
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -31,6 +41,9 @@ if (!fs.existsSync(path.join(ROOT, 'walk', 'index.html'))) {
   process.exit(2);
 }
 const jsonOut = argAt('--json');
+const ROWS = Math.max(1, Number(argAt('--rows')) || 10);
+const shotsDir = argAt('--shots');
+if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
 
 async function loadPlaywright() {
   let ns;
@@ -74,7 +87,7 @@ try {
   });
   console.log(`booted 1835 in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 
-  const out = await page.evaluate(async () => {
+  const out = await page.evaluate(async ({ ROWS, SHOTS }) => {
     const a = window.__chicago4d, r = a.renderer, c = a.confidence;
     if (a.detail !== 'full') await a.setDetail('full');
     const meter = r.__driverDraws;
@@ -96,6 +109,8 @@ try {
       const key = `${pass}|${top.name || top.type}|${object.name || object.type}`;
       const e = tally.objects[key] ??= { draws: 0, triangles: 0, calls: 0 };
       e.draws += meter.draws - d0; e.triangles += r.info.render.triangles - t0; e.calls += 1;
+      // three's second draw of a transparent DoubleSide material starts with its BackSide one.
+      if (material?.transparent && material.side === 1) e.backFirst = (e.backFirst ?? 0) + 1;
       tally.passes[pass] = (tally.passes[pass] ?? 0) + meter.draws - d0;
       tally.passTriangles[pass] = (tally.passTriangles[pass] ?? 0) + r.info.render.triangles - t0;
       return res;
@@ -105,10 +120,11 @@ try {
       a.step();
       const st = a.stats();
       const t = tally; tally = null;
-      const rows = Object.entries(t.objects).map(([k, v]) => [k, v.draws, v.triangles]);
-      const largest = [...rows].sort((x, y) => y[1] - x[1]).slice(0, 10);
-      const heaviest = [...rows].sort((x, y) => y[2] - x[2]).slice(0, 10);
-      return { mode, driver: st.drawCalls, renderer: r.info.render.calls, triangles: st.triangles,
+      const rows = Object.entries(t.objects).map(([k, v]) => [k, v.draws, v.triangles, v.calls, v.backFirst ?? 0]);
+      const largest = [...rows].sort((x, y) => y[1] - x[1]).slice(0, ROWS);
+      const heaviest = [...rows].sort((x, y) => y[2] - x[2]).slice(0, ROWS);
+      const shot = SHOTS ? r.domElement.toDataURL('image/png') : null;
+      return { mode, shot, driver: st.drawCalls, renderer: r.info.render.calls, triangles: st.triangles,
         budget: { ...st.budget }, ghosting: c.ghosting, passes: t.passes, passTriangles: t.passTriangles,
         accounted: Object.values(t.passes).reduce((s, v) => s + v, 0), largest, heaviest,
         ghost: c.ghostStats ? { ...c.ghostStats } : null };
@@ -124,10 +140,17 @@ try {
         c.setGrade('reconstructed', { mode: 'ghost', opacity: 0.25 });
         const first = read('xray-first');
         const settled = read('xray-settled');
+        // T-4128: the same frame with the ghost drawn as two passes, as it was before.
+        let twoPass = null;
+        if ('ghostSinglePass' in c) {
+          c.ghostSinglePass = false;
+          try { twoPass = read('xray-two-pass'); } finally { c.ghostSinglePass = true; }
+        }
+        const again = twoPass ? read('xray-single-again') : null;
         c.resetGrades();
         a.setConfidenceView(false);
         const restored = read('normal-again');
-        return { pose: pose(), normal, byGrade, first, settled, restored };
+        return { pose: pose(), normal, byGrade, first, settled, twoPass, again, restored };
       } finally { a.setAnimationHold(false); }
     };
 
@@ -149,7 +172,17 @@ try {
     const hotel = { target, ...measure() };
     r.renderBufferDirect = rbd;
     return { build: document.getElementById('gate-build')?.textContent?.trim() ?? null, native: meter.native, landing, redPose, hotel };
-  });
+  }, { ROWS, SHOTS: !!shotsDir });
+  for (const k of ['landing', 'redPose', 'hotel']) {
+    for (const m of ['normal', 'byGrade', 'first', 'settled', 'twoPass', 'again', 'restored']) {
+      const reading = out[k][m];
+      if (!reading) continue;
+      if (reading.shot) {
+        fs.writeFileSync(path.join(shotsDir, `${k}-${m}.png`), Buffer.from(reading.shot.split(',')[1], 'base64'));
+      }
+      delete reading.shot;
+    }
+  }
   out.errors = errors;
   out.booted_s = Math.round((Date.now() - t0) / 1000);
   const line = (k, m) => console.log(`${k.padEnd(10)} ${m.mode.padEnd(13)} driver ${String(m.driver).padStart(6)} / ${m.budget.drawCalls}`
@@ -159,7 +192,7 @@ try {
   for (const k of ['landing', 'redPose', 'hotel']) {
     const p = out[k];
     console.log(`${k}: E ${p.pose.e.toFixed(2)} N ${p.pose.n.toFixed(2)} yaw ${p.pose.yaw.toFixed(4)}`);
-    for (const m of ['normal', 'byGrade', 'first', 'settled', 'restored']) line(k, p[m]);
+    for (const m of ['normal', 'byGrade', 'first', 'settled', 'twoPass', 'again', 'restored']) if (p[m]) line(k, p[m]);
     console.log('  most draws (settled):', JSON.stringify(p.settled.largest.slice(0, 6)));
     console.log('  most triangles (settled):', JSON.stringify(p.settled.heaviest.slice(0, 6)));
     console.log('  triangles by pass: normal', JSON.stringify(p.normal.passTriangles), 'X-RAY', JSON.stringify(p.settled.passTriangles));

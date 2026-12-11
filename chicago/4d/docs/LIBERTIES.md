@@ -25289,8 +25289,10 @@ across-corner ring bury the corner by (the photographs show it flush). Its light
 cameras' readings, which disagree by about half a metre. Still the kit's and not the photographs':
 the oriel's cap at 10.9 m (K01 caps a round oriel across its corner at the eave; the photographs'
 cornice and cresting stand about a metre lower, on the flank's lower copper cornice, which K01
-does not lay), and its 0.12 m round underside (the photographs' copper bowl is about 0.7 m deep;
-K01's round apron stops at 0.5 m). The street gable over the oriel stays unbuilt: K01's wall gable
+does not lay). Its copper underside is now the photographs' depth (T-3783, 2026-12-10): a round
+apron of 0.6 m, 0.7 m from the lower tier's sill to its foot as photograph 106 reads it, once
+K08's round apron was taken from 0.5 m to 0.8 m; its section is the kit's quarter round where the
+photographs show a copper drum with a lip at its foot. The street gable over the oriel stays unbuilt: K01's wall gable
 is the element, but it lays its face only in stone and always stands pinnacles at its feet, where
 the photographs show red brick, copper rakes and a copper finial and no pinnacles.
 
@@ -48099,6 +48101,8 @@ stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`; 
 **Review:** `tools/build_1871_directory_fronts.py`, `data/context/1871/directory_fronts.json`, `renderers/web/js/city-signs-1871.js`, `renderers/web/js/city-fronts.js`, `renderers/web/js/city-context.js`.
 **Recorded:** 2026-11-27 (T-3803).
 **Revised:** 2026-12-10 (T-4120, Kevin's testing notes of 2026-12-09: too many signs read only "Saloon"; a "baking powder" store). A front no directory firm stands on now takes, where the 1871 occupancy (T-4007) found a classified listing at that building's number, that listing's proprietor and trade (`tools/build_1871_storefront_names.py`, `data/context/1871/storefront_names.json`, page and line on the card; the building is inferred from its street's numbering, as above), and the classified listings on a directory face's number span that no firm sign carried are set on the face's free numbers the same way. A front with no listing keeps a trade word, now in the varied wording of the period's signs ("SAMPLE ROOM", "LAGER BEER SALOON", "WINES, LIQUORS & CIGARS"; reconstructed). A few classified headings too narrow to be a shop's sign by themselves are lettered as the trade that sold them ("Baking Powder" as GROCERIES & PROVISIONS, "Neck Ties" as GENTS' FURNISHING GOODS); hotels and banks are never lettered without a name. Each board's weathering (its age, frame, board ends, sanded ground, chips and streaks) is reconstructed, seeded per board; the boards near the eye are lettered again at the screen's resolution with the same lettering.
+
+**Revised:** 2026-12-10 (T-4131, Kevin: "that sign does not make much sense", S. D. Haskell & Co., 23 and 25 Randolph). A firm's trade line reads its classified heading the right way round and in full: a commission heading as the merchants' ("Dry Goods Commission" as DRY GOODS COMMISSION MERCHANTS), an inverted one turned ("Hardware, Builders" as BUILDERS' HARDWARE, "Tobacco, Wholesale" as WHOLESALE TOBACCO), a word the scan misread or cut short as the word ("lawver" as LAWYER, "ticketagt" as TICKET AGENT); the wording is reconstructed from the heading, the heading itself is the directory's. An entry's word that names no trade a board would carry (a capitalist, a bartender, the scan's "cash") letters nothing, and the firm's name stands alone; an advertisement's line the scan took for a firm ("REAL ESTATE DEALER Nos.") is not lettered. A pier board carries whole words of the trade (DRY GOODS), never a word cut short.
 
 ### L-k01-213-215-e20th-3782 — 213 and 215 East Twentieth Street refined from the district draft onto K01: their plans off the 1911 sheet, 215's round-headed front behind its yard and 213's four-storey red front under its cornice off four 2009 photographs of the surviving houses, the rest the kits'
 

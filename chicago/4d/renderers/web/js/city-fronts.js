@@ -56,6 +56,11 @@ const BRICK_TINT = [[1, 1, 1], [1.05, 1.02, .98], [.92, .88, .88], [1.04, .97, .
 export const FRAME_PAINT = [[.98, .97, .94], [.98, .97, .94], [.96, .95, .91], [.98, .97, .94], [.95, .94, .90],
   [.97, .88, .70], [.83, .83, .81], [.80, .76, .64], [.76, .80, .72], [.62, .55, .45], [.66, .58, .48], [.72, .50, .40]];
 // a season's sun and soot on the duck: none of it new white (the photograph's are all a weathered grey)
+/** T-4125: how far the kit stand-in's plinth stands out of its walls, in kit metres
+ *  (city_context_emit.py: `m.box(-w/2-.04, w/2+.04, 0, .30, ...)`), and how far a facing laid
+ *  over a stand-in's wall keeps clear of the plinth's face so the two never share a plane. */
+export const PLINTH_OUT_M = .04;
+export const PLINTH_CLEAR_M = .015;
 const AWNING_TINT = [[.9, .89, .86], [.9, .86, .8], [.8, .82, .77], [.92, .85, .76], [.84, .8, .73]];
 
 export const jitterOf = (e, n) => ((Math.sin(e * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
@@ -757,11 +762,18 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         box('cornice', 0, w, gf - .7, gf, 0, O + .12, trimColor, 'fb');
       }
       const boards = fronts.boards ?? [];
+      let fasciaClear = 0;
       if (ground === 'house') { /* a house front carries no shop board */ }
       else if (plan) {
         const fascia = signOf('fascia'), fw = Math.min(w - .4, fascia?.wM ?? 0);
         // T-3843: a board as deep as its plan (the light tier's stops run deeper), hung from the lintel.
-        sign(fascia, w / 2 - fw / 2, w / 2 + fw / 2, gf - .05 - (fascia?.hM ?? .61), gf - .05, O + .135);
+        // Kevin 2026-12-10 ("that sign does not make much sense", S. D. Haskell & Co., 23 and 25
+        // Randolph): a shop of one storey has its storefront's head at the eave, where the main
+        // cornice's brackets and crown stand out over the board; there the board hangs in the frieze
+        // under the crown and the brackets keep to its ends (fasciaClear, below), as a lettered frieze's do.
+        const top = Math.min(gf - .05, h - .14);
+        sign(fascia, w / 2 - fw / 2, w / 2 + fw / 2, top - (fascia?.hM ?? .61), top, O + .135);
+        if (fascia && top > h - (st.cornice === 'heavy' || st.cornice === 'parapet' ? .9 : .62)) fasciaClear = fw / 2 + .12;
         // Gilt letters on the glass of the first shop bay that is not the door's.
         const glass = signOf('glass');
         if (glass) {
@@ -776,8 +788,9 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
           sign(pier, a - .14, a + .14, .55, .55 + pier.hM, O + .075);
         }
       } else if (boards.length) {
-        const b = boards[h0 % boards.length], sw = Math.min(w - .6, 5.4);
-        part('board', w / 2 - sw / 2, w / 2 + sw / 2, gf - .66, gf - .05, O + .13, WHITE, b);
+        const b = boards[h0 % boards.length], sw = Math.min(w - .6, 5.4), top = Math.min(gf - .05, h - .14);
+        part('board', w / 2 - sw / 2, w / 2 + sw / 2, top - .61, top, O + .13, WHITE, b);
+        if (top > h - (st.cornice === 'heavy' || st.cornice === 'parapet' ? .9 : .62)) fasciaClear = sw / 2 + .12;
       }
       if (awning && ground !== 'house' && ground !== 'porch') {
         // A canvas awning let down over the walk (awningForm): plain duck mostly, as the photograph
@@ -931,6 +944,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       for (let k = 0; k <= count; k++) {
         const a = .15 + (w - .3) * k / count;
         if (frieze && Math.abs(a - w / 2) < zw / 2 + .12) continue;
+        if (Math.abs(a - w / 2) < fasciaClear) continue;
         box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, O, O + bd, trimColor, 'flrb');
       }
       const crown = heavy ? .34 : .22, reach = heavy ? .85 : .62;
@@ -972,7 +986,13 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         const [fe, fn] = sidePoint(sx * w / 2, -d / 2 - O);
         // An open side stands as far out of the stand-in as the front does, so its windows are
         // recessed as the front's are; a party wall is a facing just off the stand-in's.
-        const os = open ? O : .03;
+        // T-4125 (the owner's recording, Wabash between Washington and Randolph, 2026-12-10:
+        // "along the base of the building you can see the flicker"): the stand-in's plinth stands
+        // PLINTH_OUT_M (kit metres) out of its walls, scaled with the placement's width, so on a
+        // stand-in drawn at three quarters of its kit's width the 3 cm facing lay in the plinth's
+        // own face and the two fought over the bottom 30 cm. Every facing now clears the plinth.
+        const clear = PLINTH_OUT_M * (w / (Number(t.width_m) || w)) + PLINTH_CLEAR_M;
+        const os = Math.max(open ? O : .03, clear);
         const L = d + O;
         const brick = [1, 1, 1];
         if (open) [wall, span, wallColor] = frontWall;
