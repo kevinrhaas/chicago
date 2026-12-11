@@ -396,31 +396,78 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     }
   } else if (kind === 'dirt') {
     // Packed earth; across (y) the tile spans 16 m centred on the street's line.
-    c.fillStyle = rgb(118, 98, 70); c.fillRect(0, 0, px, px);
-    blotsWrapped(c, 5000, 0.05 * s, () => rgb(124 + R() * 30, 104 + R() * 24, 74 + R() * 18), 0.3);
-    blotsWrapped(c, 40, 1.2 * s, rgb(92, 76, 54), 0.1, 3);  // damp ground and dried puddles, long with the street
-    blotsWrapped(c, 400, 0.12 * s, rgb(78, 64, 46), 0.12, 1.5); // hoof marks and droppings, mostly mid-lane
+    // T-4138 (the owner's 1871 walk, 2026-12-11: Dearborn, LaSalle and Van Buren "read as a
+    // smooth grey road surface with soft, paired ruts like car tyres"): the earth is the yellow
+    // clay and sand of a dry October (the summer of 1871 was a drought, T-4117), warm enough
+    // that it still reads brown in a building's blue shade, where the old tone (118, 98, 70)
+    // came out a cool grey; the ruts are iron tyres, narrow and many, a bundle of grooves a few
+    // centimetres wide down each wheel line rather than two soft curving bands; the middle of
+    // each lane, where the horses walk, is churned by hooves and dunged; dried puddle stains and
+    // pale dust towards the kerbs. ICHi-050225 (Dearborn north from Madison) is the target look.
+    c.fillStyle = rgb(204, 146, 94); c.fillRect(0, 0, px, px);
+    blotsWrapped(c, Math.round(5000 * area), 0.05 * s, () => rgb(188 + R() * 40, 132 + R() * 32, 84 + R() * 26), 0.3); // the earth's grain
+    blotsWrapped(c, 30, 1.4 * s, () => R() < 0.5 ? rgb(212, 178, 128) : rgb(170, 128, 84), 0.16, 3); // dust and darker clay, long with the street
+    blotsWrapped(c, 14, 0.9 * s, rgb(138, 102, 66), 0.16, 2.4); // dried puddle stains, smooth and dark
     const mid = px / 2;
-    for (const lane of [-4.6, -2.6, -0.95, 0.95, 2.6, 4.6]) { // wheel ruts, about 1.65 m gauge a lane
-      const y0 = mid + lane * s, phase = R() * Math.PI * 2;
-      for (let x = 0; x < px; x += 2) {
-        const wob = Math.sin((x / px) * Math.PI * 4 + phase) * 0.06 * s; // two whole waves: seamless along
-        c.globalAlpha = 0.45; c.fillStyle = rgb(80, 64, 46); c.fillRect(x, y0 + wob - 0.07 * s, 2, 0.14 * s);
-        c.globalAlpha = 0.25; c.fillStyle = rgb(146, 126, 96); c.fillRect(x, y0 + wob + 0.08 * s, 2, 0.06 * s); // the rut's lip
-        h.fillStyle = grey(70); h.fillRect(x, y0 + wob - 0.08 * s, 2, 0.16 * s);
+    // Pale dust drifts along the kerbs, where nothing wheels: 5.8 m out and beyond.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 70; i++) {
+        const x = R() * px, y = mid + side * (5.8 + R() * 2.2) * s, r = (0.3 + R() * 0.9) * s;
+        wrapped(x, y, r * 2.5, (X, Y) => { c.globalAlpha = 0.14; c.fillStyle = rgb(218, 188, 140); c.beginPath(); c.ellipse(X, Y, r * 2.5, r * 0.6, 0, 0, Math.PI * 2); c.fill(); });
       }
       c.globalAlpha = 1;
     }
-    blotsWrapped(h, 1600, 0.06 * s, () => grey(100 + R() * 70), 0.5);
-    // T-3807: dung down the middle of each lane (between its ruts) and wet where it lay.
-    for (const lane of [-3.6, 0, 3.6]) {
-      for (let i = 0; i < 90; i++) {
-        const x = R() * px, y = mid + (lane + (R() - 0.5) * 0.9) * s;
-        const heap = R() < 0.35;
-        wrapped(x, y, 0.4 * s, (X, Y) => {
-          c.globalAlpha = heap ? 0.5 : 0.22; c.fillStyle = heap ? rgb(62, 48, 28) : rgb(84, 70, 46); // T-3951: softer, the photo detail carries the grit
-          const r = (heap ? 0.06 : 0.12 + R() * 0.2) * s;
-          c.beginPath(); c.ellipse(X, Y, r, r * 0.7, R(), 0, Math.PI * 2); c.fill();
+    // Two lanes each way, a wagon's wheels 1.52 m apart (a five-foot track) about each lane's line.
+    const lanes = [-4.4, -1.55, 1.55, 4.4];
+    for (const lane of lanes) {
+      // The lane's middle: hoof-churned, darker and broken, pocked with the prints of shod hooves.
+      for (let i = 0; i < Math.round(700 * Math.sqrt(area)); i++) {
+        const x = R() * px, y = mid + (lane + (R() - 0.5) * 0.95) * s, r = (0.04 + R() * 0.07) * s;
+        const dark = R() < 0.6;
+        wrapped(x, y, r, (X, Y) => {
+          c.globalAlpha = dark ? 0.3 : 0.22; c.fillStyle = dark ? rgb(122, 90, 58) : rgb(206, 170, 120);
+          c.beginPath(); c.ellipse(X, Y, r, r * 0.75, R() * Math.PI, 0, Math.PI * 2); c.fill();
+          h.globalAlpha = 0.6; h.fillStyle = dark ? grey(84) : grey(160);
+          h.beginPath(); h.ellipse(X, Y, r, r * 0.75, 0, 0, Math.PI * 2); h.fill(); h.globalAlpha = 1;
+        });
+      }
+      c.globalAlpha = 1;
+      // Iron tyres: each wheel line a bundle of narrow grooves, nearly straight, a few cm apart.
+      for (const wheel of [-0.76, 0.76]) {
+        const grooves = 5 + Math.floor(R() * 4);
+        for (let g = 0; g < grooves; g++) {
+          const y0 = mid + (lane + wheel + (R() - 0.5) * 0.3) * s, phase = R() * Math.PI * 2, amp = (0.015 + R() * 0.04) * s;
+          const w = Math.max(1, (0.025 + R() * 0.03) * s), a0 = 0.14 + R() * 0.2, deep = R() < 0.4;
+          const k1 = 2 + Math.floor(R() * 3), k2 = 5 + Math.floor(R() * 4), p1 = R() * 6.3, p2 = R() * 6.3;
+          for (let x = 0; x < px; x += 2) {
+            const u = (x / px) * Math.PI * 2;
+            const wob = Math.sin(u + phase) * amp + Math.sin(u * 3 + p2) * amp * 0.3; // whole waves: seamless along
+            // a groove comes and goes: wheels wander, and the next one fills what the last cut
+            const a = a0 * Math.max(0, Math.min(1, 0.45 + 0.7 * Math.sin(u * k1 + p1) * Math.sin(u * k2 + p2) + 0.25 * Math.sin(u * 11 + phase)));
+            if (a < 0.02) continue;
+            c.globalAlpha = a; c.fillStyle = deep ? rgb(104, 76, 48) : rgb(132, 100, 66); c.fillRect(x, y0 + wob - w / 2, 2, w);
+            c.globalAlpha = a * 0.6; c.fillStyle = rgb(214, 182, 134); c.fillRect(x, y0 + wob + w / 2, 2, Math.max(1, w * 0.5)); // the polished lip
+            h.fillStyle = grey(deep ? 64 : 96); h.fillRect(x, y0 + wob - w / 2, 2, w);
+          }
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    blotsWrapped(h, Math.round(1600 * area), 0.06 * s, () => grey(100 + R() * 70), 0.5);
+    // T-3807: dung down the middle of each lane and wet where it lay; T-4138 droppings in clusters
+    // of balls, some fresh and dark, most dried pale and broken by wheels.
+    for (const lane of lanes) {
+      for (let i = 0; i < 26; i++) {
+        const x = R() * px, y = mid + (lane + (R() - 0.5) * 0.8) * s, fresh = R() < 0.35, n = 3 + Math.floor(R() * 5);
+        wrapped(x, y, 0.5 * s, (X, Y) => {
+          c.globalAlpha = 0.18; c.fillStyle = rgb(110, 84, 50); // the stain under it
+          c.beginPath(); c.ellipse(X, Y, 0.28 * s, 0.18 * s, R(), 0, Math.PI * 2); c.fill();
+          for (let k = 0; k < n; k++) {
+            const bx = X + (R() - 0.5) * 0.3 * s, by = Y + (R() - 0.5) * 0.2 * s, r = (0.025 + R() * 0.02) * s;
+            c.globalAlpha = fresh ? 0.75 : 0.5; c.fillStyle = fresh ? rgb(70, 54, 28) : rgb(124, 104, 66);
+            c.beginPath(); c.arc(bx, by, r, 0, Math.PI * 2); c.fill();
+            h.fillStyle = grey(190); h.beginPath(); h.arc(bx, by, r, 0, Math.PI * 2); h.fill();
+          }
         });
       }
       c.globalAlpha = 1;
@@ -710,8 +757,10 @@ function dress(material, kind, tile) {
  * over the planks and the kerb boards. One texture fetch; until the tile arrives it is the
  * identity. A reconstruction of finish, not evidence (L-1871-photo-surfaces-3951).
  */
+// T-4138: the dirt's photographed grit at 0.5 (was 0.85), so the painted earth's ochre, hoof marks and
+// iron-tyre grooves read through it instead of a grey gravel close up.
 export const PHOTO_DETAIL = Object.freeze({
-  woodblock: ['dirt', 0.3], samuels: ['dirt', 0.25], dirt: ['dirt', 0.85], setts: ['dirt', 0.35],
+  woodblock: ['dirt', 0.3], samuels: ['dirt', 0.25], dirt: ['dirt', 0.5], setts: ['dirt', 0.35],
   plank: ['wood', 0.55], kerb: ['wood', 0.45, true], flags: ['dirt', 0.3], yard: ['dirt', 0.75],
 });
 const DETAIL_M = { dirt: 1.3, wood: 2.0 };

@@ -94374,49 +94374,42 @@
       ]
     },
     {
-      "id": "L-1871-dry-grass-4140",
-      "title": "The 1871 city's grass dried by the summer's drought, kept greener in its parks, and taken off its works and lumber yards",
+      "id": "L-1871-street-dirt-4138",
+      "title": "The 1871 dirt streets as dry packed earth with hoof marks and iron-tyre ruts; the rail yards as cinders with ballast, coal and ties",
       "section": "per_subject",
-      "subjects": [
-        "court_house_square_1871",
-        "great_central_depot_1871",
-        "washington_square_1871"
-      ],
+      "subjects": [],
       "covers": [],
       "recorded": "2026-12-11",
       "revised": null,
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-11 (his 1871 walk): the city's grass was \"a lush spring green in a drought October\", and grass grew where cinders, quays and streets belong. Four changes follow. First, a recorded dry spell is now a dated calendar (the walkthrough's tree phenology code dry spells, `droughtOn`): the 1871 drought builds from 7 July, is full from 29 September and holds to 31 October. On a day inside it the terrain's sward and the city's grass are bleached to straw and hay, dusty and worn to bare earth in patches some metres across, the prairie plants go to straw, the leaves are dulled and turn up to a quarter further on their October calendar. On any other day, in any other year, and in 1871's spring and winter views nothing changes. Second, the ground the city kept watered stays a duller green: every ground drawn as a park's grass (`watered` in the research data: Lake Park's lawn, Dearborn Park, Washington, Jefferson, Union, Vernon, Wicker and Lincoln parks) and Court House Square's lawns, rasterised into a mask the terrain reads (the walkthrough's terrain code setWatered). Third, each works, gas works and lumber yard the 1871 landmarks place stands in its own worked ground (works yards 1871): cinders 20 to 24 m round a works, a lumber yard's bark, sawdust and earth 18 m round its piles, with ragged edges and the streets crossing as worn lanes; a yard already inside an authored ground (the lumber district) is left to it. The Great Central Depot's fill now runs west to Michigan Avenue's walk north of where the avenue's line begins, so no strip of lawn lies in front of the depot. Fourth, the \"residential streets north of the river\" place moves from the North Branch's west bank, among the North-Western's tracks and sparse lots, to Superior Street between Clark and Dearborn, looking east, in the North Division's houses."
+          "text": "the owner, 2026-12-11 (his 1871 walk): Dearborn, LaSalle, Van Buren and the rail yards \"read as modern grey asphalt with car-tyre ruts\", and should read as packed earth, mud and cinders. the walkthrough's street surfaces 1871 code paints the dirt street (1871 dirt) as ochre packed earth, dusty after the dry October of 1871, with hoof-churned centres in each lane, droppings, dried puddle stains, pale dust at the kerbs, and bundles of narrow iron-tyre grooves on a 1.52 m track (no broad pair of car-tyre ruts); its photographed grit is lighter (0.5, was 0.85). the walkthrough's landmarks code gives the 1871 cinder grounds a warm black-brown with ballast flecks, spilled coal, puddle stains that shine, and a tie thrown down here and there; the made land of the Illinois Central's depot grounds takes the same litter more thinly and a warmer colour; the muddy fray at the grounds' edges is browner. The Nicholson block and stone-flag streets are unchanged."
         },
         {
           "label": "Not invented",
-          "text": "the dry summer and autumn: 3.55 in. of rain from 7 July to 8 October and none from 29 September (National Weather Service Chicago, \"The 150th Anniversary of the Great Chicago Fire of 1871\"); the works, lumber yards, docks, coal and cord wood along the river (Colbert and Chamberlin, p. 176; Andreas, vol. 2, p. 166 for the rolling mill); the city's parks and their state (the sources on each park's ground)."
+          "text": "which streets are earth, wood block or stone is the paving layer's (the streets model), unchanged here; that the summer and early autumn of 1871 were very dry, as earlier work records. The look aimed at is the Chicago History Museum's \"Dearborn street looking north from Madison, before fire\" (ICHi-050225), read by eye and not measured."
         },
         {
           "label": "What is reconstructed",
-          "text": "how the drought looked: the straw, hay and dust colours, the bare patches' size and share, how fast the grass browned (fully by 29 September) and that it stayed brown to the month's end; that the parks and Court House Square were watered and how much greener that kept them; the leaves' quarter turn; how far each works' and lumber yard's worked ground reached (18 to 24 m) and its ragged edge; the depot fill's west edge."
-        },
-        {
-          "label": "Not done",
-          "text": "the North Chicago company's single track still crosses the west side of the old City Cemetery's graves on the line the 1871 city draws for North Clark Street there (35 to 50 m east of Mitchell's 1870 line, which the graves are laid beside). Taking the graves off that line means rebuilding the cemetery's model, which needs the content build's texture step."
+          "text": "every colour, the density of hoof marks, droppings and ruts, the wheel track and groove widths, the ballast, coal and tie patterns and their sizes; none is measured from a photograph."
         },
         {
           "label": "How to resolve",
-          "text": "a dated photograph or description of the city's grass in late September or early October 1871; the Board of Public Works' report on sprinkling the parks and squares; a plan of the rolling mill's or a lumber yard's ground."
+          "text": "a dated photograph of an 1871 Chicago dirt street or rail yard at street level, in colour or with a known tone, would set the earth's and the cinders' colour and the ruts' depth."
         },
         {
           "label": "Review",
-          "text": "walk the 1871 scene on Sunday 8 October at 16:00: Superior Street, Washington Square against the open ground beside the North Branch's tracks, the North Chicago Rolling Mill, Chapin & Foss's yard on the South Branch, and the Great Central Depot's front."
+          "text": "stand at Dearborn and Madison (e 700, n -560), LaSalle and Washington (e 449, n -470), on Van Buren (e 700, n -1100), in the North-Western yard (e 122, n 136; e 160, n 118) and at the Great Central (e 1130, n -125) on Sunday 1871-10-08 at 16:00."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4140)."
+          "text": "2026-12-11 (T-4138)."
         }
       ],
       "work_refs": [
-        "T-4140"
+        "T-4138",
+        "T-4117"
       ]
     },
     {
@@ -94534,6 +94527,48 @@
         "T-4144",
         "T-4009",
         "T-4010"
+      ]
+    },
+    {
+      "id": "L-1871-fire-refuges-4149",
+      "title": "The Great Fire roam's people going from the fire, the refugees on the Sands, the beach and Lincoln Park, and the broken fronts of the stone shells",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's 1871 walk, 2026-12-11: during the Great Fire people idled and walked calmly beside burning buildings, the buildings stood whole behind the front, nobody reached the Sands, and one woman had an orange blob for a head. In the Great Fire roam a jaunt stop's scene, played where the fire has come to its people's own street, has them watch a moment and go: along the street the way the fire reaches later, at a hurry, and in at a front about seventy metres off (the walkthrough's fire scenes code roamStop); the street's own groups then go by about them. A townsperson whose home or work the fire has reached, or will within two hours, is not out at their Sunday or Monday round (the walkthrough's main code fireAway). The grounds by the lake fill with refugees (the walkthrough's fire refuges code, the 1871 fire data `refuges`): the Sands from before three on Monday morning, at the water's edge from seven to one; the beach from the Water Works to North Avenue and Lincoln Park with the old cemetery from three, the most by nightfall. They stand, a few milling, some holding a bundle or a bed, facing the burning city, drawn by the crowd layer and never as whole figures. A named stone or brick structure whose walls stand is broken off at three-fifths to most of its height, its roof gone, half an hour or so after it is alight, and the stone of its tops lies along its walls (the walkthrough's city fire code namedPlan, the walkthrough's fire shell rubble code). Each staged figure in a cook's or maid's body wears the 1871 dress of a townsperson in that body, so no 1904 head cloth is drawn. A tree within fourteen metres of a named structure the accounts time burns with it."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "Judge Lambert Tree's vacant grounds \"from St. Clair Street to the lake, and from Superior to about Indiana or Illinois Street\", the thousands already there between three and four, the goods burning after daylight and the people at the water's edge (Andreas vol. 2 p. 744); \"Along the beach were judges, merchants, doctors, workingmen, women and children\" (Sheahan and Upton pp. 113-114); Lincoln Park, the old cemetery and the Lake-shore Drive, thirty thousand by nightfall (Colbert and Chamberlin pp. 265-266); that people fled with what they could carry (the accounts of “What the Great Fire's people carry, who carries it where, and the express wagon loading on State Street”); that stone walls stood broken (“The Great Fire's buildings coming down in pieces: roofs falling in, walls toppling section by section, chimneys standing and some dropping, and the sound of each fall”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "how many refugees are drawn (one to about sixty square metres at the Sands, thirty-five on the beach, forty-five in the park, fewer on a lighter detail), where each stands, what they hold, the hours they come in and leave the water's edge, the beach's stretch; which castmates go, when, and by which way; the two hours ahead of the fire that take a townsperson off their round; the height a shell is broken at and when; the rubble's stones and how far out they lie; which townsperson's dress a staged figure wears."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "a refugee sits or lies only on a jaunt stop; the shells' break is level, not ragged, on the fire night (the After the fire roam's shells are ragged); the rubble lies along the footprint's box, not a wall's own line, and is drawn only for the nearest shells within the detail's count; the jaunt itself still stages its scenes as written."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an account or a picture placing the refugees on particular ground at particular hours; a photograph of a particular shell on Monday."
+        },
+        {
+          "label": "Review",
+          "text": "node the fire refuges test; open the Great Fire roam at the Sands at ten on Monday, at Crosby's at three."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4149)."
+        }
+      ],
+      "work_refs": [
+        "T-4149"
       ]
     },
     {
