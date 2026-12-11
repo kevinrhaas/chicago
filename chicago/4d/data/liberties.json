@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1442,
+  "count": 1444,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94527,6 +94527,82 @@
         "T-4144",
         "T-4009",
         "T-4010"
+      ]
+    },
+    {
+      "id": "L-fleet-sidewheelers-1871-4145",
+      "title": "The 1871 steamers drawn with their guards, cabins and paint, and six of the main river's propeller berths taken by side-wheel passenger steamers",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's walk of the 1871 port, 2026-12-11: the river steamers were \"white boxes with square portholes\", a pale slab seemed to float on the water by the Main Stem north dock, and he asked for steamers with sheer, guards, paddle boxes, cabins with windows and doors, and weathered paint. the walkthrough's fleet model code now gives every deckhouse, cabin and pilot house of the propellers, tugs and the new side-wheelers sash windows in painted casings, each with its pane and glazing bar, and panelled doors with their lights, a painted fascia under a dark tarred-canvas roof (the pale roof was the slab: a tug's deckhouse roof showing over the dock's edge), and a guard (the heavy wale at the main deck) along their sides. A new kind, the side-wheel passenger steamer (60 m, 9 m over the hull and 14.2 m over her guards), carries her guards out round the paddle boxes amidships, each box with its fan of vents, name arch and hub, a main-deck house with its freight doors, the saloon deck's cabins with close-set windows and doors under the hurricane deck and its rail, a skylight, the pilot house forward, two stacks abreast, the walking beam on its gallows frame, a pole foremast and her flagstaffs. the lay fleet 1871 tool lays six of them last, over propellers already at the main river's quays (none with a hull rafted outboard), each stood off her berth by the extra reach of her guards and kept only where the guards clear every quay, pier, hull and route; nothing else in the port moves. Their hands are a propeller's (the town people 1871 tool), and they stand on her guards; the hurricane deck and the paddle boxes are not ground."
+        },
+        {
+          "label": "Not invented",
+          "text": "the side-wheel steamers the Ruger view of 1868 draws among the river's and the offing's vessels (“The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses” recorded them as not built); that Chicago owned 84 steam vessels in 1871 (Andreas, vol. 2, p. 73)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that six lay at the main river's quays on 8 October 1871, and which berths; every dimension of the side-wheeler and the arrangement of her houses, boxes, stacks and beam (the general form of the lake passenger side-wheelers of the 1850s and 1860s, no vessel's register or plan); every window's and door's size and spacing; the roofs' tarred canvas; the guards' reach; their white paint."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or lithograph of a side-wheeler at a Chicago quay about 1871; the lake lines' 1871 schedules naming the side-wheelers in the Chicago trade and their docks; an enrolment of one of them (length, breadth over and within the guards)."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test; node the river work 1871 test; fly to e 700, n 60, 25 m up, facing west, at 16:00 on 8 October 1871 and look at the hulls on the south bank."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4145)."
+        }
+      ],
+      "work_refs": [
+        "T-4145"
+      ]
+    },
+    {
+      "id": "L-river-water-1871-4145",
+      "title": "The 1871 river and harbour drawn as brown, ruffled water that breaks up what it reflects",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's walk of the 1871 port, 2026-12-11: \"the river is a mirror\"; he asked for ripples, murk and reflection breakup. the walkthrough's river water 1871 code, applied by the fleet to the water sheet's one material, changes it only west of the 1871 shoreline (the plan data `shoreline`) and in the harbour between the piers, and never in the Lake Park lagoon and basin: the water's body is taken to an opaque brown-olive, lit as before; six short wind waves from the day's south-west wind move across it in drifting patches of rougher and calmer water, each faded where a pixel spans more than a fraction of it; and the sky and clouds are reflected off those waves' facets, a facet tilted toward the bank taking a dark reflection and one tilted up the sky's light, with less of the sky overall than the lake gives. On Light detail the clouds are left out of the river's ripples. The casks on the docks (the walkthrough's river front 1871 code) are drawn round, bellied to the bilge and drawn in at the heads, with their staves and hoops, a shade lighter oak; on Light a plain smooth-shaded drum."
+        },
+        {
+          "label": "Not invented",
+          "text": "the accounts' south-west wind of 8 October (the 1871 fire data). That the river was foul and dark, its sewers and packing houses emptying into it, is the period's commonplace; no source was read for it in this entry, so the colour stands as reconstructed."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the water's colour; the waves' lengths, heights, directions and speeds and the gusts' patches; how much sky the river gives back and how the banks' dark breaks into it; the mask's soft edges at the shore and the harbour's ends; the casks' profile and colour."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of the river's surface in the 1860s or 1870s (the stereographs of the river and the bridges) to set its colour, its texture under wind, and what it reflects."
+        },
+        {
+          "label": "Review",
+          "text": "stand at e 916, n 180 at eye height facing 145 at 16:00 on 8 October 1871, and at e 577, n 15, 8 m up facing east at 22:00."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4145)."
+        }
+      ],
+      "work_refs": [
+        "T-4145"
       ]
     },
     {
