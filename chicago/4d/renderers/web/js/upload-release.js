@@ -110,7 +110,9 @@ const census = { geometries: 0, attributes: 0, bytes: 0, keptForHarness: KEEP_AR
   // T-2828: a GLB KTX2's transcoded levels, let go by texture residency once uploaded.
   compressed: 0, compressedBytes: 0,
   // T-3173: BatchedMesh geometry bounds moved into typed arrays (batch-bounds.js).
-  boundsRows: 0, boundsBytes: 0 };
+  boundsRows: 0, boundsBytes: 0,
+  // T-4009: arrays let go and read back from the GPU when something asks (readBackLater).
+  readBack: { held: 0, heldBytes: 0, reads: 0, readBytes: 0, dropped: 0, pinned: false, readers: {} } };
 
 /** T-2828: texture-residency.js let go of one source's transcoded levels (`bytes`). */
 export function noteReleasedLevels(bytes) {
@@ -139,6 +141,97 @@ function release(attr, drop = dropArray) {
   census.attributes += 1;
   census.bytes += attr.array.byteLength;
   if (!KEEP_ARRAYS) attr.onUpload(drop);
+}
+
+/**
+ * T-4009 (the owner's phone, 1871, 2026-12-10: dead 24-76 s after ready, at the Water Tower and at
+ * Clark & Lake, with no lost context). WHAT A LAYER KEEPS FOR A RARE READER IS READ BACK, NOT KEPT.
+ * The 1871 city kept every position, index and colour (about 140 MB of a phone's page at spawn)
+ * because the fire rewrites them when it burns (city-fire.js) and a tap raycasts its triangles —
+ * a fire that a free walk never starts, and a tap that reads a handful of meshes. On a phone the
+ * page copy now goes at upload like the rest, and the attribute's `array` becomes a getter: the
+ * first read copies the buffer back off the GPU (WebGL2 getBufferSubData), whole and exact, and
+ * from then on it is an ordinary array again. A tap's raycast lets its read-backs go again when
+ * it returns (pickWithoutReleased); once the fire is lit, `pinReadBacks()` keeps every one read.
+ * The context the buffers live in is handed over by `setReadBackContext(gl)` before anything
+ * uploads; without one (a WebGL1 context, the harness's ?keep-geometry=1) arrays are kept as before.
+ * Readers that only ask how big an array is go through `heldArray()`, which never reads back.
+ */
+let readBackGl = null;
+const readBackDebug = (() => {
+  try { return new URLSearchParams(window.location.search).get('readback-debug') === '1'; } catch { return false; }
+})();
+
+/** The WebGL2 context the layers upload to; read-back is off without one. */
+export function setReadBackContext(gl) {
+  readBackGl = gl && typeof gl.getBufferSubData === 'function' && typeof gl.COPY_READ_BUFFER === 'number' ? gl : null;
+}
+
+/** The fire has started: every array read back from here on stays read (the fire writes them). */
+export function pinReadBacks() { census.readBack.pinned = true; }
+
+/** An attribute's page array if it holds one now, without reading anything back. */
+export function heldArray(attr) {
+  const lazy = attr?.userData?.readBack;
+  return lazy ? lazy.arr : (attr?.array ?? null);
+}
+
+function readerOf() {
+  const stack = new Error().stack?.split('\n').slice(3, 7).map((l) => l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+/, '')) ?? [];
+  return stack.join(' < ');
+}
+
+function readBackNow(lazy) {
+  const gl = readBackGl;
+  const out = new lazy.ctor(lazy.length);
+  if (gl && !gl.isContextLost()) {
+    gl.bindBuffer(gl.COPY_READ_BUFFER, lazy.buffer);
+    gl.getBufferSubData(gl.COPY_READ_BUFFER, 0, out);
+    gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+  }
+  const rb = census.readBack;
+  rb.reads += 1; rb.readBytes += lazy.bytes;
+  if (readBackDebug) { const who = readerOf(); rb.readers[who] = (rb.readers[who] ?? 0) + lazy.bytes; }
+  return out;
+}
+
+function readBackLater(attr, isIndex) {
+  if (!attr || !attr.array || attr.userData?.uploadReleased) return false;
+  if (!readBackGl || KEEP_ARRAYS) return false;
+  if (attr.usage !== THREE.StaticDrawUsage) return false;
+  if (attr.isInterleavedBufferAttribute || attr.isInstancedBufferAttribute) return false;
+  attr.userData = attr.userData || {};
+  attr.userData.uploadReleased = true;
+  attr.userData.uploadBytes = attr.array.byteLength;
+  attr.onUpload(function readLater() {
+    const gl = readBackGl;
+    const buffer = gl?.getParameter(isIndex ? gl.ELEMENT_ARRAY_BUFFER_BINDING : gl.ARRAY_BUFFER_BINDING);
+    const array = this.array;
+    if (!buffer || !array) return;
+    const lazy = { buffer, ctor: array.constructor, length: array.length, bytes: array.byteLength, arr: null };
+    this.userData.readBack = lazy;
+    Object.defineProperty(this, 'array', {
+      configurable: true, enumerable: true,
+      get() { if (lazy.arr === null) lazy.arr = readBackNow(lazy); return lazy.arr; },
+      set(v) { lazy.arr = v; },
+    });
+    census.attributes += 1; census.bytes += lazy.bytes;
+    census.readBack.held += 1; census.readBack.heldBytes += lazy.bytes;
+  });
+  // Already on the GPU (a layer uploaded before it was marked), the hook above would never run:
+  // one element re-sent on the next draw runs it, with the attribute's buffer bound as it does.
+  attr.addUpdateRange(0, Math.min(attr.itemSize || 1, attr.array.length));
+  attr.needsUpdate = true;
+  return true;
+}
+
+/** Let go again of what a short reader (a tap) read back; never once the fire is lit. */
+function dropReadBacks(attrs) {
+  if (census.readBack.pinned) return;
+  for (const a of attrs) {
+    const lazy = a.userData?.readBack;
+    if (lazy && lazy.arr !== null) { lazy.arr = null; census.readBack.dropped += 1; }
+  }
 }
 
 /** Railway alone opts in after its last matrix write. Shared near/far users
@@ -213,7 +306,7 @@ function readConfidenceRange(geo, keep) {
   if (conf.count && Number.isFinite(lo) && Number.isFinite(hi)) geo.userData.confidenceRange = [lo, hi];
 }
 
-function markObject(o, layerKeep) {
+function markObject(o, layerKeep, lazyKeep = false) {
   if (!releasable(o)) return;
   const geo = o.geometry;
   // T-4001: a geometry can keep less than its layer (the 1871 landmark grounds keep only
@@ -226,10 +319,13 @@ function markObject(o, layerKeep) {
   if (o.isBatchedMesh) batchBounds(o);
   census.geometries += 1;
   if (!geo.userData.confidenceRange) readConfidenceRange(geo, keep);
+  const later = lazyKeep;
   for (const [attrName, attr] of Object.entries(geo.attributes)) {
     if (!keep.includes(attrName)) release(attr);
+    else if (later) readBackLater(attr, false);
   }
   if (geo.index && !keep.includes('index')) release(geo.index, o.isBatchedMesh ? emptyArray : dropArray);
+  else if (geo.index && later && !o.isBatchedMesh) readBackLater(geo.index, true);
   if (keep.includes('position')) pickWithoutReleased(o);
 }
 
@@ -244,10 +340,14 @@ const KEEP_ONLY_WHERE = {
   'context:1871': { normal: (o) => o.userData?.contextTier === 'detail' },
 };
 
+/** T-4009: layers whose kept arrays are read back off the GPU when asked, not kept. */
+const READ_BACK_LAYERS = new Set(['context:1871']);
+
 function markLayer(layer, keep) {
   markRailwayStaticMatrices(layer);
   const only = KEEP_ONLY_WHERE[layer?.name];
-  layer.traverse((o) => markObject(o, only ? keep.filter((a) => !only[a] || only[a](o)) : keep));
+  const lazy = READ_BACK_LAYERS.has(layer?.name);
+  layer.traverse((o) => markObject(o, only ? keep.filter((a) => !only[a] || only[a](o)) : keep, lazy));
 }
 
 const _box = new THREE.Box3();
@@ -287,17 +387,24 @@ function pickWithoutReleased(o) {
   o.userData.uploadReleasedPick = true;
   const raycast = o.raycast;
   o.raycast = function raycastReleased(raycaster, intersects) {
-    const attrs = this.geometry?.attributes;
+    const geo = this.geometry;
+    const attrs = geo?.attributes;
     const aside = [];
     if (attrs) {
       for (const name of HIT_ATTRIBUTES) {
-        if (attrs[name] && attrs[name].array === null) { aside.push([name, attrs[name]]); delete attrs[name]; }
+        if (attrs[name] && heldArray(attrs[name]) === null && !attrs[name].userData?.readBack) { aside.push([name, attrs[name]]); delete attrs[name]; }
       }
+    }
+    // T-4009: what this raycast reads back off the GPU is let go again when it returns.
+    const unread = [];
+    for (const a of [attrs?.position, geo?.index, ...HIT_ATTRIBUTES.map((n) => attrs?.[n])]) {
+      if (a?.userData?.readBack && a.userData.readBack.arr === null) unread.push(a);
     }
     try {
       return raycast.call(this, raycaster, intersects);
     } finally {
       for (const [name, attr] of aside) attrs[name] = attr;
+      if (unread.length) dropReadBacks(unread);
     }
   };
 }

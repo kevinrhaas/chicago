@@ -400,7 +400,13 @@ export function createUseOutline({ scene, current, enabled = () => true, height 
     let drawn = 0;
     for (const p of parts) {
       p.material.uniforms.viewH.value = Math.max(1, Number(h) || 1080);
-      p.proxy.visible = shownInScene(p.src);
+      // The same mesh can change its geometry under the line: a face's expression wraps the
+      // head's geometry while the person is near and unwraps it after, emptying the wrapper's
+      // attributes. A proxy left on the old one is drawn with morph targets and no position,
+      // and three throws reading its count (the Mac reports of Dec 7-9). Follow the mesh, and
+      // draw nothing for a geometry with no position.
+      if (p.proxy.geometry !== p.src.geometry) p.proxy.geometry = p.src.geometry;
+      p.proxy.visible = shownInScene(p.src) && !!p.proxy.geometry?.attributes?.position;
       if (p.proxy.visible) drawn += 1;
       p.material.uniforms.strength.value = strength;
       p.material.uniforms.width.value = width;
