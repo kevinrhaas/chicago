@@ -762,11 +762,18 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         box('cornice', 0, w, gf - .7, gf, 0, O + .12, trimColor, 'fb');
       }
       const boards = fronts.boards ?? [];
+      let fasciaClear = 0;
       if (ground === 'house') { /* a house front carries no shop board */ }
       else if (plan) {
         const fascia = signOf('fascia'), fw = Math.min(w - .4, fascia?.wM ?? 0);
         // T-3843: a board as deep as its plan (the light tier's stops run deeper), hung from the lintel.
-        sign(fascia, w / 2 - fw / 2, w / 2 + fw / 2, gf - .05 - (fascia?.hM ?? .61), gf - .05, O + .135);
+        // Kevin 2026-12-10 ("that sign does not make much sense", S. D. Haskell & Co., 23 and 25
+        // Randolph): a shop of one storey has its storefront's head at the eave, where the main
+        // cornice's brackets and crown stand out over the board; there the board hangs in the frieze
+        // under the crown and the brackets keep to its ends (fasciaClear, below), as a lettered frieze's do.
+        const top = Math.min(gf - .05, h - .14);
+        sign(fascia, w / 2 - fw / 2, w / 2 + fw / 2, top - (fascia?.hM ?? .61), top, O + .135);
+        if (fascia && top > h - (st.cornice === 'heavy' || st.cornice === 'parapet' ? .9 : .62)) fasciaClear = fw / 2 + .12;
         // Gilt letters on the glass of the first shop bay that is not the door's.
         const glass = signOf('glass');
         if (glass) {
@@ -781,8 +788,9 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
           sign(pier, a - .14, a + .14, .55, .55 + pier.hM, O + .075);
         }
       } else if (boards.length) {
-        const b = boards[h0 % boards.length], sw = Math.min(w - .6, 5.4);
-        part('board', w / 2 - sw / 2, w / 2 + sw / 2, gf - .66, gf - .05, O + .13, WHITE, b);
+        const b = boards[h0 % boards.length], sw = Math.min(w - .6, 5.4), top = Math.min(gf - .05, h - .14);
+        part('board', w / 2 - sw / 2, w / 2 + sw / 2, top - .61, top, O + .13, WHITE, b);
+        if (top > h - (st.cornice === 'heavy' || st.cornice === 'parapet' ? .9 : .62)) fasciaClear = sw / 2 + .12;
       }
       if (awning && ground !== 'house' && ground !== 'porch') {
         // A canvas awning let down over the walk (awningForm): plain duck mostly, as the photograph
@@ -936,6 +944,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       for (let k = 0; k <= count; k++) {
         const a = .15 + (w - .3) * k / count;
         if (frieze && Math.abs(a - w / 2) < zw / 2 + .12) continue;
+        if (Math.abs(a - w / 2) < fasciaClear) continue;
         box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, O, O + bd, trimColor, 'flrb');
       }
       const crown = heavy ? .34 : .22, reach = heavy ? .85 : .62;

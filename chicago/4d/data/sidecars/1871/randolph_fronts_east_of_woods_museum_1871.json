@@ -590,5 +590,8 @@
   ],
   "research_note": "THE FRONTS EAST OF WOOD'S MUSEUM, built by T-3955 to the plate 'Col. Wood's Museum' in Chicago Illustrated (1866-1867): Chase & Hild's narrow sign shop, which Sheahan's letterpress names on the museum's right, and the hat store with a taller brick block and a belvedere tower behind it. Read through the museum's solved camera; the plate draws these fronts shorter than the plan's block leaves, so their lengths are stretched to meet the Matteson House.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.light.glb"
+  }
 }

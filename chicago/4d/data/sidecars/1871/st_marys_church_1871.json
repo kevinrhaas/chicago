@@ -536,5 +536,8 @@
   ],
   "research_note": "ST. MARY'S CHURCH: the brick church of 1843 at Wabash Avenue and Madison Street, Chicago's first Catholic cathedral, 55 by 112 feet with a portico of Ionic columns to Wabash Avenue, and a tower and spire behind its pediment. Next to it stood the convent of the Sisters of Mercy. Everything perishable of the parish burned in the fire, except the records.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_marys_church_1871__church_1843_1871.light.glb"
+  }
 }

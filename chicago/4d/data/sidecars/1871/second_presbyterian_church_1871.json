@@ -1195,5 +1195,8 @@
   ],
   "research_note": "THE SECOND PRESBYTERIAN CHURCH, built by T-3918 for the 1871 scene: the 'spotted church' on the north-east corner of Wabash Avenue and Washington Street, 'constructed of bituminous limestone' that sweated crude petroleum in dark spots, so that 'by the profane, it was known as the Church of the Holy Zebra' (Andreas vol. 2, p. 417). Built to the C. R. Clark album's photograph of it before the fire and the Jevne and Almini lithograph of 1866 (both the Newberry Library). Its walls and tower stood after the fire, as the Clark album's photograph of the ruins shows.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/second_presbyterian_church_1871__church_1851_1871.light.glb"
+  }
 }

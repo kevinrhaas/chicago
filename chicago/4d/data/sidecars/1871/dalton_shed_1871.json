@@ -186,5 +186,8 @@
   ],
   "research_note": "DALTON'S SHED, built by T-3689 for the 1871 scene: a board shed twelve by twenty feet at the rear of 135 DeKoven Street, beside the O'Leary barn (Andreas vol. 2, p. 712). The high wooden fences that ran from the barn to the sheds on the next lots carried the fire to them.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/dalton_shed_1871__shed_1871.light.glb"
+  }
 }

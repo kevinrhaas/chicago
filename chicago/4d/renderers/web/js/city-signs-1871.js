@@ -116,15 +116,60 @@ async function loadFonts(problems) {
   } finally { clearTimeout(timer); }
 }
 
+/**
+ * Kevin 2026-12-10 ("that sign does not make much sense": S. D. Haskell & Co.'s board, DRY GOODS
+ * COMMISSION): a classified heading as a firm's board says it. The directory files some headings
+ * back to front ("Hardware, Builders"), cuts a word short ("ticketagt") or misreads it in the scan
+ * ("lawver"); those read as the board's own words. An entry's word that names no trade a board
+ * carries (a capitalist, a bartender, the OCR's "cash") letters nothing: the firm's name stands alone.
+ */
+const FIRM_TRADE = { 'dry goods commission': 'DRY GOODS COMMISSION MERCHANTS', 'roofing, tin, slate, etc': 'TIN & SLATE ROOFING',
+  'pianos, organs etc': 'PIANOS & ORGANS', 'hardware, builders': "BUILDERS' HARDWARE", 'engineers, mechanical': 'MECHANICAL ENGINEERS',
+  'brokers, real estate': 'REAL ESTATE BROKERS', 'furnaces, hot air': 'HOT AIR FURNACES', 'wines, rhine': 'RHINE WINES',
+  'packers, beef and pork': 'BEEF & PORK PACKERS', 'hats and caps, cloth': 'CLOTH HATS & CAPS', 'booksellers, law': 'LAW BOOKSELLERS',
+  'booksellers, german': 'GERMAN BOOKSELLERS', 'lamps, gasoline': 'GASOLINE LAMPS', 'tools, mechanics': "MECHANICS' TOOLS",
+  'safes, fire and burglar proof': 'FIRE & BURGLAR PROOF SAFES', 'fruits, foreign and domestic': 'FOREIGN & DOMESTIC FRUITS',
+  'plumbers, gas and steam pipe fitters': 'PLUMBERS & GAS FITTERS', 'mercantile agencies': 'MERCANTILE AGENCY',
+  'detective agencies': 'DETECTIVE AGENCY', 'employment agencies': 'EMPLOYMENT AGENCY', 'insurance companies': 'INSURANCE',
+  'dock companies': 'DOCK COMPANY', 'express baggage': 'EXPRESS & BAGGAGE', 'clears and tobacco': 'CIGARS & TOBACCO',
+  'i steam and gas fitters': 'STEAM & GAS FITTERS', 'imps fancy goods': 'IMPORTERS OF FANCY GOODS', lawver: 'LAWYER',
+  lawvers: 'LAWYERS', realesiate: 'REAL ESTATE', millinerv: 'MILLINERY', phvsician: 'PHYSICIAN', 'oysters and flsh': 'OYSTERS & FISH',
+  paperboxmkr: 'PAPER BOX MAKER', 'dress and cloakmkr': 'DRESS & CLOAK MAKER', 'boot and shoerakr': 'BOOT & SHOE MAKER',
+  ticketagt: 'TICKET AGENT', 'grain inspr': 'GRAIN INSPECTOR', 'boiler insp': 'BOILER INSPECTOR', porkpacker: 'PORK PACKER',
+  boardinghouse: 'BOARDING HOUSE', "gen'l agent": 'GENERAL AGENT', 'manufacturers trunks': 'TRUNK MANUFACTURERS',
+  'manufacturers banners': 'BANNER MANUFACTURERS', 'manufacturers ranges': 'RANGE MANUFACTURERS',
+  'manufacturers mineral spring water': 'MINERAL SPRING WATER', capitalist: '', bartender: '', 'law student': '',
+  'u. s. cavalry': '', cash: '', 'inspectors brands': '', bands: '', 'all orders promptly filled': '' };
+
 /** A trade as a board says it: "hats, caps and furs" -> HATS, CAPS & FURS. */
 export function tradeWords(trade) {
   if (!trade) return '';
   let t = String(trade).trim();
-  const whole = /\(wholesale\)/i.test(t) || /^wholesale\b/i.test(t);
+  const whole = /\(wholesale\)/i.test(t) || /^wholesale\b/i.test(t) || /,?\s+wholesale$/i.test(t);
   t = t.replace(/\s*\((wholesale|retail|manufacturers|importers|jobbers)\)/ig, '')
-    .replace(/,\s*(retail|wholesale)$/i, '').replace(/^wholesale\s+/i, '');
+    .replace(/,\s*(retail|wholesale)$/i, '').replace(/\s+wholesale$/i, '').replace(/^wholesale\s+/i, '').trim();
+  const own = FIRM_TRADE[t.toLowerCase()];
+  if (own !== undefined) return own && whole && !/^WHOLESALE /.test(own) ? `WHOLESALE ${own}` : own;
+  // "Produce Commission" is the commission merchants' heading; "Auction and Commission" stays as the houses lettered it.
+  if (/\bcommission$/i.test(t) && !/auction/i.test(t)) t += ' merchants';
+  t = t.replace(/,?\s+etc\.?$/i, '');
   t = t.replace(/\band\b/g, '&').replace(/\s+/g, ' ');
   return ((whole ? 'WHOLESALE ' : '') + t).toUpperCase();
+}
+
+/**
+ * Kevin 2026-12-10: the words a narrow pier board carries: whole words from the trade's first
+ * goods ("DRY GOODS", never "DRY GOODS COMMIS"), as many as a 1.5 m board holds.
+ */
+export function pierWords(trade) {
+  const first = String(trade ?? '').replace(/^WHOLESALE\s+/, '').split(/\s*[,&]\s*/)[0].trim();
+  const words = first.split(/\s+/).filter(Boolean);
+  let out = words[0] ?? '';
+  for (const wd of words.slice(1)) {
+    if ((out + ' ' + wd).length > 16) break;
+    out += ' ' + wd;
+  }
+  return out;
 }
 
 /**
@@ -299,7 +344,8 @@ function rowFirm(names, id) {
 export function joinStorefrontNames(doc, names) {
   if (!names || names.joined) return 0;
   const have = new Set((doc.firms ?? []).map(f => f.id));
-  const extra = (names.face_firms ?? []).filter(f => !have.has(f.id));
+  // Kevin 2026-12-10: an advertisement's line the scan took for a firm ("REAL ESTATE DEALER Nos.") is no name.
+  const extra = (names.face_firms ?? []).filter(f => !have.has(f.id) && !/\bNos?\.?$/.test(f.name ?? ''));
   doc.firms = [...(doc.firms ?? []), ...extra];
   names.rowIndex = new Map((names.row_firms ?? []).map(r => [r[0], r]));
   names.joined = true;
@@ -455,7 +501,8 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
     // A board is as long as its lettering wants, never longer than the front: the
     // painters' boards ran to the words, and the atlas holds no blank board.
     const fit = fitBoard;
-    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper', 'block'].includes(kind) ? fit(wM, hM, spec.lines) : wM, hM, ...spec });
+    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper', 'block'].includes(kind)
+      ? fit(wM, hM, spec.lines, 0.6 + (spec.number ? 2 * (spec.number.length * hM * 0.3 * 0.5 + hM * 0.2) : 0)) : wM, hM, ...spec });
     const lines = name ? [{ text: name, face, size: 1 }, ...(trade ? [{ text: trade, face: 'trade', size: 0.5 }] : [])]
       : [{ text: trade, face, size: 1 }];
     const number = fr.firm ? fr.firm.numbers.join(' & ') : null;
@@ -484,7 +531,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
           board: BOARDS[(pick(BOARDS.length, 'hang') + 5) % BOARDS.length], framed: true, at: (s >>> 4) % 2 });
       }
       if (fr.bays >= 3 && trade && s % 7 < 2) {
-        add('pier', 0.28, 1.5, { lines: [{ text: trade.split(/[,&]/)[0].trim().slice(0, 16), face: 'condensed', size: 1 }],
+        add('pier', 0.28, 1.5, { lines: [{ text: pierWords(trade), face: 'condensed', size: 1 }],
           board: BOARDS[(pick(BOARDS.length, 'pier') + 1) % BOARDS.length], vertical: true, framed: true });
       }
       if (main !== 'glassmain' && name && fr.bays >= 2 && s % 5 < 2) {
@@ -584,11 +631,14 @@ function drawLine(ctx, f, px, text, cx, base, maxW, letter, shade, inline, outli
   }
   draw(0, 0, letter === 'gilt' ? giltGradient(ctx, base - size * 0.8, base) : letter);
   if (inline) {
-    // The Tuscan's inline: a thin light stroke through the letters' middle.
+    // The Tuscan's inline: a thin light stroke through the letters' middle, in the letters only.
+    // Kevin 2026-12-10: filled 'source-atop' over the painted board it ran on between the letters
+    // too, and the name read as struck through; the letters are drawn again through a band instead.
     ctx.save();
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.fillStyle = letter === 'gilt' ? 'rgba(255,248,220,.75)' : 'rgba(255,255,255,.55)';
-    ctx.fillRect(cx - w / 2, base - size * 0.42, w, Math.max(1, size * 0.07));
+    ctx.beginPath();
+    ctx.rect(cx - w / 2 - size, base - size * 0.42, w + size * 2, Math.max(1, size * 0.07));
+    ctx.clip();
+    draw(0, 0, letter === 'gilt' ? 'rgba(255,248,220,.75)' : 'rgba(255,255,255,.55)');
     ctx.restore();
   }
 }
@@ -783,19 +833,24 @@ function paintSign(ctx, s, x, y, w, h) {
   const pad = Math.min(w, h) * (bare ? 0.05 : 0.16);
   if (s.vertical) {
     const L = s.lines[0], f = FACES[L.face] ?? FACES.condensed;
-    const word = L.text.replace(/[^A-Z0-9&]/g, '');
-    if (word.length && word.length <= 9) {
+    // Kevin 2026-12-10: words keep their space (half a letter's step), so DRY GOODS reads as two.
+    const word = L.text.replace(/[^A-Z0-9& ]/g, '').replace(/\s+/g, ' ').trim();
+    const steps = [...word].reduce((n, ch) => n + (ch === ' ' ? 0.5 : 1), 0);
+    if (word.length && steps <= 9.5) {
       // T-4120 (Kevin: "those blurry word-like things along doors and windows need to be corrected to
       // read what they are"): a short word stands letter over letter down the pier board, upright,
       // as the period's narrow boards carried it, so it reads without turning the head.
-      const step = (h - pad * 2) / word.length, size = Math.min(step * 0.86, w * 0.8);
+      const step = (h - pad * 2) / steps, size = Math.min(step * 0.86, w * 0.8);
       ctx.textAlign = 'center';
-      for (let k = 0; k < word.length; k++) {
-        const cy = y + pad + step * (k + 0.5) + size * 0.36;
+      let at = 0;
+      for (const ch of word) {
+        if (ch === ' ') { at += 0.5; continue; }
+        const cy = y + pad + step * (at + 0.5) + size * 0.36;
+        at += 1;
         ctx.font = fontOf(f, size);
-        if (shade) { ctx.fillStyle = shade; ctx.fillText(word[k], x + w / 2 + size * 0.06, cy + size * 0.05); }
+        if (shade) { ctx.fillStyle = shade; ctx.fillText(ch, x + w / 2 + size * 0.06, cy + size * 0.05); }
         ctx.fillStyle = letter === 'gilt' ? giltGradient(ctx, cy - size * 0.8, cy) : letter;
-        ctx.fillText(word[k], x + w / 2, cy);
+        ctx.fillText(ch, x + w / 2, cy);
       }
       ctx.textAlign = 'start';
     } else {
@@ -812,6 +867,10 @@ function paintSign(ctx, s, x, y, w, h) {
   const total = s.lines.reduce((a, l) => a + l.size, 0);
   const innerH = h - pad * 2;
   let yy = y + pad;
+  // Kevin 2026-12-10: the street number at each end stands in a column of its own, as wide as the
+  // number, and the name and trade keep clear of both (they ran under "23 & 25" at both ends).
+  const numPx = h * 0.3, numW = s.number ? Math.min(textWidth(ctx, FACES.roman, numPx, s.number), w * 0.18) : 0;
+  const numCol = s.number ? numW + h * 0.2 : 0;
   for (const L of s.lines) {
     const f = L.face === 'trade' ? (s.lines[0].face === 'roman' ? ITALIC_FACE : TRADE_FACE) : FACES[L.face] ?? FACES.roman;
     const lh = innerH * L.size / total;
@@ -839,14 +898,14 @@ function paintSign(ctx, s, x, y, w, h) {
         arc += cw;
       }
     } else {
-      drawLine(ctx, f, px, L.text, x + w / 2, base, w - pad * 2 - (s.number ? h * 1.1 : 0), letter, shade, f.inline, outline);
+      drawLine(ctx, f, px, L.text, x + w / 2, base, w - pad * 2 - numCol * 2, letter, shade, f.inline, outline);
     }
     yy += lh;
   }
   if (s.number) {
     // The street number at each end of the board, as the Lake Street boards carry it.
-    const f = FACES.roman, px = h * 0.3;
-    for (const cx of [x + h * 0.55, x + w - h * 0.55]) drawLine(ctx, f, px, s.number, cx, y + h * 0.62, h * 0.95, letter, null, false);
+    const f = FACES.roman, edge = pad * 0.8;
+    for (const cx of [x + edge + numW / 2, x + w - edge - numW / 2]) drawLine(ctx, f, numPx, s.number, cx, y + h * 0.62, numW, letter, null, false);
   }
   if (s.kind !== 'glass' && s.kind !== 'wall') weatherBoard(ctx, s, look, x, y, w, h, bare);
   ctx.restore();
@@ -857,6 +916,19 @@ function paintSign(ctx, s, x, y, w, h) {
  * a page (one draw a cell); the density is scaled down until all fit the tier.
  * Writes each sign's `uv` [u0, vTop, u1, vBottom] and `page`.
  */
+/** Give the page back to the frame every PAINT_SLICE_MS of painting. T-3728 (low-end PC run on
+ * dev, 2026-12-10): the near atlas painted its boards in one block, and T-4120's weathering made
+ * that block a 5 s freeze in the 1871 load on a UHD 630 PC; a phone paints a thousand and more. */
+const PAINT_SLICE_MS = 40;
+function paintSlice() {
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < PAINT_SLICE_MS) return;
+    await new Promise((r) => setTimeout(r, 0));
+    since = performance.now();
+  };
+}
+
 export async function paintSigns(plans, cellOf, detail, problems = []) {
   const tier = TIER[detail] ?? TIER.full;
   await loadFonts(problems);
@@ -885,7 +957,9 @@ export async function paintSigns(plans, cellOf, detail, problems = []) {
     pages.push(canvas);
   }
   const ctxs = pages.map(c => c.getContext('2d'));
+  const slice = paintSlice();
   for (const it of placed.items) {
+    await slice();
     paintSign(ctxs[it.page], it.s, it.x, it.y, it.w, it.h);
     // Inset half a texel so mips never bleed a neighbour in.
     it.s.page = it.page; it.s.texW = it.w; it.s.texH = it.h;
@@ -1032,13 +1106,12 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
     ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
     awnings.push([(x + 2) / tier.w, 1 - (y + 2) / tier.h, (x + w - 2) / tier.w, 1 - (y + h - 2) / tier.h]);
   });
-  let n = 0;
+  const slice = paintSlice();
   for (const it of placed.items) {
+    await slice();
     paintSign(ctx, it.s, it.x, it.y, it.w, it.h);
     it.s.page = 0; it.s.texW = it.w; it.s.texH = it.h;
     it.s.uv = [(it.x + 0.5) / tier.w, 1 - (it.y + 0.5) / tier.h, (it.x + it.w - 0.5) / tier.w, 1 - (it.y + it.h - 0.5) / tier.h];
-    // Give the page back to the frame now and then: a phone paints a thousand and more boards.
-    if (++n % 250 === 0) await new Promise((r) => setTimeout(r, 0));
   }
   const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;

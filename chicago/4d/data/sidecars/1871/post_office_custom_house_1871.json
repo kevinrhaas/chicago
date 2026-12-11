@@ -546,5 +546,8 @@
   ],
   "research_note": "THE POST OFFICE AND CUSTOM HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 9) and Andreas's engraving of it (vol. 2, p. 385): the Government building on the north-west corner of Dearborn and Monroe Streets, 'three stories and basement, built of Lemont stone, backed with brick, very substantial, and designed to be fire proof' (Henry H. Nash, in Andreas vol. 2, p. 731), 80 by 150 feet (Andreas vol. 2, p. 385). The fire came in at the west side, where the iron shutters had been taken off the Post-office floor, and the inside fell into the basement 'at about 3 o'clock a.m., October 9, 1871'; the outside walls stood, little damaged except the west one.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/post_office_custom_house_1871__government_building_1855_1871.light.glb"
+  }
 }

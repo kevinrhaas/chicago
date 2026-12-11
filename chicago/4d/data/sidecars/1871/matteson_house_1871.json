@@ -402,5 +402,8 @@
   ],
   "research_note": "THE MATTESON HOUSE, the hotel at the Dearborn Street end of the plate 'Col. Wood's Museum' in Chicago Illustrated (1866-1867), lettered with its name. Built by T-3955 at the north-west corner of Randolph and Dearborn Streets, the last front the plate draws before Dearborn Street. Its storeys, cornice, pediment, balcony and lettering are read through the museum's solved camera; its length is the rest of the block on the 1871 plan, and its depth and Dearborn Street side are reconstructed. The plate is small and edge-on here; no other picture of it is in data/sources.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/matteson_house_1871__hotel_1866_1871.light.glb"
+  }
 }

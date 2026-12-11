@@ -301,5 +301,8 @@
   ],
   "research_note": "CHICAGO FOUNDLINGS' HOME, WEST RANDOLPH STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). The Chicago Foundlings' Home (visitors Tuesdays, Thursdays and Saturdays, 10 to 3). Nos. 266 and 268 West Randolph Street. Read in: 'Hospitals and Asylums', 'Asylums' (front matter; djvu.txt lines 5726-5770); the 1909 renumbering table's West Chicago Avenue (old 227 = new 1113 West). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/foundlings_home_1871__asylum_1871.light.glb"
+  }
 }

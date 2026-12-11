@@ -437,5 +437,8 @@
   ],
   "research_note": "THE DRAKE BLOCK, built by T-3886 from Davis's bird's-eye view (key no. 25) and Andreas's engraving 'Drake Block and ruins' (vol. 2, p. 574): on the south-east corner of Wabash Avenue and Washington Street, 'seven stories high ... one of the most imposing buildings of the kind in the United States' when finished in the spring of 1870 (Andreas vol. 2, p. 574). It burned on 4 September 1870 and stood again in 1871 (Sheahan and Upton's 'Drake and Farwell Block, Wabash avenue, before the fire'; Colbert and Chamberlin: 'I saw the stores of Messrs. Drake, Hamlin, and Farwell burn'). Built as the engraving draws it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/drake_block_1871__block_1871.light.glb"
+  }
 }

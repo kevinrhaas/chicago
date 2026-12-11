@@ -718,9 +718,23 @@ service cloud.firestore {
       allow create: if (isAdmin() || isSupport())
         && request.resource.data.keys().hasOnly(['by', 'action', 'target', 'detail', 'at'])
         && request.resource.data.by == myEmail()
-        && request.resource.data.action in ['grant', 'let-in', 'waitlist-remove', 'cloud-open', 'cloud-close', 'stop', 'resume', 'block', 'unblock', 'erase', 'retention', 'starter-settings', 'register', 'bill', 'import']
+        && request.resource.data.action in ['grant', 'let-in', 'waitlist-remove', 'cloud-open', 'cloud-close', 'stop', 'resume', 'block', 'unblock', 'erase', 'retention', 'starter-settings', 'register', 'bill', 'import', 'archive', 'unarchive']
         && words(request.resource.data.target, 254) && words(request.resource.data.detail, 500)
         && request.resource.data.at == request.time;
+    }
+    // archived/<list>-<hash> (owner, 2026-12-11: archive what has been reviewed and resolved):
+    // a row of a console list filed out of its usual view. The row itself is never changed; the
+    // marker's id is the list and a one-way hash of the row's id (console-archived.js), so it
+    // holds no address. Staff read them; admins and support archive (create) and unarchive
+    // (delete) their own markers' worth; `by` is the signed-in address, `at` the server's time.
+    match /archived/{key} {
+      allow get, list: if isStaff();
+      allow create, update: if (isAdmin() || isSupport())
+        && request.resource.data.keys().hasOnly(['list', 'by', 'at'])
+        && request.resource.data.list in ['bugs', 'messages', 'people', 'sessions', 'previewlist']
+        && key.matches('[a-z]+-[0-9a-f]{16}') && key.split('-')[0] == request.resource.data.list
+        && request.resource.data.by == myEmail() && request.resource.data.at == request.time;
+      allow delete: if isAdmin() || isSupport();
     }
     match /launch/{doc} {
       allow get: if request.auth != null;

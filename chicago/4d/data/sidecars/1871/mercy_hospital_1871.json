@@ -1113,5 +1113,8 @@
   ],
   "research_note": "MERCY HOSPITAL, CALUMET AVENUE AND TWENTY-SIXTH STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Mercy Hospital, the Sisters of Mercy; room for three hundred patients. Calumet Avenue, corner of Twenty-sixth Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539). Andreas draws the hospital (vol. 2, p. 537; andreas_1885_v2_mercy_hospital_plate, found by T-4024) from the corner of Calumet Avenue and Twenty-sixth Street: a pinnacled corner wing with a gable to Twenty-sixth Street, a long wing behind it on that street, a central building set back under a belfry and spire, and a gabled north wing, the name lettered on two walls. T-4024 solved a camera on it and rebuilt the hospital to it (data/reference_views/mercy_hospital_1871/); its sizes are scaled on the windows' bays (reconstructed).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/mercy_hospital_1871__hospital_1871.light.glb"
+  }
 }

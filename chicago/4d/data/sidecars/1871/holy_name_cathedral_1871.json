@@ -1521,5 +1521,8 @@
   ],
   "research_note": "THE CATHEDRAL OF THE HOLY NAME, built by T-4005 for the 1871 scene from the plate in Andreas vol. 2, p. 404, and Andreas vol. 1, p. 297: the large brick church Bishop Van de Velde began on the north-east corner of State and Superior Streets in 1853, eighty-four by one hundred and ninety feet, its steeple two hundred and forty-five feet high, of Milwaukee brick in the Gothic style with windows of stained glass, finished in the fall of 1854 at a cost of about $100,000. It served as the cathedral of the diocese until the fire. On the night of the fire a watcher on Dearborn Street saw 'the flames ... kindled in the spire of the Church of the Holy Name, on the northeast corner of Superior and State streets', and smoke pouring from the crevices of its slate roof (Andreas vol. 2, pp. 753-754). The loss to the parish was about $300,000. Theodore Davis's bird's-eye view of October 1871 and Ruger's of 1868 both draw its spire, the tallest on the North Side. It replaces the massing block data/landmarks/research.json held at this corner (holy_name_superior_state_1871). C. R. Clark photographed the cathedral before the fire (newberry_clark_holy_name_cathedral_prefire, found by T-4024), from State Street north-west of it: the square tower standing forward on the middle of the front, flat-topped before its spire, the north aisle's gabled front with its tall window and its stepped door, and the long north side of lancets between pinnacled buttresses. Andreas's engraving on p. 404 is drawn from the same photograph. T-4024 solved a camera on it and rebuilt the cathedral to it (data/reference_views/holy_name_cathedral_1871/): its walls stand 21 m to the eave and its tower 40 m, the spire above carried to Andreas's 245 feet.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/holy_name_cathedral_1871__cathedral_church_1854_1871.light.glb"
+  }
 }

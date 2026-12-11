@@ -274,5 +274,8 @@
   ],
   "research_note": "The front next south of the Tribune building on the east side of Dearborn Street, built by T-3925 from the right edge of Andreas's engraving of the Tribune (vol. 2, p. 492), drawn in the building's 1869-71 setting: a light shop storey with a doorway and a plain light band over it under a dark upper storey, about 11 m high. Only its first two metres show, so its width and depth are reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/dearborn_front_south_of_tribune_1871__front_by_1871.light.glb"
+  }
 }

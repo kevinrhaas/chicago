@@ -543,5 +543,8 @@
   ],
   "research_note": "THE MARINE BANK BUILDING, built by T-3955 for the 1871 scene to the plate 'Marine Bank Building' in Jevne & Almini's Chicago Illustrated (1866-1867) and Sheahan's letterpress to it: 'It is at the north-east corner of LaSalle and Lake Streets ... constructed of Illinois marble', drawn from the south-west with Link's iron building (Coolbaugh's bank, which Andreas also puts on the north-west corner of Lake and LaSalle) on the plate's left. Edwards' 1871 list of buildings prints 'Lake, se. cor. LaSalle'; the plate, the letterpress and the directory's own even numbers for the bank's tenants (154 and 156 Lake, the north side on the 1871 numbering) put it on the north-east corner, and the 'se.' is taken as a misprint. Its 14.1 m front on Lake Street, 22.2 m side on LaSalle Street and 23 m height to the cornice are read through the plate's solved camera, scaled by LaSalle Street's 20 m width between the bank and Link's building; the directory's two numbers (154-156) on a face numbered about 7.7 m a number agree with the front. It replaces the generated fronts on the corner.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/marine_bank_building_1871__bank_1858_1871.light.glb"
+  }
 }
