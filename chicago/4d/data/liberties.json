@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1438,
+  "count": 1441,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94488,6 +94488,123 @@
         "T-4144",
         "T-4009",
         "T-4010"
+      ]
+    },
+    {
+      "id": "L-1871-lagoon-water-4147",
+      "title": "The Lake Park lagoon drawn as a murky, wind-ruffled basin whose shore wanders off the bank's straight cut",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11 (his 1871 walk, from over Lake Park): the lagoon was \"a mirror with a ruled edge\". the walkthrough's lagoon 1871 code chains onto the town's water sheet inside the plan's lake park lagoon (the plan data) only: the water is a silt-brown basin that gives back less of the sky than the lake, its surface is ruffled by short moving cat's-paws instead of lying still, and along the made ground's foot it shoals over a silty shelf to a strip of bared mud whose edge wanders a few metres off the bank's straight cut. The waterline is found from the terrain's own bank. On every 1871 ground, the shore stone laid where the made land meets the water now reaches a height that wanders along the shore (0.4 to 1.7 m over the water, over about nine metres) instead of following one contour. The river and the open lake keep their own water."
+        },
+        {
+          "label": "Not invented",
+          "text": "the lagoon's place and extent (Mitchell's 1870 map, as the plan reads it); that the basin was being filled with earth in the four years to March 1871 (Colbert and Chamberlin, p. 140)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the water's colour and murk, the ripple, the shelf, the bared mud and every wander of the shore's line; the shore stone's reach."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or a description of the lagoon's water and its west shore between 1866 and 1871."
+        },
+        {
+          "label": "Review",
+          "text": "fly over the lagoon at E 1250 N -900, 25 m up, facing 200 degrees, and walk the shore at E 1200 N -1000."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4147)."
+        }
+      ],
+      "work_refs": [
+        "T-4147",
+        "T-3951"
+      ]
+    },
+    {
+      "id": "L-church-lights-4147",
+      "title": "A context church's own windows drawn as traceried, glazed lancets and its belfry's openings as louvred arches",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11 (his 1871 walk, St. James' Church on Prairie Avenue): \"blocky with flat black window holes\". The window slots the landmarks generator gives every church-class context landmark (and the openings the walkthrough's landmark openings code lays on a church's blank walls) are drawn at load by the walkthrough's landmark openings code as the Gothic revival glazed a church window: a pointed light in a stone or painted-wood surround, a mullion splitting it into two lights under a small third light in the head (Y-tracery), each glazed in grey-green leaded panes on iron saddle bars, with a sill. The belfry's openings are pointed arches with louvre boards. A gable's end takes the colour of the wall under it, not the roof's dark. This amends “Every context landmark's windows, doors and shop fronts laid at load in the period's common pattern for its kind, and Metropolitan Hall built to Hesler's 1858 photograph” for churches only."
+        },
+        {
+          "label": "Not invented",
+          "text": "each landmark's own record: its walls, its window slots' number and place, its tower and belfry."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every church's window form, tracery, glazing colour and bars, and its belfry's louvres: the period's common pattern, read from no picture of the church itself."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or engraving of the church (for St. James', Andreas 1885, vol. 2, p. 400 names it) showing its windows."
+        },
+        {
+          "label": "Review",
+          "text": "stand at E 1409 N -4656 facing 316 degrees; node the landmark bare walls test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4147)."
+        }
+      ],
+      "work_refs": [
+        "T-4147"
+      ]
+    },
+    {
+      "id": "L-old-city-cemetery-markers-4147",
+      "title": "The old City Cemetery's stones given the period's marker shapes, lettering and weathering",
+      "section": "per_subject",
+      "subjects": [
+        "old_city_cemetery_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11 (his 1871 walk): the cemetery's stones were \"untextured boxes\" and want \"period shapes (tablets, obelisks, box tombs) from sources\". The record's 96 headstones (the record of The old City Cemetery, graves north of North Avenue) each carry a `marker`, and the landmark generator builds it in the shapes NPS Preservation Brief 48 (2016, pp. 2-3) sorts American grave markers into: 78 upright tablets set in the ground with round, segmental, shouldered, pointed and square heads, up to 12 degrees out of true in about half and fallen flat in a few; 7 obelisks on stacked bases; 6 box tombs and 5 table tombs over their graves. Each is cut with lines of lettering and soiled at its foot, in marble fresh or greyed and in weathered limestone. The 58 pine head-boards are thin boards with shaped heads, their painted names gone."
+        },
+        {
+          "label": "Not invented",
+          "text": "\"some old headstones scattered about, and many, with their mounds, still standing among the thick undergrowth\" and \"a cheap pine head-board\" at the head of the graves (Colbert and Chamberlin, pp. 265-267); the marker types and how marble and limestone weather (NPS Preservation Brief 48)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which grave has which marker, every marker's shape, size, stone, lean and lettering; that the City Cemetery held obelisks and box and table tombs at all (the brief describes American burial grounds generally, not this one)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of the City Cemetery or of Lincoln Park's south end before 1875 (Hidden Truths, Northwestern University, gathers what survives); the 1875 count of 132 tombstones the park commissioners moved."
+        },
+        {
+          "label": "Review",
+          "text": "stand at E 470 N 2870 facing 186 degrees, and at E 478 N 2800 facing the dead-house."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4147)."
+        }
+      ],
+      "work_refs": [
+        "T-4147"
       ]
     },
     {
