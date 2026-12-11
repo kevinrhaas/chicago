@@ -490,7 +490,8 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
       const ys = [a, b, c].map(([e, n]) => held(hTop(e, n) + up + lift, hTop(e, n)) - lift);
       if (rise(a, b, c, ys) > 0) holding = false;
     }
-    if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) < WATER_Y + SHORE_STONE_Y) curLayer = PHOTO_LAYER.riprap;
+    if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]))
+      < WATER_Y + SHORE_STONE_Y * shoreStoneReach((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) curLayer = PHOTO_LAYER.riprap;
     for (const [e, n] of [a, b, c]) {
       const y = hTop(e, n) + up;
       let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
@@ -711,6 +712,15 @@ const GROUND_PHOTO = {
 };
 /** Below this height over the water a ground's triangle is the shore's edge: fill and stone. */
 const SHORE_STONE_Y = 1.2;
+/** T-4147 (the owner's 1871 walk, the Lake Park lagoon's "ruled edge"): the stone's top wanders
+ *  along the shore, as tipped stone and fill lie, instead of following one contour: the height it
+ *  reaches is SHORE_STONE_Y scaled by a smooth noise of the place, 0.35 to 1.45 of it, over ~9 m. */
+function shoreStoneReach(e, n) {
+  const x = e / 9; const y = n / 9; const i = Math.floor(x); const j = Math.floor(y);
+  const fx = x - i; const fy = y - j; const u = fx * fx * (3 - 2 * fx); const v = fy * fy * (3 - 2 * fy);
+  const a = hash2(i, j); const b = hash2(i + 1, j); const c = hash2(i, j + 1); const d = hash2(i + 1, j + 1);
+  return 0.35 + 1.1 * (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v);
+}
 function groundPhotoLayer(kind) { return PHOTO_LAYER[GROUND_PHOTO[kind] ?? 'dirt']; }
 function massPhotoLayer(mat) {
   if (!mat || mat.startsWith('stock') || mat.startsWith('glass')) return -1;
