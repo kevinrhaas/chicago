@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3715, ts: '2026-12-11T10:44:00.877Z', date: 'Dec 11, 2026, 4:44 AM CT', title: 'Hanford House now matches its 1883 engraving', kind: 'fix',
+    items: [
+      'A dark doorway opens in the stone stair\'s south side, under the porch, where the 1883 engraving draws it.',
+      'That was the last difference from both views of the engraving, so the house now matches them.',
+    ] },
   { v: 3714, ts: '2026-12-11T08:21:58.754Z', date: 'Dec 11, 2026, 2:21 AM CT', title: 'Nothing you can see: the 1834 river keeps its ruled bank', kind: 'fix',
     items: [
       'The library re-encoded three pieces of the 1834 Wright map; our readings stand, the change is recorded, and rebuilds carry on.',
