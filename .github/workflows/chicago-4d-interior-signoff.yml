@@ -1,0 +1,85 @@
+name: Chicago 4D — interior slice sign-off
+
+# T-4075: the slice building's sign-off run, in the real page, at both viewports.
+# tools/smoke_interiors_1871.mjs boots the published /1871/?interiors=1, walks in through
+# the slice's front door and stands at each of the nine critic anchors, asserting
+# (interiors/lib/signoff.mjs judgeRun) that the room is drawn, the visitor is on its floor,
+# at most 60 room entries are drawn and the frame is lit. It writes each anchor's frame
+# with its sha256 and a blank score sheet per viewport for an independent critic
+# (critic_interiors.mjs --score). This workflow keeps them as an artifact.
+#
+# Its own workflow, not the smoke's or the memory gate's: one viewport is a whole 1871
+# boot plus nine anchors under software GL. By hand, and on any push that changes the run,
+# its judge or this file.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/chicago-4d-interior-signoff.yml'
+      - 'chicago/4d/tools/smoke_interiors_1871.mjs'
+      - 'chicago/4d/interiors/lib/signoff.mjs'
+
+jobs:
+  signoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [mobile, desktop]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            chicago/4d/tools
+
+      # Publish reads the app, two sibling browsers and the production site.
+      # Keep their complete native inputs; unrelated app research archives need
+      # not consume the measurement job's existing 25-minute wall-time budget.
+      - name: Materialize the complete native publication inputs
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import os, subprocess
+          names = subprocess.check_output([
+              'git', 'ls-tree', '-z', '-d', '--name-only', 'HEAD:chicago/4d'
+          ]).split(b'\0')
+          directories = {name for name in names if name}
+          if not {b'assets', b'data', b'generators', b'tools', b'renderers'} <= directories:
+              raise SystemExit('Native publication directories cannot be established')
+          paths = ['.github', 'chicago/4d/docs/RESEARCH/glessner-v4-recovery',
+                   'chicago/pre_fire_v1', 'chicago/prairie_1904_v1', 'site']
+          paths += ['chicago/4d/' + os.fsdecode(name)
+                    for name in sorted(directories) if name != b'docs']
+          subprocess.run(['git', 'sparse-checkout', 'set', '--cone', *paths], check=True)
+          PYTHON
+
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright
+        run: |
+          set -e
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+
+      - name: Publish the mirror the gate serves (site/4d/ is generated)
+        working-directory: chicago/4d
+        run: bash tools/publish.sh
+
+      - name: Walk in and stand at the nine anchors
+        working-directory: chicago/4d
+        run: node tools/smoke_interiors_1871.mjs --viewport ${{ matrix.viewport }} --out "$PWD/signoff-${{ matrix.viewport }}"
+
+      - name: Keep the frames, the sheet and the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: interior-signoff-${{ matrix.viewport }}
+          path: chicago/4d/signoff-${{ matrix.viewport }}
+          if-no-files-found: ignore
