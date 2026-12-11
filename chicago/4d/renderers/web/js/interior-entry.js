@@ -60,6 +60,19 @@ export function interiorsWanted(search = globalThis.location?.search ?? '') {
   try { return new URLSearchParams(search).get('interiors') === '1'; } catch { return false; }
 }
 
+/**
+ * The building record the planner reads, from a context town's placed row (city-context.js
+ * footprintsNear). T-4075: the published town packs its rows as columns, so a row's `row`
+ * ('attached', 'end', 'detached') is read through the town's own reader (city-context.js
+ * rowValue); without it a packed row lost it and an attached building was planned detached,
+ * windows in its party walls.
+ */
+export function recordOfRow(r, rowValue = null) {
+  const row = rowValue ? rowValue(r.row, 'row', undefined) : r.row && !Array.isArray(r.row) ? r.row.row : undefined;
+  return { id: r.id, kit: r.t?.id, e: r.e, n: r.n, width_m: r.w, depth_m: r.d, eave_m: r.h,
+    bearing_deg: r.bearing, base_m: r.base, row: row ?? undefined };
+}
+
 /** How often the town round the visitor is read for a door to prepare (seconds), and how far they move between reads. */
 export const SCAN_S = 0.25;
 export const SCAN_M = 2;
@@ -157,7 +170,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   let sinceScan = Infinity, scanAt = null;
   const crossing = D.createCrossing();
   let lastMix = 0;
-  const census = { jobs: 0, installed: 0, released: 0, failed: 0, jobMs: [], installMs: [], scans: 0,
+  const census = { jobs: 0, installed: 0, released: 0, failed: 0, dropped: 0, jobMs: [], installMs: [], scans: 0,
     jobsInReach: 0, installsInReach: 0,
     // T-4069: the most entries (one per room and class; a GL without multi-draw issues one draw each) drawn in a frame
     drawnMax: 0, cullMsMax: 0,
@@ -186,8 +199,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const maskMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, name: 'interior_door_mask' });
 
   const visitor = () => walker.state;
-  const recordOf = (r) => ({ id: r.id, kit: r.t?.id, e: r.e, n: r.n, width_m: r.w, depth_m: r.d, eave_m: r.h,
-    bearing_deg: r.bearing, base_m: r.base, row: r.row && !Array.isArray(r.row) ? r.row.row : undefined });
+  const recordOf = (r) => recordOfRow(r, city()?.rowValue);
   /** A context row's front door, roughly: the middle of its front wall, half a metre out. */
   const frontOf = (r) => D.toWorld(D.contextFrame(recordOf(r)), 0, -r.d / 2 - 0.5);
 
@@ -257,9 +269,12 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     promise.then((res) => {
       if (pending?.id === r.id) pending = null;
       census.jobMs.push(now() - t0);
+      // T-4075: whatever came of it, the next frame looks round again (on a page whose clock is held,
+      // dt 0, no quarter-second rescan would come, and a visitor who walked on would wait for ever)
+      sinceScan = SCAN_S;
       if (!res?.ok) { failed.add(r.id); census.failed++; problems.push(`interior ${r.id}: ${(res?.errors ?? []).join('; ')}`); return; }
       const s = visitor(), [fe, fn] = frontOf(r);
-      if (Math.hypot(fe - s.e, fn - s.n) > D.RELEASE_M) return;
+      if (Math.hypot(fe - s.e, fn - s.n) > D.RELEASE_M) { census.dropped++; return; }
       // never built while the visitor is crossing a door: it waits for them to step off
       if (busy()) ready = { r, res };
       else install(r, res);

@@ -36,7 +36,7 @@ import { GRADES, PORTALS } from '../interiors/lib/plan.mjs';
 import { anachronisms } from '../interiors/lib/anachronism.mjs';
 import { furnishPlan, holdFurniture, slotCells } from '../interiors/lib/furnish.mjs';
 import { dressPlan, familyOf, holdDressing, LAYERS, PLACES } from '../interiors/lib/dress.mjs';
-import { sightline } from '../interiors/lib/critic.mjs';
+import { asPlaced, sightline } from '../interiors/lib/critic.mjs';
 import { bakeWalk, reach } from '../interiors/lib/walk.mjs';
 import { onSegment, strictlyInside } from '../interiors/lib/geometry.mjs';
 
@@ -56,7 +56,10 @@ const anchors = read('interiors/critic/anchors-1871.json');
 
 const kit1871 = read('data/context/1871/kit.json');
 const context = read('data/context/1871.json');
-const buildings = context.buildings ?? context;
+// T-4075: the slice as the town places it (its street restyles it to a five-storey commercial_5:
+// critic.mjs asPlaced), as the page and the critic plan it.
+const buildings = (context.buildings ?? context).map((b) => (b.id === 'context1871_core_0108_006_n_r03'
+  ? asPlaced(b, read('data/context/1871/street_walls.json')) : b));
 const template = (id) => kit1871.templates.find((t) => t.id === id);
 function plan1871(b) {
   const t = template(b.kit);
