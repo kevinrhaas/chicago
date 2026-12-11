@@ -282,11 +282,6 @@
      "label": "Work",
      "value": "Fireman",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A commission house on Lake Street",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -296,7 +291,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in County Waterford, Ireland. He boards with the Joyce household and works as a fireman. On a working day he goes down town to a commission house on Lake Street."
+     "He was born about 1840 in County Waterford, Ireland. He boards with the Joyce household and works as a fireman."
     ]
    }
   }

@@ -49950,3 +49950,12 @@ What is the book's, and what is ours:
 **Ticket:** T-4144.
 **Review:** `api.contextCity.census.detail` (`templates`, `repeatedTemplates` 0, `rolled`, `walkBoards`, `frameBoards`); walk Dearborn south from Madison and State north from Washington at 16:00 on 8 October 1871.
 **Recorded:** 2026-12-11 (T-4144).
+
+### L-life-stories-3553 (re-opened 2026-12-11) — Tell me your story is told from each person's own record
+
+**Decision:** the owner, 2026-12-11, of Dr. William Dunne at Dearborn and Madison in 1871: *"i asked him to tell me his story and it seemed more like it was a generic story"*, and of Delia Drew, *"her too"*. A person's own story now opens each of its four parts (roots, work, family, home) with what their card's record says of them, in their own words, and the library segment comes after it as colour. Everyone the 1871 town draws, men, women and children, tells one (4,634 people); nobody is sent to a story of the town.
+**Not invented:** every fact a story states: the birthplace and year, the year they came to Chicago, the calling (the directory's, where it prints one) and the place they work, the names and ages of the household, the address, the neighbourhood and the church, each read from the card and carrying the card's own grade there (most of 1871's are themselves reconstructed, L-town-people-1871, and the card says so).
+**Invented:** the 52 new segments for women, children and callings the pilot did not cover (`docs/RESEARCH/life-3553/1871/everyone.txt`), as the pilot's were: believable for the kind of life, not a claim about the person. They are text only until voicing is approved. A slot whose facts already say what a segment would (`bare: yes`) keeps the facts alone.
+**Re-opens on:** a person's record that a segment contradicts; the other years' people (1812, 1835 and 1904 still cut their stories from segments alone where the library holds them).
+**Ticket:** T-3553.
+**Recorded:** 2026-12-11.

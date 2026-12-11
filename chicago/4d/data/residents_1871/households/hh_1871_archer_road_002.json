@@ -69,7 +69,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -118,11 +118,6 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A produce house on Lake Street",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
@@ -138,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Macdonald, gardener, living at S. Halsted (p. 596). He was born about 1830 in County Clare, Ireland and came to Chicago about 1862. He works as a gardener, and the household lives on the South Branch near Archer Road. On a working day he goes down town to a produce house on Lake Street. The family's church is Holy Family."
+     "Edwards' 1871 directory prints James Macdonald, gardener, living at S. Halsted (p. 596). He was born about 1830 in County Clare, Ireland and came to Chicago about 1862. He works as a gardener, and the household lives on the South Branch near Archer Road. The family's church is Holy Family."
     ]
    }
   },

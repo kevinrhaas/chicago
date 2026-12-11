@@ -456,4 +456,57 @@ for (const scene of SCENES) {
   ok(varied.size >= 100, `1871: the stories vary (${varied.size} different ones)`);
 }
 
+// Kevin 2026-12-11 (1871, Dr. William Dunne: "i asked him to tell me his story and it seemed more like it
+// was a generic story"; then Delia Drew, "her too"): everyone of 1871 with a record tells their OWN life,
+// from that record, never a town story; the library adds colour that fits their sex, age and life; and
+// a calling that names its place is not sent to work at a store (a physician "works at a store").
+{
+  const { personModel } = await import('../renderers/web/js/person-card.js');
+  const { lifeStory, lifeFacts } = await import('../renderers/web/js/life-story.js');
+  const lib = JSON.parse(fs.readFileSync(new URL('../data/tales/1871.json', import.meta.url)));
+  const rows = JSON.parse(fs.readFileSync(new URL('../data/sidecars/1871/people.json', import.meta.url))).people;
+  const bySeg = new Map(lib.life.map((x) => [x.id, x]));
+  const SELF_F = /\bmy (?:late )?husband\b|\bwhen I was a girl\b|\bI'm a widow\b/i;
+  const SELF_M = /\bmy (?:late )?wife\b|\bthe wife\b|\bwhen I was a (?:boy|lad)\b/i;
+  const bad = [], stores = [];
+  let told = 0, drawn = 0;
+  const files = new Map();
+  for (const row of rows) {
+    if (!files.has(row.file)) files.set(row.file, JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${row.file}`, import.meta.url))));
+    const household = files.get(row.file);
+    const person = household.persons.find((p) => p.id === row.id);
+    const model = personModel({ row, person, household, sceneYear: 1871 });
+    const story = lifeStory(lib, model, { date: '1871-07-15' });
+    if (!lib.tellers[row.id]) continue;   // nobody the town draws (a firm's partner, a baby in arms)
+    drawn++;
+    if (!story || story.text.length < 2) { bad.push(`${row.id}: no story of their own`); continue; }
+    told++;
+    const f = lifeFacts(model);
+    const text = story.text.join(' ');
+    if (f.born && !text.includes(f.born) && !f.bornHere && f.born !== 'Illinois') bad.push(`${row.id}: never says where they were born`);
+    if (f.sex === 'm' && SELF_F.test(text)) bad.push(`${row.id}, a man, speaks as a woman`);
+    if (f.sex === 'f' && SELF_M.test(text)) bad.push(`${row.id}, a woman, speaks as a man`);
+    if (f.age != null && f.age < 16 && /\bmy (?:wife|husband)\b/i.test(text)) bad.push(`${row.id}, a child, speaks of a spouse`);
+    for (const sid of story.segments) {
+      const seg = bySeg.get(sid);
+      if (seg.sex && seg.sex !== f.sex) bad.push(`${row.id} (${f.sex}) tells ${sid}`);
+      const [lo = null, hi = null] = seg.age ?? [];
+      if (f.age != null && ((lo != null && f.age < lo) || (hi != null && f.age > hi))) bad.push(`${row.id} (${f.age}) tells ${sid}`);
+    }
+    if (lifeStory(lib, model, { date: '1871-07-15' }).id !== story.id) bad.push(`${row.id} tells it differently twice`);
+    const after = lifeStory(lib, model, { date: '1871-10-12' });
+    if (!after || after.segments.some((sid) => bySeg.get(sid).slot === 'hopes')) bad.push(`${row.id}: after the fire, no story or the old hopes`);
+    if (/^(physician|lawyer|dentist|architect|editor|insurance agent|sailor|conductor|coachman|teacher|student)$/.test(f.callingKey)
+      && /\bstore\b|\bshop\b|jeweller|\bproduce house\b/i.test(f.worksAt)) stores.push(`${row.id} (${f.callingKey}) works at ${f.worksAt}`);
+  }
+  ok(drawn > 4000 && told === drawn, `1871: everyone the town draws tells their own story (${told} of ${drawn}; ${bad.slice(0, 3).join('; ')})`);
+  ok(!bad.length, `1871: every own story fits its teller (${bad.slice(0, 4).join('; ')})`);
+  ok(!stores.length, `1871: no calling that names its place works at a store (${stores.slice(0, 3).join('; ')})`);
+  const dunne = rows.find((r) => r.id === 'hh_1871_west_madison_028_1');
+  const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${dunne.file}`, import.meta.url)));
+  const doc = lifeStory(lib, personModel({ row: dunne, person: hh.persons[0], household: hh, sceneYear: 1871 }), { date: '1871-07-15' });
+  ok(/County Galway/.test(doc.text[0]) && /physician/.test(doc.text[1]) && /Delia/.test(doc.text[2]) && /105 W\. Adams/.test(doc.text.join(' ')),
+    'Dr. William Dunne tells his own life: Galway, a physician, his wife Delia, 105 W. Adams');
+}
+
 console.log(`test_tales: ${checks} checks passed`);
