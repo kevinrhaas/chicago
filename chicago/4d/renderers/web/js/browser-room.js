@@ -12,7 +12,7 @@
  * and a tab capped near 3 GB of writable memory died at that peak every time.
  *
  * So the page reads the browser's word size where Chromium tells it (User-Agent Client
- * Hints `bitness`; the User-Agent string says "Win64; x64" on every edition since the UA
+ * Hints `bitness` and `wow64`; the User-Agent string says "Win64; x64" on every edition since the UA
  * was frozen) and the script allowance, and a computer short of room boots as a modest one
  * (device-profile.js), with the memory diet, and says why.
  */
@@ -33,11 +33,21 @@ export function readBitness(nav = globalThis.navigator, { timeoutMs = 400 } = {}
   const ua = nav?.userAgentData;
   if (!ua?.getHighEntropyValues) { known = blank; asked = Promise.resolve(blank); return asked; }
   const read = ua.getHighEntropyValues(['bitness', 'architecture', 'wow64'])
-    .then((v) => ({ bitness: String(v?.bitness ?? ''), architecture: String(v?.architecture ?? ''), wow64: !!v?.wow64 }))
+    .then((v) => ({ bitness: wordSize(v), architecture: String(v?.architecture ?? ''), wow64: !!v?.wow64 }))
     .catch(() => blank);
   asked = Promise.race([read, new Promise((r) => setTimeout(() => r(blank), timeoutMs))])
     .then((v) => { known = v; return v; });
   return asked;
+}
+
+/**
+ * The browser's own word size from its Client Hints. The 32-bit edition of Chrome on 64-bit
+ * Windows answers `bitness: "64"` (the system's) with `wow64: true` and `architecture: "x86"`
+ * (seen on the owner's test PC, Chrome 159, 2026-12-11), so `wow64` is what says 32.
+ */
+export function wordSize(v) {
+  if (v?.wow64 === true) return '32';
+  return String(v?.bitness ?? '');
 }
 
 /** What `readBitness` found, if it has answered yet; null before. */

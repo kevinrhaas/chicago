@@ -165,6 +165,35 @@ check("T-4132: a computer whose browser gives a page little room is weak whateve
   assert.equal(dp.decide('weak').lowMemory, true, 'and so takes the memory diet');
 });
 
+await checkAsync('T-4132: the 32-bit edition of Chrome on 64-bit Windows is told by wow64, not bitness', async () => {
+  const room = await import(pathToFileURL(path.join(web, 'js/browser-room.js')).href);
+  // The owner's test PC, Chrome 159 32-bit, 2026-12-11: the system's bitness, the browser's wow64.
+  assert.equal(room.wordSize({ bitness: '64', architecture: 'x86', wow64: true }), '32');
+  assert.equal(room.wordSize({ bitness: '64', architecture: 'x86', wow64: false }), '64');
+  assert.equal(room.wordSize({}), '');
+});
+
+await checkAsync('T-4132: a transcoder thread may grow its heap to 256 MB, not the 2 GB its module declares', async () => {
+  const src = await readFile(path.join(web, 'js/ktx2.js'), 'utf8');
+  const start = src.indexOf('export function capWasmMemory');
+  const end = src.indexOf('\n}\n', start) + 3;
+  const capWasmMemory = new Function(`${src.slice(start, end).replace('export ', '')}; return capWasmMemory;`)();
+  const file = await readFile(path.join(web, 'vendor/three-0.185.1/addons/libs/basis/basis_transcoder.wasm'));
+  const bin = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+  const capped = capWasmMemory(bin, 256);
+  assert.notEqual(capped, bin, 'the vendored transcoder still declares a larger ceiling');
+  assert.equal(capped.byteLength, bin.byteLength, 'rewritten in place');
+  const mod = await WebAssembly.compile(capped);
+  const imports = {};
+  for (const i of WebAssembly.Module.imports(mod)) (imports[i.module] ??= {})[i.name] = () => 0;
+  const { exports } = await WebAssembly.instantiate(mod, imports);
+  const mem = Object.values(exports).find((e) => e instanceof WebAssembly.Memory);
+  mem.grow(256 * 16 - mem.buffer.byteLength / 65536);
+  assert.throws(() => mem.grow(1), RangeError, 'past 256 MB is refused');
+  assert.equal(capWasmMemory(bin, 4096), bin, 'a ceiling above the declared one leaves the module alone');
+  assert.equal(capWasmMemory(new ArrayBuffer(4), 256).byteLength, 4, 'not a module: unchanged');
+});
+
 check('T-3537: a weak computer boots Balanced, blurrier, with the phone memory diet; a standard one keeps Full without it', () => {
   const weak = dp.decide('weak', { touch: false, cores: 12 });
   assert.equal(weak.detail, 'balanced', 'people, horses and carriages stay (owner, 2026-11-10)');

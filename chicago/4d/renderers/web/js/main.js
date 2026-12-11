@@ -176,9 +176,9 @@ import { createHouseErrands } from './house-errands.js';
 import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.js';
 import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
-import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
+import { initKTX2, ktx2State, loadCompressed, countSheet, setTranscoderThreads } from './ktx2.js';
 import { jobsState, limitJobWorkers } from './jobs/pool.js';
-import { roomAdvice } from './browser-room.js';
+import { roomAdvice, readBitness } from './browser-room.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
@@ -2467,6 +2467,9 @@ async function boot() {
   // this renderer before any layer loads (ktx2.js); the `light` texture tier drops
   // each sheet's top mip. `?ktx2=0` keeps every sheet on its image path.
   initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0', workers: lowMemWorkers });
+  // T-4132: the 32-bit edition of Chrome decodes textures on one thread (ktx2.js
+  // setTranscoderThreads); the answer comes long before the first texture is asked for.
+  void readBitness().then((b) => { if (b?.bitness === '32') setTranscoderThreads(1); });
   api.ktx2 = ktx2State;
   // T-2599: whether procedural geometry is being built on workers, and how much.
   api.jobs = jobsState;
