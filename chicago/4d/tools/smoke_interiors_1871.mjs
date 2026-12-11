@@ -353,18 +353,23 @@ async function run(o) {
                 interior_draws: ie.census.drawnMax, lit_share: lit / (w * h), interior_ms_unthrottled: interiorMs,
                 draw_calls: st.drawCalls, triangles: st.triangles, outlook: ie.outlook?.street ?? null, room,
                 stops: ie.census.light?.stops ?? null,
-                // how far the town's ground stands above the ground floor within the footprint (a
-                // floor under the field reads as paving, not boards)
-                ground_over_floor_m: (() => {
-                  const t = a.terrain, fr = x.frame, fp = x.res?.plan?.footprint;
-                  if (!t?.surfaceHeight || !fp) return null;
-                  let m = -Infinity;
-                  for (let i = 0; i <= 4; i++) for (let k = 0; k <= 8; k++) {
-                    const px = (i / 4 - 0.5) * fp.width_m * 0.95, pz = (k / 8 - 0.5) * fp.depth_m * 0.95;
-                    const e = fr.e + fr.cos * px + fr.sin * pz, n = fr.n + fr.sin * px - fr.cos * pz;
-                    m = Math.max(m, t.surfaceHeight(e, n) - fr.y);
-                  }
-                  return Math.round(m * 1000) / 1000;
+                // what the eye stands over: the drawn surfaces straight down within 0.5 m of the
+                // floor, nearest first (which layer of the page draws the floor the frame shows)
+                under_eye: await (async () => {
+                  try {
+                    const T = await import('three');
+                    let sc = x.group ?? null;
+                    while (sc?.parent) sc = sc.parent;
+                    if (!sc) return null;
+                    const eye = a.camera.position.clone();
+                    const rc = new T.Raycaster(eye, new T.Vector3(0, -1, 0), 0, 2.5);
+                    const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+                    return rc.intersectObject(sc, true).filter((h) => shown(h.object)).slice(0, 6).map((h) => ({
+                      d: Math.round(h.distance * 1000) / 1000, name: h.object.name || h.object.type,
+                      parent: h.object.parent?.name || h.object.parent?.type || null,
+                      material: [].concat(h.object.material ?? []).map((m) => m?.name || m?.type).join(','),
+                      order: h.object.renderOrder }));
+                  } catch (error) { return `error: ${error.message}`; }
                 })() };
             }, { pose, id: b.id, room: stand.room });
             const shot = await (await page.evaluateHandle(() => window.__chicago4d.renderer.domElement)).asElement().screenshot({ type: 'png' });
