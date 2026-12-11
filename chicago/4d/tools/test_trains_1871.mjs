@@ -170,6 +170,15 @@ assert.ok(seen.every(x => !x.inView), `no train appears in view: ${JSON.stringif
 snap = layer.snapshot();
 const moving = snap.shown.filter(x => x.speed > 0.5);
 assert.ok(moving.length > 0, 'some are running');
+// T-4141 (the owner's walkthrough, 2026-12-11: "the moving freight car passes through him"): where a
+// moving car's body is, for the people to keep off (humans.js keepOff, crowd.js solid)
+{
+  layer.update(0.016, cam);
+  const runs = layer.snapshot().shown.filter(x => x.speed > 0.5);
+  assert.ok(runs.length > 0 && runs.every(x => layer.trainAt(x.at[0], x.at[1], 0.6)), 'a running train\'s body is where it is');
+  assert.ok(runs.every(x => !layer.trainAt(x.at[0] + 40, x.at[1] + 40, 0.6) || layer.trackNear(x.at[0] + 40, x.at[1] + 40, 6)), 'and nowhere off its line');
+  assert.ok(T.CAR_HALF_W >= 1.3 && T.CAR_HALF_W <= 1.6, 'half a car\'s width');
+}
 // T-4121: heard: each exhaust beat once (by id), harder as an engine works, from its stack; valves only on standing engines
 {
   const kinds = {}, ids = new Set(), at = cam.position;

@@ -14327,5 +14327,906 @@
     ]
    }
   ]
+ },
+ "hacks": {
+  "kind": "closed_carriage",
+  "body_m": 1.85,
+  "body_z_m": -0.42,
+  "width_m": 1.4,
+  "floor_m": 0.62,
+  "eaves_m": 1.78,
+  "roof_m": 1.9,
+  "box_m": 1.62,
+  "box_z_m": 0.74,
+  "dash_z_m": 1.42,
+  "length_m": 3.3,
+  "wheel_d_m": [
+   0.86,
+   1.18
+  ],
+  "wheelbase_m": 2.15,
+  "track_m": 1.5,
+  "windows": 3,
+  "speed_m_s": 2.4,
+  "dwell_s": 40,
+  "horses": 2,
+  "horse_ahead_m": 3.95,
+  "horse_half_spacing_m": 0.36,
+  "lane_m": 4.2,
+  "corner_r_m": 11.0,
+  "basis": "A closed carriage of the 1860s, as the hacks stood for hire and the families of the city drove out: a coupe or clarence body on four wheels, smaller before, a door with a drop light in each side between quarter lights, the coach box over a boot before it with the driver on it, drawn by a pair. The Sherman House stereograph shows closed hacks standing in Clark Street; their form here, the size, the pair, the pace (a jog trot, about five miles an hour), the paint and where they go are reconstructed (L-1871-hacks-4141).",
+  "sources": [
+   {
+    "id": "loc_stereo_1s12371_sherman_house",
+    "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+   }
+  ],
+  "proprietors": {
+   "hack": {
+    "name": "a hackman",
+    "short": "HACK",
+    "map_colour": "#c9b27a",
+    "livery": {
+     "body": "#1d1c1a",
+     "panel": "#3a2a24",
+     "trim": "#121110",
+     "letter": "#c9b27a"
+    }
+   },
+   "carriage": {
+    "name": "a private carriage",
+    "short": "CARRIAGE",
+    "map_colour": "#b7a1c9",
+    "livery": {
+     "body": "#1e2430",
+     "panel": "#4a2630",
+     "trim": "#121315",
+     "letter": "#b7a1c9"
+    }
+   }
+  },
+  "livery_grade": "reconstructed",
+  "liberty": "L-1871-hacks-4141",
+  "basis_runs": "The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed (L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.",
+  "runs": [
+   {
+    "id": "hacks_court_house",
+    "operator": "hack",
+    "vehicle": "hack",
+    "name": "Hacks round the Court House square, Lake and State Streets",
+    "board": "Hacks round the Court House square, Lake and State Streets",
+    "stand_from_door_m": [
+     13.3,
+     35.3
+    ],
+    "way": "North on Clark Street past the hacks' rank, east along Lake Street, south on State Street and back west by Madison.",
+    "headway_s": 110,
+    "cars": 6,
+    "grade": "reconstructed",
+    "liberty": "L-1871-hacks-4141",
+    "basis": "The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed (L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.",
+    "loop": [
+     [
+      584.7,
+      -300.18
+     ],
+     [
+      582.26,
+      -124.27
+     ],
+     [
+      582.3,
+      -123.31
+     ],
+     [
+      582.44,
+      -122.49
+     ],
+     [
+      582.68,
+      -121.7
+     ],
+     [
+      583.01,
+      -120.94
+     ],
+     [
+      583.44,
+      -120.23
+     ],
+     [
+      583.94,
+      -119.57
+     ],
+     [
+      584.53,
+      -118.98
+     ],
+     [
+      585.18,
+      -118.47
+     ],
+     [
+      585.89,
+      -118.04
+     ],
+     [
+      586.64,
+      -117.69
+     ],
+     [
+      587.44,
+      -117.45
+     ],
+     [
+      588.25,
+      -117.3
+     ],
+     [
+      589.21,
+      -117.24
+     ],
+     [
+      818.83,
+      -118.16
+     ],
+     [
+      819.85,
+      -118.23
+     ],
+     [
+      820.71,
+      -118.4
+     ],
+     [
+      821.54,
+      -118.68
+     ],
+     [
+      822.33,
+      -119.07
+     ],
+     [
+      823.06,
+      -119.56
+     ],
+     [
+      823.72,
+      -120.13
+     ],
+     [
+      824.31,
+      -120.79
+     ],
+     [
+      824.8,
+      -121.52
+     ],
+     [
+      825.19,
+      -122.3
+     ],
+     [
+      825.48,
+      -123.13
+     ],
+     [
+      825.67,
+      -123.99
+     ],
+     [
+      825.74,
+      -125.0
+     ],
+     [
+      829.3,
+      -395.07
+     ],
+     [
+      831.61,
+      -512.36
+     ],
+     [
+      832.78,
+      -520.04
+     ],
+     [
+      832.8,
+      -520.62
+     ],
+     [
+      832.71,
+      -521.06
+     ],
+     [
+      832.51,
+      -521.46
+     ],
+     [
+      832.21,
+      -521.79
+     ],
+     [
+      831.85,
+      -522.05
+     ],
+     [
+      831.43,
+      -522.21
+     ],
+     [
+      831.08,
+      -522.27
+     ],
+     [
+      815.53,
+      -524.1
+     ],
+     [
+      585.89,
+      -526.76
+     ],
+     [
+      586.27,
+      -526.91
+     ],
+     [
+      586.52,
+      -527.23
+     ],
+     [
+      586.2,
+      -516.21
+     ],
+     [
+      587.21,
+      -490.35
+     ],
+     [
+      585.6,
+      -465.31
+     ],
+     [
+      586.4,
+      -423.21
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     329.94
+    ],
+    "length_m": 1299.03,
+    "sources": [
+     {
+      "id": "loc_stereo_1s12371_sherman_house",
+      "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+     }
+    ]
+   },
+   {
+    "id": "hacks_randolph_dearborn",
+    "operator": "hack",
+    "vehicle": "hack",
+    "name": "Hacks by Randolph, Dearborn, Monroe and Wabash",
+    "board": "Hacks by Randolph, Dearborn, Monroe and Wabash",
+    "stand_from_door_m": [
+     11.7,
+     10.1
+    ],
+    "way": "North on Wabash Avenue, west along Randolph Street, south on Dearborn Street and back east by Monroe.",
+    "headway_s": 110,
+    "cars": 6,
+    "grade": "reconstructed",
+    "liberty": "L-1871-hacks-4141",
+    "basis": "The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed (L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.",
+    "loop": [
+     [
+      759.98,
+      -249.69
+     ],
+     [
+      713.94,
+      -249.62
+     ],
+     [
+      712.07,
+      -249.74
+     ],
+     [
+      710.1,
+      -250.13
+     ],
+     [
+      708.2,
+      -250.78
+     ],
+     [
+      706.4,
+      -251.67
+     ],
+     [
+      704.74,
+      -252.79
+     ],
+     [
+      703.23,
+      -254.13
+     ],
+     [
+      701.92,
+      -255.65
+     ],
+     [
+      700.82,
+      -257.32
+     ],
+     [
+      699.95,
+      -259.13
+     ],
+     [
+      699.32,
+      -261.04
+     ],
+     [
+      698.95,
+      -263.02
+     ],
+     [
+      698.85,
+      -264.88
+     ],
+     [
+      700.3,
+      -371.45
+     ],
+     [
+      698.9,
+      -407.06
+     ],
+     [
+      701.2,
+      -529.66
+     ],
+     [
+      702.77,
+      -660.7
+     ],
+     [
+      702.91,
+      -662.56
+     ],
+     [
+      703.33,
+      -664.51
+     ],
+     [
+      704.0,
+      -666.4
+     ],
+     [
+      704.91,
+      -668.18
+     ],
+     [
+      706.04,
+      -669.82
+     ],
+     [
+      707.39,
+      -671.3
+     ],
+     [
+      708.91,
+      -672.6
+     ],
+     [
+      710.59,
+      -673.68
+     ],
+     [
+      712.4,
+      -674.53
+     ],
+     [
+      714.31,
+      -675.14
+     ],
+     [
+      716.27,
+      -675.49
+     ],
+     [
+      718.13,
+      -675.58
+     ],
+     [
+      806.74,
+      -673.8
+     ],
+     [
+      842.07,
+      -673.81
+     ],
+     [
+      843.14,
+      -673.77
+     ],
+     [
+      844.29,
+      -673.64
+     ],
+     [
+      845.35,
+      -673.43
+     ],
+     [
+      853.2,
+      -671.63
+     ],
+     [
+      854.25,
+      -671.54
+     ],
+     [
+      961.65,
+      -670.05
+     ],
+     [
+      963.5,
+      -669.9
+     ],
+     [
+      965.45,
+      -669.49
+     ],
+     [
+      967.33,
+      -668.82
+     ],
+     [
+      969.11,
+      -667.91
+     ],
+     [
+      970.75,
+      -666.77
+     ],
+     [
+      972.23,
+      -665.44
+     ],
+     [
+      973.52,
+      -663.91
+     ],
+     [
+      974.6,
+      -662.24
+     ],
+     [
+      975.45,
+      -660.43
+     ],
+     [
+      976.06,
+      -658.53
+     ],
+     [
+      976.41,
+      -656.57
+     ],
+     [
+      976.5,
+      -654.72
+     ],
+     [
+      974.1,
+      -522.34
+     ],
+     [
+      973.2,
+      -415.85
+     ],
+     [
+      974.3,
+      -379.75
+     ],
+     [
+      973.39,
+      -264.93
+     ],
+     [
+      973.25,
+      -263.09
+     ],
+     [
+      972.85,
+      -261.15
+     ],
+     [
+      972.21,
+      -259.28
+     ],
+     [
+      971.32,
+      -257.52
+     ],
+     [
+      970.22,
+      -255.88
+     ],
+     [
+      968.91,
+      -254.39
+     ],
+     [
+      967.42,
+      -253.09
+     ],
+     [
+      965.77,
+      -252.0
+     ],
+     [
+      964.0,
+      -251.13
+     ],
+     [
+      962.12,
+      -250.49
+     ],
+     [
+      960.18,
+      -250.11
+     ],
+     [
+      958.35,
+      -249.98
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     274.84
+    ],
+    "length_m": 1368.57,
+    "sources": [
+     {
+      "id": "loc_stereo_1s12371_sherman_house",
+      "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+     }
+    ]
+   },
+   {
+    "id": "carriages_michigan_avenue",
+    "operator": "carriage",
+    "vehicle": "hack",
+    "name": "Private carriages out on the Sunday drive by Michigan Avenue",
+    "board": "Private carriages out on the Sunday drive by Michigan Avenue",
+    "stand_from_door_m": [
+     16.0,
+     13.6
+    ],
+    "way": "East along Washington Street, south down Michigan Avenue by the lake, west along Adams Street and north up LaSalle.",
+    "headway_s": 170,
+    "cars": 6,
+    "grade": "reconstructed",
+    "liberty": "L-1871-hacks-4141",
+    "basis": "The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed (L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.",
+    "loop": [
+     [
+      1120.04,
+      -599.83
+     ],
+     [
+      1120.7,
+      -662.49
+     ],
+     [
+      1118.6,
+      -696.28
+     ],
+     [
+      1118.7,
+      -715.13
+     ],
+     [
+      1117.6,
+      -744.24
+     ],
+     [
+      1118.09,
+      -792.98
+     ],
+     [
+      1118.03,
+      -794.0
+     ],
+     [
+      1117.87,
+      -794.87
+     ],
+     [
+      1117.6,
+      -795.71
+     ],
+     [
+      1117.21,
+      -796.51
+     ],
+     [
+      1116.73,
+      -797.25
+     ],
+     [
+      1116.16,
+      -797.92
+     ],
+     [
+      1115.5,
+      -798.52
+     ],
+     [
+      1114.77,
+      -799.02
+     ],
+     [
+      1113.98,
+      -799.42
+     ],
+     [
+      1113.15,
+      -799.72
+     ],
+     [
+      1112.29,
+      -799.9
+     ],
+     [
+      1111.27,
+      -799.99
+     ],
+     [
+      975.1,
+      -802.3
+     ],
+     [
+      919.61,
+      -804.1
+     ],
+     [
+      851.78,
+      -804.88
+     ],
+     [
+      850.21,
+      -804.99
+     ],
+     [
+      848.54,
+      -805.29
+     ],
+     [
+      847.03,
+      -805.74
+     ],
+     [
+      841.92,
+      -807.58
+     ],
+     [
+      841.09,
+      -807.83
+     ],
+     [
+      840.35,
+      -807.97
+     ],
+     [
+      839.48,
+      -808.03
+     ],
+     [
+      585.66,
+      -811.4
+     ],
+     [
+      474.52,
+      -811.95
+     ],
+     [
+      473.51,
+      -811.88
+     ],
+     [
+      472.64,
+      -811.72
+     ],
+     [
+      471.8,
+      -811.44
+     ],
+     [
+      471.0,
+      -811.05
+     ],
+     [
+      470.27,
+      -810.57
+     ],
+     [
+      469.6,
+      -809.99
+     ],
+     [
+      469.01,
+      -809.33
+     ],
+     [
+      468.51,
+      -808.6
+     ],
+     [
+      468.11,
+      -807.81
+     ],
+     [
+      467.82,
+      -806.98
+     ],
+     [
+      467.63,
+      -806.12
+     ],
+     [
+      467.55,
+      -805.1
+     ],
+     [
+      463.1,
+      -464.12
+     ],
+     [
+      461.51,
+      -404.68
+     ],
+     [
+      461.54,
+      -403.71
+     ],
+     [
+      461.67,
+      -402.88
+     ],
+     [
+      461.9,
+      -402.08
+     ],
+     [
+      462.23,
+      -401.31
+     ],
+     [
+      462.66,
+      -400.59
+     ],
+     [
+      463.16,
+      -399.92
+     ],
+     [
+      463.75,
+      -399.32
+     ],
+     [
+      464.4,
+      -398.8
+     ],
+     [
+      465.12,
+      -398.36
+     ],
+     [
+      465.88,
+      -398.02
+     ],
+     [
+      466.68,
+      -397.77
+     ],
+     [
+      467.5,
+      -397.62
+     ],
+     [
+      468.47,
+      -397.56
+     ],
+     [
+      519.23,
+      -397.85
+     ],
+     [
+      1043.5,
+      -400.2
+     ],
+     [
+      1110.61,
+      -399.94
+     ],
+     [
+      1111.62,
+      -400.0
+     ],
+     [
+      1112.48,
+      -400.17
+     ],
+     [
+      1113.31,
+      -400.44
+     ],
+     [
+      1114.1,
+      -400.82
+     ],
+     [
+      1114.84,
+      -401.3
+     ],
+     [
+      1115.51,
+      -401.87
+     ],
+     [
+      1116.09,
+      -402.52
+     ],
+     [
+      1116.59,
+      -403.24
+     ],
+     [
+      1117.0,
+      -404.02
+     ],
+     [
+      1117.29,
+      -404.84
+     ],
+     [
+      1117.48,
+      -405.7
+     ],
+     [
+      1117.57,
+      -406.71
+     ],
+     [
+      1118.0,
+      -423.64
+     ],
+     [
+      1117.7,
+      -462.94
+     ],
+     [
+      1119.2,
+      -520.28
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     1435.51
+    ],
+    "length_m": 2110.01,
+    "sources": [
+     {
+      "id": "loc_stereo_1s12371_sherman_house",
+      "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+     }
+    ]
+   }
+  ]
  }
 }
