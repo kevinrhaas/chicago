@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3716, ts: '2026-12-11T11:20:26.989Z', date: 'Dec 11, 2026, 5:20 AM CT', title: 'Inspect the furniture inside, and light the lamps', kind: 'feature',
+    items: [
+      'Inside, tap a piece of furniture or a fitting for its card: what it is, its grade and its records.',
+      'Interact lights or puts out the lamps of the room you stand in.',
+    ] },
   { v: 3715, ts: '2026-12-11T10:44:00.877Z', date: 'Dec 11, 2026, 4:44 AM CT', title: 'Hanford House now matches its 1883 engraving', kind: 'fix',
     items: [
       'A dark doorway opens in the stone stair\'s south side, under the porch, where the 1883 engraving draws it.',
