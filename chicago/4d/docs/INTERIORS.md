@@ -717,6 +717,14 @@ the walk in the same room with the same view: `upper_through_sliding_doors` from
 [0.06, -11.7] (still the three front windows). Left for later: the models are not yet compared
 with an opened plate, photograph or museum piece.
 
+The phone's second count, shown less hidden, moved with the town: three frames with the rooms
+shown and then three with them hidden, the town streaming between the two runs, read 69 at a
+stand whose own draws were 39, and the stand that spiked changed from run to run. With the
+owner's yes (2026-12-10) `measure_interior_memory.mjs` now reads them in pairs side by side,
+five pairs, the order swapped each pair, and keeps the median pair's difference; the log prints
+every pair. The ceiling (60) and what the gate holds (the larger of the two counts) are
+unchanged.
+
 ## The door transition (T-4068)
 
 The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
