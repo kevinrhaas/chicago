@@ -188,6 +188,29 @@ const friday = crowdAfter.outdoors({ e: court.e, n: court.n }, 300, 2000);
 ok(friday.length < atCourt.length, `thinner by the Friday (${friday.length} < ${atCourt.length})`);
 const light = createFireCrowd({ streets: rows, catchAt, minute: () => wed, people, after: () => after, tier: () => 'light' }).outdoors({ e: court.e, n: court.n }, 300, 2000);
 ok(light.length > 0 && light.length < atCourt.length, 'fewer at the Light tier, never none');
+// ── T-4150: the ruins as the photographs of the days after show them ─────────────────────────
+{
+  const ruins = doc.ruins, night = read('data/fire/1871.json').model.masonry ?? {};
+  ok(ruins.shell_whole_share > 0 && ruins.shell_whole_share < 0.4, 'fewer stone and brick ruins stand whole to the eave after the fire than on the night');
+  ok(ruins.walls_fall_share > (night.walls_fall_share ?? 0.3) && ruins.walls_fall_share < 1, 'more of their walls are down after the fire than on the night');
+  for (const s of ['loc_cph_3b04890_court_house_ruins', 'loc_cph_3b04876_washington_lasalle_ruins', 'loc_cph_3b04887_field_leiter_ruins']) {
+    ok(ruins.sources.includes(s) && fs.existsSync(new URL(`../data/sources/${s}.json`, import.meta.url)), `the ruins cite ${s}`);
+  }
+  const cf = fs.readFileSync(new URL('../renderers/web/js/city-fire.js', import.meta.url), 'utf8');
+  const fn = (name) => cf.match(new RegExp(`export function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`))[0].replace('export ', '');
+  const { shellAlpha, shellOfAlpha } = new Function(`const clamp = (v, a, b) => Math.min(b, Math.max(a, v));\n${fn('shellAlpha')}\n${fn('shellOfAlpha')}\nreturn { shellAlpha, shellOfAlpha };`)();
+  for (const [g, e] of [[3.2, 25], [-1.4, 54.5], [2.89, 21.3], [12.3, 9.5], [149.9, 99]]) {
+    const a = Math.fround(shellAlpha(g, e)), back = shellOfAlpha(a);
+    ok(a < 0.5 && back && Math.abs(back.ground - g) < 0.051 && Math.abs(back.eave - e) < 0.051, `a shell's foot ${g} and eave ${e} survive the float colour texture`);
+  }
+  ok(shellOfAlpha(1) === null && shellOfAlpha(0.999) === null, 'an opaque or sooted piece is not read as a shell');
+  ok(!/\.getY\(/.test(cf), 'the far tier finds a ruin\'s roof from its positions, not normals a phone may have released');
+  const main = fs.readFileSync(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
+  ok(/setAfter\?\.\(doc\.ruins/.test(main) && /setAfter\?\.\(null\)/.test(main), 'the after-fire roam sets the ruins on opening and clears them on leaving');
+  const fr = fs.readFileSync(new URL('../renderers/web/js/fire-ruins.js', import.meta.url), 'utf8');
+  const tex = fr.slice(fr.indexOf('function groundTexture'), fr.indexOf('function edgeTexture'));
+  ok(!/ellipse\(/.test(tex), 'the burnt ground has no pale drifts drawn as discs');
+}
 // The fire night's crowd is the fire night's: no after mode, nobody in the burnt district.
 const night = createFireCrowd({ streets: rows, catchAt, minute: () => minutesOf('1871-10-09T01:30'), people });
 const nightPeople = night.outdoors({ e: court.e, n: court.n }, 300, 2000);
