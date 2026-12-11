@@ -387,6 +387,48 @@ export function flightDirection(stair, below, above, others = null) {
 const PROBE_M = 0.3;   // the floor a visitor steps from, onto a flight or off it
 
 /** The faces where a dormer's flat ceiling (region g) steps to the roof's around it. */
+/** Joists: 2 x 10s at 16 in. centres, spanning across the building (x), side wall to side wall. */
+export const JOIST = { w_m: 0.05, d_m: 0.24, at_m: 0.406, clear_m: 0.15 };
+/** Where the line z = const crosses a polygon: the x intervals inside it. */
+function spansAt(poly, z) {
+  const xs = [];
+  for (let i = 0, m = poly.length; i < m; i++) {
+    const a = poly[i], b = poly[(i + 1) % m];
+    if ((a[1] <= z) !== (b[1] <= z)) xs.push(a[0] + (z - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
+  }
+  xs.sort((u, v) => u - v);
+  const out = [];
+  for (let i = 0; i + 1 < xs.length; i += 2) out.push([xs[i], xs[i + 1]]);
+  return out;
+}
+function cutSpans(spans, holes) {
+  let out = spans;
+  for (const [h0, h1] of holes) out = out.flatMap(([a, b]) => (h1 <= a || h0 >= b ? [[a, b]] : [[a, h0], [h1, b]].filter(([u, v]) => v - u > 0.05)));
+  return out;
+}
+function joists(B, room, level, y0, regions, wells, cls) {
+  const zs = room.polygon.map((q) => q[1]), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  const { w_m: w, d_m: D, at_m: at, clear_m: c } = JOIST;
+  const n = Math.floor((z1 - z0 - 2 * c) / at);
+  if (n < 0) return;
+  const first = (z0 + z1) / 2 - (n * at) / 2;
+  for (let k = 0; k <= n; k++) {
+    const zc = first + k * at, za = zc - w / 2, zb = zc + w / 2;
+    // inside the room along both faces, clear of every flight's well
+    const holes = wells.flatMap((s) => spansAt(s.polygon, za).concat(spansAt(s.polygon, zb)));
+    const both = spansAt(room.polygon, za).flatMap(([a, b]) => spansAt(room.polygon, zb).map(([u, v]) => [Math.max(a, u), Math.min(b, v)]));
+    const spans = cutSpans(both.filter(([a, b]) => b > a), holes).filter(([a, b]) => b - a > 0.3);
+    for (const [xa, xb] of spans) {
+      const ya = ceilingAt(regions, xa + 0.01, zc), yb = ceilingAt(regions, xb - 0.01, zc);
+      if (!(Math.abs(ya - yb) < 0.01) || ya - D < 2.1) continue;      // a flat ceiling with headroom under the joist
+      const top = y0 + ya, bot = top - D, len = xb - xa;
+      B.poly(cls, level, [[xa, bot, za], [xb, bot, za], [xb, bot, zb], [xa, bot, zb]], [[xa, za], [xb, za], [xb, zb], [xa, zb]], [0, -1, 0], TAG.ceiling);
+      B.poly(cls, level, [[xa, bot, za], [xb, bot, za], [xb, top, za], [xa, top, za]], [[0, 0], [len, 0], [len, D], [0, D]], [0, 0, -1], TAG.ceiling);
+      B.poly(cls, level, [[xa, bot, zb], [xb, bot, zb], [xb, top, zb], [xa, top, zb]], [[0, 0], [len, 0], [len, D], [0, D]], [0, 0, 1], TAG.ceiling);
+    }
+  }
+}
+
 function dormerSteps(B, room, level, y0, g, regions, cls) {
   const [b0, b1, b2, b3] = g.box;                        // outer front, outer front, inner, inner
   const sides = [[b3, b0, [-1, 0]], [b1, b2, [1, 0]], [b2, b3, [0, 1]]];   // x0, x1 and the inner end
@@ -545,6 +587,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling);
       }
     }
+    // an open-joisted room shows the joists under the boards of the floor above (T-4075)
+    if (r.ceiling?.form === 'open_joists') joists(B, r, L, y0, regions, stairs.filter((s) => s.from?.room === r.id), classOf(finishes, r.kind, 'ceiling'));
     // where a dormer's ceiling meets the roof's, the step between them
     if (r.ceiling?.form !== 'void') for (const g of regions) if (g.dormer) dormerSteps(B, r, L, y0, g, regions, classOf(finishes, r.kind, 'ceiling'));
     // the walls, each edge of the outline, with every opening along it cut through
