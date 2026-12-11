@@ -49910,3 +49910,13 @@ What is the book's, and what is ours:
 **Ticket:** T-4125.
 **Review:** fly over the bend north of the fort, where the north bank meets the spit's neck, and compare the bank with the traced line in the Evidence panel.
 **Recorded:** 2026-12-10 (T-4125).
+
+### L-1871-wire-draw-4142 — The 1871 telegraph and fire-alarm wires drawn as thin hung wire: their width by the pixel they cover, faded with distance, a deeper sag
+
+**Decision:** the owner's 1871 walkthrough, 2026-12-11 (T-4142): looking down Lake, Randolph and Madison Streets the spans crossing the far block "merge into one solid dark beam, like a footbridge across every block", and from 700 m up the wires are "thick black lines down every street centre". Every wire was a solid line one pixel wide at any distance, so a pole's crossarms of wires stacked into a bar and the lines stayed as wide from the air as at the kerb. `renderers/web/js/street-furniture.js` now blends each wire by the share of a pixel it covers at its distance (reckoned for a wire 6.5 mm wide), so it is a dark thread near the eye and thins to nothing; past 110 m it fades out by 240 m. The 1871 spans' sag goes from 1.4% to 2.2% of their length (about 0.9 m in a 40 m span; `data/street_furniture/1871.json` `wire_model.sag_frac`, written by `tools/lay_1871_street_furniture.py`), so a span hangs rather than reads as a rod.
+**Not invented:** where the lines run and what they rest on stays as L-1871-telegraph-lines-3951 records it; No. 8 iron line, the common telegraph wire of the period, is about 4.2 mm thick.
+**What is reconstructed:** the drawn width (half as wide again as the iron, so a sunlit wire reads against the sky as the eye sees it, not as the arithmetic says), the fade's two distances, and the sag (no source on disk gives a Chicago line's sag in 1871; a warm October afternoon's slack iron line is assumed). The same drawing applies to the Court House's fire-alarm wires and to the 1904 trolley wires.
+**How to resolve:** a stereograph that shows a span's sag against a known pole spacing; a measured reading of how wires of the period show in the Carbutt views at known distances.
+**Ticket:** T-4142.
+**Review:** Lake Street at e 650, n -110 looking east, and downtown from 700 m (e 700, n -500), against the before pictures in the PR.
+**Recorded:** 2026-12-11 (T-4142).
