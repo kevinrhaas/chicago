@@ -241,7 +241,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw, createEarlyCompile, compileTogether } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
@@ -2665,14 +2665,6 @@ async function boot() {
   confidence.setGhostAsDither([...FURNITURE_LAYERS, GROWN_TIMBER_LAYER]);
   // T-2647: the looks the visitor last chose (X-RAY's ghosts), before anything is drawn coloured.
   restoreLooks(confidence, safeStorage());
-  // T-4107: each layer's programs are started on the driver's threads as the boot adds it, so
-  // they link while the rest of the town is built (program-warm.js createEarlyCompile).
-  // `?earlycompile=0` leaves them all to the end, as before.
-  const earlyCompile = createEarlyCompile(renderer, { scene: scene3d, camera,
-    enabled: params.get('earlycompile') !== '0' });
-  const sceneAdd = scene3d.add.bind(scene3d);
-  if (earlyCompile.active) scene3d.add = (...objects) => { const r = sceneAdd(...objects); earlyCompile.queue(...objects); return r; };
-  api.earlyCompile = earlyCompile.counters;
 
   // The ground, the river, and the heightfield the walker stands on, all from
   // the scene's terrain epoch. Awaited: everything after this asks it how high
@@ -11526,13 +11518,8 @@ async function boot() {
   // The horizon creates its initial geometry on update, so include that too.
   trees.update(0, camera, scene3d.fog?.color);
   await yieldToPaint();
-  // T-4107: the boot adds nothing more; its later layers compile here.
-  earlyCompile.stop(); scene3d.add = sceneAdd;
-  // T-4107: every layer's links started, then waited on together (program-warm.js
-  // compileTogether), not layer by layer. `?compiletogether=0` waits layer by layer, as before.
-  const bootLayers = scene3d.children.filter((layer) => !layer.isLight); // targetScene already supplies the lights
-  if (params.get('compiletogether') !== '0') await compileTogether(renderer, bootLayers, camera, scene3d, bootCheckpoint);
-  else for (const layer of bootLayers) {
+  for (const layer of scene3d.children) {
+    if (layer.isLight) continue; // targetScene already supplies the lights
     await renderer.compileAsync(layer, camera, scene3d);
     const pause = bootCheckpoint(); if (pause) await pause;
   }
