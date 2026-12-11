@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3708, ts: '2026-12-11T05:13:04.969Z', date: 'Dec 10, 2026, 11:13 PM CT', title: '1904 and 1871 load in 32-bit Chrome', kind: 'fix',
+    items: [
+      'Texture decoding no longer reserves memory it never uses, so 32-bit Chrome stops running out of memory loading 1904 or 1871.',
+      '32-bit Chrome on 64-bit Windows is recognised, so it loads lighter and decodes textures on one thread.',
+    ] },
   { v: 3707, ts: '2026-12-11T04:33:57.480Z', date: 'Dec 10, 2026, 10:33 PM CT', title: 'Phones load lighter 1871 landmark buildings', kind: 'improvement',
     items: [
       'At Light detail, each of the 256 1871 landmarks loads a lighter model of the same building.',

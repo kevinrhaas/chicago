@@ -1,8 +1,0 @@
-{
-  "title": "1904 and 1871 load in 32-bit Chrome",
-  "kind": "fix",
-  "items": [
-    "Texture decoding no longer reserves memory it never uses, so 32-bit Chrome stops running out of memory loading 1904 or 1871.",
-    "32-bit Chrome on 64-bit Windows is recognised, so it loads lighter and decodes textures on one thread."
-  ]
-}
