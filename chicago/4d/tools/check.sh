@@ -2292,6 +2292,13 @@ step "an open front lays a picket fence along a side lot line, and nothing acros
 step "a swept stoop cheek falls straight where its record says so (T-3634)" \
   python3 tools/test_k07_swept_straight.py
 
+# T-3791. ...and 2008 Calumet's south cheek: a swept cheek may carry a square-headed doorway
+# from grade in its outer face beside the landing (`cheek_form.door`, the 1883 Inland Architect
+# plate's dark opening), a dark void behind it inside the cheek; one past the landing, over the
+# cheek's top or deeper than the cheek is refused.
+step "a swept stoop cheek carries a doorway beside its landing where its record says so (T-3791)" \
+  python3 tools/test_k07_cheek_door.py
+
 # T-2900. ...and what 1801 Prairie's east range needed, held on its record: a K01 wing may run
 # past its host wall's ends when it says `past_host` (still standing on 1.0 m of that wall),
 # with a front wall of its own drawn only past the host and its roof cut only along it; and a
@@ -9822,6 +9829,11 @@ step "Only the rooms seen through open portals are drawn, nothing in view culled
 # windows at the critic anchors, and the bake's time and memory on the phone profile.
 step "Interior light from a probe grid, lamps and reflection probes; no clipped blacks or blown windows at the critic anchors (T-4072)" \
   node --test tools/test_interiors_light.mjs
+# T-4096: every piece and fitting a room is furnished with, and its lamps, resolve their sources
+# (copied into interiors/furniture/sources.json for the card); a look inside picks the piece it
+# meets; Interact lights or puts out the lamps of the room the visitor stands in.
+step "Inspect a room's furniture with its sources; light and put out its lamps (T-4096)" \
+  node --test tools/test_interiors_inspect.mjs
 # T-4070: inside, the street is drawn only through the windows and open doors (nothing seen through
 # them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
 step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \
