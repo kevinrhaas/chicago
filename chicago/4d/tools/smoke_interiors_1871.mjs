@@ -364,7 +364,16 @@ async function run(o) {
                     const eye = a.camera.position.clone();
                     const rc = new T.Raycaster(eye, new T.Vector3(0, -1, 0), 0, 2.5);
                     const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
-                    return rc.intersectObject(sc, true).filter((h) => shown(h.object)).slice(0, 6).map((h) => ({
+                    // one object at a time: a single mesh the raycaster cannot read (it threw
+                    // "reading '0'" on the whole scene) must not hide what the others show
+                    const hits = [], unread = [];
+                    sc.traverse((o) => {
+                      if (!o.isMesh || !shown(o)) return;
+                      try { hits.push(...rc.intersectObject(o, false)); } catch (error) { unread.push(o.name || o.type); }
+                    });
+                    hits.sort((p, q) => p.distance - q.distance);
+                    if (unread.length) hits.unshift({ distance: -1, object: { name: `unread: ${[...new Set(unread)].slice(0, 6).join(', ')}`, type: '', renderOrder: null } });
+                    return hits.slice(0, 7).map((h) => ({
                       d: Math.round(h.distance * 1000) / 1000, name: h.object.name || h.object.type,
                       parent: h.object.parent?.name || h.object.parent?.type || null,
                       material: [].concat(h.object.material ?? []).map((m) => m?.name || m?.type).join(','),
