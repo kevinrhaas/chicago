@@ -13430,7 +13430,7 @@
       "baked_ao": false,
       "bytes": 131072,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "4b0a2893de831812161a1533858db2535ec4d1c5b80ea49c70a6fd84278d4357",
+      "inputs_sha256": "7f44acec66f74594676932c3ee4a9c8feee2cc61e96ebcfc892923d372e0f676",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "robbins_house_2126_prairie_coach_house"
