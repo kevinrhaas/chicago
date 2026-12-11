@@ -883,6 +883,7 @@ function groundMaterial(confidence, ways = false, detail = 'full', muddy = false
     shader.vertexShader = 'varying vec2 vChiYardXZ;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\n  vChiYardXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
     shader.fragmentShader = `varying vec2 vChiYardXZ;
+float chiYardWet = 0.0;
 float chiYardHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float chiYardNoise(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
@@ -903,12 +904,56 @@ float chiYardNoise(vec2 p) {
       if (diffuseColor.a < chiFray * 0.3) discard;
       float chiRut = chiYardNoise(vec2(vChiYardXZ.x * 0.35, vChiYardXZ.y * 2.2));
       diffuseColor.rgb = vec3(0.165, 0.12, 0.078) * (0.7 + 0.6 * chiYard) * (0.55 + 0.9 * chiMud) * (0.85 + 0.3 * chiRut);
+      // T-4138: warm and gritty, trodden earth, not a smooth dark sheet (it read as fresh asphalt)
+      diffuseColor.rgb *= vec3(1.45, 1.15, 0.88) * clamp(1.0 + (photoHeight - 0.5) * 1.4, 0.5, 1.6);
       photoLayerK = -1.0;
+    }
+    // T-4138 (the owner's 1871 walk, 2026-12-11: the North-Western yard "is fresh grey asphalt", the
+    // Great Central's ground "as smooth as a car park"): a yard's cinders are black-brown, not a
+    // neutral grey, with the ballast's stones in them, coal spilled in drifts, old ties thrown down
+    // and the stains of dried puddles; the made land round the depots is warm packed earth under its
+    // cinders. In the plane of the ground, world metres; nothing new is drawn or fetched.
+    bool chiCinders = photoLayerK > 7.5 && photoLayerK < 8.5, chiFill = photoLayerK > 8.5 && photoLayerK < 9.5;
+    if (chiCinders || chiFill) {
+      vec2 chiW = vChiYardXZ;
+      // a coal heap's spread (#2f2d2b) stays coal black: only the cinder grounds take this
+      float chiCinder = 1.0;
+      #ifdef USE_COLOR
+        if (chiCinders) chiCinder = smoothstep(0.035, 0.05, dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
+      #endif
+      // the made land takes the yard's litter more thinly than a cinder yard does
+      float chiK = chiCinders ? 1.0 : 0.6;
+      vec3 chiWas = diffuseColor.rgb;
+      diffuseColor.rgb *= chiCinders ? vec3(1.12, 0.84, 0.62) : vec3(1.32, 1.0, 0.7);
+      float chiBallast = smoothstep(0.62, 0.8, chiYardNoise(chiW * 3.1 + 7.3));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.15, 0.11) * (0.7 + 0.6 * chiYardNoise(chiW * 9.0)), chiBallast * 0.55 * chiK);
+      float chiCoal = smoothstep(0.66, 0.74, chiYardNoise(chiW * 0.16 + 2.9) * 0.55 + chiYardNoise(chiW * 1.1) * 0.3 + chiYardNoise(chiW * 4.0) * 0.15);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.016, 0.014, 0.013), chiCoal * 0.85 * chiK);
+      float chiPuddle = smoothstep(0.7, 0.78, chiYardNoise(chiW * 0.045 + 5.3) * 0.8 + chiYardNoise(chiW * 0.4) * 0.2);
+      diffuseColor.rgb *= 1.0 - 0.38 * chiPuddle;
+      chiYardWet = max(chiPuddle * 0.6, chiCoal * 0.35 * chiK);
+      // a tie thrown down here and there: one cell in nine, 2.6 m by 0.22 m, at its own angle
+      vec2 chiCell = floor(chiW / 7.0);
+      float chiPick = chiYardHash(chiCell + 41.7);
+      if (chiPick < 0.11 * chiK) {
+        float chiA = chiYardHash(chiCell + 3.3) * 3.14159;
+        vec2 chiC = (chiCell + 0.25 + 0.5 * vec2(chiYardHash(chiCell + 9.1), chiYardHash(chiCell + 17.9))) * 7.0;
+        vec2 chiD = chiW - chiC;
+        vec2 chiT = vec2(dot(chiD, vec2(cos(chiA), sin(chiA))), dot(chiD, vec2(-sin(chiA), cos(chiA))));
+        float chiTie = (1.0 - smoothstep(1.25, 1.32, abs(chiT.x))) * (1.0 - smoothstep(0.1, 0.13, abs(chiT.y)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.06, 0.04) * (0.75 + 0.5 * chiYardNoise(vec2(chiT.x * 6.0, chiT.y * 40.0))), chiTie);
+      }
+      diffuseColor.rgb = mix(chiWas, diffuseColor.rgb, chiCinder);
+      chiYardWet *= chiCinder;
     }` : 'if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;'}
     diffuseColor.a = 1.0;
   }`);
+    if (muddy) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+  roughnessFactor = mix(roughnessFactor, 0.55, chiYardWet);`);
+    }
   };
-  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025' : ''}`;
+  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138' : ''}`;
   // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
   patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);

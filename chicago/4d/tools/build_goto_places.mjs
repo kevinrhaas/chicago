@@ -181,6 +181,57 @@ function makeFree(ground) {
   return { why, ok: (p) => why(p) === null };
 }
 
+/**
+ * T-4137 (the owner's 1871 walk, 2026-12-11): Go to the north pier, an Illinois Central slip or a
+ * lumber canal set the visitor down "in a pit with the ground drawn overhead" or "standing on the
+ * water". Those stands were dry by the heightfield, but on the cut's bank: the slope from the town's
+ * grade down to the water, 0.2-0.5 m above it, where the drawn grounds and streets stay at grade
+ * over the visitor's head. A waterside stand is on the quay instead: ground at least
+ * QUAY_ABOVE_WATER_M over the water, as high as the ground round it (no bank under the feet), and
+ * the water in view ahead.
+ */
+export const QUAY_ABOVE_WATER_M = 2.0;
+/** How much lower than the highest ground within QUAY_LEVEL_R_M a quay stand may be. */
+const QUAY_LEVEL_M = 0.35, QUAY_LEVEL_R_M = 12;
+/** The water a waterside stand looks at: within this cone of its facing and this far out. */
+const QUAY_VIEW_DEG = 35, QUAY_VIEW_M = 60;
+function quayTests(ground) {
+  const { hf, water } = ground;
+  const level = (p) => {
+    const h = hf.sample(p[0], p[1]);
+    if (!(h >= water + QUAY_ABOVE_WATER_M)) return `${(h - water).toFixed(2)} m over the water, on the bank`;
+    let top = h;
+    for (let r = 4; r <= QUAY_LEVEL_R_M; r += 4) {
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * 2 * Math.PI;
+        top = Math.max(top, hf.sample(p[0] + r * Math.sin(a), p[1] + r * Math.cos(a)));
+      }
+    }
+    return top - h > QUAY_LEVEL_M ? `${(top - h).toFixed(2)} m under the ground beside it, on a slope` : null;
+  };
+  const seesWater = (p, yaw) => {
+    for (let da = -QUAY_VIEW_DEG; da <= QUAY_VIEW_DEG; da += 5) {
+      const a = ((yaw + da) * Math.PI) / 180;
+      for (let r = 2; r <= QUAY_VIEW_M; r += 2) if (!(hf.sample(p[0] + r * Math.sin(a), p[1] + r * Math.cos(a)) > water)) return true;
+    }
+    return false;
+  };
+  return { level, seesWater };
+}
+/** The nearest quay stand to `anchor` that is free, level and looks along `yaw` at the water. */
+function quayStand({ anchor, yaw, reach = 90 }, { free, quay }) {
+  if (free.ok(anchor) && !quay.level(anchor) && quay.seesWater(anchor, yaw)) return anchor;
+  for (let r = 1.5; r <= reach; r += 1.5) {
+    const steps = Math.max(16, Math.ceil(2 * Math.PI * r / 1.5));
+    for (let k = 0; k < steps; k++) {
+      const a = 2 * Math.PI * k / steps;
+      const p = [anchor[0] + r * Math.sin(a), anchor[1] + r * Math.cos(a)];
+      if (free.ok(p) && !quay.level(p) && quay.seesWater(p, yaw)) return p;
+    }
+  }
+  return null;
+}
+
 /** Whether the lines from p to the footprint's nearest wall and to its centre reach it through
  *  nothing else. */
 function seesWhole(p, place, obstacles) {
@@ -278,6 +329,34 @@ function landmarkWords(l) {
   return ['Landmark', 'street'];
 }
 
+/** A slip's centreline head first: the end with more land round it (the other is its mouth). */
+function slipHeadFirst(points, ground) {
+  const landAround = (p) => {
+    let dry = 0;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * 2 * Math.PI;
+      if (ground.hf.sample(p[0] + 40 * Math.sin(a), p[1] + 40 * Math.cos(a)) > ground.water) dry++;
+    }
+    return dry;
+  };
+  return landAround(points.at(-1)) > landAround(points[0]) ? [...points].reverse() : points;
+}
+/** A pier's two ends on its centreline: `root` the one nearer dry ground, `tip` the other. */
+function pierEnds(l, ground) {
+  const t = (l.bearing * Math.PI) / 180, u = [Math.sin(t), Math.cos(t)], half = (l.d ?? 0) / 2;
+  const a = [l.e - u[0] * half, l.n - u[1] * half], b = [l.e + u[0] * half, l.n + u[1] * half];
+  const toLand = (p) => {
+    for (let r = 0; r <= 400; r += 4) {
+      for (let k = 0; k < 16; k++) {
+        const ang = (k / 16) * 2 * Math.PI;
+        if (ground.hf.sample(p[0] + r * Math.sin(ang), p[1] + r * Math.cos(ang)) >= ground.water + QUAY_ABOVE_WATER_M) return r;
+      }
+    }
+    return Infinity;
+  };
+  return toLand(a) <= toLand(b) ? { root: a, tip: b } : { root: b, tip: a };
+}
+
 async function places1871(ground) {
   const out = [];
   const ctx = await readJson('data/context/1871.json');
@@ -312,8 +391,10 @@ async function places1871(ground) {
     if (!best || best.d > 220) return null;
     return `${short(best.a)} and ${short(best.b)}`;
   };
+  const quay = quayTests(ground);
   const put = (place) => {
-    const stand = place.stand && free.ok(place.stand) ? { p: place.stand, how: 'given' } : standFor(place, { free, walksNear, obstacles: ground.obstacles });
+    const stand = place.quay ? (() => { const p = quayStand(place.quay, { free, quay }); return p && { p, how: 'quay' }; })()
+      : place.stand && free.ok(place.stand) ? { p: place.stand, how: 'given' } : standFor(place, { free, walksNear, obstacles: ground.obstacles });
     if (!stand) throw new Error(`${place.id}: no clear, dry stand within reach`);
     const near = place.near === false ? null : corner(stand.p);
     out.push(row({ ...place, sub: [place.sub, near].filter(Boolean).join(' · ') }, stand.p));
@@ -374,7 +455,10 @@ async function places1871(ground) {
     if (registryNames.has(String(l.name).toLowerCase())) continue;
     const [sub, glyph] = landmarkWords(l);
     const poly = Array.isArray(l.pts) && l.pts.length >= 3 ? l.pts : null;
+    // T-4137: a pier is stood at on the quay by its root, facing out along it to its far end
+    const pier = l.kind === 'pier' && poly ? pierEnds(l, ground) : null;
     put({ id: `landmark:${l.id}`, label: st?.name ?? l.name, title: st ? `${st.name} (${st.company})` : null, sub, glyph, at: [l.e, l.n], poly,
+      ...(pier ? { quay: { anchor: pier.root, yaw: bearing(pier.root, pier.tip) }, yaw: bearing(pier.root, pier.tip), pitch: 0 } : {}),
       reach: poly ? Math.max(...poly.map((q) => dist(q, [l.e, l.n]))) : 0, top: l.kind === 'church' ? l.top : Math.min(l.top ?? 0, 20),
       inside: false, own: l.id, view: poly ? viewBack(poly, [l.e, l.n]) : 0, from: `landmarks:${l.id}` });
   }
@@ -391,11 +475,13 @@ async function places1871(ground) {
     const c = centroid(yards.map((l) => [l.e, l.n]));
     put({ id: 'landmark:lumber_district_1871', label: 'The lumber district', sub: 'Lumber yards', glyph: 'wharf', at: c, near: true, from: 'landmarks:lumber_district_yard_*' });
   }
+  // T-4137: each slip from the quay at its head, the end cut into the land (the lumber canals
+  // draw it first, the Illinois Central's slips last), facing down the slip to its mouth.
   for (const s of plan.slips ?? []) {
-    const [head, next] = s.points;
-    const back = [head[0] - next[0], head[1] - next[1]], L = Math.hypot(...back) || 1;
-    put({ id: `slip:${s.id}`, label: s.name, sub: 'Lumber slip', glyph: 'wharf', at: head, look: s.points[Math.min(1, s.points.length - 1)],
-      stand: [head[0] + back[0] / L * 8, head[1] + back[1] / L * 8], pitch: 0, from: `plan:slips:${s.id}` });
+    const pts = slipHeadFirst(s.points, ground);
+    const [head, next] = pts;
+    put({ id: `slip:${s.id}`, label: s.name, sub: 'Lumber slip', glyph: 'wharf', at: head, look: next,
+      quay: { anchor: head, yaw: bearing(head, next) }, yaw: bearing(head, next), pitch: 0, from: `plan:slips:${s.id}` });
   }
 
   // The swing bridges: from the street at one end, looking across.
@@ -592,6 +678,12 @@ export async function derive(scene) {
   // A stand the rules refuse is a bug in this tool, never a row.
   const free = makeFree(ground);
   const bad = places.map((p) => [p.id, free.why([p.e, p.n])]).filter(([, w]) => w);
+  // T-4137: a pier's or a slip's stand is on the quay, level with it, looking at the water
+  const quay = quayTests(ground);
+  for (const p of places.filter(isWaterside)) {
+    const why = quay.level([p.e, p.n]) ?? (quay.seesWater([p.e, p.n], p.yaw_deg) ? null : 'facing away from the water');
+    if (why) bad.push([p.id, why]);
+  }
   const ids = new Set();
   for (const p of places) { if (ids.has(p.id)) bad.push([p.id, 'listed twice']); ids.add(p.id); }
   const inputs = {};
@@ -605,6 +697,9 @@ export async function derive(scene) {
   };
   return { doc, bad };
 }
+
+/** The Go to places that are a pier, a slip or a canal (T-4137); the browser check walks the same. */
+export const isWaterside = (p) => /^landmarks:/.test(p.from) ? p.glyph === 'pier' : /^plan:slips:/.test(p.from);
 
 const stable = (doc) => JSON.stringify(doc);
 async function main() {
