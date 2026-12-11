@@ -36,6 +36,7 @@ import { GRADES, PORTALS } from '../interiors/lib/plan.mjs';
 import { anachronisms } from '../interiors/lib/anachronism.mjs';
 import { furnishPlan, holdFurniture, slotCells } from '../interiors/lib/furnish.mjs';
 import { dressPlan, familyOf, holdDressing, LAYERS, PLACES } from '../interiors/lib/dress.mjs';
+import { instancesOf } from '../interiors/lib/models.mjs';
 import { asPlaced, sightline } from '../interiors/lib/critic.mjs';
 import { bakeWalk, reach } from '../interiors/lib/walk.mjs';
 import { onSegment, strictlyInside } from '../interiors/lib/geometry.mjs';
@@ -244,6 +245,19 @@ test('the slice: every room dressed in all four layers, the rooms the critic anc
   assert.ok(sales.some((f) => f.piece === 'shelf_goods' && d.plan.slots.find((s) => s.id === f.on)?.piece === 'wall_shelves'), 'goods on the sales room shelves');
   assert.ok(sales.some((f) => f.piece === 'coir_mat'), 'a mat inside the street door');
   assert.ok(sales.some((f) => f.piece === 'path_wear'), 'its boards worn from the door');
+  // T-4075: the shelves stocked at more than one height, each thing standing on one of the
+  // shelving's own boards (models.mjs instancesOf), not between them
+  const onShelves = sales.filter((f) => d.plan.slots.find((s) => s.id === f.on)?.piece === 'wall_shelves');
+  assert.ok(onShelves.length >= 10, `${onShelves.length} things on the sales room's shelves`);
+  assert.ok(new Set(onShelves.map((f) => f.base_m)).size >= 2, 'stocked at more than one height');
+  const mk = read('interiors/furniture/models.json'), inst = instancesOf(d.plan, mk), ws = mk.models.wall_shelves;
+  for (const fi of onShelves) {
+    const k = d.plan.slots.length + d.plan.fittings.indexOf(fi), y = inst.instances.matrix[k * 16 + 13] - fi.floor_m;
+    const host = d.plan.slots.find((s) => s.id === fi.on), sy = host.height_m / ws.size[1], n = ws.params.shelves, foot = ws.params.foot ?? 0.08;
+    const tops = Array.from({ length: n }, (_, j) => (foot + j * (ws.size[1] - foot - 0.03) / (n - 1) + 0.022) * sy);
+    assert.ok(tops.some((t) => Math.abs(t - y) < 1e-4), `${fi.id} stands at ${y.toFixed(3)} m, on no board`);
+    assert.ok(y <= fi.base_m + 0.05, `${fi.id} raised over the height asked`);
+  }
   // furniture, lamps and the walk are the furnished plan's: dressing adds only fittings
   const f = furnishPlan(plan, { library: lib[1871], kit: fk, template: form });
   assert.equal(JSON.stringify(d.plan.slots), JSON.stringify(f.plan.slots));

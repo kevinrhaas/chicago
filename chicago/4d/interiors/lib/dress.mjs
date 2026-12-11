@@ -40,6 +40,8 @@ export const LAYERS = ['textile', 'wall', 'small', 'wear'];
 export const PLACES = ['under', 'front', 'cover', 'on', 'beside', 'wall_floor', 'wall', 'over', 'window', 'door', 'path', 'free'];
 const WALK = 1, BLOCK = 2;
 const STEP = 0.2;
+/** T-4075: the heights a shelving host is stocked at, in the order they fill (eye height first). */
+export const SHELF_ROWS_M = [1.25, 0.8, 1.7, 0.35];
 const SHELF_TAGS = new Set(['shelving', 'rack', 'bins', 'cupboard', 'dresser', 'bookcase', 'pigeonholes', 'whatnot', 'shelf']);
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const deg = (n) => r3(((Math.atan2(n[1], n[0]) * 180 / Math.PI) + 360) % 360);
@@ -270,17 +272,23 @@ export function dressPlan(plan, opts) {
         const { n, u } = frame(s), W = s.footprint[0], D = s.footprint[1];
         const w = Math.min(w0, W * 0.9), d = Math.min(d0, D * 0.9);
         if (w < w0 * 0.5) continue;
-        const taken = [...(usedOn.get(s.id) ?? []), ...lampsOn(r, s)];
+        const shelf = s.tags.some((x) => SHELF_TAGS.has(x)) && s.height_m > 1.4;
+        // T-4075: shelving is stocked at every height, eye height first, then the shelves under
+        // and over it (models.mjs instancesOf sets each row on the host's own shelf board)
+        const rows = shelf ? SHELF_ROWS_M.filter((y, k) => k === 0 || y + piece.height <= s.height_m - 0.1) : [null];
         const ts = [];
         for (let t = -(W - w) / 2; t <= (W - w) / 2 + 1e-9; t += 0.1) ts.push(t);
         ts.sort((a, b) => Math.abs(a) - Math.abs(b));
-        const t = ts.find((t) => !taken.some(([a, b]) => t - w / 2 < b && t + w / 2 > a));
-        if (t === undefined) continue;
-        const shelf = s.tags.some((x) => SHELF_TAGS.has(x)) && s.height_m > 1.4;
-        const back = shelf ? 0 : -Math.max(0, (D - d) / 2) * 0.5;
-        (usedOn.get(s.id) ?? usedOn.set(s.id, []).get(s.id)).push([t - w / 2 - 0.03, t + w / 2 + 0.03]);
-        return { at: [s.at[0] + u[0] * t + n[0] * back, s.at[1] + u[1] * t + n[1] * back], n, w, d,
-          base: shelf ? Math.min(s.height_m - 0.45, 1.25) : s.height_m, on: s.id };
+        for (const row of rows) {
+          const key = row === null ? s.id : `${s.id}@${row}`;
+          const taken = [...(usedOn.get(key) ?? []), ...lampsOn(r, s)];
+          const t = ts.find((t) => !taken.some(([a, b]) => t - w / 2 < b && t + w / 2 > a));
+          if (t === undefined) continue;
+          const back = shelf ? 0 : -Math.max(0, (D - d) / 2) * 0.5;
+          (usedOn.get(key) ?? usedOn.set(key, []).get(key)).push([t - w / 2 - 0.03, t + w / 2 + 0.03]);
+          return { at: [s.at[0] + u[0] * t + n[0] * back, s.at[1] + u[1] * t + n[1] * back], n, w, d,
+            base: shelf ? Math.min(s.height_m - 0.45, row) : s.height_m, on: s.id };
+        }
       }
       return null;
     }

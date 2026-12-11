@@ -625,6 +625,12 @@ the room's floor: 0 on it, a table's top, a shelf's height, a wall piece's foot)
 (as a slot's), `footprint`, `height_m`, `on` (the slot or window it goes with), `blocks`,
 `tags`, `grade`, `basis`, `sources`, and `material` or `wants`.
 
+A shop's goods on shelving are stocked a row at a time (`SHELF_ROWS_M`: eye height first, then
+waist, the top board and near the floor, each only where the piece fits under the top), so a
+counter wall reads full rather than one strip of goods. `instancesOf` then stands each such
+piece on the host's own board, the highest that `base_m` reaches and the piece fits under the
+next, so nothing floats between shelves or sinks through one.
+
 **Graded and sourced.** Every piece is graded `reconstructed` and cites its basis only inside
 the years it speaks for, as the furniture does. The bases, each a record in `data/sources/`:
 the Tremont House letter (`chicagology_prefire021`, the Tribune of 2 February 1874 as
