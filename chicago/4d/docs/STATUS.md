@@ -5,11 +5,6 @@ The owner's walk found the downtown's generic fronts "one clean repeated templat
 Cost: Full detail fronts 1,434,378 to about 1,455,000 triangles (+1.4%), Light 313,872 to about 314,300 (+0.1%: the light tier draws no dearer head, top storey or cornice, and no sag or boards); the sign pages and their texture memory are unchanged (2 pages, 42.7 MiB Full; 1 page, 10.7 MiB Light). Measured on the MacBook's GPU.
 
 Unverified or left: the corner landmarks (Field & Leiter, the Madison and Dearborn corner block) and the pictured buildings (St. James Hotel, Speed's Block) keep their own fronts and are not weathered by this change; scene 5's red "J-hooks" are the Madison and Dearborn corner block's window hoods seen from inside that landmark, where the walker cannot stand, and are left. No copy of ICHi-050225 is in the repository; the comparison is with the museum record's description.
-## T-4136 — 1871 coal, lumber and cord wood heaps drawn as piles (11 December 2026)
-
-The owner's 1871 walkthrough ("Like for example the coal piles"): the heaps were a black faceted dome, smooth boxes with a band and a lid, and dark box walls, and after the fire faceted mounds with flame cards on top. New `renderers/web/js/heap-surfaces-1871.js` builds the coal mound (its outline, a ridge, a fraying skirt of spill) and the lumber lifts, and patches the heap materials with a texture-free surface per vertex code (`aHeap`, or `aPhoto` 16+ on landmarks): coal lumps at three sizes with relief, boards' edges, ends and sticker gaps, cord wood log ends, and after the fire ash and breathing embers in the heap (`uHeapGlow`, `uHeapTime`). `dock-heaps-1871.js` uses it for the docks' 114 coal heaps, 108 cord wood patches and 88 lumber patches; the yards' piles are a new material `lumber_pile` (`tools/build_landmarks.py` `yard_parts`, research.json), drawn in lifts by `landmarks.js`; one pile in three keeps its board cover. `fire-ruins.js` draws the twelve after-fire coal heaps as a low ragged mound with embers and smoke and no flames, and `city-fire.js` now draws a thing's smoke when it has no flame. `photo-surfaces-1871.js` skips layers past its strip. Liberty L-1871-heaps-4136.
-
-Cost: dock heaps 21,204 to 46,518 triangles on Full and Balanced, 13,344 to 21,048 on Light; the yards lose two in three gables (Light landmarks 138,924 to 133,746 at E 968 N 92). Not measured on a phone or a UHD 630; pictures are Metal renders on the Mac.
 
 ## T-4117 — 1871 streets, tracks, trees, hedges and weather from the owner's 9 December testing (10 December 2026)
 
@@ -28798,3 +28793,7 @@ The isolated published build verified the exact packed heightfield and both web 
 ## 1933 Prairie Avenue exteriors (T-4044)
 
 The Shortall–Gregory, Osborn Keith and Glessner houses have dated exteriors along the 1933 street context. The scene selects the retained 25,556-byte Glessner shell. [Building dates and placement](RESEARCH/century_progress_1933_prairie_reuse.md)
+
+## 1871 shore, cemetery, church and trees (T-4147)
+
+The Lake Park lagoon is a murky, wind-ruffled basin with a silty shelf and a wandering edge of bared mud (lagoon-1871.js, chained onto the water sheet inside the plan's lagoon only). The working ground is laid on the terrain's own triangle lines where the terrain bends, so the Sands and every other ground show no seams or creases; the made land's shore stone reaches a wandering height. The old City Cemetery's 96 headstones are tablets, obelisks, box tombs and table tombs as NPS Preservation Brief 48 sorts the period's markers, lettered and weathered, and its head-boards are shaped boards. Church-class context landmarks draw their own window slots as traceried, glazed lancets and their belfries with louvres. The grown trees' leaves, every year, drop edge-on cards, shade toward the twig and antialias their rims with multisampling. Liberties: L-1871-lagoon-water-4147, L-church-lights-4147, L-old-city-cemetery-markers-4147.

@@ -15,9 +15,7 @@
  *           (C&C p. 394);
  *   COAL    a mile of coal heaps along the South Branch, still alight, "a mountain-range of flame
  *           along the river" at the Tuesday's dawn and burning for nearly a week (C&C pp. 282-283,
- *           324): low mounds grey with ash and glowing red in their crevices, and their smoke,
- *           through city-fire.js's `alight` (T-4136: the glow in the heap, no flame on top;
- *           heap-surfaces-1871.js);
+ *           324): black mounds with low flames and their smoke, through city-fire.js's `alight`;
  *   GROUND  every burnt lot black with soot and charcoal, grey ash drifted in it, ragged past the
  *           lot's edge (the owner, 2026-11-29: "more soot ... blacker covered with soot"; the
  *           photographs of the burnt district show no yard or lawn left);
@@ -34,7 +32,6 @@
 import * as THREE from 'three';
 import { hash01, minutesOf } from './fire-map.js';
 import { kerfootUp } from './after-fire.js';
-import { coalMound, HEAP, patchHeapSurface } from './heap-surfaces-1871.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 /** Rubble tones (linear), the two the downtown was built of: red brick, and buff limestone ("Athens marble"). */
@@ -87,21 +84,6 @@ function heapGeometry(seed, detail = 2) {
     p.setXYZ(i, x, y, z);
   }
   g.computeVertexNormals();
-  return g;
-}
-
-/** T-4136: a coal heap's mound, its outline radius 1 (scaled per heap), `H` metres high (its own
- *  height share rides the embers' pattern), its spill a tenth of its radius past the outline. */
-function coalHeapGeometry(H, light = false) {
-  // its outline ragged where carts tipped it and men dug into it
-  const rag = (t) => 1 + 0.1 * Math.sin(3 * t + 0.7) + 0.06 * Math.sin(5 * t + 2.1) + 0.04 * Math.sin(9 * t + 4.0);
-  const m = coalMound({ R: rag, H: 1, ridge: 0.3, seed: 'after-fire-coal', rings: light ? 4 : 7, segs: light ? 14 : 28, skirtRings: light ? 1 : 2, skirt: 0.12 });
-  for (let i = 1; i < m.heap.length; i += 2) if (m.heap[i - 1] === HEAP.coal) m.heap[i] *= H;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(m.nor, 3));
-  g.setAttribute('aHeap', new THREE.Float32BufferAttribute(m.heap, 2));
-  g.setIndex(m.idx);
   return g;
 }
 
@@ -207,13 +189,9 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
   const safeGeo = new THREE.BoxGeometry(0.85, 1.15, 0.75); safeGeo.translate(0, 0.575, 0);
   const safes = new THREE.InstancedMesh(safeGeo, new THREE.MeshStandardMaterial({ color: new THREE.Color(...SAFE), roughness: 0.6, metalness: 0.55 }), CAP.safes);
   safes.name = 'fire-ruins:safes'; safes.count = 0; safes.frustumCulled = false;
-  // T-4136 (the owner's walkthrough, 2026-12-11: "faceted low-poly mound with flame cards on top"):
-  // each heap a smooth lumpy mound with its spill (heap-surfaces-1871.js), its lumps grey with ash
-  // and its crevices glowing (`glow`, while it burns), breathing as embers do (`time`)
-  const coalGlow = { value: 0 }, coalTime = { value: 0 };
-  const coalMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(...COAL), roughness: 0.88, metalness: 0.05 });
-  patchHeapSurface(coalMat, { bump: tier() !== 'light', glow: coalGlow, time: coalTime });
-  const coal = new THREE.InstancedMesh(coalHeapGeometry(COALD.height_m ?? 3.2, tier() === 'light'), coalMat, CAP.coal);
+  const coalMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(...COAL), map: rubbleMap, roughness: 0.85, metalness: 0.1,
+    emissive: new THREE.Color(0.35, 0.09, 0.01), emissiveMap: rubbleMap, emissiveIntensity: 0 });
+  const coal = new THREE.InstancedMesh(heapGeometry('coal', 2), coalMat, CAP.coal);
   coal.name = 'fire-ruins:coal'; coal.count = 0; coal.frustumCulled = false;
   // The burnt lots' ground (the owner, 2026-11-29): black under every ruin, frame or stone, so no
   // lawn or yard shows green in the burnt district.
@@ -333,7 +311,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
     return { e, n, base: groundAt(e, n), r: coalR * (0.8 + 0.4 * rr('r')), h: coalH * (0.75 + 0.5 * rr('h')), yaw: rr('a') * Math.PI * 2, rr };
   });
   for (const [i, c] of coalHeaps.entries()) {
-    pos.set(c.e, c.base + 0.02, -c.n); q.setFromAxisAngle(up, c.yaw); scl.set(c.r, c.h * 0.8, c.r * 0.8);   // T-4136: burnt down from its stacked height
+    pos.set(c.e, c.base - 0.2, -c.n); q.setFromAxisAngle(up, c.yaw); scl.set(c.r, c.h, c.r * 0.8);
     m4.compose(pos, q, scl); coal.setMatrixAt(i, m4);
   }
   coal.count = coalHeaps.length; coal.instanceMatrix.needsUpdate = true;
@@ -343,12 +321,16 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
     return on && Number.isFinite(m) && m < coalUntil;
   }
   for (const c of coalHeaps) {
+    const flames = [0, 1, 2, 3].map((k) => ({ u: (c.rr(`fu${k}`) - 0.5) * 1.2, v: (c.rr(`fv${k}`) - 0.5) * 0.9, seed: c.rr(`fs${k}`) * 100 }));
     const fn = () => {
       if (!burning()) return null;
       // Lower by the end of the week (C&C p. 324: "nearly a week before the great coal heaps ceased").
       const left = clamp((coalUntil - engine.minute) / (4 * 1440), 0.35, 1);
-      // T-4136: no flame stands on the heap; it smoulders (its embers are in its surface) and smokes
-      return { flames: [], top: { x: c.e, y: c.base + c.h * 0.7, z: -c.n }, sparks: 0,
+      const out = flames.map((f, k) => {
+        const ue = f.u * c.r * 0.6, vn = f.v * c.r * 0.6, hgt = c.h * (1 - (f.u * f.u + f.v * f.v) * 0.6);
+        return { x: c.e + ue, y: c.base + hgt * 0.85, z: -(c.n + vn), w: (1.1 + 0.9 * c.rr(`fw${k}`)) * left, h: (0.9 + 1.3 * c.rr(`fh${k}`)) * left, heat: 0.55, seed: f.seed };
+      });
+      return { flames: out, foot: { x: c.e, y: c.base + c.h * 0.5, z: -c.n }, top: { x: c.e, y: c.base + c.h + 0.5, z: -c.n }, sparks: 0,
         smoke: { rate: 1.4 * left, opts: { dark: 0.5, glow: 0.25, size: 3.2, up: 2.4, life: 16, spread: c.r * 0.45, glowLife: 1, thin: 0.03 } } };
     };
     unAlight.push(engine.alight?.(fn) ?? (() => {}));
@@ -368,8 +350,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
       if (!on || !v) return;
       const m = engine.minute;
       if (shanty) shanty.visible = Number.isFinite(m) && kerfootUp(K, m);
-      coalGlow.value = burning() ? clamp((coalUntil - m) / (4 * 1440), 0.35, 1) : 0;
-      coalTime.value = (performance.now() / 1000) % 3600;
+      coalMat.emissiveIntensity = burning() ? 0.3 : 0;
       if (!placedAt || Math.hypot(v.e - placedAt.e, v.n - placedAt.n) > REPLACE_M || placedMin === null || Math.abs((m ?? 0) - placedMin) >= 60) {
         placedAt = { e: v.e, n: v.n }; placedMin = m ?? 0;
         place(v);

@@ -410,15 +410,17 @@ def yard_parts(f, seed):
             ph = 3.0 + (h % 1000) / 1000 * 3.5
             x = -w / 2 + 3.2 + pw / 2 + r * (pw + 3.2)
             z = -d / 2 + 2.4 + pd / 2 + c * (pd + 2.4)
-            # T-3947: a pile as the river views show them, built up off the ground on its bunks and
-            # capped with a pitch of weathered boards to shed rain. T-4136: the pile itself is
-            # `lumber_pile`, which the renderer draws in lifts of boards with the stickers (the
-            # cross-sticks) between them, the boards' edges along it and their sawn ends at its ends
-            # (heap-surfaces-1871.js); the boards run along d
-            parts.append(["box", x, z, 0.35, pw, round(ph - 0.35, 2), pd, "lumber_pile"])
+            parts.append(["box", x, z, 0.35, pw, round(ph - 0.35, 2), pd, "lumber"])
+            # T-3947: a pile as the river views show them: its courses of boards parted by the
+            # cross-sticks laid between them (dark seams a course apart), the pile built up off
+            # the ground on its bunks, and capped with a pitch of weathered boards to shed rain
             parts.append(["box", x, z, 0, round(pw * 0.9, 2), 0.35, round(pd * 0.9, 2), "timber_pen_dark"])
-            if (h >> 5) % 3 == 0:   # T-4136: a pile in three covered; the rest open, the top course showing
-                parts.append(["gable", x, z, ph, round(pw + 0.3, 2), round(min(0.9, pw * 0.12), 2), round(pd + 0.4, 2), "roof_weathered"])
+            course = 0.75 + (h % 7) * 0.05
+            y = 0.35 + course
+            while y < ph - 0.4:
+                parts.append(["box", x, z, round(y, 2), round(pw + 0.05, 2), 0.07, round(pd + 0.05, 2), "timber_pen_dark"])
+                y += course
+            parts.append(["gable", x, z, ph, round(pw + 0.3, 2), round(min(0.9, pw * 0.12), 2), round(pd + 0.4, 2), "roof_weathered"])
     parts.append(["box", w / 2 - 4, d / 2 + 5, 0, 6, 4.5, 8, "frame_white"])
     parts.append(["gable", w / 2 - 4, d / 2 + 5, 4.5, 6, 2, 8, "roof_dark"])
     return finish(parts)

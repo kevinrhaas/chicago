@@ -390,17 +390,28 @@ def lake_park_trees():
 #: a car's width and a little: the owner found a tree on the line where it crosses Harrison Street.
 TRACK_TREE_CLEAR_M = 2.2
 #: T-3996: a lamp, post or hydrant keeps this far (plus its own radius) from a track's centreline.
+#: T-4152: the lamps and the telegraph poles too (they had kept their places for the street signs
+#: and wires; the North Water Street engine ran through four of them).
 TRACK_ITEM_CLEAR_M = 1.6
+#: A gas lamp's post and lantern, for its clearance from a track (m).
+LAMP_R_M = 0.2
+RAIL = None
 
 
 def track_bins_1871():
-    """The laid tracks' centreline segments, binned by 50 m (none while the railway is not laid)."""
+    """The laid tracks' centreline segments, binned by 50 m (none while the railway is not laid),
+    and (T-4152) the switching runs' own track where the railway lays none (data/transport/
+    trains_1871.json `locals`: the North Water Street engine's plain track on to the river's bend,
+    where Kevin, 2026-12-11, found the lamps it ran into)."""
     path = ROOT / "data/railway/1871.json"
     bins = defaultdict(list)
     if not path.exists():
         return bins
-    for t in json.loads(path.read_text())["tracks"]:
-        P = t["centreline_local_m"]
+    lines = [t["centreline_local_m"] for t in json.loads(path.read_text())["tracks"]]
+    trains = ROOT / "data/transport/trains_1871.json"
+    if trains.exists():
+        lines += [l["pts"] for l in json.loads(trains.read_text()).get("locals", []) if len(l.get("pts", [])) >= 2]
+    for P in lines:
         for a, b in zip(P, P[1:]):
             for i in range(int(min(a[0], b[0]) // 50) - 1, int(max(a[0], b[0]) // 50) + 2):
                 for j in range(int(min(a[1], b[1]) // 50) - 1, int(max(a[1], b[1]) // 50) + 2):
@@ -416,6 +427,18 @@ def on_track(bins, e, n, clear=TRACK_TREE_CLEAR_M) -> bool:
         if math.hypot(e - a[0] - dx * f, n - a[1] - dy * f) < clear:
             return True
     return False
+
+
+#: Each standing kind's radius for its clearance from a track (flush plates and cellar doors lie flat).
+ITEM_R_M = {"gas_lamp": LAMP_R_M, "utility_pole": 0.2, "hitching_post": 0.0, "fire_hydrant": 0.15,
+            "fire_alarm_box": 0.15, "barrel": 0.3, "packing_case": 0.35, "crate": 0.3, "sack": 0.25,
+            "carriage_block": 0.4, "barber_pole": 0.1}
+
+
+def items_on_track(items, bins) -> list:
+    """T-4152: every standing item nearer a track's centreline than TRACK_ITEM_CLEAR_M and its radius."""
+    return [f"{it['id']} ({it['kind']}) at ({it['e']}, {it['n']}), {it.get('where', '')}" for it in items
+            if it["kind"] in ITEM_R_M and on_track(bins, it["e"], it["n"], TRACK_ITEM_CLEAR_M + ITEM_R_M[it["kind"]] - 1e-6)]
 
 
 def phase(text: str) -> float:
@@ -508,6 +531,8 @@ def lay_telegraph(walks, names, shop, near_taken, solids):
     keeps off every building (check_1871_wires.Solids, the same solids the gate reads). A pole no
     span reaches is not set up; each line's end poles are dead ends, raked back against the pull
     and guyed to an anchor beyond them. Returns (pole items, wires)."""
+    global RAIL
+    RAIL = track_bins_1871()
     half_arm = 2.2 / 2 + wire_check.BAND_PAD_M + 0.1
     by_street = defaultdict(list)
     for w in walks:
@@ -542,6 +567,8 @@ def lay_telegraph(walks, names, shop, near_taken, solids):
                         continue
                     p = w.at(t, POLE_KERB_INSET_M)
                     if near_taken(p, CLEAR_M) or solids.at(p, wire_check.POLE_R_M + 0.1):
+                        continue
+                    if on_track(RAIL, p[0], p[1], TRACK_ITEM_CLEAR_M + wire_check.POLE_R_M):   # T-4152
                         continue
                     cands.append((p, w, t))
                     return p
@@ -601,7 +628,8 @@ def lay_telegraph(walks, names, shop, near_taken, solids):
                         for lead in GUY_LEADS_M:
                             g = (p[0] + u[0] * lead, p[1] + u[1] * lead)
                             mid = (p[0] + u[0] * lead * 0.6, p[1] + u[1] * lead * 0.6)
-                            if not solids.across(p, g, 0.3) and not near_taken(g, 0.7) and not near_taken(mid, 0.5):
+                            if (not solids.across(p, g, 0.3) and not near_taken(g, 0.7) and not near_taken(mid, 0.5)
+                                    and not on_track(RAIL, g[0], g[1], TRACK_ITEM_CLEAR_M)):   # T-4152: no guy anchor on a track
                                 got = g
                                 break
                         if got:
@@ -735,6 +763,7 @@ def build() -> dict:
     street_half = {s["street_id"]: s["width_m"] / 2 + s["walk_m"] for s in ctx["streets"]}
 
     # 1. Corner lamps: at each walk end that stops at a named junction, one per corner.
+    rail = track_bins_1871()
     corner_pts = []
     for w in walks:
         reach = street_half.get(w.run, 10) + CORNER_REACH_M + 8
@@ -748,6 +777,14 @@ def build() -> dict:
             p = w.at(t, LAMP_KERB_INSET_M)
             if any(math.hypot(q[0] - p[0], q[1] - p[1]) < CORNER_MERGE_M for q in corner_pts):
                 continue
+            # T-4152 (Kevin, 2026-12-11: "lamp posts in the middle of the train tracks ... and we run
+            # into them"): a corner lamp on a track goes further back from the corner, or is not set up
+            if on_track(rail, p[0], p[1], TRACK_ITEM_CLEAR_M + LAMP_R_M):
+                back = 1 if end == "a" else -1
+                p = next((q for q in (w.at(t + back * k, LAMP_KERB_INSET_M) for k in (1.5, 3, 4.5, 6) if 0 < t + back * k < w.L)
+                          if not on_track(rail, q[0], q[1], TRACK_ITEM_CLEAR_M + LAMP_R_M)), None)
+                if p is None:
+                    continue
             corner_pts.append(p)
             put({"id": f"lamp.corner.{w.id}.{end}", "kind": "gas_lamp", "e": r2(p[0]), "n": r2(p[1]),
                  "y_m": w.y, "heading_deg": r2(w.heading), "place": "corner",
@@ -765,7 +802,7 @@ def build() -> dict:
         while t < w.L - 10:
             if t > 10:
                 p = w.at(t, LAMP_KERB_INSET_M)
-                if not near_taken(p, 12):
+                if not near_taken(p, 12) and not on_track(rail, p[0], p[1], TRACK_ITEM_CLEAR_M + LAMP_R_M):
                     put({"id": f"lamp.walk.{w.id}.{int(t)}", "kind": "gas_lamp", "e": r2(p[0]), "n": r2(p[1]),
                          "y_m": w.y, "heading_deg": r2(w.heading), "place": "walk",
                          "where": f"on the walk of {names.get(w.run, 'a business street')}", "face": w.id,
@@ -1128,8 +1165,7 @@ def build() -> dict:
             "hitching_post": {"liberty": LIBERTY, "note": f"Along the walks that front shop rows, about every {HITCH_SPACING_M} m at the kerb, clear of the lamps and poles. Reconstructed."},
             **dress_placement(),
         },
-        "wire_model": {"sag_frac": 0.022,
-                       "sag_note": "T-4142: a span sags about 2.2% of its length (0.9 m in a 40 m span), slack iron line on a warm October afternoon, so it reads as hung wire and not a rod. Reconstructed (L-1871-wire-draw-4142): no source on disk gives a Chicago line's sag; 0.014 before read as straight bars.",
+        "wire_model": {"sag_frac": 0.014,
                        "liberty": TELE_LIBERTY,
                        "guy": {"grade": "reconstructed", "liberty": TELE_LIBERTY,
                                "note": "A line's last pole is held against the pull of its wires by a guy (a stay) from under its top crossarm down to an anchor in the walk beyond it, and stands raked a little back against the pull, as linemen set a dead end. No picture here shows one; the practice is the trade's (T-3951)."},
@@ -2307,7 +2343,12 @@ def self_test() -> int:
         hit = [b for b in bad if why in b]
         print(f"   {what}: {'refused' if hit else 'FAIL — not refused for it'} {hit[:1] or bad[:1]}")
         fails += 0 if hit else 1
-    print("SELF-TEST PASS: the furniture check refuses all five" if not fails else f"SELF-TEST FAIL ({fails})")
+    # T-4152: a lamp where the North Water Street engine runs (its track's centreline) is refused.
+    lamp_on = [{"id": "t.rail", "kind": "gas_lamp", "e": 904.14, "n": 196.4, "where": "on the North Water Street track"}]
+    hit = items_on_track(lamp_on, track_bins_1871())
+    print(f"   a lamp on the North Water Street track: {'refused' if hit else 'FAIL — not refused for it'}")
+    fails += 0 if hit else 1
+    print("SELF-TEST PASS: the furniture check refuses all six" if not fails else f"SELF-TEST FAIL ({fails})")
     return (1 if fails else 0) | tree_self_test()
 
 
@@ -2385,6 +2426,13 @@ def main() -> int:
     bad = wire_check.check(doc, wire_check.Solids())
     if bad:
         print("WIRE CHECK refuses the laying:\n  " + "\n  ".join(bad[:40]))
+        return 1
+    # T-4152 (Kevin, 2026-12-11, riding the North Water Street engine: "lamp posts in the middle of
+    # the train tracks ... and we run into them"): nothing standing on the walks stands on a track.
+    on_rails = items_on_track(doc["items"], track_bins_1871())
+    if on_rails:
+        print("TRACK CHECK refuses the laying: these stand on a railway track (within "
+              f"{TRACK_ITEM_CLEAR_M} m and their own radius of its centreline):\n  " + "\n  ".join(on_rails[:40]))
         return 1
     outs = ((OUT, encode(doc)), (TREES_OUT, encode(trees)))
     if args.check:

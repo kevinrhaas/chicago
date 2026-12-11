@@ -67,7 +67,7 @@ const WIND = new THREE.Vector3(0.92, 0, -0.38).normalize(); // toward the east-n
 const WIND_MPS = 1.7;
 
 // ── the noise every shader here shares ─────────────────────────────────────────────────────────
-export const NOISE_GLSL = /* glsl */`
+const NOISE_GLSL = /* glsl */`
   float fhash(vec3 p) { p = fract(mod(p, 289.0) * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float fnoise(vec3 x) {
     vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -91,46 +91,8 @@ const FLAME_VERT = /* glsl */`
   varying float vHeat;
   varying float vSeed;
   #include <fog_pars_vertex>
-  #ifdef FIRE_LAYERS
-  attribute float aLayer;   // T-4148: which sheet of the flame (0 its core; -1 the glow it throws)
-  varying float vLayer;
-  #endif
   void main() {
     vUv = uv; vHeat = iShape.z; vSeed = iSeed;
-    #ifdef FIRE_LAYERS
-    // T-4148 (the owner's 1871 walk: "flat billboard cards stuck on walls"): a flame is several
-    // sheets of fire, each its own tongues, spread across and in depth about its foot, so no one
-    // card's outline is the flame's; and turned partly toward an eye above it, so from the air
-    // it does not thin to an edge. Sheet -1 is the light it throws on the wall and street behind.
-    float L = aLayer;
-    vLayer = L;
-    float ls = fract(iSeed * 0.6180339 + L * 0.3719);
-    vSeed = iSeed + L * 23.17;
-    vec3 toEye = cameraPosition - iPos;
-    float dist = length(toEye);
-    vec3 dir = toEye / max(dist, 1e-3);
-    vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), dir) + vec3(1e-4, 0.0, 0.0));
-    vec3 upS = normalize(cross(dir, right));
-    vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), upS, 0.4 * smoothstep(0.2, 0.85, dir.y)));
-    float w = iShape.x, h = iShape.y;
-    float side = L > 0.5 ? 1.0 : 0.0;
-    float ws = mix(1.0, 0.6 + 0.32 * ls, side), hs = mix(1.0, 0.78 + 0.45 * fract(ls * 7.31), side);
-    float across = side * (ls - 0.5) * 0.75 * w;
-    float depth = side * (mod(L, 2.0) < 0.5 ? 1.0 : -1.0) * (0.22 + 0.2 * ls) * w;
-    // In depth along the ground only: from above, a sheet set back along the eye's line would sink into the roof.
-    vec3 dirH = normalize(vec3(dir.x, 0.0, dir.z) + vec3(1e-4, 0.0, 0.0));
-    float y = position.y;
-    vec3 world;
-    if (L < -0.5) {
-      // The glow: wide and low, only near the eye (far off it is the sky glow's and the smoke's).
-      float near = (1.0 - smoothstep(90.0, 150.0, dist)) * (1.0 - smoothstep(0.3, 0.65, dir.y));
-      world = iPos + right * position.x * w * 2.6 * near + up * ((y * 1.25 - 0.15) * h * near);
-    } else {
-      world = iPos + right * (across + position.x * w * ws) + dirH * depth + up * (y * h * hs) + uWind * (y * y * h * hs * 0.22);
-    }
-    vec4 mvPosition = viewMatrix * vec4(world, 1.0);
-    mvPosition.xyz += normalize(-mvPosition.xyz) * min(0.9, iShape.x * 0.3);
-    #else
     // A flame stands up: turned about the vertical to face the eye, and leaning down the wind
     // more the higher it goes.
     vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
@@ -140,7 +102,6 @@ const FLAME_VERT = /* glsl */`
     vec4 mvPosition = viewMatrix * vec4(world, 1.0);
     // Drawn a little toward the eye, so a flame at a wall is not cut by the wall it stands at.
     mvPosition.xyz += normalize(-mvPosition.xyz) * min(0.9, iShape.x * 0.3);
-    #endif
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
   }
@@ -151,26 +112,9 @@ const FLAME_FRAG = /* glsl */`
   varying vec2 vUv;
   varying float vHeat;
   varying float vSeed;
-  #ifdef FIRE_LAYERS
-  varying float vLayer;
-  #endif
   ${NOISE_GLSL}
   #include <fog_pars_fragment>
   void main() {
-    #ifdef FIRE_LAYERS
-    if (vLayer < -0.5) {
-      // T-4148: the light a flame throws on what stands about it, a soft wash added over the wall
-      // and street behind (no alpha: it lights, it does not cover), flickering with the fire.
-      vec2 g2 = vec2(vUv.x * 2.0 - 1.0, vUv.y * 2.0 - 1.0);
-      float r2 = dot(g2, g2);
-      float fl = 0.8 + 0.2 * sin(uTime * 7.3 + vSeed) * sin(uTime * 3.1 + vSeed * 1.7);
-      float g = exp(-r2 * 2.6) * (1.0 - smoothstep(0.55, 1.0, sqrt(r2)));
-      gl_FragColor = vec4(vec3(1.0, 0.36, 0.07) * g * 0.2 * min(vHeat, 1.2) * fl * uGain, 0.0);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-      return;
-    }
-    #endif
     vec2 p = vec2(vUv.x * 2.0 - 1.0, vUv.y);
     // The seed folded small and the clock kept short (fort-fire update): value noise fed
     // numbers in the thousands loses its hash to float rounding and draws its lattice as
@@ -187,21 +131,11 @@ const FLAME_FRAG = /* glsl */`
     float hw = mix(0.72, 0.2, pow(p.y, 0.8));
     float e = abs(x) / hw;
     float env = exp(-e * e * 1.7) * (1.0 - smoothstep(0.4, 0.98, abs(p.x)));
-    #ifdef FIRE_LAYERS
-    // T-4148: no straight foot: the flame's base is rounded and broken by its own turbulence,
-    // so the card's lower edge never shows as a line.
-    float d = env * smoothstep(0.0, 0.3, p.y + 0.22 * (n2 - 0.5) - 0.18 * p.x * p.x) * smoothstep(0.0, 0.08, p.y) * (1.3 * (1.0 - p.y) + 0.12);
-    #else
     float d = env * smoothstep(0.0, 0.16, p.y) * (1.3 * (1.0 - p.y) + 0.12);
-    #endif
     // The noise eats it, more the higher it goes, so its top is ragged and broken.
     // (fbm sits near 0.5: stretched, so the flame truly parts into tongues and gaps)
     float nc = clamp((n2 - 0.5) * 2.4 + 0.5, 0.0, 1.0);
     float heat = (d * (0.12 + 1.6 * nc) - 0.3 * p.y - 0.06) * vHeat * 1.4;
-    #ifdef FIRE_LAYERS
-    // The sheets behind and in front burn a little cooler than the core.
-    heat *= vLayer > 0.5 ? 0.8 : 1.0;
-    #endif
     heat = clamp(heat, 0.0, 1.5);
     // Black-body, as a wood fire's flame runs: dull red at its ragged edge, orange, yellow, and
     // a pale yellow only at the hottest of its foot.
@@ -210,14 +144,8 @@ const FLAME_FRAG = /* glsl */`
     c = mix(c, vec3(1.0, 0.8, 0.45), smoothstep(0.8, 1.35, heat));
     float a = smoothstep(0.0, 0.22, heat);
     vec3 rgb = c * (0.25 + 1.3 * heat) * a * uGain;
-    #ifdef FIRE_LAYERS
-    rgb *= FIRE_SHEET_GAIN;
-    #endif
     // Soot where the tongues go out: the flame's tip turns to a dark smoke over it.
     float soot = env * smoothstep(0.35, 0.85, p.y) * smoothstep(0.35, 0.75, n1) * (1.0 - a) * 0.45 * min(vHeat, 1.0);
-    #ifdef FIRE_LAYERS
-    soot *= 1.0 - smoothstep(0.68, 0.96, p.y);   // gone before the card's top, so no edge shows
-    #endif
     gl_FragColor = vec4(rgb, a * 0.5 + soot);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -326,33 +254,15 @@ export function fireBudget(tier = 'full') {
  * `sparkMinPx` is the least a spark is drawn across, in pixels (1, as it always was; the Great
  * Fire's embers, seen from a street off, are held to more so they read: city-fire.js).
  */
-export function createFireFx(parent, { tier = 'full', budget: given = null, wind: windDir = WIND, windMps = WIND_MPS, sparkMinPx = 1, layers = 1, halo = false } = {}) {
+export function createFireFx(parent, { tier = 'full', budget: given = null, wind: windDir = WIND, windMps = WIND_MPS, sparkMinPx = 1 } = {}) {
   const budget = given ?? fireBudget(tier);
   const wind = windDir.clone().normalize();
   const group = new THREE.Group(); group.name = 'fort-fire'; parent?.add?.(group);
 
-  // Flames: one card each, a quad standing on its foot; or (T-4148, `layers` > 1) several
-  // sheets per flame, drawn back to front, and (`halo`) the light it throws behind them first.
+  // Flames: one card each, a quad standing on its foot.
   const card = new THREE.PlaneGeometry(1, 1, 1, 1); card.translate(0, 0.5, 0);
   const fg = new THREE.InstancedBufferGeometry();
-  const sheets = Math.max(1, Math.min(4, Math.round(layers)));
-  const layered = sheets > 1 || halo;
-  if (!layered) {
-    fg.index = card.index; fg.setAttribute('position', card.getAttribute('position')); fg.setAttribute('uv', card.getAttribute('uv'));
-  } else {
-    // Sheet 1 behind the core, 0 the core, 2 in front, 3 behind again.
-    const order = [...(halo ? [-1] : []), ...[1, 0, 2, 3].filter((l) => l < sheets)];
-    const cp = card.getAttribute('position').array, cu = card.getAttribute('uv').array, ci = card.index.array;
-    const pos = [], uvs = [], lay = [], idx = [];
-    order.forEach((l, k) => {
-      for (let v = 0; v < 4; v++) { pos.push(cp[v * 3], cp[v * 3 + 1], cp[v * 3 + 2]); uvs.push(cu[v * 2], cu[v * 2 + 1]); lay.push(l); }
-      for (const i of ci) idx.push(i + k * 4);
-    });
-    fg.setIndex(idx);
-    fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    fg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    fg.setAttribute('aLayer', new THREE.Float32BufferAttribute(lay, 1));
-  }
+  fg.index = card.index; fg.setAttribute('position', card.getAttribute('position')); fg.setAttribute('uv', card.getAttribute('uv'));
   const fPos = new THREE.InstancedBufferAttribute(new Float32Array(budget.flames * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const fShape = new THREE.InstancedBufferAttribute(new Float32Array(budget.flames * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const fSeed = new THREE.InstancedBufferAttribute(new Float32Array(budget.flames), 1).setUsage(THREE.DynamicDrawUsage);
@@ -362,9 +272,7 @@ export function createFireFx(parent, { tier = 'full', budget: given = null, wind
     // The fog's own uniforms (the renderer fills them from the scene's fog each frame).
     uniforms: { fogDensity: { value: 0.00025 }, fogNear: { value: 1 }, fogFar: { value: 2000 }, fogColor: { value: new THREE.Color(0xffffff) },
       uTime: { value: 0 }, uGain: { value: 1 }, uWind: { value: wind.clone().multiplyScalar(0.55 * Math.min(2.2, Math.max(1, windMps / WIND_MPS) ** 0.5)) } },
-    vertexShader: FLAME_VERT, fragmentShader: FLAME_FRAG,
-    // Several sheets over one another add their light: each gives a share, so the whole is as bright as one was.
-    defines: layered ? { FIRE_OCTAVES: budget.octaves, FIRE_LAYERS: 1, FIRE_SHEET_GAIN: (1 / Math.sqrt(sheets) * 1.05).toFixed(3) } : { FIRE_OCTAVES: budget.octaves },
+    vertexShader: FLAME_VERT, fragmentShader: FLAME_FRAG, defines: { FIRE_OCTAVES: budget.octaves },
     transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation,
   });

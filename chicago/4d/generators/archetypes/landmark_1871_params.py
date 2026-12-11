@@ -42,6 +42,8 @@ OPENINGS = ("flat", "segment", "round", "pair_round", "store", "door_round", "do
 HOODS = ("none", "cornice", "arch", "pediment", "segment", "crown")
 CAPS = ("dome", "bell", "pyramid", "flat", "lantern_dome")
 FACES = ("S", "N", "E", "W")
+MARKER_KINDS = ("tablet", "obelisk", "box_tomb", "table_tomb")   # T-4147
+MARKER_TOPS = ("round", "segmental", "shouldered", "pointed", "flat")
 
 
 class ParamError(ValueError):
@@ -77,6 +79,16 @@ class LandmarkParams:
                                  f"the Chamber of Commerce's exchange room, is one)")
             if b.get("wall", "limestone") not in WALLS:
                 raise ParamError(f"{where}: wall {b.get('wall')!r} is not one of {WALLS}")
+            mk = b.get("marker")
+            if mk is not None:   # T-4147: a grave marker (landmark_1871.marker)
+                if mk.get("kind") not in MARKER_KINDS:
+                    raise ParamError(f"{where}: marker kind {mk.get('kind')!r} is not one of {MARKER_KINDS}")
+                if mk.get("top", "round") not in MARKER_TOPS:
+                    raise ParamError(f"{where}: marker top {mk.get('top')!r} is not one of {MARKER_TOPS}")
+                if mk.get("front", "W") not in FACES:
+                    raise ParamError(f"{where}: a marker's lettered front faces one of {FACES}")
+                if not (-90.0 <= mk.get("lean", 0.0) <= 90.0) or not (0.03 <= mk.get("thick", 0.08) <= 0.3):
+                    raise ParamError(f"{where}: a marker leans -90 to 90 degrees and is 0.03-0.3 m thick")
             roof = b.get("roof") or {"kind": "flat"}
             if roof.get("kind") not in ("flat", "mansard", "hip", "gable"):
                 raise ParamError(f"{where}: roof kind must be flat, mansard, hip or gable")

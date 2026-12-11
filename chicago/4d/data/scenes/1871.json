@@ -383,10 +383,9 @@
       "id": "sunday_state_street",
       "label": "State Street at Madison, looking north",
       "short": "State and Madison",
-      "local_e": 828,
-      "local_n": -512,
-      "yaw_deg": 4,
-      "pitch_deg": 2
+      "local_e": 862,
+      "local_n": -540,
+      "yaw_deg": 0
     },
     {
       "id": "sunday_water_tower",

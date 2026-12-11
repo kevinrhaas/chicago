@@ -31,9 +31,14 @@
 /** Materials a wall is built of: a face of one of these must show openings (the gate). */
 export const WALL_MATS = new Set(['brick', 'brick_red', 'brick_dark', 'brick_cream', 'stone_pale', 'stone_grey', 'stone_dark', 'frame_white', 'timber_grey']);
 /** Materials an opening is drawn in: glass, a door's leaf. */
-export const OPENING_MATS = new Set(['glass_dark', 'door_wood']);
+export const OPENING_MATS = new Set(['glass_dark', 'glass_church', 'door_wood']);
 /** Pieces left off at `light`: the sash frames and bars, the stone and painted trim, the shop fronts' iron. */
-export const TRIM_MATS = new Set(['sash', 'trim_stone', 'trim_grey', 'trim_white', 'trim_dark', 'iron_shop']);
+export const TRIM_MATS = new Set(['sash', 'trim_stone', 'trim_grey', 'trim_white', 'trim_dark', 'iron_shop', 'lead']);
+/** T-4147: materials the openings wear that the builder's palette (data/landmarks/<scene>.json
+ *  `materials`) does not carry: a church's leaded glass, seen from outside by day (grey-green,
+ *  not the black of an unlit sash), and its lead and saddle bars. landmarks.js reads these after
+ *  the record's own palette. Reconstructed (L-church-lights-4147). */
+export const OPENING_PALETTE = Object.freeze({ glass_church: '#4a5855', lead: '#34373a' });
 
 /** A face the gate holds to: this wide and this tall at least. */
 export const BARE_FACE_MIN_SPAN_M = 8;
@@ -143,6 +148,8 @@ function opening(out, f, a, y, w, h, style, trim, light) {
     put(a, y + 0.04, w - 0.06, h - 0.08, OFF.glass, 'door_wood');
     return;
   }
+  if (style === 'lancet') { lancet(out, f, a, y, w, h, trim, light); return; }
+  if (style === 'belfry') { belfry(out, f, a, y, w, h, trim, light); return; }
   // a window: frame, glass, rail, sill (and a lintel on the square-headed ones)
   if (style === 'arched' || style === 'tall') {
     const pointed = style === 'tall'; const head = pointed ? 'parch' : 'arch';
@@ -165,6 +172,89 @@ function opening(out, f, a, y, w, h, style, trim, light) {
   if (style !== 'light') put(a, y - 0.2, w + 0.26, 0.12, OFF.trim, trim);
 }
 
+/**
+ * T-4147 (the owner's 1871 walk, 2026-12-11, St. James' on Prairie Avenue: "blocky with flat black
+ * window holes"). A church's own window, as the Gothic revival of the 1850s and 60s glazed one: a
+ * pointed light in a stone (or, on a frame church, painted wood) surround, split by a mullion into
+ * two lights whose own pointed heads meet under a small third light in the head (Y-tracery), each
+ * light glazed in leaded panes held by iron saddle bars. The tracery is the surround's material,
+ * laid flat behind the glass: what shows between the lights IS the stonework. The common pattern of
+ * the period's churches, not a reading of this one (L-church-lights-4147).
+ */
+function lancet(out, f, a, y, w, h, trim, light) {
+  const keep = (m) => !light || !TRIM_MATS.has(m);
+  const rise = Math.min(h * 0.45, w * 0.8); const spring = h - rise;
+  const mw = Math.max(0.1, w * 0.08); const lw = (w - mw) / 2 - 0.07;
+  const lc = (lw + mw) / 2;
+  // the surround: jambs and the pointed head, standing proud of the wall all round
+  if (keep(trim)) {
+    piece(out, f, a, y - 0.06, w + 0.34, spring + 0.06, OFF.ring, trim);
+    piece(out, f, a, y + spring, w + 0.34, rise + 0.2, OFF.ring, trim, 'parch');
+  }
+  // the tracery: the whole opening in the surround's stuff, the glass laid over it
+  piece(out, f, a, y, w, spring, OFF.frame, trim);
+  piece(out, f, a, y + spring, w, rise, OFF.frame, trim, 'parch');
+  for (const s of [-1, 1]) {
+    const c = a + s * lc;
+    piece(out, f, c, y + 0.07, lw, spring - 0.07, OFF.glass, 'glass_church');
+    piece(out, f, c, y + spring, lw, rise * 0.5, OFF.glass, 'glass_church', 'parch');
+    // the saddle bars across the light, a pane's height apart
+    if (keep('lead')) for (let yy = y + 0.55; yy < y + spring - 0.25; yy += 0.55) piece(out, f, c, yy, lw, 0.035, OFF.bar, 'lead');
+    // and its lead, a came down the middle of the light
+    if (keep('lead')) piece(out, f, c, y + 0.07, 0.03, spring - 0.07, OFF.bar, 'lead');
+  }
+  // the small light in the head, over the two
+  const hw = w * 0.32;
+  piece(out, f, a, y + spring + rise * 0.42, hw, 0.12, OFF.glass, 'glass_church');
+  piece(out, f, a, y + spring + rise * 0.42 + 0.12, hw, Math.min(rise * 0.4, hw), OFF.glass, 'glass_church', 'parch');
+  // the sill
+  if (keep(trim)) piece(out, f, a, y - 0.22, w + 0.44, 0.16, OFF.trim, trim);
+}
+
+/** T-4147: a belfry's opening, one to a face of the tower: a pointed opening in its surround, the
+ *  dark of the bell chamber behind louvre boards set to throw the rain out. */
+function belfry(out, f, a, y, w, h, trim, light) {
+  const keep = (m) => !light || !TRIM_MATS.has(m);
+  const rise = Math.min(h * 0.4, w * 0.7); const spring = h - rise;
+  if (keep(trim)) {
+    piece(out, f, a, y - 0.06, w + 0.3, spring + 0.06, OFF.ring, trim);
+    piece(out, f, a, y + spring, w + 0.3, rise + 0.18, OFF.ring, trim, 'parch');
+  }
+  piece(out, f, a, y, w, spring, OFF.frame, 'glass_dark');
+  piece(out, f, a, y + spring, w, rise, OFF.frame, 'glass_dark', 'parch');
+  if (keep('trim_dark')) for (let yy = y + 0.2; yy < y + spring - 0.1; yy += 0.3) piece(out, f, a, yy, w - 0.08, 0.13, OFF.glass, 'trim_dark');
+  if (keep(trim)) piece(out, f, a, y - 0.2, w + 0.4, 0.14, OFF.trim, trim);
+}
+
+/**
+ * T-4147: a church's own lights, as tools/build_landmarks.py's church_parts lays them: dark slots
+ * in the nave's side walls (`windows`) and the belfry's openings through the tower. Each is found
+ * on the wall face(s) it lies in, and `openingParts` draws it there as a lancet or a belfry
+ * opening; landmarks.js leaves the slot itself undrawn (`index`).
+ * @returns {{ index: number, f: object, a: number, y: number, w: number, h: number, belfry: boolean }[]}
+ */
+export function churchLights(L) {
+  if (L.dress || (L.wall_class ?? 'block') !== 'church') return [];
+  const parts = L.parts ?? [];
+  const walls = wallBoxes(parts);
+  const out = [];
+  parts.forEach((q, index) => {
+    if (q[0] !== 'box' || q[7] !== 'glass_dark') return;
+    const [, qx, qz, qy, qw, qh, qd] = q;
+    for (const box of walls) {
+      if (qy >= box[3] + box[5] || qy + qh <= box[3]) continue;
+      for (const f of boxFaces(box)) {
+        const across = f.axis === 'x' ? [qx, qw] : [qz, qd];
+        const along = f.axis === 'x' ? [qz, qd] : [qx, qw];
+        if (Math.abs(across[0] - f.plane) > across[1] / 2 + 0.05) continue;
+        if (Math.abs(along[0] - f.c) > f.span / 2 - along[1] / 2 + 0.05) continue;
+        out.push({ index, f, a: along[0] - f.c, y: qy, w: along[1], h: qh, belfry: across[1] > 0.4 });
+      }
+    }
+  });
+  return out;
+}
+
 /** Bay centres along a span: `n` bays, each centred in its share. */
 function bays(span, n) {
   return Array.from({ length: n }, (_, k) => -span / 2 + (span * (k + 0.5)) / n);
@@ -180,9 +270,9 @@ export function classRows(cls, h, face) {
   if (cls === 'church') {
     if (h < 4) return rows;
     const long = face.long;
-    if (long) rows.push({ y: h * 0.25, h: h * 0.55, w: 1.5, style: 'tall', pitch: 5.5 });
+    if (long) rows.push({ y: h * 0.25, h: h * 0.55, w: 1.5, style: 'lancet', pitch: 5.5 });
     else {
-      rows.push({ y: h * 0.3, h: h * 0.5, w: 1.6, style: 'tall', pitch: Math.max(4, face.span / 2.2), flank: true });
+      rows.push({ y: h * 0.3, h: h * 0.5, w: 1.6, style: 'lancet', pitch: Math.max(4, face.span / 2.2), flank: true });
       if (front) rows.push({ y: 0.15, h: Math.min(3.4, h * 0.5), w: 1.8, style: 'door', pitch: 1e9 });
     }
     return rows;
@@ -335,6 +425,11 @@ export function openingParts(L, { light = false } = {}) {
   if (!walls.length) return out;
   const fa = L.facade;
   let done = new Set();
+  // T-4147: a church's own lights, drawn where its slots were
+  for (const c of churchLights(L)) {
+    const box = walls.find((b) => boxFaces(b).some((g) => g.side === c.f.side && g.plane === c.f.plane)) ?? walls[0];
+    opening(out, c.f, c.a, c.y, c.w, c.h, c.belfry ? 'belfry' : 'lancet', trimOf(box[7]), light);
+  }
   if (fa) {
     const box = walls[fa.mass ?? 0] ?? walls[0];
     const trim = fa.trim ?? trimOf(box[7]);

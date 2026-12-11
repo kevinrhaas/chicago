@@ -73,10 +73,6 @@
    "hex": "#c7a874",
    "burns_as": "frame"
   },
-  "lumber_pile": {
-   "hex": "#b49c76",
-   "burns_as": "frame"
-  },
   "slate": {
    "hex": "#4e5358",
    "burns_as": "masonry"
