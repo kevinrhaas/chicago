@@ -47869,6 +47869,13 @@ and the south one's place held 0.3 m clear of the crown's south-east hip, about 
 
 **Revised:** 2026-12-02 (T-3791). The window group, pavilion and roof have been re-read through the fitted camera. The 4.05 m pavilion stands 0.45 m forward of the middle wall. Its crown spans both bays, up to v 6.9 m, and its apex falls within the camera's residual. The plate shows the stair risers facing the observer and its tread edges running with the street front. The 2.1 m flight runs out to Calumet Avenue, with sloping stone cheeks and capped newels. The pitches, widths, cheek profiles and trim dimensions are estimates. The opening under the porch landing's south face still needs to be reconstructed.
 
+**The doorway under the porch landing (T-3791, 2026-12-10).** K07's swept cheek now carries a square-headed
+doorway in its outer face beside the landing (`cheek_form.door`), and the plate's is built in the stoop's south
+cheek: read through the fitted camera on the cheek's face, 0.7 m wide about 1.88 m out from the front, from grade
+to a 1.25 m head; the render puts its jambs and head within about 10 px of the plate's, so both reference views
+now match. **Invented:** its 0.25 m depth and the dark backing behind it (the plate hatches the opening dark and
+shows neither where it leads nor whether a door closes it), and its plain square jambs without a dressed surround.
+
 **Covers:** `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`
 **Ticket:** T-3790 (piece 1 of T-1940, the X02 package of T-1837).
 **Review:** `docs/RESEARCH/k01-2008-calumet-3790/README.md`.

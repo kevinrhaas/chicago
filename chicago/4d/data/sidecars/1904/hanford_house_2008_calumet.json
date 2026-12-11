@@ -590,6 +590,13 @@
                 0.05
               ],
               "knob_m": 0.14
+            },
+            "door": {
+              "side": "left",
+              "out_m": 1.88,
+              "width_m": 0.7,
+              "head_m": 1.25,
+              "depth_m": 0.25
             }
           }
         }
@@ -598,7 +605,7 @@
       "sources": [
         "inland_architect_1883_12_hanford_plate"
       ],
-      "note": "The December 1883 engraving shows the columned porch, a balcony with a stone rail, and the flight's riser faces. The treads widen toward the camera and their edges converge along the street front, so the stair descends outward toward Calumet Avenue. The upper cheeks start between the porch columns. The broad flight has sloping stone cheeks flared at the bottom and capped stone newels. The fitted camera gives an approximate width and centre. The cheek and newel dimensions are estimates."
+      "note": "The December 1883 engraving shows the columned porch, a balcony with a stone rail, and the flight's riser faces. The treads widen toward the camera and their edges converge along the street front, so the stair descends outward toward Calumet Avenue. The upper cheeks start between the porch columns. The broad flight has sloping stone cheeks flared at the bottom and capped stone newels. The fitted camera gives an approximate width and centre. The cheek and newel dimensions are estimates. The plate draws a dark, square-headed doorway in the south cheek beside the landing (about x 1547-1583, y 1225-1305 px on the upright copy). Read through the fitted camera on the cheek's outer face (v 6.74 m), it stands about 1.53-2.25 m out from the front and from grade to about 1.27 m: built 0.7 m wide about 1.88 m out, its head 1.25 m over grade. Its 0.25 m depth and the dark behind it are reconstructed; the plate does not show where it leads or whether a door closes it."
     },
     "boundary": {
       "value": {
