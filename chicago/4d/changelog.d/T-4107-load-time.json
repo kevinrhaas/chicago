@@ -1,8 +1,0 @@
-{
-  "title": "The Great Fire loads more smoothly on slower computers",
-  "kind": "improvement",
-  "items": [
-    "The loading screen no longer stands still for seconds at a time while 1871 builds.",
-    "Slower computers spend far less effort preparing the town's surfaces."
-  ]
-}
