@@ -6712,6 +6712,11 @@ async function boot() {
     if (furnitureHit && furnitureHit.record && (!hit || furnitureHit.distance < hit.distance)) {
       hit = { ...furnitureHit }; layer = 'furniture';
     }
+    // T-4096: inside, a piece of furniture or a fitting of a room in view, with its own card.
+    const roomHit = api.interiorEntry?.pickAt?.(ndc, camera);
+    if (roomHit && roomHit.record && (!hit || roomHit.distance < hit.distance)) {
+      hit = { ...roomHit }; layer = 'furniture';
+    }
     // And a front yard's shrub, ivy or bed (T-3203): what it is and whether a picture shows it.
     const yardHit = frontYards.pickAt(ndc, camera);
     if (yardHit && yardHit.record && (!hit || yardHit.distance < hit.distance)) {
@@ -9208,7 +9213,7 @@ async function boot() {
   // still draws its pick, now of only the batches its ray meets.
   // T-2723: elsewhere the look is drawn in the frame and read back when the GPU has
   // got to it (`pickAtAsync`): reading it on the spot waited for the whole frame.
-  const probed = () => (coarse ? [buildings] : [buildings, enclosures, frontage]); // read at each look: a detail switch rebuilds them
+  const probed = () => (coarse ? [buildings, api.interiorEntry] : [buildings, enclosures, frontage, api.interiorEntry]); // read at each look: a detail switch rebuilds them (T-4096: and a room's furniture)
   const nearestRecord = (hits) => {
     let best = null;
     for (const hit of hits) {

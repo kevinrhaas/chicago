@@ -5,10 +5,10 @@
  *   node tools/smoke_interiors_1871.mjs [--root site/4d] [--viewport mobile|desktop|both] [--out DIR]
  *
  * Boots the published /1871/?interiors=1 as a visitor arrives, stands in front of the slice
- * building (interiors/critic/anchors-1871.json: context1871_core_0108_006_n_r03, a three-storey
- * commercial_3 on Lake Street), waits for interior-entry.js to prepare it 40 m out, opens its
+ * building (interiors/critic/anchors-1871.json: context1871_core_0108_006_n_r03 on Lake Street,
+ * which the street restyles to a five-storey commercial_5: critic.mjs asPlaced), waits for interior-entry.js to prepare it 40 m out, opens its
  * front door with Interact, walks the real walker in through it, then stands at each of the
- * nine critic anchors and asserts (interiors/lib/signoff.mjs judgeRun): the interiors loaded
+ * critic anchors and asserts (interiors/lib/signoff.mjs judgeRun): the interiors loaded
  * with no problem; the page planned the slice as the critic sheet does; at each anchor the
  * visitor stands on that room's floor, inside, the room drawn, at most 60 room entries drawn
  * (I02's proposal until T-4056 prices it) and a lit frame.
@@ -30,10 +30,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { generatePlan } from '../interiors/lib/generate.mjs';
 import { standsFor, judgeRun, withFrames } from '../interiors/lib/signoff.mjs';
-import { checkAnchors, blankScoresheet } from '../interiors/lib/critic.mjs';
+import { asPlaced, checkAnchors, blankScoresheet } from '../interiors/lib/critic.mjs';
 import { decodeBuildings } from './smoke_city_1871.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -169,7 +170,9 @@ async function run(o) {
   const references = readRepo('interiors/critic/references-1871.json');
   const kit = readRepo('data/context/1871/kit.json');
   const library = readRepo('interiors/library/rooms-1871.json');
-  const repoBuilding = (readRepo('data/context/1871.json').buildings).find((b) => b.id === anchorsDoc.building);
+  // As the town places it: the street's restyle first, or the sheet plans a building the page never draws.
+  const repoBuilding = asPlaced((readRepo('data/context/1871.json').buildings).find((b) => b.id === anchorsDoc.building),
+    readRepo('data/context/1871/street_walls.json'));
   const g = generatePlan(repoBuilding, kit.templates.find((t) => t.id === repoBuilding.kit), library);
   if (!g.ok) throw Error(`the slice does not plan: ${g.errors.join('; ')}`);
   const sheetDigest = createHash('sha256').update(JSON.stringify(g.plan)).digest('hex');
@@ -179,7 +182,13 @@ async function run(o) {
   const published = fs.existsSync(path.join(o.root, 'interiors/lib/door.mjs'));
   const ceilings = readRepo('tools/memory_ceilings.json').ceilings?.['1871'] ?? {};
 
-  const { chromium } = createRequire(import.meta.url)('playwright');
+  // playwright from this checkout, else the global install CI makes (npm install -g), as
+  // smoke_renderer.mjs and measure_interior_memory.mjs resolve it
+  let chromium;
+  try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch {
+    const root = (process.env.NODE_PATH || execSync('npm root -g', { encoding: 'utf8' })).trim().split(path.delimiter)[0];
+    ({ chromium } = createRequire(import.meta.url)(path.join(root, 'playwright')));
+  }
   fs.mkdirSync(o.out, { recursive: true });
   // T-4115: the materials library's textures, from this checkout where the mirror lacks them
   const server = await serve(o.root, published ? null : path.join(ROOT, 'interiors'), path.join(ROOT, 'assets/textures'));
@@ -225,15 +234,25 @@ async function run(o) {
         await page.evaluate((p) => window.__chicago4d.walker.teleport({ local_e: p.e, local_n: p.n, yaw_deg: p.yaw_deg }), street);
         await STEP(page, 2);
         row.memory.street = await heap(cdp);
+        // As long as measure_interior_memory.mjs gives it (300 s): under software GL the phone took
+        // 95 s and 41 frames to prepare and install the slice (T-4056's gate), a desktop frame ~20 s.
+        const PREPARE_MS = 300_000;
         const t0 = Date.now();
         let installed = false;
-        while (!installed && Date.now() - t0 < 120_000) {
+        while (!installed && Date.now() - t0 < PREPARE_MS) {
           await STEP(page, 4);
           await page.waitForTimeout(100);
           installed = await page.evaluate((id) => !!window.__chicago4d.interiorEntry?.entries?.has(id), b.id);
         }
         runRec.installed = installed;
-        runRec.why = installed ? null : await page.evaluate(() => (window.__chicago4d.interiorEntry ? 'not prepared in 120 s' : 'no interiorEntry on the page'));
+        runRec.why = installed ? null : await page.evaluate((ms) => (window.__chicago4d.interiorEntry ? `not prepared in ${ms / 1000} s` : 'no interiorEntry on the page'), PREPARE_MS);
+        // what the prefetch did meanwhile: its census, the buildings it holds and whether a job waits
+        runRec.prefetch = await page.evaluate(() => {
+          const ie = window.__chicago4d.interiorEntry;
+          if (!ie) return null;
+          const { jobMs, installMs, ...c } = ie.census ?? {};
+          return { census: c, job_ms: jobMs, install_ms: installMs, held: [...(ie.entries?.keys?.() ?? [])], pending: !!ie.pending };
+        });
         runRec.problems = await page.evaluate(() => [...(window.__chicago4d.problems ?? [])].map(String));
         if (installed) {
           const at = await page.evaluate((id) => {
@@ -253,7 +272,12 @@ async function run(o) {
               { e: at.door.at[0] + u[0] * 1.5, n: at.door.at[1] + u[1] * 1.5, yaw });
             await STEP(page, 2);
             const acted = await page.evaluate((id) => window.__chicago4d.interactions.act(id, 'open'), at.door.id);
+            runRec.door_act = acted;
+            // The page is held (setAnimationHold) so the frames are read still, and a held page hands
+            // its interactions no time (main.js tick: frameDt 0); the swing is given its time here,
+            // a tenth of a second a frame, as the visitor's own frames would.
             for (let i = 0; i < 120; i++) {
+              await page.evaluate(() => window.__chicago4d.interactions.update(0.1));
               await STEP(page, 1);
               const st = await page.evaluate((id) => { const t = window.__chicago4d.interactions.get(id); return { state: t.state, running: !!t.running }; }, at.door.id);
               runRec.door_state = st.state;
@@ -278,7 +302,7 @@ async function run(o) {
             runRec.walked_in_detail = `stood at ${walked.e.toFixed(2)}, ${walked.n.toFixed(2)} on ${walked.ground.toFixed(2)} m, ${walked.inside ? 'in a room' : 'not in a room'}`;
           } else runRec.door_state = 'no front door hung';
 
-          // the nine anchors, in the frame the page placed the building with
+          // the anchors, in the frame the page placed the building with
           const frameDir = path.join(o.out, 'frames', vp.name);
           fs.mkdirSync(frameDir, { recursive: true });
           const anchorsChecked = checkAnchors(plan, anchorsDoc, references);
