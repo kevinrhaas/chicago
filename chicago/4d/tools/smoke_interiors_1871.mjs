@@ -254,6 +254,15 @@ async function run(o) {
               a.walker.state.groundY = pose.floor_y;   // the floor the teleport lands on (refY)
               a.walker.teleport({ local_e: pose.e, local_n: pose.n, yaw_deg: pose.yaw_deg, pitch_deg: pose.pitch_deg });
               for (let i = 0; i < 6; i++) { a.step(); await new Promise((r) => setTimeout(r, 0)); }
+              // the eye adapts to a room over light.mjs ADAPT_S, in the page's own time: let it settle
+              // (steps a frame apart, until the metered stops hold still), or the frame is shot at the
+              // last stand's exposure, with this room's shadows lifted for its own
+              for (let i = 0, still = 0, was = NaN; i < 120 && still < 3; i++) {
+                await new Promise((r) => setTimeout(r, 40)); a.step();
+                const now = ie.census.light?.stops;
+                still = Number.isFinite(now) && Math.abs(now - was) < 0.01 ? still + 1 : 0;
+                was = now;
+              }
               ie.census.drawnMax = 0;
               const t0 = performance.now(); ie.update(0); const interiorMs = performance.now() - t0;
               a.step(); a.step();
@@ -266,7 +275,21 @@ async function run(o) {
               return { ground_y: s.groundY, flying: !!s.flying, in_room: D.inRoom(x.res, x.frame, s.e, s.n, s.groundY),
                 rooms_in_view: x.view ? [...x.view.rooms].map((i) => x.graph.rooms[i].id) : [],
                 interior_draws: ie.census.drawnMax, lit_share: lit / (w * h), interior_ms_unthrottled: interiorMs,
-                draw_calls: st.drawCalls, triangles: st.triangles, outlook: ie.outlook?.street ?? null, room };
+                draw_calls: st.drawCalls, triangles: st.triangles, outlook: ie.outlook?.street ?? null, room,
+                stops: ie.census.light?.stops ?? null,
+                // how far the town's ground stands above the ground floor within the footprint (a
+                // floor under the field reads as paving, not boards)
+                ground_over_floor_m: (() => {
+                  const t = a.terrain, fr = x.frame, fp = x.res?.plan?.footprint;
+                  if (!t?.surfaceHeight || !fp) return null;
+                  let m = -Infinity;
+                  for (let i = 0; i <= 4; i++) for (let k = 0; k <= 8; k++) {
+                    const px = (i / 4 - 0.5) * fp.width_m * 0.95, pz = (k / 8 - 0.5) * fp.depth_m * 0.95;
+                    const e = fr.e + fr.cos * px + fr.sin * pz, n = fr.n + fr.sin * px - fr.cos * pz;
+                    m = Math.max(m, t.surfaceHeight(e, n) - fr.y);
+                  }
+                  return Math.round(m * 1000) / 1000;
+                })() };
             }, { pose, id: b.id, room: stand.room });
             const shot = await (await page.evaluateHandle(() => window.__chicago4d.renderer.domElement)).asElement().screenshot({ type: 'png' });
             const png = path.join(frameDir, `${stand.id}.png`);
