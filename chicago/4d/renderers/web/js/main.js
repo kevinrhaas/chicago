@@ -241,7 +241,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
@@ -2726,6 +2726,9 @@ async function boot() {
    * `?settlecompile=0` uploads as before, for comparison.
    */
   const settleCompiles = params.get('settlecompile') !== '0';
+  // T-4107: how many programs the boot links at once (program-warm.js compileInTurn); 0 is
+  // every program of a layer at once, as before. Two on the low-end PC's evidence.
+  const linkWidth = params.has('linkwidth') ? Math.max(0, Number(params.get('linkwidth')) || 0) : 2;
   /**
    * T-3728 (Bill's PC, 2026-11-23, second profile): with the programs built ahead, the
    * longest boot task left was one layer's upload itself, 2.55 s: its bounds, then every
@@ -2761,7 +2764,7 @@ async function boot() {
   const settleOnGpu = async (layer) => {
     if (!lowMem) return;
     if (settleCompiles && RELEASE_KEEP[layer?.name] && layer.visible) {
-      try { await renderer.compileAsync(layer, camera, scene3d); } catch { /* the upload links what is missing */ }
+      try { await compileInTurn(renderer, layer, camera, scene3d, { width: linkWidth }); } catch { /* the upload links what is missing */ }
     }
     if (!settleSlices) { settleNow(layer); return; }
     await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause });
@@ -11549,7 +11552,7 @@ async function boot() {
   await yieldToPaint();
   for (const layer of scene3d.children) {
     if (layer.isLight) continue; // targetScene already supplies the lights
-    await renderer.compileAsync(layer, camera, scene3d);
+    await compileInTurn(renderer, layer, camera, scene3d, { width: linkWidth, pause: bootCheckpoint });
     const pause = bootCheckpoint(); if (pause) await pause;
   }
   // T-3728 (Bill's PC, 2026-11-23): a weak computer's first frame stood for a second
