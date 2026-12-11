@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3702, ts: '2026-12-10T23:58:43.184Z', date: 'Dec 10, 2026, 5:58 PM CT', title: '1871 shop boards read cleanly under one-storey cornices', kind: 'fix',
+    items: [
+      'A one-storey shop\'s name board now hangs clear of the cornice brackets, as at S. D. Haskell & Co., 23 and 25 Randolph.',
+      'Pier boards by the doors keep whole words (DRY GOODS), and back-to-front directory headings read naturally.',
+      'Names in the inlined Tuscan letters are no longer struck through.',
+    ] },
   { v: 3701, ts: '2026-12-10T23:13:57.886Z', date: 'Dec 10, 2026, 5:13 PM CT', title: 'Nothing you can see: the full smoke runs again', kind: 'fix',
     items: [
       'The full smoke\'s first check had stopped on the people\'s frame-pixel setting; it passes again.',
