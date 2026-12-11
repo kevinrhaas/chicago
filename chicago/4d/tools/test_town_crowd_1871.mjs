@@ -67,7 +67,7 @@ const RAIL_CLEAR_M = 2.6;   // main.js: no day's place or walk within this of a 
 ok(segs.length > 100, `the railways' tracks (${segs.length} pieces)`);
 let hour = 16, date = '1871-10-08';
 const made = (tier) => createTownCrowd({ streets, hour: () => hour, date: () => date, people: inside.people, tier: () => tier,
-  rail: (e, n) => toTrack(e, n) < RAIL_CLEAR_M });
+  rail: (e, n, pad = 0) => toTrack(e, n) < RAIL_CLEAR_M + pad });
 
 // the owner's cameras downtown, and the block faces each looks along
 const CAMERAS = [

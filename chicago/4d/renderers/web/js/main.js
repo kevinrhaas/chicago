@@ -5152,7 +5152,7 @@ async function boot() {
           if (!townCrowd || (!townCrowd.rail && api.trains1871)) townCrowd = createTownCrowd({ streets: contextCity.streetRows(), hour: sunHour, date: () => world.sunDate ?? null,
             people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
             off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
-            rail: api.trains1871 ? (e, n) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M) : null });
+            rail: api.trains1871 ? (e, n, pad = 0) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M + pad) : null });
           return townCrowd.outdoors(v, within, limit);
         },
       });

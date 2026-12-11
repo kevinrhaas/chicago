@@ -65,6 +65,8 @@ export const PACES = Object.freeze({ stroll: Object.freeze([0.95, 1.3]), errand:
 export const SUNDAY_STROLL = 0.6;
 /** A stretch is read for a railway across it every RAIL_STEP_M, and stops RAIL_SHORT_M short of one (m). */
 export const RAIL_STEP_M = 2;
+/** The railway is asked first whether its clearance reaches a cell this size (m), then point by point in it. */
+export const RAIL_CELL_M = 4;
 export const RAIL_SHORT_M = 6;
 /** How many people's stretches are kept between quarter hours (the same person keeps their stretch's points). */
 export const PATHS_KEPT = 20000;
@@ -104,9 +106,10 @@ export function districtShare(e, n, box = DOWNTOWN) {
  * THE SOURCE. `streets` are the context city's rows (fire-crowd.js streetChains), `hour()` the scene's
  * hour (0-24), `date()` its ISO date, `people` the scene's carded townspeople ({ person, asset_id }),
  * whose dresses and looks the crowd wears, `tier()` the scene detail, `off()` true while the street is
- * another layer's (a fire time set, the days after the fire), `rail(e, n)` whether a place is in a
- * running railway's clearance (trains-1871.js trackNear; null until the railway is here, and read once
- * a street then): a stretch stops short of the tracks
+ * another layer's (a fire time set, the days after the fire), `rail(e, n, pad = 0)` whether a place is
+ * within `pad` m of a running railway's clearance (trains-1871.js trackNear; null until the railway is
+ * here, and read once a street then; asked first for a RAIL_CELL_M cell, so only the cells by a track
+ * are read point by point): a stretch stops short of the tracks
  * (RAIL_SHORT_M) and goes in at the building there, so nobody walks a street across a railway.
  */
 export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null } = {}) {
@@ -114,6 +117,17 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
   const wearers = people.filter((p) => p?.asset_id && p.person);
   const paths = new Map();          // person key -> { sig, lane, path }
   const railOf = new Map();         // chain -> Uint8Array: its walks across a railway every RAIL_STEP_M (1)
+  const railCells = new Map();      // RAIL_CELL_M cell -> 1 if a railway's clearance may reach into it, else 0
+  /** Whether (e, n) is in a railway's clearance: exact, read point by point only in a cell a track is near. */
+  function inClear(e, n) {
+    const i = Math.floor(e / RAIL_CELL_M), j = Math.floor(n / RAIL_CELL_M), key = (i + 65536) * 131072 + (j + 65536);
+    let near = railCells.get(key);
+    if (near === undefined) {
+      near = rail((i + 0.5) * RAIL_CELL_M, (j + 0.5) * RAIL_CELL_M, RAIL_CELL_M * Math.SQRT1_2) ? 1 : 0;
+      railCells.set(key, near);
+    }
+    return near === 1 && !!rail(e, n, 0);
+  }
   /** Whether either walk of chain `c`, `s` metres along, is in a railway's clearance (read once a chain). */
   function railAlong(c, s) {
     if (!rail) return false;
@@ -123,7 +137,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
       a = new Uint8Array(k);
       for (let i = 0; i < k; i++) {
         const [e, n, de, dn] = alongChain(c, i * RAIL_STEP_M);
-        a[i] = rail(e, n) || rail(e + dn * side, n - de * side) || rail(e - dn * side, n + de * side) ? 1 : 0;
+        a[i] = inClear(e, n) || inClear(e + dn * side, n - de * side) || inClear(e - dn * side, n + de * side) ? 1 : 0;
       }
       railOf.set(c, a);
     }
@@ -134,7 +148,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     if (!rail) return true;
     for (let i = 1; i < ln.length; i++) {
       const [ae, an] = ln[i - 1], [be, bn] = ln[i], L = Math.hypot(be - ae, bn - an), k = Math.max(1, Math.ceil(L / RAIL_STEP_M));
-      for (let j = i === 1 ? 0 : 1; j <= k; j++) if (rail(ae + ((be - ae) * j) / k, an + ((bn - an) * j) / k)) return false;
+      for (let j = i === 1 ? 0 : 1; j <= k; j++) if (inClear(ae + ((be - ae) * j) / k, an + ((bn - an) * j) / k)) return false;
     }
     return true;
   }
