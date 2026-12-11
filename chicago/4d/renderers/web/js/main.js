@@ -3147,6 +3147,8 @@ async function boot() {
   });
   scene3d.add(railway.group);
   api.railway = railway;
+  // T-4154: a trestle's ties are walked on (railway-decks.js walkDecks)
+  if (railway.walkDecks?.length) decks.push(...railway.walkDecks);
   // T-2775: on a phone the yard goes to the GPU now and lets go of its page arrays,
   // with the zones near the spawn already deciding which rails they draw.
   railway.update(camera);
