@@ -1233,6 +1233,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           heading, y: null, phase: hash01(`p:${o.person}`), walk: 0 }; });
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
+        // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
+        // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
+        p.farOnly = o.far === true;
+        p.load = LOADS[o.load] ? o.load : null;
         // T-3553: listed again while dissolving out (held, then let back): back in where they are.
         if (p.fading) { p.fading = false; p.gone = false; }
         if (p.going) {
