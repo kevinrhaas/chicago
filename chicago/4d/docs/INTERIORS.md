@@ -944,12 +944,14 @@ at least 8.0 with no axis under 7, in at most four iterations. `interiors/lib/cr
 the axes, each with what it asks of a room (atmosphere indoors is the depth of a deep shop and
 the street bright through its glass, not fog).
 
-- **Anchors.** `interiors/critic/anchors-1871.json` stands nine cameras in the slice building
-  (`context1871_core_0108_006_n_r03`) in its plan's frame (`at` = [x, z]; `yaw_deg` 0 looks at
+- **Anchors.** `interiors/critic/anchors-1871.json` stands thirteen cameras in the slice building
+  (`context1871_core_0108_006_n_r03`, planned as the town places it: see "Signing off the slice")
+  in its plan's frame (`at` = [x, z]; `yaw_deg` 0 looks at
   the front wall, 90 toward +X; eye 1.6 m): the sales room from the street door and toward its
-  glass, the back store, the first-floor stair hall and front office, the second-floor rooms
-  through their sliding doors, and (T-4071) the second-floor front room and the two lofts at the
-  back, so that every window of the slice is seen from inside. Each is checked against the generated plan: inside its room,
+  glass, the back store, the first-floor stair hall and front office, the top-floor rooms
+  through their sliding doors, (T-4071) the second-floor front room and the two lofts at the
+  back, and (T-4075) the third and fourth floors front and back, so that every window of the
+  slice is seen from inside. Each is checked against the generated plan: inside its room,
   0.4 m clear of every wall, off every flight and well, 0.2 m of headroom over the eye, and a
   view at least 2 m deep, followed through open portals until a wall, a closed door or glass
   stops it. Together they stand on every storey and in daylight. `anchorPose` carries an anchor
@@ -1264,10 +1266,19 @@ never weakened to pass: critic mean at least 8.0 with no axis under 7; phone and
 and frame gates green; new smoke assertions at both viewports. The slice is
 `context1871_core_0108_006_n_r03` (above, "Drawing a plan").
 
+The town does not draw the slice as the context sheet lists it. Lake Street's wall
+(`data/context/1871/street_walls.json` `rows`, T-3804) restyles it to a five-storey
+`commercial_5`, attached, and the page plans its rooms from that. The first sign-off run
+(2026-12-11) caught the critic planning the sheet's three-storey `commercial_3` instead, so the
+page's plan and the sheet's differed and one stand fell in the wrong room. `critic.mjs asPlaced`
+now applies a street's restyle before any plan, in the critic, its tests and the run, and the
+anchors were set again for five storeys (two moved, the sliding-door view taken to the top floor,
+whose doors stand open, and four added on the third and fourth floors).
+
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
   prepare it, opens its front door with Interact, walks the real walker in, and stands at each of
-  the nine critic anchors in the frame the page placed the building with. It asserts
+  the thirteen critic anchors in the frame the page placed the building with. It asserts
   (`interiors/lib/signoff.mjs judgeRun`): no interiors problem on the page; the page plans the
   slice as the critic sheet does; at each anchor the visitor on that room's floor, inside, the
   room drawn, at most 60 room entries drawn and a lit frame. It saves each anchor's frame with its
@@ -1296,3 +1307,51 @@ placeholder and the dressing wanted 22 materials the library lacked; T-4115 bind
 textures, paints the glass and adds the 22: The rooms' surfaces, below.) T-4056 is pricing the interior memory,
 draw-call and triangle ceilings; where its ceilings differ from I02's 60 draws and the 1871
 ceilings above, the run's draw check and these lines are read again against them.
+
+## The muffled street and the fire arriving indoors (T-4097)
+
+The ticket: room tone by kind; the street muffled through walls and closed doors (T-4037); when
+the fire clock reaches a block, a visitor inside is not locked out or moved (owner, 2026-12-07).
+Acceptance: smoke assertions for the muffled street and for fire reaching an occupied interior.
+
+- **The street through the walls.** Each street door `interior-entry.js` hangs is an Interact
+  thing with `structureId` set to its building, so `sound-walls.js` (main.js `openings(id)`)
+  counts it as that building's opening: inside with the door shut the street's bed is the walls'
+  muffle; as the leaf swings it comes through the doorway (`openness`, the door's own `swing`).
+- **The fire.** `createInteriorEntry({ fire })` takes main.js `api.fire` (a getter: it is set
+  later in boot). Four times a second each prepared building reads `stateAt(e, n)` at itself
+  (city-fire, which burns every building as frame); while it burns or glows, `lit.mjs setFire`
+  adds an orange, flickering irradiance (`uIPFire`, the probes' units) to every room surface and
+  darkens their albedo by its char (`uIPChar`, up to 88 per cent). Nothing moves the visitor,
+  closes a door or lets the building go; the roar is heard as any source in the listener's own
+  building is. `fireOf(id)` and `census.fire` report it.
+- **The checks.** `test_interiors_door.mjs`: inside the slice, the walls hear the building with
+  its front door as an opening, and the street falls quieter and duller once it is shut.
+  `test_interiors_light.mjs`: the fire's light and char reach a lit building's patched material,
+  flicker, are read at the building four times a second, and leave the visitor where they stood.
+  `smoke_interiors_1871.mjs` (`judgeIndoors`), after the anchor frames, at both viewports: the
+  same walls check in the page, and the fire brought to the slice twelve minutes after it catches
+  (`api.fire.catchAt`, `api.fire.set`), burning and lighting the room with the visitor unmoved.
+- **Room tone is not yet drawn.** `docs/AUDIO.md` allows recorded sources only, and the catalogue
+  has no recorded quiet-room tone; a room's own tone waits on one.
+
+## Inspecting a room, and its lamps (T-4096)
+
+Every piece of furniture (`furnish.mjs` slots) and every fitting (`dress.mjs`) is inspectable.
+`interiors/lib/inspect.mjs` `packInspect` packs each one's box (the box `models.mjs` draws it in)
+with its piece, basis, grade and material when the building is prepared (`door.mjs` hands it over
+as `res.inspect`, a few kilobytes a building). On the page, `interior-entry.js` `pickAt` meets the
+camera's ray with the boxes of the rooms in view (12 m at most), and main.js's pick and look take
+the nearest of it and the town's own layers. The card says what the piece is, the room it stands
+in, its grade, the basis its place rests on and that basis's records; the records are copied from
+`data/sources` into `interiors/furniture/sources.json` (`node tools/interior_card_sources.mjs`),
+so the card cites them by name without the whole source index.
+
+The lamps of the room the visitor stands in are an Interact thing: "Light the lamps" or "Put out
+the lamps" sets the room in `light.mjs`'s `lampsSet`, which the relight obeys over the
+lamplighter's rule, and the room is relit. Not done here: drawers that open, and leaves on the
+inner doorways (no model has a drawer and only street doors are hung).
+
+`tools/test_interiors_inspect.mjs` holds the copy to `data/sources`, every inspectable thing of a
+building of each kit to its sources (a grade other than reconstructed names one; the card cites
+each by name), the pick's box geometry, and the page's pick and lamps.

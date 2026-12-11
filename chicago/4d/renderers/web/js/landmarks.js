@@ -318,6 +318,16 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   // between the lines of its grid, so its highest points over a plane are at the triangle's corners
   // (0 there), the grid's nodes inside it and where its edges cross a grid line; those are sampled.
   const grid = terrain.grid ?? null;
+  // T-4107: the grid's nodes are asked for again and again (every sample on a triangle reads the
+  // four round it, and neighbouring triangles share them), so each node's height is read once.
+  // The same (E0, N0) is passed as before, so the answers are the same numbers.
+  const nodeHeights = new Map();
+  const hNode = (x, y) => {
+    const key = x * 4194304 + y;
+    let v = nodeHeights.get(key);
+    if (v === undefined) { v = h(grid.originE + x * grid.cellM, grid.originN + y * grid.cellM); nodeHeights.set(key, v); }
+    return v;
+  };
   // (`ys`, T-3951: the corners' heights, when the triangle is laid other than on the field)
   const rise = (a, b, c, ys = null) => {
     if (!grid || !(grid.cellM > 0)) return 0;
@@ -341,8 +351,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     const hUp = (e, n) => {
       const gx = (e - oe) / cm; const gy = (n - on) / cm;
       const x0 = Math.floor(gx); const y0 = Math.floor(gy); const fx = gx - x0; const fy = gy - y0;
-      const E0 = oe + x0 * cm; const N0 = on + y0 * cm;
-      const h00 = h(E0, N0); const h10 = h(E0 + cm, N0); const h01 = h(E0, N0 + cm); const h11 = h(E0 + cm, N0 + cm);
+      const h00 = hNode(x0, y0); const h10 = hNode(x0 + 1, y0); const h01 = hNode(x0, y0 + 1); const h11 = hNode(x0 + 1, y0 + 1);
       const p = fx + fy <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fy : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fy);
       const q = fx >= fy ? h00 + (h10 - h00) * fx + (h11 - h10) * fy : h00 + (h01 - h00) * fy + (h11 - h01) * fx;
       return Math.max(p, q, h(e, n));

@@ -1,4 +1,24 @@
 export const CHANGELOG = [ // newest first
+  { v: 3718, ts: '2026-12-11T13:43:06.992Z', date: 'Dec 11, 2026, 7:43 AM CT', title: 'The Great Fire loads more smoothly on slower computers', kind: 'improvement',
+    items: [
+      'The loading screen no longer stands still for seconds at a time while 1871 builds.',
+      'Slower computers spend far less effort preparing the town\'s surfaces.',
+    ] },
+  { v: 3717, ts: '2026-12-11T12:45:38.802Z', date: 'Dec 11, 2026, 6:45 AM CT', title: 'A sign-off run for the first walkable interior', kind: 'chore',
+    items: [
+      'An automated run walks through the Lake Street slice building at phone and desktop sizes, keeping a picture from each of its thirteen viewpoints.',
+      'The interior checks now plan the slice as the town draws it, a five-storey Lake Street block, with viewpoints on every floor.',
+    ] },
+  { v: 3716, ts: '2026-12-11T11:20:26.989Z', date: 'Dec 11, 2026, 5:20 AM CT', title: 'Inspect the furniture inside, and light the lamps', kind: 'feature',
+    items: [
+      'Inside, tap a piece of furniture or a fitting for its card: what it is, its grade and its records.',
+      'Interact lights or puts out the lamps of the room you stand in.',
+    ] },
+  { v: 3715, ts: '2026-12-11T10:44:00.877Z', date: 'Dec 11, 2026, 4:44 AM CT', title: 'Hanford House now matches its 1883 engraving', kind: 'fix',
+    items: [
+      'A dark doorway opens in the stone stair\'s south side, under the porch, where the 1883 engraving draws it.',
+      'That was the last difference from both views of the engraving, so the house now matches them.',
+    ] },
   { v: 3714, ts: '2026-12-11T08:21:58.754Z', date: 'Dec 11, 2026, 2:21 AM CT', title: 'Nothing you can see: the 1834 river keeps its ruled bank', kind: 'fix',
     items: [
       'The library re-encoded three pieces of the 1834 Wright map; our readings stand, the change is recorded, and rebuilds carry on.',

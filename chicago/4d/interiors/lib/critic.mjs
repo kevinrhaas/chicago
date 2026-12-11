@@ -27,6 +27,20 @@ import { PORTALS } from './plan.mjs';
 import { exteriorOpenings } from './exterior.mjs';
 import { assembleInterior } from './assemble.mjs';
 
+/**
+ * T-4075: a building as the town places it. A row its street restyles (street_walls.json `rows`:
+ * kit, eave, front, tone, style, owner; renderers/web/js/city-context.js) stands in the town with
+ * its street's kit and height, attached, and the page plans its rooms from that; the critic's
+ * sheet and the sign-off run plan it the same way, or they judge a building the town never drew
+ * (the Lake Street slice is restyled to a five-storey commercial_5 by T-3804).
+ */
+export function asPlaced(building, walls) {
+  const over = building && walls?.rows?.[building.id];
+  if (!over) return building;
+  const [kit, eave_m, facade, tone] = over;
+  return { ...building, kit, eave_m, facade, tone, row: 'attached' };
+}
+
 export const ANCHORS_SCHEMA = 'interior-critic-anchors/1';
 export const REFERENCES_SCHEMA = 'interior-critic-references/1';
 export const SCORES_SCHEMA = 'interior-critic-scores/1';

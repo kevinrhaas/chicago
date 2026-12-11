@@ -295,7 +295,7 @@ async function crossing(b) {
     if (log.enteredAt !== null && entry.crossing.mix === 1) { log.full = k * DT; break; }
   }
   const leaf = x.doors.get(d.portal);
-  return { entry, log, ms, before, indoor, x, leaf, d, frame, scene };
+  return { entry, log, ms, before, indoor, x, leaf, d, frame, scene, walker, interactions, city };
 }
 
 for (const id of [SLICE, MANSARD]) {
@@ -406,4 +406,94 @@ test('the worker prepares what the main thread does, and a failed worker falls b
   const d = here.bake.doors[0];
   const L = here.bake.layers.find((q) => q.key === d.key);
   assert.equal(L.kind[cellOf(here.bake, ...d.out)], 1);
+});
+
+// T-4097: the street heard through the building's own door, as the walls (sound-walls.js) hear
+// any building's: muffled through its walls with the door shut, more of it as the door opens.
+test('inside, the street comes through the walls and the open door (sound-walls.js)', async () => {
+  const { createSoundWalls, openness } = await import('../renderers/web/js/sound-walls.js');
+  const b = buildings.find((q) => q.id === SLICE);
+  const { entry, walker, interactions, city, d, frame } = await crossing(b);
+  // the page's own hooks (main.js): the context rows near, and the doors Interact keeps for the building
+  const walls = createSoundWalls({
+    near: (e, n) => city.footprintsNear(e, n),
+    openings: (id) => interactions.list.filter((t) => t.structureId === id && (t.kind === 'door' || t.kind === 'gate'))
+      .map((t) => ({ e: t.at[0], n: t.at[1], open: openness(t) })),
+  });
+  const eye = () => ({ x: walker.state.e, y: walker.state.groundY + 1.6, z: -walker.state.n });
+  let st;
+  for (let k = 0; k < 400; k++) st = walls.tick(eye());
+  assert.equal(st.place?.kind, 'building', 'the visitor is heard as inside a building');
+  assert.equal(st.place?.id, b.id, 'this building');
+  assert.ok(st.place.openings >= 1, `its street doors are its openings (${st.place.openings})`);
+  assert.ok(st.place.open > 0.9, 'the front door open');
+  const open = st.bed;
+  // shut the door behind the visitor, a few steps further in, clear of the leaf's sweep
+  const deeper = D.toWorld(frame, d.in[0] - 3 * d.normal[0], d.in[1] - 3 * d.normal[1]);
+  for (let k = 0; k < 4 * 60; k++) { stepToward(walker, ...deeper); entry.update(DT); interactions.update(DT); }
+  const door = entry.doors().find((q) => q.portal === d.portal);
+  const shut = interactions.act(door.id);
+  assert.ok(shut.ok, `the door closes: ${shut.why ?? ''}`);
+  for (let k = 0; k < 3 * 60; k++) interactions.update(DT);
+  assert.equal(interactions.list.find((t) => t.id === door.id).state, 'closed');
+  for (let k = 0; k < 10; k++) st = walls.tick(eye());
+  assert.equal(st.place.open, 0, 'no opening open');
+  assert.ok(st.bed.gain < open.gain && st.bed.hz < open.hz, `the street muffled with the door shut (${JSON.stringify(open)} -> ${JSON.stringify(st.bed)})`);
+  assert.ok(st.bed.gain < 0.5, `through the walls alone, the street is quiet (${st.bed.gain})`);
+  entry.dispose();
+});
+
+test('a packed town row keeps its row, so an attached building is planned attached (T-4075)', async () => {
+  const { recordOfRow } = await import('../renderers/web/js/interior-entry.js');
+  const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', `file://${ROOT}`), 'utf8'));
+  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0108_006_n_r03');
+  assert.equal(b.row, 'attached');
+  const fields = ['id', 'e', 'n', 'row', 'kit'], columns = Object.fromEntries(fields.map((k, i) => [k, i]));
+  const packed = fields.map((k) => b[k]);
+  const rowValue = (row, key, fallback = null) => (Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback));
+  const placed = { id: b.id, row: packed, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, base: b.base_m, bearing: b.bearing_deg };
+  assert.equal(recordOfRow(placed, rowValue).row, 'attached', 'read through the town\'s reader');
+  assert.equal(recordOfRow(placed).row, undefined, 'without it a packed row has nothing to read');
+  assert.equal(recordOfRow({ ...placed, row: b }).row, 'attached', 'an unpacked row is read as it was');
+  const lib = JSON.parse(fs.readFileSync(new URL('interiors/library/rooms-1871.json', `file://${ROOT}`), 'utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('data/context/1871/kit.json', `file://${ROOT}`), 'utf8'));
+  const { generatePlan } = await import('../interiors/lib/generate.mjs');
+  const t = kit.templates.find((x) => x.id === b.kit);
+  const page = generatePlan(recordOfRow(placed, rowValue), t, lib).plan, sheet = generatePlan(b, t, lib).plan;
+  assert.equal(page.attached, true);
+  assert.equal(JSON.stringify(page.portals), JSON.stringify(sheet.portals), 'the page plans the slice as the critic sheet does');
+});
+
+// T-4075 (the sign-off run, CI 2026-12-11): a job that lands after the visitor has gone on is let
+// go, and the building they now stand at is asked for at once, even on a page whose clock is held
+// (dt 0: the smoke steps it by hand), where no quarter-second rescan would come.
+test('a job the visitor has walked away from is dropped and the building now near is prepared next', async () => {
+  const a = buildings.find((q) => q.id === MANSARD), b = buildings.find((q) => q.id === SLICE);
+  const frontAt = (x) => D.toWorld(D.contextFrame(x), 0, -x.depth_m / 2 - 6);
+  const [ae, an] = frontAt(a), [be, bn] = frontAt(b);
+  assert.ok(Math.hypot(ae - be, an - bn) > D.RELEASE_M + 10, 'the two are far apart');
+  const city = contextOf([a, b]);
+  const state = { e: ae, n: an, groundY: D.contextFrame(a).y, eyeY: D.contextFrame(a).y + 1.6, flying: false };
+  const walker = { state, setSubsurface() {}, setContextFootprints() {} };
+  let open;
+  const gate = new Promise((res) => { open = res; });
+  const asked = [];
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, contextCity: city,
+    libs: { door: D, job, batched, kit, library },
+    prepare: (p) => { asked.push(p.building.id); return asked.length === 1 ? gate.then(() => D.prepareEntry(p)) : D.prepareEntry(p); } });
+  entry.update(DT);
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(asked, [a.id], 'the first building is asked for where the visitor stands');
+  Object.assign(state, { e: be, n: bn, groundY: D.contextFrame(b).y });
+  entry.update(0);
+  assert.equal(asked.length, 1, 'one job at a time');
+  open();
+  await entry.pending;
+  await new Promise((r) => setImmediate(r));
+  assert.equal(entry.entries.has(a.id), false, 'the first is not built: the visitor is far from it');
+  assert.equal(entry.census.dropped, 1, 'and is counted as let go');
+  for (let i = 0; i < 3; i++) { entry.update(0); await entry.pending; await new Promise((r) => setImmediate(r)); }
+  assert.deepEqual(asked, [a.id, b.id], 'the building the visitor now stands at is asked for, the clock held');
+  assert.ok(entry.entries.has(b.id), 'and built');
+  entry.dispose();
 });

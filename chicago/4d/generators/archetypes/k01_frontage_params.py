@@ -9236,7 +9236,7 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
         if not isinstance(cf, dict) or cf.get("kind") != "swept" \
                 or not {"kind", "head_m", "foot_m", "block_m"} <= set(cf) <= {"kind", "head_m", "foot_m", "block_m",
                                                                              "flare", "newel", "pierced", "arched",
-                                                                             "railed", "wing", "fall"} \
+                                                                             "railed", "wing", "fall", "door"} \
                 or "side_stoop" in door_kit_in or door_kit_in.get("cheeks") is False \
                 or any("parapet" not in t or "loggia" in t
                        for t in ([door_kit_in["terrace"]] if isinstance(door_kit_in.get("terrace"), dict)
@@ -9248,7 +9248,7 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
             raise ParamError("entrance_kit.cheek_form: head_m 0-0.6 m over the landing, foot_m 0.3-1.2 m over "
                              "grade, block_m 0.2-1.0 m")
         door_kit["cheek_form"] = {k: (v if k == "kind" else float(v)) for k, v in cf.items()
-                                  if k not in ("flare", "newel", "pierced", "arched", "railed", "wing", "fall")}
+                                  if k not in ("flare", "newel", "pierced", "arched", "railed", "wing", "fall", "door")}
         # T-3634: the sweep falls in one straight rake from the landing's level to the foot
         # block's top instead of the kit's reversed curve (2021's, the Chicagology photograph)
         if "fall" in cf:
@@ -9284,6 +9284,20 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
             door_kit["cheek_form"]["pierced"] = {"side": pc["side"], "count": int(pc["count"]),
                                                  "hole_m": [float(x) for x in pc["hole_m"]],
                                                  "under_m": float(pc["under_m"])}
+        # T-3791: a square-headed doorway from grade in one cheek's outer face beside the landing,
+        # a dark void behind it (2008 Calumet's south cheek, the 1883 Inland Architect plate); K07
+        # refuses it outside the landing's level stretch, over its cheek's top or deeper than the
+        # cheek, and beside a terrace, an arch, a wing or a rail on that side
+        if "door" in cf:
+            dc = cf["door"]
+            if not isinstance(dc, dict) or set(dc) != {"side", "out_m", "width_m", "head_m", "depth_m"} \
+                    or dc["side"] not in ("left", "right") or not 0.4 <= float(dc["width_m"]) <= 1.2 \
+                    or not 0.6 <= float(dc["head_m"]) <= 2.2 or not 0.05 <= float(dc["depth_m"]) <= 0.6 \
+                    or not 0.3 <= float(dc["out_m"]) <= 4.0:
+                raise ParamError("entrance_kit.cheek_form.door is {side, out_m 0.3-4.0 from the wall, width_m "
+                                 "0.4-1.2, head_m 0.6-2.2 over grade, depth_m 0.05-0.6 into the cheek}")
+            door_kit["cheek_form"]["door"] = {"side": dc["side"], **{k: float(dc[k]) for k in
+                                                                     ("out_m", "width_m", "head_m", "depth_m")}}
         # T-3562: one cheek carried on a pier and a rampant arch, the stoop open beneath its
         # landing and flight (1815's, the Chicagology oblique); K07 refuses it beside a flare,
         # a pierced cheek or a foot with no newel

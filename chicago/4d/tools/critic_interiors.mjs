@@ -19,7 +19,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { generatePlan } from '../interiors/lib/generate.mjs';
-import { checkAnchors, checkReferences, anchorPose, blankScoresheet, checkScoresheet, verdict, windowViews } from '../interiors/lib/critic.mjs';
+import { asPlaced, checkAnchors, checkReferences, anchorPose, blankScoresheet, checkScoresheet, verdict, windowViews } from '../interiors/lib/critic.mjs';
 import { formOf } from '../interiors/lib/exterior.mjs';
 import { finishesOf } from '../interiors/lib/assemble.mjs';
 
@@ -33,7 +33,8 @@ const references = read('interiors/critic/references-1871.json');
 const kit = read('data/context/1871/kit.json');
 const library = read('interiors/library/rooms-1871.json');
 const context = read('data/context/1871.json');
-const building = (context.buildings ?? context).find((b) => b.id === anchorsDoc.building);
+// T-4075: as the town places it (a row its street restyles is planned as restyled)
+const building = asPlaced((context.buildings ?? context).find((b) => b.id === anchorsDoc.building), read('data/context/1871/street_walls.json'));
 const generated = generatePlan(building, kit.templates.find((t) => t.id === building.kit), library);
 if (!generated.ok) { console.error(`the slice building does not plan: ${generated.errors.join('; ')}`); process.exit(1); }
 const plan = generated.plan;
