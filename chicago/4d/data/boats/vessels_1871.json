@@ -3892,9 +3892,10 @@
   "by_kind": {
    "bark": 22,
    "canal_boat": 47,
-   "propeller": 31,
+   "propeller": 25,
    "schooner": 92,
    "schooner3": 37,
+   "sidewheeler": 6,
    "tug": 38
   },
   "by_state": {
@@ -4197,15 +4198,15 @@
   },
   {
    "id": "v1871_main_stem_001",
-   "kind": "propeller",
+   "kind": "sidewheeler",
    "state": "moored",
-   "e": 36.12,
-   "n": 32.33,
+   "e": 37.16,
+   "n": 30.28,
    "bearing": 243.2,
    "paint": [
-    30,
-    29,
-    28
+    234,
+    230,
+    218
    ],
    "reach": "main_stem",
    "quay": "quay_main_stem_00_left_02",
@@ -4521,15 +4522,15 @@
   },
   {
    "id": "v1871_main_stem_022",
-   "kind": "propeller",
+   "kind": "sidewheeler",
    "state": "moored",
-   "e": 1189.5,
-   "n": 222.46,
+   "e": 1189.16,
+   "n": 220.18,
    "bearing": 98.41,
    "paint": [
-    30,
-    29,
-    28
+    234,
+    230,
+    218
    ],
    "reach": "main_stem",
    "quay": "quay_main_stem_07_left_03",
@@ -4602,15 +4603,15 @@
   },
   {
    "id": "v1871_main_stem_028",
-   "kind": "propeller",
+   "kind": "sidewheeler",
    "state": "moored",
-   "e": 33.38,
-   "n": -29.56,
+   "e": 32.34,
+   "n": -27.51,
    "bearing": 63.2,
    "paint": [
-    226,
-    222,
-    210
+    234,
+    230,
+    218
    ],
    "reach": "main_stem",
    "quay": "quay_main_stem_00_right_01",
@@ -4764,15 +4765,15 @@
   },
   {
    "id": "v1871_main_stem_038",
-   "kind": "propeller",
+   "kind": "sidewheeler",
    "state": "moored",
    "e": 657.77,
-   "n": 34.18,
+   "n": 36.48,
    "bearing": 89.98,
    "paint": [
-    226,
-    222,
-    210
+    214,
+    204,
+    178
    ],
    "reach": "main_stem",
    "quay": "quay_main_stem_04_right_02_l0",
@@ -4818,15 +4819,15 @@
   },
   {
    "id": "v1871_main_stem_040",
-   "kind": "propeller",
+   "kind": "sidewheeler",
    "state": "moored",
-   "e": 782.61,
-   "n": 39.23,
+   "e": 782.49,
+   "n": 41.53,
    "bearing": 266.98,
    "paint": [
-    226,
-    222,
-    210
+    234,
+    230,
+    218
    ],
    "reach": "main_stem",
    "quay": "quay_main_stem_05_right_02",
@@ -4926,15 +4927,15 @@
   },
   {
    "id": "v1871_main_stem_050",
-   "kind": "propeller",
+   "kind": "sidewheeler",
    "state": "moored",
-   "e": 1280.19,
-   "n": 154.46,
+   "e": 1280.53,
+   "n": 156.74,
    "bearing": 278.41,
    "paint": [
-    196,
-    182,
-    150
+    234,
+    230,
+    218
    ],
    "reach": "main_stem",
    "quay": "quay_main_stem_07_right_06",
