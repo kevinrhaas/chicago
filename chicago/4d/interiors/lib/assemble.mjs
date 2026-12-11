@@ -31,7 +31,8 @@ export const MATERIAL_CLASSES = ['pine_boards', 'lime_plaster', 'wallpaper_groun
 export const FINISH_CLASS = {
   pine_boards: 'pine_boards', carpet_on_pine: 'pine_boards', plank_and_earth: 'pine_boards',
   rough_boards: 'pine_boards', joists: 'pine_boards', rafters: 'pine_boards',
-  brick_paving: 'brick', brick_limewashed: 'brick',
+  // T-4075: limewash is a white coat: a back store's or a loft's walls read pale, not red brick
+  brick_paving: 'brick', brick_limewashed: 'lime_plaster',
   lime_plaster: 'lime_plaster', lime_plaster_painted: 'lime_plaster', lime_plaster_whitewashed: 'lime_plaster',
   wallpaper: 'wallpaper_ground',
   grained_wainscot_plaster: 'wainscot',   // grained_wood to WAINSCOT_M, lime_plaster above
