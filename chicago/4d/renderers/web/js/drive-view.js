@@ -56,10 +56,11 @@ export const LOW_ABOVE_PITCH = -62 * DEG;
 
 /**
  * Where the eye stands for a view, from the vehicle's pose: `{ e, n, y, bearing }` (y the water or
- * the road she is on) and its `length` (m). `floor(e, n)` is the ground or water height there.
+ * the road she is on: on a bridge, its deck, never the river under it) and its `length` (m);
+ * `upMax` (m) caps how high over her the view from behind stands. `floor(e, n)` is the ground or water height there.
  * Returns `{ e, n, y, pitch }`, the pitch it first looks down at. Not for the helm's view.
  */
-export function viewEye(view, { e, n, y = 0, bearing = 0, length = 6 }, { floor = () => -Infinity, land = false } = {}) {
+export function viewEye(view, { e, n, y = 0, bearing = 0, length = 6, upMax = Infinity }, { floor = () => -Infinity, land = false } = {}) {
   const b = bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
   const L = Number.isFinite(length) && length > 0 ? length : 6;
   let back, up, pitch;
@@ -74,7 +75,8 @@ export function viewEye(view, { e, n, y = 0, bearing = 0, length = 6 }, { floor 
     pitch = OVERHEAD_PITCH;
   } else {
     back = clamp(L * 0.9 + 6, 8, 70);
-    up = clamp(L * 0.3 + 3, 3.5, 24);
+    // `upMax`: no higher than this over her (a street car's view passing under a bridge's truss strut).
+    up = Math.min(clamp(L * 0.3 + 3, 3.5, 24), upMax > 1.5 ? upMax : Infinity);
     // Looking at a point a little above her deck at her middle.
     pitch = -Math.atan2(up - 1, back);
   }
