@@ -1561,9 +1561,9 @@
     },
     {
       "id": "robbins_house_2126_prairie_coach_house",
-      "name": "2126 S. Prairie Avenue — the alley building of the house at 2126 (district draft; refined by T-1937)",
+      "name": "2126 Prairie Avenue: the brick stable whose alley wall steps out to the alley at its south end, K12",
       "sidecar": "sidecars/1904/robbins_house_2126_prairie_coach_house.json",
-      "asset": "gltf/robbins_house_2126_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/robbins_house_2126_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "roloson_house_2109_prairie",

@@ -70966,451 +70966,343 @@
    "width_m": 22.0
   },
   {
-   "archetype": "prairie_draft",
-   "depth_m": 7.75,
-   "frame": "the draft's lot plan (u toward the street, v along it): x = v - v_mid, z = u_mid - u",
+   "archetype": "k12_coach_house",
+   "basement": {
+    "depth_m": 1.8,
+    "why": "the kit's stable basement, under the carriage floor"
+   },
+   "depth_m": 8.339,
+   "frame": "K12 kit frame (x along the alley, z = 0 on the alley face, -D on the yard face): x = x, z = -z - D/2",
    "id": "robbins_house_2126_prairie_coach_house",
    "kind": "carriage_house",
-   "name": "2126 S. Prairie Avenue \u2014 the alley building of the house at 2126 (district draft; refined by T-1937)",
-   "not_answered": {
-    "roof_lights": 0
-   },
+   "name": "2126 Prairie Avenue: the brick stable whose alley wall steps out to the alley at its south end, K12",
    "openings": [
     {
-     "component": "draft.glass",
+     "component": "k12.carriage",
      "edge": [
       [
-       -4.75,
-       3.875
+       -5.814,
+       -4.1695
       ],
       [
-       -3.95,
-       3.875
-      ]
-     ],
-     "head_m": 2.5,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.u0"
-    },
-    {
-     "component": "draft.glass",
-     "edge": [
-      [
-       -4.75,
-       3.875
-      ],
-      [
-       -3.95,
-       3.875
-      ]
-     ],
-     "head_m": 5.9,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.u0"
-    },
-    {
-     "component": "draft.door",
-     "edge": [
-      [
-       -1.5,
-       3.875
-      ],
-      [
-       1.5,
-       3.875
+       -2.814,
+       -4.1695
       ]
      ],
      "head_m": 3.0,
-     "part": "r1",
+     "part": "main",
      "portal": "street_door",
      "sill_m": 0.0,
-     "wall": "draft.r1.u0"
+     "wall": "k12.wall.alley"
     },
     {
-     "component": "draft.door",
+     "component": "k12.hatch",
      "edge": [
       [
-       -0.6,
-       3.875
+       -4.914,
+       -4.1695
       ],
       [
-       0.6,
-       3.875
+       -3.714,
+       -4.1695
       ]
      ],
-     "head_m": 5.5,
-     "part": "r1",
+     "head_m": 5.3,
+     "part": "main",
      "portal": "hoist_door",
-     "sill_m": 3.7,
-     "wall": "draft.r1.u0"
+     "sill_m": 3.9,
+     "wall": "k12.wall.alley"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.door",
      "edge": [
       [
-       3.95,
-       3.875
+       -1.414,
+       -4.1695
       ],
       [
-       4.75,
-       3.875
+       -0.464,
+       -4.1695
+      ]
+     ],
+     "head_m": 2.3,
+     "part": "main",
+     "portal": "street_door",
+     "sill_m": 0.0,
+     "wall": "k12.wall.alley"
+    },
+    {
+     "component": "k12.sash",
+     "edge": [
+      [
+       -1.389,
+       -4.1695
+      ],
+      [
+       -0.489,
+       -4.1695
+      ]
+     ],
+     "head_m": 5.6,
+     "part": "main",
+     "portal": "window",
+     "sill_m": 4.3,
+     "wall": "k12.wall.alley"
+    },
+    {
+     "component": "k12.sash",
+     "edge": [
+      [
+       0.786,
+       -4.1695
+      ],
+      [
+       1.786,
+       -4.1695
       ]
      ],
      "head_m": 2.5,
-     "part": "r1",
+     "part": "main",
      "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.u0"
+     "sill_m": 1.3,
+     "wall": "k12.wall.alley"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       3.95,
-       3.875
+       0.836,
+       -4.1695
       ],
       [
-       4.75,
-       3.875
+       1.736,
+       -4.1695
       ]
      ],
-     "head_m": 5.9,
-     "part": "r1",
+     "head_m": 5.6,
+     "part": "main",
      "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.u0"
+     "sill_m": 4.3,
+     "wall": "k12.wall.alley"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       -4.75,
-       -3.875
+       4.735,
+       -5.3185
       ],
       [
-       -3.95,
-       -3.875
-      ]
-     ],
-     "head_m": 2.5,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.u1"
-    },
-    {
-     "component": "draft.glass",
-     "edge": [
-      [
-       -4.75,
-       -3.875
-      ],
-      [
-       -3.95,
-       -3.875
-      ]
-     ],
-     "head_m": 5.9,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.u1"
-    },
-    {
-     "component": "draft.glass",
-     "edge": [
-      [
-       -1.85,
-       -3.875
-      ],
-      [
-       -1.05,
-       -3.875
+       5.735,
+       -5.3185
       ]
      ],
      "head_m": 2.5,
-     "part": "r1",
+     "part": "main",
      "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.u1"
+     "sill_m": 1.3,
+     "wall": "k12.wall.bay"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       -1.85,
-       -3.875
+       4.785,
+       -5.3185
       ],
       [
-       -1.05,
-       -3.875
+       5.685,
+       -5.3185
       ]
      ],
-     "head_m": 5.9,
-     "part": "r1",
+     "head_m": 4.6,
+     "part": "main",
      "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.u1"
+     "sill_m": 3.85,
+     "wall": "k12.wall.bay"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       1.05,
-       -3.875
+       6.214,
+       4.1695
       ],
       [
-       1.85,
-       -3.875
-      ]
-     ],
-     "head_m": 2.5,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.u1"
-    },
-    {
-     "component": "draft.glass",
-     "edge": [
-      [
-       1.05,
-       -3.875
-      ],
-      [
-       1.85,
-       -3.875
-      ]
-     ],
-     "head_m": 5.9,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.u1"
-    },
-    {
-     "component": "draft.glass",
-     "edge": [
-      [
-       3.95,
-       -3.875
-      ],
-      [
-       4.75,
-       -3.875
+       5.214,
+       4.1695
       ]
      ],
      "head_m": 2.5,
-     "part": "r1",
+     "part": "main",
      "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.u1"
+     "sill_m": 1.3,
+     "wall": "k12.wall.yard"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       3.95,
-       -3.875
+       6.164,
+       4.1695
       ],
       [
-       4.75,
-       -3.875
+       5.264,
+       4.1695
       ]
      ],
-     "head_m": 5.9,
-     "part": "r1",
+     "head_m": 5.6,
+     "part": "main",
      "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.u1"
+     "sill_m": 4.3,
+     "wall": "k12.wall.yard"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.door",
      "edge": [
       [
-       -6.5,
-       1.9875
+       2.414,
+       4.1695
       ],
       [
-       -6.5,
-       1.1875
+       1.464,
+       4.1695
       ]
      ],
-     "head_m": 2.5,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.v0"
+     "head_m": 2.3,
+     "part": "main",
+     "portal": "street_door",
+     "sill_m": 0.05,
+     "wall": "k12.wall.yard"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       -6.5,
-       1.9875
+       2.389,
+       4.1695
       ],
       [
-       -6.5,
-       1.1875
+       1.489,
+       4.1695
       ]
      ],
-     "head_m": 5.9,
-     "part": "r1",
+     "head_m": 5.6,
+     "part": "main",
      "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.v0"
+     "sill_m": 4.3,
+     "wall": "k12.wall.yard"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       -6.5,
-       -1.1875
+       -1.586,
+       4.1695
       ],
       [
-       -6.5,
-       -1.9875
-      ]
-     ],
-     "head_m": 2.5,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.v0"
-    },
-    {
-     "component": "draft.glass",
-     "edge": [
-      [
-       -6.5,
-       -1.1875
-      ],
-      [
-       -6.5,
-       -1.9875
-      ]
-     ],
-     "head_m": 5.9,
-     "part": "r1",
-     "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.v0"
-    },
-    {
-     "component": "draft.glass",
-     "edge": [
-      [
-       6.5,
-       1.9875
-      ],
-      [
-       6.5,
-       1.1875
+       -2.586,
+       4.1695
       ]
      ],
      "head_m": 2.5,
-     "part": "r1",
+     "part": "main",
      "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.v1"
+     "sill_m": 1.3,
+     "wall": "k12.wall.yard"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       6.5,
-       1.9875
+       -1.636,
+       4.1695
       ],
       [
-       6.5,
-       1.1875
+       -2.536,
+       4.1695
       ]
      ],
-     "head_m": 5.9,
-     "part": "r1",
+     "head_m": 5.6,
+     "part": "main",
      "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.v1"
+     "sill_m": 4.3,
+     "wall": "k12.wall.yard"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       6.5,
-       -1.1875
+       -5.186,
+       4.1695
       ],
       [
-       6.5,
-       -1.9875
+       -6.186,
+       4.1695
       ]
      ],
      "head_m": 2.5,
-     "part": "r1",
+     "part": "main",
      "portal": "window",
-     "sill_m": 1.1,
-     "wall": "draft.r1.v1"
+     "sill_m": 1.3,
+     "wall": "k12.wall.yard"
     },
     {
-     "component": "draft.glass",
+     "component": "k12.sash",
      "edge": [
       [
-       6.5,
-       -1.1875
+       -5.236,
+       4.1695
       ],
       [
-       6.5,
-       -1.9875
+       -6.136,
+       4.1695
       ]
      ],
-     "head_m": 5.9,
-     "part": "r1",
+     "head_m": 5.6,
+     "part": "main",
      "portal": "window",
-     "sill_m": 4.5,
-     "wall": "draft.r1.v1"
+     "sill_m": 4.3,
+     "wall": "k12.wall.yard"
     }
    ],
    "parts": [
     {
      "floors_m": [
       0.0,
-      3.4
+      3.6
      ],
-     "id": "r1",
+     "id": "main",
      "outline": [
       [
-       -6.5,
-       3.875
+       -8.144,
+       -4.1695
       ],
       [
-       -6.5,
-       -3.875
+       8.144,
+       -4.1695
       ],
       [
-       6.5,
-       -3.875
+       8.144,
+       4.1695
       ],
       [
-       6.5,
-       3.875
+       -8.144,
+       4.1695
       ]
      ],
-     "role": "main",
      "roof": {
       "along": "x",
-      "eave_m": 6.2,
+      "eave_m": 6.3,
       "form": "gable",
       "pitch_deg": 40.0,
-      "ridge_m": 9.4515
+      "ridge_m": 9.7986
      },
-     "top_m": 6.2
+     "top_m": 6.3
     }
    ],
-   "phase": "draft_1904",
-   "width_m": 13.0
+   "phase": "as_standing_1904",
+   "width_m": 16.288
   },
   {
    "archetype": "k12_coach_house",
