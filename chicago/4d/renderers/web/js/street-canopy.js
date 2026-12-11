@@ -29,6 +29,7 @@
  */
 import * as THREE from 'three';
 import { stemOf } from './tree-instances.js';
+import { patchLeafSoft } from './leaf-soft.js';
 
 /** The `far` crowns' cells (metres), and how far the eye moves before the far set is refilled. */
 export const FAR_CELL_M = 50;
@@ -232,6 +233,7 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
       m.name = `${base.name}-canopy`;
     }
     confidence?.patch(m);
+    if (leaves && !depth) patchLeafSoft(m, { lowSpec });   // T-4147, as the grown trees' own leaves
     patchCanopy(m, band, { leaves, depth });
     own.add(m);
     return m;
