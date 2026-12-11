@@ -141,7 +141,8 @@ float photoLayerK = -1.0;
   // (on the ground's own plan, world x and z: a sloped facet's plane coordinates jump at its edges)
   vec2 photoTs = vPhotoW.xz / 0.85;
   vec2 photoTsx = dFdx(photoTs), photoTsy = dFdy(photoTs);
-  if (uPhotoOn > 0.5 && vPhotoLayer > -0.5) {
+  // T-4136: a layer past the strip's is a heap's own surface (heap-surfaces-1871.js), not a photograph
+  if (uPhotoOn > 0.5 && vPhotoLayer > -0.5 && vPhotoLayer < ${LAYERS}.0 - 0.5) {
     photoLayerK = float(photoK);
     photoHeight = textureGrad(uPhotoStrip, vec3(photoTu, float(photoK)), photoGx, photoGy).r;
     diffuseColor.rgb *= clamp(1.0 + (photoHeight - 0.5) * 2.0 * PHOTO_STRENGTH[photoK], 0.35, 1.6);
