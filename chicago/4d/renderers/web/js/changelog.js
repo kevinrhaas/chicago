@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3724, ts: '2026-12-11T20:02:56.583Z', date: 'Dec 11, 2026, 2:02 PM CT', title: '1871 downtown streets fill with Sunday strollers and hacks', kind: 'feature',
+    items: [
+      'Sunday afternoon walks on State, Clark, Randolph, Lake and Dearborn carry strollers, with hacks and carriages driving by; walkers now keep clear of moving trains.',
+    ] },
   { v: 3723, ts: '2026-12-11T18:04:12.554Z', date: 'Dec 11, 2026, 12:04 PM CT', title: '1871 downtown shopfronts look lived-in and different', kind: 'improvement',
     items: [
       'Neighbouring shopfronts no longer repeat one design; walls carry soot, rain streaks and worn paint, and shop windows show goods, blinds or lace.',
