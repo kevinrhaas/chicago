@@ -28785,3 +28785,7 @@ The isolated published build verified the exact packed heightfield and both web 
 ## 1933 Prairie Avenue exteriors (T-4044)
 
 The Shortall–Gregory, Osborn Keith and Glessner houses have dated exteriors along the 1933 street context. The scene selects the retained 25,556-byte Glessner shell. [Building dates and placement](RESEARCH/century_progress_1933_prairie_reuse.md)
+
+## 1871 shore, cemetery, church and trees (T-4147)
+
+The Lake Park lagoon is a murky, wind-ruffled basin with a silty shelf and a wandering edge of bared mud (lagoon-1871.js, chained onto the water sheet inside the plan's lagoon only). The working ground is laid on the terrain's own triangle lines where the terrain bends, so the Sands and every other ground show no seams or creases; the made land's shore stone reaches a wandering height. The old City Cemetery's 96 headstones are tablets, obelisks, box tombs and table tombs as NPS Preservation Brief 48 sorts the period's markers, lettered and weathered, and its head-boards are shaped boards. Church-class context landmarks draw their own window slots as traceried, glazed lancets and their belfries with louvres. The grown trees' leaves, every year, drop edge-on cards, shade toward the twig and antialias their rims with multisampling. Liberties: L-1871-lagoon-water-4147, L-church-lights-4147, L-old-city-cemetery-markers-4147.
