@@ -44,15 +44,15 @@
     },
     {
       "id": "north_residential",
-      "local_e": -772,
-      "local_n": 1062,
+      "local_e": 630,
+      "local_n": 987,
       "aerial": false,
       "inside": true,
       "ground_m": 3.2,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 170,
+      "margin_m": null,
       "inside_a_roof": null
     },
     {

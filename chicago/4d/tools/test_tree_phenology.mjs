@@ -10,7 +10,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { datedTreeCrown, treeDay } = await import('../renderers/web/js/tree-phenology.js');
+const { datedTreeCrown, treeDay, droughtOn, datedLeafColour } = await import('../renderers/web/js/tree-phenology.js');
 const { seasonCrown, applySeasonLook, seasonUniforms } = await import('../renderers/web/js/season.js');
 const { buildTreeTemplate } = await import('../renderers/web/js/tree-model.js');
 const { TreeInstances } = await import('../renderers/web/js/tree-instances.js');
@@ -46,6 +46,17 @@ for (const date of ['1871-03-01', '1871-04-15', '1871-05-31']) {
   applySeasonLook('spring', date);
   assert.equal(seasonUniforms.uChiSpringView.value, 1, 'July flowers stay withheld even after leaf-out');
 }
+applySeasonLook('summer');
+
+// T-4140: the 1871 drought is dated: full on the eve of the fire, nothing outside it or in
+// another year, rising day by day; it dries the sward only in the summer and fall views.
+assert.equal(droughtOn('1871-10-08'), 1);
+for (const d of ['1871-07-06', '1871-11-01', '1871-04-15', '1904-10-08', '1835-08-15', null]) assert.equal(droughtOn(d), 0);
+assert(droughtOn('1871-08-15') > 0 && droughtOn('1871-08-15') < droughtOn('1871-09-15'));
+assert(datedLeafColour('fall', '1871-10-08').turn > datedLeafColour('fall', '1904-10-08').turn);
+applySeasonLook('fall', '1871-10-08'); assert.equal(seasonUniforms.uChiDry.value, 1);
+applySeasonLook('fall', '1904-10-08'); assert.equal(seasonUniforms.uChiDry.value, 0);
+applySeasonLook('spring', '1871-04-15'); assert.equal(seasonUniforms.uChiDry.value, 0);
 applySeasonLook('summer');
 
 // A surviving spray's real vertex positions stay put when another bud opens.

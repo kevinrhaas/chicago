@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1434,
+  "count": 1435,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94371,6 +94371,52 @@
       ],
       "work_refs": [
         "T-4125"
+      ]
+    },
+    {
+      "id": "L-1871-dry-grass-4140",
+      "title": "The 1871 city's grass dried by the summer's drought, kept greener in its parks, and taken off its works and lumber yards",
+      "section": "per_subject",
+      "subjects": [
+        "court_house_square_1871",
+        "great_central_depot_1871",
+        "washington_square_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11 (his 1871 walk): the city's grass was \"a lush spring green in a drought October\", and grass grew where cinders, quays and streets belong. Four changes follow. First, a recorded dry spell is now a dated calendar (the walkthrough's tree phenology code dry spells, `droughtOn`): the 1871 drought builds from 7 July, is full from 29 September and holds to 31 October. On a day inside it the terrain's sward and the city's grass are bleached to straw and hay, dusty and worn to bare earth in patches some metres across, the prairie plants go to straw, the leaves are dulled and turn up to a quarter further on their October calendar. On any other day, in any other year, and in 1871's spring and winter views nothing changes. Second, the ground the city kept watered stays a duller green: every ground drawn as a park's grass (`watered` in the research data: Lake Park's lawn, Dearborn Park, Washington, Jefferson, Union, Vernon, Wicker and Lincoln parks) and Court House Square's lawns, rasterised into a mask the terrain reads (the walkthrough's terrain code setWatered). Third, each works, gas works and lumber yard the 1871 landmarks place stands in its own worked ground (works yards 1871): cinders 20 to 24 m round a works, a lumber yard's bark, sawdust and earth 18 m round its piles, with ragged edges and the streets crossing as worn lanes; a yard already inside an authored ground (the lumber district) is left to it. The Great Central Depot's fill now runs west to Michigan Avenue's walk north of where the avenue's line begins, so no strip of lawn lies in front of the depot. Fourth, the \"residential streets north of the river\" place moves from the North Branch's west bank, among the North-Western's tracks and sparse lots, to Superior Street between Clark and Dearborn, looking east, in the North Division's houses."
+        },
+        {
+          "label": "Not invented",
+          "text": "the dry summer and autumn: 3.55 in. of rain from 7 July to 8 October and none from 29 September (National Weather Service Chicago, \"The 150th Anniversary of the Great Chicago Fire of 1871\"); the works, lumber yards, docks, coal and cord wood along the river (Colbert and Chamberlin, p. 176; Andreas, vol. 2, p. 166 for the rolling mill); the city's parks and their state (the sources on each park's ground)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "how the drought looked: the straw, hay and dust colours, the bare patches' size and share, how fast the grass browned (fully by 29 September) and that it stayed brown to the month's end; that the parks and Court House Square were watered and how much greener that kept them; the leaves' quarter turn; how far each works' and lumber yard's worked ground reached (18 to 24 m) and its ragged edge; the depot fill's west edge."
+        },
+        {
+          "label": "Not done",
+          "text": "the North Chicago company's single track still crosses the west side of the old City Cemetery's graves on the line the 1871 city draws for North Clark Street there (35 to 50 m east of Mitchell's 1870 line, which the graves are laid beside). Taking the graves off that line means rebuilding the cemetery's model, which needs the content build's texture step."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph or description of the city's grass in late September or early October 1871; the Board of Public Works' report on sprinkling the parks and squares; a plan of the rolling mill's or a lumber yard's ground."
+        },
+        {
+          "label": "Review",
+          "text": "walk the 1871 scene on Sunday 8 October at 16:00: Superior Street, Washington Square against the open ground beside the North Branch's tracks, the North Chicago Rolling Mill, Chapin & Foss's yard on the South Branch, and the Great Central Depot's front."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4140)."
+        }
+      ],
+      "work_refs": [
+        "T-4140"
       ]
     },
     {

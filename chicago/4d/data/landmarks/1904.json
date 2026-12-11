@@ -275,6 +275,7 @@
    "hex": "#5f7040",
    "jitter": 0.13,
    "draw": false,
+   "watered": true,
    "what": "a park's grass: the terrain's own sward, so nothing is laid over it"
   },
   "park_path": {

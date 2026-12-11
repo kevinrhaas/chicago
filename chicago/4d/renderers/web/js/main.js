@@ -2979,6 +2979,8 @@ async function boot() {
   let contextCity = await buildCityContext(detailLevel, layerProblems('context'));
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
+  // T-4140: the parks and squares the city kept watered stay greener through a drought.
+  terrain.setWatered?.(contextCity.landmarks?.watered?.() ?? []);
   // T-3654: bridge surfaces share the walker’s deck contract; nearby context
   // footprints are spatially indexed, never a full-city scan on each footstep.
   decks.push(...(contextCity.decks ?? []));
