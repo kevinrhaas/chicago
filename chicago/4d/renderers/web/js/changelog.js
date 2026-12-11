@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3726, ts: '2026-12-11T22:29:27.999Z', date: 'Dec 11, 2026, 4:29 PM CT', title: 'Great Fire: people flee, refugees fill the Sands, fronts break', kind: 'fix',
+    items: [
+      'In the fire roam people hurry from burning buildings, refugees fill the Sands, beach and Lincoln Park from 3 a.m., and burnt fronts stand broken.',
+    ] },
+  { v: 3725, ts: '2026-12-11T22:29:27.999Z', date: 'Dec 11, 2026, 4:29 PM CT', title: '1871 dirt streets and rail yards look like earth', kind: 'fix',
+    items: [
+      'Dearborn, LaSalle and Van Buren are dusty packed earth with hoof marks and narrow wagon ruts; rail yards are black cinders, coal and ties.',
+      'Go to a pier, slip or lumber canal now sets you on the quay beside the water.',
+    ] },
   { v: 3724, ts: '2026-12-11T20:02:56.583Z', date: 'Dec 11, 2026, 2:02 PM CT', title: '1871 downtown streets fill with Sunday strollers and hacks', kind: 'feature',
     items: [
       'Sunday afternoon walks on State, Clark, Randolph, Lake and Dearborn carry strollers, with hacks and carriages driving by; walkers now keep clear of moving trains.',
