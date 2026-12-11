@@ -157,15 +157,18 @@ async function run(o) {
         await page.evaluate((p) => window.__chicago4d.walker.teleport({ local_e: p.e, local_n: p.n, yaw_deg: p.yaw_deg }), street);
         await STEP(page, 2);
         row.memory.street = await heap(cdp);
+        // As long as measure_interior_memory.mjs gives it (300 s): under software GL the phone took
+        // 95 s and 41 frames to prepare and install the slice (T-4056's gate), a desktop frame ~20 s.
+        const PREPARE_MS = 300_000;
         const t0 = Date.now();
         let installed = false;
-        while (!installed && Date.now() - t0 < 120_000) {
+        while (!installed && Date.now() - t0 < PREPARE_MS) {
           await STEP(page, 4);
           await page.waitForTimeout(100);
           installed = await page.evaluate((id) => !!window.__chicago4d.interiorEntry?.entries?.has(id), b.id);
         }
         runRec.installed = installed;
-        runRec.why = installed ? null : await page.evaluate(() => (window.__chicago4d.interiorEntry ? 'not prepared in 120 s' : 'no interiorEntry on the page'));
+        runRec.why = installed ? null : await page.evaluate((ms) => (window.__chicago4d.interiorEntry ? `not prepared in ${ms / 1000} s` : 'no interiorEntry on the page'), PREPARE_MS);
         // what the prefetch did meanwhile: its census, the buildings it holds and whether a job waits
         runRec.prefetch = await page.evaluate(() => {
           const ie = window.__chicago4d.interiorEntry;
