@@ -142,7 +142,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       // Down from the view behind or overhead, the visitor looks level again (T-4118).
       landing = { e: spot[0], n: spot[1], bearing: s.heading, level: cam.view !== 'helm' };
       // T-3553: and first the eye steps down off the car to that spot (hold).
-      if (boardWay.moves) stepping = { seat: s, spot, begun: false };
+      if (boardWay.moves) stepping = { seat: s, spot, from: r.eye ?? null, begun: false };
     }
     boardWay.cancel();
     cam.reset();
@@ -224,7 +224,10 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
           const ground = (e, n) => walker.surfaceAt?.(e, n) ?? groundAt(e, n);
           const g = ground(st.spot[0], st.spot[1]);
           const eyeH = WALK?.eyeHeight ?? 1.6;
-          boardWay.begin({ dir: 'off', from: eyeOf(walker), frame: fr, follow: false, eyeH, ground,
+          // from the eye as the ride last placed it: between the ask and this frame the walker may
+          // already have dropped it to the street
+          const here = eyeOf(walker);
+          boardWay.begin({ dir: 'off', from: st.from && here ? { ...here, ...st.from } : here, frame: fr, follow: false, eyeH, ground,
             nodes: [...stepKeys(seat, fr, lf.r).reverse(), { e: st.spot[0], n: st.spot[1], y: (Number.isFinite(g) ? g : seat.y - 0.7) + eyeH, bearing: bearingTo(st.spot[0], st.spot[1], seat.e, seat.n) }] });
         }
         const p = boardWay.place(null, null);
@@ -258,7 +261,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       }
       if (boardWay.active) {
         const p = boardWay.place(frameOf(seat), seatEyeOf(seat, WALK?.eyeHeight ?? 1.6));
-        if (p) { eyeTo(walker, p, WALK?.eyeHeight ?? 1.6); return true; }
+        if (p) { eyeTo(walker, p, WALK?.eyeHeight ?? 1.6); riding.eye = { e: p.e, n: p.n, y: p.y }; return true; }
       }
       // T-4118: the view picked (the seat's, behind, above), never under the street.
       const body = seat.body && [seat.body.e, seat.body.n].every(Number.isFinite) ? seat.body : { e: seat.e, n: seat.n, length: 8 };
@@ -282,6 +285,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       s.altitude = placed.above; s.stepEase = 0; s.bob = 0;
       if (bearing !== null) s.yaw = bearingToYawLocal(bearing);
       walker.apply();
+      riding.eye = { e: s.e, n: s.n, y: s.eyeY };
       return true;
     },
     snapshot() { return { aboard: ride.aboard, target: ride.target, state: thing.state, at: thing.at }; },

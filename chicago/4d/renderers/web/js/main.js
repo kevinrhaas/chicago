@@ -3010,7 +3010,7 @@ async function boot() {
   let eyeWayDone = null;
   const walkEyeTo = (nodes, { endBearing = null, done = null } = {}) => {
     const eyeH = WALK.eyeHeight;
-    const pts = (nodes ?? []).map((p) => ({ e: p.e, n: p.n, y: p.floor + Math.min(eyeH, Number.isFinite(p.cap) ? p.cap : eyeH) }));
+    const pts = (nodes ?? []).map((k) => ({ e: k.e, n: k.n, y: k.floor + Math.min(eyeH, Number.isFinite(k.cap) ? k.cap : eyeH) }));
     if (walker.state.flying || !eyeWay.begin({ dir: 'on', from: eyeOf(walker), nodes: pts, endBearing, eyeH, follow: false })) return false;
     eyeWayDone = done;
     return true;
