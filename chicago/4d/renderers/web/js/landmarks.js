@@ -29,6 +29,7 @@ import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
 import { openingParts, archOutline } from './landmark-openings.js';
+import { churchLights, OPENING_PALETTE, WALL_MATS } from './landmark-openings.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
 import { HEAP, HEAP_PHOTO_BASE, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
@@ -213,10 +214,6 @@ const LANDMARK_REACH_RISE = 20;   // and this much further for every metre the e
 const VIEW_PAD_M = 8;             // T-4001: a cell's box padded this much before it is held to the view (the eye has moved for the frame)
 const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
 const GROUND_BEND_M = 0.08;
-// T-3915: a triangle the terrain stands more than this over is halved, down to GROUND_RISE_FINE_M;
-// what is left lifts it (with a pad for the terrain mesh's own diagonal, within 2.5 cm of bilinear)
-const GROUND_RISE_SPLIT_M = 0.05;
-const GROUND_RISE_FINE_M = 4;
 /** T-3951: an edge with water this near either side of it is a shore edge, and does not fray. */
 const SHORE_EDGE_REACH_M = 3;
 // T-3951: how far off a ground's edge another ground must lie for the edge to be covered, not frayed
@@ -230,6 +227,10 @@ const GROUND_CEILING_GAP_M = 0.004;
 const GROUND_CEILING_FINE_M = 4;
 const GROUND_CEILING_SPAN_M = 0.15;
 const GROUND_CEILING_BANK_M = 1.5;
+/** T-4147: a triangle the terrain bends more than this inside is cut along the terrain's lines and
+ *  laid on it (conform in groundSoup); a flatter one is lifted by its rise and this pad. */
+const GROUND_CONFORM_M = 0.02;
+const GROUND_CONFORM_PAD_M = 0.004;
 const GROUND_RISE_PAD_M = 0.025;        // a triangle is halved where the ground leaves its plane by more
 const GROUND_SNOW_KIND = 0.55;
 const BANK_TOP_Y = 2.9;            // T-3894: a bank's ground starts to darken below this height
@@ -329,6 +330,21 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     if (v === undefined) { v = h(grid.originE + x * grid.cellM, grid.originN + y * grid.cellM); nodeHeights.set(key, v); }
     return v;
   };
+  // T-4147 (the owner's 1871 walk, 2026-12-11, the Sands: "sharp dark creases and seams in the
+  // sand"): the height the ground is laid on. The terrain DRAWN is the field's samples cut into
+  // triangles along one diagonal of each cell or the other (see rise, below), so the ground follows
+  // the higher of the two cuts. That height is continuous, and it is linear inside each quarter of a
+  // cell (the four triangles both diagonals make): a ground piece that lies inside one quarter and
+  // is laid on it at its corners lies on it everywhere, and two pieces that meet agree along their
+  // whole edge, whether or not their corners do.
+  const hTop = grid && grid.cellM > 0 ? (e, n) => {
+    const gx = (e - grid.originE) / grid.cellM; const gy = (n - grid.originN) / grid.cellM;
+    const x0 = Math.floor(gx); const y0 = Math.floor(gy); const fx = gx - x0; const fy = gy - y0;
+    const h00 = hNode(x0, y0); const h10 = hNode(x0 + 1, y0); const h01 = hNode(x0, y0 + 1); const h11 = hNode(x0 + 1, y0 + 1);
+    const p = fx + fy <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fy : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fy);
+    const q = fx >= fy ? h00 + (h10 - h00) * fx + (h11 - h10) * fy : h00 + (h01 - h00) * fy + (h11 - h01) * fx;
+    return Math.max(p, q);
+  } : h;
   // (`ys`, T-3951: the corners' heights, when the triangle is laid other than on the field)
   const rise = (a, b, c, ys = null) => {
     if (!grid || !(grid.cellM > 0)) return 0;
@@ -468,16 +484,17 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   const emit = (a, b, c, rgb, jit, up = 0) => {
     // T-3951: at the shore a yard's ground is laid with stone, as the made land's edges were
     const kindLayer = curLayer;
-    holding = ceiling !== null && (Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M
+    holding = ceiling !== null && (Math.min(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M
       || Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) <= GROUND_CEILING_BANK_M);
     // a bank's triangle is held only where, held, it still lies over the bank's top
-    if (holding && up > 0 && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) < ceiling - GROUND_CEILING_SPAN_M) {
-      const ys = [a, b, c].map(([e, n]) => held(h(e, n) + up + lift, h(e, n)) - lift);
+    if (holding && up > 0 && Math.min(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) < ceiling - GROUND_CEILING_SPAN_M) {
+      const ys = [a, b, c].map(([e, n]) => held(hTop(e, n) + up + lift, hTop(e, n)) - lift);
       if (rise(a, b, c, ys) > 0) holding = false;
     }
-    if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) < WATER_Y + SHORE_STONE_Y) curLayer = PHOTO_LAYER.riprap;
+    if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]))
+      < WATER_Y + SHORE_STONE_Y * shoreStoneReach((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) curLayer = PHOTO_LAYER.riprap;
     for (const [e, n] of [a, b, c]) {
-      const y = h(e, n) + up;
+      const y = hTop(e, n) + up;
       let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
       // T-3894: a riverbank's ground darkens down the bank's slope to the water, wet and dirty
       if (wetBank) k *= 1 - BANK_DARK * Math.max(0, Math.min(1, (BANK_TOP_Y - y) / (BANK_TOP_Y - SHORE_Y_M)));
@@ -487,6 +504,66 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
       lay.push(curLayer);
     }
     curLayer = kindLayer;
+  };
+  // T-4147: a triangle cut by the terrain grid's lines and both its diagonals into pieces that each
+  // lie in one quarter of a cell, every piece fanned into triangles and laid on hTop at its corners.
+  const conform = (a, b, c, rgb, jit) => {
+    const cm = grid.cellM; const oe = grid.originE; const on = grid.originN;
+    const fams = [
+      (p) => (p[0] - oe) / cm, (p) => (p[1] - on) / cm,
+      (p) => (p[0] - oe) / cm + (p[1] - on) / cm, (p) => (p[0] - oe) / cm - (p[1] - on) / cm,
+    ];
+    const area = (P) => { let s2 = 0; for (let i = 0; i < P.length; i++) { const p = P[i]; const q = P[(i + 1) % P.length]; s2 += p[0] * q[1] - q[0] * p[1]; } return s2 / 2; };
+    let polys = [[a, b, c]];
+    for (const f of fams) {
+      const next = [];
+      for (const poly of polys) {
+        const vals = poly.map(f);
+        const lo = Math.min(...vals); const hi = Math.max(...vals);
+        let pieces = [poly];
+        for (let k = Math.floor(lo) + 1; k < hi; k++) {
+          const cut = [];
+          for (const pc of pieces) {
+            const g = pc.map((p) => f(p) - k);
+            if (g.every((x) => x >= 0) || g.every((x) => x <= 0)) { cut.push(pc); continue; }
+            const A = []; const B = [];
+            for (let i = 0; i < pc.length; i++) {
+              const j = (i + 1) % pc.length; const p = pc[i]; const q = pc[j];
+              if (g[i] <= 0) A.push(p);
+              if (g[i] >= 0) B.push(p);
+              if ((g[i] < 0 && g[j] > 0) || (g[i] > 0 && g[j] < 0)) {
+                const t = g[i] / (g[i] - g[j]);
+                const x = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+                A.push(x); B.push(x);
+              }
+            }
+            if (A.length >= 3 && area(A) > 1e-4) cut.push(A);
+            if (B.length >= 3 && area(B) > 1e-4) cut.push(B);
+          }
+          pieces = cut;
+        }
+        for (const pc of pieces) next.push(pc);
+      }
+      polys = next;
+    }
+    // a piece reaching over the streets' top is halved as refine halves one (each half stays in its
+    // quarter, so it still lies on the terrain), until emit can hold it under the street
+    const lay = (A, B, C, depth) => {
+      if (ceiling !== null && depth < 24) {
+        const d0 = Math.hypot(B[0] - A[0], B[1] - A[1]); const d1 = Math.hypot(C[0] - B[0], C[1] - B[1]); const d2 = Math.hypot(A[0] - C[0], A[1] - C[1]);
+        const L = Math.max(d0, d1, d2);
+        const ys = [hTop(A[0], A[1]), hTop(B[0], B[1]), hTop(C[0], C[1])];
+        if (L > (Math.min(...ys) >= ceiling - GROUND_CEILING_SPAN_M ? GROUND_CEILING_FINE_M : GROUND_CEILING_BANK_M)
+          && Math.max(...ys) + lift - ceiling > GROUND_RISE_PAD_M / 2) {
+          if (L === d0) { const q = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; lay(A, q, C, depth + 1); lay(q, B, C, depth + 1); }
+          else if (L === d1) { const q = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2]; lay(A, B, q, depth + 1); lay(A, q, C, depth + 1); }
+          else { const q = [(C[0] + A[0]) / 2, (C[1] + A[1]) / 2]; lay(A, B, q, depth + 1); lay(q, B, C, depth + 1); }
+          return;
+        }
+      }
+      emit(A, B, C, rgb, jit, 0);
+    };
+    for (const P of polys) for (let i = 1; i < P.length - 1; i++) lay(P[0], P[i], P[i + 1], 0);
   };
   const refine = (a, b, c, rgb, jit, depth) => {
     const d0 = Math.hypot(b[0] - a[0], b[1] - a[1]); const d1 = Math.hypot(c[0] - b[0], c[1] - b[1]); const d2 = Math.hypot(a[0] - c[0], a[1] - c[1]);
@@ -517,17 +594,16 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     // and its grass broke through the ground in long shards (the owner, 2026-11-30, Lake Park's
     // fill: "look how rough this is jagged peeking"). Halve while it stands well over, then lift
     // the triangle by what is left, so the ground lies over the terrain everywhere.
-    const over = rise(a, b, c);
-    if (over > GROUND_RISE_SPLIT_M && L > GROUND_RISE_FINE_M && depth < 18) {
-      if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
-      else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
-      else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
-      return;
-    }
-    const up = over > 0 ? over + GROUND_RISE_PAD_M : 0;
+    // T-4147: where the terrain bends inside the triangle, the triangle is cut along the terrain's own
+    // lines and laid on it (conform), not halved and lifted: each halved piece was lifted by its OWN
+    // rise, so two neighbours on a bank stood centimetres to decimetres apart, and looking down the
+    // bank the grass under the ground showed through the step in long dark strips (the Sands).
+    const over = rise(a, b, c, [hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])]);
+    if (over > GROUND_CONFORM_M && grid && grid.cellM > 0) { conform(a, b, c, rgb, jit); return; }
+    const up = over > 0 ? over + GROUND_CONFORM_PAD_M : 0;
     if (ceiling !== null && up > 0 && depth < 24
-      && L > (Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M ? GROUND_CEILING_FINE_M : GROUND_CEILING_BANK_M)
-      && Math.max(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) + up + lift - ceiling > GROUND_RISE_PAD_M / 2) {
+      && L > (Math.min(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M ? GROUND_CEILING_FINE_M : GROUND_CEILING_BANK_M)
+      && Math.max(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) + up + lift - ceiling > GROUND_RISE_PAD_M / 2) {
       if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
       else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
       else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
@@ -591,7 +667,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
         const ccw = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) >= 0;
         for (const [e, n] of ccw ? [A, B, C] : [A, C, B]) {
           const k2 = 1 + (hash2(e, n) - 0.5) * 0.12;
-          wpos.push(e, h(e, n) + lift, -n);
+          wpos.push(e, hTop(e, n) + lift, -n);
           wcol.push(Math.min(255, Math.round(rgb.r * 255 * k2)), Math.min(255, Math.round(rgb.g * 255 * k2)), Math.min(255, Math.round(rgb.b * 255 * k2)), 255);
         }
       }
@@ -637,6 +713,15 @@ const GROUND_PHOTO = {
 };
 /** Below this height over the water a ground's triangle is the shore's edge: fill and stone. */
 const SHORE_STONE_Y = 1.2;
+/** T-4147 (the owner's 1871 walk, the Lake Park lagoon's "ruled edge"): the stone's top wanders
+ *  along the shore, as tipped stone and fill lie, instead of following one contour: the height it
+ *  reaches is SHORE_STONE_Y scaled by a smooth noise of the place, 0.35 to 1.45 of it, over ~9 m. */
+function shoreStoneReach(e, n) {
+  const x = e / 9; const y = n / 9; const i = Math.floor(x); const j = Math.floor(y);
+  const fx = x - i; const fy = y - j; const u = fx * fx * (3 - 2 * fx); const v = fy * fy * (3 - 2 * fy);
+  const a = hash2(i, j); const b = hash2(i + 1, j); const c = hash2(i, j + 1); const d = hash2(i + 1, j + 1);
+  return 0.35 + 1.1 * (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v);
+}
 function groundPhotoLayer(kind) { return PHOTO_LAYER[GROUND_PHOTO[kind] ?? 'dirt']; }
 function massPhotoLayer(mat) {
   if (!mat || mat.startsWith('stock') || mat.startsWith('glass')) return -1;
@@ -931,7 +1016,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const segs = CYL_SEGMENTS[detail] ?? 12;
   const colour = new Map();
   const colourOf = (mat, jitter) => {
-    const hex = doc.materials?.[mat]?.hex ?? '#9a9a9a';
+    const hex = doc.materials?.[mat]?.hex ?? OPENING_PALETTE[mat] ?? '#9a9a9a';
     if (!doc.fade || !fade) {
       if (!colour.has(mat)) colour.set(mat, hexRGB(hex));
       return colour.get(mat);
@@ -974,18 +1059,28 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       const c = colourOf(mat, jitter);
       const cr = Math.min(255, Math.round(c.r * 255 * shade)); const cg = Math.min(255, Math.round(c.g * 255 * shade)); const cb = Math.min(255, Math.round(c.b * 255 * shade));
       const photoOf = massPhotoLayer(mat);
+      // T-4147 (the owner's 1871 walk, St. James' on Prairie Avenue): a gable's end is the wall it
+      // stands on carried up to the ridge, not the roof's dark; drawn in the roof's colour it read as
+      // a black hole under the eaves. The wall is the box of a wall material right under the gable.
+      const gableWall = shape === 'gable' && !thin ? (L.parts ?? []).find((q) => q[0] === 'box' && WALL_MATS.has(q[7])
+        && Math.abs(q[1] - dx) < 0.05 && Math.abs(q[2] - dz) < 0.05 && Math.abs(q[3] + q[5] - y0) < 0.05
+        && q[4] >= w - 0.05 && q[6] >= d - 0.05) : null;
+      const wc = gableWall ? colourOf(gableWall[7], jitter) : null;
       const { pos: P, nor: N, col: C, idx: I, lay: Y } = A;
       for (const f of (thin ? thinFaces(w, h, d, shape) : faces(shape, w, h, d, segs, shape === 'box' && y0 > 0.25))) {
+        const end = wc && f.p.length === 3;
+        const fr = end ? Math.min(255, Math.round(wc.r * 255)) : cr; const fg = end ? Math.min(255, Math.round(wc.g * 255)) : cg;
+        const photo = layerOf ? layerOf(f) : photoOf;   // T-4136: a face may carry its own surface
+        const fb = end ? Math.min(255, Math.round(wc.b * 255)) : cb; const fp = end ? massPhotoLayer(gableWall[7]) : photo;
         const v0 = P.length / 3;
         // the builder's frame (x across = v, z along = u) into world (x = e, z = -n)
         const wn = [f.n[0] * v[0] + f.n[2] * u[0], f.n[1], -(f.n[0] * v[1] + f.n[2] * u[1])];
-        const photo = layerOf ? layerOf(f) : photoOf;
         for (const [px, py, pz] of f.p) {
           const lx = px + dx; const lz = pz + dz;
           P.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
           N.push(wn[0], wn[1], wn[2]);
-          C.push(cr, cg, cb);
-          Y.push(photo);
+          C.push(fr, fg, fb);
+          Y.push(fp);
         }
         // a fan, wound counter-clockwise as seen from outside (the frame change mirrors it)
         for (let k = 1; k < f.p.length - 1; k++) {
@@ -1008,7 +1103,10 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         emit(main, ['box', dx + x, dz + z, y0 + y, lw, lh, ld, mat], false, { shade: core ? 0.5 : 0.84 + r() * 0.26, layerOf: pileFace });
       }
     };
+    // T-4147: a church's own window slots are drawn as its lancets (landmark-openings.js), not as slots
+    const lit = dressed ? null : new Set(churchLights(L).map((c) => c.index));
     for (const [pi, p] of (dressed ? [] : L.parts).entries()) {
+      if (lit.has(pi)) continue;
       const [shape, , , y0, w, h, d, mat] = p;
       if (detail === 'light' && mat.startsWith('stock')) continue;   // T-3874: the yards' stock, a far speck on a weak machine
       if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };

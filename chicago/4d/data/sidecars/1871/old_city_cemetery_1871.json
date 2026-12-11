@@ -152,9 +152,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 1,
+              "lean": -9.0,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 3",
@@ -215,7 +225,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.12,
+              "lean": 2.4
+            }
           },
           {
             "name": "grave 4",
@@ -280,13 +299,13 @@
           {
             "name": "headstone 2",
             "box": [
-              49.41,
-              2.86,
-              49.63,
-              3.51
+              49.71,
+              2.71,
+              51.71,
+              3.67
             ],
             "storeys": [
-              0.85
+              0.73
             ],
             "wall": "limestone_pale",
             "roof": {
@@ -301,9 +320,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A table tomb, a ledger on six legs over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "table_tomb",
+              "front": "N",
+              "seed": 10
+            }
           },
           {
             "name": "grave 6",
@@ -419,9 +444,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 2,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 9",
@@ -477,9 +511,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 3,
+              "grime": 0.09
+            }
           },
           {
             "name": "headstone 5",
@@ -505,9 +548,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 4,
+              "lean": 4.1,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 10",
@@ -542,13 +595,13 @@
           {
             "name": "headstone 6",
             "box": [
-              34.01,
-              6.25,
-              34.23,
-              6.9
+              34.31,
+              6.1,
+              36.31,
+              7.06
             ],
             "storeys": [
-              0.7
+              0.72
             ],
             "wall": "limestone",
             "roof": {
@@ -563,9 +616,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A table tomb, a ledger on six legs over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "table_tomb",
+              "front": "N",
+              "seed": 6
+            }
           },
           {
             "name": "grave 11",
@@ -626,7 +685,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 12",
@@ -687,7 +754,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 13",
@@ -743,9 +818,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 5,
+              "lean": 4.3,
+              "grime": 0.09
+            }
           },
           {
             "name": "grave 14",
@@ -806,7 +891,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.07
+            }
           },
           {
             "name": "headstone 8",
@@ -832,9 +925,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 6,
+              "lean": -9.9,
+              "grime": 0.13
+            }
           },
           {
             "name": "grave 15",
@@ -895,7 +998,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.09,
+              "lean": -5.4
+            }
           },
           {
             "name": "grave 16",
@@ -951,9 +1063,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 7,
+              "lean": 2.9,
+              "grime": 0.15
+            }
           },
           {
             "name": "headstone 10",
@@ -979,9 +1101,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 8,
+              "lean": 10.7,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 17",
@@ -1037,9 +1169,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); fallen on the grass. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 9,
+              "lean": -72.5,
+              "grime": 0.15
+            }
           },
           {
             "name": "grave 18",
@@ -1074,13 +1216,13 @@
           {
             "name": "headstone 12",
             "box": [
-              37.33,
-              9.91,
-              37.55,
-              10.36
+              37.63,
+              9.66,
+              39.63,
+              10.62
             ],
             "storeys": [
-              1.15
+              0.75
             ],
             "wall": "limestone_pale",
             "roof": {
@@ -1095,9 +1237,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A box tomb over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "box_tomb",
+              "front": "N",
+              "seed": 5
+            }
           },
           {
             "name": "grave 19",
@@ -1158,7 +1306,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 20",
@@ -1219,7 +1375,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.07,
+              "lean": 9.0
+            }
           },
           {
             "name": "grave 21",
@@ -1275,9 +1440,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 10,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 22",
@@ -1333,9 +1507,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 11,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 23",
@@ -1370,13 +1553,13 @@
           {
             "name": "headstone 15",
             "box": [
-              40.01,
-              11.83,
-              40.23,
-              12.38
+              39.59,
+              11.78,
+              40.25,
+              12.44
             ],
             "storeys": [
-              0.85
+              3.22
             ],
             "wall": "limestone",
             "roof": {
@@ -1391,9 +1574,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2), among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "obelisk",
+              "front": "W",
+              "seed": 1
+            }
           },
           {
             "name": "grave 24",
@@ -1454,7 +1643,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 25",
@@ -1510,9 +1707,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 12,
+              "grime": 0.07
+            }
           },
           {
             "name": "headstone 17",
@@ -1538,9 +1744,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a square-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 13,
+              "grime": 0.15
+            }
           },
           {
             "name": "grave 26",
@@ -1596,9 +1811,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 14,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 27",
@@ -1654,9 +1878,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 15,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 28",
@@ -1717,7 +1950,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06
+            }
           },
           {
             "name": "headstone 20",
@@ -1743,9 +1984,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 16,
+              "grime": 0.16
+            }
           },
           {
             "name": "grave 29",
@@ -1806,7 +2056,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 30",
@@ -1862,9 +2120,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 17,
+              "grime": 0.15
+            }
           },
           {
             "name": "grave 31",
@@ -1899,13 +2166,13 @@
           {
             "name": "headstone 22",
             "box": [
-              34.36,
-              17.3,
-              34.58,
-              17.86
+              33.88,
+              17.19,
+              34.66,
+              17.97
             ],
             "storeys": [
-              0.65
+              2.75
             ],
             "wall": "limestone_pale",
             "roof": {
@@ -1920,9 +2187,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2), among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "obelisk",
+              "front": "W",
+              "seed": 5
+            }
           },
           {
             "name": "grave 32",
@@ -1978,9 +2251,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 18,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 33",
@@ -2036,9 +2318,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 19,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 34",
@@ -2099,7 +2390,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.07,
+              "lean": 6.8
+            }
           },
           {
             "name": "grave 35",
@@ -2164,13 +2464,13 @@
           {
             "name": "headstone 25",
             "box": [
-              53.45,
-              18.91,
-              53.67,
-              19.36
+              52.98,
+              18.75,
+              53.74,
+              19.51
             ],
             "storeys": [
-              0.7
+              2.65
             ],
             "wall": "limestone_pale",
             "roof": {
@@ -2185,9 +2485,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2), among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "obelisk",
+              "front": "W",
+              "seed": 3
+            }
           },
           {
             "name": "grave 37",
@@ -2248,7 +2554,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 38",
@@ -2309,7 +2623,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.09,
+              "lean": -2.5
+            }
           },
           {
             "name": "grave 39",
@@ -2400,7 +2723,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 41",
@@ -2456,9 +2787,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 20,
+              "lean": -2.3,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 42",
@@ -2514,9 +2855,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 21,
+              "lean": 6.8,
+              "grime": 0.17
+            }
           },
           {
             "name": "grave 43",
@@ -2577,7 +2928,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.08,
+              "lean": -6.2
+            }
           },
           {
             "name": "grave 44",
@@ -2638,7 +2998,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06
+            }
           },
           {
             "name": "grave 45",
@@ -2699,7 +3067,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06
+            }
           },
           {
             "name": "grave 46",
@@ -2760,7 +3136,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 47",
@@ -2821,7 +3205,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 48",
@@ -2877,9 +3269,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 22,
+              "lean": -8.6,
+              "grime": 0.17
+            }
           },
           {
             "name": "grave 49",
@@ -2935,9 +3337,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 23,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 50",
@@ -2998,7 +3409,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06,
+              "lean": -3.5
+            }
           },
           {
             "name": "grave 51",
@@ -3084,9 +3504,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 24,
+              "grime": 0.14
+            }
           },
           {
             "name": "grave 53",
@@ -3147,7 +3576,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.11,
+              "lean": -3.6
+            }
           },
           {
             "name": "grave 54",
@@ -3233,9 +3671,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 25,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 56",
@@ -3291,9 +3738,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 26,
+              "lean": -3.0,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 57",
@@ -3349,9 +3806,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 27,
+              "lean": -6.7,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 58",
@@ -3412,7 +3879,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06
+            }
           },
           {
             "name": "grave 59",
@@ -3447,13 +3922,13 @@
           {
             "name": "headstone 34",
             "box": [
-              28.01,
-              30.33,
-              28.23,
-              30.98
+              28.31,
+              30.18,
+              30.31,
+              31.14
             ],
             "storeys": [
-              1.15
+              0.84
             ],
             "wall": "limestone_pale",
             "roof": {
@@ -3468,9 +3943,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A table tomb, a ledger on six legs over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "table_tomb",
+              "front": "N",
+              "seed": 7
+            }
           },
           {
             "name": "grave 60",
@@ -3526,9 +4007,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 28,
+              "grime": 0.1
+            }
           },
           {
             "name": "headstone 36",
@@ -3554,9 +4044,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 29,
+              "lean": -7.3,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 61",
@@ -3612,9 +4112,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 30,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 62",
@@ -3700,9 +4209,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 31,
+              "grime": 0.14
+            }
           },
           {
             "name": "grave 64",
@@ -3758,9 +4276,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 32,
+              "grime": 0.16
+            }
           },
           {
             "name": "grave 65",
@@ -3846,9 +4373,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 33,
+              "grime": 0.16
+            }
           },
           {
             "name": "headstone 41",
@@ -3874,9 +4410,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 34,
+              "lean": 4.6,
+              "grime": 0.14
+            }
           },
           {
             "name": "headstone 42",
@@ -3902,9 +4448,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 35,
+              "lean": -3.0,
+              "grime": 0.17
+            }
           },
           {
             "name": "headstone 43",
@@ -3930,9 +4486,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 36,
+              "grime": 0.06
+            }
           },
           {
             "name": "grave 67",
@@ -3988,9 +4553,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 37,
+              "grime": 0.14
+            }
           },
           {
             "name": "grave 68",
@@ -4081,7 +4655,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.05
+            }
           },
           {
             "name": "grave 70",
@@ -4137,9 +4719,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a pointed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 38,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 71",
@@ -4174,13 +4765,13 @@
           {
             "name": "headstone 46",
             "box": [
-              36.26,
-              37.68,
-              36.48,
-              38.23
+              35.81,
+              37.59,
+              36.53,
+              38.31
             ],
             "storeys": [
-              0.55
+              3.21
             ],
             "wall": "lockport_weathered",
             "roof": {
@@ -4195,9 +4786,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2), among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "obelisk",
+              "front": "W",
+              "seed": 2
+            }
           },
           {
             "name": "grave 72",
@@ -4253,9 +4850,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 39,
+              "lean": 11.1,
+              "grime": 0.13
+            }
           },
           {
             "name": "grave 73",
@@ -4316,7 +4923,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06,
+              "lean": 8.9
+            }
           },
           {
             "name": "grave 74",
@@ -4351,13 +4967,13 @@
           {
             "name": "headstone 48",
             "box": [
-              45.86,
-              37.51,
-              46.08,
-              38.16
+              46.16,
+              37.35,
+              48.16,
+              38.31
             ],
             "storeys": [
-              0.85
+              0.82
             ],
             "wall": "limestone_pale",
             "roof": {
@@ -4372,9 +4988,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A box tomb over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "box_tomb",
+              "front": "N",
+              "seed": 3
+            }
           },
           {
             "name": "grave 75",
@@ -4430,9 +5052,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 40,
+              "grime": 0.15
+            }
           },
           {
             "name": "grave 76",
@@ -4523,7 +5154,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.09,
+              "lean": 5.6
+            }
           },
           {
             "name": "grave 78",
@@ -4579,9 +5219,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 41,
+              "lean": -8.8,
+              "grime": 0.13
+            }
           },
           {
             "name": "grave 79",
@@ -4637,9 +5287,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a square-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 42,
+              "lean": -11.0,
+              "grime": 0.14
+            }
           },
           {
             "name": "grave 80",
@@ -4704,13 +5364,13 @@
           {
             "name": "headstone 52",
             "box": [
-              49.89,
-              41.36,
-              50.11,
-              41.81
+              49.45,
+              41.23,
+              50.15,
+              41.94
             ],
             "storeys": [
-              0.85
+              2.98
             ],
             "wall": "limestone",
             "roof": {
@@ -4725,9 +5385,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2), among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "obelisk",
+              "front": "W",
+              "seed": 4
+            }
           },
           {
             "name": "headstone 53",
@@ -4753,9 +5419,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 43,
+              "lean": 3.4,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 82",
@@ -4816,7 +5492,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1,
+              "lean": 1.4
+            }
           },
           {
             "name": "grave 83",
@@ -4877,7 +5562,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.12,
+              "lean": -1.9
+            }
           },
           {
             "name": "grave 84",
@@ -4938,7 +5632,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.08,
+              "lean": 0.3
+            }
           },
           {
             "name": "grave 85",
@@ -4999,7 +5702,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 86",
@@ -5055,9 +5766,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 44,
+              "lean": -6.3,
+              "grime": 0.14
+            }
           },
           {
             "name": "grave 87",
@@ -5118,7 +5839,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06
+            }
           },
           {
             "name": "grave 88",
@@ -5174,9 +5903,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 45,
+              "grime": 0.13
+            }
           },
           {
             "name": "grave 89",
@@ -5232,20 +5970,30 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 46,
+              "lean": -2.6,
+              "grime": 0.15
+            }
           },
           {
             "name": "headstone 57",
             "box": [
-              58.67,
-              45.2,
-              58.89,
-              45.76
+              58.19,
+              45.09,
+              58.97,
+              45.87
             ],
             "storeys": [
-              0.5
+              2.46
             ],
             "wall": "limestone_pale",
             "roof": {
@@ -5260,9 +6008,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2), among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "obelisk",
+              "front": "W",
+              "seed": 0
+            }
           },
           {
             "name": "grave 90",
@@ -5353,7 +6107,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 92",
@@ -5409,9 +6171,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 47,
+              "grime": 0.18
+            }
           },
           {
             "name": "grave 93",
@@ -5502,7 +6273,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 95",
@@ -5563,7 +6342,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 96",
@@ -5624,7 +6411,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1,
+              "lean": -8.1
+            }
           },
           {
             "name": "grave 97",
@@ -5680,9 +6476,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 48,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 98",
@@ -5738,9 +6543,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 49,
+              "lean": 11.5,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 99",
@@ -5796,9 +6611,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 50,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 100",
@@ -5859,7 +6683,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.09
+            }
           },
           {
             "name": "grave 101",
@@ -5920,7 +6752,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 102",
@@ -5976,9 +6816,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 51,
+              "lean": -6.0,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 103",
@@ -6034,9 +6884,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 52,
+              "lean": 9.7,
+              "grime": 0.09
+            }
           },
           {
             "name": "grave 104",
@@ -6097,7 +6957,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1,
+              "lean": -4.3
+            }
           },
           {
             "name": "grave 105",
@@ -6188,7 +7057,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.09
+            }
           },
           {
             "name": "grave 107",
@@ -6244,9 +7121,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 53,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 108",
@@ -6337,7 +7223,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 110",
@@ -6393,9 +7287,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a pointed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 54,
+              "lean": -7.2,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 111",
@@ -6456,7 +7360,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 112",
@@ -6512,9 +7424,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a square-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 55,
+              "lean": -10.5,
+              "grime": 0.15
+            }
           },
           {
             "name": "grave 113",
@@ -6605,7 +7527,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.08,
+              "lean": 6.7
+            }
           },
           {
             "name": "grave 115",
@@ -6661,9 +7592,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 56,
+              "grime": 0.12
+            }
           },
           {
             "name": "grave 116",
@@ -6724,7 +7664,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06,
+              "lean": -5.8
+            }
           },
           {
             "name": "grave 117",
@@ -6780,9 +7729,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 57,
+              "lean": 2.7,
+              "grime": 0.17
+            }
           },
           {
             "name": "headstone 69",
@@ -6808,9 +7767,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a pointed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 58,
+              "grime": 0.17
+            }
           },
           {
             "name": "grave 118",
@@ -6871,7 +7839,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1,
+              "lean": -7.8
+            }
           },
           {
             "name": "grave 119",
@@ -6927,9 +7904,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 59,
+              "lean": 10.8,
+              "grime": 0.16
+            }
           },
           {
             "name": "grave 120",
@@ -6990,7 +7977,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06,
+              "lean": 8.5
+            }
           },
           {
             "name": "grave 121",
@@ -7051,7 +8047,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1,
+              "lean": -7.4
+            }
           },
           {
             "name": "grave 122",
@@ -7086,13 +8091,13 @@
           {
             "name": "headstone 71",
             "box": [
-              49.6,
-              58.26,
-              49.82,
-              58.91
+              49.9,
+              58.11,
+              51.9,
+              59.07
             ],
             "storeys": [
-              0.85
+              0.71
             ],
             "wall": "lockport_weathered",
             "roof": {
@@ -7107,9 +8112,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A box tomb over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "box_tomb",
+              "front": "N",
+              "seed": 0
+            }
           },
           {
             "name": "grave 123",
@@ -7230,7 +8241,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1
+            }
           },
           {
             "name": "headstone 72",
@@ -7256,9 +8275,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 60,
+              "lean": -7.0,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 126",
@@ -7319,7 +8348,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.08,
+              "lean": 3.7
+            }
           },
           {
             "name": "grave 127",
@@ -7354,13 +8392,13 @@
           {
             "name": "headstone 73",
             "box": [
-              11.42,
-              62.24,
-              11.64,
-              62.69
+              11.72,
+              61.98,
+              13.72,
+              62.94
             ],
             "storeys": [
-              0.55
+              0.83
             ],
             "wall": "limestone",
             "roof": {
@@ -7375,9 +8413,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A table tomb, a ledger on six legs over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "table_tomb",
+              "front": "N",
+              "seed": 9
+            }
           },
           {
             "name": "grave 128",
@@ -7438,7 +8482,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 129",
@@ -7494,9 +8546,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 61,
+              "lean": 11.2,
+              "grime": 0.14
+            }
           },
           {
             "name": "grave 130",
@@ -7552,9 +8614,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 62,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 131",
@@ -7615,7 +8686,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 132",
@@ -7676,7 +8755,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.09
+            }
           },
           {
             "name": "grave 133",
@@ -7732,9 +8819,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 63,
+              "grime": 0.13
+            }
           },
           {
             "name": "grave 134",
@@ -7825,7 +8921,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.11,
+              "lean": -8.9
+            }
           },
           {
             "name": "grave 136",
@@ -7860,13 +8965,13 @@
           {
             "name": "headstone 77",
             "box": [
-              57.99,
-              63.66,
-              58.21,
-              64.11
+              57.5,
+              63.48,
+              58.3,
+              64.28
             ],
             "storeys": [
-              0.7
+              3.15
             ],
             "wall": "limestone",
             "roof": {
@@ -7881,9 +8986,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2), among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "obelisk",
+              "front": "W",
+              "seed": 6
+            }
           },
           {
             "name": "grave 137",
@@ -7969,9 +9080,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a square-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 64,
+              "lean": 10.0,
+              "grime": 0.07
+            }
           },
           {
             "name": "grave 139",
@@ -8057,9 +9178,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.07,
+              "front": "W",
+              "seed": 65,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 141",
@@ -8094,13 +9224,13 @@
           {
             "name": "headstone 80",
             "box": [
-              9.53,
-              67.81,
-              9.75,
-              68.36
+              9.83,
+              67.61,
+              11.83,
+              68.57
             ],
             "storeys": [
-              0.85
+              0.72
             ],
             "wall": "limestone_pale",
             "roof": {
@@ -8115,9 +9245,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A table tomb, a ledger on six legs over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "table_tomb",
+              "front": "N",
+              "seed": 8
+            }
           },
           {
             "name": "grave 142",
@@ -8242,13 +9378,13 @@
           {
             "name": "headstone 81",
             "box": [
-              8.72,
-              69.47,
-              8.94,
-              69.92
+              9.02,
+              69.22,
+              11.02,
+              70.18
             ],
             "storeys": [
-              0.7
+              0.84
             ],
             "wall": "limestone",
             "roof": {
@@ -8263,9 +9399,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A box tomb over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "box_tomb",
+              "front": "N",
+              "seed": 4
+            }
           },
           {
             "name": "grave 146",
@@ -8300,13 +9442,13 @@
           {
             "name": "headstone 82",
             "box": [
-              11.72,
-              69.44,
-              11.94,
-              69.89
+              12.02,
+              69.18,
+              14.02,
+              70.14
             ],
             "storeys": [
-              1.0
+              0.84
             ],
             "wall": "limestone",
             "roof": {
@@ -8321,9 +9463,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A box tomb over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "box_tomb",
+              "front": "N",
+              "seed": 1
+            }
           },
           {
             "name": "grave 147",
@@ -8409,9 +9557,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 66,
+              "lean": 6.5,
+              "grime": 0.16
+            }
           },
           {
             "name": "grave 149",
@@ -8467,9 +9625,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 67,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 150",
@@ -8525,9 +9692,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 68,
+              "grime": 0.1
+            }
           },
           {
             "name": "grave 151",
@@ -8583,9 +9759,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 69,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 152",
@@ -8646,7 +9831,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.09
+            }
           },
           {
             "name": "grave 153",
@@ -8737,7 +9930,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.12
+            }
           },
           {
             "name": "headstone 87",
@@ -8763,9 +9964,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 70,
+              "grime": 0.14
+            }
           },
           {
             "name": "headstone 88",
@@ -8791,9 +10001,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed. Its grave was emptied when the body was moved."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.06,
+              "front": "W",
+              "seed": 71,
+              "grime": 0.09
+            }
           },
           {
             "name": "grave 155",
@@ -8849,9 +10068,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a pointed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 72,
+              "lean": 1.6,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 156",
@@ -8912,7 +10141,15 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.08
+            }
           },
           {
             "name": "grave 157",
@@ -8968,9 +10205,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a shouldered tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 73,
+              "grime": 0.17
+            }
           },
           {
             "name": "grave 158",
@@ -9026,9 +10272,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a pointed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 74,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 159",
@@ -9084,9 +10339,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a segment-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "segmental",
+              "thick": 0.09,
+              "front": "W",
+              "seed": 75,
+              "grime": 0.15
+            }
           },
           {
             "name": "grave 160",
@@ -9142,9 +10406,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); leaning. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.08,
+              "front": "W",
+              "seed": 76,
+              "lean": 6.3,
+              "grime": 0.16
+            }
           },
           {
             "name": "grave 161",
@@ -9179,13 +10453,13 @@
           {
             "name": "headstone 94",
             "box": [
-              50.78,
-              72.45,
-              51.0,
-              73.1
+              51.08,
+              72.3,
+              53.08,
+              73.26
             ],
             "storeys": [
-              1.0
+              0.85
             ],
             "wall": "limestone",
             "roof": {
@@ -9200,9 +10474,15 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "A box tomb over a grave, one of the engineered grave markers of the period (NPS Preservation Brief 48, pp. 2-3) among the old headstones 'scattered about' (Colbert and Chamberlin, pp. 265-266); which grave has one, its size and its stone are reconstructed.",
+            "marker": {
+              "kind": "box_tomb",
+              "front": "N",
+              "seed": 2
+            }
           },
           {
             "name": "grave 162",
@@ -9258,9 +10538,18 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a round-headed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3). Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 77,
+              "grime": 0.13
+            }
           },
           {
             "name": "grave 163",
@@ -9316,9 +10605,19 @@
             },
             "confidence": "reconstructed",
             "sources": [
-              "colbert_chamberlin_1871_great_conflagration"
+              "colbert_chamberlin_1871_great_conflagration",
+              "nps_preservation_brief_48_grave_markers"
             ],
-            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266); its size and place are reconstructed."
+            "note": "An old headstone, of those 'scattered about' the half-cleared ground (Colbert and Chamberlin, pp. 265-266): a pointed tablet set in the ground, the period's common single-element marker (NPS Preservation Brief 48, pp. 2-3); fallen on the grass. Its shape, size, stone, lean and place are reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "pointed",
+              "thick": 0.1,
+              "front": "W",
+              "seed": 78,
+              "lean": 75.9,
+              "grime": 0.11
+            }
           },
           {
             "name": "grave 164",
@@ -9379,7 +10678,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "shouldered",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.1,
+              "lean": 3.5
+            }
           },
           {
             "name": "grave 165",
@@ -9440,7 +10748,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "round",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06,
+              "lean": 7.2
+            }
           },
           {
             "name": "grave 166",
@@ -9501,7 +10818,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.11,
+              "lean": -5.9
+            }
           },
           {
             "name": "grave 167",
@@ -9562,7 +10888,16 @@
             "sources": [
               "colbert_chamberlin_1871_great_conflagration"
             ],
-            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed."
+            "note": "'At the head of the graves stands usually a cheap pine head-board' (Colbert and Chamberlin, p. 267); its size and place are reconstructed; a sawn pine board with a shaped head, its painted name weathered off (T-4147), its shape reconstructed.",
+            "marker": {
+              "kind": "tablet",
+              "top": "flat",
+              "thick": 0.035,
+              "front": "W",
+              "lettered": false,
+              "grime": 0.06,
+              "lean": -3.0
+            }
           }
         ],
         "fire": {
@@ -9577,9 +10912,10 @@
       },
       "confidence": "reconstructed",
       "sources": [
-        "colbert_chamberlin_1871_great_conflagration"
+        "colbert_chamberlin_1871_great_conflagration",
+        "nps_preservation_brief_48_grave_markers"
       ],
-      "note": "Graves, headstones and pine head-boards as Colbert and Chamberlin describe them (pp. 265-267); their number, rows and places are reconstructed, about two graves in five left where the plots were cleared."
+      "note": "Graves, headstones and pine head-boards as Colbert and Chamberlin describe them (pp. 265-267); their number, rows and places are reconstructed, about two graves in five left where the plots were cleared. T-4147: the headstones are the period's marker shapes (NPS Preservation Brief 48, pp. 2-3): tablets with round, segmental, shouldered, pointed and square heads, some leaning and a few fallen, seven obelisks on stacked bases, six box tombs and five table tombs over their graves, each lettered and weathered; which stone is which is reconstructed."
     },
     "kind": {
       "value": "open_ground",
@@ -9648,6 +10984,23 @@
       "what_it_does_not_supply": [
         "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
         "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "nps_preservation_brief_48_grave_markers",
+      "citation": "Mary F. Striegel, Frances Gale, Jason Church and Debbie Dietrich-Smith, Preservation Brief 48: Preserving Grave Markers in Historic Cemeteries. Washington, D.C.: National Park Service, Technical Preservation Services, 2016.",
+      "url": "https://www.nps.gov/orgs/1739/upload/preservation-brief-48-grave-markers.pdf",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "the kinds of grave marker an American burial ground of the period held: upright tablets set in the ground, obelisks on stacked bases, box tombs and table tombs",
+        "how marble and limestone markers weather: soil splash, biological growth, surface loss",
+        "the size of a common upright marble headstone"
+      ],
+      "what_it_does_not_supply": [
+        "anything about Chicago's City Cemetery: which markers it held, their number, shapes or places",
+        "the dates at which each head shape was in fashion"
       ]
     }
   ],
