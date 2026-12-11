@@ -643,7 +643,9 @@ export function tenderGeometry({ fuel = 'wood' } = {}) {
   B.box(-xo, y0, zb, xo, y1, zb + 0.04, P.livery);                                         // the back
   B.quad([-xo, y1, zb], [xo, y1, zb], [xo + 0.15, y1 + 0.18, zb - 0.05], [-xo - 0.15, y1 + 0.18, zb - 0.05], P.livery);
   { const pts = []; for (let x = -xo + 0.1; x < xo - 0.05; x += 0.15) pts.push([x, y0 + 0.04, zb], [x, y1 - 0.04, zb]); B.rivets(pts, [0, 0, -1], P.livery); }
-  B.box(-xo, y1 - 0.02, zb, xo, y1, zLeg, P.dark);                                         // the tank's top behind the fuel
+  // the tank's top behind the fuel, laid between the walls: laid over them, its edges lay in their tops' plane and
+  // the two flickered along the rims under a chase view (Kevin 2026-12-11)
+  B.box(-xo + 0.04, y1 - 0.02, zb + 0.04, xo - 0.04, y1, zLeg - 0.04, P.dark);
   B.box(-0.66, y0 + 0.3, zLeg - 0.04, 0.66, y1, zLeg, P.livery);                          // the fuel space's back wall
   B.box(-0.62, y0 + 0.25, zLeg, 0.62, y0 + 0.3, zf, P.iron);                              // its floor
   B.box(-xo, y0, zf - 0.04, -0.62, y1, zf, P.livery); B.box(0.62, y0, zf - 0.04, xo, y1, zf, P.livery);   // the legs' front ends
