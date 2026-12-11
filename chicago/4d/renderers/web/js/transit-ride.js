@@ -24,7 +24,8 @@
  * behind and above, from overhead. Each boarding starts on the seat; getting off, the visitor
  * looks level again.
  *
- * A source is { boardable(e, n, r) → cars, seat(id) → { e, n, y, heading, speed, end, body } | null }
+ * A source is { boardable(e, n, r) → cars, seat(id) → { e, n, y, heading, travel, speed, end, body } | null }
+ * (`travel`: the way it goes, when that is not the way it faces, or null standing)
  * (body: { e, n, y, length }, the car's middle, the height it runs at and its length, for the
  * views from behind and above): trains-1871.js and horse-railway-1871.js answer for theirs.
  * Nothing here knows THREE.
@@ -73,11 +74,12 @@ export function flankOf(car, e, n) {
  * @param {(key: string) => string} [o.t]                     the UI's words
  * @param {(e: number, n: number) => number} [o.groundAt]     the ground's height there (the views keep above it)
  * @param {() => boolean} [o.reducedMotion]                   a change of view is not glided (Settings › Look › Motion when not given)
+ * @param {() => number} [o.now]                             the clock in seconds (a test's; performance.now when not given)
  */
 export function createTransitRide({ sources, say = () => {}, standable = () => true, onBoard = () => {}, t = (k) => k,
-  groundAt = () => NaN, reducedMotion } = {}) {
+  groundAt = () => NaN, reducedMotion, now } = {}) {
   const list = () => (typeof sources === 'function' ? sources() : sources).filter(Boolean);
-  const cam = createDriveView(reducedMotion ? { reducedMotion, land: true } : { land: true });
+  const cam = createDriveView({ land: true, ...(reducedMotion ? { reducedMotion } : {}), ...(now ? { now } : {}) });
   let riding = null;     // { source, id, name, word, lastHeading, last }
   let landing = null;    // where to set the walker down, the frame after
   let target = null;     // the car Board would take now: { source, car }
@@ -110,7 +112,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
   function start() {
     if (!target) return false;
     const { source, car } = target;
-    riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null };
+    riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null, travel: null };
     thing.state = 'on'; thing.name = car.name;
     say(`Aboard the ${car.name}`);
     onBoard(true, riding);
@@ -206,8 +208,14 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       // bridge that is the river (Kevin, 2026-12-11).
       const g = Number.isFinite(body.y) ? body.y : groundAt(body.e, body.n);
       const street = riding.kind === 'horsecar' || riding.kind === 'omnibus';
+      // Kevin, 2026-12-11, on a State Street car going back the way it came: "Behind" stood before the
+      // team, looking back at the horse. The views from behind and above follow the way the car GOES
+      // (`travel`), which on a double-ended car or a train backing is not the way it faces; standing,
+      // the last way it went.
+      if (Number.isFinite(seat.travel)) riding.travel = seat.travel;
+      const way = Number.isFinite(riding.travel) ? riding.travel : seat.heading;
       const placed = cam.place({ e: seat.e, n: seat.n, y: seat.y + (WALK?.eyeHeight ?? 1.6) * (seat.seated ? 0.75 : 1) },
-        { e: body.e, n: body.n, y: Number.isFinite(g) ? g : seat.y, bearing: seat.heading, length: body.length,
+        { e: body.e, n: body.n, y: Number.isFinite(g) ? g : seat.y, bearing: way, length: body.length,
           upMax: street ? STREET_CHASE_UP_M : Infinity },
         { floor: groundAt, pitch: s.pitch });
       s.e = placed.e; s.n = placed.n; s.eyeY = placed.y;

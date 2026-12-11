@@ -1840,7 +1840,11 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const yaw = bus_ ? p.yaw : p.bodyYaw;
         const de = Math.sin(yaw), dn = -Math.cos(yaw);
         const heading = ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
-        return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_, platform: bus_ ? null : sigma,
+        // Kevin, 2026-12-11 ("since it goes back and forth there is no way to get the actual behind
+        // view"): the way the car goes, which on a double-ended car is its body's way only on the out
+        // leg; at a line end it turns with the team (the view from behind swings round after it)
+        const travel = ((Math.atan2(Math.sin(p.yaw), -Math.cos(p.yaw)) * 180 / Math.PI) + 360) % 360;
+        return { e: at.x, n: -at.z, y: at.y, heading, travel, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_, platform: bus_ ? null : sigma,
           // T-4118: the car's middle and length, for the views from behind and above (transit-ride.js);
           // Kevin, 2026-12-11 (the Clark Street bridge in the view from behind): and the height its
           // wheels run at, the bridge deck or the street, so that view looks at the car and not at

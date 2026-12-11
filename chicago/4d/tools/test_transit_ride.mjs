@@ -151,6 +151,33 @@ check('over a bridge the view from behind hangs from the deck the car runs on, n
   }
 });
 
+check('on a double-ended car the view from behind follows the way it goes, and swings round after the team at a line end', () => {
+  // Kevin, 2026-12-11, State Street car: "since it goes back and forth there is no way to get the actual
+  // behind view, so you should be able to know which way the car is going". The body faces north all day;
+  // on its back leg it runs south, and "Behind" stood before the team looking back at the horse.
+  let t = 0;
+  const now = () => t;
+  const line = fakeLine({ kind: 'horsecar', speed: 2.35 });
+  let way = 180;   // going south, the body still facing north (heading 0)
+  line.step = (dt) => { line.car.n += (way === 180 ? -1 : 1) * line.car.speed * dt; };
+  const seat0 = line.seat;
+  line.seat = (id) => { const s = seat0(id); return s && { ...s, heading: 0, travel: way, body: { e: line.car.e, n: line.car.n, y: 0, length: 6.88 } }; };
+  const ride = createTransitRide({ sources: [line], reducedMotion: () => true, groundAt: () => 0, now });
+  const interactions = createInteractions(); interactions.add(ride.thing);
+  const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+  ride.aim(2.5, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+  ride.hold(walker, W); ride.cycleView();
+  for (let k = 0; k < 20; k++) { t += 0.1; line.step(0.1); ride.hold(walker, W); }
+  assert.ok(walker.state.n > line.car.n + 8, `behind the way it goes (north of a car going south): eye n ${walker.state.n.toFixed(1)}, car n ${line.car.n.toFixed(1)}`);
+  // the line's end: the team goes round, the car sets off north
+  way = 0;
+  const seen = [];
+  for (let k = 0; k < 60; k++) { t += 0.05; line.step(0.05); ride.hold(walker, W); seen.push({ dn: walker.state.n - line.car.n, de: walker.state.e - line.car.e }); }
+  assert.ok(seen[0].dn > 6, `the first frame after the turn still stands behind where it was going (no jump): ${seen[0].dn.toFixed(1)}`);
+  assert.ok(seen.some((d) => Math.abs(d.dn) < 4 && Math.abs(d.de) > 6), 'it swings round beside the car rather than jumping through it');
+  assert.ok(seen.at(-1).dn < -8, `and ends behind the car going north: ${seen.at(-1).dn.toFixed(1)}`);
+});
+
 check('a train faster than a crawl is not boarded, nor left; a horse car or an omnibus is, at its pace', () => {
   const fast = fakeLine({ kind: 'train', speed: BOARD_MAX_M_S + 4 });
   const ride = createTransitRide({ sources: [fast] });

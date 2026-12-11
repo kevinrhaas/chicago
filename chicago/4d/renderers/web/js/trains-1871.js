@@ -1127,7 +1127,9 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       const fe = Math.sin(p.yaw), fn = -Math.cos(p.yaw), re = -fn, rn = fe;
       const floor = engine ? 1.55 : 1.3;
       const heading = ((Math.atan2(fe, fn) * 180 / Math.PI) + 360) % 360;
-      const out = { e: p.e + fe * z + re * xOff, n: p.n + fn * z + rn * xOff, y: p.y + floor, heading, speed: x.speed ?? 0,
+      // the way it goes (backing: the other way from the way it faces), or null standing
+      const travel = x.motion ? (heading + (x.motion < 0 ? 180 : 0)) % 360 : null;
+      const out = { e: p.e + fe * z + re * xOff, n: p.n + fn * z + rn * xOff, y: p.y + floor, heading, travel, speed: x.speed ?? 0,
         halfWidth: (stock[car.kind]?.width_m ?? 3) / 2, seated: false, end: false, body: { e: p.e, n: p.n, y: p.y, length: car.length } };
       // an outgoing train past the city's drawn track (it runs on out of sight past the terrain's edge)
       if (!x.local && x.dir === 'out' && x.head > x.way.length - 25) out.end = true;
