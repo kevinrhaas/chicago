@@ -40,7 +40,7 @@ const wrap = (b) => ((b % 360) + 360) % 360;
 
 /** The pace of the way: walking (m/s), climbing (m/s up or down), its shortest and longest (s),
  *  the stride's bob (m) and length (m), and how far down the eye looks at a step (deg). */
-export const WAY = Object.freeze({ walk_m_s: 1.35, climb_m_s: 0.62, min_s: 0.8, max_s: 4.2, bob_m: 0.025, stride_m: 0.75, look_down_deg: 13 });
+export const WAY = Object.freeze({ walk_m_s: 1.35, climb_m_s: 0.62, min_s: 0.8, max_s: 4.2, bob_m: 0.025, stride_m: 0.75, look_down_deg: 13, turn_deg_s: 160 });
 /** One tread of a step or a ladder (m): a rise higher than this takes another. */
 export const TREAD_M = 0.42;
 
@@ -154,7 +154,9 @@ export function createBoardWay({ now = () => (globalThis.performance?.now?.() ??
       const last = w.nodes.at(-1);
       const endB = Number.isFinite(last?.bearing) ? last.bearing : endBearing;
       if (Number.isFinite(endB)) w.bearings[w.bearings.length - 1] = rel(endB);
-      w.costs = pts.slice(1).map((b, i) => Math.max(1e-3, cost(pts[i], b)));
+      // A leg takes as long as its walk or its turn, whichever is longer: getting down, the visitor
+      // turns round to face the vehicle at the last step, never in a frame.
+      w.costs = pts.slice(1).map((b, i) => Math.max(1e-3, cost(pts[i], b), Math.abs(turn(w.bearings[i], w.bearings[i + 1])) / (pace.turn_deg_s || WAY.turn_deg_s)));
       const total = w.costs.reduce((a, b) => a + b, 0);
       w.total = total;
       w.seconds = clamp(total, pace.min_s, pace.max_s);
