@@ -602,6 +602,29 @@ def storey_z(block):
     return z
 
 
+def inner_wall(m: Mesh, fr: Frame, L, span, za, zb, ops, inner, conf, trim):
+    """T-4157: the inside of a hollow block's face (a train shed you walk into), `thick`
+    in from the outside, seen from within: the same openings cut through it, an open
+    archway's reveal carried right through the wall, a door or window filled from inside
+    where its outside fill stands."""
+    th = inner.get("thick", 0.45)
+    o2 = fr.p(L, 0.0, -th)
+    fi = Frame((o2[0], o2[1]), (-fr.t[0], -fr.t[1]), (-fr.n[0], -fr.n[1]))
+    mat = WALL_MAT.get(inner.get("wall", "boards"), inner.get("wall", "boards"))
+    mirrored = []
+    for o in ops:
+        q = dict(o, s=L - o["s"], reveal=mat)
+        if o["kind"].startswith("open_"):
+            o["depth"] = th   # the outside reveal runs through to this face
+        else:
+            q["depth"] = max(0.02, th - o.get("depth", 0.30))
+        mirrored.append(q)
+    wall(m, fi, L - span[1], L - span[0], za, zb, mirrored, mat, conf)
+    for q in mirrored:
+        if not q["kind"].startswith("open_"):
+            opening_fill(m, fi, q, conf, trim)
+
+
 def block_faces(m: Mesh, block, conf):
     """Walls, openings, belts, quoins of one block. Returns its wall head z."""
     zs_block = storey_z(block)
@@ -628,6 +651,7 @@ def block_faces(m: Mesh, block, conf):
         specs = (f.get("storeys") or []) if isinstance(f, dict) else []
         skip = {tuple(x) for x in (f.get("skip") or [])} if isinstance(f, dict) else set()
         over = (f.get("override") or []) if isinstance(f, dict) else []
+        ground_open = []
         for k in range(len(zs) - 1):
             za, zb = zs[k], zs[k + 1]
             ops = []
@@ -648,8 +672,13 @@ def block_faces(m: Mesh, block, conf):
                 o["reveal"] = mat
                 ops.append(o)
             rustic = k < rustic_n
+            if k == 0:
+                ground_open = [o for o in ops if o["kind"].startswith("open_") and o["zs"] <= za + 1e-6]
             wall(m, fr, span[0], span[1], za, zb, ops, mat, conf,
                  course=(0.5 if rustic else course), rustic=rustic)
+            inner = block.get("inner")
+            if inner and fk in inner.get("faces", ()):
+                inner_wall(m, fr, L, span, za, zb, ops, inner, conf, trim)
             for o in ops:
                 opening_fill(m, fr, o, conf, trim)
                 if o["kind"] == "store":   # the iron colonettes either side of a shop front
@@ -688,8 +717,15 @@ def block_faces(m: Mesh, block, conf):
             z = zs[k]
             fr.fbox(m, trim, e0, e1, z - 0.12, z + 0.12, -0.02, 0.07, conf)
         if block.get("water_table"):
-            fr.fbox(m, trim, -0.05 if span[0] <= 0.0 else span[0], L + 0.05 if span[1] >= L else span[1],
-                    zs[0], zs[0] + block["water_table"], -0.02, 0.06, conf, skip=("bottom",))
+            # T-4157: broken where an open archway comes down to the ground (the track runs through)
+            w0, w1 = -0.05 if span[0] <= 0.0 else span[0], L + 0.05 if span[1] >= L else span[1]
+            for o in sorted(ground_open, key=lambda o: o["s"]):
+                a = o["s"] - o["w"] / 2
+                if a > w0:
+                    fr.fbox(m, trim, w0, a, zs[0], zs[0] + block["water_table"], -0.02, 0.06, conf, skip=("bottom",))
+                w0 = o["s"] + o["w"] / 2
+            if w1 > w0:
+                fr.fbox(m, trim, w0, w1, zs[0], zs[0] + block["water_table"], -0.02, 0.06, conf, skip=("bottom",))
         # quoins at a face's two ends, long and short in turn
         if block.get("quoins"):
             q0 = zs[min(rustic_n, len(zs) - 1)]

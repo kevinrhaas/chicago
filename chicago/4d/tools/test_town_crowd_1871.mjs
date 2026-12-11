@@ -197,5 +197,82 @@ for (const tier of ['full', 'balanced', 'light']) {
   setHumanKeepOff(null);
 }
 
+// ── T-4157: the passengers on the depots' platforms (depot-crowd-1871.js) ──────────────────
+{
+  const dc = await import(new URL('../renderers/web/js/depot-crowd-1871.js', import.meta.url).href);
+  const { createDepotCrowd, wayIn, IN_CAR_M, LAST_CALL_S, ENDS_M } = dc;
+  const stations = Array.isArray(trains.stations) ? trains.stations : Object.values(trains.stations);
+  const toWay = (w, e, n) => {
+    const pts = trains.ways[w].pts;
+    let best = Infinity;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+      const u = Math.max(0, Math.min(1, ((e - ax) * dx + (n - ay) * dy) / L2));
+      best = Math.min(best, Math.hypot(e - ax - u * dx, n - ay - u * dy));
+    }
+    return best;
+  };
+  // a building past every platform's door (the depot's head), to see the way in is found and used
+  const heads = [];
+  for (const st of stations) for (const pf of st.platforms ?? []) {
+    const [a, b] = [pf.pts[0], pf.pts[1]], L = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    heads.push({ door: pf.door, ue: (a[0] - b[0]) / L, un: (a[1] - b[1]) / L });
+  }
+  const inHead = (e, n) => heads.some((h) => { const de = e - h.door[0], dn = n - h.door[1], along = de * h.ue + dn * h.un;
+    return along > 6 && along < 30 && Math.abs(de * h.un - dn * h.ue) < 4; });
+  let platforms = 0;
+  for (const st of stations) for (const pf of st.platforms ?? []) {
+    platforms++;
+    const w = wayIn(pf, inHead);
+    ok(w.housed && inHead(...w.at), `${st.id} ${pf.way}: the way in ends inside the depot's building`);
+    ok(pf.pts.length > 1 && Math.hypot(pf.pts[0][0] - pf.pts.at(-1)[0], pf.pts[0][1] - pf.pts.at(-1)[1]) >= 40, `${st.id} ${pf.way}: a platform 40 m or more long`);
+  }
+  ok(platforms >= 9, `every depot has its platforms (${platforms})`);
+  {
+    // a shed's thin end wall (a band 0.6 m deep past the door): go in at the wall itself
+    const pf = stations.flatMap((st) => st.platforms ?? [])[0];
+    const [a, b] = [pf.pts[0], pf.pts[1]], L = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const ue = (a[0] - b[0]) / L, un = (a[1] - b[1]) / L;
+    const thin = (e, n) => { const along = (e - pf.door[0]) * ue + (n - pf.door[1]) * un; return along > 7 && along < 7.6; };
+    const w = wayIn(pf, thin);
+    ok(w.housed && thin(...w.at), 'a thin end wall: the way in ends in the wall');
+    ok(wayIn(pf, () => null) === null, 'the plan not read yet: no way in, asked again later');
+  }
+  // a train made up at each platform, its coaches' steps every 9 m down it
+  const standing = (dir, secs) => stations.flatMap((st) => (st.platforms ?? []).map((pf) => ({ id: `${st.id}-${pf.way}-${dir}`, road: 'ic', dir, kind: 'express',
+    station: st.id, secs, platform: pf, steps: pf.pts.slice(2, -1).filter((_, i) => i % 2 === 0) })));
+  let list = [];
+  const fake = { atPlatforms: () => list };
+  const crowd = (o = {}) => createDepotCrowd({ trains: () => fake, people: inside.people, hour: () => 16, inside: inHead, ...o });
+  list = standing('out', 900);
+  const gc = stations.find((s) => s.id === 'great_central').platforms[0].door;
+  const v = { e: gc[0], n: gc[1] };
+  const out = crowd().outdoors(v, 600, 400);
+  ok(out.length >= 20, `passengers going aboard at the Great Central (${out.length})`);
+  let bad = 0, onTrack = 0;
+  for (const o of out) {
+    if (o.kind === 'stroll') { ok(inHead(...o.path[0]) && inHead(...o.path.at(-1)), 'a stroller comes out of the depot and goes back in'); continue; }
+    const way = o.path.length && stations.flatMap((s) => s.platforms).find((pf) => `${o.person}`.includes(pf.way)).way;
+    if (!inHead(...o.path[0])) bad++;
+    if (Math.abs(toWay(way, ...o.path.at(-1)) - IN_CAR_M) > 0.3) bad++;
+    for (const p of o.path.slice(1, -1)) if (toWay(way, ...p) < 2.4) onTrack++;
+    if (!(o.ends_m === ENDS_M && o.minute === 960 && o.far === true)) bad++;
+  }
+  ok(bad === 0, `each boarder comes out of the depot and is gone up into a coach, on the quarter hour (${bad} not)`);
+  ok(onTrack === 0, `nobody walks the track to the car (${onTrack} points)`);
+  list = standing('in', null);
+  const off = crowd().outdoors(v, 600, 400);
+  ok(off.length >= 20 && off.every((o) => inHead(...o.path.at(-1)) && Math.abs(toWay(stations.flatMap((s) => s.platforms).find((pf) => o.person.includes(pf.way)).way, ...o.path[0]) - IN_CAR_M) < 0.3),
+    `passengers off a train come down from a coach and go into the depot (${off.length})`);
+  const light = crowd({ tier: () => 'light' }).outdoors(v, 600, 400);
+  ok(light.length > 0 && light.length < off.length, `fewer at the lighter detail, never none (${light.length} of ${off.length})`);
+  list = standing('out', LAST_CALL_S - 1);
+  ok(crowd().outdoors(v, 600, 400).length === 0, 'nobody sets out to board a train about to leave');
+  list = standing('out', 900);
+  ok(crowd({ off: () => true }).outdoors(v, 600, 400).length === 0, 'none while the street is another layer\'s (the fire, the days after it)');
+  ok(JSON.stringify(crowd().outdoors(v, 600, 400)) === JSON.stringify(out), 'the same people at the same train');
+  report.push(`depots: ${platforms} platforms, ${out.length} boarding at the Great Central, ${off.length} off, ${light.length} at light`);
+}
+
 for (const line of report) console.log(`  ${line}`);
 console.log(`test_town_crowd_1871: ${checks} checks ok`);

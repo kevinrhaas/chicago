@@ -26,6 +26,7 @@ import '../strings/guide-me.js';
 export const GRADES = Object.freeze(['attested', 'inferred', 'reconstructed']);
 const GRADE_LABEL = Object.freeze({ attested: 'Attested', inferred: 'Inferred', reconstructed: 'Reconstructed' });
 const LEGEND_KEY = 'chicago4d.map.legend';
+const LINES_KEY = 'chicago4d.map.lines';   // T-4157: the lines' key under the map, shown unless put away
 const FOUND_KEY = 'chicago4d.map.found';
 /** T-3673: a found place's mark: a deep teal edge on a pale halo, apart from the grade colours. */
 const FOUND_EDGE = '#0b6e79';
@@ -171,6 +172,30 @@ export function mount(el, ctx = {}) {
       last = null; paint();
     } });
   bar.append(foundRow.el);
+  // T-4157 (the owner, 2026-12-11: the railways on the map "with a key like the horse car lines"): the
+  // lines' key, listed under the map where it covers none of it (the map's corner was too small for it).
+  const linesBtn = make('button', 'nav-map-toggle nav-map-lines-toggle', 'Lines key');
+  linesBtn.type = 'button';
+  const linesKey = make('ul', 'nav-map-legend nav-map-lines');
+  bar.append(linesBtn, linesKey);
+  let linesOn = true, linesSig = '';
+  try { linesOn = win.localStorage?.getItem(LINES_KEY) !== '0'; } catch { /* a convenience */ }
+  function paintLines() {
+    const rows = nav()?.transitKey ?? [];
+    linesBtn.hidden = !rows.length;
+    linesBtn.setAttribute('aria-pressed', String(linesOn));
+    linesKey.hidden = !linesOn || !rows.length;
+    const sig = rows.map((r) => `${r.label}|${r.colour}|${r.dash ?? ''}|${r.stop ? r.shape ?? 'ring' : ''}`).join(';');
+    if (sig === linesSig) return;
+    linesSig = sig;
+    linesKey.replaceChildren(...rows.map((r) => {
+      const li = make('li', `nav-map-swatch nav-map-line${r.dash ? ' is-dash' : ''}${r.stop ? ` is-stop is-${r.shape ?? 'ring'}` : ''}`);
+      const sw = make('i');
+      sw.style.background = r.colour;
+      li.append(sw, make('span', null, r.label));
+      return li;
+    }));
+  }
   let foundSeen = 0;
   const offFound = metFound.subscribe(() => { found = metFound.year(year).found; foundSeen++; foundRow.paint(); });
 
@@ -271,7 +296,8 @@ export function mount(el, ctx = {}) {
     view = zoom === 'near' ? nearView(field, p, fit.w, fit.h, fit.k) : { eMin: field.eMin, eMax: field.eMax, nMin: field.nMin, nMax: field.nMax };
     const dpr = canvas.width / fit.w;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    navigation.drawView(g, view, fit.w, fit.h);
+    navigation.drawView(g, view, fit.w, fit.h, { key: false });
+    paintLines();
     const ring = (r) => { g.beginPath(); r.forEach(([e, n], i) => { const [x, y] = toPx(e, n); if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); }); g.closePath(); };
     if (legendOn) {
       const colours = Object.fromEntries(GRADES.map((gr) => [gr, token(`--grade-${gr}`, { attested: '#d4ae38', inferred: '#c9d0d8', reconstructed: '#a86a3a' }[gr])]));
@@ -356,6 +382,11 @@ export function mount(el, ctx = {}) {
     // The way is drawn here and on the round map; on a phone the device steps down to show it.
     if (ok !== false && ['half', 'full'].includes(ctx.navigator?.detent)) ctx.navigator?.dock?.();
     last = null; paint();
+  });
+  linesBtn.addEventListener('click', () => {
+    linesOn = !linesOn;
+    try { win.localStorage?.setItem(LINES_KEY, linesOn ? '1' : '0'); } catch { /* a convenience */ }
+    paintLines();
   });
   legendBtn.addEventListener('click', () => {
     legendOn = !legendOn;

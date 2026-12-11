@@ -143,6 +143,7 @@ import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createTownCrowd } from './town-crowd-1871.js';
+import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import * as humanTasks from './human-tasks.js';
@@ -5157,6 +5158,16 @@ async function boot() {
         },
       });
       api.townCrowd = { get stats() { return townCrowd?.stats ?? null; } };
+      // T-4157 (the owner, 2026-12-11: trains "should be coming in and out of that station regularly"):
+      // the passengers on the depots' platforms, going aboard a train made up to leave and coming off
+      // one in, out of and into the depot's building (depot-crowd-1871.js). Off with the town's crowd.
+      const depotCrowd = createDepotCrowd({ trains: () => api.trains1871 ?? null, people: inside?.people ?? [], hour: sunHour,
+        tier: () => api.crowd?.tier ?? detailLevel,
+        off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
+        // the walk planner's own answer, so a shed you may walk into (a footprint passage) is not "inside"
+        inside: (e, n) => (api.router?.built ? api.router.blockedAt(e, n) : null) });
+      api.crowd.addSource({ outdoors: (v, within, limit) => depotCrowd.outdoors(v, within, limit) });
+      api.depotCrowd = depotCrowd;
       // T-3887: and the night's crowd through the river tunnels, under the river.
       if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
     }
@@ -5388,6 +5399,12 @@ async function boot() {
     })).then((trains) => {
       if (!trains) return null;
       api.trains1871 = trains; scene3d.add(trains.group);
+      // T-4157 (the owner, 2026-12-11: "we should add that to the map also the main lines"): the steam
+      // roads' lines, depots and key on the minimap and the Map, and the trains on them where they are.
+      try {
+        navigation.setTransit?.(trains.railMap(), 'rail');
+        navigation.setMovers?.(() => trains.onMap().map((t) => ({ e: t.e, n: t.n, heading: t.heading, colour: t.colour, label: t.words })));
+      } catch (error) { problems.push(`rail map: ${error.message}`); }
       // T-4141 (the owner's walkthrough, 2026-12-11: "the moving freight car passes through him"):
       // the people keep off a train going by, the whole figures (humans.js keepOff) and the
       // crowd's bodies (crowd.js solid): about to step into it, they wait for it to pass.
