@@ -60,6 +60,19 @@ export function interiorsWanted(search = globalThis.location?.search ?? '') {
   try { return new URLSearchParams(search).get('interiors') === '1'; } catch { return false; }
 }
 
+/**
+ * The building record the planner reads, from a context town's placed row (city-context.js
+ * footprintsNear). T-4075: the published town packs its rows as columns, so a row's `row`
+ * ('attached', 'end', 'detached') is read through the town's own reader (city-context.js
+ * rowValue); without it a packed row lost it and an attached building was planned detached,
+ * windows in its party walls.
+ */
+export function recordOfRow(r, rowValue = null) {
+  const row = rowValue ? rowValue(r.row, 'row', undefined) : r.row && !Array.isArray(r.row) ? r.row.row : undefined;
+  return { id: r.id, kit: r.t?.id, e: r.e, n: r.n, width_m: r.w, depth_m: r.d, eave_m: r.h,
+    bearing_deg: r.bearing, base_m: r.base, row: row ?? undefined };
+}
+
 /** How often the town round the visitor is read for a door to prepare (seconds), and how far they move between reads. */
 export const SCAN_S = 0.25;
 export const SCAN_M = 2;
@@ -183,8 +196,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const maskMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, name: 'interior_door_mask' });
 
   const visitor = () => walker.state;
-  const recordOf = (r) => ({ id: r.id, kit: r.t?.id, e: r.e, n: r.n, width_m: r.w, depth_m: r.d, eave_m: r.h,
-    bearing_deg: r.bearing, base_m: r.base, row: r.row && !Array.isArray(r.row) ? r.row.row : undefined });
+  const recordOf = (r) => recordOfRow(r, city()?.rowValue);
   /** A context row's front door, roughly: the middle of its front wall, half a metre out. */
   const frontOf = (r) => D.toWorld(D.contextFrame(recordOf(r)), 0, -r.d / 2 - 0.5);
 

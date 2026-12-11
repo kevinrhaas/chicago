@@ -407,3 +407,24 @@ test('the worker prepares what the main thread does, and a failed worker falls b
   const L = here.bake.layers.find((q) => q.key === d.key);
   assert.equal(L.kind[cellOf(here.bake, ...d.out)], 1);
 });
+
+test('a packed town row keeps its row, so an attached building is planned attached (T-4075)', async () => {
+  const { recordOfRow } = await import('../renderers/web/js/interior-entry.js');
+  const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', `file://${ROOT}`), 'utf8'));
+  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0108_006_n_r03');
+  assert.equal(b.row, 'attached');
+  const fields = ['id', 'e', 'n', 'row', 'kit'], columns = Object.fromEntries(fields.map((k, i) => [k, i]));
+  const packed = fields.map((k) => b[k]);
+  const rowValue = (row, key, fallback = null) => (Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback));
+  const placed = { id: b.id, row: packed, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, base: b.base_m, bearing: b.bearing_deg };
+  assert.equal(recordOfRow(placed, rowValue).row, 'attached', 'read through the town\'s reader');
+  assert.equal(recordOfRow(placed).row, undefined, 'without it a packed row has nothing to read');
+  assert.equal(recordOfRow({ ...placed, row: b }).row, 'attached', 'an unpacked row is read as it was');
+  const lib = JSON.parse(fs.readFileSync(new URL('interiors/library/rooms-1871.json', `file://${ROOT}`), 'utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('data/context/1871/kit.json', `file://${ROOT}`), 'utf8'));
+  const { generatePlan } = await import('../interiors/lib/generate.mjs');
+  const t = kit.templates.find((x) => x.id === b.kit);
+  const page = generatePlan(recordOfRow(placed, rowValue), t, lib).plan, sheet = generatePlan(b, t, lib).plan;
+  assert.equal(page.attached, true);
+  assert.equal(JSON.stringify(page.portals), JSON.stringify(sheet.portals), 'the page plans the slice as the critic sheet does');
+});

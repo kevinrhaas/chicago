@@ -195,7 +195,12 @@ async function run(o) {
               { e: at.door.at[0] + u[0] * 1.5, n: at.door.at[1] + u[1] * 1.5, yaw });
             await STEP(page, 2);
             const acted = await page.evaluate((id) => window.__chicago4d.interactions.act(id, 'open'), at.door.id);
+            runRec.door_act = acted;
+            // The page is held (setAnimationHold) so the frames are read still, and a held page hands
+            // its interactions no time (main.js tick: frameDt 0); the swing is given its time here,
+            // a tenth of a second a frame, as the visitor's own frames would.
             for (let i = 0; i < 120; i++) {
+              await page.evaluate(() => window.__chicago4d.interactions.update(0.1));
               await STEP(page, 1);
               const st = await page.evaluate((id) => { const t = window.__chicago4d.interactions.get(id); return { state: t.state, running: !!t.running }; }, at.door.id);
               runRec.door_state = st.state;
