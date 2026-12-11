@@ -23,8 +23,8 @@
 // surface lit, tone-mapped once, not a second layer added after the tone mapper.
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4072-probe-grid-2';
-const SUN_KEY = 't4072-probe-grid-sun-2';
+export const LIT_KEY = 't4072-probe-grid-3';
+const SUN_KEY = 't4072-probe-grid-sun-3';
 
 const PARS = /* glsl */ `
 #undef RE_Direct
@@ -39,6 +39,8 @@ uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
 #define IP_REFL_MAX 1.5
+#define IP_CORNER_K 0.38
+#define IP_CORNER_M 0.55
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
@@ -73,6 +75,20 @@ vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 		+ c7 * 0.858086 * x * z + c8 * 0.429043 * ( x * x - y * y );
 	return max( e, vec3( 0.0 ) );
 }
+// T-4075: the dark in a room's corners and along its edges, which the probe grid (a probe a metre)
+// cannot hold: the two nearest of the room box's faces, each counting within IP_CORNER_M of it, so
+// a wall darkens toward the ceiling, the floor and the next wall, and a floor toward its walls
+float ipCorner( vec3 p, float room ) {
+	if ( room < -0.5 ) return 1.0;
+	float F = uIPFace;
+	float row = floor( room + 0.5 ) * F;
+	vec3 bmin = texelFetch( uIPRefl, ivec2( int( 6.0 * F ), int( row ) ), 0 ).xyz;
+	vec3 bmax = texelFetch( uIPRefl, ivec2( int( 6.0 * F ) + 1, int( row ) ), 0 ).xyz;
+	vec3 d = max( min( p - bmin, bmax - p ), vec3( 0.0 ) );
+	float a = min( d.x, min( d.y, d.z ) ), c = max( d.x, max( d.y, d.z ) ), b = d.x + d.y + d.z - a - c;
+	float near = ( 1.0 - smoothstep( 0.0, IP_CORNER_M, a ) ) * ( 1.0 - smoothstep( 0.0, IP_CORNER_M, b ) );
+	return 1.0 - IP_CORNER_K * near * ( 0.75 + 0.25 * ( 1.0 - smoothstep( 0.0, IP_CORNER_M, c ) ) );
+}
 // the room's reflection probe: the reflected ray carried to the room's box, read off its face
 vec3 ipReflect( vec3 p, vec3 r, float room, vec3 fallback ) {
 	if ( room < -0.5 ) return fallback;
@@ -103,6 +119,7 @@ const MAPS = /* glsl */ `
 	vec3 ipNg = normalize( mat3( uIPWorldToPlan ) * ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	float ipRoom;
 	irradiance = ipIrradiance( ipP, ipN, ipNg, ipRoom ) + uIPFire;
+	irradiance *= ipCorner( ipP, ipRoom );
 	material.diffuseColor *= 1.0 - 0.88 * uIPChar;
 	#ifdef IP_SUN
 		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );

@@ -1385,6 +1385,10 @@ Every doorway, archway, sliding-door opening and street or hoist door has a casi
 room's side (`assemble.mjs casing`, sizes in `CASING`): legs and a head 10 cm wide standing
 28 mm out, prouder than the skirting so the two never share a face, cut where the wall ends or
 the ceiling comes down; grained wood where the walls are finished, plain boards otherwise.
+The probe grid (a probe a metre) cannot hold the dark in a room's corners, so `lit.mjs ipCorner`
+takes it from the room's box, the reflection probe's: within `IP_CORNER_M` (0.55 m) of two of
+its faces the probes' light falls by up to `IP_CORNER_K` (38%), a little more in a three-face
+corner. The sun's patches are added after it, undimmed.
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
