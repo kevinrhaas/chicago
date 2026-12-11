@@ -123,8 +123,8 @@ export function furnishPlan(plan, opts) {
       const r = byId.get(id);
       if (!r) continue;
       const li = layerIx.get(keyOf(r)), n = inward(r, ...edgeOf(r, p.edge) ?? [a, b]);
-      const D = hoist ? hoistClear : doorClear;
-      mark(keep[li], rectCells(bake, [mid[0] + n[0] * D / 2, mid[1] + n[1] * D / 2], u, len + 0.3, D));
+      const { depth: D, width: W } = doorKeep(p, len, rules, hoist ? hoistClear : doorClear);
+      mark(keep[li], rectCells(bake, [mid[0] + n[0] * D / 2, mid[1] + n[1] * D / 2], u, W, D));
     }
   }
   const fClear = rules.flight_clear_m ?? 1.0, fSide = rules.flight_side_m ?? 0.3;
@@ -584,6 +584,19 @@ export function holdFurniture(bake, plan) {
     }
   }
   return { ...bake, layers };
+}
+
+/**
+ * T-4075: the floor kept clear inside a door, { depth, width }. A street door keeps an aisle
+ * (Kevin, 2026-12-11: a bench stood across the shop door): STREET_DOOR_KEEP deep and wider than
+ * the door by its `extra_m`; any other walked door `clear` deep and 0.3 m wider.
+ */
+export const STREET_DOOR_KEEP = { depth_m: 2.4, extra_m: 0.8 };
+export function doorKeep(p, len, rules = {}, clear = rules.door_clear_m ?? 1.0) {
+  if (p.kind === 'street_door') {
+    return { depth: rules.street_door_clear_m ?? STREET_DOOR_KEEP.depth_m, width: len + (rules.street_door_extra_m ?? STREET_DOOR_KEEP.extra_m) };
+  }
+  return { depth: clear, width: len + 0.3 };
 }
 
 /** The cells a slot's footprint covers in a bake (for tests and the door transition). */

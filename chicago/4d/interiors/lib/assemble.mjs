@@ -66,6 +66,14 @@ const partyEdge = (fp, p, q) => {
   const hw = (fp?.width_m ?? 0) / 2;
   return hw > 0 && [hw, -hw].some((x) => Math.abs(p[0] - x) < 0.02 && Math.abs(q[0] - x) < 0.02);
 };
+/** T-4075: how far in from the outline edge i of room r its wall's face is drawn (a party wall's
+ *  inset, else 0). What hangs on a wall measures from this face, not from the outline. */
+const SHUT = new Set(['blind', 'stair_well', 'void']);   // no opening in the wall
+export function wallFaceInset(plan, r, i) {
+  const m = r.polygon.length, p = r.polygon[i], q = r.polygon[(i + 1) % m];
+  return partyEdge(plan.footprint, p, q) && !(plan.portals ?? []).some((o) => !SHUT.has(o.kind) && o.rooms.includes(r.id)
+    && onSegment(o.edge[0], p, q, 0.01) && onSegment(o.edge[1], p, q, 0.01)) ? PARTY_INSET_M : 0;
+}
 const EPS = 1e-9;
 
 // --- plane polygons ------------------------------------------------------------------
@@ -550,8 +558,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
       const inward = ccw ? [-d[1], d[0]] : [d[1], -d[0]];
       // only a blank side wall is a party wall: one with a window or door in it faces open ground
-      const inset = partyEdge(plan.footprint, p, q) && !portals.some((o) => o.kind !== 'blind' && o.rooms.includes(r.id)
-        && onSegment(o.edge[0], p, q, 0.01) && onSegment(o.edge[1], p, q, 0.01)) ? PARTY_INSET_M : 0;
+      const inset = wallFaceInset(plan, r, i);
       const pw = [p[0] + inward[0] * inset, p[1] + inward[1] * inset];   // where the wall's face is drawn
       const at = (u) => [pw[0] + d[0] * u, pw[1] + d[1] * u];
       // the wall rises to the ceiling, in strips between where the ceiling bends or steps

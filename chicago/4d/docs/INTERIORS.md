@@ -1343,6 +1343,25 @@ fill light now falls off from its windows and doors (above, "The eye's adaptatio
 floor goes from sRGB 99 by the windows to 42 two thirds of the way back, and a windowless upper
 room from about 110 by its door to 45 in its far corner, where both read flat before.
 
+Kevin's walk on dev (2026-12-11) found four more. The shop floor at 24 W Lake still read pale
+sand: the mobile run's `floor_by` probe showed hiding the `1871_yard` material turned that pixel
+from the sand to the boards. `street-surfaces-1871.js` draws the back lots' yard ground at order
+0.1 with no depth write, over the interiors' floors (order -20), so it now takes the same hold
+quads (`holdCutState`) and discards inside a held footprint within 1 m of its floor. The flicker
+on a shop's side walls was its maps, notices and almanacs: `dress.mjs` hung them from the
+outline, inside the party wall that `assemble.mjs` draws `PARTY_INSET_M` in, or in its very
+plane. `assemble.mjs wallFaceInset` names each wall's drawn face and every wall-hung piece is
+hung from it; `test_interiors_dress.mjs` fails any fitting that sits within 2 mm of, or behind, its
+wall's face (1136 did before). Flat floor pieces that overlap (a rug, a worn patch) are lifted
+1.3 mm apart in turn (`models.mjs LIFT.step`) so they no longer fight. A bench stood across a
+street door: `furnish.mjs doorKeep` keeps an aisle `street_door_clear_m` (2.4 m) deep and the
+door's width plus `street_door_extra_m` (0.8 m) wide clear inside every street door, as the
+period kit's rules say. And a stair's foot stood 0.15 m from the hall's end wall, beside its
+end door, so the visitor had to edge on from the side: where the hall is long enough the
+generators now leave a `LANDING_M` (0.9 m) landing before the flight. Over 118 sampled flights
+the feet boxed in by a wall or a door fell from 64 to 9; the rest are garret flights and doglegs
+in halls too short for one.
+
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
   prepare it, opens its front door with Interact, walks the real walker in, and stands at each of

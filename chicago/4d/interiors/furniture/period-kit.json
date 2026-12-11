@@ -6,11 +6,13 @@
   "grade": "reconstructed",
   "rules": {
     "door_clear_m": 1.0,
+    "street_door_clear_m": 2.4,
+    "street_door_extra_m": 0.8,
     "hoist_clear_m": 1.5,
     "flight_clear_m": 1.0,
     "flight_side_m": 0.3,
     "steps_clear_m": 0.6,
-    "note": "Floor kept clear of furniture: 1.0 m inside every door, archway, sliding doors and street door across its width (1.5 m inside a hoist door), 1.0 m beyond a flight's foot and head and 0.3 m beside it, 0.6 m round a sunk room's steps. A piece taller than a window's sill does not stand before it. What is left must still walk: every room and flight reached from the street as before, and no floor that was walkable cut off (interiors/lib/walk.mjs)."
+    "note": "Floor kept clear of furniture: an aisle 2.4 m deep inside every street door, 0.8 m wider than it (Kevin, 2026-12-11: nothing across the way in); 1.0 m inside every door, archway and sliding doors across its width (1.5 m inside a hoist door), 1.0 m beyond a flight's foot and head and 0.3 m beside it, 0.6 m round a sunk room's steps. A piece taller than a window's sill does not stand before it. What is left must still walk: every room and flight reached from the street as before, and no floor that was walkable cut off (interiors/lib/walk.mjs)."
   },
   "bases": {
     "household_guide": {"years": [1857, 1872], "sources": ["beecher_stowe_1869_american_womans_home", "vaux_1857_villas_and_cottages"], "text": "What a dwelling room holds: the household guide of 1869 and Vaux's arrangement of rooms (1857) are the records registered to cross-check it. No page of either has been read (the scans are not reachable from the build), so the pieces and their places are reconstructed and the records are their cross-check, not their proof."},

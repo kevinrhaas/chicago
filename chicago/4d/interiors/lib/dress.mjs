@@ -31,8 +31,9 @@
 
 import { bakeWalk, reach, CLEAR_M } from './walk.mjs';
 import { PORTALS } from './plan.mjs';
+import { wallFaceInset } from './assemble.mjs';
 import { signedArea, onSegment, strictlyInside, interiorPoint } from './geometry.mjs';
-import { holdFurniture, slotCells } from './furnish.mjs';
+import { holdFurniture, slotCells, doorKeep } from './furnish.mjs';
 import { hashSeed, rng } from './generate.mjs';
 
 export const DRESS = 'dress/1';
@@ -126,8 +127,9 @@ export function dressPlan(plan, opts) {
     for (const id of p.rooms) {
       const r = byId.get(id);
       if (!r) continue;
-      const e = edgeOf(r, p.edge) ?? [a, b], n = inward(r, ...e), D = p.kind === 'hoist_door' ? 1.5 : 1.0;
-      mark(keep[layerIx.get(keyOf(r))], rect([mid[0] + n[0] * D / 2, mid[1] + n[1] * D / 2], n, len + 0.3, D));
+      const e = edgeOf(r, p.edge) ?? [a, b], n = inward(r, ...e);
+      const { depth: D, width: W } = doorKeep(p, len, {}, p.kind === 'hoist_door' ? 1.5 : 1.0);
+      mark(keep[layerIx.get(keyOf(r))], rect([mid[0] + n[0] * D / 2, mid[1] + n[1] * D / 2], n, W, D));
     }
   }
   // a flight's foot and head (1.0 m beyond each end) and its sides (0.3 m), as furnish.mjs keeps them
@@ -170,7 +172,9 @@ export function dressPlan(plan, opts) {
         const lo = Math.min(s0, s1) - gap, hi = Math.max(s0, s1) + gap;
         free = free.flatMap(([f0, f1]) => [[f0, Math.min(f1, lo)], [Math.max(f0, hi), f1]]).filter(([f0, f1]) => f1 - f0 > 0.1);
       }
-      for (const [s0, s1] of free) runs.push({ edge: i, a, u, n: inward(r, a, b), s0, s1 });
+      // T-4075: a party wall's face is drawn inset; what hangs on it measures from that face
+      const face = wallFaceInset(plan, r, i);
+      for (const [s0, s1] of free) runs.push({ edge: i, a, u, n: inward(r, a, b), s0, s1, face });
     }
     return runs;
   }
@@ -368,7 +372,7 @@ export function dressPlan(plan, opts) {
       for (const run of runs) {
         for (const s of [run.s0 + w0 / 2 + 0.05, run.s1 - w0 / 2 - 0.05]) {
           if (s < run.s0 || s > run.s1) continue;
-          const at = [run.a[0] + run.u[0] * s + run.n[0] * (d0 / 2 + 0.02), run.a[1] + run.u[1] * s + run.n[1] * (d0 / 2 + 0.02)];
+          const off = run.face + d0 / 2 + 0.02, at = [run.a[0] + run.u[0] * s + run.n[0] * off, run.a[1] + run.u[1] * s + run.n[1] * off];
           if (!wallFree(r, run.edge, s - w0 / 2, s + w0 / 2, 0, piece.height)) continue;
           const cells = standFits(r, li, at, run.n, w0, d0);
           if (cells) return { at, n: run.n, w: w0, d: d0, base: 0, cells, blocks: true, wall: { edge: run.edge, s0: s - w0 / 2, s1: s + w0 / 2, y0: 0, y1: piece.height } };
@@ -393,7 +397,7 @@ export function dressPlan(plan, opts) {
         const a = r.polygon[wl.edge], e = r.polygon[(wl.edge + 1) % r.polygon.length];
         const eu = [(e[0] - a[0]) / Math.hypot(e[0] - a[0], e[1] - a[1]), (e[1] - a[1]) / Math.hypot(e[0] - a[0], e[1] - a[1])];
         const nn = inward(r, a, e);
-        const at = [a[0] + eu[0] * mid + nn[0] * 0.02, a[1] + eu[1] * mid + nn[1] * 0.02];
+        const off = wallFaceInset(plan, r, wl.edge) + Math.max(0.02, d0 / 2 + 0.01), at = [a[0] + eu[0] * mid + nn[0] * off, a[1] + eu[1] * mid + nn[1] * off];
         return { at, n: nn, w, d: d0, base: y0, on: s.id, wall: { edge: wl.edge, s0: mid - w / 2, s1: mid + w / 2, y0, y1 } };
       }
       // a glass with no piece to hang over hangs on a wall; soot with no stove under it is none
@@ -474,7 +478,7 @@ export function dressPlan(plan, opts) {
       for (let t = run.s0 + w / 2; t <= run.s1 - w / 2 + 1e-9; t += STEP) ts.push(t);
       for (const t of shuffle(ts)) {
         if (!wallFree(r, run.edge, t - w / 2, t + w / 2, y0, y1)) continue;
-        const at = [run.a[0] + run.u[0] * t + run.n[0] * (d / 2 + 0.01), run.a[1] + run.u[1] * t + run.n[1] * (d / 2 + 0.01)];
+        const off = run.face + d / 2 + 0.01, at = [run.a[0] + run.u[0] * t + run.n[0] * off, run.a[1] + run.u[1] * t + run.n[1] * off];
         if (!seenWall(r, li, at, run.n, w)) continue;
         return { at, n: run.n, w, d, base: y0, wall: { edge: run.edge, s0: t - w / 2, s1: t + w / 2, y0, y1 } };
       }

@@ -35,7 +35,7 @@ export const STAND_IN = 'textile';
  */
 export const DRAWS_INSIDE = 60;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
-const LIFT = { wear: 0.003, textile: 0.007 };
+const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };   // wear + 2 steps stays under textile
 
 // --- the builder ---------------------------------------------------------------------------
 
@@ -1104,6 +1104,7 @@ export function instancesOf(plan, kit) {
     const ok = tops.filter((y, k) => y <= thing.base_m + 0.05 && (k === n - 1 || y + h <= tops[k + 1] - 0.022 * sy));
     return ok.length ? ok[ok.length - 1] : null;
   };
+  const flats = new Map();
   const take = (thing, layer) => {
     const m = modelFor(kit, thing.piece, year);
     if (!m) { missing.add(thing.piece); return; }
@@ -1113,7 +1114,13 @@ export function instancesOf(plan, kit) {
     const floor = Number.isFinite(thing.floor_m) ? thing.floor_m : floorOf(r);
     const flat = spec.family === 'flat';
     let y = floor + (thing.base_m ?? thing.mount_m ?? 0);
-    if (flat) y = floor + (layer === 'wear' ? LIFT.wear : LIFT.textile) + (thing.base_m ?? 0);
+    if (flat) {
+      // T-4075: two flat pieces of a room that overlap (a path worn from the door over a scuffed
+      // threshold) lie a step apart, never in one plane, where they flicker
+      const key = `${thing.room}|${layer}`, k = flats.get(key) ?? 0;
+      flats.set(key, k + 1);
+      y = floor + (layer === 'wear' ? LIFT.wear : LIFT.textile) + (k % 3) * LIFT.step + (thing.base_m ?? 0);
+    }
     const w = thing.footprint[0], d = thing.footprint[1];
     const h = spec.scale === 'xz' || flat ? nh : (thing.height_m > 0 ? thing.height_m : nh);
     if (!flat && layer !== 'furniture') { const board = onShelf(thing, h); if (board !== null) y = floor + board; }

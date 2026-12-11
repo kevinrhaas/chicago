@@ -40,6 +40,7 @@ import { instancesOf } from '../interiors/lib/models.mjs';
 import { asPlaced, sightline } from '../interiors/lib/critic.mjs';
 import { bakeWalk, reach } from '../interiors/lib/walk.mjs';
 import { onSegment, strictlyInside } from '../interiors/lib/geometry.mjs';
+import { wallFaceInset } from '../interiors/lib/assemble.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -127,6 +128,11 @@ function faultsOf(plan, d, opts = {}) {
       const ends = [[back[0] - u[0] * f.footprint[0] / 2, back[1] - u[1] * f.footprint[0] / 2], [back[0] + u[0] * f.footprint[0] / 2, back[1] + u[1] * f.footprint[0] / 2]];
       const edge = r.polygon.map((p, i) => [p, r.polygon[(i + 1) % r.polygon.length]]).find(([p, q]) => ends.every((e) => onSegment(e, p, q, 0.06)));
       if (!edge) { F.push(tag(`fitting ${f.id} hangs on no wall of ${r.id}`)); continue; }
+      // T-4075: its back stands clear in front of the wall's drawn face (a party wall's is inset),
+      // never inside the wall or in its plane, where the two flicker
+      const off = (f.at[0] - edge[0][0]) * n[0] + (f.at[1] - edge[0][1]) * n[1] - f.footprint[1] / 2;
+      const face = wallFaceInset(plan, r, r.polygon.indexOf(edge[0]));
+      if (off < face + 0.002) F.push(tag(`fitting ${f.id} (${f.piece}) sits ${((face - off) * 1000).toFixed(1)} mm into its wall's face`));
       for (const pt of plan.portals) {
         if (pt.kind === 'blind' || !pt.rooms.includes(r.id) || !(onSegment(pt.edge[0], ...edge, 0.02) && onSegment(pt.edge[1], ...edge, 0.02))) continue;
         const t = (p) => (p[0] - edge[0][0]) * u[0] + (p[1] - edge[0][1]) * u[1];
