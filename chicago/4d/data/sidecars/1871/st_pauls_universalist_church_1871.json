@@ -1159,5 +1159,8 @@
   ],
   "research_note": "ST. PAUL'S UNIVERSALIST CHURCH, built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 and Sheahan's letterpress: Gothic, of rock-faced stone, 70 by 108 ft, with a central tower and wooden spire of 175 ft and a turret each side of its front. Burned in the fire, 'reduced to a heap of ruins'.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_pauls_universalist_church_1871__church_1857_1871.light.glb"
+  }
 }

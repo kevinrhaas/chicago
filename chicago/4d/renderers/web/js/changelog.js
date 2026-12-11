@@ -1,4 +1,51 @@
 export const CHANGELOG = [ // newest first
+  { v: 3710, ts: '2026-12-11T05:26:27.164Z', date: 'Dec 10, 2026, 11:26 PM CT', title: '1871 on phones holds less memory as you look around', kind: 'fix',
+    items: [
+      'Phones let go of each 1871 building\'s spare shape copy once drawn, and fetch it back only for a tap or the fire.',
+      'The map\'s picture is smaller on phones, and street trees keep room only for the trees near you, with nothing drawn differently.',
+    ] },
+  { v: 3709, ts: '2026-12-11T05:26:27.164Z', date: 'Dec 10, 2026, 11:26 PM CT', title: 'Pointing at a person no longer stops the page when their face changes', kind: 'fix',
+    items: [
+      'The fine line round the person you would talk to now follows their face as it changes, so the page no longer stops when you look at someone.',
+    ] },
+  { v: 3708, ts: '2026-12-11T05:13:04.969Z', date: 'Dec 10, 2026, 11:13 PM CT', title: '1904 and 1871 load in 32-bit Chrome', kind: 'fix',
+    items: [
+      'Texture decoding no longer reserves memory it never uses, so 32-bit Chrome stops running out of memory loading 1904 or 1871.',
+      '32-bit Chrome on 64-bit Windows is recognised, so it loads lighter and decodes textures on one thread.',
+    ] },
+  { v: 3707, ts: '2026-12-11T04:33:57.480Z', date: 'Dec 10, 2026, 10:33 PM CT', title: 'Phones load lighter 1871 landmark buildings', kind: 'improvement',
+    items: [
+      'At Light detail, each of the 256 1871 landmarks loads a lighter model of the same building.',
+      'It keeps the walls, openings and trim, and leaves out window bars, stone joints and every other bracket.',
+      'Balanced and Full still load the full models.',
+    ] },
+  { v: 3706, ts: '2026-12-11T03:50:45.527Z', date: 'Dec 10, 2026, 9:50 PM CT', title: '217 East Twentieth gets its steep front gable', kind: 'feature',
+    items: [
+      'Over 217 East Twentieth Street\'s copper corner oriel, its steep red-brick front gable now rises, with copper rakes and a copper finial.',
+      'The gable has two small round-arched windows and a sunk panel, matched to photographs of the surviving house.',
+    ] },
+  { v: 3705, ts: '2026-12-11T03:50:45.527Z', date: 'Dec 10, 2026, 9:50 PM CT', title: 'Go to search box and Try again stand out clearly', kind: 'fix',
+    items: [
+      'The Go to search box now has a clear outline in every appearance, light and dark.',
+      'Try again on the arrival screen reads clearly in the light appearances.',
+    ] },
+  { v: 3704, ts: '2026-12-11T03:47:32.595Z', date: 'Dec 10, 2026, 9:47 PM CT', title: '1904 loads on computers with less browser memory', kind: 'fix',
+    items: [
+      'The Prairie Avenue houses let go of their source models while they are built, so loading needs less memory at its peak.',
+      'A 32-bit edition of Chrome is now recognised: the town loads lighter and the crash note says the 64-bit edition runs it.',
+    ] },
+  { v: 3703, ts: '2026-12-11T03:47:32.595Z', date: 'Dec 10, 2026, 9:47 PM CT', title: '1871 yard ground draws again; signs paint without a freeze', kind: 'fix',
+    items: [
+      'The yard ground under the 1871 streets draws again; it had been sent to the graphics card in a form it refused.',
+      'An unlit 1871 surface given the autumn colours no longer stops its shader from building.',
+      'The shop signs paint in short turns while 1871 loads, instead of holding the page for seconds.',
+    ] },
+  { v: 3702, ts: '2026-12-10T23:58:43.184Z', date: 'Dec 10, 2026, 5:58 PM CT', title: '1871 shop boards read cleanly under one-storey cornices', kind: 'fix',
+    items: [
+      'A one-storey shop\'s name board now hangs clear of the cornice brackets, as at S. D. Haskell & Co., 23 and 25 Randolph.',
+      'Pier boards by the doors keep whole words (DRY GOODS), and back-to-front directory headings read naturally.',
+      'Names in the inlined Tuscan letters are no longer struck through.',
+    ] },
   { v: 3701, ts: '2026-12-10T23:13:57.886Z', date: 'Dec 10, 2026, 5:13 PM CT', title: 'Nothing you can see: the full smoke runs again', kind: 'fix',
     items: [
       'The full smoke\'s first check had stopped on the people\'s frame-pixel setting; it passes again.',

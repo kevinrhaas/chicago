@@ -679,5 +679,8 @@
   ],
   "research_note": "COURT HOUSE SQUARE, built by T-3688 for the 1871 scene: the open ground round the Court House, the whole block between Clark, Randolph, LaSalle and Washington Streets. Lovejoy & Foster's stereograph (1871) from Clark and Randolph shows the building's north front standing back from Randolph Street behind an iron fence on a stone base, with trees, lamps and a gateway before the north steps, and no other building in the square; Andreas's engraving from Clark and Washington shows the same on the south. The scene's context city had filled the square north and south of the building with ordinary blocks; this record clears them. The fence's line on the lot lines, its height and the gateways other than the north one are reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/court_house_square_1871__square_1853_1871.light.glb"
+  }
 }

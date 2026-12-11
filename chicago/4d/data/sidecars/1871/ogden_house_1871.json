@@ -394,5 +394,8 @@
   ],
   "research_note": "MAHLON D. OGDEN'S HOUSE, built by T-3689 for the 1871 scene: the house in the burnt North Side that the fire famously spared (Andreas notes it was not the only one), a two-storey frame house in its own grounds facing Washington Square, the block of Clark, Dearborn, Oak and Washington Square streets. 'The building was of wood, surrounded by a wooden fence'; with the family away, friends saved it with blankets and carpets wetted from the hydrants and then the cistern while the fire passed (Andreas vol. 2, p. 759). Read off Melander & Henderson's stereograph No. 51.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/ogden_house_1871__house_1860_1871.light.glb"
+  }
 }

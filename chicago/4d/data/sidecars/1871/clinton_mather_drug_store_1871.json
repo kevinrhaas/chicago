@@ -410,5 +410,8 @@
   ],
   "research_note": "THE DRUG STORE AT CLINTON AND MATHER, built by T-3846 for the 1871 scene. Fire Marshal Robert A. Williams, interviewed by the Tribune on 14 November 1871, of the fight at St. Paul's church: 'There was a drug store on the opposite side of the street — on the northwest corner, and a row of buildings north of it, and these caught fire several times. We held the fire at bay, and the next thing I knew the fire was in Bateham's planing mill.' Edwards' 1871 directory names no druggist at Clinton and Mather: its list of retail druggists (pp. 1009-1010) has none on Clinton Street south of Madison, so the store's keeper is not known and no name is lettered on it. No picture or description of the store is known. T-3870 searched again for a name to letter on it: Edwards' annual directory of 1871 (its retail druggists and its alphabetical entries on South Clinton and Mather Streets) and Edwards' Chicago Census Report of 1871, a second directory of the city (edwards_chicago_census_report_1871), list no druggist there, and no numbered entry fixes which South Clinton numbers stood at Mather. No name is attested, so the store carries none.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/clinton_mather_drug_store_1871__store_1871.light.glb"
+  }
 }

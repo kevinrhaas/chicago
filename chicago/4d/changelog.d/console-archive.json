@@ -1,0 +1,9 @@
+{
+  "title": "Console: archive reviewed reports, messages and more",
+  "kind": "feature",
+  "items": [
+    "Archive files a crash, bug report or message out of the inbox; Archived shows them and Unarchive brings one back.",
+    "People, cloud sessions and the preview waitlist archive the same way. Nothing is deleted.",
+    "Overview and the inbox badge count only what is not archived."
+  ]
+}

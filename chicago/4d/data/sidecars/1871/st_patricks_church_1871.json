@@ -602,5 +602,8 @@
   ],
   "research_note": "ST. PATRICK'S CHURCH, built by T-4005 for the 1871 scene: the Irish parish's church on the north-west corner of Adams and Desplaines Streets (Andreas vol. 2, p. 400), of Cream City brick (Wikipedia), drawn by Ruger in 1868 with two towers and tall spires on its front. In 1871 it was raised to the street grade for a stone basement, and on the night of the fire it stood on the screws that lifted it (Andreas). It survived and stands as Old St. Patrick's. It replaces the landmark massing st_patricks_adams_desplaines in 1871.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_patricks_church_1871__church_1856_1871.light.glb"
+  }
 }

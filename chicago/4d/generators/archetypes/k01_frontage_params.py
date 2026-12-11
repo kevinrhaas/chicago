@@ -2078,12 +2078,20 @@ def _wall_gable(d: dict, wg: dict, dormer: dict, width: float) -> dict:
     street wall's plane (no setback), centred at `v_m` along the front, a row of K06 lights
     `sash.at_m` either side of its centre each under a block of radiating voussoirs, a
     recessed panel in the pediment, a finial at the apex and a pinnacle shaft either side
-    at the face's foot. The pediment's cornices are K10's dormer face, as on any dormer."""
+    at the face's foot. The pediment's cornices are K10's dormer face, as on any dormer.
+    T-3783 (217 East Twentieth's front gable): `pinnacles` may be left out; `face_fabric` may be
+    `face_brick`; `finial.fabric` may be copper and `voussoirs.fabric` face_brick;
+    `rake_fabric: copper` sheets the verges (a hip roof only); `lights_in_pediment` stands the
+    lights, round-headed if the variant is, inside the rakes rather than under the eave, and
+    `panel.base_m` raises the panel's foot clear of them."""
     kit = {v["id"]: v for v in json.loads(WINDOW_KIT.read_text())["variants"]}
     sh = d["sash"]
     vid = sh.get("variant")
-    if kit.get(vid, {}).get("head") not in ("flat", "segmental"):
-        raise ParamError("dormer.sash.variant: a wall gable's lights are a flat- or segment-headed K06 variant")
+    # T-3783: or round-headed, standing in the pediment (217 East Twentieth's two arched lights)
+    heads = ("flat", "segmental", "round") if wg.get("lights_in_pediment") else ("flat", "segmental")
+    if kit.get(vid, {}).get("head") not in heads:
+        raise ParamError("dormer.sash.variant: a wall gable's lights are a flat- or segment-headed K06 variant "
+                         "(or round-headed, with lights_in_pediment)")
     if float(d["face_setback_m"]) != 0.0:
         raise ParamError("dormer.wall_gable: a wall gable's face is the street wall's plane (face_setback_m 0)")
     wd, sw = dormer["width_m"], dormer["sash"]["width_m"]
@@ -2100,14 +2108,37 @@ def _wall_gable(d: dict, wg: dict, dormer: dict, width: float) -> dict:
         ring, proud = float(vs["ring_m"]), float(vs["proud_m"])
         if not 0.1 <= ring <= 0.4 or not 0.0 < proud <= 0.08:
             raise ParamError("dormer.wall_gable.voussoirs: a 0.1-0.4 m ring, 0-0.08 m proud")
+        # T-3783: the ring laid in the face's brick (217 East Twentieth's moulded brick arches)
+        if vs.get("fabric", "stone") not in ("stone", "face_brick"):
+            raise ParamError("dormer.wall_gable.voussoirs.fabric: stone (the default) or face_brick")
         side = min(0.6 * ring, *((b - a - sw) / 2 - 0.01 for a, b in zip(at, at[1:])))
         if side < 0.05:
             raise ParamError("dormer.sash.at_m: the wall gable's lights stand too close for their voussoirs")
     if at[-1] + sw / 2 + (side or 0.0) > wd / 2 - 0.05 or at[0] - sw / 2 - (side or 0.0) < -wd / 2 + 0.05:
         raise ParamError("dormer.sash.at_m: a light's voussoirs run off the wall gable's face")
-    pn, fn = wg["pinnacles"], wg["finial"]
-    pin = {k: float(pn[k]) for k in ("at_m", "shaft_m", "foot_m", "top_m", "cap_m", "spire_m")}
-    if pn.get("engage"):
+    inped = wg.get("lights_in_pediment", False)
+    if inped not in (True, False):
+        raise ParamError("dormer.wall_gable.lights_in_pediment: true or false")
+    if inped:
+        # T-3783: each light, its ring over its head included, stands 0.15 m inside the rakes'
+        # line (the face's edge carried up at the dormer's pitch from its eave)
+        if arch:
+            raise ParamError("dormer.wall_gable.lights_in_pediment: not under a great arch")
+        dt = math.tan(math.radians(dormer["pitch_deg"]))
+        ring_top = ring
+        for x in at:
+            edge = abs(x) + sw / 2 + (side or 0.0)
+            top = dormer["sash"]["sill_m"] + dormer["sash"]["height_m"] + ring_top
+            if top > dormer["face_height_m"] + (wd / 2 - edge) * dt - 0.15:
+                raise ParamError("dormer.wall_gable.lights_in_pediment: a light's head stands within 0.15 m "
+                                 "of the rakes")
+    pn, fn = wg.get("pinnacles"), wg["finial"]
+    # T-3783: a gable may stand with no pinnacles at its feet (217 East Twentieth's, its
+    # brick face rising straight from the wall head to copper rakes in both photographs)
+    pin = {k: float(pn[k]) for k in ("at_m", "shaft_m", "foot_m", "top_m", "cap_m", "spire_m")} if pn else None
+    if pin is None:
+        pass
+    elif pn.get("engage"):
         # T-2937: the shafts TAKE the gable's ends, as 1811 Prairie's 1888 plate draws them: the
         # face's edge stands inside each shaft and its raking cornice, horizontal cornice and K05
         # eave (0.15 m past the face) all die into it, so the rake runs out past the shaft's inner
@@ -2118,9 +2149,9 @@ def _wall_gable(d: dict, wg: dict, dormer: dict, width: float) -> dict:
         pin["engage"] = True
     elif pin["at_m"] - pin["shaft_m"] / 2 < wd / 2 + 0.13 + 0.02:
         raise ParamError("dormer.wall_gable.pinnacles: a shaft stands in the face's cornice return")
-    if not pin["foot_m"] < 0.0 < dormer["face_height_m"] < pin["top_m"]:
+    if pin and not pin["foot_m"] < 0.0 < dormer["face_height_m"] < pin["top_m"]:
         raise ParamError("dormer.wall_gable.pinnacles: a shaft rises from under the wall head past the face's eave")
-    if vm - pin["at_m"] - pin["shaft_m"] / 2 < 0.0 or vm + pin["at_m"] + pin["shaft_m"] / 2 > width:
+    if pin and (vm - pin["at_m"] - pin["shaft_m"] / 2 < 0.0 or vm + pin["at_m"] + pin["shaft_m"] / 2 > width):
         raise ParamError("dormer.wall_gable.pinnacles: both shafts stand on the front")
     # T-3051: or each shaft its own head (`heads`, the low-s one first; 1811's 1888 plate carves
     # them apart): its own `top_m`, its spire a `pyramid` (the default, `spire_m` high) or a
@@ -2129,7 +2160,7 @@ def _wall_gable(d: dict, wg: dict, dormer: dict, width: float) -> dict:
     # T-3064: a shaft under a block may stop BELOW the face's eave (the plate's north pinnacle
     # stops at a band level with the horizontal cornice), its spire a `scaled_pyramid` or a
     # pyramid rising to the block's foot, so the block takes the eave's end over it
-    if "heads" in pn:
+    if pin and "heads" in pn:
         hs = pn["heads"]
         if not isinstance(hs, list) or len(hs) != 2:
             raise ParamError("dormer.wall_gable.pinnacles.heads: one head a shaft, the low-s one first")
@@ -2168,9 +2199,15 @@ def _wall_gable(d: dict, wg: dict, dormer: dict, width: float) -> dict:
     finial = {"height_m": float(fn["height_m"]), "radius_m": float(fn["radius_m"])}
     if not 0.2 <= finial["height_m"] <= 1.0 or not 0.04 <= finial["radius_m"] <= 0.2:
         raise ParamError("dormer.wall_gable.finial: 0.2-1.0 m high, 0.04-0.2 m in radius")
+    # T-3783: a finial in sheet copper (217 East Twentieth's, the oriel's own metal)
+    if fn.get("fabric", "stone") not in ("stone", "copper"):
+        raise ParamError("dormer.wall_gable.finial.fabric: stone (the default) or copper")
+    if fn.get("fabric") == "copper":
+        finial["fabric"] = "copper"
     face = wg.get("face_fabric", "dormer_stone")
-    if face not in ("dormer_stone", "front_stone"):
-        raise ParamError("dormer.wall_gable.face_fabric: dormer_stone (the default) or front_stone")
+    # T-3783: or `face_brick`, the house's face brick carried up the gable from the wall under it
+    if face not in ("dormer_stone", "front_stone", "face_brick"):
+        raise ParamError("dormer.wall_gable.face_fabric: dormer_stone (the default), front_stone or face_brick")
     if arch:
         out = {"pinnacles": pin, "finial": finial, "arch": arch}
     else:
@@ -2178,10 +2215,27 @@ def _wall_gable(d: dict, wg: dict, dormer: dict, width: float) -> dict:
         panel = {"inset_m": float(pa["inset_m"]), "depth_m": float(pa["depth_m"])}
         if not 0.1 <= panel["inset_m"] <= 0.5 or not 0.02 <= panel["depth_m"] <= dormer["face_thickness_m"] / 2:
             raise ParamError("dormer.wall_gable.panel: a 0.1-0.5 m margin, recessed no deeper than half the face")
+        if "base_m" in pa:
+            # T-3783: the panel's foot raised `base_m` over the face's foot, over lights that
+            # stand in the pediment (217 East Twentieth's carved relief over its two lights)
+            panel["base_m"] = float(pa["base_m"])
+            ring_top = float(wg["voussoirs"]["ring_m"])
+            if not inped or panel["base_m"] < dormer["sash"]["sill_m"] + dormer["sash"]["height_m"] + ring_top + 0.1:
+                raise ParamError("dormer.wall_gable.panel.base_m: with lights_in_pediment, 0.1 m over their rings")
         out = {"voussoirs": {"ring_m": ring, "proud_m": proud, "side_m": round(side, 4)},
                "pinnacles": pin, "finial": finial, "panel": panel}
+        if wg["voussoirs"].get("fabric") == "face_brick":
+            out["voussoirs"]["fabric"] = "face_brick"
+    if inped:
+        out["lights_in_pediment"] = True
+    if wg.get("rake_fabric", "painted") not in ("painted", "copper"):
+        raise ParamError("dormer.wall_gable.rake_fabric: painted (the default) or copper")
+    if wg.get("rake_fabric") == "copper":
+        out["rake_fabric"] = "copper"     # T-3783: 217 East Twentieth's copper rakes
     if face != "dormer_stone":
         out["face_fabric"] = face
+    if pin is None:
+        del out["pinnacles"]
     return {"v_m": vm, "sash": dict(dormer["sash"], variant=vid, at_m=at), "wall_gable": out}
 
 
@@ -8374,11 +8428,18 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
                   "face_height_m": float(d["face_height_m"]), "pitch_deg": dpitch,
                   "verge_m": float(d["verge_m"]), "face_thickness_m": float(d["face_thickness_m"]),
                   "sash": {"sill_m": float(d["sash"]["sill_m"]), "width_m": dw, "height_m": dh}}
-        if dormer["sash"]["sill_m"] + dh + 0.30 > dormer["face_height_m"] - 0.05:
+        # T-3783: a wall gable may stand its lights up in its pediment, inside the rakes
+        # (_wall_gable checks them there), where 217 East Twentieth's photographs show them
+        if not (wg or {}).get("lights_in_pediment") \
+                and dormer["sash"]["sill_m"] + dh + 0.30 > dormer["face_height_m"] - 0.05:
             raise ParamError("the dormer sash's lintel runs into its eave")
         if dormer["sash"]["sill_m"] - 0.10 < k04["apron_upstand_m"]:
             raise ParamError("the dormer sash's sill sits on its apron's upstand")
         if wg:
+            if wg.get("rake_fabric") and val("roof_form") != "hip":
+                # T-3783: the copper is bound to the house's verge role, and on a hip the
+                # only verges are a gabled dormer's: elsewhere it would sheet every gable end
+                raise ParamError("dormer.wall_gable.rake_fabric: on a hip roof only")
             dormer.update(_wall_gable(d, wg, dormer, width))
         elif "v_m" in d or "at_m" in d["sash"]:
             # T-3280: a broad dormer's row of lights (1919's three, off its 1919 programme plate),

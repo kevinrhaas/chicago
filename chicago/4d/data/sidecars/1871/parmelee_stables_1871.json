@@ -703,5 +703,8 @@
   ],
   "research_note": "THE PARMELEE STABLE, built by T-3831 for the 1871 scene: 'The first building to ignite on the South Side was the new stable owned by the Parmelee Omnibus and Stage Company, situated on southeast corner of Jackson and Franklin streets. This spacious structure had just been completed at an expense of $80,000, and would have been occupied for the first time on Wednesday, October 11. The building was the finest of its kind in the country.' J. W. Parmelee and J. E. Sullivan were at the stable: 'At half-past eleven, October 8, 1871, the fire swept down upon them with such rapidity and terrific force as to compel them to flee for their lives' (Andreas vol. 2, p. 719). Not yet occupied, it stood empty of horses and coaches that night. No picture of it is known; its size is reconstructed on the 100 by 153 foot brick stable Parmelee raised within eleven weeks of the fire (Andreas vol. 2, pp. 118-119).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/parmelee_stables_1871__stable_1871.light.glb"
+  }
 }

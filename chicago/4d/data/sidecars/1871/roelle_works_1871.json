@@ -326,5 +326,8 @@
   ],
   "research_note": "THE ROELLE WORKS, built by T-3831 for the 1871 scene: 'Eleven feet south of the mills stood a three-story building, fifty by seventy feet, siding on Mather Street. This was used by the Roelle Furniture-finishing Company, and was filled with combustible materials' (Andreas vol. 2, p. 717). Some of the best steamers worked on it and on Bateham's property after ten, 'But in the very face of those efforts, the Roelle structure went up in smoke and flame.' No picture of it is known.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/roelle_works_1871__works_1871.light.glb"
+  }
 }

@@ -399,5 +399,8 @@
   ],
   "research_note": "MAGDALEN ASYLUM, NORTH MARKET AND ELM STREETS, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). The Magdalen Asylum (the House of the Good Shepherd's charge). North Market Street, south-west corner of Elm. Read in: 'Hospitals and Asylums', 'Asylums' (front matter; djvu.txt lines 5726-5770). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/magdalen_asylum_1871__asylum_1871.light.glb"
+  }
 }

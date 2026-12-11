@@ -336,5 +336,8 @@
   ],
   "research_note": "THE CORNER BLOCK AT DEARBORN AND RANDOLPH, built by T-3927 for the 1871 scene: the pale four-storey front at the south end of the row on the east side of Dearborn Street that Carbutt's stereograph of the Tremont House shows, reaching the north-east corner of Randolph Street. By the directory's numbering it holds Nos. 57 to 63; Edwards' 1871 directory has Charles Morris, fireworks maker and dealer, at 57.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/dearborn_randolph_corner_1871__block_1866_1871.light.glb"
+  }
 }

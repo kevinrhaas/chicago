@@ -876,5 +876,8 @@
   ],
   "research_note": "ILLINOIS CENTRAL ELEVATOR A, built by T-3946 for the 1871 scene. Andreas vol. 2, p. 373, the table 'Elevators destroyed by fire, October 9, 1871': Illinois Central Elevator A, J. & E. Buckingham, receiving from the Illinois Central R. R. and Canal, nominal capacity 700,000 bushels. 'The first year [1855-56] they put up an elevator with a capacity of 700,000 bushels, designating it by the letter \"A\"' (Andreas vol. 2, p. 374). It is built to the 1859 Harper's Weekly engraving of the Illinois Central's depot (Library of Congress LC-USZ62-65013). Every elevator in Chicago had 'one side fronting navigable water, the other adjoining their tracks' (Andreas vol. 2, p. 373): the marine legs and spouts on its river face, the siding and car doors on its land side, the engine house and stack at one end.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/central_elevator_a_1871__elevator_1871.light.glb"
+  }
 }

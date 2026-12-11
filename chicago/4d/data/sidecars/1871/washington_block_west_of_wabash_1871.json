@@ -383,5 +383,8 @@
   ],
   "research_note": "BRICK BLOCK ON WASHINGTON STREET WEST OF WABASH AVENUE, built by T-3926 for the 1871 scene: the three-storey brick block on the north side of Washington Street between State Street and Wabash Avenue whose east end, with its dentist's board, stands at the left edge of the Clark album's photograph of the Second Presbyterian Church. Probably No. 27 Washington (Edwards 1871: dentists upstairs), which is inferred.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/washington_block_west_of_wabash_1871__block_1865_1871.light.glb"
+  }
 }

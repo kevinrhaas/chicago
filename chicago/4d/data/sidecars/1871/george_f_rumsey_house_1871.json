@@ -755,5 +755,8 @@
   ],
   "research_note": "GEORGE F. RUMSEY'S HOUSE, built by T-3955 for the 1871 scene to P. B. Greene's stereograph of it (Views in Chicago & Vicinity Before and After the Fire, Newberry Library). Andreas prints an engraving captioned 'Rumsey's Residence, Rush and Huron Streets' and another of the 'Ruins of George F. Rumsey's House' (vol. 2, pp. 740-741). Edwards's 1871 directory gives George F. Rumsey at 331 Huron and his brother Julian S. Rumsey at 313 Huron, whose house Andreas puts on the north-east corner of Cass and Huron Streets; so the odd numbers are the north side and 331 lies east of Julian's, toward Rush Street. The house is placed on the north side of Huron Street at the west corner of Rush Street, its front to Huron Street.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/george_f_rumsey_house_1871__house_1871.light.glb"
+  }
 }

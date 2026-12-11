@@ -2,7 +2,7 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_220",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "57c9a1e2ad2c1c0073f291f7d7ec9760923ff8126654e617fa9478554ff74d08",
+  "glb_sha256": "410e7694f081edcc07197f5997ba14b85448d3e39b23fdfa2d5b582d61180a20",
   "camera_sha256": "6ee66d6b3c35760df09b95e87bbccd49691cd27514dbafd506f2c9e5e5fd82ff",
   "photo_sha256": "4569021f0831576e55873f2a96690a7fa7c48b41db1641322207fc4ba2a044bd",
   "rendered_members": [
@@ -23,7 +23,7 @@
         0
       ],
       "rotation_y": 0,
-      "glb_sha256": "57c9a1e2ad2c1c0073f291f7d7ec9760923ff8126654e617fa9478554ff74d08"
+      "glb_sha256": "410e7694f081edcc07197f5997ba14b85448d3e39b23fdfa2d5b582d61180a20"
     },
     {
       "structure_id": "house_215_e20th",
@@ -64,7 +64,7 @@
       "glb_sha256": "48b1e071f9d3d3780583a4a06bd7c1bbe41c56343ecdad668a2b6a014ffc5034"
     }
   ],
-  "group_sha256": "4b413e00db6c45eb346b20647dc25401b59755c167700cb2bfd7654a84246ad6",
+  "group_sha256": "16dea1d9d0c2d600fc16077af100d7893815d020d8691b4a696c8a1bb2212364",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_220-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
@@ -89,7 +89,7 @@
       "status": "fixed"
     },
     {
-      "what": "the flank's wall head, the gable and the turreted dormer: out of this frame's top; photograph 106 holds them open (T-3783 re-rendered this view on the cresting's mesh, nothing in this frame moved)",
+      "what": "the flank's wall head, the gable and the turreted dormer: out of this frame's top; photograph 106 holds them open (T-3783 re-rendered this view on the cresting's mesh, and again on 2026-12-11 on the street gable's: nothing in this frame moved)",
       "status": "not shown"
     },
     {
