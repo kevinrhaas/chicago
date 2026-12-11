@@ -274,6 +274,8 @@ export function dayOn(behaviour, date, key = '') {
   if (v && Number.isFinite(v.chance) && !chanceDay(key, date, v.chance)) return AWAY_DAY;
   return v;
 }
+/** T-4149: the module's own reading of a day, for createHumanDays to read through its `away`. */
+const dayOfBehaviour = dayOn;
 
 /**
  * T-3556 (owner, 2026-11-15: "fill out the 1835 people, include their ability to enter and exit
@@ -833,7 +835,20 @@ export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
 export function createHumanDays({ humans, three = null, hour = () => null, date = () => null, doors = null,
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
-  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity } = {}) {
+  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity,
+  away = null } = {}) {
+  // T-4149 (the owner's 1871 walk, 2026-12-11: "during the Great Fire people idle and walk calmly"):
+  // `away(person)` true takes that person's everyday day away (AWAY_DAY: not out, not drawn) while
+  // it holds. main.js says so in the Great Fire roam for whoever's home or work the fire has reached
+  // or is about to: they are the night's fleeing crowd now (fire-crowd.js), not at their Sunday or
+  // Monday round in a burning street. Every day this closure reads is read through it.
+  const dayOn = typeof away === 'function'
+    ? (behaviour, d, key = '') => (key !== '' && key !== null && key !== undefined && away(String(key)) && !builtNow(String(key))
+      ? AWAY_DAY : dayOfBehaviour(behaviour, d, key))
+    : dayOfBehaviour;
+  // One already standing as a whole figure is left to their day: taking it away would put them
+  // indoors at once, before the visitor's eyes (people never pop in or out). The crowd draws the rest.
+  const builtNow = (key) => spawned.some((p) => p.entry?.person === key || (p.actor?.personId ?? p.id) === key);
   // T-3553: the kinds of work and how a span's words name them (human-tasks.js), handed in by
   // main.js so this module still imports nothing; without them nobody is given a task.
   const TASKS = tasks?.TASKS ?? {};
@@ -2341,7 +2356,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           if (!close && entry.walkTo) for (const q of entry.walkTo) if (Math.abs(q[0] - v.e) < within + 40 && Math.abs(q[1] - v.n) < within + 40) { close = true; break; }
           if (!close) continue;
         }
-        if (!onDate(today, entry.presence)) continue;
+        if (!onDate(today, entry.presence) || away?.(String(entry.person))) continue;
         let span = entry.routine && routines ? templateSpanAt(routines[entry.routine], entry, today, now)
           : spanAt(dayOn(entry, today, entry.person), now);
         if (!span || span.indoors || span.away || !span.at || restedIn(entry.person, span)) continue;
