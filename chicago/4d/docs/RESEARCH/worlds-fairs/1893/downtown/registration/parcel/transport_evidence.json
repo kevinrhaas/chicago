@@ -1,0 +1,73 @@
+{
+  "target_date": "1893-07-01",
+  "links": [
+    {
+      "id": "alley_elevated_downtown_to_jackson_park",
+      "name": "Alley Elevated",
+      "company": "Chicago and South Side Rapid Transit Railroad",
+      "downtown_stop": "Congress Street just east of State Street",
+      "fair_stop": "Inside Jackson Park, by the Transportation Building",
+      "use": "Historical basis for a labeled same-year jump between the walkable downtown and fair districts.",
+      "fare_1893_cents": 5,
+      "evidence": [
+        {
+          "title": "Rand, McNally & Co.'s Bird's-Eye Views and Guide to Chicago, 1893",
+          "url": "https://libsysdigi.library.illinois.edu/oca/Books2007-09/randmcnallycosbi00lawr/randmcnallycosbi00lawr.pdf#page=57",
+          "locator": "Printed page 45, Transportation, The Alley Elevated",
+          "reading": "Names Congress Street just east of State and the terminus within Jackson Park. Gives the nickel fare."
+        },
+        {
+          "title": "Ingham County Democrat, June 1, 1893",
+          "url": "https://archive.cadl.org/ICD1893-06-01.pdf#page=2",
+          "locator": "Exposition visitor transportation, page 2",
+          "reading": "Contemporaneous newspaper gives the same downtown terminal location, the nickel fare and arrival inside the grounds."
+        },
+        {
+          "title": "Chicago Tribune's Columbian souvenir map of Chicago and the World's Fair",
+          "url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1893-R363.html",
+          "locator": "Downtown depot number 10 and Jackson Park inset",
+          "reading": "The downtown route map identifies the Elevated depot in the Congress Street reach. Diagram supports an approximate portal location, not a surveyed platform footprint."
+        }
+      ],
+      "physical_assets": "Future evidence work for exact platform and stair geometry. Fair arrival can initially use its checked dry entrance waypoint."
+    },
+    {
+      "id": "illinois_central_van_buren_to_fair",
+      "name": "Illinois Central Suburban",
+      "downtown_stop": "Van Buren Street ticket offices on the Lake Front",
+      "fair_stop": "Midway or Woodlawn access on the Illinois Central right-of-way",
+      "fare_1893_cents": 10,
+      "evidence": [
+        {
+          "title": "Rand, McNally & Co.'s Bird's-Eye Views and Guide to Chicago, 1893",
+          "url": "https://libsysdigi.library.illinois.edu/oca/Books2007-09/randmcnallycosbi00lawr/randmcnallycosbi00lawr.pdf#page=57",
+          "locator": "Printed page 45, The Illinois Central Suburban",
+          "reading": "Names Van Buren lakefront ticket offices and a ten-cent fare each way."
+        },
+        {
+          "title": "Report of the president to the Board of Directors of the World's Columbian Exposition",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Report_of_the_president_to_the_Board_of_directors_of_the_World%27s_Columbian_Exposition_%28microform%29_-_Chicago%2C_1892-1893_%28IA_reportofpresiden00worlrich%29.pdf#page=147",
+          "locator": "Printed pages 139–140, Executive Department",
+          "reading": "The Illinois Central used its own right-of-way at Midway and Woodlawn. Its express trains were brought into the exposition's Terminal Station only soon after July 1."
+        }
+      ]
+    },
+    {
+      "id": "van_buren_exposition_steamer",
+      "name": "World's Fair Steamship Company",
+      "downtown_stop": "Pier opposite Van Buren Street, via a viaduct over the railroad tracks",
+      "fair_stop": "Exposition boat landing",
+      "fare_1893_round_trip_cents": 25,
+      "evidence": [
+        {
+          "title": "Rand, McNally & Co.'s Bird's-Eye Views and Guide to Chicago, 1893",
+          "url": "https://libsysdigi.library.illinois.edu/oca/Books2007-09/randmcnallycosbi00lawr/randmcnallycosbi00lawr.pdf#page=57",
+          "locator": "Printed page 45, World's Fair Steamship Co.",
+          "reading": "Identifies the Van Buren pier and its viaduct approach, and describes 25-cent round-trip tickets."
+        }
+      ],
+      "physical_assets": "Keep the pier and approach above the land-water mask. The surviving map reading does not resolve the lakeward end."
+    }
+  ],
+  "date_guard": "Use the Congress Street terminus for the fair-season elevated jump. The downtown Union Loop opened in 1897. Keep later lines, stations, electrification and rides out of this 1893 slice."
+}

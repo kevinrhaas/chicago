@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1418,
+  "count": 1433,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -123,7 +123,7 @@
     },
     {
       "id": "buckingham_house_2036_prairie_coach_house",
-      "name": "2036 S. Prairie Avenue — the alley building of the house at 2036"
+      "name": "2036 Prairie Avenue: the brick stable on the alley at 21st Street (222 East 21st Street)"
     },
     {
       "id": "burns_house_1812",
@@ -4435,7 +4435,7 @@
     },
     {
       "id": "tucker_smith_house_2140_prairie_alley_building",
-      "name": "2140 S. Prairie Avenue — the three-storey building on the alley behind 2140"
+      "name": "2140 Prairie Avenue: the three-storey brick building on the alley at 22nd Street"
     },
     {
       "id": "tucker_smith_house_2140_prairie_coach_house",
@@ -36865,18 +36865,6 @@
       "covers": [
         {
           "domain": "structure",
-          "structure": "buckingham_house_2036_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "buckingham_house_2036_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
           "structure": "house_2000_prairie_coach_house",
           "phase": "draft_1904",
           "aspect": "form.draft"
@@ -36944,18 +36932,6 @@
         {
           "domain": "structure",
           "structure": "robbins_house_2126_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
-          "structure": "tucker_smith_house_2140_prairie_alley_building",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "tucker_smith_house_2140_prairie_alley_building",
           "phase": "draft_1904",
           "aspect": "form.draft_elevation"
         }
@@ -36965,7 +36941,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`"
+          "text": "`house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -37026,6 +37002,14 @@
         {
           "label": "Retired in part",
           "text": "2140's yard stable, by earlier work, which refined it in place on the K12 coach-house kit under `“The two-storey brick stable standing free in 2140 Prairie's yard, refined from the district draft onto K12 on the plan and roof diagram the 1911 sheet draws”`, under the same id 2140 Prairie Avenue: the brick stable standing free in the yard, as the two-storey brick rectangle standing free in the yard under the hipped roof and deck the sheet draws; its draft attributes are gone."
+        },
+        {
+          "label": "Retired in part",
+          "text": "2140's three-storey alley building at 22nd Street, by earlier work, which refined it in place on the K12 coach-house kit's shell under `“The three-storey brick building on the alley behind 2140 Prairie at 22nd Street, refined from the district draft onto the K12 shell on the plan the 1911 sheet draws”`, under the same id 2140 Prairie Avenue: the three-storey brick building on the alley at 22nd Street, as one brick rectangle on the alley line, three storeys under a flat roof, on the outline and window marks the sheet draws; its draft attributes are gone."
+        },
+        {
+          "label": "Retired in part",
+          "text": "2036's alley stable at the 21st Street corner, by earlier work, which refined it in place on the K12 coach-house kit under `“The brick stable on the alley behind 2036 Prairie at the 21st Street corner, refined from the district draft onto the K12 coach-house kit on the plan the 1911 sheet draws”`, under the same id 2036 Prairie Avenue: the brick stable on the alley at 21st Street (222 East 21st Street), as one two-storey brick rectangle on the alley line from the lot's north line to 21st Street, under the hipped roof and deck the sheet draws, on the outline and window mark the sheet draws; its draft attributes are gone."
         },
         {
           "label": "Review",
@@ -37208,6 +37192,12 @@
           "domain": "structure",
           "structure": "house_217_e20th",
           "phase": "as_mapped_1904",
+          "aspect": "form.dormer"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_217_e20th",
+          "phase": "as_mapped_1904",
           "aspect": "form.eave_overhang_m"
         },
         {
@@ -37308,7 +37298,7 @@
         }
       ],
       "recorded": "2026-11-27",
-      "revised": "2026-12-02",
+      "revised": "2026-12-11",
       "fields": [
         {
           "label": "Decision",
@@ -37320,7 +37310,7 @@
         },
         {
           "label": "Covers",
-          "text": "`house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`."
+          "text": "`house_217_e20th.as_mapped_1904.form.dormer`, `house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`."
         },
         {
           "label": "Review",
@@ -37341,6 +37331,14 @@
         {
           "label": "Revised",
           "text": "2026-12-02 (T-3783). The upper wall now rises to 11.85 m, while the two-storey oriel still meets its own cap at 10.95 m. Photograph 106 shows the upper wall above the lower copper cornice. The east flank's third-storey sash head is 10.75 m. The solved camera ray through the head at (70, 106) reads about 10.7 m on the east wall. These are exterior dimensions, and do not establish the interior ceiling levels. The lower copper cornice and the dormer's setback need further work. The [street-facing photograph by Warren LeMay](https://www.flickr.com/photos/59081381@N03/52908293829/) (2022, CC BY-SA 2.0) corrects the December 1 reading. The steep gable faces the street above the oriel and has two arched lights. Fitting that gable and the street dormer remains open. The modern image is a reference for surviving form only."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-10 (T-3783). The oriel is resized to its two photographs. Both solved cameras were fitted with the house's corner where the photographs' copper begins (x 135 in 106, x 118 in 220), so the oriel springs from the corner and does not lap back along the flank as the first build's ring did (1.8 m, its centre 0.6 m behind the front, 1.6 m of it over the flank's brick). A ring 1.02 m in radius, its centre 0.4 m out from the front and 0.87 m in from the flank, puts its silhouette within about 0.1 m of both photographs' edges and stands it about 1.4 m out of the front; the 1911 sheet's bow (about 0.8 m out over 3.4 m, read at 0.2 m a row) disagrees with both photographs and is set aside for them. Its 0.15 m past the flank's plane is the least K01 lets an across-corner ring bury the corner by (the photographs show it flush). Its lights are three a tier, 0.6 m across, at bearings the kit's, lowered to 4.45-6.65 m and 7.85-9.6 m between the two cameras' readings, which disagree by about half a metre. Still the kit's and not the photographs': the oriel's cap at 10.9 m (K01 caps a round oriel across its corner at the eave; the photographs' cornice and cresting stand about a metre lower, on the flank's lower copper cornice, which K01 does not lay). Its copper underside is now the photographs' depth (T-3783, 2026-12-10): a round apron of 0.6 m, 0.7 m from the lower tier's sill to its foot as photograph 106 reads it, once K08's round apron was taken from 0.5 m to 0.8 m; its section is the kit's quarter round where the photographs show a copper drum with a lip at its foot. The street gable over the oriel stays unbuilt: K01's wall gable is the element, but it lays its face only in stone and always stands pinnacles at its feet, where the photographs show red brick, copper rakes and a copper finial and no pinnacles."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-11 (T-3783). The front gable is built. Warren LeMay's 2022 street photograph (`wlemay_cullerton_217_2022_52908293829`), read square to the front, shows a steep gable facing the street over the oriel: its rakes run from the front's corner to about 0.61 of the front's width, its apex stands at about 0.29, its face is red brick from the wall head up, with two round-arched lights in moulded brick rings just over the oriel's cresting and a carved relief in its head, and its rakes and finial are copper, with no pinnacles. K01's wall gable now takes a face in the house's face brick (`face_fabric: face_brick`), copper verge boards on a hip-roofed house (`rake_fabric`), a copper finial, no pinnacles, brick rings, and round-headed lights standing in the pediment (`lights_in_pediment`) with a sunk panel over them (`panel.base_m`). It is built 3.8 m across, centred 2.2 m from the oriel's end and pitched 60 degrees from 0.3 m over the wall head, so its apex stands about 15.7 m over grade. Every one of those numbers is a proportion read off the two photographs, not a measurement: reconstructed. Still the kit's and not the photographs': the face stops 0.3 m short of the corner (K01 keeps a wall gable inside the front's end), so the rake's foot is about 0.15 m in from it; the lights are 0.5 m across (the kit's least) where the photograph's read about 0.35-0.4 m; the carved relief is a plain sunk panel; and the rakes run straight where the photograph's kick out at their feet. From photograph 106 the gable reads about 0.4 m nearer the street end than the build. That camera was fitted on the flank and the oriel, and the street photograph puts the build within about 0.15 m, so the record calls this a disagreement between the two pictures."
         }
       ],
       "work_refs": [
@@ -77791,6 +77789,44 @@
       ]
     },
     {
+      "id": "L-life-stories-3553",
+      "title": "Tell me your story: a person's own life, cut together from segments that fit them",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-09 (Chicago App Next, pp. 20-21): everyone in every year can be greeted, asked and told stories as in 1904, and a new Tell me your story, where a person no record tells of gets a story assembled from a reusable library of voiced segments (who they are, where from, work, family, goals) cut together seamlessly. He approved the plan on 2026-12-10, added *\"The stories are age and gender dependent yes, like I doubt a lot of old women lumberers\"*, and asked for the voiced pilot that day. A person's own story runs in four slots, roots, work, family, hopes (the research notes on life, built by the tales generator into the <scene> data `life`). Which segment fills a slot is read from the person's own card facts: where they were born (their community and birthplace), the calling the 1871 directory prints or their card gives, who else lives in their house (a wife, children, or none; a boarder; a son at home), and their age (16 to 29, 30 to 49, 50 and over). Where a slot's class holds two segments, a hash of the person picks, so they tell it the same way every time. A segment written for a sex or an age is never given anyone outside it (the tales test). Someone with no segment for a slot yet tells a story of the town instead. The hopes end with the fire: after 8 October 1871 nobody tells the hopes they had before it."
+        },
+        {
+          "label": "The pilot (2026-12-10)",
+          "text": "the men of 1871, sixteen and over, born in the eastern or western states, Ireland, the German lands, Britain or Canada, or of the city's Black community: 25 segments, about 1,700 men. They are recorded in the street's gentleman's voice only (the voices data `life`), so every cut is the same voice and the gap between them is a breath; a man voiced otherwise reads his story on the card."
+        },
+        {
+          "label": "Not invented",
+          "text": "the facts that choose the segments (each carries its own grade on the person's card); the city's common knowledge the segments speak of (the railroads reaching the lake, steerage crossings, the German North Side, the Black churches of a city of about 3,700 Black residents in 1870, the lake closing to shipping in winter, the river turned to flow from the lake through the deepened canal in July 1871)."
+        },
+        {
+          "label": "Invented",
+          "text": "every segment's words, and their particulars (a wage, two rooms, the chophouse on the corner): believable for the kind of life, not a claim about the person. A man whose card's birthplace or household is itself reconstructed tells a reconstructed life on a reconstructed fact. The card says so."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a record of a person's own life that their assembled story contradicts (they get their own); a person, sex, age or community the library has no segment for (women, children and Scandinavian, Bohemian and French Canadian men are next)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
       "id": "L-tales-3553",
       "title": "Tell me a story: everyone in town tells stories in their own voice",
       "section": "per_subject",
@@ -84137,7 +84173,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-12-10",
       "fields": [
         {
           "label": "Decision",
@@ -84166,6 +84202,14 @@
         {
           "label": "Recorded",
           "text": "2026-11-27 (T-3803)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-10 (T-4120, Kevin's testing notes of 2026-12-09: too many signs read only \"Saloon\"; a \"baking powder\" store). A front no directory firm stands on now takes, where the 1871 occupancy (T-4007) found a classified listing at that building's number, that listing's proprietor and trade (`tools/build_1871_storefront_names.py`, `data/context/1871/storefront_names.json`, page and line on the card; the building is inferred from its street's numbering, as above), and the classified listings on a directory face's number span that no firm sign carried are set on the face's free numbers the same way. A front with no listing keeps a trade word, now in the varied wording of the period's signs (\"SAMPLE ROOM\", \"LAGER BEER SALOON\", \"WINES, LIQUORS & CIGARS\"; reconstructed). A few classified headings too narrow to be a shop's sign by themselves are lettered as the trade that sold them (\"Baking Powder\" as GROCERIES & PROVISIONS, \"Neck Ties\" as GENTS' FURNISHING GOODS); hotels and banks are never lettered without a name. Each board's weathering (its age, frame, board ends, sanded ground, chips and streaks) is reconstructed, seeded per board; the boards near the eye are lettered again at the screen's resolution with the same lettering."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-10 (T-4131, Kevin: \"that sign does not make much sense\", S. D. Haskell & Co., 23 and 25 Randolph). A firm's trade line reads its classified heading the right way round and in full: a commission heading as the merchants' (\"Dry Goods Commission\" as DRY GOODS COMMISSION MERCHANTS), an inverted one turned (\"Hardware, Builders\" as BUILDERS' HARDWARE, \"Tobacco, Wholesale\" as WHOLESALE TOBACCO), a word the scan misread or cut short as the word (\"lawver\" as LAWYER, \"ticketagt\" as TICKET AGENT); the wording is reconstructed from the heading, the heading itself is the directory's. An entry's word that names no trade a board would carry (a capitalist, a bartender, the scan's \"cash\") letters nothing, and the firm's name stands alone; an advertisement's line the scan took for a firm (\"REAL ESTATE DEALER Nos.\") is not lettered. A pier board carries whole words of the trade (DRY GOODS), never a word cut short."
         }
       ],
       "work_refs": [
@@ -85600,7 +85644,7 @@
         },
         {
           "label": "How to resolve",
-          "text": "motion capture of the period's handwork, reviewed in the town; a record naming the tool or the work outright. **Revised 2026-11-30 (owner, of a boy and a girl at play on an 1871 plank walk: \"he does not appear to be sitting on anything\").** A crouch (a child's play, a kettle stirred) is set from each body's own thigh and shin, so a child's short legs fold as far as a grown body's instead of holding a seat with nothing under it, and a child's hands reach only as far before the feet as their legs allow. A child at play has a game on the ground before them: a few pebbles or clay marbles, the shooter nearer the hand (invented: the game, the number, the make and the places). A woman out on a walk with the children no longer sits down on the walk to sew at its stops."
+          "text": "motion capture of the period's handwork, reviewed in the town; a record naming the tool or the work outright. **Revised 2026-11-30 (owner, of a boy and a girl at play on an 1871 plank walk: \"he does not appear to be sitting on anything\").** A crouch (a child's play, a kettle stirred) is set from each body's own thigh and shin, so a child's short legs fold as far as a grown body's instead of holding a seat with nothing under it, and a child's hands reach only as far before the feet as their legs allow. A child at play has a game on the ground before them: a few pebbles or clay marbles, the shooter nearer the hand (invented: the game, the number, the make and the places). A woman out on a walk with the children no longer sits down on the walk to sew at its stops. **Revised 2026-12-09 (owner, of four children at play in 1871: \"There were 4 kids crouched together... I think there is supposed to be some marble playing, but its kind of not natural looking, they maybe are supposed to be sitting or kneeling but they look odd\"; and \"In 1871 scene I saw a person standing in a cart, they broke the whole cart and walked through it\").** A child at marbles no longer crouches: each kneels, on one knee with the other foot set flat to knuckle down, or on both knees sitting back on the heels between shots and leaning in to shoot, sometimes on the left knee, and the players do not shoot together (the walkthrough's human tasks code `playBody`); a girl in a full skirt kneels on both knees. The children of one 1871 household play at one ring scratched in chalk on the walk before their door, about 0.6 m across, a few marbles in it: they kneel round it a seat's distance from its middle, turned to it and a body's width apart, five to a ring and a second ring along the walk for more, and their play stays there (the walkthrough's town 1871 code `ringChildren`). Grown people's places in the 1871 town (before a door, at the work, at a dock's pile or yard, on a quay) are moved out of the parked vehicles and the river front's drays, freight and goods on the walks onto the nearest clear ground, and those things are walls the walkers keep out of and go round (`standingThings1871`). Invented: the game, the ring, the chalk, the poses and their timing, the ring's place and spacing, and the keep-out margins round each vehicle and pile; nothing is read."
         },
         {
           "label": "Recorded",
@@ -85608,7 +85652,7 @@
         },
         {
           "label": "Revised",
-          "text": "2026-11-30."
+          "text": "2026-11-30, 2026-12-09."
         }
       ],
       "work_refs": [
@@ -87014,7 +87058,7 @@
         },
         {
           "label": "Reconstructed",
-          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter. The garden rows, flower rows and bushes sway on the town's shared gust from a fixed foot, with the same reconstructed stalk flexibility as the 1835 and 1904 kitchen gardens; no source records how a particular plant moved."
+          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none; since, on the owner's 2026-12-09 *\"I like the hedges! And there should be more of them\"*, a hedge before about a quarter of the fine houses and a few of the comfortable ones, none along the river's working faces and never before a working family's cottage, turning back along the front garden's sides to the house front, and drawn near the eye as a clipped hedge's battered, round-shouldered, crowned shape rather than a box; no 1871 source names a hedged lot), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter. The garden rows, flower rows and bushes sway on the town's shared gust from a fixed foot, with the same reconstructed stalk flexibility as the 1835 and 1904 kitchen gardens; no source records how a particular plant moved."
         },
         {
           "label": "Left out",
@@ -87030,6 +87074,7 @@
         }
       ],
       "work_refs": [
+        "T-4117",
         "T-3930",
         "T-3895"
       ]
@@ -89420,6 +89465,128 @@
         {
           "label": "Recorded",
           "text": "2026-12-03 (T-1937)."
+        }
+      ],
+      "work_refs": [
+        "T-1937",
+        "T-1842"
+      ]
+    },
+    {
+      "id": "L-k12-2140-alley-building-1937",
+      "title": "The three-storey brick building on the alley behind 2140 Prairie at 22nd Street, refined from the district draft onto the K12 shell on the plan the 1911 sheet draws",
+      "section": "per_subject",
+      "subjects": [
+        "tucker_smith_house_2140_prairie",
+        "tucker_smith_house_2140_prairie_alley_building"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "tucker_smith_house_2140_prairie_alley_building",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "tucker_smith_house_2140_prairie_alley_building",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "tucker_smith_house_2140_prairie_alley_building",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work refines the district draft's alley building behind 2140 Prairie in place, under its existing id 2140 Prairie Avenue: the three-storey brick building on the alley at 22nd Street, onto the K12 coach-house kit's shell (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”) with the kit's flat roof and its walls carried up for three storeys. Sheet 35 of the 1911 Sanborn and the census carry one three-storey brick building on the alley line at 22nd Street (220, old 76, East 22nd Street) into the 1904 scene. The committed raster gives a 27.81 m by 7.28 m brick rectangle, '3' storeys, with three of the key's window marks; its 1911 lettering (CATERER, portable steel ovens) is a 1911 use and is not carried back."
+        },
+        {
+          "label": "What is invented",
+          "text": "no picture, permit or 1904 description gives the elevation. The kit supplies the storey heights (a 3.6 m ground storey and two upper storeys in 6.4 m more, to a flat roof 10.0 m up behind a 0.45 m parapet), the brick and trim colours, the felted roof, and every door, sash and the wagon door; the flat roof itself is read, not drawn (the sheet draws no roof line). Only the three window marks place openings; the rest are laid out by the kit. Not built: the sheet's blue stone-front strip across the 22nd Street face (that face stands in the kit's brick), three grey iron trapezoids outside the alley wall that this copy does not letter legibly, the elevator, the fire escape and the ovens; the walls are the kit's thirteen-inch, not the sheet's '16'."
+        },
+        {
+          "label": "What is not invented",
+          "text": "the sheet supplies the rectangle's position and dimensions, brick construction, three storeys, the stone front's face and the window marks' places. Those readings and the raster measurement method remain in the structure record. This work's image gate does not name this building, and no photograph is known."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph, elevation, building permit or contemporary description of the building can replace the kit's elevations, heights, openings and roof; a K12 option laying a stone face on an end wall can build the 22nd Street stone front; a sharper copy of sheet 35 can letter the iron trapezoids."
+        },
+        {
+          "label": "Covers",
+          "text": "`tucker_smith_house_2140_prairie_alley_building.as_standing_1904.form.coach_house`, `tucker_smith_house_2140_prairie_alley_building.as_standing_1904.form.stories`, `tucker_smith_house_2140_prairie_alley_building.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-1937)."
+        }
+      ],
+      "work_refs": [
+        "T-1937",
+        "T-1842"
+      ]
+    },
+    {
+      "id": "L-k12-2036-stable-1937",
+      "title": "The brick stable on the alley behind 2036 Prairie at the 21st Street corner, refined from the district draft onto the K12 coach-house kit on the plan the 1911 sheet draws",
+      "section": "per_subject",
+      "subjects": [
+        "buckingham_house_2036_prairie",
+        "buckingham_house_2036_prairie_coach_house"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "buckingham_house_2036_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "buckingham_house_2036_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "buckingham_house_2036_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work refines the district draft's alley building behind 2036 Prairie in place, under its existing id 2036 Prairie Avenue: the brick stable on the alley at 21st Street (222 East 21st Street), onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”) under the kit's hip deck roof. Sheet 35 of the 1911 Sanborn and the census carry one two-storey brick stable on the alley line at the 21st Street corner (lettered '222', its number on East 21st Street) into the 1904 scene. The committed raster gives an 18.71 m by 9.19 m brick rectangle filling the lot's width at the alley, crossed (the key's stable), '2' storeys, a dashed deck line 1.47 to 1.93 m inside its alley, yard and south walls and meeting its north wall, and one of the key's window marks on its alley wall 10.91 m south of the north wall. The draft's 7.25 x 12.75 m gabled body and 3.75 m flat 'wing' were its rectangle fit of the dashed roof line, and are gone."
+        },
+        {
+          "label": "What is invented",
+          "text": "no picture, permit or 1904 description gives the elevation; the two pictures this work's image gate names for it show only house fronts on Prairie Avenue. The kit supplies the storey heights (a 3.6 m carriage room and a 2.7 m loft to the eave), the 40-degree hips, the deck's single inset of 1.70 m (the mean of the sheet's three), the brick, slate and felt colours, and every door, sash, the carriage bay, the loft hatch and hoist; only the window mark places an opening. The street door and sash on the 21st Street wall are placed by the kit; the sheet's '222' says the building had a number on the street, not where its door stood. WHERE THE KIT DIFFERS FROM THE SHEET: the sheet draws no hip on the north, where its deck runs to the wall on the lot line; the kit hips all four sides, so a north hip stands there. The walls are the kit's thirteen-inch, not the sheet's '18'. The mark lettered across the north wall is not read."
+        },
+        {
+          "label": "What is not invented",
+          "text": "the sheet supplies the rectangle's position and dimensions, brick construction, two storeys, the stable's crossing, the roof's deck-and-hip plan on three sides, the street number and the window mark's place. Those readings and the raster measurement method remain in the structure record."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph, elevation, building permit or contemporary description of the stable can replace the kit's elevations, heights, openings and roof; a K12 hip deck option leaving one end unhipped can build the north end as the sheet draws it; a sharper copy of sheet 35 can letter the north wall's mark."
+        },
+        {
+          "label": "Covers",
+          "text": "`buckingham_house_2036_prairie_coach_house.as_standing_1904.form.coach_house`, `buckingham_house_2036_prairie_coach_house.as_standing_1904.form.stories`, `buckingham_house_2036_prairie_coach_house.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-1937)."
         }
       ],
       "work_refs": [
@@ -93423,6 +93590,139 @@
       ]
     },
     {
+      "id": "L-1893-downtown-ground",
+      "title": "Between Congress and the Main Stem in July 1893",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [
+        {
+          "domain": "terrain",
+          "epoch": "e1893_downtown",
+          "claim": "bank"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_downtown",
+          "claim": "graded_ground"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_downtown",
+          "claim": "lake_shelf"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_downtown",
+          "claim": "lake_surface"
+        }
+      ],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Supply an independently dated downtown terrain with a dry Congress arrival and room to walk toward the river or Lake Park."
+        },
+        {
+          "label": "What is attested",
+          "text": "Rand McNally depicts the Main Stem and Illinois Central lake edge. The Greeley–Carlson atlas details the riverbank, five rail dock slips and fourteen street grades. The 1893 Tribune map independently corroborates the approximate banks and rail edge. The 1890 census records the first ward street grade."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The registered edges supply the water mask. A short bank transition and a continuous submerged bed join the traced planform to dry ground. Dry heights interpolate the 14 and 15 foot street marks after a working datum conversion. The July Milwaukee gauge is a regional water-stage proxy."
+        },
+        {
+          "label": "Covers",
+          "text": "`terrain.e1893_downtown.graded_ground`, `terrain.e1893_downtown.bank`, `terrain.e1893_downtown.lake_surface`, `terrain.e1893_downtown.lake_shelf`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Register a dated pier and quay survey and local water readings. Add street and park cross sections when their finished grades can be read."
+        },
+        {
+          "label": "Review",
+          "text": "Compare the Main Stem and five rail slips against the atlas plates and begin the Congress, Wabash, Van Buren and State walk from the Alley Elevated approach."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4043)."
+        }
+      ],
+      "work_refs": [
+        "T-4043"
+      ]
+    },
+    {
+      "id": "L-1893-downtown-auditorium-massing",
+      "title": "Auditorium Building at Michigan and Congress",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show a plain exterior mass for the Auditorium Building in the first downtown district, fitted to the stepped block-end outline on Greeley–Carlson plate 9."
+        },
+        {
+          "label": "What is attested",
+          "text": "The atlas names the Auditorium across the block between Wabash and Michigan on Congress. Rand McNally's 1893 guide dates its dedication to 1889, gives three street frontages and describes a 145-foot main block and a 270-foot tower."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Two ground masses fit the locally registered plate outline using the guide's measurements. The procedural landmark supplies the tower's approximate position and footprint and a plain stone color. The facade and roof forms remain simplified."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Register a measured ground plan and period elevations before modeling fronts or openings."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on worlds fairs gives the pixel readings, fit errors and clearance proof. Compare the view from the Congress approach with the July street widths."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4043)."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-1893-downtown-street-bands",
+      "title": "Streets from South Water to Congress in July 1893",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the main period streets inside the discrete downtown field. Use the street lines for map and location labels."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The 1892 Rand McNally plan supplies the dated street centerlines. The Greeley–Carlson plates corroborate street names, alignment and underlying grades."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The street bands are 10.5 or 12 m wide. Their colors and narrow lifts show the reconstructed street plane. The full band width stays on dry terrain. The block envelopes remain supporting map evidence."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Tie larger-scale street cross sections and paving records to intersections before assigning sidewalks, curbs and materials."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4043)."
+        }
+      ],
+      "work_refs": [
+        "T-4043"
+      ]
+    },
+    {
       "id": "L-1893-jackson-park-ground",
       "title": "Jackson Park and the Midway at fair season",
       "section": "per_subject",
@@ -93694,6 +93994,326 @@
       ],
       "work_refs": [
         "T-4042"
+      ]
+    },
+    {
+      "id": "L-1893-columbian-exposition-jaunt",
+      "title": "A Day at the Columbian Exposition",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-07",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Guide visitors from the Ferris Wheel’s site on the Midway through the fair’s rail approaches and water spaces, then back to the shops on 57th Street."
+        },
+        {
+          "label": "What is attested",
+          "text": "The fair maps and Department of Works drawing show the attractions, approaches, courts and waterways. An 1893 guide gives the elevated railway fare. Olmsted describes the design of the court and island. The 1895 Sanborn map and the later building survey document the shop row."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The route order, dry viewing positions, camera directions, reading times and route card belong to the tour. The wheel, stations, exhibit halls, Water Gate, piers, bridges and island buildings are historical sites in the tour."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Update the view positions as more of the fair’s buildings, banks and crossings are based on larger plans and photographs."
+        },
+        {
+          "label": "Review",
+          "text": "Check each view against the period map. Compare the reconstructed shop row with the later survey and the fire insurance map."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-07 (T-4053)."
+        }
+      ],
+      "work_refs": [
+        "T-4053"
+      ]
+    },
+    {
+      "id": "L-interiors-generated-4055",
+      "title": "Generated interiors are reconstructions",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-07",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-07, asked for walkable, interactive, photographic interiors for every building, 1871 first and every scene year after it. Almost no ordinary building of 1871 has a surviving plan, so every interior not built to a source is generated: its rooms laid out by a room library and a generator from the building's own kit template, footprint and storeys, seeded by its id, under the plan contract in the project's notes on interiors."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the number and height of a building's storeys and where its windows, doors and shop front fall, read from the same rules that draw its outside (storey bands and bay kind in the city context emit generator), so every opening seen from the street has its opening inside."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every room of a generated interior, its use, shape, size, finish, furniture, lamps and occupants, and every stair. Each is graded `reconstructed` in its plan. The anachronism gate keeps out anything a dated source shows did not yet exist on the scene date (for 1871, Eastlake furniture, the telephone and the incandescent lamp)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a plan, insurance survey, engraving, photograph or description of a building's inside lifts that building's rooms out of this liberty: the 1868-9 Sanborn sheets for use, storeys and construction, and the landmarks' own engravings and descriptions (onward)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-07 (T-4055)."
+        }
+      ],
+      "work_refs": [
+        "T-4085",
+        "T-4086",
+        "T-4055"
+      ]
+    },
+    {
+      "id": "L-1871-treks-4123",
+      "title": "Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-09 (\"Chicago App Next\"), asked for guided, game-like missions called treks: short, medium and long, with street-name directions and arrows, an end at any time and a Trek complete screen with a keepsake. He chose the four short walks first (2026-12-10). Each trek in the 1871 treks data is a few goals a visitor walks to on their own feet, checked where they stand (the walkthrough's trek code)."
+        },
+        {
+          "label": "What is attested",
+          "text": "every fact a goal tells, from the record its evidence cites: the LaSalle Street tunnel's opening, grade and length (Andreas); the North-Western's depot (Carbutt's photographs); Field, Leiter & Co. in Potter Palmer's marble building (Andreas); the White Stockings' grounds in Lake Park (Tribune, 28 January 1871); the Great Central Depot (the 1863 stereograph, Mitchell's map); the State Street horse cars leaving State and Randolph every minute and the firms of Booksellers' Row (Edwards 1871); the Palmer House (Andreas); the State Street swing bridge (Board of Public Works, 1871)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the tunnel's depth under the river, from its grade and length."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every errand, its premise and closing line (a visitor catching a train, meeting a cousin, carrying a list, joining an engine's crew) and its keepsake: no real person, errand or train is named. The goals, their order, where each is checked and how near counts; the par times, the goal clocks and the stars; the goal light, a column of warm light standing on the goal, which is a game marker and not a thing of 1871. The switching engine a trek boards is the trains' own reconstruction (`“The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct”`)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a period account of a particular errand or excursion along one of these ways could give a trek its own story in place of a made-up one."
+        },
+        {
+          "label": "Review",
+          "text": "node the treks test, the 1871 treks data, the walkthrough's trek code, the walkthrough's treks host code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4123)."
+        }
+      ],
+      "work_refs": [
+        "T-4123"
+      ]
+    },
+    {
+      "id": "L-1871-tree-walls-4117",
+      "title": "Street trees clear of the walls, and the tree's box drawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, standing on State Street between Harmon Court and Twelfth Street, saw \"trees breaking the building wall\" and trees intersecting the walkways. The reconstructed 1871 planting keeps its identities, spacing, age mix and species proxies, with two changes. First, every walk tree's trunk now stands at least 2.5 m from any wall: a context building, a landmark or a scene structure. A tree whose grown crown would reach a wall taller than its first limbs is planted smaller, so the crown clears the wall. The crown is taken as about 6.8 m across per unit of scale and its first limbs as about 8 m up, read off the grown elm's own proportions. No tree is planted below 0.45 of full size. Where even that does not fit, the tree moves along its walk, at most 4.2 m, as it does for a gate; otherwise the place stands empty. Second, the box each tree stands in is drawn near the eye: a low plank frame, about 3 ft square and 0.14 m high, round a square of dark earth cut in the walk, turned square to its file. The box's size comes from the planting's existing 0.9 m tree-box envelope. Its low form and finish are this project's, not a measured or pictured 1871 tree box: many period boxes were tall slatted guards, and no source here shows the ones on these streets."
+        },
+        {
+          "label": "Evidence",
+          "text": "in the core planting, 70 stems are dropped, 29 are shifted and 599 are planted smaller (median 0.65 of their size). That leaves 9,518 of 9,588. In the outer streets, 91 of 71,924 walk stems are dropped, 32 are shifted and 251 are planted smaller. At the owner's spot, the five trees before the ice company's depot and Henry Willets's works now clear their walls. No species, district density or source changes. The basis remains “The 1871 streetscape: fronts on the walk, lamps, telegraph poles, hitching posts, street trees and the Clark Street hack stand” and “The 1871 house streets beyond the business district planted with street trees, and the downtown fronts outside the stops given their name boards”."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated view or planting record of a block's trees and boxes could replace the general rule there."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-rail-swing-bridges-4117",
+      "title": "The railway bridges over the river swing for boats",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, steered a boat up the river into the North-Western's crossing at Kinzie Street and it passed through the railway deck. The 1871 Public Works report (p. 48) describes the city's street bridges as pivot bridges that swing for vessels; the railway decks drawn under “the 1871 railways laid track by track: their alignments, yards, decks, the Great Central Depot, the lake edge's crib wall and where each track ends” had no such behaviour. Each railway deck over water now swings on a centre pier for a boat you steer, as the street bridges do, and a closed bridge, street or railway, stops the boat instead of letting it pass through. A railway span stays shut while a train is within 220 m of it. The pivot, the span (the water's width plus 6 m, no more than 70 m), one bridge for a double track, the pier and the 220 m rule are this project's reconstruction, not a measured bridge."
+        },
+        {
+          "label": "Evidence",
+          "text": "six railway spans swing, the North-Western's at Kinzie Street (56 m) among them. Wikipedia's account of the Kinzie Street railroad bridge notes that an 1857 view appears to show a swing bridge there."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a railway company's record or a dated view of each crossing (the Palmatary 1857 view among them) could set its form, span and pier."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-streets-tracks-4117",
+      "title": "Horse-car tracks on drawn streets, fences off the tracks and carriageways",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the owner, 2026-12-09, found fences across streets and tracks, a horse-car line running into a building, and a double track that met a single one untidily. Four changes follow. First, the Milwaukee Avenue cars now come up Canal Street from Lake Street and turn along Kinzie Street to the avenue. The 1870 map starts Milwaukee Avenue at Kinzie Street and draws the horse railway up Canal Street to it; before, the track cut straight across the blocks south of Kinzie. Second, Archer Road is drawn across the 250 m between its two drawn stretches south-west of Twenty-second Street, on the map's printed line, and State Street is carried south of Thirty-first Street to the city limit at Egan Avenue on today's line. The State Street cars still stop at Thirty-first Street, and the stable that stood across the end of their track is gone. State Street's line south of Thirty-first is not read from any source. Third, no lot fence, privy or other thing in a lot stands on a railway track (2.6 m each side of its centre), on a horse-car track (1.4 m), or out in a carriageway (more than 0.4 m inside its edge). Fourth, where a single line leaves the end of a double one, both tracks run on to it by a 12 m switch."
+        },
+        {
+          "label": "Evidence",
+          "text": "fences across railway tracks fell from 159 to 0, across horse-car tracks from 23 to 0, and across carriageways from 13 to 0. The horse-car tracks no longer cross any house."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the Chicago City and West Division companies' own track plans, or a dated view of a junction or a street south of Thirty-first, could replace these reconstructions where they speak."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4117)."
+        }
+      ],
+      "work_refs": [
+        "T-4117"
+      ]
+    },
+    {
+      "id": "L-1871-locomotive-4121",
+      "title": "The 1871 engines rebuilt as American-type 4-4-0s from the photographs of No. 119 and Jupiter, their motion working, coal or wood by road",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-10 (his testing notes \"Chicago App Next\"): rebuild the Illinois Central's engine \"using documented period photographs and engineering drawings of American 4-4-0 steam locomotives in service by 1871\", with accurate proportions, four small leading wheels and four large spoked drivers, functional pistons, rods and crankpins, a stack for its fuel, an oil headlamp, brass bell, whistle, steam and sand domes, a wooden cab with framed windows, overhanging roof and visible interior, a slatted pilot, a tender with fuel, tank, rivets, trucks and lettering, painted iron, polished brass, wood, pinstriping and wear, the wheels and pistons moving together with pulsing smoke and escaping steam, and period wooden cars. This amends “The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct”, which stands as written for everything else. the walkthrough's train stock 1871 code builds every engine, tender and car; the engine's side view is laid out to the National Park Service's photographs of the two 1868 engines rebuilt at Golden Spike, the Union Pacific's No. 119 (Rogers) and the Central Pacific's Jupiter (Schenectady), read with 5 ft drivers: the drivers 2.44 m apart under the firebox's front, the truck 6 m ahead of the rear driver, the pilot's point 8.6 m ahead of it, the boiler's top about 2.5 m, the stack's top 4.5 m and the cab's roof 3.5 m over the rail. The spec's engine is 9.9 m over its pilot and drawbar (was 10.6) and its tender 6.8 m (was 7.2). Each side's crankpins turn a quarter apart and carry the side rod; the main rod runs from the crosshead, sliding in its guides, to the rear driver; the piston rod goes in and out with it, all from how far the wheels have rolled. The stack beats four times a turn of the drivers, coal smoke dark and wood smoke grey; starting away the cylinder cocks blow steam at each beat, and standing the blower smokes lazily and the safety valves lift now and then. Past 90 m (Balanced 65 m, Light 45 m) a car standing in a yard is drawn in a plain middle-distance shape with its wheels cast in; a moving train keeps its turning wheels to the old near distance."
+        },
+        {
+          "label": "Not invented",
+          "text": "the American type's layout and the two engines' proportions as their photographs show them (NPS, Golden Spike NHP, \"Everlasting Steam: The Story of Jupiter and No. 119\", nps.gov; that the Illinois Central had twenty-one coal-burning engines in use by April 1858 (Scientific American, \"Coal-Burning Locomotives\", 17 April 1858); that most major lines gave up wood burners in the fifteen years after the mid-1850s (American Heritage, \"Wood Burn\")."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every dimension the photographs do not show (the cab's inside, the backhead's fittings, the tender's tank and coal heap, the cars' trucks and underframes); that the Burlington's engines burn coal and every other road's wood in October 1871 (no 1871 roster was read); that every road's engine is the same Rogers-type engine in its road's colour, with the straight stack for coal and the balloon stack for wood; the crank throw (12 in, a 24 in stroke), the main rod's length and the guides' place; the smoke's beat, colour, rise and drift and the steam's timing; the light middle-distance shapes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a builder's photograph, lithograph or drawing of an Illinois Central, Burlington or other Chicago road's engine of 1865-1871; the roads' 1871 locomotive rosters (fuel, builder, driver size); an 1871 view of a Chicago train in the yards."
+        },
+        {
+          "label": "Review",
+          "text": "node the loco views 1871 tool <out> --before <old the walkthrough's trains 1871 code> and compare its side view with the NPS photograph of No. 119; node the trains 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4121)."
+        }
+      ],
+      "work_refs": [
+        "T-4121"
+      ]
+    },
+    {
+      "id": "L-1871-engine-sound-4121",
+      "title": "The 1871 engines heard: each exhaust beat, the cylinder cocks' jets, a whistle starting away, and the safety valves blowing on a standing engine",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-10 (his testing notes \"Chicago App Next\"): the rebuilt engine wants \"synchronized wheel and piston animation, pulsing smoke, escaping steam and mechanical sounds\". the walkthrough's trains 1871 code marks each sound where the engine draws it (`heard`), and the walkthrough's city audio code plays it there: a chuff at every exhaust beat (four to a turn of the drivers, louder as the engine works), a hiss at each jet of the cylinder cocks while the engine starts away under about 3 m/s, one long whistle when an engine that has stood a while starts off, and a safety valve blowing from the nearest standing engine while its valves lift as drawn. Each beat sounds a fixed 0.3 s after it is drawn, so the rhythm holds though the scene is read four times a second. Four CC0 recordings (the intake model, engine-*-1871) are the proxies: a single steam-locomotive chuff, a steam whistle, a short steam hiss and a safety valve blowing."
+        },
+        {
+          "label": "Not invented",
+          "text": "that an American-type engine's exhaust beats four times to a turn of its drivers (two double-acting cylinders), that it carried a steam whistle and safety valves on its dome, as No. 119 and Jupiter do (NPS, Golden Spike NHP, \"Everlasting Steam: The Story of Jupiter and No. 119\", nps.gov."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every recording is of some later or unnamed engine or boiler, not an 1871 Chicago engine; the levels, reaches and top-cut with distance; the one long blast on starting away (no 1871 whistle code of a Chicago road was read); when the valves lift; the 0.3 s placement."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an 1871 Chicago road's book of rules (its whistle signals); a recording of a restored engine of the period (No. 119's or Jupiter's replica, or another 4-4-0 in steam) to replace the proxies."
+        },
+        {
+          "label": "Review",
+          "text": "node --test the city audio 1871 test; node the trains 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4121)."
+        }
+      ],
+      "work_refs": [
+        "T-4121"
+      ]
+    },
+    {
+      "id": "L-1812-shore-rounded",
+      "title": "The 1812 river and lake waterline rounded at its corners",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-10, of the 1812 overhead shot: *\"the shoreline in that shot is very angular and does not look realistic, so... fix the shore so its not so angular\"*. The traced banks are straight strokes between a surveyor's points, and the mouth and the spit's neck are laid over them as polygons, so the finished ground turned hard at every vertex. the terrain gen e1830 generator round waterline now rounds the finished 1812 field's waterline: the wide water is blurred by a 25 m Gaussian and cut again at half, so each convex corner is shaved and each concave corner filled by a few metres, and within 12 m of the new line the bank is eased onto a smooth slope as steep as the traced bank's own at its waterline."
+        },
+        {
+          "label": "What is attested",
+          "text": "every traced vertex of the river, the shoreline and the sloughs, unchanged in river.geojson and shoreline.geojson; the confidence grades stand."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the waterline's course between the surveyed points at each corner (about 5,100 of the field's 2.5 m cells change side, 0.3% of the box), and the bank's slope in the 12 m either side of the new line. Channels narrower than 35 m (the South Branch's arms, the sloughs, the creeks) keep their traced line, and so does the bank under and within 15 m of every structure standing on 15 August 1812 (the first fort's wharf and covered way are seated on the traced waterline by the whistler 1808 reader); the rounding fades out over the next 20 m."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a survey or plat that draws the banks' curves between the points the traced lines join would replace the blur with the drawn line."
+        },
+        {
+          "label": "Review",
+          "text": "fly over the bend north of the fort, where the north bank meets the spit's neck, and compare the bank with the traced line in the Evidence panel."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-4125)."
+        }
+      ],
+      "work_refs": [
+        "T-4125"
       ]
     },
     {

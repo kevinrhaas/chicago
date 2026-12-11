@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_026",
  "scene": "1871",
- "name": "The Kramer household at 28 Linden",
+ "name": "The Warner household at ns. Eugenie, bet. Wells and LaSalle",
  "head": "hh_1871_lincoln_park_026_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0318_000_n_02",
+   "place_or_structure_id": "context1871_core_0294_001_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Kramer at 28 Linden (p. 520); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Warner at ns. Eugenie, bet. Wells and LaSalle (p. 925); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 520",
-   "claim": "The head of the household as the alphabetical directory prints them: Kramer Frederick, laborer, r. 28 Linden. The rest of the household is reconstructed."
+   "locator": "p. 925",
+   "claim": "The head of the household as the alphabetical directory prints them: Warner Edward, tugboat col, r. ns. Eugenie, bet. Wells and LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_026_1",
-   "name": "Frederick Kramer",
+   "name": "Edward Warner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,18 +58,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "laborer",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 520."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 520: printed 'Kramer Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warner Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 520)",
+     "value": "As Edwards' 1871 directory prints it (p. 925)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "28 Linden",
+     "value": "ns. Eugenie, bet. Wells and LaSalle",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Laborer",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -118,18 +107,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A yard at 27 N. Canal",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 520",
-     "claim": "Kramer Frederick, laborer, r. 28 Linden"
+     "locator": "p. 925",
+     "claim": "Warner Edward, tugboat col, r. ns. Eugenie, bet. Wells and LaSalle"
     }
    ],
    "history": {
@@ -138,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Kramer, laborer, living at 28 Linden (p. 520). He was born about 1824 in Mecklenburg and came to Chicago about 1866. He works as a laborer, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a yard at 27 N. Canal. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Edward Warner living at ns. Eugenie, bet. Wells and LaSalle (p. 925). He was born about 1824 in Mecklenburg and came to Chicago about 1866. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_026_2",
-   "name": "Margaretha Kramer",
+   "name": "Margaretha Warner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,170 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1824 in Mecklenburg and came to Chicago about 1866. She keeps house for her husband Frederick and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_lincoln_park_026_3",
-   "name": "Hermann Kramer",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "17-17",
-    "low": 17,
-    "high": 17,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "newsboy",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 17",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Mecklenburg",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Newsboy",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A corner by a boot and shoe store on State Street",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1854 in Mecklenburg and came to Chicago about 1866. He lives at home and works as a newsboy. On a working day he calls the papers at a corner by a boot and shoe store on State Street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_lincoln_park_026_10",
-   "name": "Philipp Klein",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "33-33",
-    "low": 33,
-    "high": 33,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "baker",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 33",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Hanover",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Baker",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1838 in Hanover. He boards with the Kramer household and works as a baker."
+     "She was born about 1824 in Mecklenburg and came to Chicago about 1866. She keeps house for her husband Edward and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   }

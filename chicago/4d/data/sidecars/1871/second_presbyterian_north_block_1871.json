@@ -325,5 +325,8 @@
   ],
   "research_note": "BRICK BLOCK NORTH OF THE SECOND PRESBYTERIAN CHURCH, built by T-3926 for the 1871 scene: the tall brick block on the east side of Wabash Avenue next north of the church (Wabash Avenue, north-east corner of Washington Street, Edwards 1871), whose south wall the Clark album's photograph of the church shows rising over the nave. Its name and firms are not identified.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/second_presbyterian_north_block_1871__block_1865_1871.light.glb"
+  }
 }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_021",
  "scene": "1871",
- "name": "The Carson household at 154 Fulton",
+ "name": "The Wright household at 336 W. Adams",
  "head": "hh_1871_west_madison_021_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0081_007_s_04",
+   "place_or_structure_id": "context1871_core_0651_021_s_18",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Carson at 154 Fulton (p. 186); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel F. Wright at 336 W. Adams (p. 969); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 186",
-   "claim": "The head of the household as the alphabetical directory prints them: Carson William, weightmaster, r. 154 Fulton. The rest of the household is reconstructed."
+   "locator": "p. 969",
+   "claim": "The head of the household as the alphabetical directory prints them: Wright Samuel F., hide dealer, r. 336 W. Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_021_1",
-   "name": "William Carson",
+   "name": "Samuel F. Wright",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 186: printed 'Carson William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 969: printed 'Wright Samuel F.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 186)",
+     "value": "As Edwards' 1871 directory prints it (p. 969)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "154 Fulton",
+     "value": "336 W. Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 186",
-     "claim": "Carson William, weightmaster, r. 154 Fulton"
+     "locator": "p. 969",
+     "claim": "Wright Samuel F., hide dealer, r. 336 W. Adams"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Carson living at 154 Fulton (p. 186). He was born about 1826 in Illinois. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Samuel F. Wright living at 336 W. Adams (p. 969). He was born about 1826 in Illinois. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_021_2",
-   "name": "Hattie Carson",
+   "name": "Hattie Wright",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Illinois. She keeps house for her husband William and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1830 in Illinois. She keeps house for her husband Samuel and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_021_3",
-   "name": "Daniel Carson",
+   "name": "Daniel Wright",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

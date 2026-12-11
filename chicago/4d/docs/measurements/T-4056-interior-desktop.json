@@ -1,0 +1,285 @@
+{
+ "ticket": "T-4056",
+ "what": "The empty-interior reading of tools/measure_interior_memory.mjs --gate --only desktop, on CI (frame-time workflow, job interior-memory).",
+ "source": {
+  "job": "https://github.com/kevinrhaas/chicago/actions/runs/48193400156",
+  "commit": "b45e0020f89f4c16c621b8ceffd29be2cdd2cfa8",
+  "how": "Transcribed from the job log by the PR's author: the artifact (interior-desktop.json) could not be fetched from this workstation. Every number below is a line of that log; buildingBytes is the slice's KiB x 1024, insideDrawsMax the larger of the interiors' own draws (shown minus hidden, medians of 3) and the page's drawnMax, at any anchor."
+ },
+ "partial": "PARTIAL: the job reached its 60-minute limit and was cancelled after 5 of 9 anchors; no control boot.",
+ "rows": [
+  {
+   "viewport": "desktop",
+   "summary": {
+    "buildingBytes": 7763968,
+    "heldBytes": 19181568,
+    "insideDrawsMax": 33,
+    "insideTrianglesMax": 11952,
+    "frameInsideDrawsMax": 2455,
+    "frameInsideTrianglesMax": 5493800,
+    "spawnAfterGcMb": 1918.0,
+    "spawnControlAfterGcMb": null,
+    "streetAfterGcMb": 2089.3,
+    "streetControlAfterGcMb": null,
+    "insideAfterGcMaxMb": 2223.6,
+    "insideNaturalMaxMb": 2231.5,
+    "everyAnchorInARoom": true,
+    "anchors": 5,
+    "partial": true
+   },
+   "boots": [
+    {
+     "boot": "/1871/?interiors=1 desktop 1280x800",
+     "interiors": true,
+     "stands": [
+      {
+       "stand": "spawn",
+       "natural_mb": 1874.7,
+       "heap_mb": 259.1,
+       "arraybuffers_mb": 861.0,
+       "gpu_buffers_mb": 298.0,
+       "gpu_textures_mb": 456.5,
+       "after_gc_mb": 1918.0,
+       "buildings": [
+        {
+         "id": "context1871_core_0116_003_s_r00",
+         "kit": "commercial_5",
+         "rooms": 25,
+         "kib": 8234,
+         "line": "context1871_core_0116_003_s_r00 (commercial_5, 25 rooms): 8234 KiB = CPU arrays 7282 + three's arrays 459 + plan 27K chars + GPU geometry 459 + data textures 8 + light 0 (not lit yet)"
+        }
+       ],
+       "frame_draws": 1933,
+       "frame_gl_calls": 827,
+       "frame_triangles": 4487388,
+       "own_draws": 11,
+       "own_gl_calls": 11,
+       "own_triangles": 5352,
+       "page_draws": 1874,
+       "interiors_drawn_max": 0
+      },
+      {
+       "stand": "street",
+       "natural_mb": 2062.7,
+       "heap_mb": 278.6,
+       "arraybuffers_mb": 917.0,
+       "gpu_buffers_mb": 322.3,
+       "gpu_textures_mb": 544.7,
+       "after_gc_mb": 2089.3,
+       "buildings": [
+        {
+         "id": "context1871_core_0108_006_n_r03",
+         "kit": "commercial_5",
+         "rooms": 24,
+         "kib": 7582,
+         "line": "context1871_core_0108_006_n_r03 (commercial_5, 24 rooms): 7582 KiB = CPU arrays 6458 + three's arrays 477 + plan 26K chars + GPU geometry 477 + data textures 8 + light 135"
+        },
+        {
+         "id": "context1871_core_0108_006_n_r04",
+         "kit": "commercial_4",
+         "rooms": 21,
+         "kib": 10028,
+         "line": "context1871_core_0108_006_n_r04 (commercial_4, 21 rooms): 10028 KiB = CPU arrays 9347 + three's arrays 325 + plan 23K chars + GPU geometry 325 + data textures 8 + light 0 (not lit yet)"
+        }
+       ],
+       "frame_draws": 1420,
+       "frame_gl_calls": 728,
+       "frame_triangles": 4202885,
+       "own_draws": -16,
+       "own_gl_calls": -16,
+       "own_triangles": -84261,
+       "page_draws": 1453,
+       "interiors_drawn_max": 0
+      },
+      {
+       "stand": "inside:sales_from_door",
+       "natural_mb": 2113.7,
+       "heap_mb": 278.9,
+       "arraybuffers_mb": 904.4,
+       "gpu_buffers_mb": 328.9,
+       "gpu_textures_mb": 601.5,
+       "after_gc_mb": 2123.8,
+       "buildings": [
+        {
+         "id": "context1871_core_0108_006_n_r03",
+         "kit": "commercial_5",
+         "rooms": 24,
+         "kib": 7582,
+         "line": "context1871_core_0108_006_n_r03 (commercial_5, 24 rooms): 7582 KiB = CPU arrays 6458 + three's arrays 477 + plan 26K chars + GPU geometry 477 + data textures 8 + light 135"
+        },
+        {
+         "id": "context1871_core_0108_006_n_r02",
+         "kit": "commercial_4",
+         "rooms": 22,
+         "kib": 11150,
+         "line": "context1871_core_0108_006_n_r02 (commercial_4, 22 rooms): 11150 KiB = CPU arrays 10290 + three's arrays 342 + plan 24K chars + GPU geometry 342 + data textures 8 + light 143"
+        }
+       ],
+       "frame_draws": 1256,
+       "frame_gl_calls": 569,
+       "frame_triangles": 3391422,
+       "own_draws": 33,
+       "own_gl_calls": 33,
+       "own_triangles": 11952,
+       "page_draws": 1252,
+       "interiors_drawn_max": 12,
+       "room": "g_sales",
+       "level": 0,
+       "in_room": true
+      },
+      {
+       "stand": "inside:sales_to_front",
+       "natural_mb": 2209.9,
+       "heap_mb": 304.6,
+       "arraybuffers_mb": 932.5,
+       "gpu_buffers_mb": 363.6,
+       "gpu_textures_mb": 609.2,
+       "after_gc_mb": 2184.0,
+       "buildings": [
+        {
+         "id": "context1871_core_0108_006_n_r03",
+         "kit": "commercial_5",
+         "rooms": 24,
+         "kib": 7582,
+         "line": "context1871_core_0108_006_n_r03 (commercial_5, 24 rooms): 7582 KiB = CPU arrays 6458 + three's arrays 477 + plan 26K chars + GPU geometry 477 + data textures 8 + light 135"
+        },
+        {
+         "id": "context1871_core_0108_006_n_r02",
+         "kit": "commercial_4",
+         "rooms": 22,
+         "kib": 11150,
+         "line": "context1871_core_0108_006_n_r02 (commercial_4, 22 rooms): 11150 KiB = CPU arrays 10290 + three's arrays 342 + plan 24K chars + GPU geometry 342 + data textures 8 + light 143"
+        }
+       ],
+       "frame_draws": 2455,
+       "frame_gl_calls": 980,
+       "frame_triangles": 5493800,
+       "own_draws": 16,
+       "own_gl_calls": 16,
+       "own_triangles": -13654,
+       "page_draws": 2474,
+       "interiors_drawn_max": 12,
+       "room": "g_sales",
+       "level": 0,
+       "in_room": true
+      },
+      {
+       "stand": "inside:back_store",
+       "natural_mb": 2213.4,
+       "heap_mb": 303.2,
+       "arraybuffers_mb": 931.4,
+       "gpu_buffers_mb": 364.5,
+       "gpu_textures_mb": 614.2,
+       "after_gc_mb": 2196.3,
+       "buildings": [
+        {
+         "id": "context1871_core_0108_006_n_r03",
+         "kit": "commercial_5",
+         "rooms": 24,
+         "kib": 7582,
+         "line": "context1871_core_0108_006_n_r03 (commercial_5, 24 rooms): 7582 KiB = CPU arrays 6458 + three's arrays 477 + plan 26K chars + GPU geometry 477 + data textures 8 + light 135"
+        },
+        {
+         "id": "context1871_core_0108_006_n_r02",
+         "kit": "commercial_4",
+         "rooms": 22,
+         "kib": 11150,
+         "line": "context1871_core_0108_006_n_r02 (commercial_4, 22 rooms): 11150 KiB = CPU arrays 10290 + three's arrays 342 + plan 24K chars + GPU geometry 342 + data textures 8 + light 143"
+        }
+       ],
+       "frame_draws": 1399,
+       "frame_gl_calls": 656,
+       "frame_triangles": 3720196,
+       "own_draws": 21,
+       "own_gl_calls": 18,
+       "own_triangles": -17537,
+       "page_draws": 1411,
+       "interiors_drawn_max": 15,
+       "room": "g_back_store",
+       "level": 0,
+       "in_room": true
+      },
+      {
+       "stand": "inside:stair_hall_first",
+       "natural_mb": 2214.0,
+       "heap_mb": 303.9,
+       "arraybuffers_mb": 930.6,
+       "gpu_buffers_mb": 365.2,
+       "gpu_textures_mb": 614.3,
+       "after_gc_mb": 2205.8,
+       "buildings": [
+        {
+         "id": "context1871_core_0108_006_n_r03",
+         "kit": "commercial_5",
+         "rooms": 24,
+         "kib": 7582,
+         "line": "context1871_core_0108_006_n_r03 (commercial_5, 24 rooms): 7582 KiB = CPU arrays 6458 + three's arrays 477 + plan 26K chars + GPU geometry 477 + data textures 8 + light 135"
+        },
+        {
+         "id": "context1871_core_0108_006_n_r02",
+         "kit": "commercial_4",
+         "rooms": 22,
+         "kib": 11150,
+         "line": "context1871_core_0108_006_n_r02 (commercial_4, 22 rooms): 11150 KiB = CPU arrays 10290 + three's arrays 342 + plan 24K chars + GPU geometry 342 + data textures 8 + light 143"
+        }
+       ],
+       "frame_draws": 2357,
+       "frame_gl_calls": 883,
+       "frame_triangles": 5137570,
+       "own_draws": 13,
+       "own_gl_calls": 7,
+       "own_triangles": -3578,
+       "page_draws": 2386,
+       "interiors_drawn_max": 29,
+       "room": "f1_hall",
+       "level": 1,
+       "in_room": true
+      },
+      {
+       "stand": "inside:office_front",
+       "natural_mb": 2231.5,
+       "heap_mb": 310.5,
+       "arraybuffers_mb": 934.1,
+       "gpu_buffers_mb": 368.0,
+       "gpu_textures_mb": 618.8,
+       "after_gc_mb": 2223.6,
+       "buildings": [
+        {
+         "id": "context1871_core_0108_006_n_r03",
+         "kit": "commercial_5",
+         "rooms": 24,
+         "kib": 7582,
+         "line": "context1871_core_0108_006_n_r03 (commercial_5, 24 rooms): 7582 KiB = CPU arrays 6458 + three's arrays 477 + plan 26K chars + GPU geometry 477 + data textures 8 + light 135"
+        },
+        {
+         "id": "context1871_core_0108_006_n_r02",
+         "kit": "commercial_4",
+         "rooms": 22,
+         "kib": 11150,
+         "line": "context1871_core_0108_006_n_r02 (commercial_4, 22 rooms): 11150 KiB = CPU arrays 10290 + three's arrays 342 + plan 24K chars + GPU geometry 342 + data textures 8 + light 143"
+        }
+       ],
+       "frame_draws": 2119,
+       "frame_gl_calls": 787,
+       "frame_triangles": 3561964,
+       "own_draws": -11,
+       "own_gl_calls": -11,
+       "own_triangles": -41388,
+       "page_draws": 2141,
+       "interiors_drawn_max": 29,
+       "room": "f1_front",
+       "level": 1,
+       "in_room": true
+      }
+     ],
+     "prepared": {
+      "id": "context1871_core_0108_006_n_r03",
+      "installed": true,
+      "lit": true,
+      "seconds": 355.3
+     }
+    }
+   ]
+  }
+ ]
+}

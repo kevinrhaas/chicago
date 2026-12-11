@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_025",
  "scene": "1871",
- "name": "The Rider household at 702 N. Franklin",
+ "name": "The Allen household at Hurlbut",
  "head": "hh_1871_lincoln_park_025_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0329_004_s_01",
+   "place_or_structure_id": "context1871_core_0313_001_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Daniel Rider at 702 N. Franklin (p. 755); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John P. Allen at Hurlbut (p. 74); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 755",
-   "claim": "The head of the household as the alphabetical directory prints them: Rider Daniel, taiJur, r. 702 N. Franklin. The rest of the household is reconstructed."
+   "locator": "p. 74",
+   "claim": "The head of the household as the alphabetical directory prints them: Allen John P, no calling printed, r. Hurlbut. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_025_1",
-   "name": "Daniel Rider",
+   "name": "John P. Allen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 755: printed 'Rider Daniel', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 74: printed 'Allen John P', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 755)",
+     "value": "As Edwards' 1871 directory prints it (p. 74)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "702 N. Franklin",
+     "value": "Hurlbut",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 755",
-     "claim": "Rider Daniel, taiJur, r. 702 N. Franklin"
+     "locator": "p. 74",
+     "claim": "Allen John P, no calling printed, r. Hurlbut"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Daniel Rider living at 702 N. Franklin (p. 755). He was born about 1812 in Denmark and came to Chicago about 1854. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints John P. Allen living at Hurlbut (p. 74). He was born about 1812 in Denmark and came to Chicago about 1854. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_025_2",
-   "name": "Johanna Rider",
+   "name": "Johanna Allen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1817 in Denmark and came to Chicago about 1854. She keeps house for her husband Daniel and their family on the North Side near Lincoln Park. The family's church is Our Saviour's."
+     "She was born about 1817 in Denmark and came to Chicago about 1854. She keeps house for her husband John and their family on the North Side near Lincoln Park. The family's church is Our Saviour's."
     ]
    }
   }

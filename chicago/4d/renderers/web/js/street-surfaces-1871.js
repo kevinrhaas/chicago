@@ -55,8 +55,10 @@
  * Lake and Clark streets), not copied from them.
  */
 import * as THREE from 'three';
+import { onesAttribute } from './shared-ones.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
+import { splitLongEdges } from './split-long-edges.js';
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -190,6 +192,8 @@ export const STONE_FLAG_FRONTAGES = Object.freeze([
  * Ogden house) and the old cemetery lie outside every box and keep theirs. T-3870 cuts
  * the boxes lot by lot (YARD_LOT_CELL_M) and lays the Water Works' ground bare (WORKS_GROUND).
  */
+/** The longest yard-ground edge, metres: see the yard below (Kevin 2026-12-10). */
+export const YARD_EDGE_MAX_M = 64;
 export const YARD_GROUND = Object.freeze([
   { id: 'south_division', e: [100, 1108], n: [-1100, -14],
     basis: "the business blocks from the South Branch to Michigan Avenue, the river to Van Buren: the cupola view of about 1858 (from-court-house-cupola-c1858, a visual reference only) shows the backs of lots as bare yards and sheds" },
@@ -992,7 +996,7 @@ function sinkGeometry(sink, { upward = false } = {}) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(sink.pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(sink.nrm, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(sink.uv, 2));
-  g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(count).fill(1), 1));
+  g.setAttribute('_confidence', onesAttribute(count));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;
@@ -1060,7 +1064,9 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     mesh.name = `context:1871:infrastructure:${name}:${material.name}`;
     mesh.receiveShadow = true;
     if (order != null) mesh.renderOrder = order;
-    const quads = geometry.getAttribute('position').count / 4;
+    // A quad is two triangles; a cut geometry (the yard's) counts by its index.
+    const quads = geometry.index && geometry.index.count !== geometry.getAttribute('position').count * 1.5
+      ? geometry.index.count / 6 : geometry.getAttribute('position').count / 4;
     mesh.userData = { layer: 'infrastructure', layers, confidence: 'reconstructed',
       liberty: layers.includes('walk_edges') ? 'L-1871-street-surfaces'
         : layers.includes('worn_holes') ? 'L-1871-lake-worn-3870' : layers.includes('yard_ground') ? 'L-1871-yard-lots-3870'
@@ -1243,7 +1249,13 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
       for (const [e0, e1, n0, n1] of rects) yardSink.rect(e0, e1, n0, n1, Y);
     }
     for (const g of WORKS_GROUND.grounds) if (ringDistance(ringList, ...g.polygon[0]) <= radius + 100) yardSink.poly(g.polygon, Y);
-    const geometry = sinkGeometry(yardSink, { upward: true });
+    // Kevin 2026-12-10 ("walking around the train area north of the ballfields there is still
+    // a lot of flashy terrain"): a box is two triangles up to a kilometre across, laid 12 mm over
+    // the earth, and from corners that far off a GPU's depth wanders by more than that as the
+    // visitor walks. Cut to 64 m (split-long-edges.js, crack-free), about 1,600 more triangles.
+    const geometry = yardSink.quads ? splitLongEdges(sinkGeometry(yardSink, { upward: true }), () => YARD_EDGE_MAX_M).geometry : null;
+    // all 1s still, on the shared page buffer (shared-ones.js)
+    if (geometry) geometry.setAttribute('_confidence', onesAttribute(geometry.getAttribute('position').count));
     if (geometry) geometry.setAttribute('lotuv', new THREE.Float32BufferAttribute(lots.uvs(geometry.getAttribute('position').array), 2));
     const material = newMaterial('1871_yard', 'yard', tileTextures('yard', px, anisotropy, made, textures));
     addYardPatches(material, lots.uniforms);

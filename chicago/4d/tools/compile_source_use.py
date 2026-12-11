@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from collections import defaultdict
 from compile_scene import cite, resolve_phase
+from common import versions as V
 from exclusion_scope import ruled_for
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,7 +86,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4049 (2026-12-07): the arrival time-stream pools' 49 Wikipedia article records (Kevin:
 # hundreds of sourced Chicago events for the 1904 trip) read 405 766 on dev's 396 000;
 # 412 000, the compressed first-open limit unchanged, nothing cut.
-INDEX_BUDGET = 412_000
+# T-4058, T-4059, T-4063 (2026-12-08): the interiors' records (the household and builder's
+# guides, the Sanborn 1868-9 atlas, the Landmarks reports and the material scans) read 414 692
+# on dev's 412 000; 420 000, the compressed first-open limit unchanged, nothing cut.
+INDEX_BUDGET = 420_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
@@ -227,6 +231,7 @@ class Compiler:
                 raise ValueError(f"scene {path.stem} lists {', '.join(unread)}: the per-scene source index cannot read them yet")
             scenes[path.stem] = dict(target=dt.date.fromisoformat(scene['target_date']), layers=layers,
                                      epoch=scene.get('terrain_epoch'),
+                                     structure_versions=scene.get('structure_versions', {}),
                                      current={r['id'] for r in index.get('structures', [])})
         return scenes
 
@@ -240,7 +245,8 @@ class Compiler:
         for path in sorted((data / 'structures').glob('*.json')):
             row = read(path)
             phase = resolve_phase(row, target)
-            standing = {s: resolve_phase(row, o['target']) for s, o in others.items() if row['id'] in o['current']}
+            standing = {s: resolve_phase(row, o['target']) for s, o in others.items()
+                        if row['id'] in o['current'] and row['id'] not in o['structure_versions']}
             self.record('structures', 'structure', row['id'],
                         {k: v for k, v in row.items() if k != 'phases'},
                         'scene' if row['id'] in current_ids else 'research', elsewhere=tuple(standing))
@@ -248,6 +254,19 @@ class Compiler:
                 self.record('structure phases', 'structure', row['id'], ph,
                             'scene' if ph is phase and row['id'] in current_ids else 'other_scene',
                             f"phases[{ph['id']}]", elsewhere=tuple(s for s, p in standing.items() if p is ph))
+        if any(other['structure_versions'] for other in others.values()):
+            available = {(item['id'], item['label']): item['record'] for item in V.load_versions(self.root)}
+            for scene_id, other in others.items():
+                for sid, label in other['structure_versions'].items():
+                    row = available.get((sid, label))
+                    phase = resolve_phase(row, other['target']) if row is not None else None
+                    if sid not in other['current'] or phase is None:
+                        raise ValueError(f"{scene_id}: unresolved indexed version '{label}' of '{sid}'")
+                    self.record('structures', 'structure', sid,
+                                {k: v for k, v in row.items() if k != 'phases'},
+                                'other_scene', elsewhere=(scene_id,))
+                    self.record('structure phases', 'structure', sid, phase,
+                                'other_scene', f"phases[{phase['id']}]", elsewhere=(scene_id,))
         people = read(data / 'sidecars/1835/people.json', {}).get('people', [])
         people_ids = {r['id'] for r in people}
         homes = {r['household'] for r in people}
@@ -420,7 +439,12 @@ class Compiler:
         if hit:
             return hit
         if kind == 'context':
-            return f"{str(eid).rsplit('/', 1)[-1]} city context"
+            scene_id = str(eid).rsplit('/', 1)[-1]
+            if not scene_id.isdecimal():
+                title = read(self.data / 'scenes' / f'{scene_id}.json', {}).get('title')
+                if title:
+                    return self.say(title)
+            return f'{rt.words(scene_id)} city context'
         if kind == 'terrain':
             return rt.words(str(eid).split('.')[-1])
         return rt.words(str(eid))

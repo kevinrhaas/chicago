@@ -390,4 +390,24 @@ check('Nearby stays on the page after an action, and Back from a card an action 
   m.adoptReading(); assert.equal(m.doneReading(), true); assert.equal(m.depth, 2);
   m.choose(ride); assert.equal(m.active, false); assert.equal(left, 1);
 });
+check('Nearby turns the view to face what is chosen, and an action on its page faces it too (Kevin 2026-12-09)', () => {
+  const faced = [];
+  const there = { x: 4, y: 1.4, z: -2 };
+  const greet = { id: 'greet', run: () => true };
+  const person = { id: 'p', aim: () => there, rows: () => [{ id: 'examine', read: () => {} }, greet] };
+  const tree = { id: 't', read: () => {} };
+  const m = createNearbyMenu({ targets: () => [person, tree], show: () => {}, leave: () => {}, origin: () => null,
+    face: (aim, row) => faced.push([typeof aim === 'function' ? aim() : aim, row.id]) });
+  m.open(); m.choose(person);
+  assert.deepEqual(faced, [[there, 'p']], 'choosing a row faces its thing');
+  m.choose(greet);
+  assert.deepEqual(faced.at(-1), [there, 'greet'], 'an action on its page faces the page\'s thing');
+  m.back(); m.choose(tree);
+  assert.equal(faced.length, 2, 'a row with nowhere to face turns nothing');
+  m.close(); m.open(person);
+  assert.equal(faced.length, 2, 'opened on a pick (R with someone picked), the view stays where it is');
+  m.choose(greet); assert.equal(faced.length, 3, 'and an action on their page faces them');
+  const m2 = createNearbyMenu({ targets: () => [person], show: () => {}, leave: () => {}, origin: () => null, face: () => { throw new Error('no'); } });
+  m2.open(); m2.choose(person); assert.equal(m2.depth, 2, 'a turn that fails never stops the choice');
+});
 console.log(`check_gamepad: ${checks.length} checks — ${checks.join('; ')}`);

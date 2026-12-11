@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_132",
  "scene": "1871",
- "name": "The Stiles household at 155 Wabash av.",
+ "name": "The Stafford household at 217 Wabash av.",
  "head": "hh_1871_state_madison_132_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_023_s_r06",
+   "place_or_structure_id": "context1871_core_0209_022_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edmund Q. Stiles at 155 Wabash av. (p. 859); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Stafford at 217 Wabash av. (p. 848); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 859",
-   "claim": "The head of the household as the alphabetical directory prints them: Stiles Edmund Q., realestate. 100 Washington, r. 155 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 848",
+   "claim": "The head of the household as the alphabetical directory prints them: Stafford Thomas, (McBain & Stafford), r. 217 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_132_1",
-   "name": "Edmund Q. Stiles",
+   "name": "Thomas Stafford",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -53,18 +53,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "realestate",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 859."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -76,28 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 859: printed 'Stiles Edmund Q.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 848: printed 'Stafford Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 859)",
+     "value": "As Edwards' 1871 directory prints it (p. 848)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "155 Wabash av.",
+     "value": "217 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Realestate",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -116,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "100 Washington",
-     "grade": "inferred"
+     "value": "An office at 15 W. Van Buren",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 859",
-     "claim": "Stiles Edmund Q., realestate. 100 Washington, r. 155 Wabash av."
+     "locator": "p. 848",
+     "claim": "Stafford Thomas, (McBain & Stafford), r. 217 Wabash av."
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edmund Q. Stiles, realestate, living at 155 Wabash av. (p. 859). He was born about 1829 in New York. He works as a realestate, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at 100 Washington (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Stafford living at 217 Wabash av. (p. 848). He was born about 1829 in New York. On a working day he leaves home in the morning for work at an office at 15 W. Van Buren. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_132_2",
-   "name": "Lucy Stiles",
+   "name": "Lucy Stafford",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in New York. She keeps house for her husband Edmund and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1834 in New York. She keeps house for her husband Thomas and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_132_3",
-   "name": "Emily Stiles",
+   "name": "Emily Stafford",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,7 +271,7 @@
   },
   {
    "id": "hh_1871_state_madison_132_4",
-   "name": "Henry Stiles",
+   "name": "Henry Stafford",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +355,7 @@
   },
   {
    "id": "hh_1871_state_madison_132_5",
-   "name": "Frederick Stiles",
+   "name": "Frederick Stafford",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -513,7 +502,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1850 in Norway. She is the hired girl of the Stiles household, living in, and has Sunday afternoons to herself."
+     "She was born about 1850 in Norway. She is the hired girl of the Stafford household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

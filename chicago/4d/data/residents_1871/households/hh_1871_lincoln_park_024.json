@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_024",
  "scene": "1871",
- "name": "The Weber household at 818 Sedgwick",
+ "name": "The Weber household at Hurlbut",
  "head": "hh_1871_lincoln_park_024_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0346_017_n_18",
+   "place_or_structure_id": "context1871_core_0313_001_n_12",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Nicholas Weber at 818 Sedgwick (p. 930); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Weber at Hurlbut (p. 930); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -37,13 +37,13 @@
   {
    "source_id": "edwards_chicago_directory_1871",
    "locator": "p. 930",
-   "claim": "The head of the household as the alphabetical directory prints them: Weber Nicholas, butcher, r. 818 Sedgwick. The rest of the household is reconstructed."
+   "claim": "The head of the household as the alphabetical directory prints them: Weber John, stonecutter, r. Hurlbut. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_024_1",
-   "name": "Nicholas Weber",
+   "name": "John Weber",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,7 +59,7 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "butcher",
+    "value": "stonecutter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
     "note": "As Edwards' 1871 directory prints the calling, p. 930."
@@ -81,7 +81,7 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 930: printed 'Weber Nicholas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 930: printed 'Weber John', read from the OCR text of the book."
    },
    "card_facts": [
     {
@@ -91,17 +91,17 @@
     },
     {
      "label": "Lives at",
-     "value": "818 Sedgwick",
+     "value": "Hurlbut",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Butcher",
+     "value": "Stonecutter",
      "grade": "attested"
     },
     {
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A meat market at 217 Rush",
+     "value": "A builder's shop at 256 N. Clark",
      "grade": "reconstructed"
     }
    ],
@@ -129,7 +129,7 @@
     {
      "source_id": "edwards_chicago_directory_1871",
      "locator": "p. 930",
-     "claim": "Weber Nicholas, butcher, r. 818 Sedgwick"
+     "claim": "Weber John, stonecutter, r. Hurlbut"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Nicholas Weber, butcher, living at 818 Sedgwick (p. 930). He was born about 1814 in the Rhine Province of Prussia and came to Chicago about 1848. He works as a butcher, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a meat market at 217 Rush. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Weber, stonecutter, living at Hurlbut (p. 930). He was born about 1814 in the Rhine Province of Prussia and came to Chicago about 1848. He works as a stonecutter, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a builder's shop at 256 N. Clark. The family's church is St. Michael's."
     ]
    }
   },
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1817 in the Rhine Province of Prussia and came to Chicago about 1848. She keeps house for her husband Nicholas and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "She was born about 1817 in the Rhine Province of Prussia and came to Chicago about 1848. She keeps house for her husband John and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   },

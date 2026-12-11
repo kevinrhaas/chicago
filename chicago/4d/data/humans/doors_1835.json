@@ -104,7 +104,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "037132ccc33228764e6ab4486d84067872fd384b26cc3729537bd6e5819e8384"
+   "model_inputs_sha256": "fa1fabc11b497e0cfd388426d4e5ef81148b2d148d1fd291dede1b508318b38f"
   },
   {
    "structure": "carpenter_south_water_store",
@@ -357,7 +357,7 @@
      "width_m": 1.1
     }
    ],
-   "model_inputs_sha256": "17e8a489fb86495704bff318f1f17139b18c794946f3a94ce113e1df672c6a68"
+   "model_inputs_sha256": "4a8a3b26b3288e130c4a0417911dfc89340a64738e9ca344b0e901ef3e20d73b"
   },
   {
    "structure": "fort_dearborn_commandants_quarters",
@@ -382,7 +382,7 @@
      "width_m": 1.1
     }
    ],
-   "model_inputs_sha256": "d0cb2cbd7eac141e255465b4292adb0f7dd904053584712b68a06692e5b887a2"
+   "model_inputs_sha256": "1177b5a50615ffce34bc7ba7e65ca9706a3e75bdfe86c62e35abbe99f4425cd0"
   },
   {
    "structure": "fort_dearborn_sutlers_store",
@@ -407,7 +407,7 @@
      "width_m": 1.1
     }
    ],
-   "model_inputs_sha256": "ed2ad83d2d14949174ba2f44a0eea473cd4c33842ae4853071eccc0731e1e076"
+   "model_inputs_sha256": "f49d3ebd686c13b3384cf7b77e4a2412437c171afea73cb36b6d93ab83a06b3a"
   },
   {
    "structure": "goss_cobb_saddlery",
@@ -534,7 +534,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "4521341287aa8bf12fa10aeb0e8687a1016b3b5f44ba57a915f6f1222ab2c5a2"
+   "model_inputs_sha256": "c02fc2891ccd1cf643811a5cf662bfdd0fb043a51f7752c9ee301b1552af15af"
   },
   {
    "structure": "inf_bakery_lake",
@@ -584,7 +584,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "c517f0bd8d4bce65dcd09aede63b2dfe83779e056b20920d42723610b3557b70"
+   "model_inputs_sha256": "ea18ce4b9daf0eb148fa2652466e6fa794e070615a60622ed88bc9b6fd0c2b71"
   },
   {
    "structure": "jb_beaubien_homestead",
@@ -609,7 +609,7 @@
      "width_m": 1.28
     }
    ],
-   "model_inputs_sha256": "951ec0b6f176d214144f0949fdcef839685de4b700c2b37301c5b716c0fcc1f8"
+   "model_inputs_sha256": "8966ebe250c2334c013fef9bf987a95885d6c4ee7817ee4b5d9966bb6e0875fb"
   },
   {
    "structure": "jh_kinzie_forwarding_store",
@@ -685,7 +685,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "ef5cec8a6cb982579e73a271a5438260661f43994ccaf59566a4038a747f06d0"
+   "model_inputs_sha256": "5b8ca88658a3fd70553886b521ecc0baf21b70c61e2bd2ca798595538995d368"
   },
   {
    "structure": "madore_beaubien_house",
@@ -710,7 +710,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "c3ee71a764a2abc4beddae4dc252562b2fc50a164368065e0ccc43d47024f2ca"
+   "model_inputs_sha256": "527560fabe1ad3068818db4f07dae46c852ab68b7c0f8cf20ae31f5e1ccb9490"
   },
   {
    "structure": "mansion_house",
@@ -735,7 +735,7 @@
      "width_m": 1.28
     }
    ],
-   "model_inputs_sha256": "1d7d0ea2e11e029eb48a956094a703d188fdc203f099fd4f9f38f870a9dac3c1"
+   "model_inputs_sha256": "40d530ffe6be223cdc75d25cacc66b0241e5f8f20b884610e25a8d6d05f343ff"
   },
   {
    "structure": "mason_blacksmith_shop",
@@ -941,7 +941,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "5d86cfa7b31fe9c8f5990ab9b3f5e78b1f0be75aebf4c6175777008624d82170"
+   "model_inputs_sha256": "f86a58d171cb5ac51cae8c557a93b501383d4b24d3ee555b87375092e7ac5d58"
   },
   {
    "structure": "new_york_house",
@@ -991,7 +991,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "a1d573330cfa48ec02bd9223cf6f0010373c691ef1cce7a3bed35e8108b9c4d5"
+   "model_inputs_sha256": "0617211f5bfc5e46ee9cc6d710560648c4a77910c02890e740adb2f538a326d6"
   },
   {
    "structure": "peck_store",
@@ -1540,7 +1540,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "2a885889f4e2143011f0cdc231992a5f7b9c19c0cf570d3cdafa46000d6314e0"
+   "model_inputs_sha256": "9767d964e0faaa099006609ae06f03889f65634662a58bb8b80a2989a695fb8f"
   },
   {
    "structure": "recon_1835_blk_lake_market_d3_03",
@@ -1653,7 +1653,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "40d72874d70a16b52c9472372a80204de1339fa6d9c4e8d2ad887fa6fc75bbec"
+   "model_inputs_sha256": "3e3d4c59cf316eb43d972a61e0b626ffe25bc69ade1f9dafc4664f38232f8f5f"
   },
   {
    "structure": "recon_1835_blk_randolph_clark_h1_03",
@@ -1678,7 +1678,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "39aa43422abe38669432769d75cd8417b8425e39e684e0eea15bf3ce905c5c96"
+   "model_inputs_sha256": "eccf4aeb043c0b1b450a2f4dfbf0a0f8b4ec81ab588c52e067e675077a85eebd"
   },
   {
    "structure": "recon_1835_blk_randolph_clark_h2_02",
@@ -1728,7 +1728,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "859d9234beaa2717d1ada1d2aefab60116480aac6e1e2632197634286b7ec9bf"
+   "model_inputs_sha256": "c1e72903f06d8f44167074c6d0645ef57af86bf45f0824efe7e7520f33e587c0"
   },
   {
    "structure": "recon_1835_blk_randolph_clinton_d3_04",
@@ -1926,7 +1926,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "3be31a5ccf3219fb3824c6f5438ccbd2601a5f852adb2f3e07b26b590d1f9727"
+   "model_inputs_sha256": "41b23f3fb2309e9cb196d2fabe3f8365afd7f141d12cf4846db028fe534fe03c"
   },
   {
    "structure": "recon_1835_blk_randolph_dearborn_d1_12",
@@ -1951,7 +1951,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "c461c33e9df005cc1d76ea1c6cd8c0a09a1a9577127ba6be9bc0dc39b69d3c22"
+   "model_inputs_sha256": "f76b2af841a237c8aeb722218d11c604fbe9ae0f3c5e05b396858d003f85d5b0"
   },
   {
    "structure": "recon_1835_blk_randolph_dearborn_d2_05",
@@ -1977,7 +1977,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "163d0e0a0452d0d86a58417a1b29685319b6dab711db71d3aa126150455a1513"
+   "model_inputs_sha256": "6c2ca7997e361358ad86ceb5b962001619960257f5aee66a61680162e04f806e"
   },
   {
    "structure": "recon_1835_blk_randolph_dearborn_d3_01",
@@ -2138,7 +2138,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "2d54a3a04b9633a5e7e857a672c968bb90ba0ce253788a795774b12a0b16de7d"
+   "model_inputs_sha256": "7b60b577bfcd96c6979af7718330a970559bfb25caf55ce72e8548a1f4965520"
   },
   {
    "structure": "recon_1835_blk_randolph_franklin_d1_06",
@@ -2163,7 +2163,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "3eff694dc4f54fbd8a0d97924eb84b7253f53787d55f9c865634ba249098b928"
+   "model_inputs_sha256": "ca474d9960fef7526643da9fb78afe05adf9ef6339cf33fab479d67534096a42"
   },
   {
    "structure": "recon_1835_blk_randolph_franklin_d2_05",
@@ -2189,7 +2189,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "9e5bb694cf086d3dad2ec1670e4587fbb29ad07f237c94a88b6fe6c026f6418b"
+   "model_inputs_sha256": "6c0f5afaffe732da90440e89a0c0a600cf7846ff1c5a2b96c934d01f4369f958"
   },
   {
    "structure": "recon_1835_blk_randolph_franklin_d3_04",
@@ -2313,9 +2313,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "5feec574e8fb0abd8282a84f715c6f1f996fd5f9c83a8eeff6ac3b6824e0b569",
+   "model_inputs_sha256": "8e40fad00a725ae69580b34b488140b8f2b5da8c7849039475f3add13a2808a4",
    "floor": {
-    "key": "a2997b5d36caa64a",
+    "key": "ebef03393974aa9a",
     "cell": 0.1,
     "u0": 2.3,
     "v0": 8.8,
@@ -2350,7 +2350,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "9cf82a7b252b3517fd1f6cb7f5bb4201db8c8cd4f17dfee8ff7d8b2b27b788eb"
+   "model_inputs_sha256": "886f06ffeddaa880afcb280cd53891c2c1391b309fe2f2ec81b9d66c104e43e8"
   },
   {
    "structure": "recon_1835_blk_randolph_market_d2_09",
@@ -2376,7 +2376,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "362463d9c34c9c03741188616b7587d9e638f00b012e0f6fb20d4ac71e60351a"
+   "model_inputs_sha256": "48065e0d0cdf9f68a55824f72cd5de198197b6a832dc0621f2c797c6403ee413"
   },
   {
    "structure": "recon_1835_blk_randolph_market_d3_04",
@@ -2575,7 +2575,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "9c053cdb12f641643a1178ecca0f3a5ea86e0efd134bed54dcb84f8f36fc7558"
+   "model_inputs_sha256": "c6d840c857ff0f610a23b1b8627627dd1e69b42103f07fc50a94ce2b887d574e"
   },
   {
    "structure": "recon_1835_blk_randolph_wells_d5_03",
@@ -2625,7 +2625,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "a3df99968b71ec3c09f823977d7f0b19675215e7df76d031a9464626d05442a9"
+   "model_inputs_sha256": "e4948ee9632d64ae1d3fede324f0cab097add924957b125746cae563469cdcd6"
   },
   {
    "structure": "recon_1835_blk_randolph_wells_h2_01",
@@ -2676,7 +2676,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "57f60c8f4b37b603fb6483b43b5108e24da6f6d19938d7e6bc74978dc5908899"
+   "model_inputs_sha256": "bb7254706df1a9e177205bc750d8871e9c077467228a80b1a3ca5ccfd39af4f4"
   },
   {
    "structure": "recon_1835_blk_school_section_tier_118_d3_05",
@@ -3111,7 +3111,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "18b1fa997ec49ce1ce45f37bd1b3f8d1e847b8f3a54f0bf3517a40e6467dd0a4"
+   "model_inputs_sha256": "074f156363db8bb4cccad1ed886a5360719f51091dc61a5917b7e72361b37ea5"
   },
   {
    "structure": "recon_1835_blk_school_section_tier_81_d4_03",
@@ -3297,7 +3297,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "f5520fcac3476cc55c5f22c5077e2f6bf79b9e063c0c08a289f358535633bef8"
+   "model_inputs_sha256": "d8df81de6f2830364ef3e1d4611330003e4714ebe9f5bbb0546df6e9d9b7ac92"
   },
   {
    "structure": "recon_1835_blk_school_section_tier_82_d1_05",
@@ -3322,7 +3322,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "886cce06a3c2d275ad7b688399d1e4a22ef2ff0472bfebd7aa087b658bd90611"
+   "model_inputs_sha256": "34f76a7ac9dfbe3bb0e7c9df6ac161cd2d02a8056e96868dc20bcfd06160c376"
   },
   {
    "structure": "recon_1835_blk_school_section_tier_82_d2_01",
@@ -3348,7 +3348,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "4d7e0b32aa5526a1f1ccace1d0aabd8402351cba05bf5ce2117f802d185f03d3"
+   "model_inputs_sha256": "8bb668e1ee75948d819b8b0634f0a88e15c8c103e8ae913c920ccb3228d7f2ae"
   },
   {
    "structure": "recon_1835_blk_school_section_tier_82_d4_03",
@@ -3757,7 +3757,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "5ed997753284ace4c03daf38326528d3cfef3487cb18cd41c27716d91073b397"
+   "model_inputs_sha256": "a999f2c018a71f0dd12b60b84288f2cd0175c1825a1802de78e9d804cf78e2bf"
   },
   {
    "structure": "recon_1835_blk_school_section_tier_95_d4_03",
@@ -3894,9 +3894,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "8f542162e87ea668c85f9217e735c5a959793d49ebec0a50c2eded859a83e951",
+   "model_inputs_sha256": "879b8aff69798023b94eb7ff888d586d6f8c9bac2aebdd03ad7357c41731ae5e",
    "floor": {
-    "key": "160479655b819865",
+    "key": "f1b2914763bf5a09",
     "cell": 0.1,
     "u0": 2.6,
     "v0": 10.1,
@@ -3968,7 +3968,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "607527e15a53a7795ea6914c53761e64f1f21f66e24017e5e7f88631193b2108"
+   "model_inputs_sha256": "25ae3cc77dc426190b9c69627fac9db863a743822f954bfc012c4bcc2dea8554"
   },
   {
    "structure": "recon_1835_blk_south_water_clark_d3_03",
@@ -4118,7 +4118,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "40eb265378a5f4623bab7c43d76773d01af155b81c64fd1b0f74040027ca3cbf"
+   "model_inputs_sha256": "c14b6a729aad7772b3c4102703775791221fb9e80d72f599630419c163d7e1a9"
   },
   {
    "structure": "recon_1835_blk_south_water_dearborn_h1_03",
@@ -4143,9 +4143,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "cd86454ab4f566c5ca0e72894154813420a6aa5fecef3d4b20b879f4acbed922",
+   "model_inputs_sha256": "9fa0d730f80b4faa57cdb70bbfe8b46bd24b71e8662ff2e8111b79d82adb8ccc",
    "floor": {
-    "key": "5e4e395b59d0f29b",
+    "key": "4224bd99a39ae785",
     "cell": 0.1,
     "u0": 3.0,
     "v0": 10.0,
@@ -4282,7 +4282,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "a0280aeb336a68115edb0af6dcbd55711b38d9140a4107d61ba6af4cabef4d70"
+   "model_inputs_sha256": "6441b93433b3700b76b8c464fc7e5c96ae79eb9516bcdb396743aba31f7e52a0"
   },
   {
    "structure": "recon_1835_blk_south_water_franklin_d2_05",
@@ -4308,7 +4308,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "dfd8f73eeea2550249c81923452f38ec346374d9ea7b05199944cf8f5bf237fe"
+   "model_inputs_sha256": "94764539cddc302b468da6a0481efbf4b6cc7179ebcb4d344bcfe3ac51a4f5e5"
   },
   {
    "structure": "recon_1835_blk_south_water_franklin_d3_03",
@@ -4471,7 +4471,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "8fa451f0b2eebbfff677a071d21a35f8835d8de11fe42f9177ed0d1f8f0beb8b"
+   "model_inputs_sha256": "3de3aa9358e2fc45827f951f674baad139101167918743bd8667120fd5f61da1"
   },
   {
    "structure": "recon_1835_blk_south_water_lasalle_d2_05",
@@ -4497,7 +4497,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "bf0370835ea3dd391888cc1a6a5e9e7258eb8fd2132dbe32353f893737ac73c7"
+   "model_inputs_sha256": "00993b2d9ab6808fec6e18625679a08d4ca2eb64234e5d817381a1ac5e637ee4"
   },
   {
    "structure": "recon_1835_blk_south_water_lasalle_d3_03",
@@ -4634,7 +4634,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "e90c2826556f99ed7f5188608bdd9f4e1810b31682c3a135df61f48867efeb92"
+   "model_inputs_sha256": "b2dfe8e5b7ce1218b55fabec3ac87299e3ad02bb48133cebc8c8d9f1d90eb729"
   },
   {
    "structure": "recon_1835_blk_south_water_wells_d1_07",
@@ -4659,7 +4659,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "2607eafba9e268f64649d1a537ccea36dc91fd9a86f450fb7d1630e6fa779bc4"
+   "model_inputs_sha256": "86ca0544d0c4b82b0a85d2e4635b5e155c74005c31d3f830c67d08fca522981f"
   },
   {
    "structure": "recon_1835_blk_south_water_wells_d4_03",
@@ -6095,9 +6095,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "f0f528a43aa9217fa50ab07f5e49d0c52851d12927cd32c1a13c820ba4c1c7f5",
+   "model_inputs_sha256": "47a8bc61e5f8d474e01a54a86d5865eb026e0967d3ccc07e02eeee9ef5fd569c",
    "floor": {
-    "key": "92892aaa392bab45",
+    "key": "f40e828ad4a9f93f",
     "cell": 0.1,
     "u0": 3.1,
     "v0": 11.1,
@@ -6170,7 +6170,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "d2ae0a92963492d426ce0d12f36b572a95272e5ddfa2b50a39b51dda0edd545e"
+   "model_inputs_sha256": "bac9baf2cebdac0a4e1cf7b495ba2d338ba20bab118ea22c15767612e1f37645"
   },
   {
    "structure": "recon_1835_blk_west_lake_canal_d4_02",
@@ -6368,7 +6368,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "2edfeb12eed8fa70e83ec932d40a3a742dd647df6cdc3b4199e30ef2335a8076"
+   "model_inputs_sha256": "bd8ad3edfa6fec029e86c094d3497bedda8a0c873665db3f2c9d0ec2e94f662a"
   },
   {
    "structure": "recon_1835_blk_west_randolph_des_plaines_d4_02",
@@ -6443,7 +6443,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "1d9e40aae01c0aa4a99ce24b867d1329e3c9332f4347c7b03e6333f53f61fce0"
+   "model_inputs_sha256": "bce7b9b815827c78eebd07ad33cc9c8dce23d095252b271b8014e277b9720b94"
   },
   {
    "structure": "recon_1835_blk_west_washington_canal_d2_06",
@@ -6469,7 +6469,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "e738f101573fd422439850badbe7e32e6d2c6bfbce2612021556084b4d980295"
+   "model_inputs_sha256": "86c18cb6fb9dadc642d76c160e43d9350e79128ebf64d73a65ee2abef3504091"
   },
   {
    "structure": "recon_1835_blk_west_washington_canal_d3_04",
@@ -6593,7 +6593,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "6ef85f74fbac1883fce52aa35952c97b0c341ff608418125d02a8ec06f30a22e"
+   "model_inputs_sha256": "13aa842d31cae8b7ba27873fa8badc792e5273f1f201fea257f3cc01da435656"
   },
   {
    "structure": "recon_1835_blk_west_washington_canal_d7_05",
@@ -6859,7 +6859,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "da1dd9a53b3b7758484494bcfc144b13d265180308bd4b6cccfe9d31dca46b4a"
+   "model_inputs_sha256": "7c3337e09c2d92c670682972629c1882b48fbb1987f87ed2fe0e02c0d4266f8f"
   },
   {
    "structure": "recon_1835_north_d1_013",
@@ -6884,7 +6884,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "0265651ec0b1dd64f99345cfed7383a24429da116d3193431be1611ab5a1b093"
+   "model_inputs_sha256": "f6f278e86e8ebf1cae6e5cbbef3414ea8101e60eda518386e8d934ebff479a86"
   },
   {
    "structure": "recon_1835_north_d1_023",
@@ -6909,7 +6909,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "8c59877584ecac94f7c41304b57699511cdb4f4fa752a2be477452f35b71baad"
+   "model_inputs_sha256": "b9adf920083e97b5bcb286c08cb91032e284acb839b971d03f49abc75fb9adfb"
   },
   {
    "structure": "recon_1835_north_d1_053",
@@ -6934,7 +6934,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "7764c7691bee76dc57f2534277d79d2d5d399a2e2362689a8e23183578f65569"
+   "model_inputs_sha256": "0bb949f7ad733e1ce2982a3cba006fb7271d845ca0e46253bcbbc5abc24dd248"
   },
   {
    "structure": "recon_1835_north_d1_054",
@@ -6959,7 +6959,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "41954d59ba8a61159c379397dfa8258230e360289b6b8e967aca3dd19af99d1f"
+   "model_inputs_sha256": "5dbbde3ebea0ba9a9c03409250b94ef6e0ac456ff1f5f747f57b845c9d6da7e9"
   },
   {
    "structure": "recon_1835_north_d1_060",
@@ -6984,7 +6984,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "a2516e83656dc054dce90b16a6fb5aa83893026d5d3b886e188f54b206eca431"
+   "model_inputs_sha256": "c0acd5e0cad126157737b5ca0c780e8339f7c2e6b0ff2ddaff41b75180888205"
   },
   {
    "structure": "recon_1835_north_d2_003",
@@ -7010,7 +7010,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "dab3b3b16353ab0ce66a7841c62e5918a6ca825a31a6c4f9c7d9919ab99a346d"
+   "model_inputs_sha256": "555af79de58235d1636acb8947f4a8cd28ae70962bc11269784506dc8aa58d53"
   },
   {
    "structure": "recon_1835_north_d2_014",
@@ -7036,7 +7036,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "f00ef547baff9007d847bbed021af9e6dae2de23ce1c2b307a0ced76bd95ee05"
+   "model_inputs_sha256": "e1db097d8698758c74c68f1f12518d79bf3189670e9eeff4a6816e1021b91e8a"
   },
   {
    "structure": "recon_1835_north_d2_029",
@@ -7062,7 +7062,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "43c54af73ea85dec65be94cfd685b598b7bd4be7715297dedc875006b01e298e"
+   "model_inputs_sha256": "642be93d70243d486a0e7b3aa0f0a1f80bd40b56f8494dc46f0e9df479c617fc"
   },
   {
    "structure": "recon_1835_north_d2_046",
@@ -7088,7 +7088,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "01da831d5f92b16d7af039e6b1f5499bb087bf9811a38fe12c25229010f6c6c9"
+   "model_inputs_sha256": "c05d6eb0fa8eeaf2ad32d94bcfa423385777488cf097930958c1d7b6797a0048"
   },
   {
    "structure": "recon_1835_north_d2_077",
@@ -7114,7 +7114,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "1a4b513a59ee5ea111d7e64f2687f1e01e1df5b1e3a40a89c9e6964cecf18595"
+   "model_inputs_sha256": "1eb6a5c9a8ccaccbe3c131b6123592b2906c35d0d000ce40e3743d8a64755a04"
   },
   {
    "structure": "recon_1835_north_d2_085",
@@ -7140,7 +7140,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "f551cb6a167fdef02ee2dc296a2a1323d4c384b475802670acc9c7a3f3c9edc4"
+   "model_inputs_sha256": "3bb5ffedae0e76cd6d8a48f420fdd4e04ba44ce09109afc5a52bc1240fa054df"
   },
   {
    "structure": "recon_1835_north_d2_091",
@@ -7166,7 +7166,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "1fe9d01ec96eb0fb7021c09500648c83a5454686364ff659386c0db89f62f632"
+   "model_inputs_sha256": "ff237ac953f2741ca8db19d19a96b817ff89eb263279c940c1473d7378f46a6b"
   },
   {
    "structure": "recon_1835_north_d3_002",
@@ -8503,9 +8503,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "f0e3c5ae9c14279bdff1366ceea3b6ec88c7cdf850bb280b132734b58f521a9b",
+   "model_inputs_sha256": "a9757fed45adc1cfc132230d423f8abbdd26e21b9c8e1f80d9593a424c3979bc",
    "floor": {
-    "key": "f4e1368929ff1000",
+    "key": "54ad9ca264f7be17",
     "cell": 0.1,
     "u0": 2.3,
     "v0": 10.0,
@@ -8540,7 +8540,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "2d781957c2f65843c436157c82cef8b3105573119bee0cbca98af2f4825bd3be"
+   "model_inputs_sha256": "df5eb5437f69e49879226bd6c4a1ec889a7de6e4819003473c7679af185e9e3b"
   },
   {
    "structure": "recon_1835_north_d6_044",
@@ -8565,9 +8565,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "204b5577c353d13f0ed9d8e0000656ce373a2c2cbfed55d90ecb73739fe5a805",
+   "model_inputs_sha256": "a7a45da1f3a14588cb8732f8b399512ae1377cd288fbaba9c36e30b2d4500409",
    "floor": {
-    "key": "e8b354d60f57dc4a",
+    "key": "2d746c7ab8f393de",
     "cell": 0.1,
     "u0": 2.6,
     "v0": 9.1,
@@ -8602,7 +8602,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "95a18cca5bab38fb2750a614d1813573b00eea02041430d95d7c36789bbace27"
+   "model_inputs_sha256": "3d70b9c7bdb7949c3204eaf2462bf202b20665db34ee3d2c18216a8a3654620a"
   },
   {
    "structure": "recon_1835_north_d6_070",
@@ -8627,9 +8627,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "5a428e73a32fb9a05488fa6f807a33f5302952aae3a6a8641a6cd7a5c52e6957",
+   "model_inputs_sha256": "29c16de6a6f91a365f5d0d07f960c43915f5ae03a7c66b366754af3b7ebcf9fe",
    "floor": {
-    "key": "dd89ef913cd47a74",
+    "key": "9731611350686401",
     "cell": 0.1,
     "u0": 2.6,
     "v0": 9.2,
@@ -8664,9 +8664,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "2912e8cdb3b53043ac8c53e02fcce925d02fe72b031385ed5d172936618d4c95",
+   "model_inputs_sha256": "f502f6cbc2ac99f0e5282f41f9262a72219ed69e0106688254de6d0b5fb46fbe",
    "floor": {
-    "key": "bfb543f6457f4e34",
+    "key": "3e789d599fa61147",
     "cell": 0.1,
     "u0": 2.3,
     "v0": 8.7,
@@ -8701,9 +8701,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "d9487950e9a63f246fb87b294624ca93658d2851884913d5362af4c0ae27bd96",
+   "model_inputs_sha256": "b3088b7d65d3f58a0473cbc5af5765378d817f7ff57799bbe15c5e5830ae1d2b",
    "floor": {
-    "key": "c7b3caa8a22c6b04",
+    "key": "db4df06ef910918a",
     "cell": 0.1,
     "u0": 2.6,
     "v0": 8.6,
@@ -8738,9 +8738,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "7cbcfdff6fe914515f5f74f598ae5d0c3d9779fbb8952c0662c9cfed4efe7b15",
+   "model_inputs_sha256": "8be767dc8d1817f17fdea58dd488d99f8766a72ff13823ddeb5ee77f017c84bb",
    "floor": {
-    "key": "cf163a7aec082091",
+    "key": "62034f6fcd9cb49c",
     "cell": 0.1,
     "u0": 2.2,
     "v0": 8.6,
@@ -9023,7 +9023,7 @@
      "width_m": 1.2
     }
    ],
-   "model_inputs_sha256": "713881ddd17dc3de0152fac7ffa25d7262bfae0e45ce142e5071e98f7a093e44"
+   "model_inputs_sha256": "46b2538ba467027386e720371aad1bbf20b1218378511d77a8a76949f05b988b"
   },
   {
    "structure": "recon_1835_south_c3_015",
@@ -9099,7 +9099,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "f35713ad843c3f33fcb100ffec68212270ef131690156c65c193d09d7274a2cf"
+   "model_inputs_sha256": "aa0a7aed58c25051ca2b13aa18fd2ffad71c7c7803318a13f28a7c52574935d3"
   },
   {
    "structure": "recon_1835_south_d1_010",
@@ -9124,7 +9124,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "c0edd03a9ac2da878436e1cceafced8a3083249eb0b60f45569ceb39fd77db78"
+   "model_inputs_sha256": "5daecb3b7792e2490c72599ac2517e2200c7ce7b538da55087199117c3d485a7"
   },
   {
    "structure": "recon_1835_south_d1_018",
@@ -9149,7 +9149,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "95e2682a1a19b36a08cd6c85339b21aa21fe7a6a5fc98bed522adcff824a02de"
+   "model_inputs_sha256": "8adf22be3bb82d791337fbbb9bdbbe38b3235f798cbe50e5679f76c003bba309"
   },
   {
    "structure": "recon_1835_south_d1_021",
@@ -9174,7 +9174,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "09e6236d8b72fe373288c834d5111a1fb40ad38ec483888d808796d7644de185"
+   "model_inputs_sha256": "c7d21481e437f28122c58513a60886f9a4b8cf327d257966de775fb0c30046f3"
   },
   {
    "structure": "recon_1835_south_d1_032",
@@ -9199,7 +9199,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "0f7df91b3ce88ab0fd52d61e49b6c1f27ba28e285e6af98ada09a81786711a40"
+   "model_inputs_sha256": "3097a342e510ee4b4dbaca28350b3c7ade4a1f033a9b37b1638c1b4f28a83485"
   },
   {
    "structure": "recon_1835_south_d1_033",
@@ -9224,7 +9224,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "1703ae952f03983ea2552b858c72ba01ed166bc7e86cf8a601eb33ef0882155c"
+   "model_inputs_sha256": "b9692add2ff4e845d77dc92ea9b0783be14ff05e1ea60c367ffe6aaf1001794d"
   },
   {
    "structure": "recon_1835_south_d2_005",
@@ -9250,7 +9250,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "4eb744957e431d27b6f74acf815e1cb1b815de23c5d1ee54ae353dc04fca7834"
+   "model_inputs_sha256": "8b926461585e0ca094de970d25ec0ac6e08f7f80565349b6ecdbb0ce74e52d43"
   },
   {
    "structure": "recon_1835_south_d2_024",
@@ -9276,7 +9276,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "9ae03422628313f5ed80e02826c005449b24888b3df81726aa2d56754cb56fed"
+   "model_inputs_sha256": "07fbe139e06ea5a76ef0035017aa77eea8186a64f5fdd1c0397e66463b7bdfb7"
   },
   {
    "structure": "recon_1835_south_d3_008",
@@ -9932,9 +9932,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "81a81fd39d8ba474e8f1387b67448addc12944ba0f49b350c19df501abb0d4be",
+   "model_inputs_sha256": "619aa3995846b6d7da313f8c1c8fcc7cd8edf655cebcebdd5e09b47e03d0fd7d",
    "floor": {
-    "key": "b1c0983c143ae559",
+    "key": "77241c16fc371ef7",
     "cell": 0.1,
     "u0": 2.7,
     "v0": 8.5,
@@ -10155,7 +10155,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "583892562ee7ca660c103147a559229a515c8da78f3f92ef9acfe211da6d1c85"
+   "model_inputs_sha256": "3cf15d87220bb252055ca853c0e5bfb66316bb1d151f9c57bab31be19c9671c7"
   },
   {
    "structure": "recon_1835_west_002",
@@ -10492,7 +10492,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "d2223bd1dbbfdd7b2f1c0addee06cf2aa5fa28355f8ae3ec23fd3c297e3834bc"
+   "model_inputs_sha256": "c5465395a7a653dee469320da574268cc48655f6826ba12b1c9b07d5d86baf32"
   },
   {
    "structure": "recon_1835_west_013",
@@ -10518,7 +10518,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "dba8bb7af0816ff43b41a26d8b3ad126d6f3d6777e23dec345d7b5ff52851b9a"
+   "model_inputs_sha256": "64513b69d820864b6e097db3c5042a82a08fc4b6d044818479a895162009e430"
   },
   {
    "structure": "recon_1835_west_014",
@@ -10543,7 +10543,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "61788d1c839840f6d56553a478c09d0be2ce4c429e8a2f2d8cc57aa2758c2d90"
+   "model_inputs_sha256": "911ddcef30315433b87447ef86db9b31cf8bec63bb27a98a0afba9f95ab756cf"
   },
   {
    "structure": "recon_1835_west_016",
@@ -10743,9 +10743,9 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "b9deb7d086debaa55f0a070630904e7589e395bba4a34d00ede48046d41adcd4",
+   "model_inputs_sha256": "80dd4c13d4379509cef0981ffc2037ee1206f7e815eda1fb472a82f99548fbf5",
    "floor": {
-    "key": "4ddc934b39b06423",
+    "key": "33a00dcad6b4b008",
     "cell": 0.1,
     "u0": 2.2,
     "v0": 10.1,
@@ -10780,7 +10780,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "d8892d0301970e40342d22485110d5d1d80c37d2ed454a28e7a875db270b0558"
+   "model_inputs_sha256": "ccdde04e3d2d935f718709e9a6d720c10c05abec0e5588fc0c74403b4819bf93"
   },
   {
    "structure": "recon_1835_west_027",
@@ -10805,7 +10805,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "c0d3885f9140ad2f4a3f39fa2c925c2c7c98fcfefe9a7002d8bfe1ef16ca3fa9"
+   "model_inputs_sha256": "373546845c4a78b5d9e3ee346493bb6e9b699966cddbec536d1657d3b80bfbe4"
   },
   {
    "structure": "recon_1835_west_028",
@@ -10831,7 +10831,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "21e2c3a51f267fec550ba4c04dad11951c5e18c122395ac05f27a37844d064e2"
+   "model_inputs_sha256": "8f63c953b5313f18f7f83e9c6333689858d5cd60edbf9e69b3afc47b05e43f20"
   },
   {
    "structure": "recon_1835_west_029",
@@ -11091,7 +11091,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "98a842d5b00b81bba03216be0039c8d1c04e5f7ef199cc1e10611cb07634b7df"
+   "model_inputs_sha256": "b3ee2167551e99be8a481ea555cee3b73d0e9cb34c1e0c881d7be9584ea2b6e5"
   },
   {
    "structure": "recon_1835_west_039",
@@ -11116,7 +11116,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "face63ed8715e1106d88dc38c64afad0051783b58fe4ff860345e3a3a4eb271f"
+   "model_inputs_sha256": "5003dc58f52c21f92e891da67f9fd69ebeef17af6626ba19eec28f6817cf99c9"
   },
   {
    "structure": "recon_1835_west_040",
@@ -11141,7 +11141,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "b09ba457cb82e3f68024fb42fc21fcad705f7f7cb08fcb5426dceda1d6c00606"
+   "model_inputs_sha256": "aefd859d5eff9c9e11610baa9ec845e3e29fde9248c25883494159ba6d28d11d"
   },
   {
    "structure": "recon_1835_west_041",
@@ -11167,7 +11167,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "0b2efacb0ab459a8763b7241c9bfce66b620380504be9d67e2d78cc78e7766a3"
+   "model_inputs_sha256": "3bea5b1e59b4fdc486866a5733731b0af4c645d8ba6ce990664710c7b99c56b5"
   },
   {
    "structure": "recon_1835_west_042",
@@ -11341,7 +11341,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "dabacffbd2f32fb7bc184f241871f5022c34ecf256fd978428ab78b61ba9e717"
+   "model_inputs_sha256": "3b5bead5ca595b9b5f3b78e34135ffb48f73f224bceaea60f6ac6fa38373602b"
   },
   {
    "structure": "recon_1835_west_049",
@@ -11366,7 +11366,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "8b037581dc8b511f41e78ba0b7f79a17146a65e0617135ff8caf2f66488b702f"
+   "model_inputs_sha256": "b6db484dc9351fe3e97815449fbd9a93d23bd0d766fc42bbfca854e4a4ac52b7"
   },
   {
    "structure": "recon_1835_west_050",
@@ -11391,7 +11391,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "309852b1d3839ac31495c22410e9fde0d66296d97ff4b466c15d490bd0ff1349"
+   "model_inputs_sha256": "35646ea6927fbf44b17bf0b056e90acf7083c2193ded793f08766db22b9deb33"
   },
   {
    "structure": "recon_1835_west_051",
@@ -11416,7 +11416,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "a8454c5f2ea3818fce08df2b44dfa70409befcfbce1208429394f34023a2a497"
+   "model_inputs_sha256": "eaf4c936900ccc677f9787309c07e3064644dcf03badd468d42ab2611dcf232a"
   },
   {
    "structure": "recon_1835_west_052",
@@ -11441,7 +11441,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "2d158696402defb55443f1ab136ba564934db13222df917c3067631a456c40ff"
+   "model_inputs_sha256": "909d61a69556ac336f87059b85da4a2685325174c4a53fd77ff0080efea3fbbb"
   },
   {
    "structure": "recon_1835_west_054",
@@ -11466,7 +11466,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "f1d8a7d5017bb2989d0e65b79b39710a8c710e9729071fc2a4819bf94c846357"
+   "model_inputs_sha256": "68ffca1e7c7c611cde0967c6fd94f000a61c450286d2f9a4974472eb30b369f7"
   },
   {
    "structure": "robert_kinzie_store",
@@ -11491,7 +11491,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "7832343ebbd27cef356870e04b2ba71feb4bebca2fa3ccfa32612552b52a8eb4"
+   "model_inputs_sha256": "0aea31bb487963d10232344f5a95a7cacc1c4bc0b5d5ef5db442d8dde1b1a4a6"
   },
   {
    "structure": "robinson_caldwell_cabins",
@@ -11516,7 +11516,7 @@
      "width_m": 1.26
     }
    ],
-   "model_inputs_sha256": "22b845b8838fcc81af380ccfe3ab0cd7328673791fe5fcb1b30478246c8e92dd"
+   "model_inputs_sha256": "23855d88673c234c9f143b3a2d2ba3ad94ba6af02cb571525e16e8c902c790a8"
   },
   {
    "structure": "sauganash_hotel",
@@ -11643,7 +11643,7 @@
      "width_m": 0.92
     }
    ],
-   "model_inputs_sha256": "eb83479710f8646aced29382d0e4072bea0bb80d43a8fd1d08779259bf0fb359"
+   "model_inputs_sha256": "5d8eaf4c5bb252fa6674bc97aee5030d6f9dd861dd3b69bdec2f1df475fbdd19"
   },
   {
    "structure": "temple_lake_st_building",
@@ -11720,7 +11720,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "d1ef55a8f21dc47846411b23c5d208e501c1935201aaaa44b83c3b1a98bc9e61"
+   "model_inputs_sha256": "eb15c354b3d27f51cdec72d4112dd5af26c9c13ff620ecebb25ca9d32b76ad6c"
   },
   {
    "structure": "watkins_school_house",
@@ -11796,7 +11796,7 @@
      "reconstructed": "the model draws no door leaf on its edge; a reconstructed entrance at the middle of the side nearest a street"
     }
    ],
-   "model_inputs_sha256": "57036d293e1101ac60a213093dbe1c55c24f89a04238c5d3d88a6b85562c04db"
+   "model_inputs_sha256": "8f512c9239e658a1dbecbedaeb4b36de1515139c517e517518e6f938a0cd6fa8"
   },
   {
    "structure": "wright_building_to_let_a",
@@ -11875,7 +11875,7 @@
     "rotation_deg": 180.47
    },
    "floor": {
-    "key": "308cb5270414cd83",
+    "key": "a100905b461847cb",
     "cell": 0.1,
     "u0": 3.5,
     "v0": 9.8,

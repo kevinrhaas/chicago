@@ -104,6 +104,7 @@ ANDREAS3 = {"id": "andreas_1886_v3", "locator": "Local Transportation, p. 164"}
 COLBERT = {"id": "colbert_chamberlin_1871_great_conflagration", "locator": "p. 99"}
 SHEAHAN = {"id": "sheahan_upton_1871_great_conflagration", "locator": "p. 54"}
 MITCHELL = {"id": "mitchell_1870_chicago_map", "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"}
+MITCHELL_1870 = {"id": "mitchell_1870_chicago_map", "locator": "Milwaukee Avenue beginning at Kinzie Street, and the railway's dotted line on Canal Street from Lake Street to Kinzie (raster x 1077-1167, y 1293-1384); read for T-4117"}
 
 COMPANIES = {
     "ccr": {"name": "Chicago City Railway", "short": "CHICAGO CITY RAILWAY", "map_colour": "#e6bb52",
@@ -132,11 +133,11 @@ LINES = [
                  "basis": "Edwards' 1871 timetable: a car a minute from State and Randolph to Twenty-second; the cars that ran on to Cottage Grove Avenue and the Archer road share it here. They turn back at the Lake Street end of the track (Colbert's rails 'from Lake Street') and at Twenty-second."}},
     {"id": "state_street_south", "operator": "ccr", "track": "single", "track_grade": "reconstructed",
      "name": "State Street south of Twenty-second, to the city limits",
-     "legs": [(["State Street"], "Twenty-second Street", "end:s")],
+     "legs": [(["State Street"], "Twenty-second Street", "Thirty-first Street")],
      "route_grade": "attested", "sources": [ANDREAS2, COLBERT],
      "note": "Andreas: cars to the city limits by June 1859. Single track with turnouts is reconstructed.",
      "service": {"headway_s": 240, "board": "STATE ST. — SOUTHERN LIMITS", "single": True,
-                 "basis": "Edwards' 1871 timetable: cars 'leave southern limits every four minutes for 22d'. Drawn here between Twenty-second Street and the plan's end of State Street (T-3844)."}},
+                 "basis": "Edwards' 1871 timetable: cars 'leave southern limits every four minutes for 22d'. Drawn here between Twenty-second Street and Thirty-first Street, where the 1870 map's State Street ends (T-3844); the street drawn on south of it since T-4117 is reconstructed and carries no track."}},
     {"id": "twenty_second_street", "operator": "ccr", "track": "single", "track_grade": "reconstructed",
      "name": "Twenty-second Street and Cottage Grove Avenue, State Street to Thirty-first Street",
      "legs": [(["Twenty-second Street"], "State Street", "Cottage Grove Avenue"),
@@ -177,9 +178,11 @@ LINES = [
                  "basis": "Edwards' 1871 timetable: cars 'for Blue Island av. every six minutes'. Drawn on the avenue's track as laid (T-3844)."}},
     {"id": "milwaukee_avenue", "operator": "wdr", "track": "single", "track_grade": "reconstructed",
      "name": "Milwaukee Avenue line",
-     "legs": [(["Milwaukee Avenue"], "end:s", "end:n")],
-     "route_grade": "attested", "sources": [ANDREAS2, EDWARDS],
-     "note": "Andreas: the Milwaukee line opened June 1864; Edwards: cars every ten minutes. Its extent in 1871 is not stated; the track runs the plan's length of the avenue (reconstructed).",
+     "legs": [(["North Canal Street"], "West Lake Street", "West Kinzie Street"),
+              (["West Kinzie Street"], "North Canal Street", "Milwaukee Avenue"),
+              (["Milwaukee Avenue"], "West Kinzie Street", "end:n")],
+     "route_grade": "attested", "sources": [ANDREAS2, EDWARDS, MITCHELL_1870],
+     "note": "Andreas: the Milwaukee line opened June 1864; Edwards: cars every ten minutes. Its extent in 1871 is not stated; the track runs the plan's length of the avenue (reconstructed). Mitchell's 1870 map starts the avenue at Kinzie Street and draws the horse railway up Canal Street to it, so the cars come up Canal from Lake and turn along Kinzie (T-4117; before, the track cut straight across the blocks south of Kinzie).",
      "service": {"headway_s": 600, "board": "MILWAUKEE AV.", "single": True,
                  "basis": "Edwards' 1871 timetable: cars 'for Milwaukee av. every ten minutes'. Drawn on the avenue's track as laid (T-3844)."}},
     {"id": "jefferson_street", "operator": "wdr", "track": "single", "track_grade": "reconstructed",
@@ -289,17 +292,20 @@ FIRE_WARP = {
 # tradesman's (dark sack coat, waistcoat, round felt hat), taken from the town's own carded dress
 # (assets/humans/web/hm08_variation_persons_1871.json `dress_of`), one per car by its number. T-4023 re-drew
 # the town from the directory's households, so seven of these now name a neighbour's dress.
+# T-4113 redrew downtown to the 1868-9 Sanborn sheets and the households moved again, so six more
+# name the nearest neighbour whose dress is still cut for the same body. T-4117 re-drew the streets and
+# the directory's households moved once more, so three conductors take the next card on their street.
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
-               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_013_1", "hh_1871_city_13_003_1",
-                            "hh_1871_north_clark_013_1", "hh_1871_state_madison_036_1", "hh_1871_west_madison_006_1",
+               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_018_1", "hh_1871_city_13_003_1",
+                            "hh_1871_north_clark_013_1", "hh_1871_state_madison_033_1", "hh_1871_west_madison_006_1",
                             "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
-                            "hh_1871_water_works_013_1"]},
+                            "hh_1871_water_works_008_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
-                  "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_035_1",
-                               "hh_1871_union_park_009_1", "hh_1871_union_park_002_1", "hh_1871_state_madison_107_1",
-                               "hh_1871_west_madison_050_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_094_1",
-                               "hh_1871_north_clark_001_1"]},
+                  "dress_of": ["hh_1871_city_05_009_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_038_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_003_1", "hh_1871_state_madison_107_1",
+                               "hh_1871_west_madison_049_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_092_1",
+                               "hh_1871_north_clark_002_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,
     "basis": ("No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, "
               "standing at the front dash with the reins, wears the dress of one of the 1871 town's working men (a shirt, "
@@ -337,7 +343,7 @@ DEPARTURES = [
      "operators": ["ccr", "wdr"]},
     {"id": "twenty_second", "at": ["State Street", "Twenty-second Street"], "name": "State and Twenty-second",
      "words": "Leave 22d every minute ... for cor. State and Randolph.", "operators": ["ccr"]},
-    {"id": "southern_limits", "at": ["State Street", "end:s"], "name": "State Street at the southern limits",
+    {"id": "southern_limits", "at": ["State Street", "Thirty-first Street"], "name": "State Street at the southern limits",
      "words": "Leave southern limits every four minutes for 22d.", "operators": ["ccr"]},
     {"id": "foot_of_north_water", "at": ["bridge:clark_street_bridge", "end:n"], "name": "the foot of North Water",
      "position_note": "North Water Street ran along the river's north bank; the plan does not draw it at Clark Street, so the point is set where Clark Street comes off the bridge on the north bank (inferred).",
@@ -970,6 +976,50 @@ def meetings(loop, xs, cl, cusp, headway):
     return count, out
 
 
+JOIN_M = 12.0   # T-4117: a single line leaves the end of a double one by a switch this long
+
+
+def join_lines(rails, centres):
+    """Where a single line starts at the end of a double one (State Street at Twenty-second, Clark
+    Street at Division), its track used to begin between the double line's two track ends, so the
+    rails overlapped (Kevin, T-4117: "make those tracks join neatly"). Lay it as a switch instead:
+    both tracks of the double line run on to the single track JOIN_M along it, and the single
+    track's own rail starts there. The cars turn back short of it (JUNCTION_BACK_M)."""
+    doubles = {ln["id"] for ln in LINES if ln["track"] == "double"}
+    ends = []
+    for did in doubles:
+        centre = centres[did]
+        c = cum(centre)
+        right, left = offset(centre, TRACK_HALF_M), offset(centre, -TRACK_HALF_M)
+        cr, cl = cum(right), cum(left)
+        ends.append((centre[0], [at(right, cr, 0.0), at(left, cl, 0.0)]))
+        ends.append((centre[-1], [at(right, cr, cr[-1]), at(left, cl, cl[-1])]))
+    for line in LINES:
+        if line["track"] == "double":
+            continue
+        centre = centres[line["id"]]
+        c = cum(centre)
+        for first in (True, False):
+            p = centre[0] if first else centre[-1]
+            hit = next((tracks for q, tracks in ends if math.hypot(p[0] - q[0], p[1] - q[1]) < 1.0), None)
+            if not hit or c[-1] < 3 * JOIN_M:
+                continue
+            s_join = JOIN_M if first else c[-1] - JOIN_M
+            tip = at(centre, c, s_join)
+            for k, r in enumerate(rails):
+                if r["section"] != line["id"] or r.get("turnout") or r.get("crossover"):
+                    continue
+                q = r["pts"][0] if first else r["pts"][-1]
+                if math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05:
+                    rc = cum(r["pts"])
+                    r["pts"] = rnd(cut(r["pts"], rc, JOIN_M, rc[-1]) if first else cut(r["pts"], rc, 0.0, rc[-1] - JOIN_M))
+                    break
+            else:
+                continue
+            for end in hit:
+                rails.append({"section": line["id"], "pts": rnd([end, tip] if first else [tip, end]), "switch": True})
+
+
 def ends_near(line_id, centre, centres, within=25.0):
     """Whether each end of a line lies on another line's track (a junction): (start, end)."""
     def near(p):
@@ -1226,6 +1276,7 @@ def build():
                     rails.append({"section": line["id"], "pts": rnd([at(centre, c, m)] + mid + [at(centre, c, m + TURNOUT_LEN_M)]), "turnout": True})
                 s = m + TURNOUT_LEN_M
             rails.append({"section": line["id"], "pts": rnd(cut(centre, c, s, L))})
+    join_lines(rails, centres)
     return {
         "format": "chicago4d_horse_railways_1871_v1", "ticket": TICKET, "scene": "1871",
         "generated_by": "tools/lay_horse_railways_1871.py", "liberty": LIBERTY,

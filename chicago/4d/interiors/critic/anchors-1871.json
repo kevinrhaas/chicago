@@ -1,0 +1,118 @@
+{
+  "schema": "interior-critic-anchors/1",
+  "year": 1871,
+  "building": "context1871_core_0108_006_n_r03",
+  "kit": "commercial_3",
+  "eye_m": 1.6,
+  "note": "T-4061: fixed indoor camera anchors for the slice building (the three-storey attached commercial_3 on the north side of Lake Street between State and Dearborn that stands for T-4075's slice), in the plan's own frame: at = [x, z] metres, x across the width, z from the front wall (-depth/2) to the back; yaw_deg 0 looks at the front wall (-Z), 90 toward +X, clockwise seen from above; pitch_deg up from level. interiors/lib/critic.mjs checks each against the generated plan (inside its room, 0.4 m clear of every wall, off every flight and well, headroom over the eye, a view at least 2 m deep) and carries it into the town's frame by the building's placement. Six anchors: the protocol's five, and one more so that every storey is stood on. T-4071 adds three (the second-floor front room and both lofts), so that every window of the slice is seen from inside, beside the same window as the town paints it.",
+  "anchors": [
+    {
+      "id": "sales_from_door",
+      "label": "The sales room from just inside the street door, looking down its length to the back store",
+      "room": "g_sales",
+      "kind": "sales_room",
+      "level": 0,
+      "at": [0, -13.6],
+      "yaw_deg": 180,
+      "pitch_deg": 0,
+      "brief": "The visitor's first view inside: the depth of a Lake Street shop, the light falling off from the front glass, the flight up on the left, the back store through its door.",
+      "references": ["leslies_1866_crosby_auditorium", "cummings_miller_1865_interior_details"]
+    },
+    {
+      "id": "sales_to_front",
+      "label": "The sales room from its middle, looking back at the shop front's glass",
+      "room": "g_sales",
+      "kind": "sales_room",
+      "level": 0,
+      "at": [2.0, 2.0],
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "brief": "The hardest exposure: the street bright through the shop window against the room's own shade.",
+      "references": ["leslies_1866_crosby_auditorium", "cummings_miller_1865_interior_details"]
+    },
+    {
+      "id": "back_store",
+      "label": "The back store, looking at the loading door and its window, under the joists",
+      "room": "g_back_store",
+      "kind": "back_store",
+      "level": 0,
+      "at": [1.2, 10.5],
+      "yaw_deg": 160,
+      "pitch_deg": 0,
+      "brief": "A working room open to its joists, lit from the alley windows.",
+      "references": ["cummings_miller_1865_interior_details", "woodward_1869_working_details"]
+    },
+    {
+      "id": "stair_hall_first",
+      "label": "The first-floor stair hall, looking toward the front past the flight up",
+      "room": "f1_hall",
+      "kind": "stair_hall",
+      "level": 1,
+      "at": [-2.65, 2.0],
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "brief": "The way on: a long narrow hall, the office doors off it, the next flight climbing at its far end.",
+      "references": ["woodward_1869_working_details", "bicknell_1872_interior_details"]
+    },
+    {
+      "id": "office_front",
+      "label": "The first-floor front office, looking at its three windows over Lake Street",
+      "room": "f1_front",
+      "kind": "office",
+      "level": 1,
+      "at": [0, -10.6],
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "brief": "A small room against its windows: plaster, paper and trim at arm's length in daylight.",
+      "references": ["bicknell_1872_interior_details", "beecher_stowe_1869_household"]
+    },
+    {
+      "id": "upper_through_sliding_doors",
+      "label": "The second-floor rooms, looking from the back room through the sliding doors into the front one",
+      "room": "f2_room2",
+      "kind": "upper_room",
+      "level": 2,
+      "at": [1.63, 3.0],
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "brief": "Seeing from one room into the next: a windowless pair of upper rooms under lamp light, joined by sliding doors.",
+      "references": ["vaux_1857_rooms", "beecher_stowe_1869_household"]
+    },
+    {
+      "id": "upper_front",
+      "label": "The second-floor front room, looking at its three windows over Lake Street",
+      "room": "f2_front",
+      "kind": "upper_room",
+      "level": 2,
+      "at": [0.06, -11.7],
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "brief": "T-4071: the top storey's windows from inside, their sashes, bars and blinds against the street, the same windows the town paints on the front.",
+      "references": ["vaux_1857_rooms", "beecher_stowe_1869_household"]
+    },
+    {
+      "id": "loft_first",
+      "label": "The first-floor loft at the back, looking at its alley window beside the hoist door",
+      "room": "f1_back",
+      "kind": "loft",
+      "level": 1,
+      "at": [-1.2, 12.0],
+      "yaw_deg": 207,
+      "pitch_deg": 0,
+      "brief": "T-4071: a working loft's window from inside, shutters folded back, the alley beyond; the window the town paints on the back wall.",
+      "references": ["cummings_miller_1865_interior_details", "woodward_1869_working_details"]
+    },
+    {
+      "id": "loft_second",
+      "label": "The second-floor loft at the back, looking at its other alley window",
+      "room": "f2_back",
+      "kind": "loft",
+      "level": 2,
+      "at": [1.2, 12.0],
+      "yaw_deg": 153,
+      "pitch_deg": 0,
+      "brief": "T-4071: the top loft's window from inside, under its joists, the window the town paints on the back wall.",
+      "references": ["cummings_miller_1865_interior_details", "woodward_1869_working_details"]
+    }
+  ]
+}

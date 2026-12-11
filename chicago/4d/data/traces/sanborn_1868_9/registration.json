@@ -1,0 +1,903 @@
+{
+  "source_id": "sanborn_1868_9_chicago_insurance_map",
+  "describes": "1868-1869",
+  "coordinate_system": "local_enu_m",
+  "origin_utm": [
+    447072.7,
+    4637395.8
+  ],
+  "target_geometry": "data/context/1871/plan.json",
+  "rms_limit_m": 30,
+  "access": {
+    "date": "2026-12-08",
+    "result": "fetched",
+    "hosts": [
+      "collections.leventhalmap.org",
+      "iiif.digitalcommonwealth.org",
+      "ark.digitalcommonwealth.org (redirects only)"
+    ],
+    "note": "An earlier run the same day was refused by the network proxy on all three of the holder's hosts; once they were opened, the manifest was read through the catalogue and the index map and sheets 3, 8, 9, 10, 11, 12, 13 and 14 were fetched as 2000-px renderings into a scratch directory, read there and deleted. No mirror or copy was used, and nothing was downloaded at full size. T-4085 (2026-12-08) fetched sheets 9, 10 and 14 at full resolution as four region tiles each (about 4 000 by 3 000 px, never the whole image in one request) into a scratch directory to read the figures on the footprints, and deleted them."
+  },
+  "summary": {
+    "sheets_in_scope": 7,
+    "sheets_registered": 3,
+    "fit_controls": 15,
+    "footprints_read": 396,
+    "footprints_matched": 7
+  },
+  "sheets": [
+    {
+      "sheet": 3,
+      "canvas": 4,
+      "covers": "South Water Street from Wells to Dearborn between Lake Street and the river, and the north bank from North Wells to North Dearborn, North Water to Michigan Street",
+      "rights": "public_domain, asset_use geometry",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz74b",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz74b",
+        "full_px": [
+          7960,
+          5960
+        ],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [
+          2000,
+          1498
+        ],
+        "rendered_sha256": "c22e3cadc2f119f22e23c763eb1473286e6a5cddd4604595f8c0b293e8145cc4"
+      },
+      "registered": false,
+      "reason": "0 fit controls; a fit needs 4: the only plan crossings drawn inside the sheet are North Clark at Kinzie and at North Water; Lake and the north-bank Wells crossings sit on the sheet edge with no opposite block face, and the plan has no South Water, LaSalle-Lake or Dearborn-Lake crossing"
+    },
+    {
+      "sheet": 8,
+      "canvas": 9,
+      "covers": "Wells to Market Street, Lake to Madison Street, with an inset of Monroe Street from Wells to Market",
+      "rights": "public_domain, asset_use geometry",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz79q",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz79q",
+        "full_px": [
+          7978,
+          5962
+        ],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [
+          2001,
+          1495
+        ],
+        "rendered_sha256": "5466db33451f8104eeea878894a2d8094ceec9d2ab7039b53ac07320fdd2ba74"
+      },
+      "registered": false,
+      "reason": "0 fit controls; a fit needs 4: the only plan crossings drawn inside the sheet are Franklin at Randolph, Washington and Madison, three in one line; Wells and Lake sit on the sheet edge, Market Street is not in the plan, and the plan's Franklin does not reach Lake"
+    },
+    {
+      "sheet": 9,
+      "canvas": 10,
+      "covers": "Lake to Monroe Street, Wells to Dearborn Street, with the Court House square",
+      "rights": "public_domain, asset_use geometry",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz80g",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz80g",
+        "full_px": [
+          8008,
+          5984
+        ],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [
+          2000,
+          1495
+        ],
+        "rendered_sha256": "f8bc6d20235a6a056e35c7a1e91b1cf209f330a773c617d6f441b1117cb711a1"
+      },
+      "registered": true,
+      "fit": {
+        "model": "similarity",
+        "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+        "coefficients": {
+          "a": 0.0053711572,
+          "b": -0.2762887932,
+          "c": 719.971661,
+          "d": -0.2762887932,
+          "e": -0.0053711572,
+          "f": -114.728228
+        },
+        "scale_m_per_px": 0.276341,
+        "rotation_deg": -88.886,
+        "fit_controls": 5,
+        "rms_m": 3.12,
+        "max_residual_m": 4.79,
+        "residuals": [
+          {
+            "id": "s9_clark_randolph",
+            "streets": [
+              "clark_street",
+              "randolph_street"
+            ],
+            "pixel": [
+              518.7,
+              534.0
+            ],
+            "what": "Clark St x Randolph St, centre of the street opening",
+            "fitted_en_m": [
+              575.22,
+              -260.91
+            ],
+            "target_en_m": [
+              573.93,
+              -259.95
+            ],
+            "residual_m": 1.61
+          },
+          {
+            "id": "s9_clark_washington",
+            "streets": [
+              "clark_street",
+              "washington_street"
+            ],
+            "pixel": [
+              998.6,
+              535.1
+            ],
+            "what": "Clark St x Washington St, centre of the street opening",
+            "fitted_en_m": [
+              577.49,
+              -393.5
+            ],
+            "target_en_m": [
+              576.53,
+              -395.39
+            ],
+            "residual_m": 2.12
+          },
+          {
+            "id": "s9_clark_madison",
+            "streets": [
+              "clark_street",
+              "madison_street"
+            ],
+            "pixel": [
+              1467.9,
+              527.8
+            ],
+            "what": "Clark St x Madison St, centre of the street opening",
+            "fitted_en_m": [
+              582.03,
+              -523.13
+            ],
+            "target_en_m": [
+              579.01,
+              -524.91
+            ],
+            "residual_m": 3.51
+          },
+          {
+            "id": "s9_lasalle_randolph",
+            "streets": [
+              "lasalle_street",
+              "randolph_street"
+            ],
+            "pixel": [
+              519.1,
+              975.9
+            ],
+            "what": "LaSalle St x Randolph St, centre of the street opening",
+            "fitted_en_m": [
+              453.13,
+              -263.39
+            ],
+            "target_en_m": [
+              453.63,
+              -260.94
+            ],
+            "residual_m": 2.5
+          },
+          {
+            "id": "s9_lasalle_madison",
+            "streets": [
+              "lasalle_street",
+              "madison_street"
+            ],
+            "pixel": [
+              1468.9,
+              975.9
+            ],
+            "what": "LaSalle St x Madison St, centre of the street opening",
+            "fitted_en_m": [
+              458.23,
+              -525.81
+            ],
+            "target_en_m": [
+              463.01,
+              -525.55
+            ],
+            "residual_m": 4.79
+          }
+        ],
+        "checks": [
+          {
+            "id": "s9_lasalle_washington",
+            "streets": [
+              "lasalle_street",
+              "washington_street"
+            ],
+            "pixel": [
+              999.2,
+              975.8
+            ],
+            "what": "LaSalle St x Washington St, centre of the street opening",
+            "fitted_en_m": [
+              455.74,
+              -396.04
+            ],
+            "target_en_m": [
+              464.44,
+              -396.32
+            ],
+            "residual_m": 8.71
+          }
+        ],
+        "check_rms_m": 8.71,
+        "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
+        "note": "The sheet notes that Randolph, Washington and Madison Streets are 80 ft wide but drawn narrower to save room, so north-south distances on it are shortened."
+      },
+      "footprints_read": 186,
+      "footprints_matched": 2
+    },
+    {
+      "sheet": 10,
+      "canvas": 11,
+      "covers": "Lake to Monroe Street, Dearborn Street to Michigan Avenue (State Street and Wabash Avenue)",
+      "rights": "public_domain, asset_use geometry",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz81r",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz81r",
+        "full_px": [
+          7994,
+          5988
+        ],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [
+          2001,
+          1498
+        ],
+        "rendered_sha256": "098aefc88064f94016d52f73c747e3c503365465d5ef29b9d3f74621d869c490"
+      },
+      "registered": true,
+      "fit": {
+        "model": "similarity",
+        "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+        "coefficients": {
+          "a": 0.0010392133,
+          "b": -0.2710062566,
+          "c": 1121.26507,
+          "d": -0.2710062566,
+          "e": -0.0010392133,
+          "f": -119.556945
+        },
+        "scale_m_per_px": 0.27100825,
+        "rotation_deg": -89.78,
+        "fit_controls": 5,
+        "rms_m": 10.83,
+        "max_residual_m": 13.26,
+        "residuals": [
+          {
+            "id": "s10_wabash_randolph",
+            "streets": [
+              "wabash_avenue",
+              "randolph_street"
+            ],
+            "pixel": [
+              524.3,
+              515.9
+            ],
+            "what": "Wabash Av x Randolph St, centre of the street opening",
+            "fitted_en_m": [
+              982.0,
+              -262.18
+            ],
+            "target_en_m": [
+              973.86,
+              -256.65
+            ],
+            "residual_m": 9.84
+          },
+          {
+            "id": "s10_wabash_washington",
+            "streets": [
+              "wabash_avenue",
+              "washington_street"
+            ],
+            "pixel": [
+              1012.0,
+              513.6
+            ],
+            "what": "Wabash Av x Washington St, centre of the street opening",
+            "fitted_en_m": [
+              983.13,
+              -394.35
+            ],
+            "target_en_m": [
+              975.55,
+              -392.1
+            ],
+            "residual_m": 7.91
+          },
+          {
+            "id": "s10_wabash_madison",
+            "streets": [
+              "wabash_avenue",
+              "madison_street"
+            ],
+            "pixel": [
+              1456.8,
+              511.4
+            ],
+            "what": "Wabash Av x Madison St, centre of the street opening",
+            "fitted_en_m": [
+              984.19,
+              -514.89
+            ],
+            "target_en_m": [
+              977.16,
+              -522.14
+            ],
+            "residual_m": 10.09
+          },
+          {
+            "id": "s10_state_randolph",
+            "streets": [
+              "state_street",
+              "randolph_street"
+            ],
+            "pixel": [
+              525.5,
+              1010.3
+            ],
+            "what": "State St x Randolph St, centre of the street opening",
+            "fitted_en_m": [
+              848.01,
+              -263.02
+            ],
+            "target_en_m": [
+              860.11,
+              -257.58
+            ],
+            "residual_m": 13.26
+          },
+          {
+            "id": "s10_state_madison",
+            "streets": [
+              "state_street",
+              "madison_street"
+            ],
+            "pixel": [
+              1464.1,
+              1008.5
+            ],
+            "what": "State St x Madison St, centre of the street opening",
+            "fitted_en_m": [
+              849.48,
+              -517.39
+            ],
+            "target_en_m": [
+              860.12,
+              -523.36
+            ],
+            "residual_m": 12.21
+          }
+        ],
+        "checks": [
+          {
+            "id": "s10_state_washington",
+            "streets": [
+              "state_street",
+              "washington_street"
+            ],
+            "pixel": [
+              1010.9,
+              1009.5
+            ],
+            "what": "State St x Washington St, centre of the street opening",
+            "fitted_en_m": [
+              848.73,
+              -394.57
+            ],
+            "target_en_m": [
+              860.11,
+              -393.05
+            ],
+            "residual_m": 11.48
+          }
+        ],
+        "check_rms_m": 11.48,
+        "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
+        "note": "Washington Street is lettered 80 ft wide but drawn narrower, as on sheet 9."
+      },
+      "footprints_read": 136,
+      "footprints_matched": 4
+    },
+    {
+      "sheet": 11,
+      "canvas": 12,
+      "covers": "Lake Street to the main river, Dearborn Street to Michigan Avenue, with the north bank from North Water to Michigan Street, North Dearborn to Rush Street",
+      "rights": "public_domain, asset_use geometry",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz821",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz821",
+        "full_px": [
+          7996,
+          5960
+        ],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [
+          2000,
+          1491
+        ],
+        "rendered_sha256": "83d7c5acc176d8aec5d4fa07ede8fa6d11b92d7e92c5acd90139452c33455995"
+      },
+      "registered": false,
+      "reason": "0 fit controls; a fit needs 4: the only plan crossings drawn on the sheet are State at Lake and North State at Kinzie; the plan's Dearborn, Wabash and Michigan stop south of Lake Street, and South Water, Cass, Rush (other than its bridge approach) and Michigan Street north are not in it"
+    },
+    {
+      "sheet": 12,
+      "canvas": 13,
+      "covers": "The Illinois Central depot grounds and the Michigan Central freight depots between Michigan Avenue, the main river and the lake, with South Water Street and Central Avenue",
+      "rights": "public_domain, asset_use geometry",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz839",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz839",
+        "full_px": [
+          8008,
+          5996
+        ],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [
+          2000,
+          1498
+        ],
+        "rendered_sha256": "a454fd354f88ab7df80755014a55599d61ec362ab9b945c4f184b86726285d28"
+      },
+      "registered": false,
+      "reason": "0 fit controls; a fit needs 4: no plan crossing is drawn on the sheet: the plan's Michigan Avenue stops south of Lake Street, and South Water Street and Central Avenue are not in it"
+    },
+    {
+      "sheet": 14,
+      "canvas": 15,
+      "covers": "Monroe to Van Buren Street, Clark to Wells Street, with Griswold and Sherman Streets, and insets of breweries and works elsewhere",
+      "rights": "public_domain, asset_use geometry",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz85v",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz85v",
+        "full_px": [
+          7984,
+          5972
+        ],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [
+          2000,
+          1496
+        ],
+        "rendered_sha256": "6fd8dab418c1b7f973cccf6aacfca8ee0c22afd5826d43ef9244e0948c09f29a"
+      },
+      "registered": true,
+      "fit": {
+        "model": "similarity",
+        "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+        "coefficients": {
+          "a": -0.0006419546,
+          "b": -0.2756322109,
+          "c": 665.60029,
+          "d": -0.2756322109,
+          "e": 0.0006419546,
+          "f": -632.121575
+        },
+        "scale_m_per_px": 0.27563296,
+        "rotation_deg": -90.133,
+        "fit_controls": 5,
+        "rms_m": 6.84,
+        "max_residual_m": 10.8,
+        "residuals": [
+          {
+            "id": "s14_clark_adams",
+            "streets": [
+              "clark_street",
+              "adams_street"
+            ],
+            "pixel": [
+              574.3,
+              289.6
+            ],
+            "what": "Clark St x Adams St, centre of the street opening",
+            "fitted_en_m": [
+              585.41,
+              -790.23
+            ],
+            "target_en_m": [
+              584.14,
+              -792.61
+            ],
+            "residual_m": 2.69
+          },
+          {
+            "id": "s14_clark_jackson",
+            "streets": [
+              "clark_street",
+              "jackson_street"
+            ],
+            "pixel": [
+              1093.1,
+              287.7
+            ],
+            "what": "Clark St x Jackson St, centre of the street opening",
+            "fitted_en_m": [
+              585.6,
+              -933.23
+            ],
+            "target_en_m": [
+              586.73,
+              -927.98
+            ],
+            "residual_m": 5.37
+          },
+          {
+            "id": "s14_lasalle_adams",
+            "streets": [
+              "lasalle_street",
+              "adams_street"
+            ],
+            "pixel": [
+              576.6,
+              740.0
+            ],
+            "what": "LaSalle St x Adams St, centre of the street opening",
+            "fitted_en_m": [
+              461.26,
+              -790.58
+            ],
+            "target_en_m": [
+              471.65,
+              -793.54
+            ],
+            "residual_m": 10.8
+          },
+          {
+            "id": "s14_wells_adams",
+            "streets": [
+              "wells_street",
+              "adams_street"
+            ],
+            "pixel": [
+              580.2,
+              1187.9
+            ],
+            "what": "Wells St x Adams St, centre of the street opening",
+            "fitted_en_m": [
+              337.8,
+              -791.28
+            ],
+            "target_en_m": [
+              331.09,
+              -794.7
+            ],
+            "residual_m": 7.54
+          },
+          {
+            "id": "s14_wells_jackson",
+            "streets": [
+              "wells_street",
+              "jackson_street"
+            ],
+            "pixel": [
+              1096.4,
+              1186.2
+            ],
+            "what": "Wells St x Jackson St, centre of the street opening",
+            "fitted_en_m": [
+              337.94,
+              -933.56
+            ],
+            "target_en_m": [
+              334.41,
+              -930.06
+            ],
+            "residual_m": 4.97
+          }
+        ],
+        "checks": [
+          {
+            "id": "s14_lasalle_jackson",
+            "streets": [
+              "lasalle_street",
+              "jackson_street"
+            ],
+            "pixel": [
+              1095.1,
+              740.1
+            ],
+            "what": "LaSalle St x Jackson St, centre of the street opening",
+            "fitted_en_m": [
+              460.9,
+              -933.49
+            ],
+            "target_en_m": [
+              476.02,
+              -928.89
+            ],
+            "residual_m": 15.8
+          }
+        ],
+        "check_rms_m": 15.8,
+        "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
+        "note": "The insets in the right-hand column are drawn at their own places and are not covered by this fit."
+      },
+      "footprints_read": 74,
+      "footprints_matched": 1
+    }
+  ],
+  "street_targets_en_m": {
+    "franklin_street__randolph_street": [
+      181.27,
+      -264.2
+    ],
+    "franklin_street__washington_street": [
+      184.56,
+      -398.63
+    ],
+    "franklin_street__madison_street": [
+      187.76,
+      -528.96
+    ],
+    "franklin_street__monroe_street": [
+      190.88,
+      -656.37
+    ],
+    "franklin_street__adams_street": [
+      194.3,
+      -795.83
+    ],
+    "franklin_street__jackson_street": [
+      197.62,
+      -931.19
+    ],
+    "franklin_street__van_buren_street": [
+      201.14,
+      -1074.76
+    ],
+    "wells_street__lake_street": [
+      320.56,
+      -111.17
+    ],
+    "wells_street__randolph_street": [
+      321.27,
+      -263.04
+    ],
+    "wells_street__washington_street": [
+      322.93,
+      -397.49
+    ],
+    "wells_street__madison_street": [
+      324.54,
+      -527.65
+    ],
+    "wells_street__monroe_street": [
+      327.67,
+      -655.24
+    ],
+    "wells_street__adams_street": [
+      331.09,
+      -794.7
+    ],
+    "wells_street__jackson_street": [
+      334.41,
+      -930.06
+    ],
+    "wells_street__van_buren_street": [
+      337.93,
+      -1073.63
+    ],
+    "lasalle_street__randolph_street": [
+      453.63,
+      -260.94
+    ],
+    "lasalle_street__washington_street": [
+      464.44,
+      -396.32
+    ],
+    "lasalle_street__madison_street": [
+      463.01,
+      -525.55
+    ],
+    "lasalle_street__monroe_street": [
+      467.16,
+      -654.09
+    ],
+    "lasalle_street__adams_street": [
+      471.65,
+      -793.54
+    ],
+    "lasalle_street__jackson_street": [
+      476.02,
+      -928.89
+    ],
+    "lasalle_street__van_buren_street": [
+      480.65,
+      -1072.45
+    ],
+    "clark_street__lake_street": [
+      571.04,
+      -109.1
+    ],
+    "clark_street__randolph_street": [
+      573.93,
+      -259.95
+    ],
+    "clark_street__washington_street": [
+      576.53,
+      -395.39
+    ],
+    "clark_street__madison_street": [
+      579.01,
+      -524.91
+    ],
+    "clark_street__monroe_street": [
+      581.46,
+      -653.14
+    ],
+    "clark_street__adams_street": [
+      584.14,
+      -792.61
+    ],
+    "clark_street__jackson_street": [
+      586.73,
+      -927.98
+    ],
+    "clark_street__van_buren_street": [
+      589.48,
+      -1071.55
+    ],
+    "dearborn_street__randolph_street": [
+      690.26,
+      -258.99
+    ],
+    "dearborn_street__washington_street": [
+      693.58,
+      -394.43
+    ],
+    "dearborn_street__madison_street": [
+      696.77,
+      -524.26
+    ],
+    "dearborn_street__monroe_street": [
+      699.91,
+      -652.16
+    ],
+    "dearborn_street__adams_street": [
+      703.33,
+      -791.62
+    ],
+    "dearborn_street__jackson_street": [
+      706.65,
+      -926.99
+    ],
+    "dearborn_street__van_buren_street": [
+      710.17,
+      -1070.56
+    ],
+    "state_street__lake_street": [
+      855.98,
+      -106.75
+    ],
+    "state_street__randolph_street": [
+      860.11,
+      -257.58
+    ],
+    "state_street__washington_street": [
+      860.11,
+      -393.05
+    ],
+    "state_street__madison_street": [
+      860.12,
+      -523.36
+    ],
+    "state_street__monroe_street": [
+      860.56,
+      -650.84
+    ],
+    "state_street__adams_street": [
+      861.03,
+      -790.32
+    ],
+    "state_street__jackson_street": [
+      861.5,
+      -925.71
+    ],
+    "state_street__van_buren_street": [
+      861.99,
+      -1069.3
+    ],
+    "wabash_avenue__randolph_street": [
+      973.86,
+      -256.65
+    ],
+    "wabash_avenue__washington_street": [
+      975.55,
+      -392.1
+    ],
+    "wabash_avenue__madison_street": [
+      977.16,
+      -522.14
+    ],
+    "wabash_avenue__monroe_street": [
+      978.75,
+      -649.86
+    ],
+    "wabash_avenue__adams_street": [
+      980.49,
+      -789.33
+    ],
+    "wabash_avenue__jackson_street": [
+      982.17,
+      -924.71
+    ],
+    "wabash_avenue__van_buren_street": [
+      983.95,
+      -1068.29
+    ],
+    "michigan_avenue__randolph_street": [
+      1136.77,
+      -255.3
+    ],
+    "michigan_avenue__washington_street": [
+      1138.45,
+      -390.75
+    ],
+    "michigan_avenue__madison_street": [
+      1140.06,
+      -520.44
+    ],
+    "michigan_avenue__monroe_street": [
+      1141.66,
+      -648.52
+    ],
+    "michigan_avenue__adams_street": [
+      1143.39,
+      -787.99
+    ],
+    "michigan_avenue__jackson_street": [
+      1145.07,
+      -923.37
+    ],
+    "michigan_avenue__van_buren_street": [
+      1146.86,
+      -1066.95
+    ]
+  }
+}

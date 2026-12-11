@@ -32,7 +32,7 @@ class CompoundForm(unittest.TestCase):
                {'compound_eave_heights_m':(2.6,True,2,2.6,2.6)},
                {'compound_eave_heights_m':(2.6,math.nan,2,2.6,2.6)},
                {'compound_eave_heights_m':(2.6,1.7,2,2.6,2.6)},
-               {'compound_clapboard_height_m':1.9},
+               {'compound_clapboard_height_m':1.95},  # T-4108: over the wings' 2.075 m eave less 0.14
                {'compound_ridge_stacks':()}, {'compound_ridge_stacks':((True,.5,.8),)},
                {'compound_ridge_stacks':((99,.5,.8),)},
                {'compound_ridge_stacks':((0,math.inf,.8),)},
@@ -64,7 +64,8 @@ class CompoundForm(unittest.TestCase):
             self.assertAlmostEqual(min(v[axis] for v in stack),expected[0][axis])
             self.assertAlmostEqual(max(v[axis] for v in stack),expected[1][axis])
         self.assertEqual(compound_gable_face(p,0)[4],2.6)
-        self.assertEqual(compound_gable_face(p,1)[4],2.0)
-        self.assertLess(compound_gable_face(p,1)[5],compound_gable_face(p,0)[4]+.3)
+        self.assertEqual(compound_gable_face(p,1)[4],2.075)  # T-4108: 2.0 raised to standing height inside
+        # T-4108: the wings' eave raised to standing height inside lifts their ridge 0.075 m
+        self.assertLess(compound_gable_face(p,1)[5],compound_gable_face(p,0)[4]+.4)
 
 if __name__=='__main__':unittest.main()

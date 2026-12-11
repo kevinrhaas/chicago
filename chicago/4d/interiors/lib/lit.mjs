@@ -1,0 +1,262 @@
+// T-4072: a building's rooms lit by their own light on the page (light.mjs bakes it).
+//
+// three.js is handed in (no bare imports, as batched.mjs). Each prepared building gets its own
+// copy of the rooms' materials, patched (onBeforeCompile) so that:
+//   - the street's direct lights (the sun, the moon's key) do not reach them: the walls keep the
+//     town's light out, and the sun comes in only where its patches fall (below);
+//   - the street's sky fill (the environment map) does not reach them either: their diffuse
+//     light is read from the building's probe grid instead, in its plan frame, by three's own
+//     LightProbeGrid maths (lightprobes_pars_fragment), so the shading is three's and only the
+//     source is ours; no LightProbeGrid is put in the scene, which would light every material
+//     in the town and recompile them all;
+//   - their specular light is read from the room's box-projected reflection probe, blended
+//     toward the diffuse light as the finish roughens.
+// A material surfaced from the materials library (surfaces.mjs, T-4115) keeps its patch, which runs
+// first: the light is read with the relief's normal, so the probe's reflection follows it.
+// The tone mapper is the street's (renderer.toneMapping, ACES Filmic) and the exposure the
+// street's eased by world.js setIndoor; nothing here keeps a tone mapper or a LUT of its own.
+//
+// THE SUN'S PATCHES (daylight.mjs sunPatches, T-4071) are drawn as their own meshes, one a
+// material class and level, lying on the surfaces they fall on: the same patched material with the sun's
+// light on the patch added to the grid's (its irradiance times the cosine on the surface, through
+// the glass), drawn over the surface (a polygon offset toward the eye) so the patch is the
+// surface lit, tone-mapped once, not a second layer added after the tone mapper.
+
+/** The program key of the patched materials: one program a class, whichever building. */
+export const LIT_KEY = 't4072-probe-grid-1';
+const SUN_KEY = 't4072-probe-grid-sun-1';
+
+const PARS = /* glsl */ `
+#undef RE_Direct
+uniform highp sampler3D uIPGrid;
+uniform vec3 uIPMin;
+uniform vec3 uIPMax;
+uniform vec3 uIPRes;
+uniform highp sampler2D uIPRefl;
+uniform vec2 uIPReflSize;
+uniform float uIPFace;
+uniform mat4 uIPWorldToPlan;
+#ifdef IP_SUN
+uniform vec3 uIPSunDir;
+uniform vec3 uIPSunE;
+#endif
+// three's getLightProbeGridIrradiance (0.185), on our grid, in the plan's frame; and the room
+// of the probe nearest the sample (light.mjs packs it in the slot three leaves spare)
+vec3 ipIrradiance( vec3 p, vec3 n, out float room ) {
+	vec3 rm1 = uIPRes - 1.0;
+	vec3 range = uIPMax - uIPMin;
+	vec3 q = p + n * ( range / rm1 ) * 0.5;
+	vec3 uvw = clamp( ( q - uIPMin ) / range, 0.0, 1.0 );
+	float pz = uIPRes.z + 2.0;
+	ivec3 ni = ivec3( floor( uvw * rm1 + 0.5 ) );
+	room = texelFetch( uIPGrid, ivec3( ni.x, ni.y, int( 6.0 * pz ) + ni.z + 1 ), 0 ).w - 1.0;
+	uvw = uvw * rm1 / uIPRes + 0.5 / uIPRes;
+	float atlasDepth = 7.0 * pz;
+	float zb = uvw.z * uIPRes.z + 1.0;
+	vec4 s0 = texture( uIPGrid, vec3( uvw.xy, zb / atlasDepth ) );
+	vec4 s1 = texture( uIPGrid, vec3( uvw.xy, ( zb + pz ) / atlasDepth ) );
+	vec4 s2 = texture( uIPGrid, vec3( uvw.xy, ( zb + 2.0 * pz ) / atlasDepth ) );
+	vec4 s3 = texture( uIPGrid, vec3( uvw.xy, ( zb + 3.0 * pz ) / atlasDepth ) );
+	vec4 s4 = texture( uIPGrid, vec3( uvw.xy, ( zb + 4.0 * pz ) / atlasDepth ) );
+	vec4 s5 = texture( uIPGrid, vec3( uvw.xy, ( zb + 5.0 * pz ) / atlasDepth ) );
+	vec4 s6 = texture( uIPGrid, vec3( uvw.xy, ( zb + 6.0 * pz ) / atlasDepth ) );
+	vec3 c0 = s0.xyz, c1 = vec3( s0.w, s1.xy ), c2 = vec3( s1.zw, s2.x ), c3 = s2.yzw;
+	vec3 c4 = s3.xyz, c5 = vec3( s3.w, s4.xy ), c6 = vec3( s4.zw, s5.x ), c7 = s5.yzw, c8 = s6.xyz;
+	float x = n.x, y = n.y, z = n.z;
+	vec3 e = c0 * 0.886227 + c1 * 1.023328 * y + c2 * 1.023328 * z + c3 * 1.023328 * x
+		+ c4 * 0.858086 * x * y + c5 * 0.858086 * y * z + c6 * ( 0.743125 * z * z - 0.247708 )
+		+ c7 * 0.858086 * x * z + c8 * 0.429043 * ( x * x - y * y );
+	return max( e, vec3( 0.0 ) );
+}
+// the room's reflection probe: the reflected ray carried to the room's box, read off its face
+vec3 ipReflect( vec3 p, vec3 r, float room, vec3 fallback ) {
+	if ( room < -0.5 ) return fallback;
+	float F = uIPFace;
+	float row = floor( room + 0.5 ) * F;
+	vec3 bmin = texelFetch( uIPRefl, ivec2( int( 6.0 * F ), int( row ) ), 0 ).xyz;
+	vec3 bmax = texelFetch( uIPRefl, ivec2( int( 6.0 * F ) + 1, int( row ) ), 0 ).xyz;
+	vec3 rr = sign( r ) * max( abs( r ), vec3( 1e-4 ) );
+	vec3 tf = max( ( bmax - p ) / rr, ( bmin - p ) / rr );
+	float t = max( 0.0, min( min( tf.x, tf.y ), tf.z ) );
+	vec3 h = p + r * t;
+	vec3 u = clamp( ( h - bmin ) / max( bmax - bmin, vec3( 1e-3 ) ), 0.0, 1.0 );
+	float face;
+	vec2 st;
+	if ( tf.x <= tf.y && tf.x <= tf.z ) { face = r.x > 0.0 ? 1.0 : 0.0; st = u.zy; }
+	else if ( tf.y <= tf.z ) { face = r.y > 0.0 ? 3.0 : 2.0; st = u.xz; }
+	else { face = r.z > 0.0 ? 5.0 : 4.0; st = u.xy; }
+	vec2 texel = vec2( face * F, row ) + clamp( st * F, vec2( 0.5 ), vec2( F - 0.5 ) );
+	return texture( uIPRefl, texel / uIPReflSize ).rgb;
+}
+`;
+
+const MAPS = /* glsl */ `
+{
+	vec3 ipW = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;
+	vec3 ipP = ( uIPWorldToPlan * vec4( ipW, 1.0 ) ).xyz;
+	vec3 ipN = normalize( mat3( uIPWorldToPlan ) * ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
+	float ipRoom;
+	irradiance = ipIrradiance( ipP, ipN, ipRoom );
+	#ifdef IP_SUN
+		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
+	#endif
+	#if defined( RE_IndirectSpecular )
+		iblIrradiance = irradiance;
+		vec3 ipE = ( uIPWorldToPlan * vec4( cameraPosition, 1.0 ) ).xyz;
+		vec3 ipR = reflect( normalize( ipP - ipE ), ipN );
+		vec3 ipDiffuse = irradiance * RECIPROCAL_PI;
+		radiance = mix( ipReflect( ipP, ipR, ipRoom, ipDiffuse ), ipDiffuse, smoothstep( 0.25, 1.0, material.roughness ) );
+	#endif
+}
+`;
+
+/** The patch applied to a MeshStandardMaterial's shader (exported for the tests). */
+export function patchShader(shader, uniforms, { sun = false } = {}) {
+  Object.assign(shader.uniforms, uniforms);
+  const pars = '#include <lights_physical_pars_fragment>';
+  const maps = '#include <lights_fragment_maps>';
+  if (!shader.fragmentShader.includes(pars) || !shader.fragmentShader.includes(maps)) {
+    throw Error('lit.mjs: the standard material\'s fragment shader has no lights chunks to patch');
+  }
+  shader.fragmentShader = (sun ? '#define IP_SUN\n' : '') + shader.fragmentShader
+    .replace(pars, `${pars}\n${PARS}`)
+    .replace(maps, MAPS);
+  return shader;
+}
+
+/**
+ * A building's light on the page.
+ *   THREE, group (the building's group: its local frame is the plan's), batches (batched.mjs's)
+ * Answers { apply(value, layout), setSun(buffers, keyPlan, keyRgb) (or stageSun() a buffer at a
+ * time, then commitSun()), showSun(visible), uniforms, lit, bytes, dispose() }.
+ * apply() takes light.mjs relighting()'s value: the first call puts the patched materials on the
+ * batches; later ones only re-upload the two textures.
+ */
+export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
+  const uniforms = {
+    uIPGrid: { value: null }, uIPMin: { value: new THREE.Vector3() }, uIPMax: { value: new THREE.Vector3() },
+    uIPRes: { value: new THREE.Vector3(2, 2, 2) },
+    uIPRefl: { value: null }, uIPReflSize: { value: new THREE.Vector2(1, 1) }, uIPFace: { value: 4 },
+    uIPWorldToPlan: { value: new THREE.Matrix4() },
+  };
+  const own = new Map();          // batch -> { street (its material before), lit }
+  const sunMeshes = [], staged = [];
+  let grid = null, refl = null, lit = false, sunShown = true;
+
+  function litMaterial(base, sun) {
+    const m = base.clone();
+    m.name = `${base.name}_lit${sun ? '_sun' : ''}`;
+    const u = sun ? { ...uniforms, uIPSunDir: { value: new THREE.Vector3(0, 1, 0) }, uIPSunE: { value: new THREE.Vector3() } } : uniforms;
+    m.userData.ipUniforms = u;
+    // T-4115: a surfaced material (surfaces.mjs: the library's layer) keeps its patch, first;
+    // clone() copies neither it nor the program key
+    const surface = base.interiorSurface ?? null;
+    if (surface) m.interiorSurface = surface;
+    m.onBeforeCompile = (shader) => { surface?.patch(shader); patchShader(shader, u, { sun }); };
+    m.customProgramCacheKey = () => (sun ? SUN_KEY : LIT_KEY) + (surface ? `+${surface.key}` : '');
+    if (sun) {
+      m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4;
+      m.depthWrite = false;
+    }
+    return m;
+  }
+
+  function upload(value) {
+    const g = value.grid, r = value.refl;
+    if (!grid || grid.image.width !== g.width || grid.image.height !== g.height || grid.image.depth !== g.depth) {
+      grid?.dispose();
+      grid = new THREE.Data3DTexture(g.data, g.width, g.height, g.depth);
+      grid.format = THREE.RGBAFormat; grid.type = THREE.HalfFloatType;
+      grid.minFilter = grid.magFilter = THREE.LinearFilter;
+      grid.wrapS = grid.wrapT = grid.wrapR = THREE.ClampToEdgeWrapping;
+      grid.generateMipmaps = false; grid.unpackAlignment = 1;
+    } else grid.image.data = g.data;
+    grid.needsUpdate = true;
+    if (!refl || refl.image.width !== r.width || refl.image.height !== r.height) {
+      refl?.dispose();
+      refl = new THREE.DataTexture(r.data, r.width, r.height, THREE.RGBAFormat, THREE.HalfFloatType);
+      refl.minFilter = refl.magFilter = THREE.LinearFilter;
+      refl.generateMipmaps = false; refl.unpackAlignment = 1;
+    } else refl.image.data = r.data;
+    refl.needsUpdate = true;
+    uniforms.uIPGrid.value = grid;
+    uniforms.uIPRefl.value = refl;
+    uniforms.uIPReflSize.value.set(r.width, r.height);
+    uniforms.uIPFace.value = r.faceTexels;
+  }
+
+  return {
+    uniforms,
+    get lit() { return lit; },
+    /** What the two textures hold on the GPU (bytes). */
+    get bytes() { return (grid?.image.data.byteLength ?? 0) + (refl?.image.data.byteLength ?? 0); },
+    apply(value, layout) {
+      uniforms.uIPMin.value.fromArray(layout.min);
+      uniforms.uIPMax.value.fromArray(layout.max);
+      uniforms.uIPRes.value.fromArray(layout.res);
+      group.updateMatrixWorld(true);
+      uniforms.uIPWorldToPlan.value.copy(group.matrixWorld).invert();
+      upload(value);
+      if (!lit) {
+        for (const b of batches) {
+          if (!b.material?.isMeshStandardMaterial) continue;
+          own.set(b, { street: b.material, lit: litMaterial(b.material, false) });
+          b.material = own.get(b).lit;
+        }
+        lit = true;
+      }
+    },
+    /**
+     * The sun's patches for the hour, as daylight.mjs patchBuffers gives them (one { cls, level,
+     * position, normal, uv, index } a class and level, in the plan frame), lit by the key light:
+     * keyPlan the way toward it in the plan frame, keyRgb its irradiance square to it (world.js
+     * interiorDaylight's key). [] takes them away.
+     */
+    setSun(buffers, keyPlan, keyRgb) {
+      for (const g of buffers ?? []) this.stageSun(g, keyPlan, keyRgb);
+      return this.commitSun();
+    },
+    /** One class and level of the next hour's patches, built hidden (a page builds one a frame). */
+    stageSun(g, keyPlan, keyRgb) {
+      if (!lit) return null;
+      const b = batches.find((x) => x.userData?.interior?.material === g.cls);
+      const base = b ? own.get(b)?.street : null;
+      if (!base) return null;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(g.position, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
+      geo.setIndex(new THREE.BufferAttribute(g.index, 1));
+      const m = litMaterial(base, true);
+      m.userData.ipUniforms.uIPSunDir.value.fromArray(keyPlan).normalize();
+      m.userData.ipUniforms.uIPSunE.value.fromArray(keyRgb.map((v) => v * glassT));
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.name = `interior_sun:${g.cls}:${g.level}`;
+      mesh.userData.interiorSun = { cls: g.cls, level: g.level };
+      mesh.renderOrder = b.renderOrder;
+      mesh.castShadow = false; mesh.receiveShadow = false;
+      mesh.visible = false;
+      group.add(mesh);
+      staged.push(mesh);
+      return mesh;
+    },
+    /** The staged patches take the place of the last hour's, all at once. Answers how many. */
+    commitSun() {
+      for (const m of sunMeshes) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
+      sunMeshes.length = 0;
+      for (const m of staged) { m.visible = sunShown; sunMeshes.push(m); }
+      staged.length = 0;
+      return sunMeshes.length;
+    },
+    /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut). */
+    showSun(visible) { sunShown = visible; for (const m of sunMeshes) m.visible = visible; },
+    dispose() {
+      for (const m of [...sunMeshes, ...staged]) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
+      sunMeshes.length = 0; staged.length = 0;
+      for (const [b, o] of own) { if (b.material === o.lit) b.material = o.street; o.lit.dispose(); }
+      own.clear();
+      grid?.dispose(); refl?.dispose(); grid = refl = null;
+      lit = false;
+    },
+  };
+}

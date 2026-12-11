@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_037",
  "scene": "1871",
- "name": "The Rice household at 379 State",
+ "name": "The Thomas household at 307 Clark",
  "head": "hh_1871_south_wabash_037_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_021_n_09",
+   "place_or_structure_id": "context1871_core_0052_026_n_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Rice at 379 State (p. 752); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Thomas at 307 Clark (p. 884); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 752",
-   "claim": "The head of the household as the alphabetical directory prints them: Rice Charles, no calling printed, r. 379 State. The rest of the household is reconstructed."
+   "locator": "p. 884",
+   "claim": "The head of the household as the alphabetical directory prints them: Thomas William, no calling printed, r. 307 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_037_1",
-   "name": "Charles Rice",
+   "name": "William Thomas",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 752: printed 'Rice Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 884: printed 'Thomas William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 752)",
+     "value": "As Edwards' 1871 directory prints it (p. 884)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "379 State",
+     "value": "307 Clark",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 752",
-     "claim": "Rice Charles, no calling printed, r. 379 State"
+     "locator": "p. 884",
+     "claim": "Thomas William, no calling printed, r. 307 Clark"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Rice living at 379 State (p. 752). He was born about 1826 in Massachusetts and came to Chicago about 1867. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Thomas living at 307 Clark (p. 884). He was born about 1826 in Massachusetts and came to Chicago about 1867. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_037_2",
-   "name": "Helen Rice",
+   "name": "Helen Thomas",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Massachusetts and came to Chicago about 1867. She keeps house for her husband Charles and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a clothing store on Clark Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1834 in Massachusetts and came to Chicago about 1867. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a clothing store on Clark Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_037_3",
-   "name": "Mary Rice",
+   "name": "Mary Thomas",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_south_wabash_037_4",
-   "name": "Emma Rice",
+   "name": "Emma Thomas",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -340,7 +340,7 @@
   },
   {
    "id": "hh_1871_south_wabash_037_5",
-   "name": "James Rice",
+   "name": "James Thomas",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

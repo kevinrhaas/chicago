@@ -283,5 +283,8 @@
   ],
   "research_note": "C. H. NIEMANN'S LIVERY STABLE, NORTH WELLS STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). C. H. Niemann's Livery Stable: livery, boarding and sale stable. Nos. 655 to 659 North Wells Street. Read in: Edwards' Official Business Directory, 'Livery, Boarding and Sale Stables' (printed pp. 1044-1045; djvu.txt lines 275132-275185); the 1909 renumbering table's Dearborn Avenue (old 141 = new 641, 164 = 672, 400 = 1138, 402 = 1148, 538 = 1416 North; the North Division's north-south streets taken to number alike). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/niemann_stable_1871__stable_1871.light.glb"
+  }
 }

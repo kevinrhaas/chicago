@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_015",
  "scene": "1871",
- "name": "The Guth household at 90 S. Jefferson",
+ "name": "The Nash household at 142 W. Lake",
  "head": "hh_1871_west_madison_015_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_037_n_02",
+   "place_or_structure_id": "context1871_core_0228_013_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Theresa M. Guth at 90 S. Jefferson (p. 383); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Martha W. Nash at 142 W. Lake (p. 659); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 383",
-   "claim": "The head of the household as the alphabetical directory prints them: Guth Theresa M. Miss, teacher, Scammon School, r. 90 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 659",
+   "claim": "The head of the household as the alphabetical directory prints them: Nash Martha W., widow of Louis G, r. 142 W. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_015_1",
-   "name": "Theresa M. Guth",
+   "name": "Martha W. Nash",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "teacher",
+    "value": "widow",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 383."
+    "note": "As Edwards' 1871 directory prints the calling, p. 659."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 383: printed 'Guth Theresa M. Miss', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 659: printed 'Nash Martha W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 383)",
+     "value": "As Edwards' 1871 directory prints it (p. 659)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "90 S. Jefferson",
+     "value": "142 W. Lake",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Teacher",
+     "value": "Widow",
      "grade": "attested"
     },
     {
@@ -118,13 +118,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "Louis G, 57 W. Madison",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 383",
-     "claim": "Guth Theresa M. Miss, teacher, Scammon School, r. 90 S. Jefferson"
+     "locator": "p. 659",
+     "claim": "Nash Martha W., widow of Louis G, r. 142 W. Lake"
     }
    ],
    "history": {
@@ -133,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Theresa M. Guth, teacher, living at 90 S. Jefferson (p. 383). She was born about 1812 in Württemberg and came to Chicago about 1853. She works as a teacher, and the household lives on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Martha W. Nash, widow, living at 142 W. Lake (p. 659). She was born about 1812 in Württemberg and came to Chicago about 1853. On a working day she leaves home in the morning for work at Louis G, 57 W. Madison (the directory prints it). The family's church is St. Michael's."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_clark_009",
  "scene": "1871",
- "name": "The Sommer household at 170 Harrison",
+ "name": "The Callaghan household at Sherman",
  "head": "hh_1871_south_clark_009_1",
  "division": "south_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0087_007_s_02",
+   "place_or_structure_id": "context1871_core_0174_000_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Sommer at 170 Harrison (p. 842); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Callaghan at Sherman (p. 176); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 842",
-   "claim": "The head of the household as the alphabetical directory prints them: Sommer George, printer. Lakeside Pub. Co, r. 170 Harrison. The rest of the household is reconstructed."
+   "locator": "p. 176",
+   "claim": "The head of the household as the alphabetical directory prints them: Callaghan John, laborer, r. Sherman. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_clark_009_1",
-   "name": "George Sommer",
+   "name": "John Callaghan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "printer",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 842."
+    "note": "As Edwards' 1871 directory prints the calling, p. 176."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 842: printed 'Sommer George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 176: printed 'Callaghan John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 842)",
+     "value": "As Edwards' 1871 directory prints it (p. 176)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "170 Harrison",
+     "value": "Sherman",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Printer",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 177 S. Halsted",
+     "value": "A lumber yard",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 842",
-     "claim": "Sommer George, printer. Lakeside Pub. Co, r. 170 Harrison"
+     "locator": "p. 176",
+     "claim": "Callaghan John, laborer, r. Sherman"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Sommer, printer, living at 170 Harrison (p. 842). He was born about 1842 in County Galway, Ireland and came to Chicago about 1857. He works as a printer, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a smithy at 177 S. Halsted. The family's church is Holy Family."
+     "Edwards' 1871 directory prints John Callaghan, laborer, living at Sherman (p. 176). He was born about 1842 in County Galway, Ireland and came to Chicago about 1857. He works as a laborer, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_south_clark_009_2",
-   "name": "Mary Sommer",
+   "name": "Mary Callaghan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in County Galway, Ireland and came to Chicago about 1857. She keeps house for her husband George and their family on the South Side near Clark Street. The family's church is Holy Family."
+     "She was born about 1846 in County Galway, Ireland and came to Chicago about 1857. She keeps house for her husband John and their family on the South Side near Clark Street. The family's church is Holy Family."
     ]
    }
   }

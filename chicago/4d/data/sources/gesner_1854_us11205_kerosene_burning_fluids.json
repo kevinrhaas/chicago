@@ -1,0 +1,23 @@
+{
+  "id": "gesner_1854_us11205_kerosene_burning_fluids",
+  "type": "legal",
+  "citation": "Gesner, Abraham. Improvement in Kerosene Burning-Fluids. U.S. Patent 11,205, issued 27 June 1854.",
+  "author": "Abraham Gesner",
+  "date": "1854-06-27",
+  "repository": "United States Patent and Trademark Office, via Google Patents",
+  "url": "https://patentimages.storage.googleapis.com/a4/5b/1f/dcc836e5e4c78b/US11205.pdf",
+  "locator": "The patent's heading: title, inventor (of Williamsburg, New York, assignor to the Asphalt Mining and Kerosene Gas Company) and the date of the letters patent.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A United States patent; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4099) as the patent's scanned PDF on Google Patents' image store.",
+  "note": "Gesner's kerosene patent, one of a set issued the same day. It dates the burning fluid called kerosene, and so bounds a kerosene lamp in a room of 1812 or 1835: those rooms were lit by firelight, candles and (by 1835) whale or other oil lamps.",
+  "what_it_supplies": [
+    "the date of the patent that names and claims kerosene as a burning fluid, which bounds a kerosene lamp in a room"
+  ],
+  "what_it_does_not_supply": [
+    "when kerosene lamps reached Chicago, which was later than the patent"
+  ]
+}

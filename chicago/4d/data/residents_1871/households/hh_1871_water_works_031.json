@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_water_works_031",
  "scene": "1871",
- "name": "The Dickinson household at Huron",
+ "name": "The Daily household at 401 Erie",
  "head": "hh_1871_water_works_031_1",
  "division": "water_works",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_006_n_10",
+   "place_or_structure_id": "context1871_core_0071_009_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Dickinson at Huron (p. 261); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Daily at 401 Erie (p. 243); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 261",
-   "claim": "The head of the household as the alphabetical directory prints them: Dickinson George, bookkeeper, r. Huron. The rest of the household is reconstructed."
+   "locator": "p. 243",
+   "claim": "The head of the household as the alphabetical directory prints them: Daily James, laborer, r. 401 Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_water_works_031_1",
-   "name": "George Dickinson",
+   "name": "James Daily",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 261."
+    "note": "As Edwards' 1871 directory prints the calling, p. 243."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 261: printed 'Dickinson George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 243: printed 'Daily James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 261)",
+     "value": "As Edwards' 1871 directory prints it (p. 243)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Huron",
+     "value": "401 Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 11 Ewing",
+     "value": "Lunt's elevator (W. H. Lunt & Son)",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 261",
-     "claim": "Dickinson George, bookkeeper, r. Huron"
+     "locator": "p. 243",
+     "claim": "Daily James, laborer, r. 401 Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Dickinson, bookkeeper, living at Huron (p. 261). He was born about 1836 in Scotland and came to Chicago about 1868. He works as a bookkeeper, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at an office at 11 Ewing. The family's church is St. James's."
+     "Edwards' 1871 directory prints James Daily, laborer, living at 401 Erie (p. 243). He was born about 1836 in Scotland and came to Chicago about 1868. He works as a laborer, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at Lunt's elevator (W. H. Lunt & Son). The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_031_2",
-   "name": "Mary Dickinson",
+   "name": "Mary Daily",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Scotland and came to Chicago about 1868. She keeps house for her husband George and their family on the North Side near the Water Works. The family's church is St. James's."
+     "She was born about 1842 in Scotland and came to Chicago about 1868. She keeps house for her husband James and their family on the North Side near the Water Works. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_031_3",
-   "name": "Jane Dickinson",
+   "name": "Jane Daily",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_water_works_031_4",
-   "name": "Andrew Dickinson",
+   "name": "Andrew Daily",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

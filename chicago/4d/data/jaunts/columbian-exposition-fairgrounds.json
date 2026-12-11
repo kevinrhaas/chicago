@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "id": "columbian-exposition-fairgrounds",
+  "title": "A Day at the Columbian Exposition",
+  "premise": "Start above the Midway and explore the rail approaches, basins, and island that shaped Chicago’s 1893 world’s fair.",
+  "category": "Fairgrounds",
+  "menu_group": "Places",
+  "grade_band": "6-8",
+  "scene": "1893",
+  "opening": {
+    "text": "Welcome to the 1893 World’s Columbian Exposition. Our route begins above the Midway, near the site of the Ferris Wheel. We’ll follow the fair’s entrances and waterways, then return to a row of shops outside the gates. The terrain shows the shape of the fair. The maps tell us where the rides and halls stood.",
+    "read_s": 22
+  },
+  "default_mode": "fly",
+  "allowed_modes": ["fly", "instantly"],
+  "stops": [
+    {
+      "id": "ferris-wheel",
+      "destination": {"kind": "anchor", "id": "jaunt_ferris_wheel_site"},
+      "text": "The Ferris Wheel stood beside the Street in Cairo exhibit. One guide called it the most striking sight on the Midway, and the Union News map marks it as exhibit fifteen. From this spot by the wheel’s site, the Midway stretches east toward the fair’s main grounds.",
+      "read_s": 20,
+      "evidence": ["wheel-site", "wheel-in-fair-guide", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "union_news_jackson_park_1893", "label": "Find the wheel on the 1893 fair map"}],
+      "next": "woodlawn"
+    },
+    {
+      "id": "woodlawn",
+      "destination": {"kind": "anchor", "id": "midway_at_woodlawn"},
+      "text": "Beyond this crossing, the fair map puts the German Village on the north side and the Turkish Village on the south. The Midway was a long strip between Washington Park and the exhibit grounds in Jackson Park. Follow that strip east to the entrance on Stony Island Avenue.",
+      "read_s": 19,
+      "evidence": ["midway-strip", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "raymond_whitcomb_jackson_park_1893", "label": "See the exhibits around Woodlawn Avenue"}],
+      "next": "stony-island"
+    },
+    {
+      "id": "stony-island",
+      "destination": {"kind": "anchor", "id": "stony_island_entrance"},
+      "text": "At the east end of the Midway, the fair map labels an entrance at Stony Island Avenue. It shows the Illinois Central tracks just west of the gate. The street and rail lines give you the shape of the approach. The next stop takes us to a different railway approach.",
+      "read_s": 19,
+      "evidence": ["stony-gate", "elevated-ride", "approach-marking", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "raymond_whitcomb_jackson_park_1893", "label": "Compare the gate and railroad on the fair map"}],
+      "next": "alley-elevated"
+    },
+    {
+      "id": "alley-elevated",
+      "destination": {"kind": "anchor", "id": "south_side_elevated_fair_approach"},
+      "text": "A guide to the fair lists a five-cent ride on the Alley Elevated. The downtown station was on Congress Street, just east of State Street. The line ended inside Jackson Park. The fair map puts that station beside the Transportation Annex, close to this viewpoint.",
+      "read_s": 18,
+      "evidence": ["elevated-ride", "elevated-station", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "rand_mcnally_1893_guide_chicago", "label": "Read the fair directions on page 45"}],
+      "next": "grand-basin"
+    },
+    {
+      "id": "grand-basin",
+      "destination": {"kind": "anchor", "id": "grand_basin_west_bank"},
+      "text": "The Grand Basin lay at the center of the Court of Honor. The fair plan puts the Administration Building behind this bank, with the Agriculture and Manufactures buildings on opposite sides. Look along the wide pool toward the lake. The water set the line for the buildings around it.",
+      "read_s": 19,
+      "evidence": ["court-of-honor", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "union_news_jackson_park_1893", "label": "See the buildings around the Grand Basin"}],
+      "next": "water-gate"
+    },
+    {
+      "id": "water-gate",
+      "destination": {"kind": "anchor", "id": "jaunt_peristyle_water_gate_bank"},
+      "text": "Where the Grand Basin opened toward Lake Michigan, a row of columns called the Peristyle spanned the water entrance. The fair plan shows a long landing pier nearby. From this bank, look toward the gap in the shore where the entrance stood. Our next view is in the lagoon.",
+      "read_s": 19,
+      "evidence": ["peristyle-and-pier", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "cpl_cpd_drawing_489_1893", "label": "See the Water Gate on the Department of Works plan"}],
+      "next": "wooded-island"
+    },
+    {
+      "id": "wooded-island",
+      "destination": {"kind": "anchor", "id": "wooded_island"},
+      "text": "Frederick Law Olmsted wanted Wooded Island to give visitors a break from the large fair buildings. The island also held a Japanese garden and buildings known as the Ho-o-den. The lagoon wraps around the island in this model, giving you a sense of the space Olmsted had in mind.",
+      "read_s": 19,
+      "evidence": ["olmsted-island", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "olmsted_exposition_landscape_report_1893", "label": "Read Olmsted’s account of Wooded Island"}],
+      "next": "north-inlet"
+    },
+    {
+      "id": "north-inlet",
+      "destination": {"kind": "anchor", "id": "jaunt_north_inlet_bank"},
+      "text": "The lagoon met Lake Michigan here at the North Inlet. The fair maps show a steamer pier to the north and a naval pier to the south. From this bank, you can see the mouth of the inlet. From here the route turns inland, toward the art galleries.",
+      "read_s": 18,
+      "evidence": ["north-inlet-piers", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "raymond_whitcomb_jackson_park_1893", "label": "Find the North Inlet and its steamer pier"}],
+      "next": "north-pond"
+    },
+    {
+      "id": "north-pond",
+      "destination": {"kind": "anchor", "id": "jaunt_north_pond_fine_arts_view"},
+      "text": "The Palace of Fine Arts stood across North Pond. The fair map marks the galleries and their two annexes on the far side. From this bank, look north across the water toward their site. The shops outside the nearby gate are the last stop on our route.",
+      "read_s": 18,
+      "evidence": ["palace-site", "storefront-evidence", "route-viewpoints"],
+      "links": [{"kind": "source", "id": "union_news_jackson_park_1893", "label": "Find the art galleries across North Pond"}],
+      "next": "57th-street"
+    },
+    {
+      "id": "57th-street",
+      "destination": {"kind": "anchor", "id": "jaunt_57th_street_storefronts"},
+      "text": "A row of low shops stood near the Fifty-seventh Street gate. A map drawn for fire insurers shows their one-story wooden bays in 1895. A later survey links the shops to the fair. The row here uses those records to show the size of the shops along the street.",
+      "read_s": 19,
+      "evidence": ["storefront-evidence", "storefront-size", "route-viewpoints"],
+      "links": [
+        {"kind": "source", "id": "sanborn_1895_woodlawn_sheet10", "label": "See the shop outlines on the 1895 map"},
+        {"kind": "source", "id": "habs_il1062_columbian_store_buildings", "label": "See the survey of the fair-era shops"}
+      ],
+      "next": "$end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "back-to-the-city",
+      "text": "On the Midway, the fair followed a long city strip. In Jackson Park, paths and buildings followed the water. The shops outside the gate bring you back to the city street. Keep the route card to find these viewpoints again.",
+      "read_s": 16,
+      "completion_eligible": true,
+      "default": true
+    }
+  ],
+  "keepsake": {
+    "family": "Wayfinding",
+    "id": "columbian-exposition-route-card",
+    "title": "Columbian Exposition route card",
+    "text": "A present-day reminder of the ten viewpoints you visited along the Midway and in Jackson Park."
+  },
+  "evidence": [
+    {
+      "id": "wheel-site",
+      "text": "The Ferris Wheel occupied a Midway parcel west of Lexington Avenue and just south of the Street in Cairo exhibit.",
+      "confidence": "attested",
+      "sources": ["union_news_jackson_park_1893", "raymond_whitcomb_jackson_park_1893"],
+      "locator": "Union News exhibition 15 on the Midway; Raymond plan’s FERRIS label just west of Lexington Avenue and south of Street in Cairo."
+    },
+    {
+      "id": "wheel-in-fair-guide",
+      "text": "The 1893 Rand McNally guide singled out the Ferris Wheel as the most prominent sight on the Midway.",
+      "confidence": "attested",
+      "sources": ["rand_mcnally_1893_guide_chicago"],
+      "locator": "Printed pages 240–241, the Washington Park and Midway Plaisance section."
+    },
+    {
+      "id": "midway-strip",
+      "text": "The Midway ran between Washington and Jackson parks. The German Village and Turkish Village lay east of Woodlawn on opposite sides of the Midway.",
+      "confidence": "attested",
+      "sources": ["raymond_whitcomb_jackson_park_1893", "olmsted_exposition_landscape_report_1893"],
+      "locator": "Raymond map, Woodlawn Avenue across the Midway; Olmsted, pages 669–670 on the connecting strip between the two parks."
+    },
+    {
+      "id": "stony-gate",
+      "text": "An entrance at Stony Island Avenue stood at the east end of the Midway, just east of the Illinois Central right-of-way.",
+      "confidence": "attested",
+      "sources": ["raymond_whitcomb_jackson_park_1893"],
+      "locator": "Stony Island and 59th Street labels at the Midway’s eastern end, with the Illinois Central marked immediately west."
+    },
+    {
+      "id": "approach-marking",
+      "text": "The modeled streets and rail approaches are dry ground markings along approximate period lines.",
+      "confidence": "reconstructed",
+      "sources": [],
+      "liberty": "L-1893-fair-neighborhood-routes"
+    },
+    {
+      "id": "elevated-ride",
+      "text": "The Alley Elevated reportedly charged five cents from Congress Street just east of State Street to its terminus within Jackson Park.",
+      "confidence": "attested",
+      "sources": ["rand_mcnally_1893_guide_chicago"],
+      "locator": "Printed page 45, The Alley Elevated, in the directions for reaching the exposition."
+    },
+    {
+      "id": "elevated-station",
+      "text": "The South Side Rapid Transit line reached the elevated station beside the Transportation Annex.",
+      "confidence": "attested",
+      "sources": ["union_news_jackson_park_1893", "raymond_whitcomb_jackson_park_1893"],
+      "locator": "Union News elevated station and stair at approximately [3342, 2981]; Raymond elevated station by the Transportation Annex."
+    },
+    {
+      "id": "court-of-honor",
+      "text": "The Administration Building, Agriculture Building, and Manufactures and Liberal Arts Building faced the basin in the fair’s main court.",
+      "confidence": "attested",
+      "sources": ["union_news_jackson_park_1893", "olmsted_exposition_landscape_report_1893"],
+      "locator": "Union News major buildings around the Grand Basin; Olmsted, pages 674–675 on the principal court and Administration Building."
+    },
+    {
+      "id": "peristyle-and-pier",
+      "text": "The Peristyle stood at the water entrance between the Grand Basin and the harbor, and a landing pier projected into the lake.",
+      "confidence": "attested",
+      "sources": ["cpl_cpd_drawing_489_1893", "olmsted_exposition_landscape_report_1893"],
+      "locator": "Drawing 489, Peristyle Water Gate and pier; Olmsted, page 674 on the Peristyle and landing pier as completed."
+    },
+    {
+      "id": "olmsted-island",
+      "text": "Olmsted envisaged Wooded Island as a space apart from the great buildings and recorded that a Japanese garden, the Ho-o-den buildings, and garden displays occupied the island during the fair.",
+      "confidence": "attested",
+      "sources": ["olmsted_exposition_landscape_report_1893"],
+      "locator": "Pages 675–677, island use and caption of the view with the Ho-o-den."
+    },
+    {
+      "id": "north-inlet-piers",
+      "text": "The mapped inlet between the lagoon and Lake Michigan had a steamer pier on the north side and a naval pier on the south.",
+      "confidence": "attested",
+      "sources": ["raymond_whitcomb_jackson_park_1893", "union_news_jackson_park_1893", "cpl_cpd_drawing_489_1893"],
+      "locator": "Raymond labels North Inlet and Steamer Pier; Union News and Drawing 489 show the inlet and naval landing on its south side."
+    },
+    {
+      "id": "palace-site",
+      "text": "The Palace of Fine Arts and its two annexes occupied a site on the north side of North Pond.",
+      "confidence": "attested",
+      "sources": ["union_news_jackson_park_1893", "raymond_whitcomb_jackson_park_1893"],
+      "locator": "Union News Art Galleries, both annexes, and North Pond; Raymond’s corresponding Fine Arts site."
+    },
+    {
+      "id": "storefront-evidence",
+      "text": "The 1895 Sanborn sheet depicts single-story frame shop ranges at 57th Street and Stony Island Avenue. The later HABS survey associates the group with the 1893 exposition.",
+      "confidence": "attested",
+      "sources": ["sanborn_1895_woodlawn_sheet10", "habs_il1062_columbian_store_buildings"],
+      "locator": "Sanborn volume 16, sheet 10, 202–218 57th Street and 5702–5708 Stony Island in the old numbering. HABS IL-1062, identification and exterior survey."
+    },
+    {
+      "id": "storefront-size",
+      "text": "The ground model represents the shop row as estimated bay volumes using the later map and survey.",
+      "confidence": "reconstructed",
+      "sources": [],
+      "liberty": "L-1893-stony-island-store-massing"
+    },
+    {
+      "id": "route-viewpoints",
+      "text": "The order, reading time, dry viewing positions, and commemorative route card are interpretive choices for this tour.",
+      "confidence": "reconstructed",
+      "sources": [],
+      "liberty": "L-1893-columbian-exposition-jaunt"
+    }
+  ],
+  "review_required": false,
+  "liberties": [
+    "L-1893-columbian-exposition-jaunt",
+    "L-1893-fair-neighborhood-routes",
+    "L-1893-stony-island-store-massing"
+  ]
+}

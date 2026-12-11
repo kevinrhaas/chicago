@@ -660,5 +660,8 @@
   ],
   "research_note": "CROSBY'S OPERA HOUSE, built by T-3688 for the 1871 scene: Uranus H. Crosby's opera house on the north side of Washington Street, nearly midway between State and Dearborn, W. W. Boyington architect, completed in the spring of 1865 at a reported cost of $600,000, with an art gallery, a concert hall and shops (Andreas vol. 2, pp. 601-602). Built to Carbutt's stereograph of its front. It burned on 9 October 1871.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/crosbys_opera_house_1871__opera_house_1865_1871.light.glb"
+  }
 }

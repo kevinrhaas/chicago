@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_014",
  "scene": "1871",
- "name": "The Johnson household at 128 N. State",
+ "name": "The Conrad household at 134 N. Wells",
  "head": "hh_1871_north_clark_014_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0143_014_n_07",
+   "place_or_structure_id": "context1871_core_0149_008_n_r08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James M. Johnson at 128 N. State (p. 475); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Peter Conrad at 134 N. Wells (p. 220); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 475",
-   "claim": "The head of the household as the alphabetical directory prints them: Johnson James M., bookkeeper Bowen, Hunt & Winslow, r. 128 N. State. The rest of the household is reconstructed."
+   "locator": "p. 220",
+   "claim": "The head of the household as the alphabetical directory prints them: Conrad Peter, clerk Z. M. Hall, r. 134 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_014_1",
-   "name": "James M. Johnson",
+   "name": "Peter Conrad",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 475."
+    "note": "As Edwards' 1871 directory prints the calling, p. 220."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 475: printed 'Johnson James M.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 220: printed 'Conrad Peter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 475)",
+     "value": "As Edwards' 1871 directory prints it (p. 220)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "128 N. State",
+     "value": "134 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Bowen, Hunt & Winslow, 15 Randolph",
+     "value": "Z. M. Hall, 261 Randolph",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 475",
-     "claim": "Johnson James M., bookkeeper Bowen, Hunt & Winslow, r. 128 N. State"
+     "locator": "p. 220",
+     "claim": "Conrad Peter, clerk Z. M. Hall, r. 134 N. Wells"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James M. Johnson, bookkeeper, living at 128 N. State (p. 475). He was born about 1823 in Michigan and came to Chicago about 1856. He works as a bookkeeper, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at Bowen, Hunt & Winslow, 15 Randolph (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Peter Conrad, clerk, living at 134 N. Wells (p. 220). He was born about 1823 in Michigan and came to Chicago about 1856. He works as a clerk, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at Z. M. Hall, 261 Randolph (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_014_2",
-   "name": "Louisa Johnson",
+   "name": "Louisa Conrad",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Michigan and came to Chicago about 1856. She keeps house for her husband James and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1829 in Michigan and came to Chicago about 1856. She keeps house for her husband Peter and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_014_3",
-   "name": "Julia Johnson",
+   "name": "Julia Conrad",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_north_clark_014_4",
-   "name": "Ellen Johnson",
+   "name": "Ellen Conrad",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_north_clark_014_5",
-   "name": "Abby Johnson",
+   "name": "Abby Conrad",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

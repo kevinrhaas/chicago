@@ -292,7 +292,8 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   assert.deepEqual(candidates.filter(a=>a.runtime_enabled).map(a=>a.id).sort(),
     // T-3865: 1871's fire, crowd and bell, and the campfire crackle placed on its fire clock.
     // T-3891: the Great Fire's falling roofs, walls and chimneys. 2026-11-30: the 18+ 1812 tellings' shots.
-    ['bell-strike-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon','musket-outdoors'].sort());
+    // T-4121: the 1871 engines' beats, cock jets, whistle and safety valves.
+    ['bell-strike-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon','musket-outdoors','engine-chuff-1871','engine-cock-1871','engine-whistle-1871','engine-valve-1871'].sort());
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }
@@ -301,7 +302,7 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     if (['moving-transport','hoof-contact'].includes(p?.mode)) {
       assert(p.bindings.length > 0 && p.bindings.every(b => asset.approved_eras.includes(b.scene)
         && b.scene_date.startsWith(b.scene+'-') && b.actor_ids.length > 0));
-    } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh'].includes(p?.mode)) {
+    } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh','engine-chuff','engine-cock','engine-whistle','engine-valve'].includes(p?.mode)) {
       // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs).
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
     } else if (p?.mode === 'battle-shot') {

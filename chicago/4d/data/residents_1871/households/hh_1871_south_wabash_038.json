@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_038",
  "scene": "1871",
- "name": "The Parker household at 288 State",
+ "name": "The Gordon household at 506 State",
  "head": "hh_1871_south_wabash_038_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_025_s_r05",
+   "place_or_structure_id": "context1871_core_0193_015_s_11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Parker at 288 State (p. 702); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Gordon at 506 State (p. 365); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 702",
-   "claim": "The head of the household as the alphabetical directory prints them: Parker William, druggist, r. 288 State. The rest of the household is reconstructed."
+   "locator": "p. 365",
+   "claim": "The head of the household as the alphabetical directory prints them: Gordon John, bartender, Thomas Coburu, r. 506 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_038_1",
-   "name": "William Parker",
+   "name": "John Gordon",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "druggist",
+    "value": "bartender",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 702."
+    "note": "As Edwards' 1871 directory prints the calling, p. 365."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 702: printed 'Parker William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 365: printed 'Gordon John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 702)",
+     "value": "As Edwards' 1871 directory prints it (p. 365)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "288 State",
+     "value": "506 State",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Druggist",
+     "value": "Bartender",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A drug store at 280 Clark",
+     "value": "A saloon at 128 N. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 702",
-     "claim": "Parker William, druggist, r. 288 State"
+     "locator": "p. 365",
+     "claim": "Gordon John, bartender, Thomas Coburu, r. 506 State"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Parker, druggist, living at 288 State (p. 702). He was born about 1823 in New Hampshire and came to Chicago about 1849. He works as a druggist, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a drug store at 280 Clark. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Gordon, bartender, living at 506 State (p. 365). He was born about 1823 in New Hampshire and came to Chicago about 1849. He works as a bartender, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a saloon at 128 N. Canal. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_038_2",
-   "name": "Caroline Parker",
+   "name": "Caroline Gordon",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in New Hampshire and came to Chicago about 1849. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1827 in New Hampshire and came to Chicago about 1849. She keeps house for her husband John and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_038_3",
-   "name": "Albert Parker",
+   "name": "Albert Gordon",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_south_wabash_038_4",
-   "name": "Mary Parker",
+   "name": "Mary Gordon",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

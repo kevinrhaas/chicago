@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_030",
  "scene": "1871",
- "name": "The Ward household at 92 Indiana",
+ "name": "The Mackay household at 85 N. Wells",
  "head": "hh_1871_kilgubbin_030_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_007_s_02",
+   "place_or_structure_id": "context1871_core_0149_006_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Ward at 92 Indiana (p. 924); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Mackay at 85 N. Wells (p. 597); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 924",
-   "claim": "The head of the household as the alphabetical directory prints them: Ward Patrick, plasterer, r. 92 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 597",
+   "claim": "The head of the household as the alphabetical directory prints them: Mackay George, salesman, Hamlin, Hale & Co, r. 85 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_030_1",
-   "name": "Patrick Ward",
+   "name": "George Mackay",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "plasterer",
+    "value": "salesman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 924."
+    "note": "As Edwards' 1871 directory prints the calling, p. 597."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 924: printed 'Ward Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 597: printed 'Mackay George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 924)",
+     "value": "As Edwards' 1871 directory prints it (p. 597)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "92 Indiana",
+     "value": "85 N. Wells",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Plasterer",
+     "value": "Salesman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A brick building going up by the North Branch near Kinzie Street",
+     "value": "A clothing store at 220 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 924",
-     "claim": "Ward Patrick, plasterer, r. 92 Indiana"
+     "locator": "p. 597",
+     "claim": "Mackay George, salesman, Hamlin, Hale & Co, r. 85 N. Wells"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Ward, plasterer, living at 92 Indiana (p. 924). He was born about 1824 in County Tipperary, Ireland and came to Chicago about 1851. He works as a plasterer, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at a brick building going up by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "Edwards' 1871 directory prints George Mackay, salesman, living at 85 N. Wells (p. 597). He was born about 1824 in County Tipperary, Ireland and came to Chicago about 1851. He works as a salesman, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at a clothing store at 220 Kinzie. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_030_2",
-   "name": "Bridget Ward",
+   "name": "Bridget Mackay",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1851. She keeps house for her husband Patrick and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1851. She keeps house for her husband George and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_030_3",
-   "name": "Mary Ann Ward",
+   "name": "Mary Ann Mackay",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

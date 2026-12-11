@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_shore_north_001",
  "scene": "1871",
- "name": "The Wvman household at Ohio",
+ "name": "The Hopkins household at 309 Illinois",
  "head": "hh_1871_lake_shore_north_001_1",
  "division": "lake_shore_north",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0155_016_n_09",
+   "place_or_structure_id": "context1871_core_0096_018_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward F. Wvman at Ohio (p. 970); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William S. Hopkins at 309 Illinois (p. 445); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 970",
-   "claim": "The head of the household as the alphabetical directory prints them: Wvman Edward F., entryclk. M. D. Wells & Co, r. Ohio. The rest of the household is reconstructed."
+   "locator": "p. 445",
+   "claim": "The head of the household as the alphabetical directory prints them: Hopkins William S., & Co. whol. crockerv, 20 Lake Hopkins William T. clerk, r. 309 Illinois. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_shore_north_001_1",
-   "name": "Edward F. Wvman",
+   "name": "William S. Hopkins",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 970: printed 'Wvman Edward F.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 445: printed 'Hopkins William S.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 970)",
+     "value": "As Edwards' 1871 directory prints it (p. 445)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Ohio",
+     "value": "309 Illinois",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "M. D. Wells & Co, 114 Wabash av.",
+     "value": "20 Lake",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 970",
-     "claim": "Wvman Edward F., entryclk. M. D. Wells & Co, r. Ohio"
+     "locator": "p. 445",
+     "claim": "Hopkins William S., & Co. whol. crockerv, 20 Lake Hopkins William T. clerk, r. 309 Illinois"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward F. Wvman living at Ohio (p. 970). He was born about 1818 in Connecticut and came to Chicago about 1854. On a working day he leaves home in the morning for work at M. D. Wells & Co, 114 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William S. Hopkins living at 309 Illinois (p. 445). He was born about 1818 in Connecticut and came to Chicago about 1854. On a working day he leaves home in the morning for work at 20 Lake (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_001_2",
-   "name": "Hattie Wvman",
+   "name": "Hattie Hopkins",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in Connecticut and came to Chicago about 1854. She keeps house for her husband Edward and their family on the North Side near the lake shore. On a weekday afternoon she goes down town to the stores, to a shop on Adams Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1825 in Connecticut and came to Chicago about 1854. She keeps house for her husband William and their family on the North Side near the lake shore. On a weekday afternoon she goes down town to the stores, to a shop on Adams Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_001_3",
-   "name": "Clara Wvman",
+   "name": "Clara Hopkins",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_lake_shore_north_001_4",
-   "name": "Joseph Wvman",
+   "name": "Joseph Hopkins",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

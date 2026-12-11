@@ -82,6 +82,11 @@ SCENE = ROOT / "data" / "scenes" / "1871.json"
 SIDECARS = ROOT / "data" / "sidecars" / "1871"
 SOURCES = ROOT / "data" / "sources"
 OUT = ROOT / "data" / "lots" / "1871.json"
+RAILWAY = ROOT / "data" / "railway" / "1871.json"                    # T-4117: no fence across a track
+HORSE_RAILS = ROOT / "data" / "transport" / "horse_railways_1871.json"
+RAIL_CLEAR_M = 2.6        # a steam track's half-width kept clear of fences: ties, ballast and the train's overhang
+HORSE_RAIL_CLEAR_M = 1.4  # a horse-car track's half-width: the gauge and the car's overhang
+ROAD_CORE_INSET_M = .4    # a fence may stand at a road's edge, never out in its carriageway
 TICKET = "T-3895"
 LIBERTY = "L-1871-lots-3895"
 SOURCE_IDS = ["loc_cph_3b04891_oleary_cottage", "andreas_1885_v2", "chicago_board_police_fire_1871_report",
@@ -132,7 +137,7 @@ KIND_NOTES = {
     "fence.board_tall": "A tall fence of upright boards between and behind the lots, as Mountford's photograph of the O'Leary cottages shows.",
     "fence.board_tall_white": "The same board fence, whitewashed.",
     "fence.iron": "A cast-iron railing on a stone coping before a house of means, as the Court House square's railing in the cupola view.",
-    "fence.hedge": "A clipped hedge along the front of a fine lot.",
+    "fence.hedge": "A clipped hedge along the front of a fine or comfortable lot, turning back along the front garden's sides to the house.",
     "fence.lath": "A lath run for the hens.",
     "item.privy": "A privy at the back of the lot, by the alley where the vault was emptied.",
     "item.woodshed": "A lean-to woodshed along the side fence.",
@@ -418,11 +423,19 @@ DISTRICT_LEAN = {"south_residential": {"genteel": 1.8, "trade": 1.0, "labour": .
                  "river_industry": {"genteel": .2, "trade": .7, "labour": 1.6},
                  "outer_settlement": {"genteel": .3, "trade": .8, "labour": 1.4},
                  "central_business": {"genteel": .6, "trade": 1.4, "labour": .8}}
+# T-4117 (the owner, 2026-12-09: "I like the hedges! And there should be more of them ... Lots of
+# things would have had greenery hedges along in front of buildings"): a clipped hedge before about a
+# quarter of the fine houses and a few of the comfortable ones (it was 12 % of the fine and none of
+# the rest); never before a working family's cottage. Reconstructed, L-1871-lots-3895.
 FRONT_FENCE = {
-    "genteel": {"iron": .42, "picket_white": .3, "hedge": .12, None: .16},
-    "trade": {"picket_white": .4, "picket_raw": .25, "board_low": .08, "post_rail": .04, None: .23},
+    "genteel": {"iron": .36, "picket_white": .22, "hedge": .26, None: .16},
+    "trade": {"picket_white": .36, "picket_raw": .23, "hedge": .07, "board_low": .07, "post_rail": .04, None: .23},
     "labour": {"picket_raw": .28, "board_low": .17, "post_rail": .15, "picket_white": .05, None: .35},
 }
+# How a district takes to a clipped hedge before the house (T-4117): none along the river's working
+# faces, fewer downtown and on the outer streets, more on the South Side's residential avenues.
+DISTRICT_HEDGE = {"river_industry": 0, "central_business": .5, "outer_settlement": .6, "south_residential": 1.25,
+                  "north_residential": 1.1}
 BACK_FENCE = {
     "genteel": {"board_tall_white": .45, "board_tall": .35, "picket_white": .12, None: .08},
     "trade": {"board_tall": .5, "board_tall_white": .12, "picket_raw": .2, "post_rail": .04, None: .14},
@@ -551,6 +564,25 @@ def yard_trees():
     return [(r[0] / 100, r[1] / 100) for r in rows if len(r) >= 3 and int(r[2]) % 24 >= 12]
 
 
+def rail_runs():
+    """(a, b, width) for every steam-railway track and horse-car track (T-4117), so a lot's
+    fence never crosses one. Tracks on a deck over water are left out (no lot is there)."""
+    out = []
+    if RAILWAY.exists():
+        for t in json.loads(RAILWAY.read_text()).get("tracks", []):
+            pts = t.get("centreline_local_m") or []
+            for a, b in zip(pts, pts[1:]):
+                if math.dist(a, b) > .05:
+                    out.append((tuple(a), tuple(b), 2 * RAIL_CLEAR_M))
+    if HORSE_RAILS.exists():
+        for r in json.loads(HORSE_RAILS.read_text()).get("rails", []):
+            pts = r.get("pts") or []
+            for a, b in zip(pts, pts[1:]):
+                if math.dist(a, b) > .05:
+                    out.append((tuple(a), tuple(b), 2 * HORSE_RAIL_CLEAR_M))
+    return out
+
+
 class Lots:
     def __init__(self):
         self.ctx = json.loads(CONTEXT.read_text())
@@ -588,6 +620,16 @@ class Lots:
             if w["kind"] in ("road", "walk"):
                 pts = seg_rect(w["a"], w["b"], w["width_m"])
                 self.ogrid.add({"kind": w["kind"], "pts": pts}, pts)
+        # T-4117 (Kevin: "not smart to have fences in the middle of the street or the train
+        # tracks, please fix everywhere"): the carriageway, less a margin at its edges, and every
+        # railway and horse-car track are kept clear of fences and of the things set in a lot.
+        for w in self.ctx.get("walk_surfaces", []):
+            if w["kind"] == "road" and w["width_m"] > 2 * ROAD_CORE_INSET_M + .5:
+                pts = seg_rect(w["a"], w["b"], w["width_m"] - 2 * ROAD_CORE_INSET_M)
+                self.ogrid.add({"kind": "roadcore", "pts": pts}, pts)
+        for a, b, width in rail_runs():
+            pts = seg_rect(a, b, width)
+            self.ogrid.add({"kind": "rail", "pts": pts}, pts)
         for t in self.ctx.get("trees", []):
             r = .5
             pts = [(t["e"] - r, t["n"] - r), (t["e"] + r, t["n"] - r), (t["e"] + r, t["n"] + r), (t["e"] - r, t["n"] + r)]
@@ -685,7 +727,7 @@ class Lots:
         # comes forward to the first other thing behind it, and the sides come in to anything
         # beside it. Streets count; a tree inside the lot does not limit it.
         for loc, kind, oid in obstacles:
-            if kind in ("own", "tree"):
+            if kind in ("own", "tree", "roadcore"):
                 continue
             ox0, oy0, ox1, oy1 = aabb(loc)
             if not poly_overlaps_box(loc, left, y0, right, y1 - .05):
@@ -700,7 +742,7 @@ class Lots:
                 left = max(left, ox1 + .2)
             elif ox0 >= hw - .2:
                 right = min(right, ox0 - .2)
-            elif oy1 <= y1 and oy0 >= -d / 2 - .2 and kind in ("road", "walk"):
+            elif oy1 <= y1 and oy0 >= -d / 2 - .2 and kind in ("road", "walk", "rail"):
                 pass
             elif oy0 >= d / 2 - .2:
                 pass   # before the house: the walk or a stoop of the next row
@@ -836,12 +878,24 @@ class Lots:
             table = dict(FRONT_FENCE[cls])
             if district == "outer_settlement":
                 table["post_rail"] = table.get("post_rail", 0) + .2
+            if "hedge" in table:
+                table["hedge"] *= DISTRICT_HEDGE.get(district, 1)
             front_kind = pick(table, lid, "front")
             fy = y1 - FENCE_INSET_M
             g0, g1 = door_x - GATE_W_M / 2 - x0, door_x + GATE_W_M / 2 - x0
             fronted = float(b.get("yard_m", 0) or 0) >= 2      # city-fronts.js's own condition
             if front_kind == "hedge":
                 fence("hedge", x0 + .2, fy - .3, x1 - .2, fy - .3, gate=(g0, g1), front=fronted)
+                # T-4117: the hedge turns at the corners and runs back along the front garden's
+                # sides to the line of the house front, as a hedged front garden was enclosed;
+                # the board side fence then starts there (below). The left return only where
+                # no lot stands beside it, as the side fence's own rule. Inside the rings, where
+                # city-fronts.js fences the front itself, the returns give way with the front.
+                hy1 = fy - .7
+                if hy1 - (d / 2 + .3) >= 1.2:
+                    fence("hedge", x1 - .2, hy1, x1 - .2, d / 2 + .3, front=fronted)
+                    if x0 < -hw - SIDE_DEFAULT_M + .01 or h01(lid, "leftfence") < .15:
+                        fence("hedge", x0 + .2, hy1, x0 + .2, d / 2 + .3, front=fronted)
             else:
                 fence(front_kind, x0, fy, x1, fy, gate=(g0, g1), front=fronted)
             # The walk to the door.
@@ -873,6 +927,8 @@ class Lots:
         side_kind = back_kind
         # The right-hand fence is this lot's; the left one only where no lot stands beside it.
         side_from = (y1 - FENCE_INSET_M) if front_kind else (d / 2 - 1.0)
+        if front_kind == "hedge":
+            side_from = d / 2 + .3      # the hedge's side returns enclose the front garden
         fence(side_kind, x1, side_from, x1, y0)
         if x0 < -hw - SIDE_DEFAULT_M + .01 or h01(lid, "leftfence") < .15:
             fence(side_kind, x0, side_from, x0, y0)
@@ -1367,7 +1423,8 @@ def generate():
     L = Lots()
     lots = L.build()
     digest = hashlib.sha256()
-    for p in (CONTEXT, RINGS, LANDMARKS, INSIDE, SCENE, PLAN) + ((TREES,) if TREES.exists() else ()):
+    for p in (CONTEXT, RINGS, LANDMARKS, INSIDE, SCENE, PLAN) + ((TREES,) if TREES.exists() else ()) + tuple(
+            x for x in (RAILWAY, HORSE_RAILS) if x.exists()):
         digest.update(p.read_bytes())
     doc = {
         "_doc": (__doc__ or "").strip().split("\n\n")[0],

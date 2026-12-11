@@ -781,8 +781,12 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # recipe tracks its emitter, the vector helpers, and the shared Mesh methods.
 # 1385 -> 1387 (T-4028). Burnham Park adds two assets through the same recipe.
 # Each adds one to the fair emitter, terrain vector and shared mesh reaches.
+# T-4043 adds the downtown ground and water. Their recipe tracks the
+# downtown and shared fair emitters, with the city Mesh methods and palette.
+# 1389 -> 1645 on 2026-12-10 (T-4009): each of the 256 1871 landmarks gains its phone
+# twin, `<name>.light.glb`, from the same emitter and record; restaling on no shared row.
 STATED = {
-    "assets": 1387,
+    "assets": 1645,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
@@ -790,8 +794,9 @@ STATED = {
         "generators/emit.py": 814,
         "generators/build.py": 0,
         "generators/terrain_gen.py": 10,
-        "generators/city_1871_emit.py": 6,
-        "generators/fair_terrain_emit.py": 4,
+        "generators/city_1871_emit.py": 8,
+        "generators/fair_terrain_emit.py": 6,
+        "generators/downtown_1893_emit.py": 2,
         "generators/archetypes/pier_crib.py": 3,
     },
     "layers_drawn_at_load": 10,
@@ -867,6 +872,8 @@ def restale_reach() -> tuple[dict, int, list]:
         be attributed to the legacy terrain recipe merely because it is ground.
       * The fair branch of `terrain_inputs.terrain_inputs_doc()` hashes the fair
         emitter, the terrain vector helpers, and the 1871 Mesh methods and palette.
+      * The downtown branch hashes its emitter and the shared fair mesher.
+        It hashes the city Mesh methods and palette used by both.
 
     So a site's reach is the count of assets whose recipe names it.
     """
@@ -898,6 +905,8 @@ def restale_reach() -> tuple[dict, int, list]:
             names = ("city_1871_emit.py",)
         elif entry.get("generator") == "generators/fair_terrain_emit.py":
             names = ("fair_terrain_emit.py", "terrain_gen.py", "city_1871_emit.py")
+        elif entry.get("generator") == "generators/downtown_1893_emit.py":
+            names = ("downtown_1893_emit.py", "fair_terrain_emit.py", "city_1871_emit.py")
         elif entry.get("terrain_epoch"):
             names = terrain_inputs._code_shas()           # noqa: SLF001
         else:

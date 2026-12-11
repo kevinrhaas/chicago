@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_033",
  "scene": "1871",
- "name": "Andrew G. Bing's lodging at 14 N. Clark",
+ "name": "Edwin C. Dav's lodging at 50 Lake av.",
  "head": "hh_1871_lake_street_033_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_000_s_r05",
+   "place_or_structure_id": "context1871_core_0108_005_n_r08",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew G. Bing at 14 N. Clark (p. 123); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edwin C. Dav at 50 Lake av. (p. 251); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 123",
-   "claim": "The head of the household as the alphabetical directory prints them: Bing Andrew G., (A. G. Bing & Co.), r. 14 N. Clark. The rest of the household is reconstructed."
+   "locator": "p. 251",
+   "claim": "The head of the household as the alphabetical directory prints them: Dav Edwin C, no calling printed, r. 50 Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_033_1",
-   "name": "Andrew G. Bing",
+   "name": "Edwin C. Dav",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 123: printed 'Bing Andrew G.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 251: printed 'Dav Edwin C', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 123)",
+     "value": "As Edwards' 1871 directory prints it (p. 251)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "14 N. Clark",
+     "value": "50 Lake av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -107,18 +107,13 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A bank at 162 LaSalle",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 123",
-     "claim": "Bing Andrew G., (A. G. Bing & Co.), r. 14 N. Clark"
+     "locator": "p. 251",
+     "claim": "Dav Edwin C, no calling printed, r. 50 Lake av."
     }
    ],
    "history": {
@@ -127,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew G. Bing living at 14 N. Clark (p. 123). He was born about 1838 in County Roscommon, Ireland and came to Chicago about 1856. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Edwin C. Dav living at 50 Lake av. (p. 251). He was born about 1838 in County Roscommon, Ireland and came to Chicago about 1856. The family's church is Holy Family."
     ]
    }
   }

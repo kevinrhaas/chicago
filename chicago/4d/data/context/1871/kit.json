@@ -10,7 +10,7 @@
   "source_limit": "Ruger's contemporary bird's-eye lithograph supports a varied low-rise city with frame dwellings, masonry business blocks and industrial buildings. Colbert and Chamberlin (1871, pp. 146-147) report a spring 1868 enumeration of 35,654 wooden buildings to 3,712 of brick and stone, so frame forms dominate outside the business centre. Neither source establishes these footprints, storey heights, window patterns, colours or individual addresses. Pre-fire stereographs of Lake, State and Clark streets (NYPL Dennis collection, Carbutt's Views of Chicago) show the business streets built wall to wall in Italianate and commercial-palace fronts of brick, pale stone and painted brick, with cast-iron storefronts, signboards, awnings, hooded and arched windows and bracketed cornices, and North Side houses behind fenced yards with stoops; they inform these period forms, not any generated front. Every kit dimension and facade is a bounded reconstruction, and no template represents a named building.",
   "license": "Original procedural geometry and drawn openings, project license. Wall, roof and detail-ring surfaces are derived from CC0 1.0 photo-scans (Poly Haven and ambientCG, listed in textures/photo_1871_cc0, T-3951); the detail ring's trim is the project's own K02 dressed stone. No other third-party image pixels are embedded or sampled.",
   "coordinates": "Y up; footprint centred at origin; width +X; front -Z; base Y=0; bearing clockwise from grid north",
-  "input_sha256": "c155968f93948f769d115de3731e7aaeb983a1d643ecc8049594c6380e9b742b",
+  "input_sha256": "66f9378b57d235358dcfe53f884a60617c0eea65e4c42521c3f6d088ddbfd6bc",
   "citations": [
     {
       "source_id": "chicago_evening_post_1869_city_limits",
@@ -175,8 +175,8 @@
       ]
     }
   ],
-  "asset_sha256": "8a6bce5031c23d3f917903856860867c09c63f79e61bcba0affe04b82fc65598",
-  "asset_bytes": 2298932,
+  "asset_sha256": "152d7b5de7515fb3c493f3ae6dc88962d2ccdc8aa90e4d9e07dd3fafc57f41bf",
+  "asset_bytes": 3195552,
   "templates": [
     {
       "id": "timber_cottage",
@@ -195,9 +195,38 @@
         "far": "timber_cottage__far"
       },
       "triangles": {
-        "near": 120,
+        "near": 150,
         "far": 14
-      }
+      },
+      "variants": [
+        {
+          "id": "timber_cottage",
+          "name": "Frame cottage of one and a half storeys",
+          "material": "timber",
+          "roof": "gable",
+          "width_m": 7.2,
+          "depth_m": 12,
+          "eave_m": 3.6,
+          "rise_m": 3.9,
+          "storeys": 1,
+          "front_bays": 3,
+          "side_bays": 4,
+          "variant": "half",
+          "when": {
+            "share_by_id": 0.5
+          },
+          "gable_window": true,
+          "note": "T-4102: half the frame cottages, chosen by their ids, are drawn at one and a half storeys: a 45-degree gable over the same walls, its half storey lit by a window in the front gable. The Commission on Chicago Landmarks says the city's worker's cottages 'could be either one or one-and-a-half stories' (Claremont Cottage District report, pp. 17-18; Martin Schnitzius Cottage report, p. 9) and gives no share; no source in the repo counts them, so the two are drawn equally often. The owner, 2026-12-08: 'Yes cottages at one and a half are ok'.",
+          "nodes": {
+            "near": "timber_cottage.half__near",
+            "far": "timber_cottage.half__far"
+          },
+          "triangles": {
+            "near": 172,
+            "far": 14
+          }
+        }
+      ]
     },
     {
       "id": "timber_house",
@@ -216,7 +245,7 @@
         "far": "timber_house__far"
       },
       "triangles": {
-        "near": 158,
+        "near": 198,
         "far": 14
       }
     },
@@ -242,7 +271,98 @@
         "near": 266,
         "far": 20,
         "ring": 170
-      }
+      },
+      "variants": [
+        {
+          "id": "frame_shop",
+          "name": "One-storey frame store",
+          "material": "timber",
+          "roof": "flat",
+          "width_m": 7.5,
+          "depth_m": 18,
+          "eave_m": 4.2,
+          "rise_m": 0.5,
+          "storeys": 1,
+          "front_bays": 3,
+          "side_bays": 5,
+          "shop": true,
+          "variant": "one",
+          "when": {
+            "sheet_storeys": 1
+          },
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at one storey of frame (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it.",
+          "nodes": {
+            "near": "frame_shop.one__near",
+            "far": "frame_shop.one__far",
+            "ring": "frame_shop.one__ring"
+          },
+          "triangles": {
+            "near": 210,
+            "far": 20,
+            "ring": 114
+          }
+        },
+        {
+          "id": "frame_shop",
+          "name": "Frame store of one and a half storeys",
+          "material": "timber",
+          "roof": "gable",
+          "width_m": 7.5,
+          "depth_m": 18,
+          "eave_m": 4.2,
+          "rise_m": 4.0,
+          "storeys": 1,
+          "front_bays": 3,
+          "side_bays": 5,
+          "shop": true,
+          "variant": "one_half",
+          "when": {
+            "sheet_storeys": 1.5
+          },
+          "gable_window": true,
+          "half_storey": true,
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at one and a half storeys of frame (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it. The sheet's half storey is drawn as the owner allowed the cottages' (T-4102, 2026-12-08): a gable over the walls, the half storey under it lit by a window in the front gable.",
+          "nodes": {
+            "near": "frame_shop.one_half__near",
+            "far": "frame_shop.one_half__far",
+            "ring": "frame_shop.one_half__ring"
+          },
+          "triangles": {
+            "near": 156,
+            "far": 14,
+            "ring": 104
+          }
+        },
+        {
+          "id": "frame_shop",
+          "name": "Three-storey frame store",
+          "material": "timber",
+          "roof": "flat",
+          "width_m": 7.5,
+          "depth_m": 18,
+          "eave_m": 10.8,
+          "rise_m": 0.5,
+          "storeys": 3,
+          "front_bays": 3,
+          "side_bays": 5,
+          "shop": true,
+          "variant": "three",
+          "when": {
+            "sheet_storeys": 3
+          },
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at three storeys of frame (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it.",
+          "nodes": {
+            "near": "frame_shop.three__near",
+            "far": "frame_shop.three__far",
+            "ring": "frame_shop.three__ring"
+          },
+          "triangles": {
+            "near": 298,
+            "far": 20,
+            "ring": 202
+          }
+        }
+      ]
     },
     {
       "id": "timber_hip",
@@ -261,7 +381,7 @@
         "far": "timber_hip__far"
       },
       "triangles": {
-        "near": 160,
+        "near": 180,
         "far": 14
       }
     },
@@ -282,7 +402,7 @@
         "far": "brick_cottage__far"
       },
       "triangles": {
-        "near": 100,
+        "near": 140,
         "far": 14
       }
     },
@@ -303,9 +423,63 @@
         "far": "brick_rowhouse__far"
       },
       "triangles": {
-        "near": 292,
+        "near": 382,
         "far": 20
-      }
+      },
+      "variants": [
+        {
+          "id": "brick_rowhouse",
+          "name": "Brick town house of four storeys",
+          "material": "brick",
+          "roof": "flat",
+          "width_m": 7.2,
+          "depth_m": 15,
+          "eave_m": 12.0,
+          "rise_m": 0.4,
+          "storeys": 4,
+          "front_bays": 3,
+          "side_bays": 4,
+          "variant": "four",
+          "when": {
+            "sheet_storeys": 4
+          },
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at four storeys of brick (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it.",
+          "nodes": {
+            "near": "brick_rowhouse.four__near",
+            "far": "brick_rowhouse.four__far"
+          },
+          "triangles": {
+            "near": 420,
+            "far": 20
+          }
+        },
+        {
+          "id": "brick_rowhouse",
+          "name": "Brick town house, two storeys over a raised basement",
+          "material": "brick",
+          "roof": "flat",
+          "width_m": 7.2,
+          "depth_m": 15,
+          "eave_m": 7.3,
+          "rise_m": 0.4,
+          "storeys": 2,
+          "front_bays": 3,
+          "side_bays": 4,
+          "variant": "two",
+          "when": {
+            "eave_below_m": 10
+          },
+          "note": "T-4102: a brick town house under 10 m to the eave has two storeys over the basement its stoop climbs past; three in walls of 6.6 to 7.7 m left them under 2.5 m floor to floor.",
+          "nodes": {
+            "near": "brick_rowhouse.two__near",
+            "far": "brick_rowhouse.two__far"
+          },
+          "triangles": {
+            "near": 344,
+            "far": 20
+          }
+        }
+      ]
     },
     {
       "id": "brick_mansard",
@@ -324,9 +498,37 @@
         "far": "brick_mansard__far"
       },
       "triangles": {
-        "near": 200,
+        "near": 280,
         "far": 18
-      }
+      },
+      "variants": [
+        {
+          "id": "brick_mansard",
+          "name": "Mansard town house of three storeys",
+          "material": "brick",
+          "roof": "mansard",
+          "width_m": 8.5,
+          "depth_m": 15,
+          "eave_m": 10.0,
+          "rise_m": 3,
+          "storeys": 3,
+          "front_bays": 3,
+          "side_bays": 4,
+          "variant": "three",
+          "when": {
+            "sheet_storeys": 3
+          },
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at three storeys of brick (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it.",
+          "nodes": {
+            "near": "brick_mansard.three__near",
+            "far": "brick_mansard.three__far"
+          },
+          "triangles": {
+            "near": 308,
+            "far": 18
+          }
+        }
+      ]
     },
     {
       "id": "villa_hip",
@@ -345,9 +547,65 @@
         "far": "villa_hip__far"
       },
       "triangles": {
-        "near": 176,
+        "near": 246,
         "far": 14
-      }
+      },
+      "variants": [
+        {
+          "id": "villa_hip",
+          "name": "Masonry house of three and a half storeys",
+          "material": "stone",
+          "roof": "gable",
+          "width_m": 13,
+          "depth_m": 17,
+          "eave_m": 10.8,
+          "rise_m": 6.8,
+          "storeys": 3,
+          "front_bays": 4,
+          "side_bays": 5,
+          "variant": "three_half",
+          "when": {
+            "sheet_storeys": 3.5
+          },
+          "gable_window": true,
+          "half_storey": true,
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at three and a half storeys of brick (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it. The sheet's half storey is drawn as the owner allowed the cottages' (T-4102, 2026-12-08): a gable over the walls, the half storey under it lit by a window in the front gable.",
+          "nodes": {
+            "near": "villa_hip.three_half__near",
+            "far": "villa_hip.three_half__far"
+          },
+          "triangles": {
+            "near": 302,
+            "far": 14
+          }
+        },
+        {
+          "id": "villa_hip",
+          "name": "Narrow masonry villa",
+          "material": "stone",
+          "roof": "hip",
+          "width_m": 8,
+          "depth_m": 17,
+          "eave_m": 7.5,
+          "rise_m": 3.5,
+          "storeys": 2,
+          "front_bays": 3,
+          "side_bays": 5,
+          "variant": "narrow",
+          "when": {
+            "width_below_m": 8
+          },
+          "note": "T-4102: a villa under 8 m wide is three bays across, under the same roof as before, rather than four squeezed to a front door under 0.58 m.",
+          "nodes": {
+            "near": "villa_hip.narrow__near",
+            "far": "villa_hip.narrow__far"
+          },
+          "triangles": {
+            "near": 238,
+            "far": 14
+          }
+        }
+      ]
     },
     {
       "id": "commercial_2",
@@ -371,7 +629,100 @@
         "near": 274,
         "far": 20,
         "ring": 178
-      }
+      },
+      "variants": [
+        {
+          "id": "commercial_2",
+          "name": "One-storey brick store",
+          "material": "brick",
+          "roof": "flat",
+          "width_m": 8,
+          "depth_m": 20,
+          "eave_m": 4.6,
+          "rise_m": 0.5,
+          "storeys": 1,
+          "front_bays": 3,
+          "side_bays": 6,
+          "shop": true,
+          "variant": "one",
+          "when": {
+            "sheet_storeys": 1
+          },
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at one storey of brick (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it.",
+          "nodes": {
+            "near": "commercial_2.one__near",
+            "far": "commercial_2.one__far",
+            "ring": "commercial_2.one__ring"
+          },
+          "triangles": {
+            "near": 214,
+            "far": 20,
+            "ring": 118
+          }
+        },
+        {
+          "id": "commercial_2",
+          "name": "Brick store of one and a half storeys",
+          "material": "brick",
+          "roof": "gable",
+          "width_m": 8,
+          "depth_m": 20,
+          "eave_m": 4.6,
+          "rise_m": 4.2,
+          "storeys": 1,
+          "front_bays": 3,
+          "side_bays": 6,
+          "shop": true,
+          "variant": "one_half",
+          "when": {
+            "sheet_storeys": 1.5
+          },
+          "gable_window": true,
+          "half_storey": true,
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at one and a half storeys of brick (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it. The sheet's half storey is drawn as the owner allowed the cottages' (T-4102, 2026-12-08): a gable over the walls, the half storey under it lit by a window in the front gable.",
+          "nodes": {
+            "near": "commercial_2.one_half__near",
+            "far": "commercial_2.one_half__far",
+            "ring": "commercial_2.one_half__ring"
+          },
+          "triangles": {
+            "near": 160,
+            "far": 14,
+            "ring": 108
+          }
+        },
+        {
+          "id": "commercial_2",
+          "name": "Brick block of two and a half storeys",
+          "material": "brick",
+          "roof": "gable",
+          "width_m": 8,
+          "depth_m": 20,
+          "eave_m": 8,
+          "rise_m": 4.2,
+          "storeys": 2,
+          "front_bays": 3,
+          "side_bays": 6,
+          "shop": true,
+          "variant": "two_half",
+          "when": {
+            "sheet_storeys": 2.5
+          },
+          "gable_window": true,
+          "half_storey": true,
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at two and a half storeys of brick (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it. The sheet's half storey is drawn as the owner allowed the cottages' (T-4102, 2026-12-08): a gable over the walls, the half storey under it lit by a window in the front gable.",
+          "nodes": {
+            "near": "commercial_2.two_half__near",
+            "far": "commercial_2.two_half__far",
+            "ring": "commercial_2.two_half__ring"
+          },
+          "triangles": {
+            "near": 220,
+            "far": 14,
+            "ring": 168
+          }
+        }
+      ]
     },
     {
       "id": "commercial_3",
@@ -395,7 +746,40 @@
         "near": 320,
         "far": 20,
         "ring": 214
-      }
+      },
+      "variants": [
+        {
+          "id": "commercial_3",
+          "name": "Brick block of three and a half storeys",
+          "material": "brick",
+          "roof": "gable",
+          "width_m": 9,
+          "depth_m": 22,
+          "eave_m": 11.5,
+          "rise_m": 4.7,
+          "storeys": 3,
+          "front_bays": 3,
+          "side_bays": 6,
+          "shop": true,
+          "variant": "three_half",
+          "when": {
+            "sheet_storeys": 3.5
+          },
+          "gable_window": true,
+          "half_storey": true,
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at three and a half storeys of brick (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it. The sheet's half storey is drawn as the owner allowed the cottages' (T-4102, 2026-12-08): a gable over the walls, the half storey under it lit by a window in the front gable.",
+          "nodes": {
+            "near": "commercial_3.three_half__near",
+            "far": "commercial_3.three_half__far",
+            "ring": "commercial_3.three_half__ring"
+          },
+          "triangles": {
+            "near": 266,
+            "far": 14,
+            "ring": 204
+          }
+        }
+      ]
     },
     {
       "id": "commercial_4",
@@ -419,7 +803,40 @@
         "near": 412,
         "far": 20,
         "ring": 282
-      }
+      },
+      "variants": [
+        {
+          "id": "commercial_4",
+          "name": "Business block of four and a half storeys",
+          "material": "stone",
+          "roof": "gable",
+          "width_m": 12,
+          "depth_m": 26,
+          "eave_m": 15.2,
+          "rise_m": 6.2,
+          "storeys": 4,
+          "front_bays": 4,
+          "side_bays": 7,
+          "shop": true,
+          "variant": "four_half",
+          "when": {
+            "sheet_storeys": 4.5
+          },
+          "gable_window": true,
+          "half_storey": true,
+          "note": "T-4113: drawn only where the 1868-9 Sanborn sheet reads the building at four and a half storeys of brick (data/context/1871.json `sanborn`, graded inferred); no other building of the town takes it. The sheet's half storey is drawn as the owner allowed the cottages' (T-4102, 2026-12-08): a gable over the walls, the half storey under it lit by a window in the front gable.",
+          "nodes": {
+            "near": "commercial_4.four_half__near",
+            "far": "commercial_4.four_half__far",
+            "ring": "commercial_4.four_half__ring"
+          },
+          "triangles": {
+            "near": 350,
+            "far": 14,
+            "ring": 272
+          }
+        }
+      ]
     },
     {
       "id": "commercial_5",
@@ -489,7 +906,36 @@
       "triangles": {
         "near": 292,
         "far": 20
-      }
+      },
+      "variants": [
+        {
+          "id": "warehouse",
+          "name": "Narrow brick warehouse",
+          "material": "brick",
+          "roof": "flat",
+          "width_m": 8,
+          "depth_m": 36,
+          "eave_m": 13.5,
+          "rise_m": 0.5,
+          "storeys": 3,
+          "front_bays": 2,
+          "side_bays": 8,
+          "warehouse": true,
+          "variant": "narrow",
+          "when": {
+            "width_below_m": 12
+          },
+          "note": "T-4102: a warehouse under 12 m wide is two bays across, a loading door and a window to each storey.",
+          "nodes": {
+            "near": "warehouse.narrow__near",
+            "far": "warehouse.narrow__far"
+          },
+          "triangles": {
+            "near": 244,
+            "far": 20
+          }
+        }
+      ]
     },
     {
       "id": "factory",
@@ -511,7 +957,36 @@
       "triangles": {
         "near": 294,
         "far": 30
-      }
+      },
+      "variants": [
+        {
+          "id": "factory",
+          "name": "Narrow brick works",
+          "material": "brick",
+          "roof": "flat",
+          "width_m": 8,
+          "depth_m": 42,
+          "eave_m": 11.5,
+          "rise_m": 0.4,
+          "storeys": 3,
+          "front_bays": 3,
+          "side_bays": 10,
+          "factory": true,
+          "variant": "narrow",
+          "when": {
+            "width_below_m": 12
+          },
+          "note": "T-4102: a works under 12 m wide is three bays across, its loading door between two windows.",
+          "nodes": {
+            "near": "factory.narrow__near",
+            "far": "factory.narrow__far"
+          },
+          "triangles": {
+            "near": 246,
+            "far": 30
+          }
+        }
+      ]
     },
     {
       "id": "industrial_shed",
@@ -533,7 +1008,36 @@
       "triangles": {
         "near": 98,
         "far": 14
-      }
+      },
+      "variants": [
+        {
+          "id": "industrial_shed",
+          "name": "Narrow industrial frame shed",
+          "material": "weathered",
+          "roof": "gable",
+          "width_m": 6,
+          "depth_m": 38,
+          "eave_m": 5.5,
+          "rise_m": 4.5,
+          "storeys": 1,
+          "front_bays": 2,
+          "side_bays": 9,
+          "warehouse": true,
+          "variant": "narrow",
+          "when": {
+            "width_below_m": 9
+          },
+          "note": "T-4102: a shed under 9 m wide is two bays across, a loading door and a window, under the same roof as before, rather than five bays squeezed to doors 0.5 m wide.",
+          "nodes": {
+            "near": "industrial_shed.narrow__near",
+            "far": "industrial_shed.narrow__far"
+          },
+          "triangles": {
+            "near": 86,
+            "far": 14
+          }
+        }
+      ]
     },
     {
       "id": "stable",
@@ -555,7 +1059,36 @@
       "triangles": {
         "near": 74,
         "far": 14
-      }
+      },
+      "variants": [
+        {
+          "id": "stable",
+          "name": "Low frame stable or workshop",
+          "material": "weathered",
+          "roof": "gable",
+          "width_m": 10,
+          "depth_m": 18,
+          "eave_m": 3.1,
+          "rise_m": 2.16,
+          "storeys": 1,
+          "front_bays": 3,
+          "side_bays": 5,
+          "warehouse": true,
+          "variant": "low",
+          "when": {
+            "eave_below_m": 3.6
+          },
+          "note": "T-4102: a yard stable or shed under 3.6 m to the eave, drawn at its own height under the roof the template has at that height, so its doors are drawn a walkable height.",
+          "nodes": {
+            "near": "stable.low__near",
+            "far": "stable.low__far"
+          },
+          "triangles": {
+            "near": 74,
+            "far": 14
+          }
+        }
+      ]
     }
   ],
   "vegetation": [

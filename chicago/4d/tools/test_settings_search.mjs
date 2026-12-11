@@ -131,11 +131,17 @@ try {
       assert(await box.isVisible(), 'the box leads the card');
 
       // A word on another tab: Sound's rows show while Display is the tab in force.
-      await box.fill('narrator');
+      await box.fill('narration');
       let r = await read();
-      assert.deepEqual(r.groups, ['sound'], `narrator finds Sound's group (${JSON.stringify(r)})`);
-      assert(r.shown.includes('s-narrator'));
+      assert.deepEqual(r.groups, ['sound'], `narration finds Sound's group (${JSON.stringify(r)})`);
+      assert(r.shown.includes('s-sound-narration'));
       assert.equal(r.status, '1 setting found.');
+
+      // T-4118: the Narrator row is hidden for now, and the search does not bring it back.
+      await box.fill('narrator');
+      r = await read();
+      assert(!r.shown.includes('s-narrator') && !r.expertLine, `the hidden Narrator row is not found (${JSON.stringify(r)})`);
+      assert.match(r.status, /^No setting matches/);
 
       // A group's heading or tab name lists the whole group.
       await box.fill('sound');
@@ -174,11 +180,11 @@ try {
       assert.deepEqual([...new Set(r.groups)], ['display'], 'cleared, the card shows its tab again');
 
       // Enter goes to the first match in its own tab, and focus lands on its control.
-      await box.fill('narrator');
+      await box.fill('narration');
       await box.press('Enter');
       const after = await p.evaluate(() => ({ pane: window.tabs.pane, active: document.activeElement?.id, value: document.getElementById('settings-search').value,
         flash: !!document.querySelector('.set-flash') }));
-      assert.deepEqual(after, { pane: 'sound', active: 's-narrator', value: '', flash: true }, `Enter jumps (${JSON.stringify(after)})`);
+      assert.deepEqual(after, { pane: 'sound', active: 's-sound-narration', value: '', flash: true }, `Enter jumps (${JSON.stringify(after)})`);
 
       // The down arrow walks from the box into the matches.
       await box.fill('text size');

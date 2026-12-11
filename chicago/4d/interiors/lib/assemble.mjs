@@ -1,0 +1,675 @@
+// T-4066: a plan (docs/INTERIORS.md) assembled into the arrays of one BatchedMesh per
+// material class: floors, ceilings (sloped under a roof, T-4082), walls with their doors
+// and windows cut through, glass in the windows, stair flights and the slab round each
+// stair well.
+//
+// It is a job kernel in the street renderer's sense (renderers/web/js/jobs/kernels.js): a
+// pure function of plain data that imports no bare specifier and answers in typed arrays,
+// so the same code runs in a module worker (assemble-worker.mjs), on the main thread when
+// there is no worker (assemble-job.mjs), and in node for the tests. The same plan always
+// gives the same bytes.
+//
+// What comes out, per material class present, in MATERIAL_CLASSES order:
+//   position, normal (Float32, xyz), uv (Float32, metres), index (Uint16 unless a part
+//   reaches 65,535 vertices), and parts: [level, vertexStart, vertexCount, indexStart,
+//   indexCount] per level, each a geometry of the class's BatchedMesh (batched.mjs) whose
+//   index counts from its own vertexStart. One class is one BatchedMesh and one draw call;
+//   a part is one entry of that multi-draw, a level, which the renderer can hide whole.
+//
+// Frame: the plan's own (x across, z front to back, y up from the base of the walls).
+// Every face looks into its room; a partition is two faces back to back, one per room, and
+// an outer wall is the inside face only (the street renderer draws the outside).
+
+import { triangulate, signedArea, onSegment, strictlyInside } from './geometry.mjs';
+import { dormers } from './exterior.mjs';
+import { drawWindow, windowsOf, PLAIN } from './window.mjs';
+
+export const MESH_SCHEMA = 'interior-mesh/1';
+/** The material classes of the interior kit (T-4063's library ids), in draw order. */
+export const MATERIAL_CLASSES = ['pine_boards', 'lime_plaster', 'wallpaper_ground', 'grained_wood', 'brick', 'cast_iron', 'textile', 'glass'];
+/** A room-library finish (rooms-1871.json kinds[].finishes) to its material class. */
+export const FINISH_CLASS = {
+  pine_boards: 'pine_boards', carpet_on_pine: 'pine_boards', plank_and_earth: 'pine_boards',
+  rough_boards: 'pine_boards', joists: 'pine_boards', rafters: 'pine_boards',
+  brick_paving: 'brick', brick_limewashed: 'brick',
+  lime_plaster: 'lime_plaster', lime_plaster_painted: 'lime_plaster', lime_plaster_whitewashed: 'lime_plaster',
+  wallpaper: 'wallpaper_ground',
+  grained_wainscot_plaster: 'wainscot',   // grained_wood to WAINSCOT_M, lime_plaster above
+};
+/**
+ * The I02 ceilings this assembly is held to: T-4056's, priced in tools/memory_ceilings.json
+ * `interiors` (the phone's, the tightest tier): one building at most 25 MiB, at most 60 draws and
+ * 150,000 triangles of rooms in view inside. tools/test_interiors_ceilings.mjs holds these to it.
+ */
+export const BUDGET = { drawCalls: 60, bytes: 25 * 1024 * 1024, triangles: 150000, priced: true,
+  source: 'T-4056 tools/memory_ceilings.json interiors.tiers.mobile' };
+export const WAINSCOT_M = 0.9;
+export const STAIR_CLASS = 'grained_wood';
+export const WELL_CLASS = 'lime_plaster';
+/** Surface kinds, written per triangle only when a job asks for `debug` (the tests). */
+export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6, sash: 7, dressing: 8, trim: 9 };
+/** T-4071: the walls of a finished room, which take a casing and a stool round a window. */
+const FINE_WALLS = new Set(['lime_plaster', 'lime_plaster_painted', 'wallpaper', 'grained_wainscot_plaster']);
+
+const ROOF_M = 0.15;      // roof.mjs ROOF_M: rafters and boards under a roof's outer surface
+const OVER_M = 0.34;      // exterior.mjs: the roof overhangs every wall by this much
+const SOFFIT_M = 0.18;    // a flight's depth below the line of its steps
+const AREA_EPS = 1e-6;   // m²: a piece smaller than a square millimetre is dropped
+const EPS = 1e-9;
+
+// --- plane polygons ------------------------------------------------------------------
+
+const area2 = (poly) => Math.abs(signedArea(poly));
+
+/** Keep the part of a convex polygon where a*x + b*z + c >= 0 (Sutherland-Hodgman). */
+function clip(poly, [a, b, c]) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const fp = a * p[0] + b * p[1] + c, fq = a * q[0] + b * q[1] + c;
+    if (fp >= -EPS) out.push(p);
+    if ((fp >= -EPS) !== (fq >= -EPS)) {
+      const t = fp / (fp - fq);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  }
+  const clean = [];
+  for (const p of out) {
+    const last = clean[clean.length - 1];
+    if (!last || Math.abs(last[0] - p[0]) > 1e-12 || Math.abs(last[1] - p[1]) > 1e-12) clean.push(p);
+  }
+  while (clean.length > 1 && Math.abs(clean[0][0] - clean[clean.length - 1][0]) <= 1e-12
+    && Math.abs(clean[0][1] - clean[clean.length - 1][1]) <= 1e-12) clean.pop();
+  return clean.length >= 3 ? clean : [];
+}
+
+const clipAll = (poly, halves) => {
+  let out = poly;
+  for (const h of halves) { if (!out.length) break; out = clip(out, h); }
+  return out;
+};
+
+/** The half-planes inside a convex polygon, counter-clockwise or not. */
+function insideHalves(poly) {
+  const s = signedArea(poly) > 0 ? 1 : -1;
+  return poly.map((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    const dx = q[0] - p[0], dz = q[1] - p[1];
+    return [-dz * s, dx * s, (dz * p[0] - dx * p[1]) * s];
+  });
+}
+
+/** Convex pieces minus one convex hole: each piece is cut into the parts outside it. */
+function subtractConvex(pieces, hole) {
+  const halves = insideHalves(hole);
+  const out = [];
+  for (const piece of pieces) {
+    let inside = piece;
+    for (const h of halves) {
+      const outer = clip(inside, [-h[0], -h[1], -h[2]]);
+      if (outer.length && area2(outer) > AREA_EPS) out.push(outer);
+      inside = clip(inside, h);
+      if (!inside.length) break;
+    }
+  }
+  return out;
+}
+
+/** Convex pieces minus a simple polygon (triangulated into convex holes). */
+function subtract(pieces, poly) {
+  let out = pieces;
+  for (const tri of triangulate(poly)) out = subtractConvex(out, tri);
+  return out;
+}
+
+// --- ceilings ---------------------------------------------------------------------------
+
+/**
+ * A room's ceiling as height above its floor: regions, each the least of a few planes
+ * [A, B, C] (A*x + B*z + C) over the part of the plan its half-planes bound, exact for the
+ * flat, gable, hip and mansard ceilings. Under a roof the planes are roofHeight's
+ * (exterior.mjs) less ROOF_M, capped at the room's own ceiling height, one region a
+ * quadrant; a mansard's dormers come first, each a region of its own (with `box`, which the
+ * regions after it leave out) whose ceiling is the dormer's, flat.
+ * tools/test_interiors_assemble.mjs holds these to roofHeight.
+ */
+export function ceilingPlanes(room, level, template, footprint) {
+  const h = room.ceiling?.height_m ?? level.height_m;
+  const flat = [{ halves: [], planes: [[0, 0, h]] }];
+  if (level.roof === undefined || !template || !['gable', 'hip', 'mansard'].includes(template.roof)) return flat;
+  const t = template, tw = t.width_m, td = t.depth_m;
+  const sx = (footprint.width_m ?? tw) / tw, sz = (footprint.depth_m ?? td) / td;
+  const sy = (footprint.eave_m ?? t.eave_m) / t.eave_m;
+  const hx = tw / 2 + OVER_M, hz = td / 2 + OVER_M, rise = t.rise_m;
+  const out = [];
+  for (const dm of dormers(t)) {
+    const x0 = dm.x[0] * sx, x1 = dm.x[1] * sx, z1 = dm.z[1] * sz, zOut = -(footprint.depth_m ?? td) / 2 - 1;
+    out.push({
+      halves: [[1, 0, -x0], [-1, 0, x1], [0, -1, z1]],
+      planes: [[0, 0, (dm.y[1] - t.eave_m) * sy - ROOF_M], [0, 0, h]],
+      box: [[x0, zOut], [x1, zOut], [x1, z1], [x0, z1]],
+      dormer: true,
+    });
+  }
+  for (const qx of [1, -1]) for (const qz of [1, -1]) {
+    // distances in from the eave lines (template metres) as planes: hx - qx*x/sx, hz - qz*z/sz
+    const X = (k) => [-qx * k / sx, 0, hx * k], Z = (k) => [0, -qz * k / sz, hz * k];
+    let roof;
+    if (t.roof === 'gable') roof = [X(sy * rise / hx)];
+    else if (t.roof === 'hip') roof = [X(sy * rise / hx), Z(sy * rise / Math.min(tw / 2, td / 2))];
+    else {
+      const inset = Math.min(1.3, tw * 0.2);
+      roof = [[0, 0, sy * rise], X(sy * rise / inset), Z(sy * rise / inset)];
+    }
+    out.push({ halves: [[qx, 0, 0], [0, qz, 0]], planes: [...roof.map(([a, b, c]) => [a, b, c - ROOF_M]), [0, 0, h]] });
+  }
+  return out;
+}
+
+const planeAt = ([a, b, c], x, z) => a * x + b * z + c;
+const inRegion = (g, x, z) => g.halves.every((hv) => hv[0] * x + hv[1] * z + hv[2] >= -1e-12);
+const regionAt = (regions, x, z) => regions.find((g) => inRegion(g, x, z)) ?? regions[regions.length - 1];
+function valueIn(g, x, z) {
+  let v = Infinity;
+  for (const p of g.planes) v = Math.min(v, planeAt(p, x, z));
+  return v;
+}
+
+/** The ceiling's height over (x, z): the least plane of the first region the point is in. */
+export function ceilingAt(regions, x, z) {
+  return valueIn(regionAt(regions, x, z), x, z);
+}
+
+/** Split convex pieces by the regions and planes of a ceiling: [{ poly, plane, region }]. */
+function ceilingPieces(pieces, regions) {
+  const out = [];
+  let rest = pieces;
+  for (const g of regions) {
+    for (const piece of rest) {
+      const q = clipAll(piece, g.halves);
+      if (!q.length) continue;
+      g.planes.forEach((pk, k) => {
+        // two planes equal everywhere would draw their region twice: the first one keeps it
+        if (g.planes.some((pj, j) => j < k && pj[0] === pk[0] && pj[1] === pk[1] && pj[2] === pk[2])) return;
+        const halves = [];
+        g.planes.forEach((pj, j) => { if (j !== k) halves.push([pj[0] - pk[0], pj[1] - pk[1], pj[2] - pk[2]]); });
+        const poly = clipAll(q, halves);
+        if (poly.length && area2(poly) > AREA_EPS) out.push({ poly, plane: pk, region: g });
+      });
+    }
+    if (g.box) rest = subtractConvex(rest, g.box);
+  }
+  return out;
+}
+
+/**
+ * Where the ceiling may bend or step along the segment p + d*u, 0 <= u <= len: the ends,
+ * every region's bounding lines and every pair of a region's planes meeting.
+ */
+function breaksAlong(regions, p, d, len) {
+  const us = [0, len];
+  const cut = ([a, b, c]) => {
+    const slope = a * d[0] + b * d[1];
+    if (Math.abs(slope) < 1e-12) return;
+    const u = -(a * p[0] + b * p[1] + c) / slope;
+    if (u > 1e-9 && u < len - 1e-9) us.push(u);
+  };
+  if (regions.length > 1) for (const g of regions) for (const hv of g.halves) cut(hv);
+  for (const g of regions) for (let a = 0; a < g.planes.length; a++) for (let b = a + 1; b < g.planes.length; b++) {
+    cut([g.planes[a][0] - g.planes[b][0], g.planes[a][1] - g.planes[b][1], g.planes[a][2] - g.planes[b][2]]);
+  }
+  us.sort((a, b) => a - b);
+  return us.filter((u, k) => k === 0 || u - us[k - 1] > 1e-9);
+}
+
+// --- the buffers being built ------------------------------------------------------------
+
+class Builder {
+  // T-4069: with `byCell`, a part is a level's ROOM (its index in plan.rooms, set in `cell` as
+  // each room and flight is emitted), so portal culling (cells.mjs) can hide a room whole.
+  constructor(debug, byCell = false) { this.parts = new Map(); this.debug = debug; this.byCell = byCell; this.cell = -1; }
+  part(cls, level) {
+    const cell = this.byCell ? this.cell : -1;
+    const key = `${cls}|${level}|${cell}`;
+    let p = this.parts.get(key);
+    if (!p) this.parts.set(key, (p = { cls, level, cell, pos: [], nor: [], uv: [], idx: [], tag: [] }));
+    return p;
+  }
+  /** A convex polygon of 3D points facing `normal`, drawn as a fan. */
+  poly(cls, level, pts, uvs, normal, tag) {
+    // drop a corner within 10 µm of the line of its neighbours: a float32 sliver's winding is noise
+    pts = pts.slice(); uvs = uvs.slice();
+    for (let i = 0; pts.length >= 3 && i < pts.length;) {
+      const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
+      const ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], el = Math.hypot(ex, ey, ez);
+      const wx = b[0] - a[0], wy = b[1] - a[1], wz = b[2] - a[2];
+      const off = el < 1e-9 ? Math.hypot(wx, wy, wz)
+        : Math.hypot(wy * ez - wz * ey, wz * ex - wx * ez, wx * ey - wy * ex) / el;
+      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); i = 0; } else i++;
+    }
+    if (pts.length < 3) return;
+    // wind it so its face looks along `normal` (three draws counter-clockwise as the front)
+    let gx = 0, gy = 0, gz = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      gx += (a[1] - b[1]) * (a[2] + b[2]); gy += (a[2] - b[2]) * (a[0] + b[0]); gz += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    if (Math.hypot(gx, gy, gz) / 2 < AREA_EPS) return;
+    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); }
+    const p = this.part(cls, level);
+    const base = p.pos.length / 3;
+    for (let i = 0; i < pts.length; i++) {
+      p.pos.push(pts[i][0], pts[i][1], pts[i][2]);
+      p.nor.push(normal[0], normal[1], normal[2]);
+      p.uv.push(uvs[i][0], uvs[i][1]);
+    }
+    for (let i = 1; i < pts.length - 1; i++) {
+      p.idx.push(base, base + i, base + i + 1);
+      if (this.debug) p.tag.push(tag);
+    }
+  }
+  /** Every part as typed arrays, classes in MATERIAL_CLASSES order, levels ascending. */
+  finish() {
+    const classes = [];
+    for (const cls of MATERIAL_CLASSES) {
+      const parts = [...this.parts.values()].filter((p) => p.cls === cls && p.idx.length).sort((a, b) => a.level - b.level || a.cell - b.cell);
+      if (!parts.length) continue;
+      const nv = parts.reduce((s, p) => s + p.pos.length / 3, 0);
+      const ni = parts.reduce((s, p) => s + p.idx.length, 0);
+      const wide = parts.some((p) => p.pos.length / 3 > 65535);
+      const position = new Float32Array(nv * 3), normal = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+      const index = wide ? new Uint32Array(ni) : new Uint16Array(ni);
+      const table = new Uint32Array(parts.length * 5);
+      const tags = this.debug ? new Uint8Array(ni / 3) : null;
+      let v = 0, i = 0;
+      parts.forEach((p, k) => {
+        const n = p.pos.length / 3;
+        position.set(p.pos, v * 3); normal.set(p.nor, v * 3); uv.set(p.uv, v * 2);
+        index.set(p.idx, i);
+        if (tags) tags.set(p.tag, i / 3);
+        table.set([p.level, v, n, i, p.idx.length], k * 5);
+        v += n; i += p.idx.length;
+      });
+      const c = { material: cls, position, normal, uv, index, parts: table };
+      if (tags) c.tags = tags;
+      if (this.byCell) c.cells = Uint16Array.from(parts, (p) => p.cell);   // T-4069: the room of each part
+      classes.push(c);
+    }
+    return classes;
+  }
+}
+
+// --- the plan's parts -----------------------------------------------------------------
+
+/** The material class of a room's floor, walls or ceiling, from its kind's finishes. */
+function classOf(finishes, kind, surface) {
+  const f = finishes?.[kind]?.[surface];
+  return FINISH_CLASS[f] ?? (surface === 'floor' ? 'pine_boards' : 'lime_plaster');
+}
+
+/** How far from point p along unit direction d a ray stays inside the polygon. */
+function reach(poly, p, d) {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const ex = b[0] - a[0], ez = b[1] - a[1];
+    const den = d[0] * ez - d[1] * ex;
+    if (Math.abs(den) < 1e-12) continue;
+    const t = ((a[0] - p[0]) * ez - (a[1] - p[1]) * ex) / den;
+    const s = ((a[0] - p[0]) * d[1] - (a[1] - p[1]) * d[0]) / den;
+    if (t > 1e-6 && s >= -1e-9 && s <= 1 + 1e-9) best = Math.min(best, t);
+  }
+  return best === Infinity ? 0 : best;
+}
+
+/**
+ * Which end of a flight is its foot. The contract gives a flight's outline and its two rooms
+ * but not its direction, so it is taken here: the flight climbs toward the end with the more
+ * floor beyond its head in the room above, so a visitor steps off forward (a flight's other
+ * end may stand at a wall, its foot then reached from the passage beside it); on a tie, the
+ * end with the more floor before its foot in the room below; then toward +x or +z.
+ *
+ * T-4067: given the plan's other flights (`others`), a direction is taken only if it can be
+ * walked: floor to step onto the foot from (before it, or beside its first tread) and floor to
+ * step off the head onto (beyond it, or beside its last tread), floor that no other flight or
+ * well takes. Where one direction can be walked and the other cannot (a dog-leg in a short
+ * hall, its foot beside the well of the flight below), that one is taken; else the rule above.
+ */
+export function flightDirection(stair, below, above, others = null) {
+  const xs = stair.polygon.map((p) => p[0]), zs = stair.polygon.map((p) => p[1]);
+  const box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+  const alongX = box[2] - box[0] > box[3] - box[1] + 1e-9;
+  const mid = alongX ? (box[1] + box[3]) / 2 : (box[0] + box[2]) / 2;
+  const at = (v) => (alongX ? [v, mid] : [mid, v]);
+  const dirV = (s) => (alongX ? [s, 0] : [0, s]);
+  const lo = alongX ? box[0] : box[1], hi = alongX ? box[2] : box[3];
+  const landing = (s) => {
+    const foot = s > 0 ? lo : hi, head = s > 0 ? hi : lo;
+    return { head: reach(above.polygon, at(head), dirV(s)), foot: reach(below.polygon, at(foot), dirV(-s)) };
+  };
+  const up = landing(1), down = landing(-1);
+  let dir = down.head > up.head + 1e-6 || (Math.abs(down.head - up.head) <= 1e-6 && down.foot > up.foot + 1e-6) ? -1 : 1;
+  if (others) {
+    const wells = others.filter((o) => o !== stair && o.id !== stair.id && Array.isArray(o.polygon)).map((o) => o.polygon);
+    const free = (room, p) => strictlyInside(p, room.polygon) && !wells.some((w) => strictlyInside(p, w, 0));
+    const run = Math.max(0, (stair.risers - 1) * stair.tread_m), w0 = alongX ? box[1] : box[0], w1 = alongX ? box[3] : box[2];
+    const pt = (v, w) => (alongX ? [v, w] : [w, v]);
+    const walkable = (s) => {
+      const foot = s > 0 ? lo : hi, head = foot + s * run, t = stair.tread_m / 2;
+      const off = (room, v) => free(room, pt(v, w0 - PROBE_M)) || free(room, pt(v, w1 + PROBE_M));
+      return (free(below, at(foot - s * PROBE_M)) || off(below, foot + s * t))
+        && (free(above, at((s > 0 ? hi : lo) + s * PROBE_M)) || off(above, head - s * t));
+    };
+    const ok = { 1: walkable(1), [-1]: walkable(-1) };
+    if (ok[dir] !== ok[-dir] && !ok[dir]) dir = -dir;
+  }
+  return { alongX, box, dir };
+}
+const PROBE_M = 0.3;   // the floor a visitor steps from, onto a flight or off it
+
+/** The faces where a dormer's flat ceiling (region g) steps to the roof's around it. */
+function dormerSteps(B, room, level, y0, g, regions, cls) {
+  const [b0, b1, b2, b3] = g.box;                        // outer front, outer front, inner, inner
+  const sides = [[b3, b0, [-1, 0]], [b1, b2, [1, 0]], [b2, b3, [0, 1]]];   // x0, x1 and the inner end
+  for (const [p, q, out] of sides) {
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (len < 1e-6) continue;
+    const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
+    const at = (u) => [p[0] + d[0] * u, p[1] + d[1] * u];
+    // the side's crossings of the room's outline, and where either ceiling bends along it
+    const us = breaksAlong(regions, p, d, len);
+    const poly = room.polygon;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const ex = b[0] - a[0], ez = b[1] - a[1], den = d[0] * ez - d[1] * ex;
+      if (Math.abs(den) < 1e-12) continue;
+      const u = ((a[0] - p[0]) * ez - (a[1] - p[1]) * ex) / den;
+      const w = ((a[0] - p[0]) * d[1] - (a[1] - p[1]) * d[0]) / den;
+      if (u > 1e-9 && u < len - 1e-9 && w >= -1e-9 && w <= 1 + 1e-9) us.push(u);
+    }
+    us.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < us.length; k++) {
+      const u0 = us[k], u1 = us[k + 1];
+      if (u1 - u0 < 1e-6) continue;
+      const m = at((u0 + u1) / 2);
+      if (!strictlyInside(m, poly, 1e-6)) continue;
+      const beyond = regionAt(regions, m[0] + out[0] * 1e-6, m[1] + out[1] * 1e-6);
+      if (beyond === g) continue;
+      const t0 = valueIn(g, ...at(u0)), t1 = valueIn(g, ...at(u1));
+      const r0 = valueIn(beyond, ...at(u0)), r1 = valueIn(beyond, ...at(u1));
+      // split where the two ceilings cross; each part faces the side whose ceiling is lower
+      const cuts = [u0];
+      const c0 = t0 - r0, c1 = t1 - r1;
+      if ((c0 > 0 && c1 < 0) || (c0 < 0 && c1 > 0)) cuts.push(u0 + (u1 - u0) * c0 / (c0 - c1));
+      cuts.push(u1);
+      for (let j = 0; j + 1 < cuts.length; j++) {
+        const ua = cuts[j], ub = cuts[j + 1];
+        const lerp = (v0, v1, u) => v0 + (v1 - v0) * (u - u0) / (u1 - u0);
+        const ta = lerp(t0, t1, ua), tb = lerp(t0, t1, ub), ra = lerp(r0, r1, ua), rb = lerp(r0, r1, ub);
+        const dormerHigher = ta + tb > ra + rb;
+        const q2 = [[ua, Math.min(ta, ra)], [ub, Math.min(tb, rb)], [ub, Math.max(tb, rb)], [ua, Math.max(ta, ra)]];
+        const n = dormerHigher ? out : [-out[0], -out[1]];
+        B.poly(cls, level, q2.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }), q2, [n[0], 0, n[1]], TAG.ceiling);
+      }
+    }
+  }
+}
+
+function emitFlight(B, s, below, above, levels, stairs = null) {
+  const lvA = levels[below.level], lvB = levels[above.level];
+  const H = lvB.floor_m - lvA.floor_m, n = s.risers, r = H / n, t = s.tread_m, run = (n - 1) * t;
+  const { alongX, box, dir } = flightDirection(s, below, above, stairs);
+  const foot = dir > 0 ? (alongX ? box[0] : box[1]) : (alongX ? box[2] : box[3]);
+  const w0 = alongX ? box[1] : box[0], w1 = alongX ? box[3] : box[2];
+  const y0 = lvA.floor_m, L = below.level;
+  // local (a along the flight from its foot, y up, w across) to the plan's frame
+  const P = (a, y, w) => (alongX ? [foot + dir * a, y0 + y, w] : [w, y0 + y, foot + dir * a]);
+  const N = (na, ny, nw) => (alongX ? [dir * na, ny, nw] : [nw, ny, dir * na]);
+  const quad = (pts, uvs, nrm) => B.poly(STAIR_CLASS, L, pts, uvs, nrm, TAG.stair);
+  for (let i = 0; i < n; i++) {                 // risers, the last one up to the floor above
+    const a = i * t;
+    quad([P(a, i * r, w0), P(a, i * r, w1), P(a, (i + 1) * r, w1), P(a, (i + 1) * r, w0)],
+      [[w0, i * r], [w1, i * r], [w1, (i + 1) * r], [w0, (i + 1) * r]], N(-1, 0, 0));
+  }
+  for (let i = 0; i < n - 1; i++) {             // treads
+    const y = (i + 1) * r, a0 = i * t, a1 = (i + 1) * t;
+    quad([P(a0, y, w0), P(a1, y, w0), P(a1, y, w1), P(a0, y, w1)], [[a0, w0], [a1, w0], [a1, w1], [a0, w1]], N(0, 1, 0));
+  }
+  // the strings: the steps above, the soffit below, parallel to the line of the steps
+  const aSoffit = Math.min(SOFFIT_M * t / r, run / 2);
+  const side = [[0, 0]];
+  for (let i = 0; i < n - 1; i++) side.push([i * t, (i + 1) * r], [(i + 1) * t, (i + 1) * r]);
+  side.push([run, (n - 1) * r - SOFFIT_M], [aSoffit, 0]);
+  for (const [w, nw] of [[w0, -1], [w1, 1]]) {
+    for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw));
+  }
+  const sa = run - aSoffit, sy = (n - 1) * r - SOFFIT_M, sl = Math.hypot(sa, sy);
+  quad([P(aSoffit, 0, w0), P(aSoffit, 0, w1), P(run, sy, w1), P(run, sy, w0)],
+    [[0, w0], [0, w1], [sl, w1], [sl, w0]], N(sy / sl, -sa / sl, 0));
+  quad([P(run, sy, w0), P(run, sy, w1), P(run, (n - 1) * r, w1), P(run, (n - 1) * r, w0)],
+    [[w0, sy], [w1, sy], [w1, (n - 1) * r], [w0, (n - 1) * r]], N(1, 0, 0));
+}
+
+/**
+ * Assemble one plan. payload: { plan, template, finishes, debug }.
+ *   template  the building's kit template (data/context/<year>/kit.json), for the roof over
+ *             a level under the roof; without it such a ceiling is drawn flat.
+ *   finishes  { kind: { floor, walls, ceiling, windows } } from the room library (finishesOf).
+ * Answers also `daylight` (T-4071): the panes of every outside window and the floors and walls
+ * of the rooms they light, for daylight.mjs; null where no room has an outside window. And
+ * `windows`: each outside window as drawn (its edge, sill, spring and crown, head, lights,
+ * meeting rail, the panes its bars make and its dressing), which the critic reads.
+ *   debug     also answer a surface tag per triangle (TAG), for the tests.
+ *   cells     T-4069: one part per room rather than per level, each class answering `cells`
+ *             (the room's index in plan.rooms, per part), so a room can be hidden whole (portal
+ *             culling, cells.mjs). A flight and its well's slab are its foot room's.
+ */
+export function assembleInterior({ plan, template = null, finishes = {}, debug = false, cells = false }) {
+  const B = new Builder(debug, cells);
+  const roomIndex = new Map(plan.rooms.map((r, i) => [r.id, i]));
+  const levels = plan.levels;
+  const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
+  const stairs = plan.stairs ?? [];
+  const portals = (plan.portals ?? []).filter((p) => p.kind !== 'blind' && p.kind !== 'stair_well' && p.kind !== 'void');
+  const notes = [];
+  const regionsOf = new Map();
+  // T-4071: each outside window's glazing as the town paints it, and what the sun can reach
+  const glazings = windowsOf(plan, template);
+  const daylight = { panes: [], receivers: [] };
+  const windows = [];
+  for (const r of plan.rooms) {
+    const lv = levels[r.level];
+    if (lv.roof !== undefined && !template) notes.push(`room ${r.id}: no template given, its ceiling under the roof is drawn flat`);
+    regionsOf.set(r.id, ceilingPlanes(r, lv, template, plan.footprint));
+  }
+
+  for (const r of plan.rooms) {
+    const lv = levels[r.level], L = r.level, y0 = lv.floor_m;
+    B.cell = roomIndex.get(r.id);
+    const tris = triangulate(r.polygon);
+    // the floor, with the well of every flight that arrives in this room cut out
+    let floor = tris;
+    for (const s of stairs) if (s.to?.room === r.id) floor = subtract(floor, s.polygon);
+    const fc = classOf(finishes, r.kind, 'floor');
+    for (const poly of floor) B.poly(fc, L, poly.map(([x, z]) => [x, y0, z]), poly, [0, 1, 0], TAG.floor);
+    for (const poly of floor) daylight.receivers.push({ room: r.id, level: L, cls: fc, floor: true, y0, poly });
+    // the ceiling, open over every flight that leaves this room
+    const regions = regionsOf.get(r.id);
+    if (r.ceiling?.form !== 'void') {
+      let ceil = tris;
+      for (const s of stairs) if (s.from?.room === r.id) ceil = subtract(ceil, s.polygon);
+      const cc = classOf(finishes, r.kind, 'ceiling');
+      for (const { poly, plane } of ceilingPieces(ceil, regions)) {
+        const len = Math.hypot(plane[0], 1, plane[1]);
+        B.poly(cc, L, poly.map(([x, z]) => [x, y0 + planeAt(plane, x, z), z]), poly,
+          [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling);
+      }
+    }
+    // where a dormer's ceiling meets the roof's, the step between them
+    if (r.ceiling?.form !== 'void') for (const g of regions) if (g.dormer) dormerSteps(B, r, L, y0, g, regions, classOf(finishes, r.kind, 'ceiling'));
+    // the walls, each edge of the outline, with every opening along it cut through
+    const wc = classOf(finishes, r.kind, 'walls');
+    const ccw = signedArea(r.polygon) > 0;
+    const m = r.polygon.length;
+    for (let i = 0; i < m; i++) {
+      const p = r.polygon[i], q = r.polygon[(i + 1) % m];
+      const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (len < 1e-6) continue;
+      const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
+      const inward = ccw ? [-d[1], d[0]] : [d[1], -d[0]];
+      const at = (u) => [p[0] + d[0] * u, p[1] + d[1] * u];
+      // the wall rises to the ceiling, in strips between where the ceiling bends or steps
+      const cuts = breaksAlong(regions, p, d, len);
+      let strips = [];
+      for (let k = 0; k + 1 < cuts.length; k++) {
+        const u0 = cuts[k], u1 = cuts[k + 1];
+        const g = regionAt(regions, ...at((u0 + u1) / 2));
+        strips.push([[u0, 0], [u1, 0], [u1, valueIn(g, ...at(u1))], [u0, valueIn(g, ...at(u0))]]);
+      }
+      // the openings along this edge, in the wall's own (u along it, v up) frame
+      for (const o of portals) {
+        if (!o.rooms.includes(r.id)) continue;
+        if (!(onSegment(o.edge[0], p, q, 0.01) && onSegment(o.edge[1], p, q, 0.01))) continue;
+        const ua = (o.edge[0][0] - p[0]) * d[0] + (o.edge[0][1] - p[1]) * d[1];
+        const ub = (o.edge[1][0] - p[0]) * d[0] + (o.edge[1][1] - p[1]) * d[1];
+        const u0 = Math.max(0, Math.min(ua, ub)), u1 = Math.min(len, Math.max(ua, ub));
+        const v0 = o.kind === 'open' ? -1 : o.sill_m, v1 = o.kind === 'open' ? 1e4 : o.head_m;
+        // T-4071: a window to the outside, drawn as the town paints it (window.mjs)
+        if (o.kind === 'window' && o.rooms.includes('outside')) {
+          const g = regionAt(regions, ...at((u0 + u1) / 2));
+          const top = Math.min(valueIn(g, ...at(u0)), valueIn(g, ...at(u1)));
+          const ex = o.exterior ? glazings.get(`${o.exterior.side}/${o.exterior.floor}/${o.exterior.bay}`) : null;
+          const wf = finishes?.[r.kind]?.walls;
+          const w = drawWindow({
+            put: (cls, pts, uvs, nrm, tag) => B.poly(cls, L, pts, uvs, nrm, tag),
+            p, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
+            wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
+            sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
+            dressing: finishes?.[r.kind]?.windows ?? null, seed: `${plan.building ?? ''}/${o.id}`,
+            tags: { sash: TAG.sash, trim: TAG.trim, dressing: TAG.dressing, glass: TAG.glass, wall: TAG.wall },
+            clear: clearOf(plan.slots, r.id, p, d, inward, y0),
+          });
+          strips = subtractConvex(strips, w.cut);
+          windows.push({ portal: o.id, room: r.id, level: L, exterior: o.exterior ?? null, kind: ex?.kind ?? 'plain',
+            edge: [at(u0), at(u1)].map(([x, z]) => [round3(x), round3(z)]), sill_m: round3(w.form.sill), crown_m: round3(w.form.crown),
+            spring_m: round3(w.form.spring), head: w.form.head, lights: w.form.lights, meeting: w.form.meeting, panes: w.lights,
+            dressed: w.dressed });
+          for (const pane of w.panes) daylight.panes.push({ room: r.id, level: L, window: o.id, n: inward,
+            pts: pane.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }) });
+          continue;
+        }
+        strips = subtractConvex(strips, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+        // glass in a window between two rooms, once, facing the first room it opens from
+        if (o.kind === 'window' && o.rooms.find((x) => x !== 'outside') === r.id) {
+          const g = regionAt(regions, ...at((u0 + u1) / 2));
+          const top = Math.min(v1, valueIn(g, ...at(u0)), valueIn(g, ...at(u1)));
+          if (top > v0 + 1e-6) {
+            const g = [[u0, v0], [u1, v0], [u1, top], [u0, top]];
+            B.poly('glass', L, g.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }), g, [inward[0], 0, inward[1]], TAG.glass);
+          }
+        }
+      }
+      const put = (cls, poly) => B.poly(cls, L, poly.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }),
+        poly, [inward[0], 0, inward[1]], TAG.wall);
+      for (const s of strips) {
+        if (s.length >= 3 && area2(s) > AREA_EPS) daylight.receivers.push({ room: r.id, level: L, cls: wc, floor: false, y0, p, d, n: inward, poly: s });
+        if (wc === 'wainscot') {
+          const lo = clip(s, [0, -1, WAINSCOT_M]), hi = clip(s, [0, 1, -WAINSCOT_M]);
+          if (lo.length && area2(lo) > AREA_EPS) put('grained_wood', lo);
+          if (hi.length && area2(hi) > AREA_EPS) put('lime_plaster', hi);
+        } else put(wc, s);
+      }
+    }
+  }
+
+  // stairs, and the slab's edge round each well between the ceiling below and the floor above
+  for (const s of stairs) {
+    const below = rooms.get(s.from?.room), above = rooms.get(s.to?.room);
+    if (!below || !above) { notes.push(`stair ${s.id}: names a room the plan does not have`); continue; }
+    B.cell = roomIndex.get(below.id);
+    emitFlight(B, s, below, above, levels, stairs);
+    if (below.ceiling?.form === 'void') continue;
+    const regions = regionsOf.get(below.id);
+    const yF = levels[above.level].floor_m, yB = levels[below.level].floor_m;
+    const poly = s.polygon, ccw = signedArea(poly) > 0;
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i], q = poly[(i + 1) % poly.length];
+      const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (len < 1e-6) continue;
+      const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
+      const inward = ccw ? [-d[1], d[0]] : [d[1], -d[0]];
+      const ya = yB + ceilingAt(regions, ...p), yb = yB + ceilingAt(regions, ...q);
+      if (yF - Math.max(ya, yb) < 1e-6) continue;
+      B.poly(WELL_CLASS, below.level, [[p[0], ya, p[1]], [q[0], yb, q[1]], [q[0], yF, q[1]], [p[0], yF, p[1]]],
+        [[0, ya], [len, yb], [len, yF], [0, yF]], [inward[0], 0, inward[1]], TAG.well);
+    }
+  }
+
+  const classes = B.finish();
+  // the daylight's panes and receivers only where a window lets the sun in (daylight.mjs)
+  const sun = daylight.panes.length ? { panes: daylight.panes, receivers: daylight.receivers.filter((x) => daylight.panes.some((q) => q.room === x.room)) } : null;
+  return { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes, daylight: sun, windows };
+}
+
+const round3 = (v) => Math.round(v * 1000) / 1000 + 0;
+
+/**
+ * T-4071: whether a box along a wall is clear of the furniture of a room (T-4073's slots), for
+ * window.mjs. The wall runs from `p` along `d`, `n` into the room, its floor at y0; the box is u
+ * from ua to ub along it, v from va to vb up it, and from the wall to w out from it. A standing
+ * piece fills its footprint from its floor to its height; a hung one is taken to fill its
+ * height either side of where it is mounted, since the kit does not say which point that is.
+ * A flat piece (a mat) is never in the way.
+ */
+export function clearOf(slots, roomId, p, d, n, y0) {
+  const boxes = [];
+  for (const s of slots ?? []) {
+    if (s.room !== roomId || !(s.height_m > 0.03) || !s.footprint) continue;
+    const f = (s.facing_deg * Math.PI) / 180, fn = [Math.cos(f), Math.sin(f)], fu = [-fn[1], fn[0]];
+    const [w, dd] = s.footprint, us = [], ws = [];
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x = s.at[0] + fu[0] * a * w / 2 + fn[0] * b * dd / 2, z = s.at[1] + fu[1] * a * w / 2 + fn[1] * b * dd / 2;
+      us.push((x - p[0]) * d[0] + (z - p[1]) * d[1]);
+      ws.push((x - p[0]) * n[0] + (z - p[1]) * n[1]);
+    }
+    const base = (s.floor_m ?? y0) - y0;
+    const v = s.anchor === 'hung' ? [base + (s.mount_m ?? 1.5) - s.height_m, base + (s.mount_m ?? 1.5) + s.height_m] : [base, base + s.height_m];
+    boxes.push({ u: [Math.min(...us), Math.max(...us)], w: [Math.min(...ws), Math.max(...ws)], v });
+  }
+  const E = 1e-3;
+  return (ua, ub, va, vb, w) => !boxes.some((b) => b.u[0] < ub - E && b.u[1] > ua + E && b.v[0] < vb - E && b.v[1] > va + E
+    && b.w[0] < w - E && b.w[1] > E);
+}
+
+/** Draw calls, multi-draw entries, triangles, vertices and bytes of an assembled interior. */
+export function statsOf(classes) {
+  const s = { drawCalls: classes.length, entries: 0, triangles: 0, vertices: 0, bytes: 0, byClass: {} };
+  for (const c of classes) {
+    const bytes = c.position.byteLength + c.normal.byteLength + c.uv.byteLength + c.index.byteLength + c.parts.byteLength
+      + (c.cells?.byteLength ?? 0);
+    s.entries += c.parts.length / 5;
+    s.triangles += c.index.length / 3;
+    s.vertices += c.position.length / 3;
+    s.bytes += bytes;
+    s.byClass[c.material] = { triangles: c.index.length / 3, bytes, parts: c.parts.length / 5 };
+  }
+  return s;
+}
+
+/** { kind: { floor, walls, ceiling } } from a room library, all a job needs of it. */
+export function finishesOf(library) {
+  const out = {};
+  for (const [kind, k] of Object.entries(library.kinds ?? {})) {
+    out[kind] = { ...k.finishes };
+    if (k.windows) out[kind].windows = k.windows;   // T-4071: the room's window dressing
+  }
+  return out;
+}
+
+/** The distinct ArrayBuffers under every typed array in a result, for a transfer. */
+export function transferablesOf(value, out = new Set()) {
+  if (ArrayBuffer.isView(value)) out.add(value.buffer);
+  else if (Array.isArray(value)) for (const v of value) transferablesOf(v, out);
+  else if (value && typeof value === 'object') for (const v of Object.values(value)) transferablesOf(v, out);
+  return out;
+}

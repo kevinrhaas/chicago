@@ -322,14 +322,20 @@ const fakeStorage = () => { const m = new Map(); return { getItem: (k) => m.get(
   const mk = (id, order, extra = {}) => ({ id, label: id, code: `SCR · ${id}`, order, icon: '<svg></svg>', launch: () => {}, ...extra });
   assert.deepEqual(railOrder([mk('settings', 100, { pin: 'bottom' }), mk('jaunts', 10), mk('home', 0), mk('guide', 90, { pin: 'bottom' }), mk('map', 40)]).map((a) => a.id),
     ['home', 'jaunts', 'map', 'guide', 'settings'], 'the top group by order, then the pinned foot');
-  const many = Array.from({ length: 12 }, (_, i) => mk(`c${i}`, 10 + i, { when: () => true }));
+  const many = Array.from({ length: 14 }, (_, i) => mk(`c${i}`, 10 + i, { when: () => true }));
   const fixed = [mk('home', 0), mk('guide', 90, { pin: 'bottom' })];
   const ordered = railOrder([...fixed, ...many]);
   const wants = new Map(ordered.map((a) => [a.id, true]));
   const kept = capped(ordered, wants);
-  assert.equal(kept.size, MAX_ICONS, 'never more than ten');
+  assert.equal(MAX_ICONS, 12, 'T-4118: twelve keys (Expert mode\'s full rail)');
+  assert.equal(kept.size, MAX_ICONS, 'never more than twelve');
   assert(kept.has('home') && kept.has('guide'), 'the always-on and the pinned keep their place');
-  assert(!kept.has('c11') && !kept.has('c10') && !kept.has('c9'), 'the latest contextual ones give way');
+  assert(!kept.has('c13') && !kept.has('c12') && !kept.has('c11') && !kept.has('c10') && kept.has('c9'), 'the latest contextual ones give way');
+  // T-4118: an app with no rail icon takes no place, and is never capped away.
+  const away = [mk('jump', 70, { inRail: false }), mk('move', 60, { inRail: false })];
+  const ordered2 = railOrder([...fixed, ...many, ...away]);
+  const kept2 = capped(ordered2, new Map(ordered2.map((a) => [a.id, true])), MAX_ICONS, (a) => a.inRail === false);
+  assert(kept2.has('jump') && kept2.has('move') && kept2.has('c9') && !kept2.has('c10'), 'off-rail apps pass, and count for nothing');
 
   // The registry over the mini DOM: a contextual app with a linger, a badge, a glow, a lazy app, a stub.
   const dom = miniDom();
@@ -596,7 +602,8 @@ for (const phone of [true, false]) {
   assert.equal(nav.detent, phone ? 'dock' : 'rail', `${label}: it starts closed`);
   assert.equal(nav.app, 'home', 'Home is the open app');
   assert.equal(dom.docEl.dataset.navigator, phone ? undefined : 'rail');
-  assert(APPS.length <= MAX_ICONS && new Set(APPS.map((a) => a.id)).size === APPS.length, 'ten apps at most, each once');
+  // T-4118: the cap counts the apps that wear a rail icon (off-rail Move and Jump take none).
+  assert(APPS.filter((a) => a.inRail !== false).length <= MAX_ICONS && new Set(APPS.map((a) => a.id)).size === APPS.length, 'twelve rail icons at most, each app once');
   for (const app of APPS) {
     assert(app.label && app.code && /^SCR \d\d · /.test(app.code) && /^<svg[\s\S]*<\/svg>$/.test(app.icon), `${app.id} declares a label, a screen code and an icon`);
     assert(!/[a-z]+_[a-z]+/.test(app.label), `${app.id}: no snake_case in its label`);
@@ -610,7 +617,8 @@ for (const phone of [true, false]) {
   // 1904 has no people records and nothing within 40 m of the reticle yet: no People, no Inspect.
   // T-3629: Move and Jump are registered but left the rail (Home's tiles and the year chip).
   // T-3897: the simple Navigator (Expert mode off, the default) has no Confidence icon.
-  assert.deepEqual(nav.apps, ['home', 'jaunts', 'map', 'guide', 'settings'], `${label}: the simple five`);
+  // T-4118: Jaunts, Go to and Roam are three apps, in that order under Home.
+  assert.deepEqual(nav.apps.filter((id) => !['logbook', 'pack'].includes(id)), ['home', 'jaunts', 'goto', 'roam', 'map', 'guide', 'settings'], `${label}: the simple rail`);
   assert(nav.has('confidence'), `${label}: Confidence is registered, for Expert mode`);
   assert(nav.has('move') && nav.has('jump'), `${label}: Move and Jump still open by code and link`);
   const s = nav.snapshot();
@@ -627,7 +635,7 @@ for (const phone of [true, false]) {
   dom.doc.documentElement.attrs.add('data-researcher-mode');
   hit = { ...hit, distance: 18.3 }; pose = { ...pose, e: pose.e - 1 };
   t = 600; target.tick(t);
-  assert.deepEqual(nav.apps.slice(0, 3), ['home', 'jaunts', 'inspect'], `${label}: 18 m away, Inspect slides in under Jaunts`);
+  assert.deepEqual(nav.apps.slice(0, 5), ['home', 'jaunts', 'goto', 'roam', 'inspect'], `${label}: 18 m away, Inspect slides in under Roam`);
   assert(nav.apps.includes('confidence'), `${label}: Expert mode puts Confidence back on the rail`);
 
   // A Jaunt in progress, read within the half second.
@@ -731,22 +739,21 @@ for (const phone of [true, false]) {
   nav.open(1);
   adapter.close();
   assert.equal(nav.detent, phone ? 'half' : 'open', 'but closing a section never docks Home');
-  // T-2630: Jaunts is a real screen now — three segments, Jaunts first, its list asked for.
+  // T-2630: Jaunts is a real screen, its list asked for. T-4118: Go to and Roam, once its
+  // segments, are apps of their own, each its own screen.
   nav.open(1);
   await nav.select('jaunts');
   const jaunts = dom.byId.get('nav-app-jaunts');
   assert(jaunts && !jaunts.hidden, 'Jaunts opens in its own screen');
   assert.equal(dom.byId.get('nav-code').textContent, 'SCR 02 · JAUNTS');
-  const segs = jaunts.children[0];
-  assert.equal(segs.getAttribute('role'), 'tablist');
-  assert.deepEqual(segs.children.map((b) => b.textContent), ['Jaunts', 'Go to', 'Free roam'], 'Jaunts · Go to · Free roam');
-  assert.deepEqual(segs.children.map((b) => b.getAttribute('aria-selected')), ['true', 'false', 'false']);
-  assert.deepEqual(calls.at(-1), ['jaunt-list'], 'the Jaunts segment asks for the Jaunts list');
-  segs.children[1].dispatch('click');
+  assert.deepEqual(calls.at(-1), ['jaunt-list'], 'Jaunts asks for the Jaunts list');
+  await nav.select('goto');
+  assert.equal(dom.byId.get('nav-code').textContent, 'SCR 12 · GO TO');
   assert.deepEqual(calls.at(-1), ['goto-list'], 'Go to asks for the search');
-  assert.equal(jaunts.children[2].hidden, false, 'and shows its panel');
-  segs.children[2].dispatch('click');
-  const roamKey = jaunts.children[3].children.find((c) => c.className.split(' ').includes('nav-roam'));
+  assert(!dom.byId.get('nav-app-goto').hidden && jaunts.hidden, 'and shows its own screen');
+  await nav.select('roam');
+  assert.equal(dom.byId.get('nav-code').textContent, 'SCR 14 · ROAM');
+  const roamKey = dom.byId.get('nav-app-roam').children.find((c) => String(c.className).split(' ').includes('nav-roam'));
   roamKey.dispatch('click');
   assert.deepEqual(calls.at(-1), ['roam'], 'Free roam pockets the device');
 
@@ -814,7 +821,7 @@ for (const phone of [true, false]) {
   const nav = createNavigator({ root: dom.root, scene: json('data/scenes/1835.json'), isPhone: () => false, storage: fakeStorage(),
     apps: APPS, context: () => ({ api: { hud }, hasPeople: true, peopleSection: true }) });
   assert(nav.apps.includes('people'), '1835: People shows');
-  assert.deepEqual(nav.apps.slice(0, 3), ['home', 'jaunts', 'people'], 'under Jaunts');
+  assert.deepEqual(nav.apps.slice(0, 5), ['home', 'jaunts', 'goto', 'roam', 'people'], 'under Roam');
   await nav.select('people');
   assert.equal(dom.panel.parent, dom.byId.get('nav-app-people'), '1835: People holds the drawer\u2019s People section');
   assert.deepEqual([hud.open, hud.tab], [true, 'people']);

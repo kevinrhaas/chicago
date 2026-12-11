@@ -410,18 +410,21 @@ export const TASKS = Object.freeze({
       },
     },
   },
-  // Children at play: crouched over the ground, both hands at their game (pebbles, sticks, snow).
-  // The hands reach as far before the feet as this body's own legs let them (a child's are short).
+  // Children at play: marbles, round a ring drawn on the walk (owner, 2026-12-09: "There were 4 kids
+  // crouched together ... I think there is supposed to be some marble playing, but its kind of not
+  // natural looking, they maybe are supposed to be sitting or kneeling but they look odd"). The boys
+  // at marbles in the period's pictures kneel at the ring: down on one knee, the other foot set
+  // flat, knuckling the shooter from the ring's edge (`knuckle`); or on both knees, sat back on the
+  // heels while another shoots and up over the ring for their own shot (`kneel`). Each takes a turn:
+  // sat back and watching, then leant in with the shooting hand's knuckle down at the ring's edge and
+  // the shooter flicked, then back. Which way each kneels, and whether the left knee or the right, is
+  // their own (playStyle); a girl in a full skirt kneels on both knees. Everyone at one ring is a
+  // seat's distance (PLAY_RING) from its middle, turned to it, so the ring is the same one for each
+  // (playRing; the game's things are drawn at its middle, task-props.js `marbles`).
   play: {
-    cycle: 2.4, label: 'playing', props: [['marbles', 0.3, 0.1, 0]],
-    body: (u, d, own) => {
-      const k = Math.min(1, d.thigh / DIMS.thigh);
-      return { ...crouched(d, { tip: 20, lean: -14, look: -30 }),
-        hands: {
-          a: H([(0.32 + own.reach) * k + 0.06 * Math.sin(u * Math.PI * 2), 0.03 + 0.12 * pulse(u, 0.3, 0.2), 0.1]),
-          b: H([(0.3 + own.reach) * k, 0.03 + 0.1 * pulse(u, 0.75, 0.2), 0.14]),
-        } };
-    },
+    cycle: 5.2, label: 'playing marbles', props: [['marbles', 0.62, 0, 0]],
+    body: (u, d, own) => playBody(u, d, own, playStyle(own)),
+    skirt: { body: (u, d, own) => playBody(u, d, own, playStyle(own, { skirt: true })) },
   },
   // Looking things over: walking the place, hands behind the back (human-actions.js `behind`).
   inspect: { cycle: 6, label: 'looking things over', handPose: 'behind', body: null },
@@ -701,7 +704,103 @@ export const LINE_TOOLS = Object.freeze(['broom', 'hoe', 'rake', 'shovel']);
 /** Each person's own: their pace and a little of their own in the pose. */
 export function taskOwn(id) {
   const r = seededRandom(`task:${id}`);
-  return { tempo: 0.85 + 0.3 * r(), off: r(), reach: (r() - 0.5) * 0.06, tip: (r() - 0.5) * 6 };
+  return { tempo: 0.85 + 0.3 * r(), off: r(), reach: (r() - 0.5) * 0.06, tip: (r() - 0.5) * 6, pick: r() };
+}
+
+// ── a child's game of marbles (TASKS.play) ─────────────────────────────────────────────────────
+/**
+ * The ring the players kneel round: `ring_m` its drawn radius, `seat_m` how far from its middle
+ * each player's spot is (task-props.js draws the game `seat_m` before the spot, so everyone at one
+ * ring draws it in one place), `most` players at one ring, and `apart_m` the least room between two
+ * neighbours (human-spacing.js MIN_M and a little), which widens the ring for five.
+ */
+export const PLAY_RING = Object.freeze({ ring_m: 0.3, seat_m: 0.62, most: 5, apart_m: 0.66 });
+/** The knee on the ground: its middle this far up. */
+const KNEE_Y = 0.05;
+/**
+ * The knee of a leg from `hip` to `ankle` ([forward, up]) on a thigh and shin of `d`, solved as
+ * human-life.js frameOn solves it (the knee forward of the hip-ankle line): [forward, up].
+ */
+export function kneeOf(hip, ankle, d) {
+  const dx = ankle[0] - hip[0], dy = ankle[1] - hip[1];
+  const len = clamp(Math.hypot(dx, dy), Math.abs(d.thigh - d.shin) + 1e-3, (d.thigh + d.shin) * 0.999);
+  const phi = Math.atan2(dx, -dy);
+  const alpha = Math.acos(clamp((d.thigh * d.thigh + len * len - d.shin * d.shin) / (2 * d.thigh * len), -1, 1));
+  const w = phi + alpha;
+  return [hip[0] + d.thigh * Math.sin(w), hip[1] - d.thigh * Math.cos(w)];
+}
+/**
+ * How this player kneels at the ring (`own`: taskOwn): { kind: 'knuckle' (on one knee, the other
+ * foot flat) or 'kneel' (both knees, sat back between shots), side: 'r' or 'l' (the knee that is
+ * down, and the hand that shoots) }. A full skirt kneels on both knees.
+ */
+export function playStyle(own, { skirt = false } = {}) {
+  const p = Number.isFinite(own?.pick) ? own.pick : 0.5;
+  const side = (p * 7.31) % 1 < 0.22 ? 'l' : 'r';
+  if (skirt) return { kind: 'kneel', side };
+  return { kind: p < 0.58 ? 'knuckle' : 'kneel', side };
+}
+/** 0 sat back and watching, 1 leant in over the ring for the shot: in by 0.42, out from 0.62. */
+const playLean = (u) => smooth((u - 0.26) / 0.16) * (1 - smooth((u - 0.62) / 0.18));
+/** The pose of a player at the ring, `u` into their turn. */
+function playBody(u, d, own, style) {
+  const k = d.thigh / DIMS.thigh;
+  const lean = playLean(u);
+  // The shot: the knuckle set down at the ring's edge (before the spot by the seat less the ring), and
+  // the thumb's flick lifting it a little and on.
+  const flick = pulse(u, 0.52, 0.05);
+  const edge = PLAY_RING.seat_m - PLAY_RING.ring_m - 0.02 + own.reach * 0.5;
+  const shot = [edge + 0.03 * flick, 0.03 + 0.015 * flick, 0.05];
+  const kneeX = 0.03 * k;
+  // A knee on the ground, and the hip on its thigh from that knee, `back` degrees behind upright; the
+  // ankle behind the knee by the shin's own length (the foot's top on the ground), so the leg's solve
+  // (kneeOf, human-life.js) puts the knee back where it was set down, on the ground, at every lean.
+  const hipOn = (back) => [kneeX - d.thigh * Math.sin(back * Math.PI / 180), KNEE_Y + d.thigh * Math.cos(back * Math.PI / 180)];
+  const ANKLE_DOWN = 0.085;
+  const backAnkle = (skew = 0) => ({ ankle: [kneeX - Math.sqrt(d.shin * d.shin - (ANKLE_DOWN - KNEE_Y) ** 2) - skew, ANKLE_DOWN], foot: -170 });
+  let body;
+  if (style.kind === 'knuckle') {
+    // Down on one knee, the thigh near upright over it; leaning in, the hip comes forward over the
+    // knee as the front foot takes the weight.
+    const hip = hipOn(lerp(6, -10, lean));
+    const down = backAnkle();
+    const up = { ankle: [kneeX + d.thigh * 0.85, ANKLE_Y], foot: 0 };
+    const frontKnee = kneeOf(hip, up.ankle, d);
+    const thighOn = [kneeX, KNEE_Y];
+    body = { tip: lerp(14, 44, lean), hip, lean: lerp(-4, -8, lean), look: lerp(-26, -12, lean), spread: 7, a: down, b: up,
+      hands: {
+        // Watching: the shooting hand on the thigh of the knee that is down; leant in, its knuckle down.
+        a: H(mix([lerp(thighOn[0], hip[0], 0.45) + 0.05, lerp(thighOn[1], hip[1], 0.45) + 0.04, 0.12], shot, smooth(Math.min(1, lean * 2))), [0.6, 0.4, -0.3]),
+        // The other forearm across the knee that is up, the hand over it.
+        b: H([frontKnee[0] + 0.02, frontKnee[1] + 0.05, 0.11], [0.5, 0.5, -0.2]),
+      } };
+  } else {
+    // On both knees: sat back on the heels while the others shoot, up off them and over the ring for
+    // the shot (the thigh near upright then), the other hand set down beside for the reach.
+    const hip = hipOn(lerp(46, 12, lean));
+    const a = backAnkle(), b = backAnkle(0.012);
+    const onThigh = (out) => [lerp(kneeX, hip[0], 0.4) + 0.04, lerp(KNEE_Y, hip[1], 0.4) + 0.05, out];
+    body = { tip: lerp(8, 48, lean), hip, lean: lerp(-2, -6, lean), look: lerp(-24, -14, lean), spread: 9, a, b,
+      hands: {
+        a: H(mix(onThigh(0.11), shot, smooth(lean)), [0.6, 0.4, -0.3]),
+        b: H(mix(onThigh(0.11), [edge * 0.7, 0.03, 0.2], smooth(lean)), [0.6, 0.4, -0.3]),
+      } };
+  }
+  return { ...body, side: style.side };
+}
+/**
+ * The places round one marbles ring at `centre` ({e, n}) for `count` players: player `i`'s spot,
+ * a seat's distance from the middle (PLAY_RING; wider when five would sit closer than `apart_m`),
+ * turned to it (`heading`, degrees). `turn` (degrees) sets where round the ring the first sits.
+ * At most PLAY_RING.most at one ring.
+ */
+export function playRing(centre, count, i, turn = 0) {
+  const n = clamp(Math.floor(count), 1, PLAY_RING.most);
+  const r = n < 2 ? PLAY_RING.seat_m : Math.max(PLAY_RING.seat_m, PLAY_RING.apart_m / (2 * Math.sin(Math.PI / n)));
+  const deg = turn + (360 / n) * (i % n);
+  const a = (deg * Math.PI) / 180;
+  const e = centre.e + Math.sin(a) * r, nn = centre.n + Math.cos(a) * r;
+  return { e, n: nn, heading: (deg + 180) % 360, r };
 }
 
 const DIMS = Object.freeze({ hipY: 0.94, thigh: 0.45, shin: 0.41 });

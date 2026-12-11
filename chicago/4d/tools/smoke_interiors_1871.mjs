@@ -1,0 +1,274 @@
+#!/usr/bin/env node
+/**
+ * T-4075: the slice's sign-off smoke, in the real page, at both viewports.
+ *
+ *   node tools/smoke_interiors_1871.mjs [--root site/4d] [--viewport mobile|desktop|both] [--out DIR]
+ *
+ * Boots the published /1871/?interiors=1 as a visitor arrives, stands in front of the slice
+ * building (interiors/critic/anchors-1871.json: context1871_core_0108_006_n_r03, a three-storey
+ * commercial_3 on Lake Street), waits for interior-entry.js to prepare it 40 m out, opens its
+ * front door with Interact, walks the real walker in through it, then stands at each of the
+ * nine critic anchors and asserts (interiors/lib/signoff.mjs judgeRun): the interiors loaded
+ * with no problem; the page planned the slice as the critic sheet does; at each anchor the
+ * visitor stands on that room's floor, inside, the room drawn, at most 60 room entries drawn
+ * (I02's proposal until T-4056 prices it) and a lit frame.
+ *
+ * It writes, outside the repository by default: each anchor's frame (the canvas, PNG) with its
+ * sha256, a score sheet per viewport with those frames written in for an independent critic
+ * (critic_interiors.mjs's score check takes it), and report.json with every reading.
+ * Memory is read beside it, not gated here: Chromium's JS heap and array buffers at a street
+ * stand and at every anchor (the GPU's share is not counted; the memory gate is
+ * measure_memory.mjs). Headless software-rasterised timings are reported as such.
+ *
+ * The interiors' code and data are not in the published mirror yet (publish.sh does not copy
+ * chicago/4d/interiors/); where the mirror has none, /interiors/ is served from this checkout
+ * and the report says so.
+ */
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { generatePlan } from '../interiors/lib/generate.mjs';
+import { standsFor, judgeRun, withFrames } from '../interiors/lib/signoff.mjs';
+import { checkAnchors, blankScoresheet } from '../interiors/lib/critic.mjs';
+import { decodeBuildings } from './smoke_city_1871.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const readRepo = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+
+function parseArgs(args) {
+  const o = { root: path.resolve(ROOT, '../../site/4d'), viewport: 'both', out: path.join(os.tmpdir(), `interiors-1871-${Date.now()}`) };
+  for (let i = 0; i < args.length; i += 2) {
+    const k = args[i], v = args[i + 1];
+    if (!['--root', '--viewport', '--out'].includes(k) || !v) throw Error(`unknown or incomplete option ${k}`);
+    o[k.slice(2)] = v;
+  }
+  if (!['mobile', 'desktop', 'both'].includes(o.viewport)) throw Error('--viewport is mobile, desktop or both');
+  o.root = path.resolve(o.root); o.out = path.resolve(o.out);
+  return o;
+}
+
+async function serve(root, interiorsDir, texturesDir = null) {
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
+    '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+    '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.wasm': 'application/wasm', '.bin': 'application/octet-stream' };
+  const server = http.createServer((req, res) => {
+    try {
+      const p = decodeURIComponent(new URL(req.url, 'http://local').pathname);
+      // T-4115: a texture the mirror lacks (the materials library is not published, nor are the
+      // masters its image fallback reads) from this checkout's assets/textures/
+      const TEX = '/data/textures/';
+      const fromCheckout = texturesDir && p.startsWith(TEX) && !fs.existsSync(path.resolve(root, `.${p}`));
+      const base = interiorsDir && p.startsWith('/interiors/') ? interiorsDir : fromCheckout ? texturesDir : root;
+      const strip = base === interiorsDir ? '/interiors'.length : base === texturesDir ? TEX.length - 1 : 0;
+      let file = path.resolve(base, `.${p.slice(strip)}`);
+      if (file !== base && !file.startsWith(`${base}${path.sep}`)) throw Error('outside');
+      if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+      res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+      fs.createReadStream(file).pipe(res);
+    } catch { res.writeHead(404); res.end('missing'); }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return server;
+}
+
+/** In the page: frame the clock forward n times (the animation loop is held). */
+const STEP = async (page, n = 1) => page.evaluate(async (k) => {
+  for (let i = 0; i < k; i++) { window.__chicago4d.step(); await new Promise((r) => setTimeout(r, 0)); }
+}, n);
+
+async function heap(cdp) {
+  await cdp.send('HeapProfiler.collectGarbage').catch(() => {});
+  const h = await cdp.send('Runtime.getHeapUsage');
+  return { js_heap_mib: mib(h.usedSize), arraybuffers_mib: mib(h.backingStorageSize ?? 0) };
+}
+const mib = (b) => Math.round((b / 1048576) * 10) / 10;
+
+async function run(o) {
+  if (!fs.existsSync(path.join(o.root, '1871/index.html'))) throw Error(`publish first: ${o.root}/1871/index.html does not exist`);
+  const anchorsDoc = readRepo('interiors/critic/anchors-1871.json');
+  const references = readRepo('interiors/critic/references-1871.json');
+  const kit = readRepo('data/context/1871/kit.json');
+  const library = readRepo('interiors/library/rooms-1871.json');
+  const repoBuilding = (readRepo('data/context/1871.json').buildings).find((b) => b.id === anchorsDoc.building);
+  const g = generatePlan(repoBuilding, kit.templates.find((t) => t.id === repoBuilding.kit), library);
+  if (!g.ok) throw Error(`the slice does not plan: ${g.errors.join('; ')}`);
+  const sheetDigest = createHash('sha256').update(JSON.stringify(g.plan)).digest('hex');
+  const mirrorBuilding = decodeBuildings(JSON.parse(fs.readFileSync(path.join(o.root, 'data/context/1871.json'), 'utf8')))
+    .find((b) => b.id === anchorsDoc.building);
+  if (!mirrorBuilding) throw Error(`${anchorsDoc.building} is not in the mirror's data/context/1871.json`);
+  const published = fs.existsSync(path.join(o.root, 'interiors/lib/door.mjs'));
+  const ceilings = readRepo('tools/memory_ceilings.json').ceilings?.['1871'] ?? {};
+
+  const { chromium } = createRequire(import.meta.url)('playwright');
+  fs.mkdirSync(o.out, { recursive: true });
+  // T-4115: the materials library's textures, from this checkout where the mirror lacks them
+  const server = await serve(o.root, published ? null : path.join(ROOT, 'interiors'), path.join(ROOT, 'assets/textures'));
+  const launch = { args: ['--no-sandbox', '--enable-unsafe-swiftshader'] };
+  const exe = process.env.PW_EXECUTABLE || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+  if (exe) launch.executablePath = exe;
+  const browser = await chromium.launch(launch);
+  const report = { date: new Date().toISOString(), root: o.root, building: anchorsDoc.building,
+    interiors_from: published ? 'the mirror' : `this checkout (${path.join(ROOT, 'interiors')}): the mirror does not publish them`,
+    method: 'Published /1871/?interiors=1, the real walker, Interact and interior-entry.js; frames read from the canvas. '
+      + 'Memory: Chromium JS heap and array buffers after a forced GC, the GPU not counted. Timings are a software rasteriser\'s.',
+    viewports: {}, failures: [] };
+  let failed = false;
+  try {
+    for (const vp of [{ name: 'mobile', width: 390, height: 780 }, { name: 'desktop', width: 1280, height: 800 }]
+      .filter((v) => o.viewport === 'both' || o.viewport === v.name)) {
+      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1,
+        isMobile: vp.name === 'mobile', hasTouch: vp.name === 'mobile', reducedMotion: 'reduce' });
+      const page = await ctx.newPage(); page.setDefaultTimeout(120_000);
+      const cdp = await ctx.newCDPSession(page);
+      const row = { errors: [], failed_requests: [], memory: {}, frames: {} };
+      report.viewports[vp.name] = row;
+      page.on('pageerror', (e) => row.errors.push(e.message));
+      page.on('response', (r) => { if (r.status() >= 400 && /\/interiors\//.test(r.url())) row.failed_requests.push(`${r.status()} ${r.url()}`); });
+      const runRec = { problems: [], stands: [], sheet_digest: sheetDigest };
+      try {
+        await page.goto(`http://127.0.0.1:${server.address().port}/1871/?interiors=1&seed=4075`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 300_000, polling: 250 });
+        const bootError = await page.evaluate(() => window.__chicago4d?.error);
+        if (bootError) throw Error(bootError);
+        await page.evaluate(() => { const a = window.__chicago4d; a.renderer.setAnimationLoop(null); a.setAnimationHold(true); });
+        await page.waitForFunction(() => ['welcome', 'world'].includes(window.__chicago4d?.welcome?.state), null, { timeout: 90_000, polling: 250 });
+        await page.evaluate(() => {
+          const a = window.__chicago4d;
+          if (a.welcome.state === 'welcome') a.welcome.enter('spawn');
+          document.exitPointerLock?.(); document.getElementById('control-help-gotit')?.click();
+        });
+
+        // In front of the slice, 8 m off its front wall, facing it: within the 40 m prefetch.
+        const b = mirrorBuilding, r = (-(b.bearing_deg ?? 0) * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+        const z = -b.depth_m / 2 - 8;
+        const street = { e: b.e + s * z, n: b.n - c * z, yaw_deg: ((b.bearing_deg ?? 0) + 180) % 360 };
+        await page.evaluate((p) => window.__chicago4d.walker.teleport({ local_e: p.e, local_n: p.n, yaw_deg: p.yaw_deg }), street);
+        await STEP(page, 2);
+        row.memory.street = await heap(cdp);
+        const t0 = Date.now();
+        let installed = false;
+        while (!installed && Date.now() - t0 < 120_000) {
+          await STEP(page, 4);
+          await page.waitForTimeout(100);
+          installed = await page.evaluate((id) => !!window.__chicago4d.interiorEntry?.entries?.has(id), b.id);
+        }
+        runRec.installed = installed;
+        runRec.why = installed ? null : await page.evaluate(() => (window.__chicago4d.interiorEntry ? 'not prepared in 120 s' : 'no interiorEntry on the page'));
+        runRec.problems = await page.evaluate(() => [...(window.__chicago4d.problems ?? [])].map(String));
+        if (installed) {
+          const at = await page.evaluate((id) => {
+            const a = window.__chicago4d, x = a.interiorEntry.entries.get(id);
+            const front = a.interiorEntry.doors().filter((d) => d.building === id).map((d) => a.interactions.get(d.id))
+              .find((t) => t?.name === 'Front door');
+            return { frame: x.frame, plan: JSON.stringify(x.res.plan), door: front ? { id: front.id, at: front.at } : null };
+          }, b.id);
+          runRec.plan_digest = createHash('sha256').update(at.plan).digest('hex');
+          const plan = JSON.parse(at.plan);
+          if (at.door) {
+            // stand 1.5 m out from the door, open it, and walk in 3 m past it
+            const out = [at.door.at[0] - at.frame.e, at.door.at[1] - at.frame.n], ol = Math.hypot(...out);
+            const u = [out[0] / ol, out[1] / ol];
+            const yaw = (Math.atan2(-u[0], -u[1]) * 180) / Math.PI;
+            await page.evaluate(({ e, n, yaw }) => window.__chicago4d.walker.teleport({ local_e: e, local_n: n, yaw_deg: yaw }),
+              { e: at.door.at[0] + u[0] * 1.5, n: at.door.at[1] + u[1] * 1.5, yaw });
+            await STEP(page, 2);
+            const acted = await page.evaluate((id) => window.__chicago4d.interactions.act(id, 'open'), at.door.id);
+            for (let i = 0; i < 120; i++) {
+              await STEP(page, 1);
+              const st = await page.evaluate((id) => { const t = window.__chicago4d.interactions.get(id); return { state: t.state, running: !!t.running }; }, at.door.id);
+              runRec.door_state = st.state;
+              if (st.state === 'open' && !st.running) break;
+            }
+            runRec.door_open = acted?.ok === true && runRec.door_state === 'open';
+            const walked = await page.evaluate(async ({ target, id }) => {
+              const a = window.__chicago4d, x = a.interiorEntry.entries.get(id);
+              const D = await import(new URL('../interiors/lib/door.mjs', new URL('../data/', location.href)).href);
+              const intent = { forward: 1, strafe: 0, sprint: false, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };
+              const dt = 0.16 / a.walkBudget.speed;
+              for (let i = 0; i < 40; i++) {
+                const s = a.walker.state;
+                a.walker.teleport({ yaw_deg: (Math.atan2(target[0] - s.e, target[1] - s.n) * 180) / Math.PI });
+                a.walker.update(dt, intent);
+              }
+              a.step();
+              const s = a.walker.state;
+              return { inside: D.inRoom(x.res, x.frame, s.e, s.n, s.groundY), e: s.e, n: s.n, ground: s.groundY };
+            }, { target: [at.door.at[0] - u[0] * 3, at.door.at[1] - u[1] * 3], id: b.id });
+            runRec.walked_in = walked.inside;
+            runRec.walked_in_detail = `stood at ${walked.e.toFixed(2)}, ${walked.n.toFixed(2)} on ${walked.ground.toFixed(2)} m, ${walked.inside ? 'in a room' : 'not in a room'}`;
+          } else runRec.door_state = 'no front door hung';
+
+          // the nine anchors, in the frame the page placed the building with
+          const frameDir = path.join(o.out, 'frames', vp.name);
+          fs.mkdirSync(frameDir, { recursive: true });
+          const anchorsChecked = checkAnchors(plan, anchorsDoc, references);
+          for (const stand of standsFor(plan, anchorsDoc)) {
+            const rec = { stand, pose: null, reading: null };
+            runRec.stands.push(rec);
+            if (stand.missing) continue;
+            const f = at.frame, [x, zz] = stand.at;
+            const pose = { e: f.e + f.cos * x + f.sin * zz, n: f.n + f.sin * x - f.cos * zz,
+              floor_y: f.y + stand.floor_m, yaw_deg: (((b.bearing_deg ?? 0) + stand.yaw_deg) % 360 + 360) % 360, pitch_deg: stand.pitch_deg };
+            rec.pose = pose;
+            rec.reading = await page.evaluate(async ({ pose, id, room }) => {
+              const a = window.__chicago4d, ie = a.interiorEntry, x = ie.entries.get(id);
+              const D = await import(new URL('../interiors/lib/door.mjs', new URL('../data/', location.href)).href);
+              a.walker.state.groundY = pose.floor_y;   // the floor the teleport lands on (refY)
+              a.walker.teleport({ local_e: pose.e, local_n: pose.n, yaw_deg: pose.yaw_deg, pitch_deg: pose.pitch_deg });
+              for (let i = 0; i < 6; i++) { a.step(); await new Promise((r) => setTimeout(r, 0)); }
+              ie.census.drawnMax = 0;
+              const t0 = performance.now(); ie.update(0); const interiorMs = performance.now() - t0;
+              a.step(); a.step();
+              const gl = a.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+              const px = new Uint8Array(w * h * 4);
+              gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+              let lit = 0;
+              for (let i = 0; i < px.length; i += 4) if ((px[i] + px[i + 1] + px[i + 2]) / 3 > 3) lit++;
+              const s = a.walker.state, st = a.stats();
+              return { ground_y: s.groundY, flying: !!s.flying, in_room: D.inRoom(x.res, x.frame, s.e, s.n, s.groundY),
+                rooms_in_view: x.view ? [...x.view.rooms].map((i) => x.graph.rooms[i].id) : [],
+                interior_draws: ie.census.drawnMax, lit_share: lit / (w * h), interior_ms_unthrottled: interiorMs,
+                draw_calls: st.drawCalls, triangles: st.triangles, outlook: ie.outlook?.street ?? null, room };
+            }, { pose, id: b.id, room: stand.room });
+            const shot = await (await page.evaluateHandle(() => window.__chicago4d.renderer.domElement)).asElement().screenshot({ type: 'png' });
+            const png = path.join(frameDir, `${stand.id}.png`);
+            fs.writeFileSync(png, shot);
+            row.frames[stand.id] = { png: path.relative(o.out, png), sha256: createHash('sha256').update(shot).digest('hex') };
+            row.memory[stand.id] = await heap(cdp);
+          }
+          const sheet = blankScoresheet({ plan, building: { ...b, base_m: at.frame.y }, anchorsDoc, references,
+            readings: anchorsChecked.anchors, planDigest: runRec.plan_digest, viewport: vp.name, harness: 'tools/smoke_interiors_1871.mjs' });
+          fs.writeFileSync(path.join(o.out, `scores.blank.${vp.name}.json`), `${JSON.stringify(withFrames(sheet, row.frames, vp.name), null, 2)}\n`);
+        }
+        runRec.problems = await page.evaluate(() => [...(window.__chicago4d.problems ?? [])].map(String));
+      } catch (error) {
+        runRec.problems.push(`interiors smoke: ${error.message}`);
+      }
+      if (row.errors.length) runRec.problems.push(...row.errors.map((e) => `interior page error: ${e}`));
+      if (row.failed_requests.length) runRec.problems.push(...row.failed_requests.map((e) => `interiors request: ${e}`));
+      const judged = judgeRun(runRec);
+      row.run = runRec; row.checks = judged.checks;
+      const ceiling = ceilings[vp.name]?.total_bytes;
+      row.memory.ceiling_mib = ceiling ? mib(ceiling) : null;
+      row.memory.note = 'JS heap and array buffers only; the GPU\'s share is not counted here';
+      for (const ch of judged.checks) {
+        console.log(`${ch.ok ? 'PASS' : 'FAIL'} ${vp.name}: ${ch.name} — ${ch.detail}`);
+        if (!ch.ok) { failed = true; report.failures.push(`${vp.name}: ${ch.name}: ${ch.detail}`); }
+      }
+      await ctx.close();
+    }
+  } finally {
+    await browser.close();
+    await new Promise((r) => server.close(r));
+    fs.writeFileSync(path.join(o.out, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
+  }
+  console.log(`interiors 1871 slice ${failed ? 'FAIL' : 'PASS'} — ${o.viewport} — ${o.out}/report.json`);
+  if (failed) process.exitCode = 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await run(parseArgs(process.argv.slice(2)));

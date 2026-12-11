@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_026",
  "scene": "1871",
- "name": "The Jacobsen household at 203 N. Union",
+ "name": "The Petersen household at 161 N. Union",
  "head": "hh_1871_milwaukee_avenue_026_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0145_015_s_02",
+   "place_or_structure_id": "context1871_core_0145_014_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Jacobsen at 203 N. Union (p. 466); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Petersen at 161 N. Union (p. 711); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 466",
-   "claim": "The head of the household as the alphabetical directory prints them: Jacobsen Henry, laborer, r. 203 N. Union. The rest of the household is reconstructed."
+   "locator": "p. 711",
+   "claim": "The head of the household as the alphabetical directory prints them: Petersen John, carpenter, r. 161 N. Union. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_026_1",
-   "name": "Henry Jacobsen",
+   "name": "John Petersen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 466."
+    "note": "As Edwards' 1871 directory prints the calling, p. 711."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 466: printed 'Jacobsen Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 711: printed 'Petersen John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 466)",
+     "value": "As Edwards' 1871 directory prints it (p. 711)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "203 N. Union",
+     "value": "161 N. Union",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A brick building going up on the West Side near Union Park",
+     "value": "A frame building going up on the West Side near Milwaukee Avenue",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 466",
-     "claim": "Jacobsen Henry, laborer, r. 203 N. Union"
+     "locator": "p. 711",
+     "claim": "Petersen John, carpenter, r. 161 N. Union"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Jacobsen, laborer, living at 203 N. Union (p. 466). He was born about 1831 in Norway and came to Chicago about 1856. He works as a laborer, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a brick building going up on the West Side near Union Park. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints John Petersen, carpenter, living at 161 N. Union (p. 711). He was born about 1831 in Norway and came to Chicago about 1856. He works as a carpenter, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a frame building going up on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_026_2",
-   "name": "Bertha Jacobsen",
+   "name": "Bertha Petersen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Norway and came to Chicago about 1856. She keeps house for her husband Henry and their family on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "She was born about 1831 in Norway and came to Chicago about 1856. She keeps house for her husband John and their family on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_026_3",
-   "name": "Anders Jacobsen",
+   "name": "Anders Petersen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_026_4",
-   "name": "Halvor Jacobsen",
+   "name": "Halvor Petersen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -386,7 +386,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_026_5",
-   "name": "Gustaf Jacobsen",
+   "name": "Gustaf Petersen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -455,164 +455,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1858 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_milwaukee_avenue_026_6",
-   "name": "Bertha Jacobsen",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "11-11",
-    "low": 11,
-    "high": 11,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 11",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Scandinavian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1860 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_milwaukee_avenue_026_10",
-   "name": "Peter Olson",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "19-19",
-    "low": 19,
-    "high": 19,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "lumber shover",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 19",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Sweden",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Scandinavian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Lumber shover",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A lumber yard",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1852 in Sweden. He boards with the Jacobsen household and works as a lumber shover. On a working day he leaves home in the morning for work at a lumber yard."
     ]
    }
   }

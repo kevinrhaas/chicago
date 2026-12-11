@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_006",
  "scene": "1871",
- "name": "The Klein household at 15 N. Clark",
+ "name": "The Nagel household at 15 N. Clark",
  "head": "hh_1871_lake_street_006_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_000_s_r05",
+   "place_or_structure_id": "context1871_core_0133_000_s_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Klein at 15 N. Clark (p. 511); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Nagel at 15 N. Clark (p. 658); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 511",
-   "claim": "The head of the household as the alphabetical directory prints them: Klein Edward, (Nagel & Klein), r. 15 N. Clark. The rest of the household is reconstructed."
+   "locator": "p. 658",
+   "claim": "The head of the household as the alphabetical directory prints them: Nagel Frank, (Najrcl * Klein), r. 15 N. Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_006_1",
-   "name": "Edward Klein",
+   "name": "Frank Nagel",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,12 +75,12 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 511: printed 'Klein Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 658: printed 'Nagel Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 511)",
+     "value": "As Edwards' 1871 directory prints it (p. 658)",
      "grade": "attested"
     },
     {
@@ -90,7 +90,7 @@
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 511",
-     "claim": "Klein Edward, (Nagel & Klein), r. 15 N. Clark"
+     "locator": "p. 658",
+     "claim": "Nagel Frank, (Najrcl * Klein), r. 15 N. Clark"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Klein living at 15 N. Clark (p. 511). He was born about 1816 in Saxony and came to Chicago about 1858. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frank Nagel living at 15 N. Clark (p. 658). He was born about 1816 in Saxony and came to Chicago about 1858. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_006_2",
-   "name": "Johanna Klein",
+   "name": "Johanna Nagel",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1823 in Saxony and came to Chicago about 1858. She keeps house for her husband Edward and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a jeweller's on Madison Street and along the street. The family's church is St. Michael's."
+     "She was born about 1823 in Saxony and came to Chicago about 1858. She keeps house for her husband Frank and their family near Lake Street and the river. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_006_3",
-   "name": "Franz Klein",
+   "name": "Franz Nagel",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_lake_street_006_4",
-   "name": "Magdalena Klein",
+   "name": "Magdalena Nagel",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -360,7 +360,7 @@
   },
   {
    "id": "hh_1871_lake_street_006_5",
-   "name": "Anna Klein",
+   "name": "Anna Nagel",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_008",
  "scene": "1871",
- "name": "The Barrett household at 11 Huron",
+ "name": "The Carroll household at 201 N. Halsted",
  "head": "hh_1871_milwaukee_avenue_008_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_019_s_09",
+   "place_or_structure_id": "context1871_curve_0176_r_158",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Barrett at 11 Huron (p. 100); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Carroll at 201 N. Halsted (p. 185); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 100",
-   "claim": "The head of the household as the alphabetical directory prints them: Barrett Patrick, laborer, r. 11 Huron. The rest of the household is reconstructed."
+   "locator": "p. 185",
+   "claim": "The head of the household as the alphabetical directory prints them: Carroll Patrick, laborer, r. 201 N. Halsted. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_008_1",
-   "name": "Patrick Barrett",
+   "name": "Patrick Carroll",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 100."
+    "note": "As Edwards' 1871 directory prints the calling, p. 185."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 100: printed 'Barrett Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 185: printed 'Carroll Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 100)",
+     "value": "As Edwards' 1871 directory prints it (p. 185)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "11 Huron",
+     "value": "201 N. Halsted",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 100",
-     "claim": "Barrett Patrick, laborer, r. 11 Huron"
+     "locator": "p. 185",
+     "claim": "Carroll Patrick, laborer, r. 201 N. Halsted"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Barrett, laborer, living at 11 Huron (p. 100). He was born about 1832 in County Kerry, Ireland and came to Chicago about 1863. He works as a laborer, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at the yard of Oriental Mills. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Carroll, laborer, living at 201 N. Halsted (p. 185). He was born about 1832 in County Kerry, Ireland and came to Chicago about 1863. He works as a laborer, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at the yard of Oriental Mills. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_008_2",
-   "name": "Mary Barrett",
+   "name": "Mary Carroll",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_008_3",
-   "name": "Terence Barrett",
+   "name": "Terence Carroll",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_008_4",
-   "name": "Patrick Barrett",
+   "name": "Patrick Carroll",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_008_5",
-   "name": "Rose Barrett",
+   "name": "Rose Carroll",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -440,7 +440,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_008_6",
-   "name": "Mary Barrett",
+   "name": "Mary Carroll",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

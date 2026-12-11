@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_063",
  "scene": "1871",
- "name": "The Conner household at Harrison",
+ "name": "The Fowler household at 513 State",
  "head": "hh_1871_south_wabash_063_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0088_000_n_04",
+   "place_or_structure_id": "context1871_core_0193_015_n_10",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Margaret Conner at Harrison (p. 219); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jane Fowler at 513 State (p. 330); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 219",
-   "claim": "The head of the household as the alphabetical directory prints them: Conner Margaret, widow of James, r. Harrison. The rest of the household is reconstructed."
+   "locator": "p. 330",
+   "claim": "The head of the household as the alphabetical directory prints them: Fowler Jane, no calling printed, r. 513 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_063_1",
-   "name": "Margaret Conner",
+   "name": "Jane Fowler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 49,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "widow",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 219."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 219: printed 'Conner Margaret', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 330: printed 'Fowler Jane', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 219)",
+     "value": "As Edwards' 1871 directory prints it (p. 330)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Harrison",
+     "value": "513 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
-     "label": "Calling",
-     "value": "Widow",
-     "grade": "attested"
+     "label": "Work",
+     "value": "Keeping house",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 219",
-     "claim": "Conner Margaret, widow of James, r. Harrison"
+     "locator": "p. 330",
+     "claim": "Fowler Jane, no calling printed, r. 513 State"
     }
    ],
    "history": {
@@ -133,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Margaret Conner, widow, living at Harrison (p. 219). She was born about 1822 in Württemberg and came to Chicago about 1866. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jane Fowler living at 513 State (p. 330). She was born about 1822 in Württemberg and came to Chicago about 1866. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_063_3",
-   "name": "Georg Conner",
+   "name": "Georg Fowler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

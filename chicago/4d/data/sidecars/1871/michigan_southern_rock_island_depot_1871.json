@@ -1773,5 +1773,8 @@
   ],
   "research_note": "THE MICHIGAN SOUTHERN AND ROCK ISLAND PASSENGER DEPOT, built by T-3955 for the 1871 scene to the plate 'M.S.&N.I. & C.R.I.&P. R.R. Dep.' in Jevne & Almini's Chicago Illustrated (1866-1867, page 164 of the Commons scan). Andreas (vol. 2, 'Union Depot Building') places it 'between Jackson and Van Buren streets, with Sherman street on the west and Griswold on the east', of Joliet stone, three storeys with a mansard roof and three towers, the central higher, the car-shed 542 feet long and over sixty feet to the top of its roof, designed by W. W. Boyington, commenced April 1866 and completed the next spring. The plate looks south-west from Jackson Street and the lane on Griswold Street's line: the head house's Jackson Street front with its three towers faces the viewer, the car-shed runs away south on the left. The central tower stands on the axis of LaSalle Street, which ended at Jackson Street opposite the Grand Pacific Hotel. Sheahan's letterpress to the plate (page 165): the depot begun 16 April 1866 and now completed, 'of the Franco-Italian style', 542 by 160 feet (180 with the platforms under the general roof), the roof 60 feet high from the platforms, fronting on Sherman and Griswold Streets; 'The front of this vast building,—being the part shown in this view,—is in addition to the depot building proper. It is 173 feet wide by 63 deep, making the entire length of the edifice 605 feet', with a central entrance hall, the Michigan Southern's offices on its east side. Supersedes the research massing michigan_southern_depot_1871.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/michigan_southern_rock_island_depot_1871__depot_1867_1871.light.glb"
+  }
 }

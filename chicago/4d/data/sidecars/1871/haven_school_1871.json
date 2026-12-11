@@ -686,5 +686,8 @@
   ],
   "research_note": "HAVEN SCHOOL, WABASH AVENUE, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). Haven School (Leslie Lewis, principal). Wabash Avenue near Fifteenth Street. Read in: City and County Record, 'Schools and Boundaries of Districts' (Internet Archive OCR djvu.txt lines 5048-5446); vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330). Andreas draws the school before the fire (vol. 2, p. 107; andreas_1885_v2_haven_school_plate, found by T-4024): three storeys of round-headed windows under a mansard roof with arched dormers, a gabled pavilion on the front with a round window and the school's name. T-4024 solved a camera on it and rebuilt the school to it (data/reference_views/haven_school_1871/); its 22-m front is the period's type (reconstructed, L-1871-civic-schools-3955) and the rest is scaled on it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/haven_school_1871__school_1871.light.glb"
+  }
 }

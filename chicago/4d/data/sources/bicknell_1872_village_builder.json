@@ -1,0 +1,25 @@
+{
+  "id": "bicknell_1872_village_builder",
+  "type": "book",
+  "citation": "Bicknell, A. J. Bicknell's Village Builder. Elevations and Plans for Cottages, Villas, Suburban Residences, Farm Houses ... Also Exterior and Interior Details for Public and Private Buildings, with Approved Forms of Contracts and Specifications. Containing Fifty-five Plates Drawn to Scale. New York: A. J. Bicknell & Co., 1872.",
+  "author": "Amos Jackson Bicknell",
+  "date": "1872",
+  "describes_date": "1870-1872 (first published 1870)",
+  "repository": "Internet Archive, from the University of Illinois Urbana-Champaign copy",
+  "url": "https://archive.org/details/bicknellsvillage00bick",
+  "locator": "The whole: fifty-five plates, the interior details among them. No plate has been cited yet. The 1872 New York printing is the copy read; Open Library lists the first edition as 1870.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1872 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058): the Internet Archive item page (title, author, 'New York, A.J. Bicknell & Co.', 1872, University of Illinois copy) and Open Library's work page for the 1870 first edition. The scan was not downloaded.",
+  "note": "A pattern book printed a year after the fire, read for the practice of 1870-1872, which its first edition of 1870 already printed.",
+  "what_it_supplies": [
+    "elevations, plans and exterior and interior details of houses and public buildings as offered to builders in 1870-1872"
+  ],
+  "what_it_does_not_supply": [
+    "proof that any Chicago building used a given design",
+    "which plates are new in 1872 and which were in the 1870 edition"
+  ]
+}

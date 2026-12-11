@@ -1,0 +1,44 @@
+{
+  "id": "cotton_rag",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "a rag carpet: torn cotton strips in faded colours woven on a plain warp, and braided rag rugs",
+  "tile_m": [
+    0.6,
+    0.6
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "cotton_rag",
+    "seed": 4115006,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "cotton_rag_basecolor.jpg",
+      "bytes": 55720,
+      "sha256": "617c01b0ee977e3535e3a74e12decc1b356762eb972b079374f4a0e1202ea477"
+    },
+    "normal_gl": {
+      "file": "cotton_rag_normal_gl.jpg",
+      "bytes": 21224,
+      "sha256": "f2aaa3bc082614c0cbd6aa73ce48a8832e4457df4106b00bd3f7e8afc922bbc7"
+    },
+    "roughness": {
+      "file": "cotton_rag_roughness.jpg",
+      "bytes": 4851,
+      "sha256": "23e927530dfec1ec6aef1c10f24ef754701dda46f906a64a5984b008cb598d46"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

@@ -87,7 +87,7 @@ export function controlRows(p = controller, menu = false) {
     [b(0), 'Enter', 'Select'], [b(1), 'Esc', 'Back'], [look, 'PgUp / PgDn', 'Scroll'],
     [[4, 5].map(b).join(' / '), '← / →', 'Change tab'], [b(11), 'K', 'Show controls']];
   return [[move, 'WASD', 'Walk'], [look, 'Mouse', 'Look'], [b(0), 'E', 'Inspect'], [b(2), 'R', 'Nearby'],
-    [b(1), 'Esc', 'Back'], [b(3), 'F', 'Fly / Walk'], [b(7), 'Shift / Space', 'Run / Climb'],
+    [b(1), 'Esc', 'Back'], [b(3), 'F', 'Fly / Walk'], [b(3), 'V', 'The view, while driving'], [b(7), 'Shift / Space', 'Run / Climb'],
     [b(6), 'Q', 'Descend'], [b(10), 'Shift', 'Run while moving'], [b(9), 'N', 'Navigator'], [b(8), 'M', 'Map'],
     [b(12), 'Tab', 'Quick controls'], [b(13), 'G', 'Go to'], [[4, 14].map(b).join(' / '), '', 'Previous stop'],
     [[5, 15].map(b).join(' / '), '', 'Next stop'], [b(11), 'K', 'Show controls']];

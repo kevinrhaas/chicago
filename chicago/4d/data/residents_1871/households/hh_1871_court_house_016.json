@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_016",
  "scene": "1871",
- "name": "The Edwards household at 213 Randolph",
+ "name": "The Spalding household at 118 LaSalle",
  "head": "hh_1871_court_house_016_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_013_n_r04",
+   "place_or_structure_id": "context1871_core_0107_006_s_r01",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Richard C. Edwards at 213 Randolph (p. 290); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Oliver L. Spalding at 118 LaSalle (p. 844); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 290",
-   "claim": "The head of the household as the alphabetical directory prints them: Edwards Richard C., salesman, r. 213 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 844",
+   "claim": "The head of the household as the alphabetical directory prints them: Spalding Oliver L., collector, commission insurance Co, r. 118 LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_016_1",
-   "name": "Richard C. Edwards",
+   "name": "Oliver L. Spalding",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "salesman",
+    "value": "collector",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 290."
+    "note": "As Edwards' 1871 directory prints the calling, p. 844."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 290: printed 'Edwards Richard C.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 844: printed 'Spalding Oliver L.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 290)",
+     "value": "As Edwards' 1871 directory prints it (p. 844)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "213 Randolph",
+     "value": "118 LaSalle",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Salesman",
+     "value": "Collector",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A dry goods store at 80 Wabash av.",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 290",
-     "claim": "Edwards Richard C., salesman, r. 213 Randolph"
+     "locator": "p. 844",
+     "claim": "Spalding Oliver L., collector, commission insurance Co, r. 118 LaSalle"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Richard C. Edwards, salesman, living at 213 Randolph (p. 290). He was born about 1840 in Connecticut and came to Chicago about 1855. He works as a salesman, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a dry goods store at 80 Wabash av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Oliver L. Spalding, collector, living at 118 LaSalle (p. 844). He was born about 1840 in Connecticut and came to Chicago about 1855. He works as a collector, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_016_2",
-   "name": "Emma Edwards",
+   "name": "Emma Spalding",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in Connecticut and came to Chicago about 1855. She keeps house for her husband Richard and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1840 in Connecticut and came to Chicago about 1855. She keeps house for her husband Oliver and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_016_3",
-   "name": "Susan Edwards",
+   "name": "Susan Spalding",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_court_house_016_4",
-   "name": "Hattie Edwards",
+   "name": "Hattie Spalding",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

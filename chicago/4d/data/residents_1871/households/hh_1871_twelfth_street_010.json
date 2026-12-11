@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_010",
  "scene": "1871",
- "name": "The Geary household at 116 14th",
+ "name": "The Dwyer household at 138 12th",
  "head": "hh_1871_twelfth_street_010_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0114_l_049",
+   "place_or_structure_id": "context1871_core_0202_005_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Geary at 116 14th (p. 349); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Dwyer at 138 12th (p. 284); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 349",
-   "claim": "The head of the household as the alphabetical directory prints them: Geary Michael, carpenter, r. 116 14th. The rest of the household is reconstructed."
+   "locator": "p. 284",
+   "claim": "The head of the household as the alphabetical directory prints them: Dwyer Patrick, mason, r. 138 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_010_1",
-   "name": "Michael Geary",
+   "name": "Patrick Dwyer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "carpenter",
+    "value": "mason",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 349."
+    "note": "As Edwards' 1871 directory prints the calling, p. 284."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 349: printed 'Geary Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 284: printed 'Dwyer Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 349)",
+     "value": "As Edwards' 1871 directory prints it (p. 284)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "116 14th",
+     "value": "138 12th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Carpenter",
+     "value": "Mason",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up in the city's outer streets",
+     "value": "A brick building going up on the South Side near Wabash and Michigan avenues",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 349",
-     "claim": "Geary Michael, carpenter, r. 116 14th"
+     "locator": "p. 284",
+     "claim": "Dwyer Patrick, mason, r. 138 12th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Geary, carpenter, living at 116 14th (p. 349). He was born about 1837 in County Mayo, Ireland and came to Chicago about 1857. He works as a carpenter, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a frame building going up in the city's outer streets. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Dwyer, mason, living at 138 12th (p. 284). He was born about 1837 in County Mayo, Ireland and came to Chicago about 1857. He works as a mason, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a brick building going up on the South Side near Wabash and Michigan avenues. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_010_2",
-   "name": "Alice Geary",
+   "name": "Alice Dwyer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in County Mayo, Ireland and came to Chicago about 1857. She keeps house for her husband Michael and their family on the South Side near Twelfth and State streets. The family's church is Holy Family."
+     "She was born about 1845 in County Mayo, Ireland and came to Chicago about 1857. She keeps house for her husband Patrick and their family on the South Side near Twelfth and State streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_010_3",
-   "name": "Cornelius Geary",
+   "name": "Cornelius Dwyer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_010_4",
-   "name": "Timothy Geary",
+   "name": "Timothy Dwyer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_010_5",
-   "name": "Ellen Geary",
+   "name": "Ellen Dwyer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

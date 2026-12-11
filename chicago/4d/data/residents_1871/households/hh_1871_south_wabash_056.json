@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_056",
  "scene": "1871",
- "name": "The Fahev household at 333 State",
+ "name": "The Hughes household at 500 State",
  "head": "hh_1871_south_wabash_056_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_024_n_r00",
+   "place_or_structure_id": "context1871_core_0193_015_s_14",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Fahev at 333 State (p. 303); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Hughes at 500 State (p. 454); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 303",
-   "claim": "The head of the household as the alphabetical directory prints them: Fahev James, shoemaker Farnum, Flagg & Co, r. 333 State. The rest of the household is reconstructed."
+   "locator": "p. 454",
+   "claim": "The head of the household as the alphabetical directory prints them: Hughes Thomas, carpenter, r. 500 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_056_1",
-   "name": "James Fahev",
+   "name": "Thomas Hughes",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "shoemaker",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 303."
+    "note": "As Edwards' 1871 directory prints the calling, p. 454."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,17 +76,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 303: printed 'Fahev James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 454: printed 'Hughes Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 303)",
+     "value": "As Edwards' 1871 directory prints it (p. 454)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "333 State",
+     "value": "500 State",
      "grade": "attested"
     },
     {
@@ -96,7 +96,7 @@
     },
     {
      "label": "Calling",
-     "value": "Shoemaker",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 456 5th av.",
+     "value": "A frame building going up on the South Side near Twelfth and State streets",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 303",
-     "claim": "Fahev James, shoemaker Farnum, Flagg & Co, r. 333 State"
+     "locator": "p. 454",
+     "claim": "Hughes Thomas, carpenter, r. 500 State"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Fahev, shoemaker, living at 333 State (p. 303). He was born about 1815 in Vermont. He works as a shoemaker, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at works at 456 5th av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Hughes, carpenter, living at 500 State (p. 454). He was born about 1815 in Vermont. He works as a carpenter, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a frame building going up on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_056_2",
-   "name": "Caroline Fahev",
+   "name": "Caroline Hughes",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1817 in Vermont. She keeps house for her husband James and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1817 in Vermont. She keeps house for her husband Thomas and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_056_3",
-   "name": "Helen Fahev",
+   "name": "Helen Hughes",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,7 +282,7 @@
   },
   {
    "id": "hh_1871_south_wabash_056_4",
-   "name": "Frederick Fahev",
+   "name": "Frederick Hughes",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_south_wabash_056_5",
-   "name": "William Fahev",
+   "name": "William Hughes",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

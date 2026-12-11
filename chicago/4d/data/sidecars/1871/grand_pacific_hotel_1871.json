@@ -3083,5 +3083,8 @@
   ],
   "research_note": "THE GRAND PACIFIC HOTEL, built by T-3920 for the 1871 scene: the Pacific Hotel Company's hotel on the whole block bounded by Clark, Jackson, LaSalle and Quincy Streets, 'six stories in height, built in the modern Italian style, with four grand entrances', W. W. Boyington architect; in October 1871 it 'had risen to its full stature, and was protected by a substantial covering', and on the 9th it burned, leaving 'an imposing and beautiful ruin' (Andreas vol. 2, p. 510). No picture of it finished is known; it is built from the text and from the C. R. Clark album's three photographs of its ruins (the Newberry). T-3953 (2026-12-01): the Clark album's three photographs were read again and one (NL1Z9O8, the south-east corner from across Jackson and Clark Streets) solved as a camera; the hotel was rebuilt to it: square piers, not arches, in the ground storey; the Jackson Street entrance some 18 m from the corner, not in the front's middle, with its three-arched arcade through the second storey; five tiers of openings to the main cornice at about 24.6 m; the corner pavilions 5.4 m on Jackson Street under steep mansards. It is still shown roofed and unopened, as on 8 October 1871.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/grand_pacific_hotel_1871__hotel_shell_1871.light.glb"
+  }
 }

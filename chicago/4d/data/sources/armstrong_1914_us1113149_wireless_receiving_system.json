@@ -1,0 +1,20 @@
+{
+  "id": "armstrong_1914_us1113149_wireless_receiving_system",
+  "type": "legal",
+  "citation": "Armstrong, Edwin H. Wireless Receiving System. U.S. Patent 1,113,149, filed October 1913, issued 6 October 1914.",
+  "author": "Edwin H. Armstrong",
+  "date": "1914-10-06",
+  "repository": "United States Patent and Trademark Office, via Google Patents",
+  "url": "https://patents.google.com/patent/US1113149",
+  "locator": "The patent's front matter: number, title, inventor, filing and issue dates.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A United States patent; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4100) on Google Patents.",
+  "note": "Armstrong's regenerative receiving circuit. It dates a radio receiving circuit, not the household radio set, which came later still.",
+  "what_it_supplies": [
+    "the filing year of the regenerative receiver patent, a lower bound for a radio set in a room"
+  ]
+}

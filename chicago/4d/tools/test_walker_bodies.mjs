@@ -167,4 +167,32 @@ try {
   WALK.speed = speedWas;
   WALK.sprintSpeed = sprintWas;
 }
-console.log('walker bodies: OK — the visitor slides round people, never into them; passers-by step round the visitor');
+// ── Kevin 2026-12-09: a Nearby choice turns the view to face it, eased, never moving the visitor ──
+{
+  const w = walker({ from: [0, 0], yaw: 0 });
+  w.teleport({ local_e: 0, local_n: 0, yaw_deg: 0, pitch_deg: 0 });
+  const intent = createIntent();
+  const eye = w.state.eyeY;
+  // A person due east, 4 m off, faced at the chest (lower than the eye): about 90° to turn.
+  const turned = w.faceToward(new THREE.Vector3(4, eye - 0.2, -0), { seconds: 0.4 });
+  assert(Math.abs(turned - 90) < 1, `a quarter turn (${turned})`);
+  assert(w.turning, 'the turn is under way');
+  w.update(0.2, intent);
+  assert(w.bearingDeg > 20 && w.bearingDeg < 70, `half way through, part way round (${w.bearingDeg})`);
+  w.update(0.25, intent);
+  assert(!w.turning && Math.abs(w.bearingDeg - 90) < 0.5, `and then facing east (${w.bearingDeg})`);
+  assert(w.state.pitch < 0 && w.state.pitch > -20 * Math.PI / 180, 'pitched gently down to the chest');
+  assert(Math.hypot(w.state.e, w.state.n) < 1e-9, 'the visitor has not moved');
+  // The short way round: from east to north-west is a left turn, not three quarters right.
+  w.faceToward(new THREE.Vector3(-3, eye, -3), { seconds: 0.4 }); w.update(0.1, intent);
+  assert(w.bearingDeg < 90, `turned left, the short way (${w.bearingDeg})`);
+  // The visitor's own look ends the turn where it is.
+  intent.yawDelta = 0.01; w.update(0.05, intent);
+  assert(!w.turning, 'a look of their own takes the view back');
+  // At once (reduced motion), and the pitch never past its limit (a roof right overhead).
+  w.faceToward(new THREE.Vector3(0, eye + 50, -2), { seconds: 0 });
+  assert(Math.abs(w.bearingDeg) < 0.5 || Math.abs(w.bearingDeg - 360) < 0.5, `north at once (${w.bearingDeg})`);
+  assert(Math.abs(w.state.pitch - 20 * Math.PI / 180) < 1e-6, 'pitch held to 20°');
+  assert.equal(w.faceToward(new THREE.Vector3(0.1, eye, -0.1), { seconds: 0.4 }), 0, 'nothing to turn to underfoot');
+}
+console.log('walker bodies: OK — the visitor slides round people, never into them; passers-by step round the visitor; a Nearby choice turns the view to it');

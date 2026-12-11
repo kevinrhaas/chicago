@@ -1,0 +1,696 @@
+{
+ "schema": "interior-library/1",
+ "id": "rooms-1812",
+ "year": 1812,
+ "serves": [
+  1812
+ ],
+ "note": "Room library for the 1812 settlement and the first Fort Dearborn (T-4099): the soldiers' barracks, the officers' and commandant's quarters, the blockhouses and the stores of the fort, and the log houses, trading houses, stables and workshops outside it, planned by interiors/lib/early.mjs. Rooms are lit by firelight and candles and the lantern a candle burns in. Every kind is graded reconstructed: no source that would date a finish or a furnishing of the settlement is registered yet.",
+ "grade": "reconstructed",
+ "sources": [],
+ "kinds": {
+  "cabin_room": {
+   "label": "Cabin room",
+   "levels": "ground",
+   "area_m2": [
+    6,
+    60
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "puncheon_or_boards",
+    "walls": "hewn_logs_chinked",
+    "ceiling": "joists_and_loft_boards"
+   },
+   "furnishing": [
+    "hearth_and_crane",
+    "bedstead",
+    "table",
+    "benches",
+    "chest",
+    "pegs_and_shelves"
+   ],
+   "lamps": [
+    {
+     "kind": "hearth_fire",
+     "tags": [
+      "firelight"
+     ],
+     "per_m2": 0.02
+    },
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "The one room of a single-pen log or plank house: cooking at the hearth, eating and sleeping in the same room."
+  },
+  "hall": {
+   "label": "Hall",
+   "levels": "ground",
+   "area_m2": [
+    6,
+    60
+   ],
+   "min_width_m": 2.2,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "whitewashed_plaster_or_boards",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "hearth_and_crane",
+    "table",
+    "chairs",
+    "dresser",
+    "settle"
+   ],
+   "lamps": [
+    {
+     "kind": "hearth_fire",
+     "tags": [
+      "firelight"
+     ],
+     "per_m2": 0.02
+    },
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "The everyday room of a hall-and-parlor house, with the cooking hearth: the period's 'hall', not a passage."
+  },
+  "parlor": {
+   "label": "Parlor",
+   "levels": "ground",
+   "area_m2": [
+    6,
+    50
+   ],
+   "min_width_m": 2.2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "whitewashed_plaster",
+    "ceiling": "lime_plaster"
+   },
+   "furnishing": [
+    "bedstead",
+    "chest_of_drawers",
+    "table",
+    "chairs",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "The best room, which in a small house also held the best bed."
+  },
+  "chamber": {
+   "label": "Chamber",
+   "levels": "any",
+   "area_m2": [
+    4,
+    40
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "whitewashed_plaster_or_boards",
+    "ceiling": "lime_plaster"
+   },
+   "furnishing": [
+    "bedstead",
+    "chest",
+    "chair",
+    "washstand"
+   ],
+   "lamps": [
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A bedroom, as the period called one."
+  },
+  "loft_chamber": {
+   "label": "Loft",
+   "levels": "roof",
+   "area_m2": [
+    3,
+    80
+   ],
+   "min_width_m": 1.5,
+   "ceiling": {
+    "form": "sloped",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "loose_boards",
+    "walls": "rafters_and_gable_logs",
+    "ceiling": "rafters"
+   },
+   "furnishing": [
+    "straw_ticks",
+    "chests",
+    "stored_goods"
+   ],
+   "lamps": [
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "The floored space under a cabin's roof, reached by a steep stair or ladder-stair: sleeping for children or hired hands, and storage."
+  },
+  "work_floor": {
+   "label": "Workshop",
+   "levels": "any",
+   "area_m2": [
+    4,
+    600
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "earth_or_plank",
+    "walls": "rough_boards",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "workbench",
+    "tool_rack",
+    "stock_pile",
+    "forge_or_stove"
+   ],
+   "lamps": [
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    },
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.015
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A carpenter's, smith's, cooper's or other trade's working floor."
+  },
+  "stable_floor": {
+   "label": "Stable",
+   "levels": "any",
+   "area_m2": [
+    4,
+    600
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "plank_and_earth",
+    "walls": "rough_boards",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "horse_stalls",
+    "manger",
+    "feed_bin",
+    "harness_pegs"
+   ],
+   "lamps": [
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.015
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "shed_floor": {
+   "label": "Shed",
+   "levels": "any",
+   "area_m2": [
+    2,
+    400
+   ],
+   "min_width_m": 1.2,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "earth",
+    "walls": "rough_boards",
+    "ceiling": "rafters"
+   },
+   "furnishing": [
+    "woodpile",
+    "tools",
+    "barrels"
+   ],
+   "lamps": [
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.015
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A woodshed, store shed or small utility building."
+  },
+  "hay_loft": {
+   "label": "Hay loft",
+   "levels": "roof",
+   "area_m2": [
+    3,
+    400
+   ],
+   "min_width_m": 1.5,
+   "ceiling": {
+    "form": "sloped",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "loose_boards",
+    "walls": "rough_boards",
+    "ceiling": "rafters"
+   },
+   "furnishing": [
+    "hay",
+    "pitchfork"
+   ],
+   "lamps": [
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.015
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "The mow under a stable's or barn's roof, filled through the hay door."
+  },
+  "trade_room": {
+   "label": "Trading room",
+   "levels": "ground",
+   "area_m2": [
+    6,
+    120
+   ],
+   "min_width_m": 2.2,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "hewn_logs_or_boards",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "counter",
+    "shelving",
+    "bales_and_kegs",
+    "scales"
+   ],
+   "lamps": [
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A trading house's room, where furs were taken in and goods given out."
+  },
+  "kitchen": {
+   "label": "Kitchen",
+   "levels": "ground",
+   "area_m2": [
+    5,
+    40
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "whitewashed_plaster_or_boards",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "hearth_and_crane_or_stove",
+    "dresser",
+    "table",
+    "wood_box",
+    "water_pail"
+   ],
+   "lamps": [
+    {
+     "kind": "hearth_fire",
+     "tags": [
+      "firelight"
+     ],
+     "per_m2": 0.02
+    },
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "entry": {
+   "label": "Entry",
+   "levels": "any",
+   "area_m2": [
+    1.5,
+    30
+   ],
+   "min_width_m": 0.9,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "whitewashed_plaster",
+    "ceiling": "lime_plaster"
+   },
+   "furnishing": [
+    "stair_rail",
+    "pegs"
+   ],
+   "lamps": [
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "The front entry and stair of a frame house or tavern, or the passage between its rooms."
+  },
+  "barrack_room": {
+   "label": "Barrack room",
+   "levels": "any",
+   "area_m2": [
+    10,
+    200
+   ],
+   "min_width_m": 3.0,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "whitewashed_plaster_or_boards",
+    "ceiling": "lime_plaster_or_boards"
+   },
+   "furnishing": [
+    "double_bunks",
+    "arms_rack",
+    "mess_table",
+    "benches",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "hearth_fire",
+     "tags": [
+      "firelight"
+     ],
+     "per_m2": 0.02
+    },
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A company's squad room in the soldiers' barracks."
+  },
+  "quarters_room": {
+   "label": "Officer's room",
+   "levels": "any",
+   "area_m2": [
+    8,
+    80
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "whitewashed_plaster",
+    "ceiling": "lime_plaster"
+   },
+   "furnishing": [
+    "bedstead",
+    "table",
+    "chairs",
+    "trunk",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A room of the officers' or the commandant's quarters."
+  },
+  "guard_room": {
+   "label": "Guard room",
+   "levels": "ground",
+   "area_m2": [
+    8,
+    80
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "whitewashed_plaster_or_boards",
+    "ceiling": "boards"
+   },
+   "furnishing": [
+    "guard_bed",
+    "arms_rack",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "hearth_fire",
+     "tags": [
+      "firelight"
+     ],
+     "per_m2": 0.02
+    },
+    {
+     "kind": "candlestick",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "blockhouse_floor": {
+   "label": "Blockhouse floor",
+   "levels": "any",
+   "area_m2": [
+    6,
+    200
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "plank",
+    "walls": "hewn_logs",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "loopholes_and_ports",
+    "powder_and_shot",
+    "benches"
+   ],
+   "lamps": [
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.015
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A storey of a blockhouse, its walls pierced for musketry."
+  },
+  "store_floor": {
+   "label": "Store",
+   "levels": "any",
+   "area_m2": [
+    6,
+    300
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "plank",
+    "walls": "rough_boards_or_logs",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "barrels_of_provisions",
+    "bales",
+    "rack_shelving"
+   ],
+   "lamps": [
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.015
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "A garrison's provision or quartermaster's store."
+  },
+  "gun_shed": {
+   "label": "Gun house",
+   "levels": "ground",
+   "area_m2": [
+    8,
+    200
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "plank_and_earth",
+    "walls": "rough_boards",
+    "ceiling": "rafters"
+   },
+   "furnishing": [
+    "field_pieces",
+    "limbers",
+    "implements"
+   ],
+   "lamps": [
+    {
+     "kind": "tin_lantern",
+     "tags": [
+      "candle"
+     ],
+     "per_m2": 0.015
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ }
+}

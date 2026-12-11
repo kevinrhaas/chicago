@@ -6558,6 +6558,103 @@
       "raster_reading_note": "T-4016: the plan's cottage_grove_avenue trace (T-3868) as far as its fourth point, then on to the north end of today's Cottage Grove Avenue, which carries it to Thirty-first Street; that fifth pixel is today's point carried back through the map fit, not a reading. The horse railway's Cottage Grove cars run on it.",
       "overlay": "T-4016",
       "through_core": true
+    },
+    {
+      "id": "archer_road_1870_gap",
+      "name": "Archer Road",
+      "points": [
+        [
+          232.001,
+          -3761.001
+        ],
+        [
+          125.501,
+          -3828.502
+        ],
+        [
+          19.001,
+          -3895.998
+        ]
+      ],
+      "width_m": 16,
+      "walk_m": 4.2,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          1259.075,
+          2273.625
+        ],
+        [
+          1232.85,
+          2290.069
+        ],
+        [
+          1206.625,
+          2306.512
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "andreas_1885_v2"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-street-network (T-4117). Archer Road across the blocks between its two drawn stretches, south-west of Twenty-second Street, on the straight line the 1870 map prints between them, where no line of today survives. The horse railway's Archer Road cars run on it; before, their track crossed four houses here. Width, walks and surface are the plan's arterial reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4117: the 1870 map's printed diagonal 'Archer Av.' with the railway's dotted line on it, read straight from the end of the context's archer_road to the start of its sside_archer_road; the end pixels are those streets' ends carried back through the map fit, the middle one is on the printed line.",
+      "overlay": "T-4117",
+      "through_core": true
+    },
+    {
+      "id": "state_street_south_of_31st",
+      "name": "State Street",
+      "points": [
+        [
+          888.2,
+          -5382.8
+        ],
+        [
+          889.3,
+          -5588.0
+        ],
+        [
+          892.3,
+          -5786.1
+        ],
+        [
+          893.3,
+          -5989.8
+        ],
+        [
+          894.7,
+          -6308.5
+        ],
+        [
+          901.4,
+          -6351.7
+        ],
+        [
+          904.0,
+          -6597.5
+        ],
+        [
+          906.4,
+          -6799.8
+        ],
+        [
+          905.4,
+          -7002.5
+        ]
+      ],
+      "width_m": 20,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "sources": [
+        "chicago_evening_post_1869_city_limits"
+      ],
+      "grade": "reconstructed",
+      "liberties": "L-1871-street-network (T-4117). State Street carried on south of Thirty-first Street, where the 1870 map's frame ends, to the city's southern limit at Egan Avenue (Thirty-ninth), on the line of today's State Street. Its line there in 1871 is not read from any source; the plan's reconstructed street grid south of Thirty-first did not carry it, and a stable stood across the end of the State Street horse railway. Width, walks and surface are the plan's arterial reconstruction.",
+      "overlay": "T-4117",
+      "through_core": true
     }
   ],
   "grid": {

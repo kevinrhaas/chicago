@@ -775,5 +775,8 @@
   ],
   "research_note": "THE ARMORY, built by T-3955 for the 1871 scene to the plate 'Armory & Gas Works' in Jevne & Almini's Chicago Illustrated (1866-1867), with Sheahan's letterpress to it (the city's armory of 1856-1857, now the police station, prison and police court, 'in the very center of the abodes of crime'). Its corner is the 1871 directory's: 'Armory Police Station ... Franklin, sw. cor. Adams' (Edwards 1871), and Andreas (vol. 2, pp. 84-85) has the First Precinct Station in 'the Armory Building on the corner of Franklin and Adams streets'. The plate looks west along Adams Street from Franklin Street, the Armory on the left, the gas works' long house on the right, the river's masts at the street's end. Its size is the plate's through the solved camera, scaled on the scene's Adams Street, 20 m between building lines.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/city_armory_1871__armory_1857_1871.light.glb"
+  }
 }

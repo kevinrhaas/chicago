@@ -27,7 +27,7 @@
  "water_surface_m": 0.0,
  "water_fraction": 0.1597,
  "relief_ft": {
-  "land_min": -1.898,
+  "land_min": -1.815,
   "land_max": 20.0,
   "channel_min": -17.409
  },
@@ -40,7 +40,7 @@
   "marsh_exclusion_m": 48.0,
   "plain_cells_audited": 722873,
   "carried_frame": {
-   "cells": 356650,
+   "cells": 356639,
    "block_max": 1.836,
    "north_south_block_max": 0.0,
    "note": "the ground carried south of evidence_limit, excluded from the plain audit and measured here instead. The surface is one evidenced row repeated, so north_south_block_max is the micro-relief texture and nothing else (the spec's own +/- 0.10 ft, two octaves), and the east-west figure is that row's own, already audited where it stands."
@@ -49,19 +49,19 @@
   "plain_block_mean": 0.0844,
   "passes": true,
   "plain_cell_roughness_max": 56.85,
-  "shore_and_swale_cell_max": 208.433,
+  "shore_and_swale_cell_max": 233.076,
   "relief_zones_ft_per_300ft": {
    "bank_face": {
-    "cells": 96795,
-    "cell_max": 188.849
+    "cells": 95446,
+    "cell_max": 202.21
    },
    "battle_bank_1812": {
-    "cells": 78972,
+    "cells": 78974,
     "cell_max": 159.229
    },
    "channel_west_bank_ruling": {
-    "cells": 8987,
-    "cell_max": 135.065
+    "cells": 9000,
+    "cell_max": 153.073
    },
    "dunes": {
     "cells": 36230,
@@ -76,36 +76,40 @@
     "cell_max": 32.926
    },
    "marsh_strip": {
-    "cells": 21942,
-    "cell_max": 63.343
+    "cells": 21864,
+    "cell_max": 74.403
    },
    "north_sand_ridge": {
-    "cells": 35521,
-    "cell_max": 72.232
+    "cells": 35450,
+    "cell_max": 114.152
    },
    "north_side_slough_1812": {
     "cells": 684,
     "cell_max": 89.601
    },
+   "shore_rounded_1812": {
+    "cells": 32233,
+    "cell_max": 233.076
+   },
    "south_sand_ridge": {
-    "cells": 315499,
-    "cell_max": 188.849
+    "cells": 315551,
+    "cell_max": 202.21
    },
    "spit_1812": {
-    "cells": 19274,
-    "cell_max": 68.331
+    "cells": 19051,
+    "cell_max": 114.152
    },
    "state_slough_1812": {
     "cells": 1302,
     "cell_max": 109.896
    },
    "state_street_break": {
-    "cells": 75041,
-    "cell_max": 109.896
+    "cells": 75085,
+    "cell_max": 143.94
    },
    "swales": {
-    "cells": 37,
-    "cell_max": 60.836
+    "cells": 44,
+    "cell_max": 34.334
    },
    "tenth_street_rise_1812": {
     "cells": 1307,
@@ -124,5 +128,5 @@
   "ground": "gltf/terrain__e1830_natural.glb",
   "water": "gltf/water__e1830_natural.glb"
  },
- "inputs_sha256": "40874f2c31ab4adccfd4aa6bb96b957c16dec4f8bb34a68b8e9f49b59bdb2706"
+ "inputs_sha256": "469194d4690450c5e76f70e0f021e0137ff65d2b4a2779991c970c63bab3678f"
 }

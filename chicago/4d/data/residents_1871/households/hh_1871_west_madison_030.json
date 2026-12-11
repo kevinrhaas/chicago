@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_030",
  "scene": "1871",
- "name": "The Norton household at S. Sangamon",
+ "name": "The Ferguson household at 183 S. Jefferson",
  "head": "hh_1871_west_madison_030_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0625_003_n_10",
+   "place_or_structure_id": "context1871_core_0184_033_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edwin Norton at S. Sangamon (p. 673); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert E. Ferguson at 183 S. Jefferson (p. 311); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 673",
-   "claim": "The head of the household as the alphabetical directory prints them: Norton Edwin, (Norton & Fancher), r. S. Sangamon. The rest of the household is reconstructed."
+   "locator": "p. 311",
+   "claim": "The head of the household as the alphabetical directory prints them: Ferguson Robert E., (Ferguson Bros.), r. 183 S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_030_1",
-   "name": "Edwin Norton",
+   "name": "Robert E. Ferguson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 673: printed 'Norton Edwin', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 311: printed 'Ferguson Robert E.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 673)",
+     "value": "As Edwards' 1871 directory prints it (p. 311)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "S. Sangamon",
+     "value": "183 S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 673",
-     "claim": "Norton Edwin, (Norton & Fancher), r. S. Sangamon"
+     "locator": "p. 311",
+     "claim": "Ferguson Robert E., (Ferguson Bros.), r. 183 S. Jefferson"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edwin Norton living at S. Sangamon (p. 673). He was born about 1842 in New York and came to Chicago about 1867. On a working day he leaves home in the morning for work at an office at 31 W. Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Robert E. Ferguson living at 183 S. Jefferson (p. 311). He was born about 1842 in New York and came to Chicago about 1867. On a working day he leaves home in the morning for work at an office at 31 W. Lake. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_030_2",
-   "name": "Frances Norton",
+   "name": "Frances Ferguson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in New York and came to Chicago about 1867. She keeps house for her husband Edwin and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1843 in New York and came to Chicago about 1867. She keeps house for her husband Robert and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_030_3",
-   "name": "Horace Norton",
+   "name": "Horace Ferguson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

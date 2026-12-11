@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_009",
  "scene": "1871",
- "name": "The Moore household at 219 N. Market",
+ "name": "The Smith household at 108 White",
  "head": "hh_1871_north_clark_009_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0142_014_s_07",
+   "place_or_structure_id": "context1871_core_0249_007_n_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mary Moore at 219 N. Market (p. 640); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Mary Smith at 108 White (p. 837); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 640",
-   "claim": "The head of the household as the alphabetical directory prints them: Moore Mary, widow of Dann, r. 219 N. Market. The rest of the household is reconstructed."
+   "locator": "p. 837",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith Mary Mrs., washerwoman, r. 108 White. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_009_1",
-   "name": "Mary Moore",
+   "name": "Mrs. Mary Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "widow",
+    "value": "washerwoman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 640."
+    "note": "As Edwards' 1871 directory prints the calling, p. 837."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 640: printed 'Moore Mary', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 837: printed 'Smith Mary Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 640)",
+     "value": "As Edwards' 1871 directory prints it (p. 837)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "219 N. Market",
+     "value": "108 White",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Widow",
+     "value": "Washerwoman",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 640",
-     "claim": "Moore Mary, widow of Dann, r. 219 N. Market"
+     "locator": "p. 837",
+     "claim": "Smith Mary Mrs., washerwoman, r. 108 White"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mary Moore, widow, living at 219 N. Market (p. 640). She was born about 1823 in the North of Ireland and came to Chicago about 1859. The family's church is St. James's."
+     "Edwards' 1871 directory prints Mrs. Mary Smith, washerwoman, living at 108 White (p. 837). She was born about 1823 in the North of Ireland and came to Chicago about 1859. She works as a washerwoman, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day she takes in washing and does it at the tub by her door. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_009_3",
-   "name": "James Moore",
+   "name": "James Smith",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -223,7 +223,7 @@
   },
   {
    "id": "hh_1871_north_clark_009_4",
-   "name": "Janet Moore",
+   "name": "Janet Smith",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

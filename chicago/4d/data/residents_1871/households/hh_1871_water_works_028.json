@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_water_works_028",
  "scene": "1871",
- "name": "The Black household at 407 Erie",
+ "name": "The Mooney household at rear 405 Erie",
  "head": "hh_1871_water_works_028_1",
  "division": "water_works",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_008_n_12",
+   "place_or_structure_id": "context1871_core_0071_009_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Black at 407 Erie (p. 126); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Mooney at rear 405 Erie (p. 639); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 126",
-   "claim": "The head of the household as the alphabetical directory prints them: Black James, laborer, r. 407 Erie. The rest of the household is reconstructed."
+   "locator": "p. 639",
+   "claim": "The head of the household as the alphabetical directory prints them: Mooney George, laborer, r. rear 405 Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_water_works_028_1",
-   "name": "James Black",
+   "name": "George Mooney",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 126."
+    "note": "As Edwards' 1871 directory prints the calling, p. 639."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 126: printed 'Black James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 639: printed 'Mooney George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 126)",
+     "value": "As Edwards' 1871 directory prints it (p. 639)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "407 Erie",
+     "value": "rear 405 Erie",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A brick building going up by the North Branch near Kinzie Street",
+     "value": "A commission house at 43 S. Water",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 126",
-     "claim": "Black James, laborer, r. 407 Erie"
+     "locator": "p. 639",
+     "claim": "Mooney George, laborer, r. rear 405 Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Black, laborer, living at 407 Erie (p. 126). He was born about 1838 in England and came to Chicago about 1860. He works as a laborer, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a brick building going up by the North Branch near Kinzie Street. The family's church is St. James's."
+     "Edwards' 1871 directory prints George Mooney, laborer, living at rear 405 Erie (p. 639). He was born about 1838 in England and came to Chicago about 1860. He works as a laborer, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a commission house at 43 S. Water. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_028_2",
-   "name": "Ann Black",
+   "name": "Ann Mooney",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in England and came to Chicago about 1860. She keeps house for her husband James and their family on the North Side near the Water Works. The family's church is St. James's."
+     "She was born about 1842 in England and came to Chicago about 1860. She keeps house for her husband George and their family on the North Side near the Water Works. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_028_3",
-   "name": "Ellen Black",
+   "name": "Ellen Mooney",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_water_works_028_4",
-   "name": "Jane Black",
+   "name": "Jane Mooney",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_water_works_028_5",
-   "name": "Christina Black",
+   "name": "Christina Mooney",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -440,7 +440,7 @@
   },
   {
    "id": "hh_1871_water_works_028_6",
-   "name": "William Black",
+   "name": "William Mooney",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -289,6 +289,10 @@ const COVERAGE = [
   // and on the PR `changelog-entries.mjs --check` holds its shape and budget. Without
   // this row every PR, which now always carries one, would price at the whole gate.
   ['changelog.d/', NONE, 'changelog entry files — folded into changelog.js on dev, not served'],
+  // T-4055: interior plans, the room library and their checks. publish.sh copies no part
+  // of interiors/ and no module under renderers/ imports it until the interior renderer
+  // lands (T-4066), which must move this row onto the parts that draw a room.
+  ['interiors/', NONE, 'interior plans and their libraries — not yet published or fetched; test_interiors_plan.mjs is their gate'],
   ['firebase/', NONE, 'the mail function (T-3850) — deployed to Firebase, never published or served; tools/test_mail.mjs is its gate'],
   // T-2558: the H0 WebGPU spike (RENDERING.md section 8). publish.sh copies
   // renderers/web/ alone, so nothing here reaches the mirror, and walk/ imports nothing
@@ -831,6 +835,13 @@ const COVERAGE = [
   ['tools/lay_trains_1871.py', NONE, 'the 1871 trains\u2019 writer \u2014 read by no renderer: its own --check in check.sh'],
   ['tools/test_trains_1871.mjs', NONE, 'the 1871 trains\u2019 test, run by check.sh'],
   ['tools/train_shots_1871.mjs', NONE, 'the 1871 trains\u2019 before-and-after camera (T-3945), a diagnostic'],
+  // T-4121: the 1871 engine (a 4-4-0 from No. 119's photographs), its motion, tender and cars, imported only by
+  // trains-1871.js (1871 only); test_trains_1871.mjs holds the shapes' costs and the motion's geometry.
+  ['renderers/web/js/train-stock-1871.js', NONE, 'the 1871 trains\u2019 rolling stock: test_trains_1871.mjs, loco_views_1871.mjs'],
+  // T-3945: the train ride is imported only once the 1871 trains are up (main.js, inside their 1871 mount);
+  // tools/test_train_ride_1871.mjs (check.sh) boards, rides and drives one.
+  ['renderers/web/js/train-ride-1871.js', NONE, 'boarding, riding and driving the 1871 trains: test_train_ride_1871.mjs'],
+  ['tools/loco_views_1871.mjs', NONE, 'the 1871 engine and cars against their reference angles (T-4121), a diagnostic'],
   ['tools/fleet_shots_1871.mjs', NONE, 'the 1871 hulls\u2019 before-and-after camera (T-3553), a diagnostic'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,
   // YEAR === '1871'); the smoke body walks 1835 and never loads them. test_tunnels_1871.mjs

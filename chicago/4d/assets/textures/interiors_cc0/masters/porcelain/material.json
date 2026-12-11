@@ -1,0 +1,44 @@
+{
+  "id": "porcelain",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "white glazed porcelain or ironstone: a soap dish, a basin",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "porcelain",
+    "seed": 4115014,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "porcelain_basecolor.jpg",
+      "bytes": 5498,
+      "sha256": "9a2300b945c8a0ff9804e3e81757756b248c160e9a6d6867360e69ab03651b82"
+    },
+    "normal_gl": {
+      "file": "porcelain_normal_gl.jpg",
+      "bytes": 899,
+      "sha256": "d67c652510f38b19cd2f24973e458bf15bf7afe51729468726f0c3f6d5e98b2c"
+    },
+    "roughness": {
+      "file": "porcelain_roughness.jpg",
+      "bytes": 5618,
+      "sha256": "fe6df9abc3ea810f5f1f2650225f23136256782383d4aecb47b9a4182e9ac1eb"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

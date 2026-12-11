@@ -108,6 +108,11 @@ key.dispose(); assert.equal(released, held, 'every menu attention hold was relea
   assert(k2.select('Sam')); here = { ...here, bearing: 180 }; t2 = 10; k2.refresh();
   assert.equal(k2.selected, sam, 'a glance away keeps the pick a moment');
   t2 = 10 + SELECT_AWAY_S + 0.1; k2.refresh(); assert.equal(k2.selected, null, 'looking away lets the pick go');
+  // Kevin 2026-12-09: a turn the app makes to face a Nearby choice is not a look away.
+  here = { ...here, bearing: 0 }; t2 = 20; assert(k2.select('Sam')); k2.holdLook(0.5);
+  here = { ...here, bearing: 180 }; t2 = 20.4; k2.refresh(); assert.equal(k2.selected, sam, 'held through the turn');
+  t2 = 20.6; k2.refresh(); assert.equal(k2.selected, sam, 'the look-away clock starts after the turn');
+  t2 = 20.6 + SELECT_AWAY_S + 0.1; k2.refresh(); assert.equal(k2.selected, null, 'then looking away lets the pick go as before');
   here = { ...here, bearing: 0 }; assert(k2.select('Sam')); sam.at = [0, SELECT_NEAR_M + 0.5]; k2.refresh();
   assert.equal(k2.selected, null, 'walking away lets the pick go');
   k2.dispose();

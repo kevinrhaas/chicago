@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_039",
  "scene": "1871",
- "name": "The Schrader household at Ewing",
+ "name": "The Schnider household at 453 S. Clinton",
  "head": "hh_1871_dekoven_039_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0072_002_n_06",
+   "place_or_structure_id": "context1871_core_0177_020_n_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Schrader at Ewing (p. 799); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Adam Schnider at 453 S. Clinton (p. 797); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 799",
-   "claim": "The head of the household as the alphabetical directory prints them: Schrader John, laborer, r. Ewing. The rest of the household is reconstructed."
+   "locator": "p. 797",
+   "claim": "The head of the household as the alphabetical directory prints them: Schnider Adam, cabinetmaker, r. 453 S. Clinton. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_039_1",
-   "name": "John Schrader",
+   "name": "Adam Schnider",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "cabinetmaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 799."
+    "note": "As Edwards' 1871 directory prints the calling, p. 797."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 799: printed 'Schrader John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 797: printed 'Schnider Adam', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 799)",
+     "value": "As Edwards' 1871 directory prints it (p. 797)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Ewing",
+     "value": "453 S. Clinton",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Cabinetmaker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on South Water Street, where its dray stands",
+     "value": "A smithy at 336 S. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 799",
-     "claim": "Schrader John, laborer, r. Ewing"
+     "locator": "p. 797",
+     "claim": "Schnider Adam, cabinetmaker, r. 453 S. Clinton"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Schrader, laborer, living at Ewing (p. 799). He was born about 1815 in Hanover and came to Chicago about 1863. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Adam Schnider, cabinetmaker, living at 453 S. Clinton (p. 797). He was born about 1815 in Hanover and came to Chicago about 1863. He works as a cabinetmaker, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a smithy at 336 S. Canal. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_039_2",
-   "name": "Theresa Schrader",
+   "name": "Theresa Schnider",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in Hanover and came to Chicago about 1863. She keeps house for her husband John and their family on the West Side near DeKoven Street. The family's church is St. Michael's."
+     "She was born about 1820 in Hanover and came to Chicago about 1863. She keeps house for her husband Adam and their family on the West Side near DeKoven Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_039_3",
-   "name": "Christian Schrader",
+   "name": "Christian Schnider",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,75 +297,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1854 in Hanover and came to Chicago about 1863. He lives at home and works as an errand boy. On a working day he goes down town to a hardware store on Lake Street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_dekoven_039_4",
-   "name": "Johanna Schrader",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "14-14",
-    "low": 14,
-    "high": 14,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 14",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Hanover",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1857 in Hanover and came to Chicago about 1863."
     ]
    }
   }

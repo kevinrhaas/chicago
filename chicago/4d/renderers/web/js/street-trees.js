@@ -217,6 +217,123 @@ const POOL_PAST_MID_M = 16;
 /** The eye moves this far before the pool is dealt again. */
 const POOL_STEP_M = 6;
 
+/**
+ * T-4117 — THE TREE'S BOX (owner, 2026-12-09: "trees intersect the walkways"). An 1871 street tree
+ * stands in a box cut in the plank walk (lay_1871_street_furniture.py TREE_BOX_R_M, 0.45 m: about
+ * three feet square), which the card always named and nothing drew, so a trunk read as stood
+ * through the planks. Near the eye each walk tree now has it: a low plank frame round a square of
+ * dark earth, turned to its file (the next tree along the walk). One instanced mesh of 26
+ * triangles a box, dealt from the nearest walk trees as the eye moves, so it costs one draw call
+ * and at most BOX_K x 26 triangles; a box the fire has been through is burnt with its tree.
+ * Reconstructed, as the planting is (docs/LIBERTIES.md L-1871-tree-walls-4117).
+ */
+const BOX_HALF_M = 0.45;      // the plank frame's outer half-width
+const BOX_BOARD_M = 0.05;     // a board's thickness
+const BOX_RISE_M = 0.14;      // the frame's top above the walk
+const BOX_EARTH_M = 0.03;     // the earth's top above the walk
+const BOX_K = { full: 240, balanced: 160, light: 64 };
+const BOX_REACH_M = { full: 90, balanced: 64, light: 40 };
+const BOX_STEP_M = 8;         // the eye moves this far before the boxes are dealt again
+const BOX_CELL_M = 32;
+const BOX_FILE_M = 12;        // the next tree in its file is nearer than the street across
+export function treeBoxGeometry() {
+  const P = [], C = [];
+  // Weathered boards a shade warmer than the walk's planks, and dark wet earth (sRGB, made linear).
+  const lin = (r, g, b) => new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace).toArray();
+  const plank = lin(0.34, 0.27, 0.2), plankTop = lin(0.43, 0.35, 0.27), earth = lin(0.17, 0.13, 0.09);
+  const tri = (a, b, c, col) => { P.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) C.push(...col); };
+  const quad = (a, b, c, d, col) => { tri(a, b, c, col); tri(a, c, d, col); };
+  const o = BOX_HALF_M, i = BOX_HALF_M - BOX_BOARD_M, h = BOX_RISE_M;
+  // Corners counter-clockwise seen from above (x east, z south): outer O, inner I.
+  const O = [[-o, -o], [-o, o], [o, o], [o, -o]], I = [[-i, -i], [-i, i], [i, i], [i, -i]];
+  for (let k = 0; k < 4; k++) {
+    const a = O[k], b = O[(k + 1) % 4], ai = I[k], bi = I[(k + 1) % 4];
+    quad([b[0], h, b[1]], [bi[0], h, bi[1]], [ai[0], h, ai[1]], [a[0], h, a[1]], plankTop);   // the board's top
+    quad([b[0], 0, b[1]], [b[0], h, b[1]], [a[0], h, a[1]], [a[0], 0, a[1]], plank);          // its outer face
+    quad([ai[0], h, ai[1]], [bi[0], h, bi[1]], [bi[0], BOX_EARTH_M, bi[1]], [ai[0], BOX_EARTH_M, ai[1]], plank); // inner
+  }
+  quad([-i, BOX_EARTH_M, -i], [-i, BOX_EARTH_M, i], [i, BOX_EARTH_M, i], [i, BOX_EARTH_M, -i], earth);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.computeVertexNormals();
+  return g;
+}
+/** Every walk tree's box: the core's (on a plank walk, `y_m`) and the outer streets' (not a yard's). */
+export function createTreeBoxes(core, outer) {
+  const at = [];
+  for (const t of core) if (Number.isFinite(t.y_m)) at.push({ e: t.e, n: t.n, y: t.y_m, yaw: null });
+  for (const r of outer) if (!r.yard) at.push({ e: r.e, n: r.n, y: r.y, yaw: null });
+  if (!at.length) return null;
+  const cells = new Map();
+  const key = (i, j) => `${i},${j}`;
+  at.forEach((b, k) => {
+    const c = key(Math.floor(b.e / BOX_CELL_M), Math.floor(b.n / BOX_CELL_M));
+    if (!cells.has(c)) cells.set(c, []);
+    cells.get(c).push(k);
+  });
+  const near = (e, n, reach, fn) => {
+    const r = Math.ceil(reach / BOX_CELL_M);
+    const ci = Math.floor(e / BOX_CELL_M), cj = Math.floor(n / BOX_CELL_M);
+    for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) {
+      for (const k of cells.get(key(i, j)) ?? []) {
+        const d2 = (at[k].e - e) ** 2 + (at[k].n - n) ** 2;
+        if (d2 < reach * reach) fn(k, d2);
+      }
+    }
+  };
+  // A box is square to its walk: the bearing to the nearest tree of its file, folded to a quarter turn.
+  const yawOf = (k) => {
+    const b = at[k];
+    if (b.yaw !== null) return b.yaw;
+    let best = Infinity, yaw = 0;
+    near(b.e, b.n, BOX_FILE_M, (q, d2) => {
+      if (q !== k && d2 > 4 && d2 < best) { best = d2; yaw = Math.atan2(at[q].n - b.n, at[q].e - b.e); }
+    });
+    b.yaw = ((yaw % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
+    return b.yaw;
+  };
+  const geometry = treeBoxGeometry();
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, name: 'tree-box' });
+  const cap = Math.max(...Object.values(BOX_K));
+  const mesh = new THREE.InstancedMesh(geometry, material, cap);
+  mesh.name = 'street-tree-boxes';
+  mesh.count = 0;
+  mesh.frustumCulled = false;     // a few dozen boxes about the eye; their sphere would be the instances'
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  mesh.raycast = () => {};        // the tree's card is picked by its bole (pickAt), never its box
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+  const pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  let last = null, k = BOX_K.full, reach = BOX_REACH_M.full, burnt = null;
+  const stats = { boxes: 0, triangles: 0, total: at.length };
+  const deal = (x, z, force = false) => {
+    if (!force && last && (last.x - x) ** 2 + (last.z - z) ** 2 < BOX_STEP_M * BOX_STEP_M) return;
+    last = { x, z };
+    const e = x, n = -z;
+    const got = [];
+    near(e, n, reach, (q, d2) => { if (!burnt?.(at[q].e, at[q].n)) got.push([d2, q]); });
+    if (got.length > k) { got.sort((a, b) => a[0] - b[0]); got.length = k; }
+    got.forEach(([, q], i) => {
+      const b = at[q];
+      q4.setFromAxisAngle(up, yawOf(q));
+      m4.compose(pos.set(b.e, b.y, -b.n), q4, one);
+      mesh.setMatrixAt(i, m4);
+    });
+    mesh.count = got.length;
+    mesh.instanceMatrix.needsUpdate = true;
+    stats.boxes = got.length;
+    stats.triangles = got.length * (geometry.attributes.position.count / 3);
+  };
+  return {
+    mesh, stats,
+    update: (eye) => deal(eye.x, eye.z),
+    setDetail(d) { k = BOX_K[d] ?? BOX_K.full; reach = BOX_REACH_M[d] ?? BOX_REACH_M.full; if (last) deal(last.x, last.z, true); },
+    setBurnt(test) { burnt = typeof test === 'function' ? test : null; if (last) deal(last.x, last.z, true); },
+    dispose() { mesh.removeFromParent(); geometry.dispose(); material.dispose(); mesh.dispose?.(); },
+  };
+}
+
 /** T-2743: the Season setting's crowns, as the grown elm's leaf cover. Spring is
  *  just leafing (a few small pale tufts), fall a thinner yellow crown, winter bare
  *  limbs and twigs with no leaf card at all. */
@@ -420,6 +537,9 @@ export async function createStreetTrees({
 
   let forest = null;
   let burnt = null;
+  // T-4117: the walk trees' boxes (not the named grounds' groves, which stand in grass).
+  const boxes = createTreeBoxes(doc.trees ?? [], outer);
+  if (boxes) { boxes.setDetail(detail); group.add(boxes.mesh); stats.boxes = boxes.stats; }
   // T-3885: the canopy of the outer streets, and which of its trees stand in the wood's pool slots.
   // Each: { id, canopy, pool: { assigned, free, at, radius, k } }.
   let canopies = [];
@@ -524,6 +644,7 @@ export async function createStreetTrees({
           crowns: forest?.stats.variants ?? 0, grown: forest?.stats ?? { stems: 0 } });
         stats.burnt = forest?.stats?.bare ?? 0;
         stats.canopy = sumCanopy();
+        boxes?.setDetail(wantDetail);
         applied = { mode: wantMode, detail: wantDetail, date };
       } catch (error) {
         if (mine === buildRevision) current = { ...applied };
@@ -574,12 +695,16 @@ export async function createStreetTrees({
   let wind = 0;
   out.update = (dt, camera = null) => {
     wind += dt || 0; uWind.value = wind;
+    if (camera && boxes && group.visible) {
+      boxes.mesh.visible = !confidence?.hidden?.reconstructed;
+      boxes.update(camera.position);
+    }
     if (camera && forest) {
       dealPool(camera.position);
       forest.update(camera.position, dt || 0);
       let canopyTris = 0;
       for (const c of canopies) { c.canopy.update(camera.position); canopyTris += c.canopy.stats.triangles; }
-      stats.triangles = forest.stats.triangles + canopyTris;
+      stats.triangles = forest.stats.triangles + canopyTris + (boxes?.mesh.visible ? boxes.stats.triangles : 0);
       if (canopies.length) stats.canopy = sumCanopy();
     }
   };
@@ -588,6 +713,7 @@ export async function createStreetTrees({
     burnt = typeof test === 'function' ? test : null;
     const changed = forest?.setBare?.(burnt) ?? 0;
     for (const c of canopies) c.canopy.setBare(burnt);
+    boxes?.setBurnt(burnt);
     stats.burnt = forest?.stats?.bare ?? 0;
     return changed;
   };
@@ -645,6 +771,7 @@ export async function createStreetTrees({
     for (const c of canopies) { group.remove(c.canopy.group); c.canopy.dispose(); }
     canopies = [];
     if (forest) { group.remove(forest.group); forest.dispose(); }
+    boxes?.dispose();
     mats.dispose();
     livePlaced = []; contextPlaced.length=0; contextCards.clear();
   };

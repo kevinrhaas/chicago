@@ -33,8 +33,88 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 
 let loader = null;
 let dropTopMip = false;
+
+/**
+ * T-4132: the most memory a transcoder thread's WebAssembly heap may grow to, in MB.
+ *
+ * three's Basis transcoder declares a 2 GB ceiling for its heap, and a browser sets aside
+ * address space for that ceiling when the thread starts, though the thread itself holds
+ * about 20 MB. On a 64-bit browser that costs nothing; on the 32-bit edition of Chrome
+ * (Bill Tyre's PC, 2026-12-10), whose whole tab has about 3.5 GB of addresses, two threads
+ * set aside about 1.5 GB between them and the tab died "Out of Memory" while 1904 loaded,
+ * on the owner's test PC too once it ran that edition. The largest texture the town ships
+ * is a 2048x3072 sheet, about 33 MB as RGBA with its mips, so 256 MB is ample room.
+ */
+export const TRANSCODER_HEAP_MAX_MB = 256;
+
+/**
+ * A copy of a WebAssembly module whose own memory may grow to at most `maxMB`, or the
+ * module unchanged when it declares no such memory or already asks for less. Rewrites the
+ * memory section's maximum in place, in as many bytes as it had, so nothing else moves.
+ */
+export function capWasmMemory(binary, maxMB = TRANSCODER_HEAP_MAX_MB) {
+  const bytes = new Uint8Array(binary);
+  if (bytes.length < 8 || bytes[0] !== 0 || bytes[1] !== 0x61 || bytes[2] !== 0x73 || bytes[3] !== 0x6d) return binary;
+  const leb = (at) => {
+    let value = 0; let shift = 0; let i = at;
+    for (;;) {
+      if (i >= bytes.length || shift > 35) return null;
+      const b = bytes[i++];
+      value += (b & 0x7f) * 2 ** shift;
+      shift += 7;
+      if (!(b & 0x80)) return { value, end: i };
+    }
+  };
+  let at = 8;
+  while (at < bytes.length) {
+    const id = bytes[at];
+    const size = leb(at + 1);
+    if (!size) return binary;
+    if (id === 5) {
+      const count = leb(size.end);
+      if (!count || count.value !== 1) return binary;
+      if (bytes[count.end] !== 1) return binary;            // no maximum, or shared/64-bit memory
+      const initial = leb(count.end + 1);
+      const max = initial && leb(initial.end);
+      if (!max) return binary;
+      const pages = Math.max(initial.value, Math.floor(maxMB * 16));   // 64 KB pages
+      const width = max.end - initial.end;
+      if (pages >= max.value || pages >= 2 ** (7 * width)) return binary;
+      const out = bytes.slice();
+      let v = pages;
+      for (let i = initial.end; i < max.end; i++) {
+        out[i] = (v & 0x7f) | (i < max.end - 1 ? 0x80 : 0);
+        v = Math.floor(v / 128);
+      }
+      return out.buffer;
+    }
+    at = size.end + size.value;
+  }
+  return binary;
+}
+
+/** A KTX2Loader whose transcoder threads start under `capWasmMemory`'s ceiling. */
+function newKTX2Loader() {
+  const l = new KTX2Loader();
+  if (typeof l.init !== 'function') return l;
+  const init = l.init.bind(l);
+  let capped = false;
+  l.init = function initCapped() {
+    return init().then((r) => {
+      if (!capped && this.transcoderBinary) {
+        this.transcoderBinary = capWasmMemory(this.transcoderBinary);
+        capped = true;
+        ktx2State.transcoderHeapMaxMB = TRANSCODER_HEAP_MAX_MB;
+      }
+      return r;
+    });
+  };
+  return l;
+}
 let rendererRef = null;
 let glbLoader = null;
+/** T-4132: transcoder threads asked for by initKTX2 (null = three's own default, 4). */
+let workerLimit = null;
 const lightGlbVariants = new WeakMap();
 const pendingAliasTextures = new WeakMap();
 /** What the boot found, for `__chicago4d.ktx2` and the memory meter's report. */
@@ -49,7 +129,7 @@ export const ktx2State = { enabled: false, reason: 'not initialised', dropTopMip
 export function sheetGpuBytes(tex) {
   if (tex.isCompressedTexture) return (tex.mipmaps ?? []).reduce((s, m) => s + (m.data?.byteLength ?? 0), 0);
   const img = tex.image;
-  return Math.round((img?.width ?? 0) * (img?.height ?? 0) * 4 * 4 / 3);
+  return Math.round((img?.width ?? 0) * (img?.height ?? 0) * (img?.depth ?? 1) * 4 * 4 / 3);   // T-4115: an array's layers
 }
 
 /** Does this GPU expose any block format the Basis transcoder can target? */
@@ -62,13 +142,18 @@ function anyTarget(cfg) {
  * Called once from main.js with the live renderer. `textures` is the device profile's
  * texture tier; `disabled` is the `?ktx2=0` kill switch.
  */
-export function initKTX2(renderer, { textures = 'full', disabled = false } = {}) {
+export function initKTX2(renderer, { textures = 'full', disabled = false, workers = null } = {}) {
   dropTopMip = textures === 'light';
+  // T-4132: transcoder threads, each a script engine and a WebAssembly heap of its own in
+  // the tab. three's default is 4; a memory-saving device (main.js `lowMem`) asks for fewer.
+  workerLimit = Number.isFinite(workers) && workers >= 1 ? Math.floor(workers) : null;
+  ktx2State.workers = workerLimit ?? 4;
   ktx2State.dropTopMip = dropTopMip;
   rendererRef = renderer;
   if (disabled) { ktx2State.reason = 'off (?ktx2=0)'; return null; }
   try {
-    const l = new KTX2Loader();
+    const l = newKTX2Loader();
+    if (workerLimit) l.setWorkerLimit(workerLimit);
     l.detectSupport(renderer);
     const cfg = l.workerConfig;
     ktx2State.formats = Object.keys(cfg || {}).filter((k) => cfg[k]).map((k) => k.replace('Supported', ''));
@@ -86,6 +171,19 @@ export function initKTX2(renderer, { textures = 'full', disabled = false } = {})
     ktx2State.reason = `detectSupport failed — ${err.message}`;
   }
   return loader;
+}
+
+/**
+ * T-4132: decode on at most `n` threads from now on. main.js asks for one on the 32-bit
+ * edition of Chrome, where each thread's set-aside room (256 MB, `capWasmMemory`) is a
+ * share of the tab's 4 GB of addresses: on the owner's test PC, 1904 and 1871 peaked at
+ * 3.6-3.7 GB of the 4 with two. Threads not yet started never start.
+ */
+export function setTranscoderThreads(n) {
+  if (!(Number.isFinite(n) && n >= 1)) return;
+  workerLimit = Math.min(workerLimit ?? 4, Math.floor(n));
+  ktx2State.workers = workerLimit;
+  for (const l of [loader, glbLoader]) l?.setWorkerLimit?.(workerLimit);
 }
 
 /**
@@ -166,7 +264,8 @@ function glbTextureLoader(source, reduce) {
 function rgbaGlbLoader() {
   if (glbLoader || !rendererRef) return glbLoader;
   try {
-    const l = new KTX2Loader();
+    const l = newKTX2Loader();
+    if (workerLimit) l.setWorkerLimit(workerLimit);
     l.detectSupport(rendererRef);
     // No block format: the transcoder falls through to RGBA32 for every texture.
     for (const k of Object.keys(l.workerConfig || {})) l.workerConfig[k] = false;
@@ -199,7 +298,8 @@ function dropTop(tex) {
   if (!dropTopMip || tex.userData?.ktx2DroppedMip0 || !(tex.mipmaps?.length > 1)) return tex;
   tex.mipmaps = tex.mipmaps.slice(1);
   const { width, height } = tex.mipmaps[0];
-  tex.image = { width, height, depth: 1 };
+  // T-4115: an array texture (the interiors' material layers) keeps its layers
+  tex.image = { width, height, depth: tex.image?.depth ?? 1 };
   tex.userData.ktx2DroppedMip0 = true;
   return tex;
 }

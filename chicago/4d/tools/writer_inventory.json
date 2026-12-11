@@ -28,6 +28,13 @@
       "finding": "Reproduces: two bare write runs in a clean isolated Git fixture with exact current modules, numeric structure record and original texture inputs/outputs advance all three target mtimes with identical bytes and clean Git status. All deliberately perturbed outputs are repaired. The fixture is not a claim that the active application tree was clean. See docs/RESEARCH/glessner-finish-T-2226/finish-writer-measurement.json.",
       "placed": "The original flat-brick maps read authored surface_finish and existing committed original clay/mortar maps, before the Blender master and reduced derivative. Generated explicitly before those bakes and checked read-only in check.sh. Eventual manifest placement must follow the original-fabric writer and precede asset baking; this ordering is not appended blindly."
     },
+    "interiors_shells_1904.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: a bare write run on a clean tree rewrote interiors/shells/1904.json byte-identical with git reporting nothing moved, and repaired a deliberately perturbed copy to the committed bytes.",
+      "placed": "Reads the committed 1904 K01 house records and the generator's kits; it must follow whatever stage writes those records, so it is checked read-only in check.sh (T-4100) and not appended to the manifest's order blind."
+    },
     "town_people_1871.py": {
       "placement": "pending",
       "write_mode": "(bare)",
@@ -352,6 +359,13 @@
       "measured": "2026-12-07",
       "finding": "Reproduces: the bare writer rewrote the staged 25088-byte data/context/1893.json byte for byte, with no other changed byte in the private indexed fixture. The subsequent --check and canonical step isolation probe wrote nothing in-tree.",
       "placed": "After the checked Raymond route registration and before compile_source_use.py, which reads the compiled context. The committed Jackson Park heightfield metadata and water mask supply the terrain frame (T-4041)."
+    },
+    "build_fair_context_1893_downtown.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2026-12-07",
+      "finding": "Reproduces: the bare writer produced the staged 11232-byte streets-only data/context/1893_downtown.json and the 12339-byte Auditorium variant byte for byte. The private indexed fixture for the latter had no other changed byte. The subsequent --check and canonical step isolation probe wrote nothing in-tree.",
+      "placed": "After the Jackson Park context and before the resident second pass and contiguous compile-scene tail. The street centerlines, downtown mask, committed field bounds and measured Auditorium envelope are the inputs (T-4043)."
     },
     "build_fair_context_1933.py": {
       "placement": "manifest",
@@ -1856,6 +1870,13 @@
       "finding": "Reproduces: ran `--build` on a clean tree in 0s, wrote its outputs, changed no committed byte.",
       "placed": "by layer, 2026-09-18 — reasoned, not derived; see the manifest step"
     },
+    "register_sanborn_1868_9.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: the bare command rewrote registration.json with no changed byte. The read-only check rejected a deliberately stale registration.json, and the bare command restored it byte-for-byte. readings.json is not written while no footprint is read; since T-4085 (2026-12-08) sheets 9, 10 and 14 carry footprints and the bare command writes readings.json too, byte-for-byte what --check expects.",
+      "placed": "It reads authored Sanborn 1868-9 pixel readings, the 1871 plan's streets and the 1871 sidecars' placements, none of them rebuilt by a manifest step; it sits with the 1933 Sanborn registration among the map readings."
+    },
     "repair_ocr_turkish_alphabet.py": {
       "placement": "not_a_writer",
       "write_mode": null,
@@ -2632,7 +2653,20 @@
       "finding": "In a clean six-file Git fixture, the bare invocation exited 2 and --check exited 0; neither changed the catalog mtime or any tracked byte. --ocr with the digest-bound original Edwards OCR rewrote business_catalog.json byte for byte (SHA-256 c0c14ba9124187c41a481a7edeb8840efe5b2d165c950865905c272f299a44a0). An invalid catalog failed --check; a second --ocr write restored the exact indexed file, --check passed, and the fixture was clean (T-3989).",
       "placed": "Reads the generated 1871 context and directory_fronts.json, the authored Edwards readings.tsv, and an external OCR file that is absent from the offline checkout. Its slot follows the 1871 city context and directory-front writers once that input is available to the manifest."
     },
-    "build_1871_block_names.py": {"placement": "pending", "write_mode": "--ocr <djvu.txt>", "measured": "2026-12-07", "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic (sha256 411b1058) rewrote data/context/1871/block_names.json byte for byte (sha256 27d87f02 both runs) and changed no other committed byte; run bare it refuses with a usage error (exit 2) and writes nothing; --check writes nothing (Kevin's Dearborn Street photograph, 2026-12-07).", "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, as build_1871_directory_fronts.py does; it reads that tool's directory_fronts.json and data/landmarks/1871.json, so its slot follows both once the OCR is available to the manifest."},
+    "build_1871_block_names.py": {
+      "placement": "pending",
+      "write_mode": "--ocr <djvu.txt>",
+      "measured": "2026-12-07",
+      "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic (sha256 411b1058) rewrote data/context/1871/block_names.json byte for byte (sha256 27d87f02 both runs) and changed no other committed byte; run bare it refuses with a usage error (exit 2) and writes nothing; --check writes nothing (Kevin's Dearborn Street photograph, 2026-12-07).",
+      "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, as build_1871_directory_fronts.py does; it reads that tool's directory_fronts.json and data/landmarks/1871.json, so its slot follows both once the OCR is available to the manifest."
+    },
+    "build_1871_storefront_names.py": {
+      "placement": "pending",
+      "write_mode": "bare run",
+      "measured": "2026-12-10",
+      "finding": "Reproduces: two bare runs rewrote data/context/1871/storefront_names.json with identical bytes (sha256 35330cce both runs) from the committed occupancy_listings.json, occupancy.json, directory_fronts.json, residents.json, data/context/1871.json and kit.json, and changed no other file; one row firm's name changed made --check exit 1 ('not what tools/build_1871_storefront_names.py gives'), and a bare run restored the exact bytes. --check and --self-test write nothing in-tree (T-4120).",
+      "placed": "Not placed: it reads the outputs of build_1871_occupancy.py, build_1871_directory_fronts.py and build_1871_residents.py (and generators/city_1871_emit.py's city), so its slot is after all four; it writes data/context/1871/storefront_names.json, which only the renderer reads (city-signs-1871.js joinStorefrontNames). Settle that order before it joins the manifest (T-4120)."
+    },
     "build_1871_directory_fronts.py": {
       "placement": "pending",
       "write_mode": "--ocr <djvu.txt>",
@@ -2673,6 +2707,13 @@
       "write_mode": "(bare)",
       "measured": "2026-12-01",
       "finding": "Cannot rebuild in the tree: the bare write reads the CC0 originals kept outside the repository ($PHOTO_1871_ORIGINALS, the evidence tree), so a clean clone has nothing to rebuild from; --check only re-hashes the committed maps against the SHA-256 their material.json records, and writes nothing. T-3951."
+    },
+    "interior_materials.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: two bare writes rewrote assets/textures/interiors_cc0/ (six KTX2 sheets and manifest.json) with identical bytes and changed no other file; interiors_trim_basecolor.ktx2 cut to its first 3000 bytes made --check exit 1 and the bare write restored the same bytes (--check then passed). --check writes nothing. --derive DIR is a second, separate write: it reads 1K CC0 originals kept outside the repository (as photo_1871_textures.py does) and writes assets/textures/interiors_cc0/masters/; four materials (pine_boards, lime_plaster, wallpaper_ground, grained_wood) name derivable sources, so their masters cannot be rebuilt from a clean clone, and --check re-hashes them against the SHA-256 each master's material.json records. T-4063.",
+      "placed": "Reads interiors/materials/library.json and the live materials' maps in assets/textures/photo_1871_cc0/ (photo_1871_textures.py's not-derivable output) and assets/textures/interiors_cc0/masters/ (its own --derive output, not derivable in the tree), and needs the pinned KTX-Software 4.3.2 `ktx` ktx2_sheets.py fetches; writes assets/textures/interiors_cc0/, which nothing else derives from yet. Its slot is after photo_1871_textures.py; settle that order, and whether the content build may fetch `ktx` for it, before it joins the manifest (T-4063)."
     },
     "build_goto_places.mjs": {
       "placement": "pending",

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_009",
  "scene": "1871",
- "name": "The Brennan household at 12 Clark",
+ "name": "The White household at 48 Lake av.",
  "head": "hh_1871_lake_street_009_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_042_s_r01",
+   "place_or_structure_id": "context1871_core_0108_005_n_r08",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Brennan at 12 Clark (p. 147); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Owen White at 48 Lake av. (p. 945); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 147",
-   "claim": "The head of the household as the alphabetical directory prints them: Brennan James, driver. H. M. Curtis, r. 12 Clark. The rest of the household is reconstructed."
+   "locator": "p. 945",
+   "claim": "The head of the household as the alphabetical directory prints them: White Owen, drover, r. 48 Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_009_1",
-   "name": "James Brennan",
+   "name": "Owen White",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "driver",
+    "value": "drover",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 147."
+    "note": "As Edwards' 1871 directory prints the calling, p. 945."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 147: printed 'Brennan James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 945: printed 'White Owen', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 147)",
+     "value": "As Edwards' 1871 directory prints it (p. 945)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "12 Clark",
+     "value": "48 Lake av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Driver",
+     "value": "Drover",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 147",
-     "claim": "Brennan James, driver. H. M. Curtis, r. 12 Clark"
+     "locator": "p. 945",
+     "claim": "White Owen, drover, r. 48 Lake av."
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Brennan, driver, living at 12 Clark (p. 147). He was born about 1832 in County Limerick, Ireland and came to Chicago about 1856. He works as a driver, and the household lives near Lake Street and the river. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Owen White, drover, living at 48 Lake av. (p. 945). He was born about 1832 in County Limerick, Ireland and came to Chicago about 1856. He works as a drover, and the household lives near Lake Street and the river. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_009_2",
-   "name": "Norah Brennan",
+   "name": "Norah White",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in County Limerick, Ireland and came to Chicago about 1856. She keeps house for her husband James and their family near Lake Street and the river. The family's church is Holy Family."
+     "She was born about 1832 in County Limerick, Ireland and came to Chicago about 1856. She keeps house for her husband Owen and their family near Lake Street and the river. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_009_3",
-   "name": "Mary Ann Brennan",
+   "name": "Mary Ann White",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,7 +282,7 @@
   },
   {
    "id": "hh_1871_lake_street_009_4",
-   "name": "Alice Brennan",
+   "name": "Alice White",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -346,85 +346,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1855 in County Limerick, Ireland and came to Chicago about 1856."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_lake_street_009_10",
-   "name": "James Gallagher",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "25-25",
-    "low": 25,
-    "high": 25,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "brick maker",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 25",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Donegal, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Brick maker",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1846 in County Donegal, Ireland. He boards with the Brennan household and works as a brick maker."
     ]
    }
   }

@@ -192,6 +192,12 @@ export const SCENE_POSES = Object.freeze({
     turn: { at: [4800, -11901.89], yaw_deg: 90 },
     flight: { from: [4130, -11750], yaw_deg: 78, altitude_m: 250, pitch_deg: -35 },
   },
+  '1893_downtown': {
+    // From the Congress terminal approach, follow the mapped street toward Wabash.
+    walk: { from: [874.88, -1235.04], legs: [[91.3076625781, 100]] },
+    turn: { at: [874.88, -1235.04], yaw_deg: 90 },
+    flight: { from: [950, -1155], yaw_deg: 26, altitude_m: 180, pitch_deg: -30 },
+  },
   1904: {
     // Prairie Avenue's east walk, south from 18th Street along the middle of the
     // walk band (data/street_grid/1904.json, face prairie__prairie_calumet_18_20),

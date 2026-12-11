@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_049",
  "scene": "1871",
- "name": "The Webber household at 12 Polk",
+ "name": "The Ryder household at 49 Harrison",
  "head": "hh_1871_south_wabash_049_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0162_000_s_05",
+   "place_or_structure_id": "context1871_core_0088_001_s_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Webber at 12 Polk (p. 930); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John H. Ryder at 49 Harrison (p. 779); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 930",
-   "claim": "The head of the household as the alphabetical directory prints them: Webber John, land agent, r. 12 Polk. The rest of the household is reconstructed."
+   "locator": "p. 779",
+   "claim": "The head of the household as the alphabetical directory prints them: Ryder John H., sa'esman, E. L. Brand, r. 49 Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_049_1",
-   "name": "John Webber",
+   "name": "John H. Ryder",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 930: printed 'Webber John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 779: printed 'Ryder John H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 930)",
+     "value": "As Edwards' 1871 directory prints it (p. 779)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "12 Polk",
+     "value": "49 Harrison",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 240 Maxwell",
-     "grade": "reconstructed"
+     "value": "E. L. Brand, 28 Washington",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 930",
-     "claim": "Webber John, land agent, r. 12 Polk"
+     "locator": "p. 779",
+     "claim": "Ryder John H., sa'esman, E. L. Brand, r. 49 Harrison"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Webber living at 12 Polk (p. 930). He was born about 1821 in Ohio and came to Chicago about 1862. On a working day he leaves home in the morning for work at an office at 240 Maxwell. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John H. Ryder living at 49 Harrison (p. 779). He was born about 1821 in Ohio and came to Chicago about 1862. On a working day he leaves home in the morning for work at E. L. Brand, 28 Washington (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_049_2",
-   "name": "Ellen Webber",
+   "name": "Ellen Ryder",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,7 +207,7 @@
   },
   {
    "id": "hh_1871_south_wabash_049_3",
-   "name": "James Webber",
+   "name": "James Ryder",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_south_wabash_049_4",
-   "name": "Harriet Webber",
+   "name": "Harriet Ryder",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_south_wabash_049_5",
-   "name": "Joseph Webber",
+   "name": "Joseph Ryder",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

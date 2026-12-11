@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_16_005",
  "scene": "1871",
- "name": "The Conway household at 203 26th",
+ "name": "The White household at 1051 State",
  "head": "hh_1871_city_16_005_1",
  "division": "city_16",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0787_016_n_08",
+   "place_or_structure_id": "context1871_core_0768_001_n_03",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Stephen Conway at 203 26th (p. 221); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry White at 1051 State (p. 944); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 221",
-   "claim": "The head of the household as the alphabetical directory prints them: Conway Stephen, machinist, r. 203 26th. The rest of the household is reconstructed."
+   "locator": "p. 944",
+   "claim": "The head of the household as the alphabetical directory prints them: White Henry, builder, r. 1051 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_16_005_1",
-   "name": "Stephen Conway",
+   "name": "Henry White",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "machinist",
+    "value": "builder",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 221."
+    "note": "As Edwards' 1871 directory prints the calling, p. 944."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 221: printed 'Conway Stephen', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 944: printed 'White Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 221)",
+     "value": "As Edwards' 1871 directory prints it (p. 944)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "203 26th",
+     "value": "1051 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Machinist",
+     "value": "Builder",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 925 S. Halsted",
+     "value": "A frame building going up in the city's outer streets",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 221",
-     "claim": "Conway Stephen, machinist, r. 203 26th"
+     "locator": "p. 944",
+     "claim": "White Henry, builder, r. 1051 State"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Stephen Conway, machinist, living at 203 26th (p. 221). He was born about 1844 in Pennsylvania. He works as a machinist, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at works at 925 S. Halsted. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Henry White, builder, living at 1051 State (p. 944). He was born about 1844 in Pennsylvania. He works as a builder, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a frame building going up in the city's outer streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_005_2",
-   "name": "Jane Conway",
+   "name": "Jane White",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in Pennsylvania. She keeps house for her husband Stephen and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1851 in Pennsylvania. She keeps house for her husband Henry and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_005_3",
-   "name": "Julia Conway",
+   "name": "Julia White",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

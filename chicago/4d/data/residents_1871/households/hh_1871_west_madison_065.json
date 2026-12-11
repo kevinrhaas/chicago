@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_065",
  "scene": "1871",
- "name": "The Barrett household at 107 S. Clinton",
+ "name": "The Holden household at 286 W. Adams",
  "head": "hh_1871_west_madison_065_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0177_001_n_04",
+   "place_or_structure_id": "context1871_core_0651_022_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Maurice E. Barrett at 107 S. Clinton (p. 100); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Isaac H. Holden at 286 W. Adams (p. 439); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 100",
-   "claim": "The head of the household as the alphabetical directory prints them: Barrett Maurice E., expressman, r. 107 S. Clinton. The rest of the household is reconstructed."
+   "locator": "p. 439",
+   "claim": "The head of the household as the alphabetical directory prints them: Holden Isaac H., (Holden & Pendleton), r. 286 W. Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_065_1",
-   "name": "Maurice E. Barrett",
+   "name": "Isaac H. Holden",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 47,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "expressman",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 100."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 100: printed 'Barrett Maurice E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 439: printed 'Holden Isaac H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 100)",
+     "value": "As Edwards' 1871 directory prints it (p. 439)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "107 S. Clinton",
+     "value": "286 W. Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Expressman",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on South Water Street, where its dray stands",
+     "value": "An office at 39 W. Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 100",
-     "claim": "Barrett Maurice E., expressman, r. 107 S. Clinton"
+     "locator": "p. 439",
+     "claim": "Holden Isaac H., (Holden & Pendleton), r. 286 W. Adams"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Maurice E. Barrett, expressman, living at 107 S. Clinton (p. 100). He was born about 1824 in Canada West and came to Chicago about 1857. He works as a expressman, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is St. James's."
+     "Edwards' 1871 directory prints Isaac H. Holden living at 286 W. Adams (p. 439). He was born about 1824 in Canada West and came to Chicago about 1857. On a working day he leaves home in the morning for work at an office at 39 W. Lake. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_065_2",
-   "name": "Christina Barrett",
+   "name": "Christina Holden",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +201,86 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Canada West and came to Chicago about 1857. She keeps house for her husband Maurice and their family on the West Side near Halsted and Madison streets. The family's church is St. James's."
+     "She was born about 1827 in Canada West and came to Chicago about 1857. She keeps house for her husband Isaac and their family on the West Side near Halsted and Madison streets. The family's church is St. James's."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_west_madison_065_9",
+   "name": "Johanna Zimmermann",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "19-19",
+    "low": 19,
+    "high": 19,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 19",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Hesse-Darmstadt",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1852 in Hesse-Darmstadt. She is the hired girl of the Holden household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

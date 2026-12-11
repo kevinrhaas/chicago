@@ -2886,6 +2886,198 @@
         "lowpass_far_m": 350,
         "note": "A roof falling in sends the fire up through it; the whoosh is played as the roof goes (L-1871-collapse-3891)."
       }
+    },
+    {
+      "id": "engine-chuff-1871",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Single steam train chuff",
+      "creator": "birdOfTheNorth",
+      "source_url": "https://freesound.org/people/birdOfTheNorth/sounds/623817/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-10",
+      "original": "assets/audio/originals/intake/623817_12923717-hq.mp3",
+      "evidence": "assets/audio/evidence/engine-chuff-1871.json",
+      "source_duration_s": 0.731,
+      "excerpt_start_s": 0.0,
+      "excerpt_duration_s": 0.73,
+      "fade_out_s": 0.25,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-engine-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "One exhaust beat of a steam locomotive: a short blast of steam up the stack (a recording of a preserved engine; which engine is not given). T-4121: each beat of an 1871 engine, four to a turn of its drivers, as its smoke is thrown up.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "engine-chuff",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 30,
+        "max_distance_m": 700,
+        "lowpass_hz": [
+          12000,
+          700
+        ],
+        "lowpass_far_m": 450,
+        "note": "Struck at each exhaust beat the engine draws (trains-1871.js, four to a driver turn), louder as the engine works hard, quieter as it runs easy; levels and reach are reconstructed listening choices (L-1871-engine-sound-4121)."
+      }
+    },
+    {
+      "id": "engine-whistle-1871",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Steam whistle",
+      "creator": "Bidone",
+      "source_url": "https://freesound.org/people/Bidone/sounds/71778/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-10",
+      "original": "assets/audio/originals/intake/71778_706955-hq.mp3",
+      "evidence": "assets/audio/evidence/engine-whistle-1871.json",
+      "source_duration_s": 3.239,
+      "excerpt_start_s": 0.0,
+      "excerpt_duration_s": 3.2,
+      "fade_out_s": 0.6,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-engine-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A steam whistle blown once, held about three seconds (what whistle is not given). T-4121: an 1871 engine whistling as it starts away.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "engine-whistle",
+        "scene": "1871",
+        "gain": 0.32,
+        "half_m": 90,
+        "max_distance_m": 1800,
+        "lowpass_hz": [
+          12000,
+          1200
+        ],
+        "lowpass_far_m": 1000,
+        "note": "Engines carried a steam whistle, as No. 119 and Jupiter did; one long blast when an engine starts away from a stand is reconstructed (L-1871-engine-sound-4121)."
+      }
+    },
+    {
+      "id": "engine-cock-1871",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Steam hiss, short burst",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/438640/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-10",
+      "original": "assets/audio/originals/intake/438640_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/engine-cock-1871.json",
+      "source_duration_s": 41.544,
+      "excerpt_start_s": 0.3,
+      "excerpt_duration_s": 0.95,
+      "fade_out_s": 0.3,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-engine-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A short burst of steam escaping (a sound-effects library recording). T-4121: the cylinder cocks blowing out to each side at each beat while an engine starts away.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "engine-cock",
+        "scene": "1871",
+        "gain": 0.2,
+        "half_m": 15,
+        "max_distance_m": 200,
+        "lowpass_hz": [
+          12000,
+          1500
+        ],
+        "lowpass_far_m": 150,
+        "note": "Drawn only while the engine is under about 3 m/s, as its jets of steam are; levels are reconstructed (L-1871-engine-sound-4121)."
+      }
+    },
+    {
+      "id": "engine-valve-1871",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Steam safety valve blowing",
+      "creator": "Engineer_815",
+      "source_url": "https://freesound.org/people/Engineer_815/sounds/493558/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-10",
+      "original": "assets/audio/originals/intake/493558_10345385-hq.mp3",
+      "evidence": "assets/audio/evidence/engine-valve-1871.json",
+      "source_duration_s": 7.056,
+      "excerpt_start_s": 1.5,
+      "excerpt_duration_s": 3.8,
+      "loop_seam_s": 0.6,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-engine-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A steam safety valve lifting and blowing off (what boiler is not given). T-4121: an 1871 engine standing at a platform or yard with steam up, its safety valves on the dome lifting now and then.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "engine-valve",
+        "scene": "1871",
+        "gain": 0.16,
+        "half_m": 20,
+        "max_distance_m": 300,
+        "lowpass_hz": [
+          12000,
+          1200
+        ],
+        "lowpass_far_m": 200,
+        "note": "Heard only while the valves lift as drawn (a standing engine, a quarter of each two minutes); a loop from the nearest such engine; reconstructed (L-1871-engine-sound-4121)."
+      }
     }
   ]
 }

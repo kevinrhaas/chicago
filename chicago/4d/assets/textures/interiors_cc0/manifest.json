@@ -1,0 +1,1207 @@
+{
+  "library": "interiors_cc0",
+  "ticket": "T-4063",
+  "library_sha256": "e27f9325d943bc86bb94cae4940d66d023b9e8eb3c926ce583a57014ddd5859c",
+  "layers": [
+    "pine_boards",
+    "lime_plaster",
+    "wallpaper_ground",
+    "grained_wood",
+    "brick",
+    "cast_iron",
+    "glass",
+    "linen"
+  ],
+  "dressing_layers": [
+    "cotton_muslin",
+    "wool_ingrain",
+    "wool_blanket",
+    "wool_broadcloth",
+    "cotton_rag",
+    "coir",
+    "rush",
+    "painted_canvas",
+    "hemp_sacking",
+    "paper_print",
+    "brass",
+    "earthenware",
+    "porcelain",
+    "leather",
+    "tinplate",
+    "willow",
+    "straw",
+    "slate",
+    "mirror_glass",
+    "bottle_glass",
+    "foliage"
+  ],
+  "classes": {
+    "textile": "linen"
+  },
+  "trim_sheet": [
+    {
+      "material": "pine_boards",
+      "use": "floor-board runs and plain skirtings",
+      "v": [
+        0.75,
+        1.0
+      ],
+      "placeholder": false,
+      "strip_m": [
+        2.0,
+        0.5
+      ]
+    },
+    {
+      "material": "grained_wood",
+      "use": "door and window casings, dado and stair rails",
+      "v": [
+        0.5625,
+        0.75
+      ],
+      "placeholder": false,
+      "strip_m": [
+        2.0,
+        0.375
+      ]
+    },
+    {
+      "material": "lime_plaster",
+      "use": "cornices, friezes and reveals",
+      "v": [
+        0.375,
+        0.5625
+      ],
+      "placeholder": false,
+      "strip_m": [
+        2.0,
+        0.375
+      ]
+    },
+    {
+      "material": "wallpaper_ground",
+      "use": "wallpaper borders and friezes",
+      "v": [
+        0.25,
+        0.375
+      ],
+      "placeholder": false,
+      "strip_m": [
+        3.0,
+        0.375
+      ]
+    },
+    {
+      "material": "brick",
+      "use": "hearths, arches and soldier courses",
+      "v": [
+        0.125,
+        0.25
+      ],
+      "placeholder": false,
+      "strip_m": [
+        1.4,
+        0.175
+      ]
+    },
+    {
+      "material": "cast_iron",
+      "use": "balusters, rails and column fillets",
+      "v": [
+        0.0625,
+        0.125
+      ],
+      "placeholder": false,
+      "strip_m": [
+        1.0,
+        0.0625
+      ]
+    },
+    {
+      "material": "glass",
+      "use": "sash panes and fanlights",
+      "v": [
+        0.0,
+        0.0625
+      ],
+      "placeholder": false,
+      "strip_m": [
+        0.6,
+        0.0375
+      ]
+    }
+  ],
+  "files": {
+    "interiors_basecolor_array.ktx2": {
+      "px": 1024,
+      "layers": 8,
+      "bytes": 1040004,
+      "sha256": "c1dbfd5a6b474b0846699d9a7cd1f6d2c5aea70a7232c7b49ff759c6a7165f52"
+    },
+    "interiors_normal_array.ktx2": {
+      "px": 512,
+      "layers": 8,
+      "bytes": 1296643,
+      "sha256": "8dd1a9df75e89a273aea60535bbdd25b93dbaf853e33db88ec001369faf84e9a"
+    },
+    "interiors_roughness_array.ktx2": {
+      "px": 512,
+      "layers": 8,
+      "bytes": 245329,
+      "sha256": "8417135c8f1375a063ea90cfff3c75043f2464186e63e113c8cf40ccce886177"
+    },
+    "interiors_dressing_basecolor_array.ktx2": {
+      "px": 512,
+      "layers": 21,
+      "bytes": 690558,
+      "sha256": "06ce0b430ed4ca5cd916e6996c750e4c0e267ba68216d84b9688c61b9f29a0f1"
+    },
+    "interiors_dressing_normal_array.ktx2": {
+      "px": 256,
+      "layers": 21,
+      "bytes": 671431,
+      "sha256": "58df27e6a4da087ec831eb3b226d518e187b309f8dacdd20b9e230f8703011a5"
+    },
+    "interiors_dressing_roughness_array.ktx2": {
+      "px": 256,
+      "layers": 21,
+      "bytes": 219237,
+      "sha256": "bcf1a5deeaf633b63339defa751a692fae91e56cbefa9f644216bfadcd7ba178"
+    },
+    "interiors_trim_basecolor.ktx2": {
+      "px": 1024,
+      "layers": 1,
+      "bytes": 156580,
+      "sha256": "40cb571db54b12f8dbefa64e19bd39c928de37a30e92430af346c7d3b8a681ce"
+    },
+    "interiors_trim_normal.ktx2": {
+      "px": 512,
+      "layers": 1,
+      "bytes": 169149,
+      "sha256": "979c1bc179b8bdde51a93de2494434aa172709af5d731b3a83fe8a75999d509d"
+    },
+    "interiors_trim_roughness.ktx2": {
+      "px": 512,
+      "layers": 1,
+      "bytes": 42762,
+      "sha256": "4a370db06a1ea405848af5c36f06fdf705986186459a350b551e7ba24934f76d"
+    }
+  },
+  "materials": {
+    "pine_boards": {
+      "status": "live",
+      "group": "room",
+      "class": "dielectric",
+      "albedo_range": [
+        0.18,
+        0.45
+      ],
+      "verified": false,
+      "source": "https://polyhaven.com/a/wood_floor_worn",
+      "tile_m": [
+        2.0,
+        2.0
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.400911,
+          0.200103,
+          0.089599
+        ],
+        "mean_linear_luma": 0.234817,
+        "p0_5_linear_luma": 0.103927,
+        "p99_5_linear_luma": 0.354415
+      },
+      "masters_sha256": {
+        "basecolor": "b5efb0da46a6182d4f04474f693c665796f4e994cad22d8f39832483adf9ba0d",
+        "normal_gl": "d61b4938e896360f3265c43c4f88f04e4947832f66fc2abf64951f1c278c26a6",
+        "roughness": "192551b6e2aa9db2d5d2edabf15c0756806778413003e227243987bd3bc83b2b"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/pine_boards/pine_boards_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/pine_boards/pine_boards_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/pine_boards/pine_boards_roughness.jpg"
+      }
+    },
+    "lime_plaster": {
+      "status": "live",
+      "group": "room",
+      "class": "dielectric",
+      "albedo_range": [
+        0.5,
+        0.82
+      ],
+      "verified": false,
+      "source": "https://polyhaven.com/a/white_stucco",
+      "tile_m": [
+        2.0,
+        2.0
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.683699,
+          0.650734,
+          0.630099
+        ],
+        "mean_linear_luma": 0.656252,
+        "p0_5_linear_luma": 0.563841,
+        "p99_5_linear_luma": 0.714682
+      },
+      "masters_sha256": {
+        "basecolor": "c880be011338f67940165605377dde15c0e8b7a525f5d22418e38e8b33cd4b46",
+        "normal_gl": "ae0843b69de03b8378654704e2d62b9b52d6bbbcd86a96d57a6cf5405fead3a6",
+        "roughness": "d49536f415ed26b70c11741140cfa82433a47733b3c9db564bd060dc62620ade"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/lime_plaster/lime_plaster_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/lime_plaster/lime_plaster_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/lime_plaster/lime_plaster_roughness.jpg"
+      }
+    },
+    "wallpaper_ground": {
+      "status": "live",
+      "group": "room",
+      "class": "dielectric",
+      "albedo_range": [
+        0.1,
+        0.75
+      ],
+      "verified": false,
+      "source": "https://polyhaven.com/a/beige_wall_001",
+      "tile_m": [
+        3.0,
+        3.0
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.340437,
+          0.262246,
+          0.187855
+        ],
+        "mean_linear_luma": 0.273499,
+        "p0_5_linear_luma": 0.264535,
+        "p99_5_linear_luma": 0.282247
+      },
+      "masters_sha256": {
+        "basecolor": "b8a1a8f3a5170112fba6c5e05f4de00fd95a0ac87bf88c424f8b68cdac5b963f",
+        "normal_gl": "fa35e96d5dbda196831ea20883313becea72e8097c56f96efe059ef5971372d7",
+        "roughness": "d87f0d93ed3b4fbe76765e6b0271b6639c1a3e4fc7a370c24356183c9c44fcdf"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_roughness.jpg"
+      }
+    },
+    "grained_wood": {
+      "status": "live",
+      "group": "room",
+      "class": "dielectric",
+      "albedo_range": [
+        0.03,
+        0.3
+      ],
+      "verified": false,
+      "source": "https://polyhaven.com/a/dark_wood",
+      "tile_m": [
+        2.0,
+        2.0
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.135759,
+          0.029074,
+          0.010747
+        ],
+        "mean_linear_luma": 0.050432,
+        "p0_5_linear_luma": 0.019064,
+        "p99_5_linear_luma": 0.093728
+      },
+      "masters_sha256": {
+        "basecolor": "ac62be3383a656fea5acaee37f145f0b9a0b5d95a9893d7bf86d988197c8a84b",
+        "normal_gl": "464fba28b0690cefb921f3727b45277d1e6d22792029ca1e83c690fdef18ba13",
+        "roughness": "a17080d3102fb19c07ee776aa40b933f2f0ff2bc8efe1b509c271fe066cc69e2"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/grained_wood/grained_wood_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/grained_wood/grained_wood_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/grained_wood/grained_wood_roughness.jpg"
+      }
+    },
+    "brick": {
+      "status": "live",
+      "group": "room",
+      "class": "dielectric",
+      "albedo_range": [
+        0.08,
+        0.4
+      ],
+      "verified": true,
+      "source": "https://polyhaven.com/a/red_brick",
+      "tile_m": [
+        1.4,
+        1.4
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.256883,
+          0.141553,
+          0.094537
+        ],
+        "mean_linear_luma": 0.162678,
+        "p0_5_linear_luma": 0.098459,
+        "p99_5_linear_luma": 0.306589
+      },
+      "masters_sha256": {
+        "basecolor": "2b0e7a1e121a2738b5b118434e4af04ab74fdfa3f96ed97596a9ee0feabd2b3b",
+        "normal_gl": "ad681e9bb5566fc2cbbe1bffb0eaf8c227f32e7dbc87633515d652da423e88ae",
+        "roughness": "5d755ddc0dd555a5b1d022c081f9fd91116e05bd400a81fb34f8f0511e943e31"
+      },
+      "maps": {
+        "basecolor": "textures/photo_1871_cc0/brick_common/brick_common_basecolor.jpg",
+        "normal_gl": "textures/photo_1871_cc0/brick_common/brick_common_normal_gl.jpg",
+        "roughness": "textures/photo_1871_cc0/brick_common/brick_common_roughness.jpg"
+      }
+    },
+    "cast_iron": {
+      "status": "live",
+      "group": "room",
+      "class": "dielectric",
+      "albedo_range": [
+        0.45,
+        0.8
+      ],
+      "verified": false,
+      "source": "https://ambientcg.com/view?id=PaintedMetal012",
+      "tile_m": [
+        1.0,
+        1.0
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.665373,
+          0.665064,
+          0.664322
+        ],
+        "mean_linear_luma": 0.665076,
+        "p0_5_linear_luma": 0.321526,
+        "p99_5_linear_luma": 0.760525
+      },
+      "masters_sha256": {
+        "basecolor": "2ce7a9727e84b53516c88c635917030b8833d00ba93de398263e7dc471cdbd48",
+        "normal_gl": "c3cd1ce4d3abde628662846a64c400407abbec01c0f211b665ca5fa9481b061e",
+        "roughness": "6a199a42db2bd0a19250fde9ad9c7c268ef25e7645aa08b56c558a6c43476e1e"
+      },
+      "maps": {
+        "basecolor": "textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_basecolor.jpg",
+        "normal_gl": "textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_normal_gl.jpg",
+        "roughness": "textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_roughness.jpg"
+      }
+    },
+    "glass": {
+      "status": "live",
+      "group": "room",
+      "class": "transmissive",
+      "albedo_range": [
+        0.55,
+        0.87
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py glass (seed 4115000)",
+      "tile_m": [
+        0.6,
+        0.6
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.735264,
+          0.82002,
+          0.770484
+        ],
+        "mean_linear_luma": 0.798425,
+        "p0_5_linear_luma": 0.769276,
+        "p99_5_linear_luma": 0.831931
+      },
+      "masters_sha256": {
+        "basecolor": "e4ebef772ed49606379ad93d7a92cb858bbccfb0acdc96b4913950a7742799be",
+        "normal_gl": "06f0fc60158ffa07fe48b75853e96802bd52b633dbcc22553756fc360583a8f6",
+        "roughness": "671e2ef5f8e22e4ac604c707f326ff9cb448a80e46b87807924217900c890192"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/glass/glass_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/glass/glass_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/glass/glass_roughness.jpg"
+      }
+    },
+    "linen": {
+      "status": "live",
+      "group": "room",
+      "class": "dielectric",
+      "albedo_range": [
+        0.35,
+        0.7
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py linen (seed 4115001)",
+      "tile_m": [
+        0.25,
+        0.25
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.557625,
+          0.472902,
+          0.332225
+        ],
+        "mean_linear_luma": 0.480757,
+        "p0_5_linear_luma": 0.425585,
+        "p99_5_linear_luma": 0.535377
+      },
+      "masters_sha256": {
+        "basecolor": "779098d143bd3a231406d52c8cf876dabd08870f05cce6f0fa438c10313444e1",
+        "normal_gl": "ce1254cd7b85353f5d1351304cb602c8dd4d57800d67a1943ca074277d852fb6",
+        "roughness": "64dfe9ef10c5b05cb7767b6829c3f9c6d33f1069319813a668c07dacb36740a8"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/linen/linen_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/linen/linen_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/linen/linen_roughness.jpg"
+      }
+    },
+    "cotton_muslin": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.45,
+        0.82
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py cotton_muslin (seed 4115002)",
+      "tile_m": [
+        0.25,
+        0.25
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.724189,
+          0.702218,
+          0.638659
+        ],
+        "mean_linear_luma": 0.7023,
+        "p0_5_linear_luma": 0.651489,
+        "p99_5_linear_luma": 0.753023
+      },
+      "masters_sha256": {
+        "basecolor": "0a1d9efaa51096bc04e2811a53839f79dab71aa57b75dcd1523073ca1944a2d9",
+        "normal_gl": "96b2f0a647efde42efe84a20db68355ce1ed151b22b5d772f4b2d2ee5e088104",
+        "roughness": "b9e5085c072c655e1b8cdfecc74223ae913feff5041d630c7188ffa7db069a7a"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_roughness.jpg"
+      }
+    },
+    "wool_ingrain": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.04,
+        0.3
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py wool_ingrain (seed 4115003)",
+      "tile_m": [
+        0.9,
+        0.9
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.178855,
+          0.05935,
+          0.037955
+        ],
+        "mean_linear_luma": 0.083212,
+        "p0_5_linear_luma": 0.06059,
+        "p99_5_linear_luma": 0.2764
+      },
+      "masters_sha256": {
+        "basecolor": "51625c4e4a493e10a6b5a1f78b6562bfe25b6688b7f13e714db8621ac37f0cf5",
+        "normal_gl": "c3df2d5dcf049c0c239a9a737bca6b42b57383c799e71d597a06e6bf5ff14f11",
+        "roughness": "c4b1441ee96219a03246173e769b2f92a02f84db54f08a8e8ac89bde79ca687d"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_roughness.jpg"
+      }
+    },
+    "wool_blanket": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.05,
+        0.35
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py wool_blanket (seed 4115004)",
+      "tile_m": [
+        0.6,
+        0.6
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.203101,
+          0.15959,
+          0.121403
+        ],
+        "mean_linear_luma": 0.166083,
+        "p0_5_linear_luma": 0.131063,
+        "p99_5_linear_luma": 0.202574
+      },
+      "masters_sha256": {
+        "basecolor": "eefb0d2168b5664b559141ae81f7e5f71c6c47acdab017cdf2e8df768a27c724",
+        "normal_gl": "4a876213e9eae1dc034c2bc921eaabaf64d3655e2cadfc3dc339a12c2aacc569",
+        "roughness": "10b5fa91ea828ba6cbadbecf196f0ed98310ed992476964e54ecd46136c6c001"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/wool_blanket/wool_blanket_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/wool_blanket/wool_blanket_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/wool_blanket/wool_blanket_roughness.jpg"
+      }
+    },
+    "wool_broadcloth": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.02,
+        0.1
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py wool_broadcloth (seed 4115005)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.033902,
+          0.035976,
+          0.053313
+        ],
+        "mean_linear_luma": 0.036787,
+        "p0_5_linear_luma": 0.02795,
+        "p99_5_linear_luma": 0.045991
+      },
+      "masters_sha256": {
+        "basecolor": "66d5837228d47cbaa5a36b65bd459b39dec85250e668849aa15561e6cdf01500",
+        "normal_gl": "a0e82bb53c840d740784b83846e01e6e09bd232c093f757a07cca92f620cf844",
+        "roughness": "bab7b78e5b9e4bc0782bfb6657ff2af2ac75f955372e20d4f62d3c4bb479ad4f"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_roughness.jpg"
+      }
+    },
+    "cotton_rag": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.06,
+        0.35
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py cotton_rag (seed 4115006)",
+      "tile_m": [
+        0.6,
+        0.6
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.250624,
+          0.190644,
+          0.177297
+        ],
+        "mean_linear_luma": 0.202432,
+        "p0_5_linear_luma": 0.090637,
+        "p99_5_linear_luma": 0.461239
+      },
+      "masters_sha256": {
+        "basecolor": "617c01b0ee977e3535e3a74e12decc1b356762eb972b079374f4a0e1202ea477",
+        "normal_gl": "f2aaa3bc082614c0cbd6aa73ce48a8832e4457df4106b00bd3f7e8afc922bbc7",
+        "roughness": "23e927530dfec1ec6aef1c10f24ef754701dda46f906a64a5984b008cb598d46"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/cotton_rag/cotton_rag_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/cotton_rag/cotton_rag_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/cotton_rag/cotton_rag_roughness.jpg"
+      }
+    },
+    "coir": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.06,
+        0.25
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py coir (seed 4115007)",
+      "tile_m": [
+        0.4,
+        0.4
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.210224,
+          0.119846,
+          0.055973
+        ],
+        "mean_linear_luma": 0.134449,
+        "p0_5_linear_luma": 0.063572,
+        "p99_5_linear_luma": 0.210883
+      },
+      "masters_sha256": {
+        "basecolor": "1e7c28cc538127bc629d9aa92346b1bf4fb4f6f183d26c84131e6c01b78e950f",
+        "normal_gl": "04bbc03861cda670705548f52ec9ec474fc55923ff1bdb66989103c52e3976ce",
+        "roughness": "56873b148cf5d09e22d256123d603e456f52122fbb6d3abb4924a20565450c22"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/coir/coir_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/coir/coir_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/coir/coir_roughness.jpg"
+      }
+    },
+    "rush": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.12,
+        0.42
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py rush (seed 4115008)",
+      "tile_m": [
+        0.6,
+        0.6
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.334575,
+          0.305109,
+          0.152401
+        ],
+        "mean_linear_luma": 0.300348,
+        "p0_5_linear_luma": 0.191654,
+        "p99_5_linear_luma": 0.411227
+      },
+      "masters_sha256": {
+        "basecolor": "4a22fecf472183bcd1c0154288ce3a879e4c4ebdcce256cfb7f2416a1af34dd2",
+        "normal_gl": "5dc436c582d83b153a3e53fb02d9799214afa2a9aadf7bc4700842099b53e933",
+        "roughness": "5a7dfa45cd49d328b6ae2d46db1f4e6acac5c233cdd84b3157eb0a421ebfdbb6"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/rush/rush_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/rush/rush_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/rush/rush_roughness.jpg"
+      }
+    },
+    "painted_canvas": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.06,
+        0.4
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py painted_canvas (seed 4115009)",
+      "tile_m": [
+        0.6,
+        0.6
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.261627,
+          0.179132,
+          0.074651
+        ],
+        "mean_linear_luma": 0.189127,
+        "p0_5_linear_luma": 0.057361,
+        "p99_5_linear_luma": 0.336401
+      },
+      "masters_sha256": {
+        "basecolor": "13b535a5f34550a899a1dc97612e73c285917e60000fa88c2f4969d52a637050",
+        "normal_gl": "9d013fefec6ea02e591b76c959b061d205a3cfd5b39155ebbe0cf38e35c2dd16",
+        "roughness": "8ca4e1f86211adcc9be8764640e50e902c32b9bdb7be667be9c6453d00c0db9a"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/painted_canvas/painted_canvas_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/painted_canvas/painted_canvas_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/painted_canvas/painted_canvas_roughness.jpg"
+      }
+    },
+    "hemp_sacking": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.1,
+        0.4
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py hemp_sacking (seed 4115010)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.362437,
+          0.260082,
+          0.141645
+        ],
+        "mean_linear_luma": 0.273292,
+        "p0_5_linear_luma": 0.182893,
+        "p99_5_linear_luma": 0.353182
+      },
+      "masters_sha256": {
+        "basecolor": "2a0563fa5e3654218e36a61bcc7cd09c2daacf176e806f1f10933ea97ce8486c",
+        "normal_gl": "eb169b2d12fdd2bc96d334061512e66d6c17127fdc81623404e2b19eed6d7264",
+        "roughness": "08c62830b4084552a48671c22939e24a9ebcf73f581f586c79ad14a713f8be9c"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_roughness.jpg"
+      }
+    },
+    "paper_print": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.3,
+        0.75
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py paper_print (seed 4115011)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.476713,
+          0.437437,
+          0.345626
+        ],
+        "mean_linear_luma": 0.439158,
+        "p0_5_linear_luma": 0.021644,
+        "p99_5_linear_luma": 0.666724
+      },
+      "masters_sha256": {
+        "basecolor": "5fe4717428c955feaf649459ee014eb276d534af96672c98d9e66d7d2951f04b",
+        "normal_gl": "4e370b7578f416522cecfe7ea4bdb365a3ab95b18e6464d16fb1f62a4ac1358a",
+        "roughness": "3a0586fe656f9a6adb528165148fbc9f4e301d279022f7d96ec1c2cfe5cdf387"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/paper_print/paper_print_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/paper_print/paper_print_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/paper_print/paper_print_roughness.jpg"
+      }
+    },
+    "brass": {
+      "status": "live",
+      "group": "dressing",
+      "class": "metal",
+      "albedo_range": [
+        0.4,
+        0.85
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py brass (seed 4115012)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.732995,
+          0.567125,
+          0.275404
+        ],
+        "mean_linear_luma": 0.581327,
+        "p0_5_linear_luma": 0.423795,
+        "p99_5_linear_luma": 0.667545
+      },
+      "masters_sha256": {
+        "basecolor": "29c6d4c54d654afa190435697d50b48c864aee0efff27661f2582db7efd23a06",
+        "normal_gl": "3fa6430542e4a2deeab09d7061ca6308222492520a397a72ab8bd2e6bfbc6659",
+        "roughness": "b3d0741751ed6fe93d86ecbf075ca0a50f52c5e41405cb7dbf2958a7563cdbc4"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/brass/brass_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/brass/brass_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/brass/brass_roughness.jpg"
+      }
+    },
+    "earthenware": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.25,
+        0.7
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py earthenware (seed 4115013)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.620146,
+          0.487126,
+          0.287758
+        ],
+        "mean_linear_luma": 0.501012,
+        "p0_5_linear_luma": 0.404847,
+        "p99_5_linear_luma": 0.56115
+      },
+      "masters_sha256": {
+        "basecolor": "f3d9a1c20d60b739af31873266fb66ca1e61b96606b875c8575d82d25997c2d2",
+        "normal_gl": "b324a715ada0fff3fed965ea7ab0ef4314e011c39e8f944f259879065271355d",
+        "roughness": "891dd2a9332b7f46d6c92cbe7374fc40304419a6a1c073e247ad583eed6833dc"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/earthenware/earthenware_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/earthenware/earthenware_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/earthenware/earthenware_roughness.jpg"
+      }
+    },
+    "porcelain": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.6,
+        0.86
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py porcelain (seed 4115014)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.770035,
+          0.785443,
+          0.777716
+        ],
+        "mean_linear_luma": 0.781609,
+        "p0_5_linear_luma": 0.741686,
+        "p99_5_linear_luma": 0.818846
+      },
+      "masters_sha256": {
+        "basecolor": "9a2300b945c8a0ff9804e3e81757756b248c160e9a6d6867360e69ab03651b82",
+        "normal_gl": "d67c652510f38b19cd2f24973e458bf15bf7afe51729468726f0c3f6d5e98b2c",
+        "roughness": "fe6df9abc3ea810f5f1f2650225f23136256782383d4aecb47b9a4182e9ac1eb"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/porcelain/porcelain_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/porcelain/porcelain_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/porcelain/porcelain_roughness.jpg"
+      }
+    },
+    "leather": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.03,
+        0.2
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py leather (seed 4115015)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.120003,
+          0.061844,
+          0.031816
+        ],
+        "mean_linear_luma": 0.072041,
+        "p0_5_linear_luma": 0.041294,
+        "p99_5_linear_luma": 0.097848
+      },
+      "masters_sha256": {
+        "basecolor": "9b5ce4ee3fd9e14d5a03b7d30d255faf8cf0cbdb3b80b9bb01bd9ab5ec476af7",
+        "normal_gl": "dd85615ab8bb1c672df50367388f730d68299ac649286a9eab5d8151e492e361",
+        "roughness": "e36ddbe1824d160f57d5964b03104e08ebf253b4fa4de02516835dbf36bf930d"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/leather/leather_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/leather/leather_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/leather/leather_roughness.jpg"
+      }
+    },
+    "tinplate": {
+      "status": "live",
+      "group": "dressing",
+      "class": "metal",
+      "albedo_range": [
+        0.4,
+        0.8
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py tinplate (seed 4115016)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.616102,
+          0.622847,
+          0.589546
+        ],
+        "mean_linear_luma": 0.619009,
+        "p0_5_linear_luma": 0.542173,
+        "p99_5_linear_luma": 0.668427
+      },
+      "masters_sha256": {
+        "basecolor": "2abdf121b3eb6984d3aa8e392584f7b671b3f153f1af6743d51b4171b86d2aef",
+        "normal_gl": "31f1749e0a7104117136ef0909aca43652931aa3257814646d3a45c563e99d10",
+        "roughness": "5b07062ff5d4bd6b32a48351547259161a2a715f8efcd56d9f6d20decfee7505"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/tinplate/tinplate_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/tinplate/tinplate_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/tinplate/tinplate_roughness.jpg"
+      }
+    },
+    "willow": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.15,
+        0.45
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py willow (seed 4115017)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.39768,
+          0.288634,
+          0.148773
+        ],
+        "mean_linear_luma": 0.301719,
+        "p0_5_linear_luma": 0.215749,
+        "p99_5_linear_luma": 0.387998
+      },
+      "masters_sha256": {
+        "basecolor": "1a5e64b996cbe7b26536882934bf46267ea5be9161a95a0c9c60e8bcc2056354",
+        "normal_gl": "c5d6fcb6557115c7b595994c74c1ea587414ffd1275628d8e403e32b240ebad0",
+        "roughness": "49892d99feb9f9e7370d381d6d5df3cce8f534d6656c71728798d67cca741bc4"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/willow/willow_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/willow/willow_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/willow/willow_roughness.jpg"
+      }
+    },
+    "straw": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.2,
+        0.55
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py straw (seed 4115018)",
+      "tile_m": [
+        0.4,
+        0.4
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.499241,
+          0.400243,
+          0.172275
+        ],
+        "mean_linear_luma": 0.40483,
+        "p0_5_linear_luma": 0.175039,
+        "p99_5_linear_luma": 0.648244
+      },
+      "masters_sha256": {
+        "basecolor": "bdef5a02573d4e252eed89a9e9267a40790a5942044f48d6879e4f5b39eb7d04",
+        "normal_gl": "7491523bbd05fc9299e7087bc7ead8ea5ce04c1422b7b0d3b7166c40c7d12d85",
+        "roughness": "048ff01da488dae9db16b492066388f8d53b7ec1169b127b16973cbbb89e3fd3"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/straw/straw_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/straw/straw_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/straw/straw_roughness.jpg"
+      }
+    },
+    "slate": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.02,
+        0.1
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py slate (seed 4115019)",
+      "tile_m": [
+        0.3,
+        0.3
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.048928,
+          0.050476,
+          0.056949
+        ],
+        "mean_linear_luma": 0.050614,
+        "p0_5_linear_luma": 0.045317,
+        "p99_5_linear_luma": 0.066786
+      },
+      "masters_sha256": {
+        "basecolor": "e782ac638c137581461dfe0338cf1602b1a1766b05873616091dd28cec693648",
+        "normal_gl": "797bb8b7ce59a82a3c20998b48cc880a5a16ac946c0b5defa18999fe3f79811a",
+        "roughness": "3df80f0d65c5688b5c88ed3a912d20d135928da5b5ea9a7fe0643bf7e353711a"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/slate/slate_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/slate/slate_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/slate/slate_roughness.jpg"
+      }
+    },
+    "mirror_glass": {
+      "status": "live",
+      "group": "dressing",
+      "class": "metal",
+      "albedo_range": [
+        0.7,
+        0.95
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py mirror_glass (seed 4115020)",
+      "tile_m": [
+        0.6,
+        0.6
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.893746,
+          0.893746,
+          0.877127
+        ],
+        "mean_linear_luma": 0.892546,
+        "p0_5_linear_luma": 0.71464,
+        "p99_5_linear_luma": 0.903453
+      },
+      "masters_sha256": {
+        "basecolor": "0f4dc2b3066fca45c455f5a67291737e22d269b7ed01f7adcbff6625f79efe40",
+        "normal_gl": "57004d7fee5808b2cc44ef0f8f6c7d0c0d9c2e8ae8c011f56fbf55c21df67c08",
+        "roughness": "4070b15a9ab6951a2bedf5d2d66d7dc9a3363350dd1cfd037f8135a8bbda11ae"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/mirror_glass/mirror_glass_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/mirror_glass/mirror_glass_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/mirror_glass/mirror_glass_roughness.jpg"
+      }
+    },
+    "bottle_glass": {
+      "status": "live",
+      "group": "dressing",
+      "class": "transmissive",
+      "albedo_range": [
+        0.05,
+        0.4
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py bottle_glass (seed 4115021)",
+      "tile_m": [
+        0.2,
+        0.2
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.1008,
+          0.21993,
+          0.080261
+        ],
+        "mean_linear_luma": 0.184519,
+        "p0_5_linear_luma": 0.147345,
+        "p99_5_linear_luma": 0.22351
+      },
+      "masters_sha256": {
+        "basecolor": "821fff5b5847c1f1db3bab444ec91c99e92a9f348adef81e8f732093fde1b505",
+        "normal_gl": "d3916b54fbba6da59d9cd1156520e1fd5fb440856e965cdb2ebbb9fe707b6eeb",
+        "roughness": "be8d0e24752d0f3d1eb93d718aed88fbc0735979ed4b19016d01e6d7c1aeadd8"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/bottle_glass/bottle_glass_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/bottle_glass/bottle_glass_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/bottle_glass/bottle_glass_roughness.jpg"
+      }
+    },
+    "foliage": {
+      "status": "live",
+      "group": "dressing",
+      "class": "dielectric",
+      "albedo_range": [
+        0.03,
+        0.2
+      ],
+      "verified": false,
+      "source": "tools/interior_procedural.py foliage (seed 4115022)",
+      "tile_m": [
+        0.4,
+        0.4
+      ],
+      "measured": {
+        "mean_linear_rgb": [
+          0.060632,
+          0.108416,
+          0.030186
+        ],
+        "mean_linear_luma": 0.092609,
+        "p0_5_linear_luma": 0.056719,
+        "p99_5_linear_luma": 0.127522
+      },
+      "masters_sha256": {
+        "basecolor": "d83bf9d203913efd436dddc75c208ed42a3b1a2bd48aedabc88ff711cecb0704",
+        "normal_gl": "6308628077f05db1e3a8498656298ae9fcf7080c079d5ffd885538e33dfc2bee",
+        "roughness": "f655a19b4043dec49de21aa5a4fcbc96addf9159cb043c006c2978c1e513ca5d"
+      },
+      "maps": {
+        "basecolor": "textures/interiors_cc0/masters/foliage/foliage_basecolor.jpg",
+        "normal_gl": "textures/interiors_cc0/masters/foliage/foliage_normal_gl.jpg",
+        "roughness": "textures/interiors_cc0/masters/foliage/foliage_roughness.jpg"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_078",
  "scene": "1871",
- "name": "The Healy household at 487 S. Union",
+ "name": "The Lynch household at 368 W. Taylor",
  "head": "hh_1871_dekoven_078_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0189_004_s_01",
+   "place_or_structure_id": "context1871_core_0668_035_n_22",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Healy at 487 S. Union (p. 414); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Lynch at 368 W. Taylor (p. 569); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 414",
-   "claim": "The head of the household as the alphabetical directory prints them: Healy Patrick, master blacksmith, F.Ft.W.A C.R.R, r. 487 S. Union. The rest of the household is reconstructed."
+   "locator": "p. 569",
+   "claim": "The head of the household as the alphabetical directory prints them: Lynch George, porter, r. 368 W. Taylor. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_078_1",
-   "name": "Patrick Healy",
+   "name": "George Lynch",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 43,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "porter",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 569."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 414: printed 'Healy Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 569: printed 'Lynch George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 414)",
+     "value": "As Edwards' 1871 directory prints it (p. 569)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "487 S. Union",
+     "value": "368 W. Taylor",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Porter",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 305 Archer rd.",
+     "value": "A commission house at 153 Monroe",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 414",
-     "claim": "Healy Patrick, master blacksmith, F.Ft.W.A C.R.R, r. 487 S. Union"
+     "locator": "p. 569",
+     "claim": "Lynch George, porter, r. 368 W. Taylor"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Healy living at 487 S. Union (p. 414). He was born about 1828 in County Mayo, Ireland and came to Chicago about 1851. On a working day he leaves home in the morning for work at works at 305 Archer rd.. The family's church is Holy Family."
+     "Edwards' 1871 directory prints George Lynch, porter, living at 368 W. Taylor (p. 569). He was born about 1828 in County Mayo, Ireland and came to Chicago about 1851. He works as a porter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house at 153 Monroe. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_078_2",
-   "name": "Ann Healy",
+   "name": "Ann Lynch",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in County Mayo, Ireland and came to Chicago about 1851. She keeps house for her husband Patrick and their family on the West Side near DeKoven Street. The family's church is Holy Family."
+     "She was born about 1829 in County Mayo, Ireland and came to Chicago about 1851. She keeps house for her husband George and their family on the West Side near DeKoven Street. The family's church is Holy Family."
     ]
    }
   }

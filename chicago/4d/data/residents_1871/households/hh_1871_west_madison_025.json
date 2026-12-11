@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_025",
  "scene": "1871",
- "name": "The Schwartz household at 151 S. Halsted",
+ "name": "The Wheeler household at 130 S. Morgan",
  "head": "hh_1871_west_madison_025_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0183_001_n_12",
+   "place_or_structure_id": "context1871_core_0611_003_s_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Schwartz at 151 S. Halsted (p. 804); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Isaac J. Wheeler at 130 S. Morgan (p. 942); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 804",
-   "claim": "The head of the household as the alphabetical directory prints them: Schwartz Charles, hamesemkr, 142 W. Lake, r. 151 S. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 942",
+   "claim": "The head of the household as the alphabetical directory prints them: Wheeler Isaac J., pass. agent Pacific R. R. of Mo. 66 Clark, r. 130 S. Morgan. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_025_1",
-   "name": "Charles Schwartz",
+   "name": "Isaac J. Wheeler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 804: printed 'Schwartz Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 942: printed 'Wheeler Isaac J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 804)",
+     "value": "As Edwards' 1871 directory prints it (p. 942)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "151 S. Halsted",
+     "value": "130 S. Morgan",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "142 W. Lake",
-     "grade": "reconstructed"
+     "value": "66 Clark",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 804",
-     "claim": "Schwartz Charles, hamesemkr, 142 W. Lake, r. 151 S. Halsted"
+     "locator": "p. 942",
+     "claim": "Wheeler Isaac J., pass. agent Pacific R. R. of Mo. 66 Clark, r. 130 S. Morgan"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Schwartz living at 151 S. Halsted (p. 804). He was born about 1835 in Bavaria and came to Chicago about 1857. On a working day he leaves home in the morning for work at 142 W. Lake (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Isaac J. Wheeler living at 130 S. Morgan (p. 942). He was born about 1835 in Bavaria and came to Chicago about 1857. On a working day he leaves home in the morning for work at 66 Clark (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_025_2",
-   "name": "Barbara Schwartz",
+   "name": "Barbara Wheeler",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1836 in Bavaria and came to Chicago about 1857. She keeps house for her husband Charles and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is St. Michael's."
+     "She was born about 1836 in Bavaria and came to Chicago about 1857. She keeps house for her husband Isaac and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_025_3",
-   "name": "Peter Schwartz",
+   "name": "Peter Wheeler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

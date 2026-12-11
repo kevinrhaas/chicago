@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_027",
  "scene": "1871",
- "name": "The Collins household at 2 W. Madison",
+ "name": "The Fitzgibbons household at 67 S. Canal",
  "head": "hh_1871_canal_street_027_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0229_001_s_r04",
+   "place_or_structure_id": "context1871_core_0176_066_s_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph Collins at 2 W. Madison (p. 214); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Fitzgibbons at 67 S. Canal (p. 319); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 214",
-   "claim": "The head of the household as the alphabetical directory prints them: Collins Joseph, blacksmith, r. 2 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 319",
+   "claim": "The head of the household as the alphabetical directory prints them: Fitzgibbons John, clerk, r. 67 S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_027_1",
-   "name": "Joseph Collins",
+   "name": "John Fitzgibbons",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "blacksmith",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 214."
+    "note": "As Edwards' 1871 directory prints the calling, p. 319."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 214: printed 'Collins Joseph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzgibbons John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 214)",
+     "value": "As Edwards' 1871 directory prints it (p. 319)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "2 W. Madison",
+     "value": "67 S. Canal",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Blacksmith",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 92 Market",
+     "value": "A commission house at 1 Michigan av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 214",
-     "claim": "Collins Joseph, blacksmith, r. 2 W. Madison"
+     "locator": "p. 319",
+     "claim": "Fitzgibbons John, clerk, r. 67 S. Canal"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Collins, blacksmith, living at 2 W. Madison (p. 214). He was born about 1844 in Sweden and came to Chicago about 1864. He works as a blacksmith, and the household lives on the West Side by the river, near Canal Street. On a working day he leaves home in the morning for work at works at 92 Market. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints John Fitzgibbons, clerk, living at 67 S. Canal (p. 319). He was born about 1844 in Sweden and came to Chicago about 1864. He works as a clerk, and the household lives on the West Side by the river, near Canal Street. On a working day he leaves home in the morning for work at a commission house at 1 Michigan av.. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_027_2",
-   "name": "Gunhild Collins",
+   "name": "Gunhild Fitzgibbons",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in Sweden and came to Chicago about 1864. She keeps house for her husband Joseph and their family on the West Side by the river, near Canal Street. The family's church is Our Saviour's."
+     "She was born about 1847 in Sweden and came to Chicago about 1864. She keeps house for her husband John and their family on the West Side by the river, near Canal Street. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_027_3",
-   "name": "Anders Collins",
+   "name": "Anders Fitzgibbons",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_canal_street_027_4",
-   "name": "Bertha Collins",
+   "name": "Bertha Fitzgibbons",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_canal_street_027_5",
-   "name": "Lars Collins",
+   "name": "Lars Fitzgibbons",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

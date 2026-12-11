@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_001",
  "scene": "1871",
- "name": "The Foster household at 701 Sedgwick",
+ "name": "The Drier household at North av.",
  "head": "hh_1871_lincoln_park_001_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0346_013_s_11",
+   "place_or_structure_id": "context1871_core_0325_011_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles A. Foster at 701 Sedgwick (p. 329); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Drier at North av. (p. 276); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 329",
-   "claim": "The head of the household as the alphabetical directory prints them: Foster Charles A., conductor, r. 701 Sedgwick. The rest of the household is reconstructed."
+   "locator": "p. 276",
+   "claim": "The head of the household as the alphabetical directory prints them: Drier Frank, laborer, r. North av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_001_1",
-   "name": "Charles A. Foster",
+   "name": "Frank Drier",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "conductor",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 329."
+    "note": "As Edwards' 1871 directory prints the calling, p. 276."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 329: printed 'Foster Charles A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 276: printed 'Drier Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 329)",
+     "value": "As Edwards' 1871 directory prints it (p. 276)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "701 Sedgwick",
+     "value": "North av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Conductor",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A fancy goods store on Madison Street",
+     "value": "The Pittsburgh, Cincinnati & St. Louis freight depot",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 329",
-     "claim": "Foster Charles A., conductor, r. 701 Sedgwick"
+     "locator": "p. 276",
+     "claim": "Drier Frank, laborer, r. North av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles A. Foster, conductor, living at 701 Sedgwick (p. 329). He was born about 1844 in Hesse-Darmstadt and came to Chicago about 1850. He works as a conductor, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a fancy goods store on Madison Street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frank Drier, laborer, living at North av. (p. 276). He was born about 1844 in Hesse-Darmstadt and came to Chicago about 1850. He works as a laborer, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at the Pittsburgh, Cincinnati & St. Louis freight depot. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_001_2",
-   "name": "Dorothea Foster",
+   "name": "Dorothea Drier",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in Hesse-Darmstadt and came to Chicago about 1850. She keeps house for her husband Charles and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "She was born about 1851 in Hesse-Darmstadt and came to Chicago about 1850. She keeps house for her husband Frank and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_001_3",
-   "name": "Peter Foster",
+   "name": "Peter Drier",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -287,6 +287,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1870 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_lincoln_park_001_10",
+   "name": "Adam Haas",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "27-27",
+    "low": 27,
+    "high": 27,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "moulder",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 27",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Holstein",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Moulder",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1844 in Holstein. He boards with the Drier household and works as a moulder."
     ]
    }
   }

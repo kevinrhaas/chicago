@@ -106,7 +106,7 @@
           <script>(function () { var h = document.getElementById('arrival-year'), y = String(new Date().getFullYear()).slice(-4);
             var p = (location.pathname.match(/\/(\d{4})\/?(?:index\.html)?$/) || [])[1], to = '1835', t = document.getElementById('arrival-destination'), b = document.createElement('b');
             try { to = String(new URLSearchParams(location.search).get('year') || p || '1835').replace(/[^0-9a-z_-]/gi, ''); } catch (e) { to = p || '1835'; }
-            if (!/^\d{4}$/.test(to)) to = '1835'; b.textContent = to;
+            var civil = /^(\d{4})(?:_[a-z0-9]+(?:[-_][a-z0-9]+)*)?$/i.exec(to); to = civil ? civil[1] : '1835'; b.textContent = to;
             t.textContent = 'Destination '; t.appendChild(b); t.appendChild(document.createTextNode(' \u00b7 ' + ({ 1812: 'Fort Dearborn', 1835: 'River settlement', 1904: 'Prairie Ave', 1871: 'The Great Fire' }[to] || 'Chicago')));
             h.textContent = ''; for (var i = 0; i < 4; i++) { var d = document.createElement('span'); d.className = 'arrival-digit'; d.dataset.value = y[i];
             d.innerHTML = '<span class="arrival-digit-half arrival-digit-top"><span>' + y[i] + '</span></span><span class="arrival-digit-half arrival-digit-bottom"><span>' + y[i] + '</span></span><span class="arrival-digit-half arrival-digit-flap"><span>' + y[i] + '</span></span>';

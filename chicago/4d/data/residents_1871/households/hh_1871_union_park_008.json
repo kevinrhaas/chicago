@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_008",
  "scene": "1871",
- "name": "The Brunell household at W. Monroe",
+ "name": "The Boardman household at W. Monroe",
  "head": "hh_1871_union_park_008_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0663_010_s_07",
+   "place_or_structure_id": "context1871_core_0663_009_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Brunell at W. Monroe (p. 159); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Boardman at W. Monroe (p. 131); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 159",
-   "claim": "The head of the household as the alphabetical directory prints them: Brunell James, stonecutter, r. W. Monroe. The rest of the household is reconstructed."
+   "locator": "p. 131",
+   "claim": "The head of the household as the alphabetical directory prints them: Boardman William, mason, r. W. Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_008_1",
-   "name": "James Brunell",
+   "name": "William Boardman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "stonecutter",
+    "value": "mason",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 159."
+    "note": "As Edwards' 1871 directory prints the calling, p. 131."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,12 +81,12 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 159: printed 'Brunell James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 131: printed 'Boardman William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 159)",
+     "value": "As Edwards' 1871 directory prints it (p. 131)",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Stonecutter",
+     "value": "Mason",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 337 W. 12th",
+     "value": "A brick building going up on the West Side near Union Park",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 159",
-     "claim": "Brunell James, stonecutter, r. W. Monroe"
+     "locator": "p. 131",
+     "claim": "Boardman William, mason, r. W. Monroe"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Brunell, stonecutter, living at W. Monroe (p. 159). He was born about 1835 in New York and came to Chicago about 1861. He works as a stonecutter, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at works at 337 W. 12th. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Boardman, mason, living at W. Monroe (p. 131). He was born about 1835 in New York and came to Chicago about 1861. He works as a mason, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a brick building going up on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_008_2",
-   "name": "Abby Brunell",
+   "name": "Abby Boardman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in New York and came to Chicago about 1861. She keeps house for her husband James and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1839 in New York and came to Chicago about 1861. She keeps house for her husband William and their family on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   }

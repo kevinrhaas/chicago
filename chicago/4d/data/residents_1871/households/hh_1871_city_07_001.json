@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_07_001",
  "scene": "1871",
- "name": "The Ward household at 69 Goethe",
+ "name": "The Head household at rear 488 N. Dearborn",
  "head": "hh_1871_city_07_001_1",
  "division": "city_07",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0302_008_n_06",
+   "place_or_structure_id": "context1871_core_0328_000_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Dennis Ward at 69 Goethe (p. 923); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Head at rear 488 N. Dearborn (p. 414); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 923",
-   "claim": "The head of the household as the alphabetical directory prints them: Ward Dennis, bookkeeper, r. 69 Goethe. The rest of the household is reconstructed."
+   "locator": "p. 414",
+   "claim": "The head of the household as the alphabetical directory prints them: Head Michael, shoemaker, r. rear 488 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_07_001_1",
-   "name": "Dennis Ward",
+   "name": "Michael Head",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "shoemaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 923."
+    "note": "As Edwards' 1871 directory prints the calling, p. 414."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 923: printed 'Ward Dennis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 414: printed 'Head Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 923)",
+     "value": "As Edwards' 1871 directory prints it (p. 414)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "69 Goethe",
+     "value": "rear 488 N. Dearborn",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Shoemaker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 315 N. Wells",
+     "value": "Works at 14 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 923",
-     "claim": "Ward Dennis, bookkeeper, r. 69 Goethe"
+     "locator": "p. 414",
+     "claim": "Head Michael, shoemaker, r. rear 488 N. Dearborn"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Dennis Ward, bookkeeper, living at 69 Goethe (p. 923). He was born about 1834 in County Tipperary, Ireland and came to Chicago about 1861. He works as a bookkeeper, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at an office at 315 N. Wells. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Head, shoemaker, living at rear 488 N. Dearborn (p. 414). He was born about 1834 in County Tipperary, Ireland and came to Chicago about 1861. He works as a shoemaker, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at works at 14 5th av.. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_07_001_2",
-   "name": "Julia Ward",
+   "name": "Julia Head",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in County Tipperary, Ireland and came to Chicago about 1861. She keeps house for her husband Dennis and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1838 in County Tipperary, Ireland and came to Chicago about 1861. She keeps house for her husband Michael and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   }

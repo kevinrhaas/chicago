@@ -197,7 +197,8 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
         }).catch(() => {});
       }
       forgetAge(card);
-      who.textContent = `Ask ${teller || 'them'}`;
+      // "A man in the crowd" (stand-ins.js) is asked as "the man in the crowd".
+      who.textContent = `Ask ${(teller || 'them').replace(/^An? (?=\w+ in the crowd$)/, 'the ')}`;
       persona.textContent = [p?.label, p?.who].filter(Boolean).join('. ').replace(/\.\./g, '.');
       persona.hidden = !persona.textContent;
       if (card.hidden) opener = openerOf(card);

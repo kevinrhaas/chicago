@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_035",
  "scene": "1871",
- "name": "The Foster household at 138 W. Madison",
+ "name": "The Steel household at 75 W. Washington",
  "head": "hh_1871_west_madison_035_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0229_008_n_r05",
+   "place_or_structure_id": "context1871_core_0246_004_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Foster at 138 W. Madison (p. 329); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Steel at 75 W. Washington (p. 852); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 329",
-   "claim": "The head of the household as the alphabetical directory prints them: Foster Frank, S-. (Lewis & Foster), r, 26SWabasli j av. I Foster Frank, pa, r. 138 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 852",
+   "claim": "The head of the household as the alphabetical directory prints them: Steel Joseph, machinist, r. 75 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_035_1",
-   "name": "Frank Foster",
+   "name": "Joseph Steel",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 31,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "machinist",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 852."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 329: printed 'Foster Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 852: printed 'Steel Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 329)",
+     "value": "As Edwards' 1871 directory prints it (p. 852)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "138 W. Madison",
+     "value": "75 W. Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Machinist",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 31 W. Lake",
+     "value": "Works at 456 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 329",
-     "claim": "Foster Frank, S-. (Lewis & Foster), r, 26SWabasli j av. I Foster Frank, pa, r. 138 W. Madison"
+     "locator": "p. 852",
+     "claim": "Steel Joseph, machinist, r. 75 W. Washington"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Foster living at 138 W. Madison (p. 329). He was born about 1840 in Saxony and came to Chicago about 1862. On a working day he leaves home in the morning for work at an office at 31 W. Lake. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Joseph Steel, machinist, living at 75 W. Washington (p. 852). He was born about 1840 in Saxony and came to Chicago about 1862. He works as a machinist, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at works at 456 5th av.. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_035_2",
-   "name": "Elisabeth Foster",
+   "name": "Elisabeth Steel",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,86 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Saxony and came to Chicago about 1862. She keeps house for her husband Frank and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_west_madison_035_9",
-   "name": "Delia Kennedy",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "18-18",
-    "low": 18,
-    "high": 18,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 18",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Sligo, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1853 in County Sligo, Ireland. She is the hired girl of the Foster household, living in, and has Sunday afternoons to herself."
+     "She was born about 1841 in Saxony and came to Chicago about 1862. She keeps house for her husband Joseph and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   }

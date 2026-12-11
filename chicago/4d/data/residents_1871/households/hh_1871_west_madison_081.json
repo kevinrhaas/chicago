@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_081",
  "scene": "1871",
- "name": "The Conlon household at 202 Fulton",
+ "name": "The Cole household at 134 W. Adams",
  "head": "hh_1871_west_madison_081_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0470_017_n_07",
+   "place_or_structure_id": "context1871_curve_0255_r_057",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Kaie Conlon at 202 Fulton (p. 218); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jane Cole at 134 W. Adams (p. 211); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 218",
-   "claim": "The head of the household as the alphabetical directory prints them: Conlon Kaie Mrs, no calling printed, r. 202 Fulton. The rest of the household is reconstructed."
+   "locator": "p. 211",
+   "claim": "The head of the household as the alphabetical directory prints them: Cole Jane, widow of Thomas B. boarding, r. 134 W. Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_081_1",
-   "name": "Mrs. Kaie Conlon",
+   "name": "Jane Cole",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 57,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "widow",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 211."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 218: printed 'Conlon Kaie Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 211: printed 'Cole Jane', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 218)",
+     "value": "As Edwards' 1871 directory prints it (p. 211)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "202 Fulton",
+     "value": "134 W. Adams",
      "grade": "attested"
     },
     {
@@ -94,9 +100,9 @@
      "grade": "reconstructed"
     },
     {
-     "label": "Work",
-     "value": "Keeping house",
-     "grade": "reconstructed"
+     "label": "Calling",
+     "value": "Widow",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -117,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 218",
-     "claim": "Conlon Kaie Mrs, no calling printed, r. 202 Fulton"
+     "locator": "p. 211",
+     "claim": "Cole Jane, widow of Thomas B. boarding, r. 134 W. Adams"
     }
    ],
    "history": {
@@ -127,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Kaie Conlon living at 202 Fulton (p. 218). She was born about 1814 in Hanover and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jane Cole, widow, living at 134 W. Adams (p. 211). She was born about 1814 in Hanover and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_081_3",
-   "name": "Carl Conlon",
+   "name": "Carl Cole",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -217,7 +223,7 @@
   },
   {
    "id": "hh_1871_west_madison_081_4",
-   "name": "Caroline Conlon",
+   "name": "Caroline Cole",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +292,7 @@
   },
   {
    "id": "hh_1871_west_madison_081_5",
-   "name": "Bertha Conlon",
+   "name": "Bertha Cole",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

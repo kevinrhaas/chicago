@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_092",
  "scene": "1871",
- "name": "The Fuller household at 241 Ohio",
+ "name": "The Clarke household at 339 N. Clark",
  "head": "hh_1871_north_clark_092_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0155_043_s_11",
+   "place_or_structure_id": "context1871_core_0133_015_s_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Fuller at 241 Ohio (p. 340); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Clarke at 339 N. Clark (p. 204); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 340",
-   "claim": "The head of the household as the alphabetical directory prints them: Fuller Henry, realestate, r. 241 Ohio. The rest of the household is reconstructed."
+   "locator": "p. 204",
+   "claim": "The head of the household as the alphabetical directory prints them: Clarke William, traveling agent, r. 339 N. Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_092_1",
-   "name": "Henry Fuller",
+   "name": "William Clarke",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "realestate",
+    "value": "traveling agent",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 340."
+    "note": "As Edwards' 1871 directory prints the calling, p. 204."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 340: printed 'Fuller Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 204: printed 'Clarke William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 340)",
+     "value": "As Edwards' 1871 directory prints it (p. 204)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "241 Ohio",
+     "value": "339 N. Clark",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Realestate",
+     "value": "Traveling agent",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 49 W. Madison",
+     "value": "An office at 39 W. Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 340",
-     "claim": "Fuller Henry, realestate, r. 241 Ohio"
+     "locator": "p. 204",
+     "claim": "Clarke William, traveling agent, r. 339 N. Clark"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Fuller, realestate, living at 241 Ohio (p. 340). He was born about 1814 in Bavaria and came to Chicago about 1867. He works as a realestate, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at an office at 49 W. Madison. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints William Clarke, traveling agent, living at 339 N. Clark (p. 204). He was born about 1814 in Bavaria and came to Chicago about 1867. He works as a traveling agent, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at an office at 39 W. Lake. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_092_2",
-   "name": "Emilie Fuller",
+   "name": "Emilie Clarke",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1819 in Bavaria and came to Chicago about 1867. She keeps house for her husband Henry and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Madison Street and along the street. The family's church is St. Michael's."
+     "She was born about 1819 in Bavaria and came to Chicago about 1867. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_092_3",
-   "name": "Peter Fuller",
+   "name": "Peter Clarke",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_north_clark_092_4",
-   "name": "Anna Fuller",
+   "name": "Anna Clarke",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,85 +366,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1855 in Bavaria and came to Chicago about 1867."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_north_clark_092_9",
-   "name": "Ellen Lynch",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "17-17",
-    "low": 17,
-    "high": 17,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 17",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Limerick, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1854 in County Limerick, Ireland. She is the hired girl of the Fuller household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

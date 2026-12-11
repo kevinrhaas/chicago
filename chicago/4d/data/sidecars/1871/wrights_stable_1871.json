@@ -468,5 +468,8 @@
   ],
   "research_note": "WRIGHT'S LIVERY STABLE, built by T-3831 for the 1871 scene: 'At 2:30, Wright's stable on the southeast corner of State and Kinzie streets, at the northern end of the viaduct, took fire' (Andreas vol. 2, p. 719); a North Side witness saw 'the railroad depot and Wright's livery stable, near the north end of State-street bridge' burning (p. 743). Its size is not recorded. Andreas draws the stables (vol. 2, p. 740; andreas_1885_v2_wrights_livery_stables_plate, found by T-4024) from the corner: a three-storey brick block with a bracketed cornice, a centre pavilion carrying a sign 'LIVERY STABLE', arched carriage doorways, and 'WRIGHT BROTHERS' lettered along the side. T-4024 solved a camera on it and rebuilt the stable to it (data/reference_views/wrights_stable_1871/); its heights are reconstructed and its widths scaled on them.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/wrights_stable_1871__stable_1871.light.glb"
+  }
 }

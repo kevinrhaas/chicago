@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_027",
  "scene": "1871",
- "name": "The Holt household at 528 W. Madison",
+ "name": "The Brown household at 127 Southwestern av.",
  "head": "hh_1871_union_park_027_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0661_018_s_01",
+   "place_or_structure_id": "context1871_curve_5663_r_070",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Carrie Holt at 528 W. Madison (p. 442); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Catherine Brown at 127 Southwestern av. (p. 154); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 442",
-   "claim": "The head of the household as the alphabetical directory prints them: Holt Carrie Mrs, no calling printed, r. 528 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 154",
+   "claim": "The head of the household as the alphabetical directory prints them: Brown Catherine Mrs, no calling printed, r. 127 Southwestern av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_027_1",
-   "name": "Mrs. Carrie Holt",
+   "name": "Mrs. Catherine Brown",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,23 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 442: printed 'Holt Carrie Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 154: printed 'Brown Catherine Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 442)",
+     "value": "As Edwards' 1871 directory prints it (p. 154)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "528 W. Madison",
+     "value": "127 Southwestern av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "grade": "reconstructed"
     },
     {
      "label": "Work",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 442",
-     "claim": "Holt Carrie Mrs, no calling printed, r. 528 W. Madison"
+     "locator": "p. 154",
+     "claim": "Brown Catherine Mrs, no calling printed, r. 127 Southwestern av."
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Carrie Holt living at 528 W. Madison (p. 442). She was born about 1826 in Pennsylvania. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Catherine Brown living at 127 Southwestern av. (p. 154). She was born about 1826 in Pennsylvania. The family's church is Second Presbyterian."
     ]
    }
   }

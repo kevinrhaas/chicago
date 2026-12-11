@@ -259,7 +259,7 @@ function footprints(scene) {
     e0: Math.min(...f.pts.map(([e]) => e)), e1: Math.max(...f.pts.map(([e]) => e)),
     n0: Math.min(...f.pts.map(([, n]) => n)), n1: Math.max(...f.pts.map(([, n]) => n)) }));
 }
-const scenes = readdirSync(join(ROOT, 'data/scenes')).filter((f) => /^\d+\.json$/.test(f)).map((f) => f.replace('.json', ''));
+const scenes = readdirSync(join(ROOT, 'data/scenes')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
 assert.ok(scenes.length >= 3);
 for (const scene of scenes) {
   const poses = SCENE_POSES[scene];

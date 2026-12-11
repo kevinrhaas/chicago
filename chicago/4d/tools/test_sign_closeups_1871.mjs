@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/** T-4120: the close-up repaint of the 1871 shop boards (renderers/web/js/sign-closeups-1871.js).
+ * Kevin, 2026-12-09: the business-name boards and the word-like boards by the doors read as a
+ * blur even on a good computer. A board near the eye is lettered again into a pool texture at the
+ * screen's density, drawn over its atlas copy, and its atlas copy hidden on a clear texel; walking
+ * away gives it back. No browser: a stand-in 2-D context takes the painting and a stand-in
+ * renderer records the uploads. */
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+
+// A 2-D context that takes any call: the painting is exercised, not looked at.
+const any = () => new Proxy(function () {}, {
+  get: (_t, k) => (k === 'width' ? 40 : k === Symbol.toPrimitive ? () => 0 : k === 'measureText' ? () => ({ width: 40, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 }) : any()),
+  apply: () => any(), set: () => true,
+});
+// every frame a re-reading tick (the module reads at most every 120 ms of the page clock)
+let clock = 0;
+Object.defineProperty(globalThis, 'performance', { value: { now: () => (clock += 200) }, configurable: true });
+globalThis.OffscreenCanvas = class { constructor(w, h) { this.width = w; this.height = h; } getContext() { return any(); } };
+
+const THREE = await import('three');
+const { closeupDensity, createShelves, createSignCloseups, CLOSEUP_TIERS } = await import('../renderers/web/js/sign-closeups-1871.js');
+const { HIDE_COL } = await import('../renderers/web/js/city-signs-1871.js');
+
+// 1. Density steps: nothing until the screen wants more than the atlas holds, then steps of half again, capped.
+assert.equal(closeupDensity(80, 85, 360), 0, 'the atlas copy will do');
+assert.equal(closeupDensity(80, 95, 360), 120, 'a little more than the atlas holds is a step up');
+assert.equal(closeupDensity(80, 110, 360), 120, 'one step up');
+assert.equal(closeupDensity(80, 300, 360), 270, 'as many steps as the screen wants');
+assert.equal(closeupDensity(80, 5000, 360), 270, 'never past the tier cap');
+assert.equal(closeupDensity(300, 1000, 360), 0, 'a step past the cap is no step');
+assert.ok(HIDE_COL >= 4, 'the atlas keeps a clear column to hide a board on');
+
+// 2. The shelf packer gives space back, and an emptied bottom shelf gives its height back.
+const sh = createShelves(256, 128);
+const a = sh.take(100, 40), b = sh.take(100, 40), c = sh.take(60, 30);
+assert.ok(a && b && c && a.y === 0 && b.x === 100, 'boards pack along a shelf');
+assert.equal(sh.take(300, 10), null, 'a board wider than the pool is refused');
+sh.give(b); const b2 = sh.take(90, 38);
+assert.ok(b2 && b2.x === 100 && b2.y === 0, 'a freed span is reused');
+sh.give(c); assert.equal(sh.used(), 40, 'the emptied shelf below is given back');
+
+// 3. One board on one mesh, a walker coming up to it and going away.
+const pageMap = new THREE.Texture(); pageMap.userData.hideUv = [0.998, 0.5];
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 3, 0, 1, 3, 0, 1, 3.5, 0, -1, 3.5, 0], 3));
+g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+const atlasUv = [0.1, 0.8, 0.2, 0.8, 0.2, 0.9, 0.1, 0.9];
+g.setAttribute('uv', new THREE.Float32BufferAttribute(atlasUv, 2));
+g.setIndex([0, 1, 2, 0, 2, 3]); g.computeBoundingSphere();
+const sign = { kind: 'fascia', wM: 2, hM: 0.5, texW: 160, texH: 40, uv: [0.1, 0.9, 0.2, 0.8], seed: 'test:fascia:0',
+  board: { ground: '#1d1d1b', letter: 'gilt', shade: '#3a2a10' }, lines: [{ text: 'SAMPLE ROOM', face: 'roman', size: 1 }], framed: true };
+const range = { row: { id: 'r1' }, kind: 'fascia', v0: 0, v1: 3, sign };
+const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: pageMap }));
+mesh.userData.signRanges = [range];
+let made = 0;
+const cu = createSignCloseups({ detail: 'balanced', sources: () => [mesh], makeMaterial: (map) => { made++; return new THREE.MeshStandardMaterial({ map, alphaTest: 0.5 }); } });
+assert.equal(made, 1, 'one material for the pool');
+assert.equal(cu.texture.image.width, CLOSEUP_TIERS.balanced.w);
+const uploads = [];
+const renderer = { getDrawingBufferSize: (v) => v.set(1280, 800), copyTextureToTexture: (src, dst, region, at) => uploads.push({ src, dst, x: at.x, y: at.y, w: src.image.width }) };
+const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1000);
+const look = (z) => { cam.position.set(0, 1.6, z); cam.lookAt(0, 3.2, 0); cam.updateMatrixWorld(); };
+const frame = () => { cu.update(cam); cu.uploader.onBeforeRender(renderer); };
+
+look(40); frame(); frame();
+assert.equal(uploads.length, 0, 'out of reach, the atlas board stands');
+look(2.5); frame();
+assert.equal(uploads.length, 1, 'close up, the board is lettered again and uploaded');
+assert.ok(uploads[0].dst === cu.texture && uploads[0].w > sign.texW * 1.3, 'into the pool, sharper than the atlas');
+assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'the atlas copy stays until the sharp one is up');
+frame();
+const uv = g.attributes.uv;
+for (let v = 0; v < 4; v++) assert.deepEqual([+uv.getX(v).toFixed(3), +uv.getY(v).toFixed(3)], [0.998, 0.5], 'the atlas copy is hidden on the clear texel');
+const overlay = mesh.children.find(m => m.userData.closeups);
+assert.ok(overlay && overlay.visible, 'the sharp copy is drawn');
+assert.equal(overlay.geometry.index.count, 6, 'the board\'s own two triangles');
+assert.equal(overlay.material.map, cu.texture);
+const ouv = overlay.geometry.attributes.uv;
+const W = cu.texture.image.width, H = cu.texture.image.height, r = uploads[0];
+for (let v = 0; v < 4; v++) {
+  const x = ouv.getX(v) * W, y = ouv.getY(v) * H;
+  assert.ok(x > r.x && x < r.x + r.w && y >= r.y && y < r.y + 400, `corner ${v} samples the board's own place in the pool`);
+}
+assert.ok(ouv.getY(2) < ouv.getY(0), 'the top of the board is the top of its pool rectangle (the pool is not flipped)');
+assert.equal(cu.census.boards, 1);
+overlay.raycast(new THREE.Raycaster(), []);   // never picked: the source mesh is
+
+// coming closer letters it again only two steps sharper, never at every step
+look(2.2); frame(); frame();
+assert.equal(uploads.length, 1, 'a little closer is not a repaint');
+
+// a board wider than the pool is held to its width and still lettered once, not at every tick
+const wide = { ...sign, wM: 20, texW: 1600, texH: 40, seed: 'test:wide' };
+range.sign = wide; look(60); frame(); look(1.2); frame(); frame();
+const n0 = uploads.length; look(1.25); frame(); frame(); look(1.2); frame(); frame();
+assert.equal(uploads.length, n0, 'a board held to the pool\'s width is not lettered again every tick');
+assert.ok(uploads.at(-1).w <= cu.texture.image.width, 'and fits the pool');
+range.sign = sign; look(60); frame(); look(2.2); frame(); frame();
+
+// walking away gives the atlas board back
+look(60); frame(); frame();
+assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'the atlas copy is back');
+assert.equal(overlay.visible, false, 'and the sharp copy gone');
+assert.equal(cu.census.boards, 0);
+
+// a board the fire has been through is never lettered sharp
+look(2.5); frame(); frame();
+assert.equal(cu.census.boards, 1);
+range.burnt = true; frame();
+assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'a burnt board gives its copy back');
+assert.equal(cu.census.boards, 0);
+const before = uploads.length; frame(); frame();
+assert.equal(uploads.length, before, 'and is not lettered again');
+range.burnt = false;
+
+// a hidden mesh (a cell out of the fronts' reach, or burnt whole) lets its boards go
+look(60); frame(); look(2.5); frame(); frame(); assert.equal(cu.census.boards, 1);
+mesh.visible = false; frame();
+assert.equal(cu.census.boards, 0);
+mesh.visible = true;
+
+cu.dispose();
+assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'dispose leaves the atlas copies as they were');
+assert.equal(mesh.children.length, 0, 'and takes its overlays away');
+console.log('PASS 1871 sign close-ups: lettered sharp near the eye, atlas copy hidden then given back, burnt and hidden boards let go');

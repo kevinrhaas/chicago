@@ -254,7 +254,7 @@ async function talkScripts(config, out, { root, only }) {
     if (only && id !== only) continue;
     const lib = read(path.join(root, 'data/tales', `${scene}.json`));
     const street = read(path.join(root, 'data/narration/street', `${scene}.json`));
-    for (const t of talesToVoice(lib, street)) {
+    for (const t of talesToVoice(lib, street, config.life?.[scene] ?? [])) {
       const text_sha256 = await textKey(t.text);
       const tag = t.speaker.startsWith(STREET_SPEAKER('')) ? streetTag(config, t.speaker.slice(STREET_SPEAKER('').length)) : null;
       const { spoken, spoken_sha256, spoken_plain_sha256 } = said(tag ? `${tag} ${t.text}` : t.text);
@@ -277,7 +277,7 @@ async function talkScripts(config, out, { root, only }) {
  * tells it, and the accents after.
  * @returns {{ item: string, paragraph: number, speaker: string, text: string, tellers: number }[]}
  */
-export function talesToVoice(lib, street) {
+export function talesToVoice(lib, street, lifeVoices = []) {
   const byKey = new Map();
   const add = (item, paragraphs, speaker) => paragraphs.forEach((text, i) => {
     const words = String(text ?? '').trim(); if (!words) return;
@@ -301,7 +301,8 @@ export function talesToVoice(lib, street) {
     if (!speakers.length) continue;
     const row = lib.tellers?.[personId];
     const who = row ? readTeller(row) : { ...readTeller(''), roles: [lib.fallback?.m].filter(Boolean) };
-    const may = (item) => suits(item, who) && item.meet?.person !== personId;
+    // `voice: later` (build_tales.py): text only until the owner approves voicing it.
+    const may = (item) => suits(item, who) && item.meet?.person !== personId && item.voice !== 'later';
     const own = lib.personal?.[personId] ?? [];
     let tales = (lib.tales ?? []).filter((t) => fits(t, who.roles) && may(t));
     if (!tales.length) tales = (lib.tales ?? []).filter((t) => fits(t, [lib.fallback?.[who.sex]]) && may(t));
@@ -312,6 +313,18 @@ export function talesToVoice(lib, street) {
       asks = [...asks, ...(lib.asks ?? []).filter((a) => !asks.includes(a) && fits(a, wider) && may(a))];
     }
     for (const item of [...own, ...tales, ...ownAsks, ...asks]) for (const speaker of speakers) said(item, speaker);
+    // Tell me your story (Kevin 2026-12-09): every segment that may fall to them in a slot, but
+    // only in the voices voices.json `life` names for the scene (the pilot: the 1871 gentleman's,
+    // Kevin 2026-12-10), so the library is recorded voice by voice as he approves each.
+    const classes = String(lib.life_of?.[personId] ?? '').split(',');
+    const lifeSpeakers = speakers.filter((sp) => lifeVoices.includes(sp));
+    if (lifeSpeakers.length && classes.length === (lib.life_slots ?? []).length) {
+      for (const [i, slot] of lib.life_slots.entries()) {
+        for (const seg of (lib.life ?? []).filter((x) => x.slot === slot && x.fits === classes[i] && x.voice !== 'later')) {
+          for (const speaker of lifeSpeakers) add(seg.id, seg.text ?? [], speaker);
+        }
+      }
+    }
   }
   return [...byKey.values()].sort((a, b) => b.tellers - a.tellers || a.item.localeCompare(b.item) || a.paragraph - b.paragraph || a.speaker.localeCompare(b.speaker));
 }

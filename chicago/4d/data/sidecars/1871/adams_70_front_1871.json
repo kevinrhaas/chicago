@@ -281,5 +281,8 @@
   ],
   "research_note": "THE FRONT AT 70 ADAMS STREET, built by T-3927 for the 1871 scene: the lower brick front that Andreas's engraving of the Academy of Design (vol. 2, p. 558) draws against the Academy's west side, on the south side of Adams Street between State and Dearborn. The Academy was Nos. 66 and 68; the next even number west, 70, is where Edwards' 1871 directory has H. A. Foster, looking-glasses and picture frames.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/adams_70_front_1871__store_1870_1871.light.glb"
+  }
 }

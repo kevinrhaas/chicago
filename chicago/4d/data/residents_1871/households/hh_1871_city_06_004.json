@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_06_004",
  "scene": "1871",
- "name": "The Smith household at 8 16th",
+ "name": "The Byrne household at Wabash av.",
  "head": "hh_1871_city_06_004_1",
  "division": "city_06",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0175_048_n_04",
+   "place_or_structure_id": "context1871_curve_0247_l_035",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Smith at 8 16th (p. 839); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Harry Byrne at Wabash av. (p. 174); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 839",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith William, agent Ellsworth & Co. N. Y. 117 and 119 State, r. 8 16th. The rest of the household is reconstructed."
+   "locator": "p. 174",
+   "claim": "The head of the household as the alphabetical directory prints them: Byrne Harry, plumber 204 Washington, r. Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_06_004_1",
-   "name": "William Smith",
+   "name": "Harry Byrne",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "agent",
+    "value": "plumber",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 839."
+    "note": "As Edwards' 1871 directory prints the calling, p. 174."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 839: printed 'Smith William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 174: printed 'Byrne Harry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 839)",
+     "value": "As Edwards' 1871 directory prints it (p. 174)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "8 16th",
+     "value": "Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Agent",
+     "value": "Plumber",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "117 State",
+     "value": "204 Washington",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 839",
-     "claim": "Smith William, agent Ellsworth & Co. N. Y. 117 and 119 State, r. 8 16th"
+     "locator": "p. 174",
+     "claim": "Byrne Harry, plumber 204 Washington, r. Wabash av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Smith, agent, living at 8 16th (p. 839). He was born about 1821 in Massachusetts and came to Chicago about 1867. He works as a agent, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at 117 State (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Harry Byrne, plumber, living at Wabash av. (p. 174). He was born about 1821 in Massachusetts and came to Chicago about 1867. He works as a plumber, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at 204 Washington (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_06_004_2",
-   "name": "Jane Smith",
+   "name": "Jane Byrne",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,86 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in Massachusetts and came to Chicago about 1867. She keeps house for her husband William and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1828 in Massachusetts and came to Chicago about 1867. She keeps house for her husband Harry and their family in the city's outer streets. The family's church is Second Presbyterian."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_06_004_10",
+   "name": "Albert Pratt",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "20-20",
+    "low": 20,
+    "high": 20,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "merchant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 20",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "New York",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Merchant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1851 in New York. He boards with the Byrne household and works as a merchant."
     ]
    }
   }

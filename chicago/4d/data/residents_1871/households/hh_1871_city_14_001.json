@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_14_001",
  "scene": "1871",
- "name": "The Preston household at Market",
+ "name": "The Pringle household at 235 5th av.",
  "head": "hh_1871_city_14_001_1",
  "division": "city_14",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0119_007_n_r06",
+   "place_or_structure_id": "context1871_core_0074_026_s_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Preston at Market (p. 729); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Pringle at 235 5th av. (p. 730); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 729",
-   "claim": "The head of the household as the alphabetical directory prints them: Preston John, piano manufacturer 259 Randolph, r. Market. The rest of the household is reconstructed."
+   "locator": "p. 730",
+   "claim": "The head of the household as the alphabetical directory prints them: Pringle William, bartender, A. Donaldson, r. 235 5th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_14_001_1",
-   "name": "John Preston",
+   "name": "William Pringle",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 42,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "bartender",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 730."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 729: printed 'Preston John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 730: printed 'Pringle William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 729)",
+     "value": "As Edwards' 1871 directory prints it (p. 730)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Market",
+     "value": "235 5th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Bartender",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "259 Randolph",
-     "grade": "inferred"
+     "value": "A. Donaldson, 235 5th av.",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 729",
-     "claim": "Preston John, piano manufacturer 259 Randolph, r. Market"
+     "locator": "p. 730",
+     "claim": "Pringle William, bartender, A. Donaldson, r. 235 5th av."
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Preston living at Market (p. 729). He was born about 1829 in Pennsylvania and came to Chicago about 1866. On a working day he leaves home in the morning for work at 259 Randolph (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Pringle, bartender, living at 235 5th av. (p. 730). He was born about 1829 in Pennsylvania and came to Chicago about 1866. He works as a bartender, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at A. Donaldson, 235 5th av. (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_001_2",
-   "name": "Emma Preston",
+   "name": "Emma Pringle",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Pennsylvania and came to Chicago about 1866. She keeps house for her husband John and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1829 in Pennsylvania and came to Chicago about 1866. She keeps house for her husband William and their family in the city's outer streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_001_3",
-   "name": "William Preston",
+   "name": "William Pringle",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +302,7 @@
   },
   {
    "id": "hh_1871_city_14_001_4",
-   "name": "Mary Preston",
+   "name": "Mary Pringle",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,85 +366,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1855 in Pennsylvania and came to Chicago about 1866. On a weekday afternoon she goes down town to the stores, to a fancy goods store on State Street and along the street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_city_14_001_9",
-   "name": "Dorothea Hoffmann",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "21-21",
-    "low": 21,
-    "high": 21,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 21",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Westphalia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1850 in Westphalia. She is the hired girl of the Preston household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

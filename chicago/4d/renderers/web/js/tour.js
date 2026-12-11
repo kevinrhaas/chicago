@@ -152,8 +152,8 @@ export const STEPS = [
   { task: 'Jaunts', bubble: menuOpen('Jaunts', 'stories read aloud, mysteries to solve, parts to play'),
     target: railKey('jaunts'), done: opened('jaunts') },
   // T-3629: Move left the rail for a tile on Home; T-3897 took the tile off the simple
-  // Navigator. Step 08 is Home's Go to, which opens the Jaunts app on its Go to segment (the
-  // segment's own tab there counts too). The ring goes dock, Home key, Go to.
+  // Navigator. Step 08 is Home's Go to, which opens the Go to app (T-4118: its own rail key
+  // counts too). The ring goes dock, Home key, Go to.
   { task: 'Go to',
     bubble: (p) => (p.touch && !(p.level > 0) ? 'Open the Navigator, then Go to on Home: a house, a person, a shop.'
       : 'Open Go to on Home: a house, a person, a shop.'),

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_027",
  "scene": "1871",
- "name": "Patrick Fitzgerald's lodging at 85 Indiana",
+ "name": "Michael Smith's lodging at 7 Illinois",
  "head": "hh_1871_kilgubbin_027_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_007_s_07",
+   "place_or_structure_id": "context1871_core_0096_029_n_19",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Fitzgerald at 85 Indiana (p. 319); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Smith at 7 Illinois (p. 837); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 319",
-   "claim": "The head of the household as the alphabetical directory prints them: Fitzgerald Patrick, teamster, r. 85 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 837",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith Michael, yardman, Blake, Whitehouse & Co, r. 7 Illinois. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_027_1",
-   "name": "Patrick Fitzgerald",
+   "name": "Michael Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,18 +58,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "teamster",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 319."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzgerald Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 837: printed 'Smith Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 319)",
+     "value": "As Edwards' 1871 directory prints it (p. 837)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "85 Indiana",
+     "value": "7 Illinois",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Teamster",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -118,18 +107,13 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A commission house's door on North Water Street, where its dray stands",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 319",
-     "claim": "Fitzgerald Patrick, teamster, r. 85 Indiana"
+     "locator": "p. 837",
+     "claim": "Smith Michael, yardman, Blake, Whitehouse & Co, r. 7 Illinois"
     }
    ],
    "history": {
@@ -138,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Fitzgerald, teamster, living at 85 Indiana (p. 319). He was born about 1836 in County Mayo, Ireland and came to Chicago about 1864. He works as a teamster, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at a commission house's door on North Water Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Smith living at 7 Illinois (p. 837). He was born about 1836 in County Mayo, Ireland and came to Chicago about 1864. The family's church is Holy Family."
     ]
    }
   }

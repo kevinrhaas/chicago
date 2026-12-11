@@ -68,6 +68,14 @@ CHURCH = {
     "small":  {"w": 13, "d": 26, "eave": 7, "rise": 5.5, "tower_s": 4, "tower_h": 14, "spire_h": 8},
 }
 GAP_M = 1.0          # from the walk's edge to the building line
+# T-4117 (Kevin 2026-12-09, State Street by Harmon Court: "the building is in the sidewalk"): a
+# landmark set at its directory address ("local") stood where the number fell, and only the
+# carriageway was ever cleared, so 220 stood on a plank walk. Each now steps to the nearest
+# ground off the walk too, at most WALK_SHIFT_M; one that cannot (a works whose ground a drawn
+# street crosses) is printed as a NOTE and left where its source puts it.
+WALK_SHIFT_M = 24.0
+WALK_GRACE_M = 0.15  # a footprint may touch the walk's outer edge, not stand on it
+WALK_KEEP_KINDS = ("pier", "yard", "pens", "gasworks")
 MAX_1904_SHIFT_M = 60.0
 
 
@@ -221,6 +229,22 @@ class Plan:
                 continue
             for p in samples:
                 if seg_dist(p, a, b) < cw:
+                    return a, b
+        return None
+
+    def on_walk(self, pts):
+        """The street a footprint reaches onto, walk included (its edges walked every 2 m)."""
+        if not self.segs:
+            return None
+        samples = edge_points(pts)
+        eastings, northings = zip(*samples)
+        west, east, south, north = min(eastings), max(eastings), min(northings), max(northings)
+        for a, b, ns, hw, cw in self.segs:
+            if (axis_clear(west, east, a[0], b[0], hw)
+                    or axis_clear(south, north, a[1], b[1], hw)):
+                continue
+            for p in samples:
+                if seg_dist(p, a, b) < hw - WALK_GRACE_M:
                     return a, b
         return None
 
@@ -1730,6 +1754,17 @@ def build(check=False):
     outs = {}
     beyond_h = {"1871": load(ROOT / "data/context/1871.json")["surface_heights_m"]["ground"],
                 **{y: v["ground_h"] for y, v in R.get("beyond_ground", {}).items()}}
+    # T-4117: where each 1871 landmark first falls, so one stepped off a walk never lands on
+    # a landmark placed after it.
+    later_pts = {}
+    for L0 in R["landmarks"]:
+        if "1871" in L0["years"]:
+            L = dict(L0)
+            L["form"] = {**L0.get("form", {}), **L0.get("form_by_year", {}).get("1871", {})}
+            q = place_1871(L, plan, [])
+            if q is not None:
+                later_pts[L["id"]] = q["pts"]
+    placed_ids = set()
     for year in ("1871", "1904"):
         rows = []
         placed = {}
@@ -1749,6 +1784,17 @@ def build(check=False):
             if year == "1871":
                 if "river" not in L["at"] and "local" not in L["at"]:
                     settle(p, plan.on_carriageway)
+                if "river" not in L["at"] and L["kind"] not in WALK_KEEP_KINDS and plan.on_walk(p["pts"]):
+                    later = later_pts if year == "1871" else {}
+                    taken = [o["pts"] for o in rows] + [q for lid, q in later.items()
+                                                        if lid != L["id"] and lid not in placed_ids]
+                    moved = nearest_clear(p, lambda pts: plan.on_walk(pts) or any(overlaps(o, pts) for o in taken),
+                                          WALK_SHIFT_M)
+                    if moved > 0:
+                        p["placed_by"] += f"; stepped {moved:.0f} m off the plank walk"
+                    else:
+                        print(f"NOTE {L['id']} (1871): stands on a walk at {p['e']:.0f},{p['n']:.0f}, "
+                              f"no clear ground within {WALK_SHIFT_M:.0f} m")
                 hit = plan.on_carriageway(p["pts"])
                 if hit and "river" in L["at"]:
                     # T-3946: a river-placed landmark is set off the bank, not settled off the
@@ -1820,6 +1866,8 @@ def build(check=False):
                 if L["form"].get("blank_faces"):   # a party wall, with its reason
                     row["blank_faces"] = L["form"]["blank_faces"]
             rows.append(row)
+            if year == "1871":
+                placed_ids.add(L["id"])
             placed[L["id"]] = (row, L["form"])
         grounds, tracks = build_grounds(R, year, plan, rail04, None if year == "1871" else g04.box, src_ids, problems, placed)
         doc = {

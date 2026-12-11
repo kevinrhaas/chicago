@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_036",
  "scene": "1871",
- "name": "The Kohler household at 54 W. Indiana",
+ "name": "The Adler household at 252 Milwaukee av.",
  "head": "hh_1871_milwaukee_avenue_036_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0225_005_s_09",
+   "place_or_structure_id": "context1871_curve_5526_l_168",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John A. Kohler at 54 W. Indiana (p. 517); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Emanuel Adler at 252 Milwaukee av. (p. 69); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 517",
-   "claim": "The head of the household as the alphabetical directory prints them: Kohler John A., mae!linist, r. 54 W. Indiana. The rest of the household is reconstructed."
+   "locator": "p. 69",
+   "claim": "The head of the household as the alphabetical directory prints them: Adler Emanuel, liquor and cigars, r. 252 Milwaukee av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_036_1",
-   "name": "John A. Kohler",
+   "name": "Emanuel Adler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 517: printed 'Kohler John A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 69: printed 'Adler Emanuel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 517)",
+     "value": "As Edwards' 1871 directory prints it (p. 69)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "54 W. Indiana",
+     "value": "252 Milwaukee av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A cigar and tobacco store at 401 Division",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 517",
-     "claim": "Kohler John A., mae!linist, r. 54 W. Indiana"
+     "locator": "p. 69",
+     "claim": "Adler Emanuel, liquor and cigars, r. 252 Milwaukee av."
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John A. Kohler living at 54 W. Indiana (p. 517). He was born about 1814 in Hanover and came to Chicago about 1867. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Emanuel Adler living at 252 Milwaukee av. (p. 69). He was born about 1814 in Hanover and came to Chicago about 1867. On a working day he leaves home in the morning for work at a cigar and tobacco store at 401 Division. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_036_2",
-   "name": "Sophia Kohler",
+   "name": "Sophia Adler",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Hanover and came to Chicago about 1867. She keeps house for her husband John and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "She was born about 1822 in Hanover and came to Chicago about 1867. She keeps house for her husband Emanuel and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_036_3",
-   "name": "Barbara Kohler",
+   "name": "Barbara Adler",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +276,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_036_4",
-   "name": "Elisabeth Kohler",
+   "name": "Elisabeth Adler",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -340,7 +345,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_036_5",
-   "name": "Gottlieb Kohler",
+   "name": "Gottlieb Adler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

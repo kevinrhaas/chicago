@@ -276,6 +276,14 @@ AMBIGUOUS_LEAVES = frozenset({
     # how many of the garrison's people were seated it declares the expression and never
     # reaches here.
     "seated",
+    # T-4117's railway swing bridges name themselves for the road that owns the track
+    # (`swing-bridges-1871.js` reads `doc.lines[...].company` off data/railway/1871.json), and
+    # the household layer carries `garrison.company` and `persons[].reconstruction.company`,
+    # an 1835 garrison's company letter and a reconstructed person's, which no card prints.
+    # A bare-name scan handed the bridge's read to those two. Same narrowing as `seated`
+    # above: qualified by its data parent, so the day a card prints a soldier's company it
+    # declares the expression and never reaches here.
+    "company",
 })
 
 # Unread leaves the reverse scan of assertion 3 cannot attribute, STATED rather

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_046",
  "scene": "1871",
- "name": "The Berg household at 27 Chicago av.",
+ "name": "The Souter household at 30 W. Erie",
  "head": "hh_1871_milwaukee_avenue_046_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0051_023_n_03",
+   "place_or_structure_id": "context1871_core_0220_000_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jacob Berg at 27 Chicago av. (p. 117); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Peter Souter at 30 W. Erie (p. 843); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 117",
-   "claim": "The head of the household as the alphabetical directory prints them: Berg Jacob, carpenter, r. 27 Chicago av.. The rest of the household is reconstructed."
+   "locator": "p. 843",
+   "claim": "The head of the household as the alphabetical directory prints them: Souter Peter, cooper, r. 30 W. Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_046_1",
-   "name": "Jacob Berg",
+   "name": "Peter Souter",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "carpenter",
+    "value": "cooper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 117."
+    "note": "As Edwards' 1871 directory prints the calling, p. 843."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 117: printed 'Berg Jacob', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 843: printed 'Souter Peter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 117)",
+     "value": "As Edwards' 1871 directory prints it (p. 843)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "27 Chicago av.",
+     "value": "30 W. Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Carpenter",
+     "value": "Cooper",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up on the North Side near Clark Street and Chicago Avenue",
+     "value": "Works at 74 W. Washington",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 117",
-     "claim": "Berg Jacob, carpenter, r. 27 Chicago av."
+     "locator": "p. 843",
+     "claim": "Souter Peter, cooper, r. 30 W. Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jacob Berg, carpenter, living at 27 Chicago av. (p. 117). He was born about 1824 in Württemberg and came to Chicago about 1863. He works as a carpenter, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a frame building going up on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Peter Souter, cooper, living at 30 W. Erie (p. 843). He was born about 1824 in Württemberg and came to Chicago about 1863. He works as a cooper, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at works at 74 W. Washington. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_046_2",
-   "name": "Friederike Berg",
+   "name": "Friederike Souter",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1824 in Württemberg and came to Chicago about 1863. She keeps house for her husband Jacob and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "She was born about 1824 in Württemberg and came to Chicago about 1863. She keeps house for her husband Peter and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_046_3",
-   "name": "Wilhelmina Berg",
+   "name": "Wilhelmina Souter",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_046_4",
-   "name": "Anna Berg",
+   "name": "Anna Souter",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_046_5",
-   "name": "Bertha Berg",
+   "name": "Bertha Souter",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -884,6 +884,26 @@ def _board_lay(recon: dict) -> float:
     from common.materials import board_lay  # noqa: E402 — generators/ is on the path
     return board_lay(recon)
 
+# T-4099. NOTHING TOO LOW TO STAND IN. The owner answered on 2026-12-08: "nothing too
+# low to stand in should be possible all buildings should be able to be walked into".
+# A storey a visitor walks is at least 2.5 m floor to floor (2.2 m clear under a 0.3 m
+# floor, the interior contract's figure in docs/INTERIORS.md), so a record whose eave
+# cannot carry its storeys at that is drawn with the eave that can. Stated values stay
+# in the record; this is the drawing's floor under them, applied before validation.
+STANDING_STOREY_M = 2.5
+
+
+def _standing(p: "FrameTavernParams") -> None:
+    """Every storey of a tavern at least 2.5 m floor to floor: the eave is raised to
+    carry them, over the first storey's own stated height where it has one."""
+    n = max(1, int(p.stories))
+    first = p.first_story_height_m
+    # a raised entrance's threshold is the ground floor: its storey is counted from there
+    ground = STANDING_STOREY_M + float(p.entry_raise_m or 0.0)
+    need = ground * n if first is None else max(first, ground) + STANDING_STOREY_M * (n - 1)
+    if p.wall_height_m < need:
+        p.wall_height_m = round(need, 3)
+
 def from_phase(phase: dict, record: dict | None = None) -> FrameTavernParams:
     """Resolve one structure phase into generator parameters.
 
@@ -1015,6 +1035,7 @@ def from_phase(phase: dict, record: dict | None = None) -> FrameTavernParams:
         siding_seed=f"{(record or {}).get('id', '')}|{phase.get('id', '')}",
         confidence=confidences,
     )
+    _standing(p)
     p.validate()
     return p
 

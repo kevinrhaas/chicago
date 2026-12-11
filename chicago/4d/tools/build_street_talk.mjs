@@ -253,7 +253,8 @@ export function build(scene, root = ROOT) {
     : parseLines(fs.readFileSync(src, 'utf8'), path.relative(root, src), ids);
   const voiceRows = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
   const own = new Set(Object.keys(voiceRows));
-  const tellers = read(path.join(root, 'data/tales', `${scene}.json`)).tellers ?? {};
+  const talesDoc = read(path.join(root, 'data/tales', `${scene}.json`));
+  const tellers = talesDoc.tellers ?? {};
   const people = {}, ownVoices = [], ownGreet = {};
   for (const [id, row] of Object.entries(tellers).sort(([a], [b]) => a.localeCompare(b))) {
     const t = readTeller(row), voice = voiceOf(t, VOICES_OF[scene] ?? VOICES);
@@ -270,6 +271,10 @@ export function build(scene, root = ROOT) {
     const variant = variantOf(scene, id, voice, t.origin, voiceRows);
     people[id] = variant ? `${voice}/${t.origin ?? ''}/${variant}` : t.origin ? `${voice}/${t.origin}` : voice;
   }
+  // Kevin 2026-12-09: the crowd's stand-ins (data/tales `stand_ins`, build_tales.py), the same
+  // lists in the same order, each entry the voice its teller speaks in ('' for none), so a figure
+  // of the crowd is heard in the voice of the teller its story borrows (stand-ins.js).
+  const standIns = Object.fromEntries(Object.entries(talesDoc.stand_ins ?? {}).map(([cls, list]) => [cls, list.map((id) => people[id] ?? '')]));
   if (!talesOnly) for (const v of ids) for (const kind of KINDS)
     if (!lines.some((l) => l.voice === v && l.kind === kind)) problems.push(`${scene}: no ${kind} line for ${v}`);
   // T-3553: a scene made of another's recordings says nothing that scene's voices have not said.
@@ -289,8 +294,9 @@ export function build(scene, root = ROOT) {
       `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
       'Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice ' +
       '(and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. ' +
-      '`own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. Reconstructed speech, not quotation (L-street-talk-3812).',
-    liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people, own: ownVoices, own_greet: ownGreet } };
+      '`own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. ' +
+      '`stand_ins`: for a figure of the crowd no record names, the voice of the teller standing in for it, by class (m, f, mc, fc), in the order of data/tales `stand_ins`. Reconstructed speech, not quotation (L-street-talk-3812).',
+    liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people, own: ownVoices, own_greet: ownGreet, stand_ins: standIns } };
 }
 
 export const outPath = (scene, root = ROOT) => path.join(root, 'data/narration/street', `${scene}.json`);

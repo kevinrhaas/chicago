@@ -892,5 +892,8 @@
   ],
   "research_note": "NORTH PRESBYTERIAN CHURCH, built by T-3955 for the 1871 scene to the plate 'North Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867). The congregation united with Westminster's on 6 February 1871 as the Fourth Presbyterian Church, which Edwards's 1871 directory lists at the south-east corner of Cass and Indiana Streets, Professor Swing pastor; the church-building was destroyed by the fire (Andreas vol. 2, p. 423), and Andreas prints its ruins (p. 419). It replaces the massing block data/landmarks/research.json held at this corner (fourth_presbyterian_1871). The plate draws it from the north-west: its tower stands at the street corner and its nave runs back along Indiana Street, so its front is to Cass Street.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/north_presbyterian_church_1871__church_1866_1871.light.glb"
+  }
 }

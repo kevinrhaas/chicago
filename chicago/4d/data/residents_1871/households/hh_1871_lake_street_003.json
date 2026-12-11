@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_003",
  "scene": "1871",
- "name": "The Busch household at Lake",
+ "name": "The Mann household at 10 State",
  "head": "hh_1871_lake_street_003_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_006_s_r07",
+   "place_or_structure_id": "context1871_core_0193_042_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Valentine Busch at Lake (p. 171); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Walter Mann at 10 State (p. 605); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 171",
-   "claim": "The head of the household as the alphabetical directory prints them: Busch Valentine, (Busch & Brand), r. Lake. The rest of the household is reconstructed."
+   "locator": "p. 605",
+   "claim": "The head of the household as the alphabetical directory prints them: Mann Walter, sailor, r. 10 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_003_1",
-   "name": "Valentine Busch",
+   "name": "Walter Mann",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 44,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 605."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 171: printed 'Busch Valentine', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 605: printed 'Mann Walter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 171)",
+     "value": "As Edwards' 1871 directory prints it (p. 605)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Lake",
+     "value": "10 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Sailor",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A warehouse on Lake Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 171",
-     "claim": "Busch Valentine, (Busch & Brand), r. Lake"
+     "locator": "p. 605",
+     "claim": "Mann Walter, sailor, r. 10 State"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Valentine Busch living at Lake (p. 171). He was born about 1827 in Holstein and came to Chicago about 1855. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Walter Mann, sailor, living at 10 State (p. 605). He was born about 1827 in Holstein and came to Chicago about 1855. He works as a sailor, and the household lives near Lake Street and the river. On a working day he goes down town to a warehouse on Lake Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_003_2",
-   "name": "Catharina Busch",
+   "name": "Catharina Mann",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Holstein and came to Chicago about 1855. She keeps house for her husband Valentine and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is St. Michael's."
+     "She was born about 1831 in Holstein and came to Chicago about 1855. She keeps house for her husband Walter and their family near Lake Street and the river. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_003_3",
-   "name": "Anna Busch",
+   "name": "Anna Mann",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,85 +282,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1854 in Holstein and came to Chicago about 1855."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_lake_street_003_9",
-   "name": "Alice Lynch",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "22-22",
-    "low": 22,
-    "high": 22,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 22",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Tipperary, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1849 in County Tipperary, Ireland. She is the hired girl of the Busch household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

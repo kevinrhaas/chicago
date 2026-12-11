@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Engineer_815/sounds/493558/",
+  "creator": "Engineer_815",
+  "description": "Steam safety valve blowing",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-10",
+  "source_page_sha256": "d2a8e99d126b0859e6d64ac32577ceb6b51c21e4882506088d900a57044f59be",
+  "download_url": "https://cdn.freesound.org/previews/493/493558_10345385-hq.mp3",
+  "file_sha256": "d0a33655567700c6439a50a7da0681b8c852f5486e33ed7889c02d000b124915",
+  "file_bytes": 166080,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_033",
  "scene": "1871",
- "name": "The Clarke household at 226 N. Union",
+ "name": "The Braun household at 28 W. Erie",
  "head": "hh_1871_milwaukee_avenue_033_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0145_016_s_09",
+   "place_or_structure_id": "context1871_core_0220_000_s_15",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Clarke at 226 N. Union (p. 203); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Herman Braun at 28 W. Erie (p. 145); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 203",
-   "claim": "The head of the household as the alphabetical directory prints them: Clarke George, shocmkr, r. 226 N. Union. The rest of the household is reconstructed."
+   "locator": "p. 145",
+   "claim": "The head of the household as the alphabetical directory prints them: Braun Herman, clerk, r. 28 W. Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_033_1",
-   "name": "George Clarke",
+   "name": "Herman Braun",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "shocmkr",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 203."
+    "note": "As Edwards' 1871 directory prints the calling, p. 145."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 203: printed 'Clarke George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 145: printed 'Braun Herman', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 203)",
+     "value": "As Edwards' 1871 directory prints it (p. 145)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "226 N. Union",
+     "value": "28 W. Erie",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Shocmkr",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A drug store on Randolph Street",
+     "value": "A grocery at 66 W. Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 203",
-     "claim": "Clarke George, shocmkr, r. 226 N. Union"
+     "locator": "p. 145",
+     "claim": "Braun Herman, clerk, r. 28 W. Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Clarke, shocmkr, living at 226 N. Union (p. 203). He was born about 1834 in Prussia and came to Chicago about 1850. He works as a shocmkr, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a drug store on Randolph Street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Herman Braun, clerk, living at 28 W. Erie (p. 145). He was born about 1834 in Prussia and came to Chicago about 1850. He works as a clerk, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a grocery at 66 W. Lake. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_033_2",
-   "name": "Magdalena Clarke",
+   "name": "Magdalena Braun",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in Prussia and came to Chicago about 1850. She keeps house for her husband George and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "She was born about 1840 in Prussia and came to Chicago about 1850. She keeps house for her husband Herman and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_033_3",
-   "name": "Anton Clarke",
+   "name": "Anton Braun",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

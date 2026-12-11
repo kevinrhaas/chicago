@@ -289,5 +289,8 @@
   ],
   "research_note": "THE FRONT AT 64 ADAMS STREET, built by T-3927 for the 1871 scene: the lower brick front that Andreas's engraving of the Academy of Design (vol. 2, p. 558) draws against the Academy's east side, on the south side of Adams Street between State and Dearborn. The Academy was Nos. 66 and 68; the next even number east, 64, is where Edwards' 1871 directory has James John, ornamental plasterer.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/adams_64_front_1871__store_1870_1871.light.glb"
+  }
 }

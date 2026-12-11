@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_032",
  "scene": "1871",
- "name": "The Fox household at 572 W. Madison",
+ "name": "The Holland household at 475 W. Randolph",
  "head": "hh_1871_union_park_032_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0661_020_s_07",
+   "place_or_structure_id": "context1871_core_0666_012_s_04",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank F. Fox at 572 W. Madison (p. 330); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward E. Holland at 475 W. Randolph (p. 440); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 330",
-   "claim": "The head of the household as the alphabetical directory prints them: Fox Frank F., tailor, r. 572 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 440",
+   "claim": "The head of the household as the alphabetical directory prints them: Holland Edward E., agent W. J. Holland & Co, r. 475 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_032_1",
-   "name": "Frank F. Fox",
+   "name": "Edward E. Holland",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "tailor",
+    "value": "agent",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 330."
+    "note": "As Edwards' 1871 directory prints the calling, p. 440."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 330: printed 'Fox Frank F.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 440: printed 'Holland Edward E.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 330)",
+     "value": "As Edwards' 1871 directory prints it (p. 440)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "572 W. Madison",
+     "value": "475 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Tailor",
+     "value": "Agent",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 66 W. Madison",
+     "value": "An office at 242 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 330",
-     "claim": "Fox Frank F., tailor, r. 572 W. Madison"
+     "locator": "p. 440",
+     "claim": "Holland Edward E., agent W. J. Holland & Co, r. 475 W. Randolph"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank F. Fox, tailor, living at 572 W. Madison (p. 330). He was born about 1827 in Scotland and came to Chicago about 1858. He works as a tailor, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a manufacturer's shop at 66 W. Madison. The family's church is St. James's."
+     "Edwards' 1871 directory prints Edward E. Holland, agent, living at 475 W. Randolph (p. 440). He was born about 1827 in Scotland and came to Chicago about 1858. He works as a agent, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at an office at 242 Kinzie. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_032_2",
-   "name": "Mary Fox",
+   "name": "Mary Holland",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in Scotland and came to Chicago about 1858. She keeps house for her husband Frank and their family on the West Side near Union Park. The family's church is St. James's."
+     "She was born about 1828 in Scotland and came to Chicago about 1858. She keeps house for her husband Edward and their family on the West Side near Union Park. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_032_3",
-   "name": "George Fox",
+   "name": "George Holland",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

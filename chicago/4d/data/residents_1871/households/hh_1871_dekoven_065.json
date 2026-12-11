@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_065",
  "scene": "1871",
- "name": "The Lynch household at 368 W. Taylor",
+ "name": "The Hogan household at 103 Ewing",
  "head": "hh_1871_dekoven_065_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0668_035_n_22",
+   "place_or_structure_id": "context1871_core_0072_000_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Lynch at 368 W. Taylor (p. 569); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Hogan at 103 Ewing (p. 438); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 569",
-   "claim": "The head of the household as the alphabetical directory prints them: Lynch George, porter, r. 368 W. Taylor. The rest of the household is reconstructed."
+   "locator": "p. 438",
+   "claim": "The head of the household as the alphabetical directory prints them: Hogan William, teamster, r. 103 Ewing. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_065_1",
-   "name": "George Lynch",
+   "name": "William Hogan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "porter",
+    "value": "teamster",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 569."
+    "note": "As Edwards' 1871 directory prints the calling, p. 438."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 569: printed 'Lynch George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 438: printed 'Hogan William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 569)",
+     "value": "As Edwards' 1871 directory prints it (p. 438)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "368 W. Taylor",
+     "value": "103 Ewing",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Porter",
+     "value": "Teamster",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 569",
-     "claim": "Lynch George, porter, r. 368 W. Taylor"
+     "locator": "p. 438",
+     "claim": "Hogan William, teamster, r. 103 Ewing"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Lynch, porter, living at 368 W. Taylor (p. 569). He was born about 1841 in County Limerick, Ireland and came to Chicago about 1857. He works as a porter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints William Hogan, teamster, living at 103 Ewing (p. 438). He was born about 1841 in County Limerick, Ireland and came to Chicago about 1857. He works as a teamster, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_065_2",
-   "name": "Catherine Lynch",
+   "name": "Catherine Hogan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in County Limerick, Ireland and came to Chicago about 1857. She keeps house for her husband George and their family on the West Side near DeKoven Street. The family's church is Holy Family."
+     "She was born about 1848 in County Limerick, Ireland and came to Chicago about 1857. She keeps house for her husband William and their family on the West Side near DeKoven Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_065_3",
-   "name": "Alice Lynch",
+   "name": "Alice Hogan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_dekoven_065_4",
-   "name": "Elizabeth Lynch",
+   "name": "Elizabeth Hogan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_dekoven_065_5",
-   "name": "Margaret Lynch",
+   "name": "Margaret Hogan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

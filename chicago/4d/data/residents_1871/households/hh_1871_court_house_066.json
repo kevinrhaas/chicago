@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_066",
  "scene": "1871",
- "name": "The Franklin household at 56 Clark",
+ "name": "The Clark household at 161 Washington",
  "head": "hh_1871_court_house_066_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_040_s_r04",
+   "place_or_structure_id": "context1871_core_0210_007_n_r02",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Abraham B. Franklin at 56 Clark (p. 332); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas F. Clark at 161 Washington (p. 203); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 332",
-   "claim": "The head of the household as the alphabetical directory prints them: Franklin Abraham B., clerk Owen Donghorty, r. 56 Clark. The rest of the household is reconstructed."
+   "locator": "p. 203",
+   "claim": "The head of the household as the alphabetical directory prints them: Clark Thomas F., (Galiup, Clark & Co.), r. 161 Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_066_1",
-   "name": "Abraham B. Franklin",
+   "name": "Thomas F. Clark",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 40,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "clerk",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 332."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 332: printed 'Franklin Abraham B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 203: printed 'Clark Thomas F.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 332)",
+     "value": "As Edwards' 1871 directory prints it (p. 203)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "56 Clark",
+     "value": "161 Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Clerk",
-     "grade": "attested"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 375 Clark",
+     "value": "An office at 17 N. Peoria",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 332",
-     "claim": "Franklin Abraham B., clerk Owen Donghorty, r. 56 Clark"
+     "locator": "p. 203",
+     "claim": "Clark Thomas F., (Galiup, Clark & Co.), r. 161 Washington"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Abraham B. Franklin, clerk, living at 56 Clark (p. 332). He was born about 1831 in Wales and came to Chicago about 1869. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a clothing store at 375 Clark. The family's church is St. James's."
+     "Edwards' 1871 directory prints Thomas F. Clark living at 161 Washington (p. 203). He was born about 1831 in Wales and came to Chicago about 1869. On a working day he leaves home in the morning for work at an office at 17 N. Peoria. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_066_2",
-   "name": "Elizabeth Franklin",
+   "name": "Elizabeth Clark",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Wales and came to Chicago about 1869. She keeps house for her husband Abraham and their family near the Court House square. The family's church is St. James's."
+     "She was born about 1832 in Wales and came to Chicago about 1869. She keeps house for her husband Thomas and their family near the Court House square. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_066_3",
-   "name": "Thomas Franklin",
+   "name": "Thomas Clark",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +291,7 @@
   },
   {
    "id": "hh_1871_court_house_066_4",
-   "name": "Isabella Franklin",
+   "name": "Isabella Clark",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

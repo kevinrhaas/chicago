@@ -1,0 +1,58 @@
+import { register } from './index.js';
+export default register('pack', {
+  intro: 'Things you have picked up in {year}. Walk up to a seller and open Nearby to take one.',
+  none: 'Nothing to collect in {year} yet.',
+  empty: 'Your pack is empty for {year}.',
+  still: 'Still to find',
+  got: 'Got {day} · {from}',
+  'from.arrival': 'Handed to you on arrival',
+  taken: '{item} is in your pack.',
+  held: 'In your pack',
+  drop: 'Leave it',
+  'drop.done': 'Left behind.',
+  'use.map': 'Open the Map',
+  'use.businesses': 'Find a business',
+  'use.read': 'Read it',
+  'use.reading': 'Read it',
+  'use.posted': 'Read the Tribune item posted in town',
+  'use.away': 'Not here. Read it in its own year.',
+  privacy: 'Kept in this browser only. Nothing is sent anywhere.',
+  'error.storage': 'This browser is not saving your pack. It lasts until you leave the page.',
+  'error.damaged': 'Your saved pack could not be read. Its stored copy has been left unchanged.',
+
+  'item.paperamerican1835.title': 'The Chicago American, 27 June 1835',
+  'item.paperamerican1835.about': 'A copy of this week’s paper, from the office that printed it. Only the lines the project holds can be read.',
+  'item.paperamerican1835.take': 'Take a copy of The Chicago American',
+  'item.paperamerican1835.from': 'The Chicago American’s office',
+  'item.paperamerican1835.where': 'At the paper’s own office, where this week’s sheet is posted',
+
+  'item.paperdemocrat1835.title': 'The Chicago Democrat, 1 July 1835',
+  'item.paperdemocrat1835.about': 'A copy of today’s paper, from its own office at South Water and Clark. Only the lines the project holds can be read.',
+  'item.paperdemocrat1835.take': 'Take a copy of The Chicago Democrat',
+  'item.paperdemocrat1835.from': 'The Chicago Democrat’s office',
+  'item.paperdemocrat1835.where': 'At the paper’s own office, at South Water and Clark',
+
+  'item.plat1830.title': 'Plan of the town, 1830',
+  'item.plat1830.about': 'James Thompson’s 1830 plat of the Town of Chicago: its streets, blocks and lots. Whether a visitor could get a copy in 1835 is not known.',
+  'item.plat1830.where': 'Handed to you on arrival',
+
+  'item.paper1871.title': 'A newspaper, from a news depot',
+  'item.paper1871.about': 'A paper from a news depot listed in Edwards’ 1871 directory.',
+  'item.paper1871.reading': 'The project holds none of this issue’s words, so none are shown. It holds one Tribune item from that year, posted in town.',
+  'item.paper1871.take': 'Get a newspaper',
+  'item.paper1871.where': 'At a news depot the 1871 directory lists, on Dearborn Street',
+
+  'item.directory1871.title': 'Edwards’ Directory, 1871',
+  'item.directory1871.about': 'Edwards’ Annual Directory of the City of Chicago for 1871: firms by name and trade, with their addresses. Which shops stocked it is not known.',
+  'item.directory1871.take': 'Get Edwards’ 1871 directory',
+  'item.directory1871.where': 'At a bookseller’s or stationer’s the directory lists',
+
+  'item.map1871.title': 'City map, 1870',
+  'item.map1871.about': 'S. Augustus Mitchell’s plan of Chicago, printed in 1870. Which map a visitor could buy that week is not known.',
+  'item.map1871.take': 'Get a city map',
+  'item.map1871.where': 'Handed to you on arrival, or at a map publisher’s',
+
+  'item.map1904.title': 'Map of Chicago, 1904',
+  'item.map1904.about': 'E. H. Talbot’s industry and railroad map of Chicago, 1904.',
+  'item.map1904.where': 'Handed to you on arrival',
+});

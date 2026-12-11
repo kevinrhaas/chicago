@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_006",
  "scene": "1871",
- "name": "The Hanson household at 200 N. Green",
+ "name": "The Hansen household at 39 W. Indiana",
  "head": "hh_1871_milwaukee_avenue_006_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0526_027_s_03",
+   "place_or_structure_id": "context1871_curve_0263_l_019",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Ole Hanson at 200 N. Green (p. 399); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Peter Hansen at 39 W. Indiana (p. 398); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 399",
-   "claim": "The head of the household as the alphabetical directory prints them: Hanson Ole, moulder, r. 200 N. Green. The rest of the household is reconstructed."
+   "locator": "p. 398",
+   "claim": "The head of the household as the alphabetical directory prints them: Hansen Peter, sailor, r. 39 W. Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_006_1",
-   "name": "Ole Hanson",
+   "name": "Peter Hansen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "moulder",
+    "value": "sailor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 399."
+    "note": "As Edwards' 1871 directory prints the calling, p. 398."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 399: printed 'Hanson Ole', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 398: printed 'Hansen Peter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 399)",
+     "value": "As Edwards' 1871 directory prints it (p. 398)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "200 N. Green",
+     "value": "39 W. Indiana",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Moulder",
+     "value": "Sailor",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 43 Michigan",
+     "value": "A produce house on South Water Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 399",
-     "claim": "Hanson Ole, moulder, r. 200 N. Green"
+     "locator": "p. 398",
+     "claim": "Hansen Peter, sailor, r. 39 W. Indiana"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Ole Hanson, moulder, living at 200 N. Green (p. 399). He was born about 1828 in Denmark and came to Chicago about 1868. He works as a moulder, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at works at 43 Michigan. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Peter Hansen, sailor, living at 39 W. Indiana (p. 398). He was born about 1828 in Denmark and came to Chicago about 1868. He works as a sailor, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a produce house on South Water Street. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_006_2",
-   "name": "Johanna Hanson",
+   "name": "Johanna Hansen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Denmark and came to Chicago about 1868. She keeps house for her husband Ole and their family on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "She was born about 1834 in Denmark and came to Chicago about 1868. She keeps house for her husband Peter and their family on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
     ]
    }
   }

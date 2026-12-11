@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_138",
  "scene": "1871",
- "name": "The Watt household at 146 Dearborn",
+ "name": "The Stott household at 150 Michigan av.",
  "head": "hh_1871_state_madison_138_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0059_004_s_r06",
+   "place_or_structure_id": "context1871_michigan_0125_082",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Watt at 146 Dearborn (p. 928); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Stott at 150 Michigan av. (p. 862); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 928",
-   "claim": "The head of the household as the alphabetical directory prints them: Watt James, clerk Watcrbury & Chrimes, r. 146 Dearborn. The rest of the household is reconstructed."
+   "locator": "p. 862",
+   "claim": "The head of the household as the alphabetical directory prints them: Stott John, clerk West. News Co, r. 150 Michigan av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_138_1",
-   "name": "James Watt",
+   "name": "John Stott",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 928."
+    "note": "As Edwards' 1871 directory prints the calling, p. 862."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,23 +81,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 928: printed 'Watt James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 862: printed 'Stott John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 928)",
+     "value": "As Edwards' 1871 directory prints it (p. 862)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "146 Dearborn",
+     "value": "150 Michigan av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 114 Wabash av.",
+     "value": "A clothing store at 42 W. Randolph",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 928",
-     "claim": "Watt James, clerk Watcrbury & Chrimes, r. 146 Dearborn"
+     "locator": "p. 862",
+     "claim": "Stott John, clerk West. News Co, r. 150 Michigan av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Watt, clerk, living at 146 Dearborn (p. 928). He was born about 1836 in Connecticut and came to Chicago about 1851. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 114 Wabash av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Stott, clerk, living at 150 Michigan av. (p. 862). He was born about 1836 in Connecticut and came to Chicago about 1851. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 42 W. Randolph. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_138_2",
-   "name": "Julia Watt",
+   "name": "Julia Stott",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Connecticut and came to Chicago about 1851. She keeps house for her husband James and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1837 in Connecticut and came to Chicago about 1851. She keeps house for her husband John and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

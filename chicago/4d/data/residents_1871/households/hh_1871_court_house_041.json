@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_035_n_r01",
+   "place_or_structure_id": "context1871_core_0074_034_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 527 Clark",
+     "value": "A manufacturer's shop at 361 Chicago av.",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Schneider, tailor, living at 100 5th av. (p. 797). He was born about 1837 in Hesse and came to Chicago about 1864. He works as a tailor, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a manufacturer's shop at 527 Clark. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Schneider, tailor, living at 100 5th av. (p. 797). He was born about 1837 in Hesse and came to Chicago about 1864. He works as a tailor, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a manufacturer's shop at 361 Chicago av.. The family's church is St. Michael's."
     ]
    }
   },

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_010",
  "scene": "1871",
- "name": "The Johnson household at W. Erie",
+ "name": "The Hanson household at 200 N. Green",
  "head": "hh_1871_milwaukee_avenue_010_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0220_000_s_02",
+   "place_or_structure_id": "context1871_core_0526_027_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Ole Johnson at W. Erie (p. 477); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Ole Hanson at 200 N. Green (p. 399); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 477",
-   "claim": "The head of the household as the alphabetical directory prints them: Johnson Ole, policeman. Central Station, r. W. Erie. The rest of the household is reconstructed."
+   "locator": "p. 399",
+   "claim": "The head of the household as the alphabetical directory prints them: Hanson Ole, moulder, r. 200 N. Green. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_010_1",
-   "name": "Ole Johnson",
+   "name": "Ole Hanson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "policeman",
+    "value": "moulder",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 477."
+    "note": "As Edwards' 1871 directory prints the calling, p. 399."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 477: printed 'Johnson Ole', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 399: printed 'Hanson Ole', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 477)",
+     "value": "As Edwards' 1871 directory prints it (p. 399)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. Erie",
+     "value": "200 N. Green",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Policeman",
+     "value": "Moulder",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A beat on the West Side near Milwaukee Avenue",
+     "value": "Works at 455 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 477",
-     "claim": "Johnson Ole, policeman. Central Station, r. W. Erie"
+     "locator": "p. 399",
+     "claim": "Hanson Ole, moulder, r. 200 N. Green"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Ole Johnson, policeman, living at W. Erie (p. 477). He was born about 1823 in Norway and came to Chicago about 1862. He works as a policeman, and the household lives on the West Side near Milwaukee Avenue. On a working day he walks his beat, a beat on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Ole Hanson, moulder, living at 200 N. Green (p. 399). He was born about 1823 in Norway and came to Chicago about 1862. He works as a moulder, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at works at 455 Clark. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_010_2",
-   "name": "Christine Johnson",
+   "name": "Christine Hanson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_010_3",
-   "name": "Knud Johnson",
+   "name": "Knud Hanson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_010_4",
-   "name": "Christine Johnson",
+   "name": "Christine Hanson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +371,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_010_5",
-   "name": "Karen Johnson",
+   "name": "Karen Hanson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -440,6 +440,80 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1858 in Norway and came to Chicago about 1862."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_milwaukee_avenue_010_6",
+   "name": "Peter Hanson",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "11-11",
+    "low": 11,
+    "high": 11,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 11",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Norway",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Scandinavian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1860 in Norway and came to Chicago about 1862."
     ]
    }
   }

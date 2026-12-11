@@ -65,7 +65,7 @@ try {
   await page.evaluate(() => { const a = window.__chicago4d; document.getElementById('home-roam')?.click(); document.exitPointerLock?.(); document.getElementById('control-help-gotit')?.click(); a.step(); });
   await settle(1500);
   const roamTab = async () => {
-    await page.evaluate(async () => { const a = window.__chicago4d; await a.navigator.select('jaunts'); a.jauntsApp.segment('roam'); a.step(); });
+    await page.evaluate(async () => { const a = window.__chicago4d; await a.navigator.select('roam'); a.step(); });
     await settle(500);
     return page.evaluate(() => [...document.querySelectorAll('.nav-roams .nav-roam-choice')].map((b) => ({
       id: b.dataset.roam, text: b.querySelector('strong')?.textContent, now: b.getAttribute('aria-current') === 'true', shown: b.getClientRects().length > 0 })));

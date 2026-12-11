@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_02_004",
  "scene": "1871",
- "name": "The Apel household at 187 N. Curtis",
+ "name": "The Cowan household at 163 4th",
  "head": "hh_1871_city_02_004_1",
  "division": "city_02",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0515_012_n_12",
+   "place_or_structure_id": "context1871_core_0532_015_n_15",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Hiram Apel at 187 N. Curtis (p. 83); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George W. Cowan at 163 4th (p. 229); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 83",
-   "claim": "The head of the household as the alphabetical directory prints them: Apel Hiram, plumber, r. 187 N. Curtis. The rest of the household is reconstructed."
+   "locator": "p. 229",
+   "claim": "The head of the household as the alphabetical directory prints them: Cowan George W., laborer Mauran, Wright A Co, r. 163 4th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_02_004_1",
-   "name": "Hiram Apel",
+   "name": "George W. Cowan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "plumber",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 83."
+    "note": "As Edwards' 1871 directory prints the calling, p. 229."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 83: printed 'Apel Hiram', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 229: printed 'Cowan George W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 83)",
+     "value": "As Edwards' 1871 directory prints it (p. 229)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "187 N. Curtis",
+     "value": "163 4th",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Plumber",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A yard at 252 N. Clark",
+     "value": "The yard of North Chicago Rolling Mill",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 83",
-     "claim": "Apel Hiram, plumber, r. 187 N. Curtis"
+     "locator": "p. 229",
+     "claim": "Cowan George W., laborer Mauran, Wright A Co, r. 163 4th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Hiram Apel, plumber, living at 187 N. Curtis (p. 83). He was born about 1814 in Canada West and came to Chicago about 1861. He works as a plumber, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a yard at 252 N. Clark. The family's church is St. James's."
+     "Edwards' 1871 directory prints George W. Cowan, laborer, living at 163 4th (p. 229). He was born about 1814 in Canada West and came to Chicago about 1861. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at the yard of North Chicago Rolling Mill. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_02_004_2",
-   "name": "Ellen Apel",
+   "name": "Ellen Cowan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1821 in Canada West and came to Chicago about 1861. She keeps house for her husband Hiram and their family in the city's outer streets. The family's church is St. James's."
+     "She was born about 1821 in Canada West and came to Chicago about 1861. She keeps house for her husband George and their family in the city's outer streets. The family's church is St. James's."
     ]
    }
   }

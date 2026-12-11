@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_023",
  "scene": "1871",
- "name": "Mrs. Isaac H. Crary's lodging at 376 S. Halsted",
+ "name": "Barbara Steinmeiz's lodging at 439 S. Union",
  "head": "hh_1871_dekoven_023_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0183_019_n_11",
+   "place_or_structure_id": "context1871_core_0189_000_n_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Isaac H. Crary at 376 S. Halsted (p. 232); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Barbara Steinmeiz at 439 S. Union (p. 854); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 232",
-   "claim": "The head of the household as the alphabetical directory prints them: Crary Isaac H. Mrs., boarding house, r. 376 S. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 854",
+   "claim": "The head of the household as the alphabetical directory prints them: Steinmeiz Barbara, no calling printed, r. 439 S. Union. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_023_1",
-   "name": "Mrs. Isaac H. Crary",
+   "name": "Barbara Steinmeiz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 232: printed 'Crary Isaac H. Mrs.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 854: printed 'Steinmeiz Barbara', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 232)",
+     "value": "As Edwards' 1871 directory prints it (p. 854)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "376 S. Halsted",
+     "value": "439 S. Union",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 232",
-     "claim": "Crary Isaac H. Mrs., boarding house, r. 376 S. Halsted"
+     "locator": "p. 854",
+     "claim": "Steinmeiz Barbara, no calling printed, r. 439 S. Union"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Isaac H. Crary living at 376 S. Halsted (p. 232). She was born about 1847 in Bohemia and came to Chicago about 1854. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints Barbara Steinmeiz living at 439 S. Union (p. 854). She was born about 1847 in Bohemia and came to Chicago about 1854. The family's church is St. Wenceslaus."
     ]
    }
   }

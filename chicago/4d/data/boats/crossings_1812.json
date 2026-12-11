@@ -228,8 +228,8 @@
    "starts": "a",
    "crossing": {
     "bearing": 8.0,
-    "path_m": 37.6,
-    "seconds": 23.5
+    "path_m": 37.35,
+    "seconds": 23.3
    },
    "banks": {
     "a": {
@@ -253,18 +253,18 @@
     "b": {
      "name": "the Kinzie side",
      "rest": {
-      "e": 1105.07,
-      "n": 295.28,
+      "e": 1105.04,
+      "n": 295.04,
       "bearing": 8.0,
       "afloat": false
      },
      "stand": [
-      1104.53,
-      299.35
+      1104.5,
+      299.1
      ],
      "launch": [
-      1104.73,
-      292.88
+      1104.7,
+      292.63
      ]
     }
    }
@@ -307,8 +307,8 @@
    "starts": "a",
    "crossing": {
     "bearing": 178.0,
-    "path_m": 65.05,
-    "seconds": 40.7
+    "path_m": 64.8,
+    "seconds": 40.5
    },
    "banks": {
     "a": {
@@ -331,18 +331,18 @@
     "b": {
      "name": "the south bank path",
      "rest": {
-      "e": 796.53,
-      "n": 23.67,
+      "e": 796.52,
+      "n": 23.92,
       "bearing": 178.0,
       "afloat": false
      },
      "stand": [
-      797.75,
-      20.11
+      797.74,
+      20.36
      ],
      "launch": [
-      796.45,
-      25.89
+      796.44,
+      26.14
      ]
     }
    }
@@ -387,8 +387,8 @@
    "starts": "a",
    "crossing": {
     "bearing": 4.0,
-    "path_m": 69.85,
-    "seconds": 43.7
+    "path_m": 69.6,
+    "seconds": 43.5
    },
    "banks": {
     "a": {
@@ -411,18 +411,18 @@
     "b": {
      "name": "the north bank by the Burns house",
      "rest": {
-      "e": 777.82,
-      "n": 97.18,
+      "e": 777.8,
+      "n": 96.93,
       "bearing": 4.0,
       "afloat": false
      },
      "stand": [
-      777.01,
-      101.44
+      776.99,
+      101.19
      ],
      "launch": [
-      777.64,
-      94.6
+      777.62,
+      94.35
      ]
     }
    }
@@ -545,8 +545,8 @@
    "starts": "a",
    "crossing": {
     "bearing": 318.0,
-    "path_m": 78.05,
-    "seconds": 48.8
+    "path_m": 78.55,
+    "seconds": 49.1
    },
    "banks": {
     "a": {
@@ -569,18 +569,18 @@
     "b": {
      "name": "the point between the branches",
      "rest": {
-      "e": 54.29,
-      "n": 4.76,
+      "e": 54.12,
+      "n": 4.94,
       "bearing": 318.0,
       "afloat": false
      },
      "stand": [
-      50.39,
-      7.44
+      50.23,
+      7.63
      ],
      "launch": [
-      56.17,
-      2.67
+      55.84,
+      3.04
      ]
     }
    }
@@ -782,42 +782,42 @@
    "starts": "a",
    "crossing": {
     "bearing": 78.0,
-    "path_m": 97.3,
-    "seconds": 60.8
+    "path_m": 102.3,
+    "seconds": 63.9
    },
    "banks": {
     "a": {
      "name": "the Lee house",
      "rest": {
-      "e": 1200.78,
-      "n": -343.13,
+      "e": 1200.05,
+      "n": -343.29,
       "bearing": 258.0,
       "afloat": false
      },
      "stand": [
-      1197.25,
-      -345.01
+      1196.51,
+      -345.17
      ],
      "launch": [
-      1204.81,
-      -342.28
+      1202.37,
+      -342.8
      ]
     },
     "b": {
      "name": "the spit",
      "rest": {
-      "e": 1304.51,
-      "n": -321.09,
+      "e": 1304.75,
+      "n": -321.03,
       "bearing": 78.0,
       "afloat": false
      },
      "stand": [
-      1308.04,
-      -319.21
+      1308.29,
+      -319.16
      ],
      "launch": [
-      1299.99,
-      -322.05
+      1302.43,
+      -321.53
      ]
     }
    }
@@ -861,25 +861,25 @@
    "starts": "a",
    "crossing": {
     "bearing": 268.0,
-    "path_m": 41.9,
-    "seconds": 26.2
+    "path_m": 38.9,
+    "seconds": 24.3
    },
    "banks": {
     "a": {
      "name": "the South Branch path",
      "rest": {
-      "e": 213.4,
-      "n": -1385.44,
+      "e": 210.4,
+      "n": -1385.54,
       "bearing": 88.0,
       "afloat": false
      },
      "stand": [
-      218.16,
-      -1384.17
+      215.16,
+      -1384.28
      ],
      "launch": [
-      210.46,
-      -1385.54
+      207.46,
+      -1385.65
      ]
     },
     "b": {
@@ -940,42 +940,42 @@
    "starts": "a",
    "crossing": {
     "bearing": 258.0,
-    "path_m": 66.5,
-    "seconds": 41.6
+    "path_m": 62.25,
+    "seconds": 38.9
    },
    "banks": {
     "a": {
      "name": "the North Branch's east bank",
      "rest": {
-      "e": -137.46,
-      "n": 403.54,
+      "e": -138.19,
+      "n": 403.38,
       "bearing": 78.0,
       "afloat": false
      },
      "stand": [
-      -134.02,
-      405.39
+      -134.75,
+      405.24
      ],
      "launch": [
-      -139.72,
-      403.06
+      -140.45,
+      402.9
      ]
     },
     "b": {
      "name": "its west bank",
      "rest": {
-      "e": -207.03,
-      "n": 388.75,
+      "e": -203.6,
+      "n": 389.48,
       "bearing": 258.0,
       "afloat": false
      },
      "stand": [
-      -210.46,
-      386.89
+      -207.04,
+      387.62
      ],
      "launch": [
-      -204.77,
-      389.23
+      -201.34,
+      389.96
      ]
     }
    }

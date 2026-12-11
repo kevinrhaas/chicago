@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_004",
  "scene": "1871",
- "name": "Samuel Rose's lodging at 207 Erie",
+ "name": "Matthew P. Brady's lodging at 321 Chicago av.",
  "head": "hh_1871_north_clark_004_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_015_s_08",
+   "place_or_structure_id": "context1871_core_0051_010_n_11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Samuel Rose at 207 Erie (p. 768); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Matthew P. Brady at 321 Chicago av. (p. 143); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 768",
-   "claim": "The head of the household as the alphabetical directory prints them: Rose Samuel, clerk H. Regensburg & Co, r. 207 Erie. The rest of the household is reconstructed."
+   "locator": "p. 143",
+   "claim": "The head of the household as the alphabetical directory prints them: Brady Matthew P., lawyer, room 8, 184 Dearborn, r. 321 Chicago av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_004_1",
-   "name": "Samuel Rose",
+   "name": "Matthew P. Brady",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "lawyer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 768."
+    "note": "As Edwards' 1871 directory prints the calling, p. 143."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 768: printed 'Rose Samuel', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 143: printed 'Brady Matthew P.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 768)",
+     "value": "As Edwards' 1871 directory prints it (p. 143)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "207 Erie",
+     "value": "321 Chicago av.",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Lawyer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "H. Regensburg & Co, 586 State",
+     "value": "8 Dearborn",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 768",
-     "claim": "Rose Samuel, clerk H. Regensburg & Co, r. 207 Erie"
+     "locator": "p. 143",
+     "claim": "Brady Matthew P., lawyer, room 8, 184 Dearborn, r. 321 Chicago av."
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Samuel Rose, clerk, living at 207 Erie (p. 768). He was born about 1842 in Scotland and came to Chicago about 1853. He works as a clerk, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at H. Regensburg & Co, 586 State (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints Matthew P. Brady, lawyer, living at 321 Chicago av. (p. 143). He was born about 1842 in Scotland and came to Chicago about 1853. He works as a lawyer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at 8 Dearborn (the directory prints it). The family's church is St. James's."
     ]
    }
   }

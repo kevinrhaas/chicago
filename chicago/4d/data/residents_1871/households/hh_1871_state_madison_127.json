@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_127",
  "scene": "1871",
- "name": "The Cohen household at Monroe",
+ "name": "The Swift household at 213 Wabash av.",
  "head": "hh_1871_state_madison_127_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0130_001_n_r05",
+   "place_or_structure_id": "context1871_core_0209_022_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Santuel Cohen at Monroe (p. 210); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Marv E. Swift at 213 Wabash av. (p. 874); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 210",
-   "claim": "The head of the household as the alphabetical directory prints them: Cohen Santuel Mrs, no calling printed, r. Monroe. The rest of the household is reconstructed."
+   "locator": "p. 874",
+   "claim": "The head of the household as the alphabetical directory prints them: Swift Marv E. Mrs, no calling printed, r. 213 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_127_1",
-   "name": "Mrs. Santuel Cohen",
+   "name": "Mrs. Marv E. Swift",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 210: printed 'Cohen Santuel Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 874: printed 'Swift Marv E. Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 210)",
+     "value": "As Edwards' 1871 directory prints it (p. 874)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Monroe",
+     "value": "213 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 210",
-     "claim": "Cohen Santuel Mrs, no calling printed, r. Monroe"
+     "locator": "p. 874",
+     "claim": "Swift Marv E. Mrs, no calling printed, r. 213 Wabash av."
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Santuel Cohen living at Monroe (p. 210). She was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Marv E. Swift living at 213 Wabash av. (p. 874). She was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_127_3",
-   "name": "Timothy Cohen",
+   "name": "Timothy Swift",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -200,7 +200,7 @@
     },
     {
      "label": "Works at",
-     "value": "A fancy goods store on Clark Street",
+     "value": "A real estate office on Clark Street",
      "grade": "reconstructed"
     }
    ],
@@ -211,7 +211,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Limerick, Ireland and came to Chicago about 1855. He lives at home and works as an apprentice. On a working day he goes down town to a fancy goods store on Clark Street."
+     "He was born about 1854 in County Limerick, Ireland and came to Chicago about 1855. He lives at home and works as an apprentice. On a working day he goes down town to a real estate office on Clark Street."
     ]
    }
   }

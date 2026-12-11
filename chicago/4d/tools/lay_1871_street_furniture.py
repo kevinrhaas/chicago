@@ -843,9 +843,14 @@ def build() -> dict:
     for q in solid:
         scell[(int(q[0] // 5), int(q[1] // 5))].append(q)
 
-    def tree_blocked(w, t, p):
+    wcell = wall_index()
+    fitted = {"shrunk": 0, "wall_moved": 0, "wall_dropped": 0}
+
+    def tree_blocked(w, t, p, want=1.0, hk=1.0):
         if tree_in_way(w, t, ways) or on_crossing(p, TREE_BOX_R_M, ccell):
             return True
+        if crown_fit(p, want, wcell, hk, TREE_WALL_CLEAR_M + 0.03) < min(want, TREE_FIT_MIN + 0.01):
+            return "wall"
         return any(math.hypot(q[0] - p[0], q[1] - p[1]) < TREE_BOX_R_M + q[2] + 0.3
                    for i in range(int(p[0] // 5) - 1, int(p[0] // 5) + 2)
                    for j in range(int(p[1] // 5) - 1, int(p[1] // 5) + 2) for q in scell[(i, j)])
@@ -866,25 +871,31 @@ def build() -> dict:
             if u >= TREE_GAP_SHARE:
                 tt = t + (phase("jit" + key) - 0.5) * 1.2
                 p = w.at(tt, TREE_KERB_INSET_M)
-                if tree_blocked(w, tt, p):
+                young = phase("young" + key) < TREE_YOUNG_SHARE
+                want = r2((0.55 if young else 0.78) + phase("sc" + key) * 0.25)
+                why = tree_blocked(w, tt, p, want)
+                if why:
                     # T-3740: a spot before a way in, on a crossing or against the dress gives way
                     # to the nearest clear one within half a spacing, else stands empty.
                     for dt in (0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, 3.0, -3.0, 3.6, -3.6, 4.2, -4.2):
                         q = w.at(tt + dt, TREE_KERB_INSET_M)
-                        if TREE_END_CLEAR_M <= tt + dt <= w.L - TREE_END_CLEAR_M and not tree_blocked(w, tt + dt, q) \
+                        if TREE_END_CLEAR_M <= tt + dt <= w.L - TREE_END_CLEAR_M and not tree_blocked(w, tt + dt, q, want) \
                                 and not near_taken(q, CLEAR_M):
                             p = q
                             moved += 1
+                            fitted["wall_moved"] += why == "wall"
                             break
                     else:
                         p = None
                         dropped += 1
+                        fitted["wall_dropped"] += why == "wall"
                 if p is not None and not near_taken(p, CLEAR_M):
-                    young = phase("young" + key) < TREE_YOUNG_SHARE
+                    sc = planted_scale((r2(p[0]), r2(p[1])), want, wcell)
+                    fitted["shrunk"] += sc < want
                     trees.append({"id": key, "face": w.id, "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
-                                  "kind": "young" if young else "mature", "variant": int(phase("var" + key) * 12) % 12,
+                                  "kind": "young" if young or sc < 0.7 else "mature", "variant": int(phase("var" + key) * 12) % 12,
                                   "yaw_deg": r2(phase("yaw" + key) * 360),
-                                  "scale": r2((0.55 if young else 0.78) + phase("sc" + key) * 0.25)})
+                                  "scale": sc})
             t += TREE_SPACING_M
             k += 1
     # T-3885: the house streets beyond the core's planting, by the same rule (box, spacing, clearances):
@@ -899,9 +910,11 @@ def build() -> dict:
     outer_walks.sort(key=lambda w: w.id)
     oways = house_ways(ctx, outer_walks, landmarks)
 
-    def outer_blocked(w, t, p):
+    def outer_blocked(w, t, p, want=1.0, hk=1.0):
         if tree_in_way(w, t, oways) or on_crossing(p, TREE_BOX_R_M, ccell):
             return True
+        if crown_fit(p, want, wcell, hk, TREE_WALL_CLEAR_M + 0.03) < min(want, TREE_FIT_MIN + 0.01):
+            return "wall"
         return any(math.hypot(q[0] - p[0], q[1] - p[1]) < TREE_BOX_R_M + q[2] + 0.3
                    for i in range(int(p[0] // 5) - 1, int(p[0] // 5) + 2)
                    for j in range(int(p[1] // 5) - 1, int(p[1] // 5) + 2) for q in scell[(i, j)])
@@ -925,22 +938,29 @@ def build() -> dict:
             if phase("gap" + key) >= gap:
                 tt = min(max(t + (phase("jit" + key) - 0.5) * OUTER_JITTER_M, TREE_END_CLEAR_M), w.L - TREE_END_CLEAR_M)
                 p = w.at(tt, TREE_KERB_INSET_M)
-                if outer_blocked(w, tt, p):
+                young = phase("young" + key) < young_share
+                kind = face_kind if phase("mix" + key) >= OUTER_MIX_SHARE else outer_species("ks" + key, district)
+                want = (0.5 if young else 0.72) + phase("sc" + key) * 0.33
+                hk = SPECIES_H[kind]
+                why = outer_blocked(w, tt, p, want, hk)
+                if why:
                     for dt in (0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, 3.0, -3.0, 3.6, -3.6, 4.2, -4.2):
                         q = w.at(tt + dt, TREE_KERB_INSET_M)
-                        if TREE_END_CLEAR_M <= tt + dt <= w.L - TREE_END_CLEAR_M and not outer_blocked(w, tt + dt, q):
+                        if TREE_END_CLEAR_M <= tt + dt <= w.L - TREE_END_CLEAR_M and not outer_blocked(w, tt + dt, q, want, hk):
                             p = q
                             moved += 1
+                            fitted["wall_moved"] += why == "wall"
                             break
                     else:
                         p = None
                         dropped += 1
+                        fitted["wall_dropped"] += why == "wall"
                 if p is not None:
-                    young = phase("young" + key) < young_share
-                    kind = face_kind if phase("mix" + key) >= OUTER_MIX_SHARE else outer_species("ks" + key, district)
+                    sc = planted_scale((r2(p[0]), r2(p[1])), want, wcell, hk)
+                    fitted["shrunk"] += sc < round(want, 2)
                     outer.append({"id": key, "face": w.id, "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
                                   "variant": int(phase("var" + key) * 12) % 12, "species": kind,
-                                  "scale": (0.5 if young else 0.72) + phase("sc" + key) * 0.33, "young": young})
+                                  "scale": sc, "young": young or sc < 0.6})
             t += TREE_SPACING_M
             k += 1
     yard = yard_trees(ctx, core, house_district)
@@ -952,13 +972,14 @@ def build() -> dict:
     yard = [tr for tr in yard if not on_track(tbins, tr["e"], tr["n"])]
     LAST.update(trees_on_track=railed - len(trees) - len(outer) - len(yard))
     bad = check_trees(trees, walks, ways, ccell, solid) + check_trees(outer, outer_walks, oways, ccell, solid) \
-        + check_yard_trees(yard, ctx)
+        + check_yard_trees(yard, ctx) + check_tree_walls(trees, wcell) \
+        + check_tree_walls(outer, wcell, lambda t: SPECIES_H[t["species"]])
     outer += yard
     LAST.update(trees=[dict(tr) for tr in trees], ways=ways, ccell=ccell, solid=solid,
                 outer=[dict(tr) for tr in outer], outer_walks=outer_walks, outer_ways=oways)
     if bad:
         raise SystemExit("TREE CHECK refuses the planting:\n  " + "\n  ".join(bad[:40]))
-    LAST.update(trees_moved=moved, trees_dropped=dropped)
+    LAST.update(trees_moved=moved, trees_dropped=dropped, trees_fitted=fitted, wcell=wcell)
     trees.sort(key=lambda x: x["id"])
     for i, tr in enumerate(trees):
         tr["id"] = f"tree.{i:05}"
@@ -980,7 +1001,7 @@ def build() -> dict:
                             "broad-crowned trees, and the Court House stereograph shows the square's trees; neither "
                             "picture names the kind. Every street tree is drawn as the American elm the 1904 layer grows."},
         "placement": {"tier": "reconstructed", "liberty": LIBERTY, "spacing_ft": 30, "variants": 12,
-                      "note": f"On the house streets within about {TREE_REACH_M / 1000:.1f} km of State and Madison: one file a side at about 30 ft, {TREE_KERB_INSET_M} m in from the kerb, clear of the corners, with about one place in three empty and one tree in five young, as a city planting its streets for twenty years would show; each box clear of the houses' doors, gates and steps, the board crossings, the corners and the posts (T-3740). Reconstructed."},
+                      "note": f"On the house streets within about {TREE_REACH_M / 1000:.1f} km of State and Madison: one file a side at about 30 ft, {TREE_KERB_INSET_M} m in from the kerb, clear of the corners, with about one place in three empty and one tree in five young, as a city planting its streets for twenty years would show; each box clear of the houses' doors, gates and steps, the board crossings, the corners and the posts (T-3740); each trunk at least {TREE_WALL_CLEAR_M} m from any wall, and a tree before a front set close to its walk planted smaller so its crown keeps out of the storeys above, else moved along the walk, else left out (T-4117). Reconstructed."},
         "summary": {"trees": len(trees), "young": sum(1 for t in trees if t["kind"] == "young"),
                     "ground_trees": len(grounds_trees), "outer_trees": len(outer),
                     "outer_young": sum(1 for t in outer if t["young"])},
@@ -1205,6 +1226,28 @@ GOODS = ("packing_case", "crate", "barrel", "sack")
 DRESS_KINDS = tuple(DRESS_R)
 
 
+def id_share(bid) -> float:
+    """T-4102: where a building's id falls in [0, 1) for a variant drawn on a share of a kit's
+    buildings (interiors/lib/exterior.mjs idShare: FNV-1a over 'share:' and the id)."""
+    if not isinstance(bid, str):
+        return 1.0
+    h = 0x811C9DC5
+    for ch in "share:" + bid:
+        h = ((h ^ ord(ch)) * 0x01000193) & 0xFFFFFFFF
+    return h / 4294967296
+
+
+def form_of(tpl, b):
+    """T-4102: the first of a kit's variants whose `when` the building meets, else the kit
+    (interiors/lib/exterior.mjs formOf, city-context.js)."""
+    dims = {"eave_below_m": "eave_m", "width_below_m": "width_m"}
+    for v in tpl.get("variants", []):
+        # T-4113: `sheet_storeys` is met only by a building the 1868-9 Sanborn sheet reads at that many storeys
+        if all((id_share(b.get("id")) < x) if k == "share_by_id" else (b.get("sheet_storeys") == x) if k == "sheet_storeys" else (b[dims[k]] < x) for k, x in v.get("when", {}).items()):
+            return v
+    return tpl
+
+
 def ring_distance(ring, p):
     pts = ring["points"]
     if len(pts) == 1:
@@ -1336,6 +1379,112 @@ TREE_BOX_R_M = 0.45           # half a tree box's side, about 3 ft square, for t
 TREE_WAY_CLEAR_M = 0.6        # and the box stands this far clear of a way in's edge
 TREE_CORNER_M = TREE_END_CLEAR_M - 0.6 - 0.01   # the planted file's corner clearance, less its jitter
 
+# T-4117 (owner, 2026-12-09, State Street between Harmon Court and Twelfth: "trees breaking the
+# building wall"): a boxed tree at the kerb stood wherever its spacing fell, so before a house
+# set close to its walk the trunk stood a metre or two from the front and the grown crown
+# (tree-model.js, about 0.85 of its height across) stood in the walls of the storeys above. A
+# walk tree's trunk now stands at least TREE_WALL_CLEAR_M from every wall, and a crown that would
+# reach a wall taller than its own first limbs is planted as a smaller tree that clears it
+# (never under TREE_FIT_MIN of the grown size), else the spot moves along the walk as for a
+# gate, else stands empty. The crown's reach and first limbs are read off the grown elm's spec
+# (street-trees.js elmSpec: 17-23 m, spreadK 0.85, boleK 0.48), a little inside both, since a
+# crown's outer sprays brushing a cornice read as a street tree, not as a tree through a wall.
+LANDMARKS_1871 = ROOT / "data" / "landmarks" / "1871.json"
+TREE_WALL_CLEAR_M = 2.5       # a walk tree's trunk from any wall
+TREE_CROWN_R_PER_SCALE = 6.8  # crown reach at scale 1: 20 m x 0.85 / 2, its outer fifth let brush
+TREE_CROWN_BASE_PER_SCALE = 8.0   # first limbs at scale 1: 20 m x boleK 0.48, less the arching sprays
+TREE_FIT_MIN = 0.45           # the smallest planted tree a crown fit may leave (a young tree's least)
+SPECIES_H = (1.0, 0.95, 1.18)     # OUTER_SPECIES' grown heights over the elm's (street-trees.js outerSpec)
+
+
+def wall_index():
+    """Every wall a street tree could stand against, by 20 m cell: [(pts, top_m, id)] -- the context
+    city's buildings (eave plus about a quarter of the shorter side for the roof), the landmarks
+    (their drawn tops) and the scene's own structures (taken as tall)."""
+    ctx = json.loads(CONTEXT.read_text())
+    walls = []
+    for b in ctx["buildings"]:
+        u, v = _house_box(b)
+        hw, hd = b["width_m"] / 2, b["depth_m"] / 2
+        pts = [(b["e"] + u[0] * x * hw + v[0] * y * hd, b["n"] + u[1] * x * hw + v[1] * y * hd)
+               for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        walls.append((pts, b.get("eave_m", 6.0) + 0.25 * min(b["width_m"], b["depth_m"]), b["id"]))
+    if LANDMARKS_1871.exists():
+        for lm in json.loads(LANDMARKS_1871.read_text()).get("landmarks", []):
+            if lm.get("pts") and lm.get("kind") not in ("yard", "pens", "pier"):
+                walls.append(([tuple(q) for q in lm["pts"]], float(lm.get("top") or 10.0), lm["id"]))
+    for lm in landmark_footprints():
+        walls.append(([tuple(q) for q in lm["pts"]], 12.0, lm["id"]))
+    cell = defaultdict(list)
+    for w in walls:
+        xs, ys = [q[0] for q in w[0]], [q[1] for q in w[0]]
+        for i in range(int(min(xs) // 20), int(max(xs) // 20) + 1):
+            for j in range(int(min(ys) // 20), int(max(ys) // 20) + 1):
+                cell[(i, j)].append(w)
+    return cell
+
+
+def walls_near(p, wcell, reach):
+    """[(distance, top, id)] of the walls within `reach` of p."""
+    out, seen = [], set()
+    for i in range(int((p[0] - reach) // 20), int((p[0] + reach) // 20) + 1):
+        for j in range(int((p[1] - reach) // 20), int((p[1] + reach) // 20) + 1):
+            for pts, top, wid in wcell.get((i, j), ()):
+                if wid in seen:
+                    continue
+                seen.add(wid)
+                d = poly_dist(p, pts)
+                if d < reach:
+                    out.append((d, top, wid))
+    return out
+
+
+def crown_fit(p, scale, wcell, hk=1.0, clear=TREE_WALL_CLEAR_M):
+    """The largest scale (at most `scale`) whose crown keeps out of every wall taller than its first
+    limbs, its trunk `clear` from all; 0 where the trunk itself is too near a wall."""
+    near = walls_near(p, wcell, TREE_CROWN_R_PER_SCALE * hk * max(scale, 1.0) + 0.5)
+    if any(d < clear for d, _, _ in near):
+        return 0.0
+    s = scale
+    for _ in range(len(near) + 1):     # a smaller crown's first limbs come lower, so lower walls may count
+        fit = s
+        for d, top, _ in near:
+            if top >= TREE_CROWN_BASE_PER_SCALE * hk * s and d < TREE_CROWN_R_PER_SCALE * hk * s:
+                fit = min(fit, d / (TREE_CROWN_R_PER_SCALE * hk))
+        if fit >= s - 1e-6:
+            break
+        s = fit
+    return s
+
+
+def planted_scale(p, want, wcell, hk=1.0):
+    """The scale a walk tree is planted at: `want`, or the largest hundredth under it whose crown
+    fits (crown_fit), checked at the very scale written."""
+    sc = round(want, 2)
+    for _ in range(200):
+        fit = crown_fit(p, sc, wcell, hk)
+        if fit >= sc - 1e-9 or sc <= 0.01:
+            return sc
+        sc = math.floor(fit * 100 - 1e-6) / 100
+    return sc
+
+
+def check_tree_walls(trees, wcell, hk_of=lambda t: 1.0):
+    """T-4117's check: no walk tree's trunk within TREE_WALL_CLEAR_M of a wall, and no crown in a wall
+    taller than its first limbs."""
+    bad = []
+    for t in trees:
+        if t.get("yard") or str(t.get("id", "")).startswith("yard."):
+            continue
+        p = (t["e"], t["n"])
+        sc = float(t["scale"])
+        fit = crown_fit(p, sc, wcell, hk_of(t))
+        if fit <= 0:
+            bad.append(f"{t['id']}: its trunk within {TREE_WALL_CLEAR_M} m of a wall")
+        elif fit < sc - 0.011:
+            bad.append(f"{t['id']}: its crown (scale {sc:.2f}) in a wall; it fits at {fit:.2f}")
+    return bad
+
 
 def house_ways(ctx, walks, landmarks):
     """Every house's way in on the walk before it, {walk id: [(t, half width, what)]}: the walk
@@ -1384,6 +1533,8 @@ def house_ways(ctx, walks, landmarks):
             continue
         w = best[1]
         tpl = templates[b["kit"]]
+        # T-4102: the size variant the town draws the house with (city-context.js, exterior.mjs formOf)
+        tpl = form_of(tpl, b)
         sx = wb / tpl["width_m"]
         pt = lambda a: (F[0] + along[0] * (wb / 2 - a), F[1] + along[1] * (wb / 2 - a))
         stair = (1.5 if b["kit"] in RAISED_KITS else 1.3) * sx
@@ -2112,7 +2263,7 @@ def outer_pack(outer: list) -> dict:
             "sources": ["davis_harpers_1871_birds_eye_view", "ruger_1868_chicago_panorama"],
             "note": "On the house streets beyond the core's planting (and the river districts' faces of small frame buildings, seven places in ten empty), by the core's rule (one file a side about 30 ft "
                     "apart, 0.55 m in from the kerb, clear of the corners, the houses' ways in and the board "
-                    "crossings), with more places empty the newer the district: about three in ten on the North, "
+                    "crossings, its trunk at least 2.5 m from any wall and its crown out of the storeys above), with more places empty the newer the district: about three in ten on the North, "
                     "West and South Sides' house streets, nearly half in the mixed neighbourhoods and six in ten "
                     "in the outer settlement. Reconstructed.",
             "species": [sp for sp, _ in OUTER_SPECIES], "species_code": OUTER_SPECIES_CODE, "yard_code": YARD_VARIANT,
@@ -2161,7 +2312,8 @@ def self_test() -> int:
 
 def tree_self_test() -> int:
     """T-3740: prove the trees' check refuses a box before a house's gate, before its steps, on a
-    board crossing, at the corner and against a lamp, and passes the committed planting."""
+    board crossing, at the corner and against a lamp, and passes the committed planting; T-4117:
+    and a trunk against a wall and a full-grown crown in a tall front."""
     L = LAST
     args = (L["walks"], L["ways"], L["ccell"], L["solid"])
     fails = 0
@@ -2195,7 +2347,28 @@ def tree_self_test() -> int:
         hit = [b for b in bad if why in b]
         print(f"   {what}: {'refused' if hit else 'FAIL — not refused for it'} {hit[:1] or bad[:1]}")
         fails += 0 if hit else 1
-    print("SELF-TEST PASS: the trees' check refuses all five" if not fails else f"SELF-TEST FAIL, trees ({fails})")
+    # T-4117: a trunk against a house wall, and a full-grown crown in a tall front, are refused.
+    wc = L["wcell"]
+    good = check_tree_walls(L["trees"], wc)
+    if good:
+        print("FAIL the committed planting stands in a wall:", good[:3])
+        fails += 1
+    tall = next(w for c in sorted(wc) for w in wc[c] if w[1] >= 14)
+    (ax, ay), (bx, by) = tall[0][0], tall[0][1]
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    cx, cy = sum(q[0] for q in tall[0]) / len(tall[0]), sum(q[1] for q in tall[0]) / len(tall[0])
+    k = math.hypot(mx - cx, my - cy) or 1.0
+    ox, oy = (mx - cx) / k, (my - cy) / k     # outward from the wall's middle
+
+    def off(d):
+        return mx + ox * d, my + oy * d
+    for what, why, d, sc in (("a trunk against a wall", "its trunk within", 1.2, 0.6),
+                             ("a full-grown crown in a tall front", "its crown", 3.5, 1.0)):
+        e, n = off(d)
+        bad = [b for b in check_tree_walls([{"id": "t.wall", "e": e, "n": n, "scale": sc}], wc) if why in b]
+        print(f"   {what} ({tall[2]}): {'refused' if bad else 'FAIL — not refused for it'} {bad[:1]}")
+        fails += 0 if bad else 1
+    print("SELF-TEST PASS: the trees' check refuses all seven" if not fails else f"SELF-TEST FAIL, trees ({fails})")
     return 1 if fails else 0
 
 

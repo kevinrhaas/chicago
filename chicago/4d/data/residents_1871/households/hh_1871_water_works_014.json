@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_water_works_014",
  "scene": "1871",
- "name": "The Johnson household at Huron",
+ "name": "The Fleming household at Superior",
  "head": "hh_1871_water_works_014_1",
  "division": "water_works",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_004_n_01",
+   "place_or_structure_id": "context1871_core_0194_003_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Hannah Johnson at Huron (p. 475); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Ellen Fleming at Superior (p. 321); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 475",
-   "claim": "The head of the household as the alphabetical directory prints them: Johnson Hannah, widow of Peter, r. Huron. The rest of the household is reconstructed."
+   "locator": "p. 321",
+   "claim": "The head of the household as the alphabetical directory prints them: Fleming Ellen, widow of William, r. Superior. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_water_works_014_1",
-   "name": "Hannah Johnson",
+   "name": "Ellen Fleming",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "widow",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 475."
+    "note": "As Edwards' 1871 directory prints the calling, p. 321."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 475: printed 'Johnson Hannah', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 321: printed 'Fleming Ellen', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 475)",
+     "value": "As Edwards' 1871 directory prints it (p. 321)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Huron",
+     "value": "Superior",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 475",
-     "claim": "Johnson Hannah, widow of Peter, r. Huron"
+     "locator": "p. 321",
+     "claim": "Fleming Ellen, widow of William, r. Superior"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Hannah Johnson, widow, living at Huron (p. 475). She was born about 1823 in New York and came to Chicago about 1848. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Ellen Fleming, widow, living at Superior (p. 321). She was born about 1823 in New York and came to Chicago about 1848. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_014_3",
-   "name": "Edwin Johnson",
+   "name": "Edwin Fleming",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -223,7 +223,7 @@
   },
   {
    "id": "hh_1871_water_works_014_4",
-   "name": "James Johnson",
+   "name": "James Fleming",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -307,7 +307,7 @@
   },
   {
    "id": "hh_1871_water_works_014_5",
-   "name": "George Johnson",
+   "name": "George Fleming",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -36,7 +36,9 @@ assert len(levels)==13
 walk_levels=[0.,*levels,p.storey_height_m]
 assert max(b-a for a,b in zip(walk_levels,walk_levels[1:]))<.18
 assert min(v[0] for v in b.verts)>=p.width_m-1e-9
-assert abs(max(v[0] for v in b.verts)-p.width_m-3.6)<1e-9
+# The run is 1.5 storey heights: 3.6 m at the record's 2.4 m floor, 3.75 m since
+# T-4099 draws a walked storey at 2.5 m floor to floor (docs/INTERIORS.md).
+assert abs(max(v[0] for v in b.verts)-p.width_m-p.storey_height_m*1.5)<1e-9
 assert abs(max(v[2] for v in b.verts)-p.storey_height_m-.95)<1e-9
 # The landing end is actually open across the clear stair throat at floor+0.5m.
 gallery=MeshBuilder('stair-gallery')
@@ -59,5 +61,5 @@ for invalid in (replace(p,construction_site=True),replace(p,construction_site=1)
     try: invalid.validate()
     except ValueError: pass
     else: raise AssertionError('invalid construction-site combination accepted')
-print('PASS outside piazza stair: 13 timber treads connect ground to2.4m floor; '
-      'rise<0.18m, landing open, 3.6m run,1m clear width,0.95m rails; guarded default-off controls')
+print(f'PASS outside piazza stair: 13 timber treads connect ground to {p.storey_height_m:g}m floor; '
+      f'rise<0.18m, landing open, {p.storey_height_m*1.5:g}m run,1m clear width,0.95m rails; guarded default-off controls')

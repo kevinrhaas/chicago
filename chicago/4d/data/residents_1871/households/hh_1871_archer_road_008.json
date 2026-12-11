@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_archer_road_008",
  "scene": "1871",
- "name": "The Bock household at 1030 S. Halsted",
+ "name": "The Backus household at 1013 S. Halsted",
  "head": "hh_1871_archer_road_008_1",
  "division": "archer_road",
  "present_on_scene_date": {
@@ -19,7 +19,7 @@
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew Bock at 1030 S. Halsted (p. 132); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Backus at 1013 S. Halsted (p. 90); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 132",
-   "claim": "The head of the household as the alphabetical directory prints them: Bock Andrew, butcher, r. 1030 S. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 90",
+   "claim": "The head of the household as the alphabetical directory prints them: Backus John, laborer, r. 1013 S. Halsted. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_archer_road_008_1",
-   "name": "Andrew Bock",
+   "name": "John Backus",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "butcher",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 132."
+    "note": "As Edwards' 1871 directory prints the calling, p. 90."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 132: printed 'Bock Andrew', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 90: printed 'Backus John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 132)",
+     "value": "As Edwards' 1871 directory prints it (p. 90)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "1030 S. Halsted",
+     "value": "1013 S. Halsted",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Butcher",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A meat market at 913 State",
+     "value": "A brick building going up on the West Side near DeKoven Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 132",
-     "claim": "Bock Andrew, butcher, r. 1030 S. Halsted"
+     "locator": "p. 90",
+     "claim": "Backus John, laborer, r. 1013 S. Halsted"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew Bock, butcher, living at 1030 S. Halsted (p. 132). He was born about 1830 in County Kilkenny, Ireland and came to Chicago about 1868. He works as a butcher, and the household lives on the South Branch near Archer Road. On a working day he leaves home in the morning for work at a meat market at 913 State. The family's church is Holy Family."
+     "Edwards' 1871 directory prints John Backus, laborer, living at 1013 S. Halsted (p. 90). He was born about 1830 in County Kilkenny, Ireland and came to Chicago about 1868. He works as a laborer, and the household lives on the South Branch near Archer Road. On a working day he leaves home in the morning for work at a brick building going up on the West Side near DeKoven Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_archer_road_008_2",
-   "name": "Alice Bock",
+   "name": "Alice Backus",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in County Kilkenny, Ireland and came to Chicago about 1868. She keeps house for her husband Andrew and their family on the South Branch near Archer Road. The family's church is Holy Family."
+     "She was born about 1833 in County Kilkenny, Ireland and came to Chicago about 1868. She keeps house for her husband John and their family on the South Branch near Archer Road. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_archer_road_008_3",
-   "name": "Johanna Bock",
+   "name": "Johanna Backus",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

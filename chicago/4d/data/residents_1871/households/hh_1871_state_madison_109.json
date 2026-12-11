@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_109",
  "scene": "1871",
- "name": "The Hulse household at 193 Clark",
+ "name": "The Henry household at 108 State",
  "head": "hh_1871_state_madison_109_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_030_n_r01",
+   "place_or_structure_id": "context1871_core_0193_036_s_r09",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Hulse at 193 Clark (p. 455); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Martin Henry at 108 State (p. 422); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 455",
-   "claim": "The head of the household as the alphabetical directory prints them: Hulse Edward, iirinter. Oakley & Son, r. 193 Clark. The rest of the household is reconstructed."
+   "locator": "p. 422",
+   "claim": "The head of the household as the alphabetical directory prints them: Henry Martin, (H<'nry & Cunningham), and restaurant 421 Clark Hc^nry Mary,, r. 108 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_109_1",
-   "name": "Edward Hulse",
+   "name": "Martin Henry",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 455: printed 'Hulse Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 422: printed 'Henry Martin', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 455)",
+     "value": "As Edwards' 1871 directory prints it (p. 422)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "193 Clark",
+     "value": "108 State",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "421 Clark",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 455",
-     "claim": "Hulse Edward, iirinter. Oakley & Son, r. 193 Clark"
+     "locator": "p. 422",
+     "claim": "Henry Martin, (H<'nry & Cunningham), and restaurant 421 Clark Hc^nry Mary,, r. 108 State"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Hulse living at 193 Clark (p. 455). He was born about 1813 in New York and came to Chicago about 1849. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Martin Henry living at 108 State (p. 422). He was born about 1813 in New York and came to Chicago about 1849. On a working day he leaves home in the morning for work at 421 Clark (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_109_2",
-   "name": "Anna Hulse",
+   "name": "Anna Henry",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1818 in New York and came to Chicago about 1849. She keeps house for her husband Edward and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a fancy goods store on Washington Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1818 in New York and came to Chicago about 1849. She keeps house for her husband Martin and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a fancy goods store on Washington Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_109_3",
-   "name": "Clara Hulse",
+   "name": "Clara Henry",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

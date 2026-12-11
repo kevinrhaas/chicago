@@ -89,6 +89,12 @@ const TIER = {
 /** T-3843: the light tier's deeper name board over a stop's storefront, its foot just clear of
  * the awning's head (city-fronts.js hangs the board from the lintel down). */
 export const FASCIA_BIG_M = 0.8;
+/** T-4120: texels kept clear down each sign page's right edge (a hidden board's corners sample there). */
+export const HIDE_COL = 8;
+/** T-4120: paint one planned sign into a 2-D context at a rectangle (the close-up repaint's door in). */
+export function paintSignAt(ctx, s, x, y, w, h) { paintSign(ctx, s, x, y, w, h); }
+/** T-4120: the period faces, loaded (or already loaded) before a close-up repaint letters anything. */
+export function signFontsReady(problems = []) { return loadFonts(problems); }
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
@@ -110,23 +116,128 @@ async function loadFonts(problems) {
   } finally { clearTimeout(timer); }
 }
 
+/**
+ * Kevin 2026-12-10 ("that sign does not make much sense": S. D. Haskell & Co.'s board, DRY GOODS
+ * COMMISSION): a classified heading as a firm's board says it. The directory files some headings
+ * back to front ("Hardware, Builders"), cuts a word short ("ticketagt") or misreads it in the scan
+ * ("lawver"); those read as the board's own words. An entry's word that names no trade a board
+ * carries (a capitalist, a bartender, the OCR's "cash") letters nothing: the firm's name stands alone.
+ */
+const FIRM_TRADE = { 'dry goods commission': 'DRY GOODS COMMISSION MERCHANTS', 'roofing, tin, slate, etc': 'TIN & SLATE ROOFING',
+  'pianos, organs etc': 'PIANOS & ORGANS', 'hardware, builders': "BUILDERS' HARDWARE", 'engineers, mechanical': 'MECHANICAL ENGINEERS',
+  'brokers, real estate': 'REAL ESTATE BROKERS', 'furnaces, hot air': 'HOT AIR FURNACES', 'wines, rhine': 'RHINE WINES',
+  'packers, beef and pork': 'BEEF & PORK PACKERS', 'hats and caps, cloth': 'CLOTH HATS & CAPS', 'booksellers, law': 'LAW BOOKSELLERS',
+  'booksellers, german': 'GERMAN BOOKSELLERS', 'lamps, gasoline': 'GASOLINE LAMPS', 'tools, mechanics': "MECHANICS' TOOLS",
+  'safes, fire and burglar proof': 'FIRE & BURGLAR PROOF SAFES', 'fruits, foreign and domestic': 'FOREIGN & DOMESTIC FRUITS',
+  'plumbers, gas and steam pipe fitters': 'PLUMBERS & GAS FITTERS', 'mercantile agencies': 'MERCANTILE AGENCY',
+  'detective agencies': 'DETECTIVE AGENCY', 'employment agencies': 'EMPLOYMENT AGENCY', 'insurance companies': 'INSURANCE',
+  'dock companies': 'DOCK COMPANY', 'express baggage': 'EXPRESS & BAGGAGE', 'clears and tobacco': 'CIGARS & TOBACCO',
+  'i steam and gas fitters': 'STEAM & GAS FITTERS', 'imps fancy goods': 'IMPORTERS OF FANCY GOODS', lawver: 'LAWYER',
+  lawvers: 'LAWYERS', realesiate: 'REAL ESTATE', millinerv: 'MILLINERY', phvsician: 'PHYSICIAN', 'oysters and flsh': 'OYSTERS & FISH',
+  paperboxmkr: 'PAPER BOX MAKER', 'dress and cloakmkr': 'DRESS & CLOAK MAKER', 'boot and shoerakr': 'BOOT & SHOE MAKER',
+  ticketagt: 'TICKET AGENT', 'grain inspr': 'GRAIN INSPECTOR', 'boiler insp': 'BOILER INSPECTOR', porkpacker: 'PORK PACKER',
+  boardinghouse: 'BOARDING HOUSE', "gen'l agent": 'GENERAL AGENT', 'manufacturers trunks': 'TRUNK MANUFACTURERS',
+  'manufacturers banners': 'BANNER MANUFACTURERS', 'manufacturers ranges': 'RANGE MANUFACTURERS',
+  'manufacturers mineral spring water': 'MINERAL SPRING WATER', capitalist: '', bartender: '', 'law student': '',
+  'u. s. cavalry': '', cash: '', 'inspectors brands': '', bands: '', 'all orders promptly filled': '' };
+
 /** A trade as a board says it: "hats, caps and furs" -> HATS, CAPS & FURS. */
 export function tradeWords(trade) {
   if (!trade) return '';
   let t = String(trade).trim();
-  const whole = /\(wholesale\)/i.test(t) || /^wholesale\b/i.test(t);
+  const whole = /\(wholesale\)/i.test(t) || /^wholesale\b/i.test(t) || /,?\s+wholesale$/i.test(t);
   t = t.replace(/\s*\((wholesale|retail|manufacturers|importers|jobbers)\)/ig, '')
-    .replace(/,\s*(retail|wholesale)$/i, '').replace(/^wholesale\s+/i, '');
+    .replace(/,\s*(retail|wholesale)$/i, '').replace(/\s+wholesale$/i, '').replace(/^wholesale\s+/i, '').trim();
+  const own = FIRM_TRADE[t.toLowerCase()];
+  if (own !== undefined) return own && whole && !/^WHOLESALE /.test(own) ? `WHOLESALE ${own}` : own;
+  // "Produce Commission" is the commission merchants' heading; "Auction and Commission" stays as the houses lettered it.
+  if (/\bcommission$/i.test(t) && !/auction/i.test(t)) t += ' merchants';
+  t = t.replace(/,?\s+etc\.?$/i, '');
   t = t.replace(/\band\b/g, '&').replace(/\s+/g, ' ');
   return ((whole ? 'WHOLESALE ' : '') + t).toUpperCase();
 }
 
-/** A street's classified trade as a shop board names it ("Saloons" -> SALOON). */
+/**
+ * Kevin 2026-12-10: the words a narrow pier board carries: whole words from the trade's first
+ * goods ("DRY GOODS", never "DRY GOODS COMMIS"), as many as a 1.5 m board holds.
+ */
+export function pierWords(trade) {
+  const first = String(trade ?? '').replace(/^WHOLESALE\s+/, '').split(/\s*[,&]\s*/)[0].trim();
+  const words = first.split(/\s+/).filter(Boolean);
+  let out = words[0] ?? '';
+  for (const wd of words.slice(1)) {
+    if ((out + ' ' + wd).length > 16) break;
+    out += ' ' + wd;
+  }
+  return out;
+}
+
+/**
+ * A street's classified trade as a shop board names it ("Saloons" -> SALOON). T-4120 (Kevin,
+ * 2026-12-09: "We have a 'baking powder store' and research shows that would be an unlikely store
+ * type by itself ... if there are non-likely business types please replace them with something
+ * sensible"): a heading the classified list prints for makers, jobbers or agents who kept no shop of
+ * that one line (BAKING POWDER, NECK TIES, OIL CLOTHS, SPRING BEDS ...) is lettered as the retail
+ * store such goods were sold from; one the signs never letter unnamed (a hotel, a bank) is not a
+ * trade a nameless front takes (UNNAMED_ONLY). Wording reconstructed (L-1871-directory-signs).
+ */
+const TRADE_SIGN = { Saloons: 'SALOON', Restaurants: 'RESTAURANT', Bankers: 'BANKING HOUSE', Banks: 'BANK',
+  Trunks: 'TRUNKS', Druggists: 'DRUG STORE', Barbers: 'BARBER SHOP', Bands: 'MUSIC', Dentists: 'DENTIST',
+  'Billiard Halls': 'BILLIARDS', Photographers: 'PHOTOGRAPHS', Furriers: 'FURS', Engravers: 'ENGRAVER',
+  'Baking Powder': 'GROCERIES & PROVISIONS', Cheese: 'BUTTER & CHEESE', 'Provision Dealers': 'PROVISIONS',
+  'Neck Ties': "GENTS' FURNISHING GOODS", 'Oil Cloths': 'CARPETS & OIL CLOTHS', 'Spring Beds': 'FURNITURE & BEDDING',
+  Feathers: 'BEDDING & FEATHERS', 'Sewing Machine Furniture': 'SEWING MACHINES', 'Hat and Bonnet Frames': 'MILLINERY GOODS',
+  'Straw Goods': 'STRAW & MILLINERY GOODS', 'Lamps, Gasoline': 'LAMPS & OILS', 'Lanterns and Kerosene Goods': 'LAMPS & KEROSENE',
+  'Tools, Mechanics': 'HARDWARE & TOOLS', 'Toys, Wholesale': 'TOYS & FANCY GOODS', 'Window Glass': 'PAINTS, OILS & GLASS',
+  'Wrapping Paper': 'PAPER & TWINE', 'Paper Warehouses': 'PAPER WAREHOUSE', 'Booksellers, Law': 'LAW BOOKS',
+  'Booksellers, German': 'GERMAN BOOKS', 'Fruits, Foreign and Domestic': 'FOREIGN & DOMESTIC FRUITS',
+  'Plumbers, Gas and Steam Pipe Fitters': 'PLUMBING & GAS FITTING', 'Safes, Fire and Burglar Proof': 'FIRE & BURGLAR PROOF SAFES',
+  'Looking Glasses and Picture Frames': 'LOOKING GLASSES & FRAMES', 'Millinery and Millinery Goods': 'MILLINERY',
+  'Furniture, Wholesale and Retail': 'FURNITURE', 'Fancy and Variety Stores': 'FANCY & VARIETY STORE',
+  'Fancy Goods, Glassware and China': 'FANCY GOODS & CHINA', 'Coal Dealers': 'COAL OFFICE', 'Seed Stores': 'SEEDS',
+  'Savings Institutions': 'SAVINGS BANK', Wines: 'WINES', 'Liquors, Wholesale': 'WHOLESALE LIQUORS', Oysters: 'OYSTER HOUSE',
+  'Meat Markets': 'MEAT MARKET', Grocers: 'GROCERS', 'Confectionery and Fruit': 'CONFECTIONERY & FRUIT' };
+/** T-4120: headings never lettered on a front without a name (a nameless HOTEL or BANK is no 1871 sign). */
+const UNNAMED_ONLY = new Set(['Hotels', 'Banks', 'Savings Institutions']);
 function tradeSign(t) {
-  const one = { Saloons: 'SALOON', Restaurants: 'RESTAURANT', Bankers: 'BANKING HOUSE', Banks: 'BANK',
-    Trunks: 'TRUNKS', Druggists: 'DRUG STORE', Barbers: 'BARBER SHOP', Bands: 'MUSIC', Dentists: 'DENTIST',
-    'Billiard Halls': 'BILLIARDS', Photographers: 'PHOTOGRAPHS', Furriers: 'FURS', Engravers: 'ENGRAVER' };
-  return one[t] ?? tradeWords(t);
+  return TRADE_SIGN[t] ?? tradeWords(t);
+}
+
+/**
+ * T-4120 (Kevin, 2026-12-09: "Business names still many are generic Saloon"): a front no listing
+ * names letters its trade in one of the ways the period's own boards worded it, chosen by the front
+ * (Carbutt's and the Lake Street views show SAMPLE ROOM, LAGER BEER, FAMILY GROCERIES, SEGARS ...),
+ * so a block reads as a row of shops and not one word repeated. Wording reconstructed
+ * (L-1871-directory-signs).
+ */
+const PERIOD_WORDS = {
+  SALOON: ['SAMPLE ROOM', 'LAGER BEER SALOON', 'WINES, LIQUORS & CIGARS', 'BILLIARD & SAMPLE ROOM', 'ALE & LAGER BEER'],
+  GROCERS: ['GROCERIES & PROVISIONS', 'FAMILY GROCERIES', 'TEAS & GROCERIES', 'GROCERY & PROVISION STORE'],
+  'GROCERIES & PROVISIONS': ['GROCERIES & PROVISIONS', 'FAMILY GROCERIES', 'TEAS, COFFEES & GROCERIES'],
+  'DRUG STORE': ['DRUG STORE', 'DRUGS & MEDICINES', 'APOTHECARY', 'CHEMIST & DRUGGIST'],
+  'MEAT MARKET': ['MEAT MARKET', 'FRESH & SALT MEATS', 'BUTCHER'],
+  RESTAURANT: ['RESTAURANT', 'DINING ROOMS', 'EATING HOUSE', 'MEALS AT ALL HOURS'],
+  'BARBER SHOP': ['BARBER SHOP', 'SHAVING & HAIR DRESSING', 'BARBER & BATHS'],
+  'BOOTS & SHOES': ['BOOTS & SHOES', 'BOOT & SHOE STORE', 'BOOTS, SHOES & RUBBERS'],
+  'CONFECTIONERY & FRUIT': ['CONFECTIONERY', 'ICE CREAM & CONFECTIONERY', 'FRUIT & CONFECTIONERY'],
+  'DRY GOODS': ['DRY GOODS', 'DRY GOODS & NOTIONS', 'DRY GOODS & CARPETS'],
+  MILLINERY: ['MILLINERY', 'BONNETS & MILLINERY', 'MILLINERY & FANCY GOODS'],
+  'WINES & LIQUORS': ['WINES & LIQUORS', 'WINE & LIQUOR STORE', 'IMPORTED WINES & LIQUORS'],
+  'CIGARS & TOBACCO': ['CIGARS & TOBACCO', 'SEGARS & TOBACCO', 'TOBACCONIST'],
+  'FLOUR & FEED': ['FLOUR & FEED', 'FLOUR, FEED & GRAIN'],
+  HARDWARE: ['HARDWARE', 'HARDWARE & CUTLERY', 'STOVES & HARDWARE'],
+  'BOOKSELLERS & STATIONERS': ['BOOKS & STATIONERY', 'BOOKSELLER & STATIONER', 'NEWS & STATIONERY'],
+  CLOTHING: ['CLOTHING', 'READY MADE CLOTHING', 'CLOTHING HOUSE'],
+  'SADDLE & HARNESS MAKERS': ['SADDLES & HARNESS', 'HARNESS MAKER'],
+  BLACKSMITHS: ['HORSE SHOEING', 'BLACKSMITH'],
+  'NEWS DEPOTS': ['NEWS DEPOT', 'NEWS ROOM', 'PERIODICALS'],
+  'WOOD & COAL': ['WOOD & COAL', 'COAL & WOOD YARD'],
+  'FANCY & VARIETY STORE': ['FANCY & VARIETY STORE', 'VARIETY STORE'],
+  'FURNITURE': ['FURNITURE', 'FURNITURE WAREROOMS'],
+};
+export function periodTradeWords(label, id) {
+  const list = PERIOD_WORDS[label];
+  return list ? list[hash(`${id}:period-words`) % list.length] : label;
 }
 
 /** Which face of the directory a front stands on, and how far along it. */
@@ -199,8 +310,9 @@ const LOOSE_FIRM_SLACK = 0.2;
  * labels when possible; legacy data without counts remains uniformly sampled.
  * Counts describe classified observations, not verified occupancy of this front. */
 export function chooseGenericTrade(id, trades, weights, excluded = new Set()) {
-  const eligible = trades.filter(t => !excluded.has(tradeSign(t)));
-  const pool = eligible.length ? eligible : trades;
+  const named = trades.filter(t => !UNNAMED_ONLY.has(t));
+  const eligible = named.filter(t => !excluded.has(tradeSign(t)));
+  const pool = eligible.length ? eligible : named;
   if (!pool.length) return null;
   const count = t => Number.isSafeInteger(weights?.[t]) && weights[t] > 0 ? weights[t] : 1;
   const total = pool.reduce((sum, t) => sum + count(t), 0);
@@ -212,7 +324,37 @@ export function chooseGenericTrade(id, trades, weights, excluded = new Set()) {
   return tradeSign(pool[pool.length - 1]);
 }
 
+/**
+ * T-4120: the firm a front off every listed face takes from storefront_names.json's `row_firms`: the
+ * classified listing the T-4007 occupancy put in that building by its street's numbering.
+ */
+function rowFirm(names, id) {
+  const row = names?.rowIndex?.get(id);
+  if (!row) return null;
+  const [rid, name, trade, address, page, line, heading] = row;
+  const number = Number.parseInt(address, 10);
+  return { id: `occ_${rid}`, name, trade, address, numbers: Number.isFinite(number) ? [number] : [], floor: 'street',
+    listings: [{ section: 'classified', page, line, text: `${heading}: ${name}, ${address}` }],
+    placementEvidence: { label: "building found by its street's numbering (1871 occupancy)", sources: ['edwards_chicago_directory_1871'],
+      note: "The directory lists this business at this number; the building it stands in is the one the 1871 occupancy finds by the street's own numbering (its anchors, or the pooled rate where a street has none), not a surveyed parcel. The sign is a reconstruction." } };
+}
+
+/** T-4120: storefront_names.json read once into the form matchFronts asks: face firms joined to the
+ * directory's firms (each number that had none), row firms by row id. Returns how many face firms joined. */
+export function joinStorefrontNames(doc, names) {
+  if (!names || names.joined) return 0;
+  const have = new Set((doc.firms ?? []).map(f => f.id));
+  // Kevin 2026-12-10: an advertisement's line the scan took for a firm ("REAL ESTATE DEALER Nos.") is no name.
+  const extra = (names.face_firms ?? []).filter(f => !have.has(f.id) && !/\bNos?\.?$/.test(f.name ?? ''));
+  doc.firms = [...(doc.firms ?? []), ...extra];
+  names.rowIndex = new Map((names.row_firms ?? []).map(r => [r[0], r]));
+  names.joined = true;
+  doc.storefrontNames = names;
+  return extra.length;
+}
+
 export function matchFronts(doc, fronts) {
+  const names = doc.storefrontNames ?? null;
   const byFace = new Map();
   const unplaced = [];
   for (const fr of fronts) {
@@ -290,6 +432,8 @@ export function matchFronts(doc, fronts) {
       bins.get(key).push(fr);
     }
     for (const fr of [...unplaced].sort((a,b) => String(a.r.id).localeCompare(String(b.r.id)))) {
+      const listed = rowFirm(names, fr.r.id);
+      if (listed) { fr.firm = listed; continue; }
       const [x,y] = cell(fr), excluded = new Set();
       for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) {
         for (const other of bins.get([x+dx,y+dy].join(',')) ?? []) {
@@ -305,6 +449,9 @@ export function matchFronts(doc, fronts) {
       fr.tradeOnly=chooseGenericTrade(fr.r.id, all, doc.fallback_trade_weights, excluded);
     }
   }
+  // T-4120: each nameless front's trade in one of its period wordings (neighbours were kept apart
+  // above by the trade itself, so two SALOONs never stand side by side however they are worded).
+  for (const fr of fronts) if (fr.tradeOnly && !fr.firm && !fr.periodWords) { fr.tradeOnly = periodTradeWords(fr.tradeOnly, fr.r.id); fr.periodWords = true; }
   return unplaced.length;
 }
 
@@ -354,7 +501,8 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
     // A board is as long as its lettering wants, never longer than the front: the
     // painters' boards ran to the words, and the atlas holds no blank board.
     const fit = fitBoard;
-    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper', 'block'].includes(kind) ? fit(wM, hM, spec.lines) : wM, hM, ...spec });
+    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper', 'block'].includes(kind)
+      ? fit(wM, hM, spec.lines, 0.6 + (spec.number ? 2 * (spec.number.length * hM * 0.3 * 0.5 + hM * 0.2) : 0)) : wM, hM, ...spec });
     const lines = name ? [{ text: name, face, size: 1 }, ...(trade ? [{ text: trade, face: 'trade', size: 0.5 }] : [])]
       : [{ text: trade, face, size: 1 }];
     const number = fr.firm ? fr.firm.numbers.join(' & ') : null;
@@ -383,7 +531,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
           board: BOARDS[(pick(BOARDS.length, 'hang') + 5) % BOARDS.length], framed: true, at: (s >>> 4) % 2 });
       }
       if (fr.bays >= 3 && trade && s % 7 < 2) {
-        add('pier', 0.28, 1.5, { lines: [{ text: trade.split(/[,&]/)[0].trim().slice(0, 16), face: 'condensed', size: 1 }],
+        add('pier', 0.28, 1.5, { lines: [{ text: pierWords(trade), face: 'condensed', size: 1 }],
           board: BOARDS[(pick(BOARDS.length, 'pier') + 1) % BOARDS.length], vertical: true, framed: true });
       }
       if (main !== 'glassmain' && name && fr.bays >= 2 && s % 5 < 2) {
@@ -430,6 +578,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
       census.wallAds++;
     }
     census.signs += signs.length;
+    signs.forEach((sg, k) => { sg.seed ??= `${fr.r.id}:${sg.kind}:${k}`; });
     plans.set(fr.r.id, { firm: fr.firm ?? null, upper: fr.upper ?? null, advertiser: firm ?? null, trade, face: fr.face?.id ?? null, signs, focus: fr.focus, near: fr.near ?? null });
   }
   return { plans, census };
@@ -452,7 +601,7 @@ function giltGradient(ctx, y0, y1) {
   return g;
 }
 
-function drawLine(ctx, f, px, text, cx, base, maxW, letter, shade, inline) {
+function drawLine(ctx, f, px, text, cx, base, maxW, letter, shade, inline, outline = null) {
   let size = px;
   let w = textWidth(ctx, f, size, text);
   if (w > maxW) { size *= maxW / w; w = maxW; }
@@ -472,13 +621,24 @@ function drawLine(ctx, f, px, text, cx, base, maxW, letter, shade, inline) {
     ctx.restore();
   };
   if (shade) draw(size * 0.06, size * 0.05, shade);
+  if (outline) {
+    // T-4120: a letter outlined in a darker line, as the sign writers' "shaded and lined" boards
+    ctx.save(); ctx.translate(cx - w / 2, base); ctx.scale(sx, 1);
+    ctx.strokeStyle = outline; ctx.lineWidth = Math.max(1, size * 0.07); ctx.lineJoin = 'round';
+    let x = 0;
+    for (const ch of text) { ctx.strokeText(ch, x, 0); x += (ctx.measureText(ch).width + f.track * size / f.scaleX); }
+    ctx.restore();
+  }
   draw(0, 0, letter === 'gilt' ? giltGradient(ctx, base - size * 0.8, base) : letter);
   if (inline) {
-    // The Tuscan's inline: a thin light stroke through the letters' middle.
+    // The Tuscan's inline: a thin light stroke through the letters' middle, in the letters only.
+    // Kevin 2026-12-10: filled 'source-atop' over the painted board it ran on between the letters
+    // too, and the name read as struck through; the letters are drawn again through a band instead.
     ctx.save();
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.fillStyle = letter === 'gilt' ? 'rgba(255,248,220,.75)' : 'rgba(255,255,255,.55)';
-    ctx.fillRect(cx - w / 2, base - size * 0.42, w, Math.max(1, size * 0.07));
+    ctx.beginPath();
+    ctx.rect(cx - w / 2 - size, base - size * 0.42, w + size * 2, Math.max(1, size * 0.07));
+    ctx.clip();
+    draw(0, 0, letter === 'gilt' ? 'rgba(255,248,220,.75)' : 'rgba(255,255,255,.55)');
     ctx.restore();
   }
 }
@@ -487,21 +647,158 @@ function drawLine(ctx, f, px, text, cx, base, maxW, letter, shade, inline) {
  * the wall in a few years' weather (holes the brick shows through, by the sign material's
  * alpha test), streaked down by rain, the mortar courses reading through the ground. */
 function weatherWall(ctx, s, x, y, w, h) {
-  let seed = hash(`${s.firm}:${w}x${h}`);
+  // T-4120: in metres, so the close-up repaint (sign-closeups-1871.js) weathers it as the atlas does
+  let seed = hash(`${s.seed ?? s.firm}:wall`);
   const R = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const course = Math.max(2, h / (s.hM / 0.075)); // a brick course is 75 mm
+  const ppm = w / Math.max(0.1, s.wM);
+  const course = Math.max(1, 0.075 * ppm); // a brick course is 75 mm
   ctx.save();
   ctx.globalAlpha = 0.16; ctx.fillStyle = '#5b4434';
   for (let yy = y + course * R(); yy < y + h; yy += course * 4) ctx.fillRect(x, yy, w, Math.max(1, course * 0.18));
   ctx.globalAlpha = 0.14; ctx.fillStyle = '#3d3029';
-  for (let k = 0; k < Math.round(w / 9); k++) { const sx = x + R() * w; ctx.fillRect(sx, y + R() * h * 0.3, Math.max(1, w * 0.004), h * (0.3 + R() * 0.7)); }
+  for (let k = 0, m = Math.round(s.wM * 2.4); k < m; k++) { const sx = x + R() * w; ctx.fillRect(sx, y + R() * h * 0.3, Math.max(1, w * 0.004), h * (0.3 + R() * 0.7)); }
   // flaked off: cut through to the brick (alpha below the material's test)
   ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
-  const flakes = Math.round(w * h / 260);
+  const flakes = Math.round(s.wM * s.hM * 1.9);
   for (let k = 0; k < flakes; k++) {
     const edge = R() < 0.55, fx = x + R() * w, fy = edge ? (R() < 0.5 ? y + R() * h * 0.12 : y + h - R() * h * 0.12) : y + R() * h;
-    const r = (edge ? 0.6 + R() * 2.2 : 0.4 + R() * 1.2) * Math.max(1, course * 0.6);
+    const r = (edge ? 0.6 + R() * 2.2 : 0.4 + R() * 1.2) * 0.045 * ppm;
     ctx.beginPath(); ctx.ellipse(fx, fy, r * (1 + R()), r, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/**
+ * T-4120 (Kevin, 2026-12-09: "give them variation in weathering and appearance"). Each board its
+ * own age and make, from its seed: how long its paint has stood the weather (fresh, seasoned or
+ * old), its frame (a painted line, a double line, a raised moulding or none), its ends (square, cut
+ * or, on a hanging board, rounded), a sanded ("smalted") ground on some dark boards, and letters
+ * outlined on some. All of it in the board's own metres, so the atlas and the close-up repaint draw
+ * the same board. Reconstructed (L-1871-directory-signs).
+ */
+function lookOf(s) {
+  const h = hash(`${s.seed ?? s.kind}:look`), u = (k, n) => ((h >>> k) % n);
+  const roll = (h % 100) / 100;
+  const age = roll < 0.3 ? 0.08 * (1 + u(3, 3)) : roll < 0.78 ? 0.3 + 0.08 * u(5, 4) : 0.68 + 0.08 * u(7, 4);
+  const frame = ['line', 'line', 'double', 'moulded', 'moulded', 'none'][u(9, 6)];
+  const ends = s.kind === 'hanging' ? ['square', 'round', 'chamfer'][u(12, 3)]
+    : ['fascia', 'band', 'upper'].includes(s.kind) ? ['square', 'square', 'square', 'chamfer'][u(14, 4)] : 'square';
+  return { age, frame, ends, smalt: u(17, 4) === 0, outline: u(20, 5) === 0 };
+}
+
+function boardPath(ctx, x, y, w, h, ends) {
+  ctx.beginPath();
+  if (ends === 'chamfer') {
+    const c = Math.min(h * 0.2, w * 0.06);
+    ctx.moveTo(x + c, y); ctx.lineTo(x + w - c, y); ctx.lineTo(x + w, y + c); ctx.lineTo(x + w, y + h - c);
+    ctx.lineTo(x + w - c, y + h); ctx.lineTo(x + c, y + h); ctx.lineTo(x, y + h - c); ctx.lineTo(x, y + c); ctx.closePath();
+  } else if (ends === 'round') {
+    const r = Math.min(h * 0.28, w * 0.15);
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  } else ctx.rect(x, y, w, h);
+}
+
+function shadeOf(hex, k) {
+  const n = Number.parseInt(String(hex).slice(1), 16);
+  if (!Number.isFinite(n)) return hex;
+  const f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+
+/** The board's ground, its smalt and its frame, before the letters. */
+function paintGround(ctx, s, look, x, y, w, h, letter, shade) {
+  const ppm = w / Math.max(0.1, s.wM);
+  ctx.fillStyle = s.board.ground; ctx.fillRect(x, y, w, h);
+  let seed = hash(`${s.seed}:ground`);
+  const R = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // the boards' grain and joints: a painted plank board shows its planks through the paint
+  ctx.save();
+  if (s.hM > 0.42 && s.kind !== 'pier') {
+    ctx.globalAlpha = 0.22; ctx.fillStyle = shadeOf(s.board.ground, -0.45);
+    const planks = Math.max(2, Math.round(s.hM / 0.3));
+    for (let k = 1; k < planks; k++) ctx.fillRect(x, y + h * k / planks - Math.max(0.5, ppm * 0.003), w, Math.max(1, ppm * 0.004));
+  }
+  ctx.globalAlpha = 0.05;
+  for (let k = 0, m = Math.round(s.wM * s.hM * 30); k < m; k++) {
+    ctx.fillStyle = R() < 0.5 ? '#000' : '#fff';
+    ctx.fillRect(x + R() * w, y + R() * h, Math.max(1, ppm * (0.1 + R() * 0.4)), Math.max(1, ppm * 0.002));
+  }
+  // smalt: dark grounds sanded while wet, a fine glitter of grit
+  if (look.smalt && /^#[0-3]/.test(s.board.ground)) {
+    ctx.globalAlpha = 0.35; ctx.fillStyle = shadeOf(s.board.ground, 0.35);
+    const r = Math.max(0.5, ppm * 0.0015);
+    for (let k = 0, m = Math.min(4000, Math.round(s.wM * s.hM * 500)); k < m; k++) ctx.fillRect(x + R() * w, y + R() * h, r, r);
+  }
+  ctx.restore();
+  if (look.frame === 'none' || !s.framed) return;
+  const m = Math.max(1, Math.min(w, h) * 0.07);
+  const line = letter === 'gilt' ? '#b88a2e' : shade ?? letter;
+  ctx.save();
+  if (look.frame === 'moulded') {
+    // a raised moulding round the board: lit along its top, shadowed along its foot
+    const b = Math.max(1.5, Math.min(w, h) * 0.075);
+    ctx.fillStyle = shadeOf(s.board.ground, 0.22); ctx.fillRect(x, y, w, b); ctx.fillRect(x, y, b, h);
+    ctx.fillStyle = shadeOf(s.board.ground, -0.4); ctx.fillRect(x, y + h - b, w, b); ctx.fillRect(x + w - b, y, b, h);
+    ctx.globalAlpha = 0.8; ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, b * 0.22);
+    ctx.strokeRect(x + b * 1.6, y + b * 1.6, w - b * 3.2, h - b * 3.2);
+  } else {
+    ctx.strokeStyle = line; ctx.globalAlpha = 0.75; ctx.lineWidth = Math.max(1, m * 0.35);
+    ctx.strokeRect(x + m, y + m, w - 2 * m, h - 2 * m);
+    if (look.frame === 'double') { ctx.lineWidth = Math.max(1, m * 0.18); ctx.strokeRect(x + m * 1.6, y + m * 1.6, w - 3.2 * m, h - 3.2 * m); }
+  }
+  ctx.restore();
+}
+
+/** The weather on a board or on letters painted on a wall, after the letters: sun-faded paint,
+ * grime and rain streaks down from the top, soot under a cornice, chipped edges showing the wood. */
+function weatherBoard(ctx, s, look, x, y, w, h, bare) {
+  const a = look.age;
+  if (a < 0.05) return;
+  const ppm = w / Math.max(0.1, s.wM);
+  let seed = hash(`${s.seed}:weather`);
+  const R = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  ctx.save();
+  // keep the weather on the paint (a bare wall's lettering, a cut board's ends stay as cut)
+  ctx.globalCompositeOperation = 'source-atop';
+  const fade = ctx.createLinearGradient(0, y, 0, y + h);
+  fade.addColorStop(0, `rgba(246,238,214,${(0.05 + 0.22 * a).toFixed(3)})`);
+  fade.addColorStop(0.6, `rgba(246,238,214,${(0.02 + 0.08 * a).toFixed(3)})`);
+  fade.addColorStop(1, `rgba(40,30,22,${(0.04 + 0.3 * a).toFixed(3)})`);
+  ctx.fillStyle = fade; ctx.fillRect(x, y, w, h);
+  // soot along the top, where the storefront's cornice drips on it
+  if (!bare && R() < 0.6) {
+    const g = ctx.createLinearGradient(0, y, 0, y + h * 0.35);
+    g.addColorStop(0, `rgba(25,20,18,${(0.08 + 0.25 * a).toFixed(3)})`); g.addColorStop(1, 'rgba(25,20,18,0)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h * 0.35);
+  }
+  // rain streaks
+  ctx.fillStyle = 'rgba(30,24,20,1)';
+  for (let k = 0, m = Math.round(s.wM * (1 + 5 * a)); k < m; k++) {
+    ctx.globalAlpha = 0.04 + 0.12 * a * R();
+    ctx.fillRect(x + R() * w, y, Math.max(1, ppm * (0.004 + R() * 0.01)), h * (0.25 + R() * 0.75));
+  }
+  // chipped and checked paint on the older boards, the grey wood showing
+  if (!bare && a > 0.4) {
+    ctx.globalAlpha = 1;
+    // small ragged flakes, mostly at the edges and along the grain (a few millimetres to a couple
+    // of centimetres), the weathered wood under them darker than its primer's rim
+    for (let k = 0, m = Math.round(s.wM * s.hM * 90 * (a - 0.3)); k < m; k++) {
+      const edge = R() < 0.7;
+      const cx = x + R() * w, cy = edge ? (R() < 0.5 ? y + R() * h * 0.08 : y + h - R() * h * 0.08) : y + R() * h;
+      const r = ppm * (0.002 + R() * R() * 0.012), along = 1.4 + R() * 2.2, n = 5 + Math.floor(R() * 3);
+      const pts = [];
+      for (let j = 0; j < n; j++) {
+        const t = j / n * Math.PI * 2, q = r * (0.55 + R() * 0.6);
+        pts.push([cx + Math.cos(t) * q * along, cy + Math.sin(t) * q]);
+      }
+      const path = () => { ctx.beginPath(); pts.forEach(([px, py], j) => (j ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.closePath(); };
+      ctx.globalAlpha = 0.55; ctx.fillStyle = '#c9bfa6'; path(); ctx.fill();
+      ctx.globalAlpha = 0.9; ctx.fillStyle = R() < 0.5 ? '#5e5547' : '#4d4639';
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(0.72, 0.72); ctx.translate(-cx, -cy); path(); ctx.fill(); ctx.restore();
+    }
+    // the letters wear thinner in the sun
+    ctx.globalAlpha = 0.1 * a; ctx.fillStyle = s.board.ground; ctx.fillRect(x, y, w, h * 0.5);
   }
   ctx.restore();
 }
@@ -519,32 +816,61 @@ function paintSign(ctx, s, x, y, w, h) {
     return;
   }
   ctx.save();
-  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   const bare = !!s.bare;
+  const look = lookOf(s);
+  boardPath(ctx, x, y, w, h, bare ? 'square' : look.ends); ctx.clip();
   const letter = bare ? s.bare.letter : s.board.letter;
   const shade = bare ? s.bare.shade : s.board.shade;
-  if (!bare) {
-    ctx.fillStyle = s.board.ground; ctx.fillRect(x, y, w, h);
-    if (s.framed) {
-      const m = Math.max(1, Math.min(w, h) * 0.07);
-      ctx.strokeStyle = letter === 'gilt' ? '#b88a2e' : shade ?? letter;
-      ctx.globalAlpha = 0.75; ctx.lineWidth = Math.max(1, m * 0.35);
-      ctx.strokeRect(x + m, y + m, w - 2 * m, h - 2 * m);
-      ctx.globalAlpha = 1;
-    }
+  const outline = !bare && look.outline && s.board.ground !== 'transparent' ? shadeOf(s.board.ground, /^#[0-4]/.test(s.board.ground) ? 0.5 : -0.6) : null;
+  if (!bare && s.board.ground !== 'transparent') paintGround(ctx, s, look, x, y, w, h, letter, shade);
+  else if (!bare && s.framed) {
+    const m = Math.max(1, Math.min(w, h) * 0.07);
+    ctx.strokeStyle = letter === 'gilt' ? '#b88a2e' : shade ?? letter;
+    ctx.globalAlpha = 0.75; ctx.lineWidth = Math.max(1, m * 0.35);
+    ctx.strokeRect(x + m, y + m, w - 2 * m, h - 2 * m);
+    ctx.globalAlpha = 1;
   }
   const pad = Math.min(w, h) * (bare ? 0.05 : 0.16);
   if (s.vertical) {
-    // A pier board: the trade reads up the board.
-    ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-Math.PI / 2);
     const L = s.lines[0], f = FACES[L.face] ?? FACES.condensed;
-    drawLine(ctx, f, w * 0.72, L.text, 0, w * 0.27, h - pad * 2, letter, shade, f.inline);
+    // Kevin 2026-12-10: words keep their space (half a letter's step), so DRY GOODS reads as two.
+    const word = L.text.replace(/[^A-Z0-9& ]/g, '').replace(/\s+/g, ' ').trim();
+    const steps = [...word].reduce((n, ch) => n + (ch === ' ' ? 0.5 : 1), 0);
+    if (word.length && steps <= 9.5) {
+      // T-4120 (Kevin: "those blurry word-like things along doors and windows need to be corrected to
+      // read what they are"): a short word stands letter over letter down the pier board, upright,
+      // as the period's narrow boards carried it, so it reads without turning the head.
+      const step = (h - pad * 2) / steps, size = Math.min(step * 0.86, w * 0.8);
+      ctx.textAlign = 'center';
+      let at = 0;
+      for (const ch of word) {
+        if (ch === ' ') { at += 0.5; continue; }
+        const cy = y + pad + step * (at + 0.5) + size * 0.36;
+        at += 1;
+        ctx.font = fontOf(f, size);
+        if (shade) { ctx.fillStyle = shade; ctx.fillText(ch, x + w / 2 + size * 0.06, cy + size * 0.05); }
+        ctx.fillStyle = letter === 'gilt' ? giltGradient(ctx, cy - size * 0.8, cy) : letter;
+        ctx.fillText(ch, x + w / 2, cy);
+      }
+      ctx.textAlign = 'start';
+    } else {
+      // A longer trade reads up the board.
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-Math.PI / 2);
+      drawLine(ctx, f, w * 0.72, L.text, 0, w * 0.27, h - pad * 2, letter, shade, f.inline, outline);
+      ctx.restore();
+    }
+    weatherBoard(ctx, s, look, x, y, w, h, bare);
     ctx.restore();
     return;
   }
   const total = s.lines.reduce((a, l) => a + l.size, 0);
   const innerH = h - pad * 2;
   let yy = y + pad;
+  // Kevin 2026-12-10: the street number at each end stands in a column of its own, as wide as the
+  // number, and the name and trade keep clear of both (they ran under "23 & 25" at both ends).
+  const numPx = h * 0.3, numW = s.number ? Math.min(textWidth(ctx, FACES.roman, numPx, s.number), w * 0.18) : 0;
+  const numCol = s.number ? numW + h * 0.2 : 0;
   for (const L of s.lines) {
     const f = L.face === 'trade' ? (s.lines[0].face === 'roman' ? ITALIC_FACE : TRADE_FACE) : FACES[L.face] ?? FACES.roman;
     const lh = innerH * L.size / total;
@@ -572,15 +898,16 @@ function paintSign(ctx, s, x, y, w, h) {
         arc += cw;
       }
     } else {
-      drawLine(ctx, f, px, L.text, x + w / 2, base, w - pad * 2 - (s.number ? h * 1.1 : 0), letter, shade, f.inline);
+      drawLine(ctx, f, px, L.text, x + w / 2, base, w - pad * 2 - numCol * 2, letter, shade, f.inline, outline);
     }
     yy += lh;
   }
   if (s.number) {
     // The street number at each end of the board, as the Lake Street boards carry it.
-    const f = FACES.roman, px = h * 0.3;
-    for (const cx of [x + h * 0.55, x + w - h * 0.55]) drawLine(ctx, f, px, s.number, cx, y + h * 0.62, h * 0.95, letter, null, false);
+    const f = FACES.roman, edge = pad * 0.8;
+    for (const cx of [x + edge + numW / 2, x + w - edge - numW / 2]) drawLine(ctx, f, numPx, s.number, cx, y + h * 0.62, numW, letter, null, false);
   }
+  if (s.kind !== 'glass' && s.kind !== 'wall') weatherBoard(ctx, s, look, x, y, w, h, bare);
   ctx.restore();
 }
 
@@ -589,6 +916,19 @@ function paintSign(ctx, s, x, y, w, h) {
  * a page (one draw a cell); the density is scaled down until all fit the tier.
  * Writes each sign's `uv` [u0, vTop, u1, vBottom] and `page`.
  */
+/** Give the page back to the frame every PAINT_SLICE_MS of painting. T-3728 (low-end PC run on
+ * dev, 2026-12-10): the near atlas painted its boards in one block, and T-4120's weathering made
+ * that block a 5 s freeze in the 1871 load on a UHD 630 PC; a phone paints a thousand and more. */
+const PAINT_SLICE_MS = 40;
+function paintSlice() {
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < PAINT_SLICE_MS) return;
+    await new Promise((r) => setTimeout(r, 0));
+    since = performance.now();
+  };
+}
+
 export async function paintSigns(plans, cellOf, detail, problems = []) {
   const tier = TIER[detail] ?? TIER.full;
   await loadFonts(problems);
@@ -601,8 +941,11 @@ export async function paintSigns(plans, cellOf, detail, problems = []) {
   const order = [...cells.keys()].sort();
   let density = tier.density;
   let placed;
+  // T-4120: the page's last HIDE_COL texels stay empty, so a board the close-up repaint draws over
+  // (sign-closeups-1871.js) is hidden by pointing its corners at a clear texel there
+  const packTier = { ...tier, w: tier.w - HIDE_COL };
   for (let tries = 0; tries < 12; tries++) {
-    placed = pack(order, cells, tier, density);
+    placed = pack(order, cells, packTier, density);
     if (placed) break;
     density *= 0.86;
   }
@@ -614,16 +957,19 @@ export async function paintSigns(plans, cellOf, detail, problems = []) {
     pages.push(canvas);
   }
   const ctxs = pages.map(c => c.getContext('2d'));
+  const slice = paintSlice();
   for (const it of placed.items) {
+    await slice();
     paintSign(ctxs[it.page], it.s, it.x, it.y, it.w, it.h);
     // Inset half a texel so mips never bleed a neighbour in.
-    it.s.page = it.page;
+    it.s.page = it.page; it.s.texW = it.w; it.s.texH = it.h;
     it.s.uv = [(it.x + 0.5) / tier.w, 1 - (it.y + 0.5) / tier.h, (it.x + it.w - 0.5) / tier.w, 1 - (it.y + it.h - 0.5) / tier.h];
   }
   const textures = pages.map(canvas => {
     const t = paintedOnce(new THREE.CanvasTexture(canvas));
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+    t.userData.hideUv = [(tier.w - HIDE_COL / 2) / tier.w, 0.5];
     t.needsUpdate = true;
     return t;
   });
@@ -720,6 +1066,7 @@ export function planFasciae(fronts) {
           : [{ text: trade, face: ['egyptian', 'roman', 'fat', 'condensed'][pick(4, 'wallface')], size: 1 }] });
       census.wallAds = (census.wallAds ?? 0) + 1;
     }
+    signs.forEach((sg, k) => { sg.seed ??= `${fr.r.id}:${sg.kind}:${k}`; });
     plans.set(fr.r.id, { firm: fr.firm ?? null, upper: null, trade: fr.firm ? tradeWords(fr.firm.trade) : fr.tradeOnly,
       face: fr.face?.id ?? null, signs, focus: false, near: null, far: true });
   }
@@ -739,7 +1086,7 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
   const order = [...cells.keys()].sort();
   let density = tier.density, placed = null;
   // T-4025: the awnings' swatches take the page's last rows
-  const packTier = { ...tier, h: tier.h - AWNING_STRIP };
+  const packTier = { ...tier, h: tier.h - AWNING_STRIP, w: tier.w - HIDE_COL };
   for (let tries = 0; tries < 14 && !placed; tries++) {
     placed = pack(order, cells, packTier, density);
     if (!placed) density *= 0.88;
@@ -759,17 +1106,17 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
     ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
     awnings.push([(x + 2) / tier.w, 1 - (y + 2) / tier.h, (x + w - 2) / tier.w, 1 - (y + h - 2) / tier.h]);
   });
-  let n = 0;
+  const slice = paintSlice();
   for (const it of placed.items) {
+    await slice();
     paintSign(ctx, it.s, it.x, it.y, it.w, it.h);
-    it.s.page = 0;
+    it.s.page = 0; it.s.texW = it.w; it.s.texH = it.h;
     it.s.uv = [(it.x + 0.5) / tier.w, 1 - (it.y + 0.5) / tier.h, (it.x + it.w - 0.5) / tier.w, 1 - (it.y + it.h - 0.5) / tier.h];
-    // Give the page back to the frame now and then: a phone paints a thousand and more boards.
-    if (++n % 250 === 0) await new Promise((r) => setTimeout(r, 0));
   }
   const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.userData.hideUv = [(tier.w - HIDE_COL / 2) / tier.w, 0.5];
   t.needsUpdate = true;
   return { textures: [t], pages: 1, density: Math.round(density), bytes: tier.w * tier.h * 4 * 4 / 3, awnings };
 }
@@ -823,7 +1170,7 @@ export function buildFasciae(frames, plans, material, awnings = null) {
       const b = i * 4;
       if (nx * N[0] + nz * -N[1] >= 0) idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
       else idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
-      boards.push({ e: fr.centre[0], n: fr.centre[1], row:r, kind:'fascia', v0: i * 4, v1:i * 4 + 3, burnt: false });
+      boards.push({ e: fr.centre[0], n: fr.centre[1], row:r, kind:'fascia', v0: i * 4, v1:i * 4 + 3, burnt: false, sign: s });
       ce += fr.centre[0]; cn += fr.centre[1];
     });
     // T-4025: the awning: canvas from just under the storefront's head, its width the storefront's
@@ -871,7 +1218,7 @@ export function buildFasciae(frames, plans, material, awnings = null) {
       // the quad's facing (u x v) against the side's outward normal
       if ((-uz * vy) * side[0] + (ux * vy) * -side[1] >= 0) idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
       else idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
-      boards.push({ e: fr.centre[0], n: fr.centre[1], row: r, kind: 'wall', v0: b, v1: b + 3, burnt: false });
+      boards.push({ e: fr.centre[0], n: fr.centre[1], row: r, kind: 'wall', v0: b, v1: b + 3, burnt: false, sign: s });
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));

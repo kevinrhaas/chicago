@@ -12,7 +12,14 @@
     "water",
     "context"
   ],
-  "structure_ids": [],
+  "structure_ids": [
+    "shortall_gregory_house_1638_prairie_front",
+    "keith_house_1808_prairie",
+    "glessner_house"
+  ],
+  "structure_versions": {
+    "glessner_house": "pre-v4"
+  },
   "spawn": {
     "local_e": 2054.85,
     "local_n": -2366.1,

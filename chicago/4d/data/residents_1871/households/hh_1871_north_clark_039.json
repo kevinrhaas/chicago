@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_039",
  "scene": "1871",
- "name": "The Hathaway household at 9 Pearson",
+ "name": "The Groll household at 101 Ontario",
  "head": "hh_1871_north_clark_039_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0158_006_n_08",
+   "place_or_structure_id": "context1871_core_0157_013_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William E. Hathaway at 9 Pearson (p. 409); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Philip Groll at 101 Ontario (p. 378); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 409",
-   "claim": "The head of the household as the alphabetical directory prints them: Hathaway William E., agent of T/ie Nation, 41 Madison, r. 9 Pearson. The rest of the household is reconstructed."
+   "locator": "p. 378",
+   "claim": "The head of the household as the alphabetical directory prints them: Groll Philip, (Groll & Grnbbs), r. 101 Ontario. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_039_1",
-   "name": "William E. Hathaway",
+   "name": "Philip Groll",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 409: printed 'Hathaway William E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 378: printed 'Groll Philip', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 409)",
+     "value": "As Edwards' 1871 directory prints it (p. 378)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "9 Pearson",
+     "value": "101 Ontario",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "41 Madison",
-     "grade": "inferred"
+     "value": "An office at 176 Ohio",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 409",
-     "claim": "Hathaway William E., agent of T/ie Nation, 41 Madison, r. 9 Pearson"
+     "locator": "p. 378",
+     "claim": "Groll Philip, (Groll & Grnbbs), r. 101 Ontario"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William E. Hathaway living at 9 Pearson (p. 409). He was born about 1829 in Canada West and came to Chicago about 1858. On a working day he leaves home in the morning for work at 41 Madison (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints Philip Groll living at 101 Ontario (p. 378). He was born about 1829 in Canada West and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 176 Ohio. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_039_2",
-   "name": "Margaret Hathaway",
+   "name": "Margaret Groll",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Canada West and came to Chicago about 1858. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
+     "She was born about 1834 in Canada West and came to Chicago about 1858. She keeps house for her husband Philip and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Clark Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_039_3",
-   "name": "Alexander Hathaway",
+   "name": "Alexander Groll",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_north_clark_039_4",
-   "name": "Elizabeth Hathaway",
+   "name": "Elizabeth Groll",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,6 +355,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1857 in Canada West and came to Chicago about 1858."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_north_clark_039_9",
+   "name": "Hannah McCarthy",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "21-21",
+    "low": 21,
+    "high": 21,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 21",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Sligo, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1850 in County Sligo, Ireland. She is the hired girl of the Groll household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

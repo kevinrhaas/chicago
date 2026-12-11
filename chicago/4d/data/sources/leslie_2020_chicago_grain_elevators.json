@@ -1,0 +1,25 @@
+{
+  "id": "leslie_2020_chicago_grain_elevators",
+  "type": "article",
+  "citation": "Leslie, Thomas. 'Chicago's Other Skyscrapers: Grain Elevators and the City, 1838-1957.' Journal of Urban History 48, no. 1 (January 2022): 3-34; published online 28 May 2020. doi:10.1177/0096144220925446.",
+  "author": "Thomas Leslie",
+  "date": "2020-05-28",
+  "describes_date": "1838-1957",
+  "repository": "SAGE Publications (Journal of Urban History)",
+  "url": "https://journals.sagepub.com/doi/10.1177/0096144220925446",
+  "locator": "The whole article; only its abstract has been read.",
+  "tier": 4,
+  "rights_status": "restricted",
+  "rights_note": "Copyright the author, 2020; subscription access. Cited in words only, nothing reproduced or derived.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058): the publisher's article page (title, author, journal, volume 48, issue 1, pp. 3-34, online 28 May 2020, DOI, abstract). The article itself is behind a paywall and was not read.",
+  "note": "Modern scholarship on the elevators as buildings: the lead to period sources on their bins, legs and working floors, which the elevator interiors should cite in its place where they can.",
+  "what_it_supplies": [
+    "a history of Chicago's grain elevators as buildings and their place in the city, 1838-1957"
+  ],
+  "what_it_does_not_supply": [
+    "period evidence in itself",
+    "anything from the article body until someone with access reads it"
+  ]
+}

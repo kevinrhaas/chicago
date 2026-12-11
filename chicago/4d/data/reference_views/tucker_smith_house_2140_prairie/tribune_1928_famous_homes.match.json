@@ -21,7 +21,11 @@
    "status": "open"
   },
   {
-   "what": "the gabled dormers and wall gables: the picture draws the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, a gabled dormer over the flank and the tall gable over the front's middle, each with crockets and a finial; the build has one street dormer and one flank dormer",
+   "what": "the Prairie front's gables (T-3801): the dark halftone draws gables between the round tower and the square tower's spire. Now built (T-3801): three gabled dormers in the Prairie front's mansard, where one stood at 8.7 m: a narrow one at 4.1 m, the broad one at 7.1 m (2.0 m across, its pediment carried 1.0 m back over the curb) and a smaller, lower one at 9.75 m, each with coping, crockets, pinnacles and finial; at this page's resolution they stand where the page's do",
+   "status": "within tolerance"
+  },
+  {
+   "what": "the gabled dormers and wall gables: still open: the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, and the broad middle gable's own form (about 0.3-0.5 m wider than the build's, which K01's widest single-light dormer cannot reach, carried down as a wall gable over a narrow round-headed light in print A); the flank's gabled dormer stands",
    "status": "open"
   },
   {
@@ -37,5 +41,5 @@
    "status": "not shown"
   }
  ],
- "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

@@ -228,6 +228,42 @@ const second = interactions.act(t2);
 ok(!second.ok && /Already in a boat/.test(second.why ?? ''), 'a second boat started while the first was crossing');
 while (t1.running) stepWorld(0.1);
 
+// T-4118 (Kevin, 2026-12-09: "anything you can get on and ride"): afloat, V steps the view: the
+// seat, behind and above, overhead, never under the water or the bank; back on the seat to step
+// out, and set down on the stand looking level.
+{
+  const from = e1.bank, stand = e1.boat.banks[from].stand;
+  walker.teleport({ local_e: stand[0], local_n: stand[1], yaw_deg: 0 });
+  crossings.update(0, camera);
+  ok(crossings.cycleView() === null && crossings.view === 'helm', 'on the bank, no view to step');
+  ok(interactions.act(t1).ok, 'crossed again for the views');
+  const wait = () => { stepWorld(0.01); const t0 = Date.now(); while (Date.now() - t0 < 520) { /* the view glides 0.45 s */ } stepWorld(0.01); };
+  let stepped = false;
+  for (let k = 0; k < 4000 && t1.running; k++) {
+    stepWorld(0.05);
+    const r = t1.running;
+    if (!stepped && r?.index === 2 && r.t > 0.3) {
+      stepped = true;
+      ok(crossings.afloat, 'mid-river, afloat');
+      const seat = { e: walker.state.e, n: walker.state.n, y: walker.state.eyeY };
+      ok(crossings.cycleView() === 'chase', 'V: from behind');
+      wait();
+      ok(Math.hypot(walker.state.e - seat.e, walker.state.n - seat.n) > 6 && walker.state.eyeY > seat.y + 2 && walker.state.pitch < 0,
+        `from behind the boat and above: ${JSON.stringify({ e: walker.state.e, n: walker.state.n, y: walker.state.eyeY })}`);
+      ok(walker.state.eyeY >= Math.max(0, height(walker.state.e, walker.state.n)) + 1.5, 'never under the water or the bank');
+      ok(crossings.cycleView() === 'overhead', 'V again: from above');
+      wait();
+      ok(walker.state.eyeY >= 30 && walker.state.pitch < -1.4 && walker.state.altitude > 25, `from above: ${walker.state.eyeY}`);
+    }
+  }
+  stepWorld(0.05);
+  ok(stepped && !t1.running, 'the crossing with the views finished');
+  const st = e1.boat.banks[e1.bank].stand;
+  ok(Math.hypot(walker.state.e - st[0], walker.state.n - st[1]) < 0.3 && Math.abs(walker.state.pitch) < 1e-9,
+    `out of the boat from above: on the stand, looking level (${walker.state.pitch})`);
+  ok(crossings.view === 'helm' && crossings.cycleView() === null, 'ashore, the seat\'s view and none to step');
+}
+
 // The fort wharf's puncheon deck covers its crib top, a few centimetres proud, and no more.
 for (const wharf of doc.wharves ?? []) {
   const deck = buildWharfDeck(wharf);

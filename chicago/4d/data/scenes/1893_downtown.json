@@ -1,0 +1,48 @@
+{
+  "id": "1893_downtown",
+  "title": "Downtown Chicago, 1893",
+  "target_date": "1893-07-01",
+  "terrain_epoch": "e1893_downtown",
+  "released": false,
+  "lighting": {
+    "local_time": "10:30"
+  },
+  "layers": [
+    "terrain",
+    "water",
+    "context"
+  ],
+  "structure_ids": [],
+  "spawn": {
+    "local_e": 874.88,
+    "local_n": -1235.04,
+    "yaw_deg": 90
+  },
+  "anchors": [
+    {
+      "id": "congress_alley_elevated_approach",
+      "label": "Congress Street terminal approach",
+      "short": "Congress terminal",
+      "local_e": 874.88,
+      "local_n": -1235.04,
+      "yaw_deg": 90
+    },
+    {
+      "id": "state_south_water",
+      "label": "State and South Water",
+      "short": "State and South Water",
+      "local_e": 830,
+      "local_n": 18,
+      "yaw_deg": 0
+    },
+    {
+      "id": "lake_park",
+      "label": "Lake Park",
+      "short": "Lake Park",
+      "local_e": 1200,
+      "local_n": -700,
+      "yaw_deg": 90
+    }
+  ],
+  "note": "Terrain and period street context for downtown Chicago from the river to Congress. The Congress waypoint is at street grade."
+}

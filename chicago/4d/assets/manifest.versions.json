@@ -50,7 +50,7 @@
       "baked_ao": false,
       "bytes": 5468056,
       "generator": "generators/k01_versions_emit.py",
-      "inputs_sha256": "bd9e0d77f6eefaebcbbdb16b87a258e80487323859205be8804de0470a4bbbf7",
+      "inputs_sha256": "b7316951801e7087789d81da0e2f3cb55600ad0959915ca2bc11feca89a06f2f",
       "kind": "generated",
       "phase_id": "completed",
       "structure_id": "robbins_house_2126_prairie",
@@ -60,24 +60,24 @@
     "versions/tremont_house_1/gale-reading/tremont_house_1__frame_1833.glb": {
       "archetype": "frame_tavern",
       "baked_ao": false,
-      "bytes": 276104,
-      "inputs_sha256": "749c472f0ceb967b297957a3a1fc9d28802df7b80d6bcb79f00c0e8e8b3f85bb",
+      "bytes": 277344,
+      "inputs_sha256": "825bdc803087f2725fcbde6c56d9e473fa1d9ca07f7db0741e91dbd04193f68d",
       "kind": "generated",
       "phase_id": "frame_1833",
       "structure_id": "tremont_house_1",
       "version_label": "gale-reading",
-      "web_master_sha256": "5621bb14b76916ce1cb7bdef3a0ff3973d73ac1e062390bf886bc4c8af180ef7"
+      "web_master_sha256": "d2d8f123b1bea40f485fba9f2d6126eed06231d0e5b09e241a133be4b338656b"
     },
     "versions/tremont_house_1/gifford-reading/tremont_house_1__frame_1833.glb": {
       "archetype": "frame_tavern",
       "baked_ao": false,
-      "bytes": 445040,
-      "inputs_sha256": "5c1e0287202b9705e5dd8885e661ccb7bfc9516e122ff92387ad6c0894abb633",
+      "bytes": 446920,
+      "inputs_sha256": "db400b810f84f6e28a99f1833f8aede07df8a975e0615a9ffe85c8c76ca3b7f0",
       "kind": "generated",
       "phase_id": "frame_1833",
       "structure_id": "tremont_house_1",
       "version_label": "gifford-reading",
-      "web_master_sha256": "35976a58a4b5911cf663df9d95efc0ad751ebda49ec3390eb43442800e5d09f9"
+      "web_master_sha256": "7c559af32a0c164a1ffaea87b681b99117d5818a5e011e747b55aca2ab03ecad"
     }
   },
   "inputs_scheme": "resolved-params-v4"

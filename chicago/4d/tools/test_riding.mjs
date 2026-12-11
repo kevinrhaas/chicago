@@ -455,6 +455,34 @@ ok(nearSide.e < -1 && Math.abs(nearSide.n) < .5, 'getting down: the near side');
 const offSide = riding.dismountSpot({ e: 0, n: 0, bearing: 180 }, (e, n) => wall(e, n) && !(e < -0.5 && e > -3));
 ok(offSide.e < -1 === false && Math.abs(offSide.n) < .5, 'getting down: the off side when the near side is not clear');
 
+// --- T-4118 (Kevin, 2026-12-09: "On that drive camera don't forget horses"): V in the saddle steps the
+// same views as a drive (drive-view.js): from behind the horse first (its own view, as before), the
+// saddle, then overhead; each mount starts from behind. Behind is pulled in from a wall; above never
+// stands lower than the ground.
+{
+  const { createDriveView } = await import('../renderers/web/js/drive-view.js');
+  ok(riding.SADDLE_VIEWS.join() === 'chase,helm,overhead', 'the saddle\'s views: behind, the saddle, above');
+  const pose = { e: 0, n: 0, y: 0, bearing: 0 };
+  const open = riding.behindEye(pose, 0, { camera: R.camera, standable: () => true, ground: () => 0 });
+  ok(Math.abs(open.n + R.camera.behind_m) < 1e-9 && open.e === 0 && open.y > R.camera.look_at_m && open.pitch < 0, 'behind: its full way back, above the look');
+  const walled = riding.behindEye(pose, 0, { camera: R.camera, standable: (e, n) => n > -2, ground: () => 0 });
+  ok(walled.n > -2 && walled.n < 0, 'behind a wall: pulled in toward the horse');
+  let now = 0;
+  const cam = createDriveView({ views: riding.SADDLE_VIEWS, now: () => now, reducedMotion: () => false });
+  const seat = { e: 0, n: -.2, y: 2.6 }, horse = { ...pose, length: R.footprint_m.ahead + R.footprint_m.behind };
+  const at = (opts = {}) => cam.place(seat, horse, { floor: () => 0, chase: open, ...opts });
+  ok(cam.view === 'chase' && at().n === open.n, 'mounted: from behind');
+  ok(cam.cycle() === 'helm', 'V: the saddle');
+  at(); now += .6; const s1 = at();
+  ok(Math.hypot(s1.e - seat.e, s1.n - seat.n, s1.y - seat.y) < 1e-9 && s1.above === 0, `in the saddle: the rider's eye ${JSON.stringify(s1)}`);
+  ok(cam.cycle() === 'overhead', 'V again: from above');
+  at(); now += .6; const s2 = at({ floor: () => 12 });
+  ok(s2.y >= 30 && s2.above > 0, `from above, over the ground: ${s2.y}`);
+  ok(cam.cycle() === 'chase', 'and round to behind the horse');
+  cam.cycle(); cam.reset();
+  ok(cam.view === 'chase', 'down and up again: from behind');
+}
+
 // --- the town's riders and stabled horses (Kevin, 2026-11-17: "some appropriate number of people
 // seasonally and by time of day looping around town in a horse and some stabled parked horses I could ride")
 const { next: nextRiders } = await import('./lay_town_riders.mjs');

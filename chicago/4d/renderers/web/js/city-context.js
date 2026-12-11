@@ -4,10 +4,11 @@
  * Distance changes only the GLB tier, keeping every district and roof silhouette.
  */
 import * as THREE from 'three';
+import { onesAttribute } from './shared-ones.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { compactStreams } from './compact-streams.js';
-const { compactNormals } = compactStreams(THREE);
+const { compactNormals, compactUnitUvs } = compactStreams(THREE);
 /** T-4001: the street layers that are a few centimetres of edge, and how far `light` draws them. */
 const LIGHT_EDGE_LAYERS=new Set(['walk_edges','crossings','kerbstones','gutters']);
 const LIGHT_EDGE_REACH_M=400;
@@ -23,7 +24,8 @@ const VIADUCT_ORDER=10.5;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
 import { buildFronts, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
-import { planSigns, paintSigns, matchFronts, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
+import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
+import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity } from './city-weather-1871.js';
@@ -565,6 +567,47 @@ function capKitTextures(root, max) {
   });
 }
 
+/** T-4070: mark every texture of a parsed GLB with the GLB's url and its image's index (`userData.glbPicture`). */
+function markGlbPictures(gltf, url, cap) {
+  const parser = gltf?.parser, json = parser?.json;
+  if (!json?.textures || !parser.associations) return;
+  const imageOf = new Map();
+  for (const [object, ref] of parser.associations) {
+    if (!object?.isTexture || !Number.isInteger(ref?.textures)) continue;
+    const def = json.textures[ref.textures];
+    const image = def?.source ?? def?.extensions?.EXT_texture_webp?.source ?? def?.extensions?.KHR_texture_basisu?.source;
+    if (Number.isInteger(image) && object.source) imageOf.set(object.source, image);
+  }
+  gltf.scene.traverse((o) => {
+    for (const m of [o.material].flat()) {
+      for (const v of Object.values(m ?? {})) {
+        if (!v?.isTexture || !imageOf.has(v.source) || v.userData.glbPicture) continue;
+        // its size as drawn (capped), kept for when a phone swaps the page's copy for one texel
+        const d = v.source.data, size = d?.width > 1 ? [d.width, d.height] : null;
+        v.userData.glbPicture = { url, image: imageOf.get(v.source), cap, size };
+      }
+    }
+  });
+}
+
+/** A kit node by the name kit.json gives it. GLTFLoader strips `[ ] . : /` from every node's
+ * name (three's PropertyBinding.sanitizeNodeName), so a size variant's `brick_rowhouse.two__near`
+ * loads as `brick_rowhousetwo__near`: look a name up as written, then as three renamed it. */
+export function kitNode(root, name) {
+  if (typeof name !== 'string' || !name) return undefined;
+  return root.getObjectByName(name) ?? root.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name));
+}
+
+// T-4102: where a building's id falls in [0, 1), for a kit variant drawn on a share of its
+// buildings (interiors/lib/exterior.mjs idShare: FNV-1a over 'share:' and the id).
+function idShare(id){
+  if (typeof id!=='string') return 1;
+  const s=`share:${id}`;
+  let h=0x811c9dc5;
+  for (let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); }
+  return (h>>>0)/4294967296;
+}
+
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
   detail = 'full', footprints = [], problems = [], trackLaid = false, splitNearTiles = true, quayRoutes = new Map() } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
@@ -592,6 +635,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // had been 5 MB ones). Light detail (a phone's boot) draws them at 1024, as before that
   // round: the same picture, softer close up; Balanced and Full keep the 2048 sheets.
   if (detail === 'light') capKitTextures(kit.scene, 1024);
+  // T-4070: each kit picture marked with its GLB and image (and the cap it was drawn at), so
+  // street-through.js can let it go inside a building and bring it back from the file.
+  markGlbPictures(kit, new URL(doc.kit_glb ?? 'context/1871/kit.glb', dataBase).href, detail === 'light' ? 1024 : null);
   // T-3686: the jaunt stops' detail rings. Optional: without them every front
   // keeps its instanced stand-in.
   let rings=null;
@@ -827,10 +873,29 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     infrastructureMeshes.splice(i,1,...made);
   }
   out.census.infrastructureMeshes=infrastructureMeshes.length;
+  // The owner's iPhone, 2026-12-08 (1871 over the phone's memory): the streets, walks, kerbs,
+  // crossings, bridges and viaduct are drawn and walked by their data (floors, decks), never read
+  // back: no pick raycasts them and the fire burns none of them (city-fire.js reads the near, far
+  // and detail tiers only). A phone lets their page copies go once uploaded, as it does the
+  // rest of a layer's (upload-release.js); the bounds it culls by are kept.
+  for (const m of infrastructureMeshes) m.geometry.userData.releaseKeep=[];
+  // 2026-12-09 (the owner's phone, 1871): the kerbs, bridges, walks and crossings a phone has not
+  // drawn yet keep their page arrays, about 18 MB on arrival, their normals and 1s in floats.
+  // Normals go to Int8 x 4 as the far tiles' do, and a channel of 1s to the shared buffer:
+  // the same surfaces, read by the shaders as before.
+  for (const m of infrastructureMeshes) {
+    const g=m.geometry, nrm=g.attributes.normal, conf=g.attributes._confidence;
+    if (nrm?.array instanceof Float32Array && nrm.itemSize===3 && !nrm.isInterleavedBufferAttribute) g.setAttribute('normal',compactNormals(nrm.array));
+    if (conf?.array instanceof Float32Array && conf.itemSize===1 && !conf.isInterleavedBufferAttribute
+      && conf.array.length>=conf.count && conf.array.every(v=>v===1)) g.setAttribute('_confidence',onesAttribute(conf.count));
+  }
   // T-4001: the thin edges `light` draws only near the eye (update, below)
   const edgeMeshes=infrastructureMeshes.filter(m=>(m.userData.layers ?? []).length && m.userData.layers.every(l=>LIGHT_EDGE_LAYERS.has(l)));
   for (const m of edgeMeshes) if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
   const templates = new Map(definition.templates.map(t => [t.id, t]));
+  // T-4102: a template's size variants (a low stable, a narrow shed, a two-storey town house)
+  // are templates of their own, each set under `<id>.<variant>`.
+  for (const t of definition.templates) for (const v of t.variants ?? []) templates.set(`${t.id}.${v.variant}`, v);
   const columns = Object.fromEntries((doc.fields?.buildings ?? []).map((key, index) => [key, index]));
   const value = (row, key, fallback) => Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);
   const enumValue = (kind, v) => typeof v === 'number' ? doc.enums?.[kind]?.[v] : v;
@@ -880,12 +945,24 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3947: the river lots are kit rows like any other (the same templates, burning with the city).
   for (const b of riverDoc?.buildings ?? []) wallRows.push({...b});
   out.census.riverLots=riverDoc?.buildings?.length ?? 0;
+  // T-3553: the docks' goods and drays, for the people to keep out of (town-1871.js standingThings1871).
+  out.riverProps=riverDoc?.props ?? null;
   const lotFootprints=[];
   for (const row of wallRows) {
     const name = enumValue('kit', value(row, 'kit'));
-    const t = templates.get(name);
-    if (!t) throw Error(`1871 context: unknown kit ${name}`);
+    const kitT = templates.get(name);
+    if (!kitT) throw Error(`1871 context: unknown kit ${name}`);
     const e=+value(row,'e'), n=+value(row,'n'), w=+value(row,'width_m'), d=+value(row,'depth_m'), h=+value(row,'eave_m');
+    // T-4102: the size variant the town draws it with: the first whose bounds it is under
+    // (interiors/lib/exterior.mjs formOf chooses the same way, so its rooms answer this outside).
+    // A variant drawn on a share of a kit's buildings (`share_by_id`, a cottage of one and a half
+    // storeys) takes the buildings whose id falls under the share (exterior.mjs idShare).
+    const rowId=value(row,'id',null);
+    const sized={eave_below_m:h,width_below_m:w,share_by_id:idShare(rowId)};
+    // T-4113: a form drawn for a building the 1868-9 Sanborn sheet reads at its storeys
+    // (`sheet_storeys`) is met by that reading exactly, and by no other building.
+    const sheet=value(row,'sheet_storeys',null);
+    const t=(kitT.variants ?? []).find(v=>Object.entries(v.when ?? {}).every(([k,x])=>k==='sheet_storeys' ? sheet===x : sized[k]<x)) ?? kitT;
     const bearing=+value(row,'bearing_deg',0), radians=-bearing*Math.PI/180;
     if (![e,n,w,d,h,bearing].every(Number.isFinite) || Math.min(w,d,h)<=0) throw Error('1871 context: invalid placement dimensions');
     const base=+value(row,'base_m',terrain.surfaceHeight(e,n));
@@ -898,7 +975,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const tile=tiles.get(key);
     // T-3947-fronts: a shop front the rings build in detail stands on the kit's `ring` form, whose
     // storefront and cornice keep inside the detail's (city_context_emit.py build_mesh ring=True).
-    let setName=name;
+    let setName=t.variant ? `${name}.${t.variant}` : name;
     if (t.nodes.ring && rings && definition.fronts && ringedShop(r,rings,detail,value)) {
       setName=`${name}#ring`;
       if (!templates.has(setName)) templates.set(setName,{...t,nodes:{...t.nodes,near:t.nodes.ring},triangles:{...t.triangles,near:t.triangles.ring ?? t.triangles.near}});
@@ -1017,7 +1094,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const transformed=new THREE.Vector3(), normalMatrix=new THREE.Matrix3();
   const meshes=[];
   const tint=[1,1,1];
-  const farMaterial=kit.scene.getObjectByName(definition.templates[0].nodes.far).material.clone();
+  const farMaterial=kitNode(kit.scene,definition.templates[0].nodes.far).material.clone();
   farMaterial.vertexColors=true; weatherCity(farMaterial,{atlas:true,groundY}); confidence?.patch(farMaterial); materials.add(farMaterial);
   const place=(r,t=r.t)=>{
     position.set(r.e,r.base,-r.n); quaternion.setFromAxisAngle(up,-r.bearing*Math.PI/180);
@@ -1102,7 +1179,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         nearGroups = cells.values();
       }
       for (const rows of nearGroups) {
-        const source=kit.scene.getObjectByName(t.nodes.near);
+        const source=kitNode(kit.scene,t.nodes.near);
         if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.near}`);
         const shifts=t.vegetation?null:rows.map(facadeRows);
         let geometry=source.geometry, material=source.material;
@@ -1132,11 +1209,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         mesh.userData.treeCount=t.vegetation?rows.length:0;
         tile.nearMeshes.push(mesh); meshes.push(mesh); group.add(mesh);
       }
-      const source=kit.scene.getObjectByName(t.nodes.far);
+      const source=kitNode(kit.scene,t.nodes.far);
       if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.far}`);
       for (const row of tileRows) {
         const form=t.vegetation?t:farTemplate(row);
-        const geometry=form===t?source.geometry:kit.scene.getObjectByName(form.nodes.far)?.geometry ?? source.geometry;
+        const geometry=form===t?source.geometry:kitNode(kit.scene,form.nodes.far)?.geometry ?? source.geometry;
         farParts.push({geometry,row,form});
       }
     }
@@ -1157,7 +1234,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const indexCount=farParts.reduce((sum,p)=>sum+p.geometry.index.count,0);
     const pbuf=new Float32Array(vertexCount*3), nbuf=new Float32Array(vertexCount*3);
     const uvbuf=new Float32Array(vertexCount*2), cbuf=new Uint8Array(vertexCount*3);
-    const conf=new Float32Array(vertexCount), indices=new Uint32Array(indexCount), ranges=[];
+    // T-4009: a tile holds well under 65,536 corners (19,500 at the most), so its index is
+    // Uint16, as three's own geometries choose: the same triangles at half the bytes, kept
+    // on a phone too (the fire and the pick read them).
+    const conf=new Float32Array(vertexCount), ranges=[];
+    const indices=vertexCount>65535 ? new Uint32Array(indexCount) : new Uint16Array(indexCount);
     let vertex=0,index=0;
     for (const part of farParts) {
       place(part.row,part.form);
@@ -1181,9 +1262,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.BufferAttribute(pbuf,3));
     geometry.setAttribute('normal',compactNormals(nbuf)); // 2026-12-01: Int8 x 4, 4 bytes a vertex for 12
-    geometry.setAttribute('uv',new THREE.BufferAttribute(uvbuf,2));
+    geometry.setAttribute('uv',compactUnitUvs(uvbuf)); // T-4009: the atlas's own [0,1], Uint16 x 2 (each step a 65,535th of the sheet)
     geometry.setAttribute('color',new THREE.BufferAttribute(cbuf,3,true));
-    geometry.setAttribute('_confidence',new THREE.BufferAttribute(conf,1));
+    // 2026-12-09 (the owner's phone): a tile whose every corner is reconstructed (1) shares the one
+    // buffer of 1s (shared-ones.js); the tiles not drawn yet hold their page arrays on a phone.
+    geometry.setAttribute('_confidence',conf.every(v=>v===1) ? onesAttribute(vertexCount) : new THREE.BufferAttribute(conf,1));
     geometry.setIndex(new THREE.BufferAttribute(indices,1)); geometry.computeBoundingSphere(); geometry.computeBoundingBox();
     geometries.add(geometry);
     const mesh=new THREE.Mesh(geometry,farMaterial);
@@ -1224,7 +1307,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
       geometry.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));
       geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-      geometry.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
+      geometry.setAttribute('_confidence',onesAttribute(p.length/3));
       geometry.setIndex(idx); geometry.computeBoundingSphere(); geometry.computeBoundingBox();
       geometries.add(geometry);
       const mesh=new THREE.Mesh(geometry,walkMaterial);
@@ -1235,6 +1318,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // differently, so where they overlap the walk's own boards always show.
       mesh.renderOrder=STREET_DECAL_ORDER.walks-APRON_BEFORE_WALK;
       mesh.userData={layer:'infrastructure',confidence:'reconstructed',triangles:idx.length/3};
+      geometry.userData.releaseKeep=[];   // drawn, never read back (see the streets' note above)
       apronMeshes.push(mesh); group.add(mesh);
     }
   }
@@ -1242,10 +1326,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.apronTriangles=apronMeshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   // T-3686: full detail within the jaunt stops' rings (city-fronts.js).
   let fronts=null;
+  let closeups=null;
   // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
   let farSigns=null;
   let directoryFrames=[];
-  const frontNode=definition.fronts && kit.scene.getObjectByName(definition.fronts.node);
+  const frontNode=definition.fronts && kitNode(kit.scene,definition.fronts.node);
   if (rings && frontNode) {
     const byName=new Map();
     frontNode.traverse(object=>{ if (object.isMesh) for (const m of [object.material].flat()) byName.set(m.name,m); });
@@ -1265,7 +1350,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (rings.directory_fronts) {
       try {
         const ringsBase=new URL(doc.detail_rings,dataBase);
-        const [directory,crosswalk,catalog,blockNames]=await Promise.all([
+        const [directory,crosswalk,catalog,blockNames,storefrontNames]=await Promise.all([
           json(new URL(rings.directory_fronts,ringsBase)),
           rings.business_placements ? json(new URL(rings.business_placements,ringsBase)).catch(error=>{
             problems.push(`1871 business placement evidence: ${error.message}`);
@@ -1279,8 +1364,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           rings.block_names ? json(new URL(rings.block_names,ringsBase)).catch(error=>{
             problems.push(`1871 block names: ${error.message}`);
             return null;
+          }) : null,
+          // T-4120: the classified list's proprietors for fronts the directory_fronts firms leave unnamed
+          rings.storefront_names ? json(new URL(rings.storefront_names,ringsBase)).catch(error=>{
+            problems.push(`1871 storefront names: ${error.message}`);
+            return null;
           }) : null
         ]);
+        out.census.storefrontFaceFirms=joinStorefrontNames(directory,storefrontNames);
         out.businessCatalog=catalog;
         out.businessPlacements=crosswalk;
         const annotations=new Map((catalog?.firms ?? []).filter(f=>f.name_note || f.research?.modeled_structure_id).map(f=>[f.id,f]));
@@ -1337,6 +1428,18 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt});
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
+    // T-4120: the boards nearest the eye lettered again at the screen's own density (sign-closeups-1871.js)
+    if (signs && (typeof location==='undefined' || new URLSearchParams(location.search).get('signCloseups')!=='0')) {
+      try {
+        const signMeshes=[...fronts.meshes.filter(m=>m.userData.signRanges?.length),...(farSigns?.meshes ?? [])];
+        closeups=createSignCloseups({detail,sources:()=>signMeshes,makeMaterial:map=>{
+          const material=new THREE.MeshStandardMaterial({map,alphaTest:.5,roughness:.85,metalness:0,name:'context-1871-sign-closeups'});
+          confidence?.patch(material); return material;
+        }});
+        group.add(closeups.uploader);
+        out.census.signCloseups=closeups.census;
+      } catch (error) { problems.push(`1871 sign close-ups: ${error.message}`); closeups=null; }
+    }
     const businessFronts=new Map();
     for (const frame of directoryFrames) {
       const id=frame.r.id, near=fronts.signPlans?.get(id), far=farSigns?.plans?.get(id);
@@ -1441,6 +1544,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       }
       if (out.census.farSigns) out.census.farSigns.visible=boards;
     }
+    if (closeups) { try { closeups.update(camera); } catch (error) { problems.push(`1871 sign close-ups: ${error.message}`); closeups.dispose(); closeups=null; } }
     out.census.detailVisibleTriangles=detailTriangles; out.census.detailVisibleMeshes=detailMeshes;
     out.census.visibleTriangles=activeTriangles; out.census.visibleMeshes=activeMeshes;
     out.census.visibleBuildings=activeBuildings; out.census.nearTiles=nearTiles; out.census.farTiles=farTiles;
@@ -1527,6 +1631,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   let disposed=false;
   out.dispose=()=>{
     if (disposed) return; disposed=true;
+    closeups?.dispose(); closeups=null;
     for (const mesh of meshes) mesh.dispose?.();
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();

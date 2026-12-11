@@ -1175,5 +1175,8 @@
   ],
   "research_note": "THE NORTH-WESTERN'S WELLS STREET DEPOT, built by T-3944 for the 1871 scene to two of John Carbutt's stereographs: No. 195 (Library of Congress LC-DIG-stereo-1s47911), which shows from the North-Western's track east of the depot its train shed's arched front, lettered 'CHICAGO & NORTH WESTERN RAILWAY' over 'PASSENGER DEPOT', with two round track arches and a lower closed bay, a cast-iron lamp between the tracks, signal posts with disc boards, a long building with a chimney to the left and tall stacks to the right; and No. 193 (NYPL G90F176_016F), which shows the three-storey brick head house on Wells Street with its pediments, its lettered band ('GALENA DIVISION', 'CHICAGO & NORTH WESTERN RAILWAY') and its open belvedere, the long low shed beside it. The front's size is scaled from its two tracks under the wide arch; the head house's from its storeys. Where the head house stood against the shed, the shed's length, its arcade and roof, the long building's orientation and the stacks' places are this project's. It replaces T-3871's massing (data/landmarks/research.json northwestern_wells_depot_1871), which gives way to it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/cnw_wells_street_depot_1871__depot_1865_1871.light.glb"
+  }
 }

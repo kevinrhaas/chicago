@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_003",
  "scene": "1871",
- "name": "The Clifford household at Ewing",
+ "name": "The Burns household at 535 S. Canal",
  "head": "hh_1871_dekoven_003_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0072_001_s_09",
+   "place_or_structure_id": "context1871_core_0176_023_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Cornelius Clifford at Ewing (p. 206); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Burns at 535 S. Canal (p. 169); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 206",
-   "claim": "The head of the household as the alphabetical directory prints them: Clifford Cornelius, laborer, r. Ewing. The rest of the household is reconstructed."
+   "locator": "p. 169",
+   "claim": "The head of the household as the alphabetical directory prints them: Burns Michael, blacksmith, P. Letter, r. 535 S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_003_1",
-   "name": "Cornelius Clifford",
+   "name": "Michael Burns",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 206."
+    "note": "As Edwards' 1871 directory prints the calling, p. 169."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 206: printed 'Clifford Cornelius', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 169: printed 'Burns Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 206)",
+     "value": "As Edwards' 1871 directory prints it (p. 169)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Ewing",
+     "value": "535 S. Canal",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Blacksmith",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A Michigan Southern freight house",
+     "value": "Works at 456 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 206",
-     "claim": "Clifford Cornelius, laborer, r. Ewing"
+     "locator": "p. 169",
+     "claim": "Burns Michael, blacksmith, P. Letter, r. 535 S. Canal"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Cornelius Clifford, laborer, living at Ewing (p. 206). He was born about 1833 in County Waterford, Ireland and came to Chicago about 1846. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a Michigan Southern freight house. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Burns, blacksmith, living at 535 S. Canal (p. 169). He was born about 1833 in County Waterford, Ireland and came to Chicago about 1846. He works as a blacksmith, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at works at 456 5th av.. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_003_2",
-   "name": "Hannah Clifford",
+   "name": "Hannah Burns",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in County Waterford, Ireland and came to Chicago about 1846. She keeps house for her husband Cornelius and their family on the West Side near DeKoven Street. The family's church is Holy Family."
+     "She was born about 1839 in County Waterford, Ireland and came to Chicago about 1846. She keeps house for her husband Michael and their family on the West Side near DeKoven Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_003_3",
-   "name": "Honora Clifford",
+   "name": "Honora Burns",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_dekoven_003_4",
-   "name": "Bridget Clifford",
+   "name": "Bridget Burns",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,80 +361,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1860 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_dekoven_003_5",
-   "name": "Owen Clifford",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "9-9",
-    "low": 9,
-    "high": 9,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 9",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1862 in Illinois and born in Chicago."
     ]
    }
   }

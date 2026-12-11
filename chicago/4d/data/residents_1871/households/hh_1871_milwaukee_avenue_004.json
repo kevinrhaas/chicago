@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_004",
  "scene": "1871",
- "name": "The Clarke household at 2 4th",
+ "name": "The Braun household at 10 4th",
  "head": "hh_1871_milwaukee_avenue_004_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -19,7 +19,7 @@
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph J. Clarke at 2 4th (p. 204); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Harry Braun at 10 4th (p. 145); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 204",
-   "claim": "The head of the household as the alphabetical directory prints them: Clarke Joseph J., salesman. Stanton & Co, r. 2 4th. The rest of the household is reconstructed."
+   "locator": "p. 145",
+   "claim": "The head of the household as the alphabetical directory prints them: Braun Harry, sailor, r. 10 4th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_004_1",
-   "name": "Joseph J. Clarke",
+   "name": "Harry Braun",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "salesman",
+    "value": "sailor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 204."
+    "note": "As Edwards' 1871 directory prints the calling, p. 145."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 204: printed 'Clarke Joseph J.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 145: printed 'Braun Harry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 204)",
+     "value": "As Edwards' 1871 directory prints it (p. 145)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "2 4th",
+     "value": "10 4th",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Salesman",
+     "value": "Sailor",
      "grade": "attested"
     },
     {
@@ -118,18 +118,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A hardware and stove store at 295 Blue Island av.",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 204",
-     "claim": "Clarke Joseph J., salesman. Stanton & Co, r. 2 4th"
+     "locator": "p. 145",
+     "claim": "Braun Harry, sailor, r. 10 4th"
     }
    ],
    "history": {
@@ -138,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph J. Clarke, salesman, living at 2 4th (p. 204). He was born about 1818 in Mecklenburg and came to Chicago about 1859. He works as a salesman, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a hardware and stove store at 295 Blue Island av.. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Harry Braun, sailor, living at 10 4th (p. 145). He was born about 1818 in Mecklenburg and came to Chicago about 1859. He works as a sailor, and the household lives on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_004_2",
-   "name": "Magdalena Clarke",
+   "name": "Magdalena Braun",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1818 in Mecklenburg and came to Chicago about 1859. She keeps house for her husband Joseph and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Lake Street and along the street. The family's church is St. Michael's."
+     "She was born about 1818 in Mecklenburg and came to Chicago about 1859. She keeps house for her husband Harry and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_004_3",
-   "name": "August Clarke",
+   "name": "August Braun",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +297,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_004_4",
-   "name": "Georg Clarke",
+   "name": "Georg Braun",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -386,7 +381,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_004_5",
-   "name": "Elisabeth Clarke",
+   "name": "Elisabeth Braun",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -450,6 +445,164 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1857 in Mecklenburg and came to Chicago about 1859."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_milwaukee_avenue_004_6",
+   "name": "Jacob Braun",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "12-12",
+    "low": 12,
+    "high": 12,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 12",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Mecklenburg",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1859 in Mecklenburg and came to Chicago about 1859."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_milwaukee_avenue_004_10",
+   "name": "Friedrich Krüger",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "23-23",
+    "low": 23,
+    "high": 23,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "cabinet maker",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 23",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Bavaria",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Cabinet maker",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A produce house on Lake Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1848 in Bavaria. He boards with the Braun household and works as a cabinet maker. On a working day he goes down town to a produce house on Lake Street."
     ]
    }
   }

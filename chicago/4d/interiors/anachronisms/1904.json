@@ -1,0 +1,68 @@
+{
+  "year": 1904,
+  "scene_date": "1904-07-01",
+  "note": "What may not stand in a Prairie Avenue room in 1904. Gas and electric light are both of the period, so neither is listed. A furnishing, lamp or fitting carrying one of these tags is refused by the gate (interiors/lib/anachronism.mjs, T-4057); an entry needs a source that dates the thing. Styles after 1904 (Art Deco and later) are not yet listed: no source dating them has been read (T-4100).",
+  "items": [
+    {
+      "id": "fluorescent_lamp",
+      "tags": [
+        "fluorescent"
+      ],
+      "not_before": 1938,
+      "grade": "attested",
+      "reason": "Inman's fluorescent discharge lamp patent was filed on 6 August 1938 and issued in 1941.",
+      "sources": [
+        "inman_1941_us2259040_electric_discharge_lamp"
+      ]
+    },
+    {
+      "id": "television_set",
+      "tags": [
+        "television"
+      ],
+      "not_before": 1927,
+      "grade": "attested",
+      "reason": "Farnsworth's electronic television system patent was filed on 7 January 1927.",
+      "sources": [
+        "farnsworth_1930_us1773980_television_system"
+      ]
+    },
+    {
+      "id": "radio_set",
+      "tags": [
+        "radio",
+        "wireless_receiver"
+      ],
+      "not_before": 1913,
+      "grade": "inferred",
+      "reason": "Armstrong's regenerative receiving circuit was filed in October 1913; a household radio set is later still, so 1913 is a lower bound inferred from the circuit, not the set's own date.",
+      "sources": [
+        "armstrong_1914_us1113149_wireless_receiving_system"
+      ]
+    },
+    {
+      "id": "electric_vacuum_cleaner",
+      "tags": [
+        "vacuum_cleaner"
+      ],
+      "not_before": 1907,
+      "grade": "attested",
+      "reason": "Spangler's upright electric suction sweeper was filed on 14 September 1907 and patented in June 1908.",
+      "sources": [
+        "spangler_1908_us889823_carpet_sweeper_cleaner"
+      ]
+    },
+    {
+      "id": "bakelite",
+      "tags": [
+        "bakelite"
+      ],
+      "not_before": 1907,
+      "grade": "attested",
+      "reason": "Baekeland's phenol-formaldehyde resin, Bakelite, was filed for patent in July 1907 and issued in December 1909.",
+      "sources": [
+        "baekeland_1909_us942699_phenol_formaldehyde"
+      ]
+    }
+  ]
+}

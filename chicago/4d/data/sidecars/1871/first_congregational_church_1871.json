@@ -782,5 +782,8 @@
   ],
   "research_note": "THE FIRST CONGREGATIONAL CHURCH, built by T-4005 for the 1871 scene to the engraving 'First Congregational Church' in Andreas vol. 2 (p. 762): the congregation's new church at West Washington and Ann Streets, its corner-stone laid 10 July 1869 and dedicated 5 June 1870, seating 2,000 with a gallery round four sides for 700 more and 'approached by seven distinct entrances', the whole costing $180,000 with its Hook organ (Andreas vol. 2, pp. 428-429). The day after the fire it became the headquarters of the city government and the Relief Society (p. 762). Not in the scene before.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/first_congregational_church_1871__church_1870_1871.light.glb"
+  }
 }

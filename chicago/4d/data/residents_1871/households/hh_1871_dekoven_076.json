@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_076",
  "scene": "1871",
- "name": "The Hunt household at 391 S. Desplaines",
+ "name": "The Kane household at 253 W. Polk",
  "head": "hh_1871_dekoven_076_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0180_015_s_04",
+   "place_or_structure_id": "context1871_core_0233_005_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Hunt at 391 S. Desplaines (p. 456); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Kane at 253 W. Polk (p. 487); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 456",
-   "claim": "The head of the household as the alphabetical directory prints them: Hunt Michael, blacksmith, r. 391 S. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 487",
+   "claim": "The head of the household as the alphabetical directory prints them: Kane Patrick, laborer, r. 253 W. Polk. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_076_1",
-   "name": "Michael Hunt",
+   "name": "Patrick Kane",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "blacksmith",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 456."
+    "note": "As Edwards' 1871 directory prints the calling, p. 487."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 456: printed 'Hunt Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 487: printed 'Kane Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 456)",
+     "value": "As Edwards' 1871 directory prints it (p. 487)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "391 S. Desplaines",
+     "value": "253 W. Polk",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Blacksmith",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 213 S. Clinton",
+     "value": "The yard of South Side Gas Works",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 456",
-     "claim": "Hunt Michael, blacksmith, r. 391 S. Desplaines"
+     "locator": "p. 487",
+     "claim": "Kane Patrick, laborer, r. 253 W. Polk"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Hunt, blacksmith, living at 391 S. Desplaines (p. 456). He was born about 1821 in County Sligo, Ireland and came to Chicago about 1848. He works as a blacksmith, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a manufacturer's shop at 213 S. Clinton. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Kane, laborer, living at 253 W. Polk (p. 487). He was born about 1821 in County Sligo, Ireland and came to Chicago about 1848. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at the yard of South Side Gas Works. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_076_2",
-   "name": "Norah Hunt",
+   "name": "Norah Kane",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in County Sligo, Ireland and came to Chicago about 1848. She keeps house for her husband Michael and their family on the West Side near DeKoven Street. The family's church is Holy Family."
+     "She was born about 1827 in County Sligo, Ireland and came to Chicago about 1848. She keeps house for her husband Patrick and their family on the West Side near DeKoven Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_076_3",
-   "name": "Hugh Hunt",
+   "name": "Hugh Kane",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,6 +297,75 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer. On a working day he goes down town to a commission house on South Water Street."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_dekoven_076_4",
+   "name": "Margaret Kane",
+   "relationship": "daughter",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "15-15",
+    "low": 15,
+    "high": 15,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 15",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1856 in Illinois and born in Chicago."
     ]
    }
   }

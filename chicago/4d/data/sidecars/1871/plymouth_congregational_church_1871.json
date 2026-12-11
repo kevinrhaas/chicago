@@ -1130,5 +1130,8 @@
   ],
   "research_note": "PLYMOUTH CONGREGATIONAL CHURCH, built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 (drawn before its interior was finished) and Sheahan's letterpress: Norman and Romanesque, rock-faced stone to the streets and brick behind, 84 by 120 ft, with two spired towers flanking its gabled front. South of the fire, it survived and was sold in 1872.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/plymouth_congregational_church_1871__church_1867_1871.light.glb"
+  }
 }

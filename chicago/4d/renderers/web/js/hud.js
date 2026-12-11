@@ -29,6 +29,7 @@ import { languageRow } from './language.js';
 import { weatherGroup } from './weather-settings.js';
 import { WEATHER_DEFAULTS } from './weather.js';
 import { ringList, ringValue, ringSettings } from './instrument-ring.js';
+import { expertOn } from './researcher.js';
 // T-2649: the colouring and the hidden set are kept in the Confidence view's one record,
 // beside its looks, so all three carry to the next page and year together.
 import { readChoices, keepChoices } from './confidence-store.js';
@@ -326,7 +327,8 @@ export function createHud({
   function setFly(on, { announce = true } = {}) {
     if (indoor) return false;
     flying = !!on;
-    btnFly?.setAttribute('aria-pressed', String(flying));
+    // Written only on a change: the map ring re-lays itself when it changes (T-4118).
+    if (btnFly && btnFly.getAttribute('aria-pressed') !== String(flying)) btnFly.setAttribute('aria-pressed', String(flying));
     if (flyLabel) flyLabel.textContent = str(flying ? 'hud.fly.walk' : 'hud.fly.fly');
     if (btnFly) {
       btnFly.title = str(flying ? 'hud.fly.back' : 'hud.fly.up');
@@ -349,7 +351,23 @@ export function createHud({
     return flying;
   }
 
-  btnFly?.addEventListener('click', () => setFly(!flying));
+  // T-4118 (Kevin, 2026-12-09: "can you put flying behind expert mode"): taking off by hand
+  // (the fly key, F and the controller's Y that presses it, Move's Fly, a headset's fly button)
+  // waits for Expert mode. Landing never does, and the rides that fly for you (a Jaunt's glide,
+  // a flight where no street goes) call setFly themselves and are not held back.
+  const canFly = () => !indoor && expertOn(doc);
+  function flyByHand(on) {
+    if (on && !flying && !canFly()) {
+      if (!indoor) say(str('hud.fly.expert'));
+      return false;
+    }
+    return setFly(on);
+  }
+  /** Go to's travel mode in force: Fly over is Expert's too, so off Expert it is Teleport. The
+   *  stored choice is kept, and comes back with Expert mode. */
+  const travelModeNow = () => (settings.travelMode === 'fly' && !expertOn(doc) ? 'instantly' : settings.travelMode);
+
+  btnFly?.addEventListener('click', () => flyByHand(!flying));
 
   /** Altitude readout, driven from the frame loop. Stored internally in metres. */
   let lastAltitudeM = 0;
@@ -890,7 +908,7 @@ export function createHud({
   const moveField = $('move-speed-field');
   const resetWalk = $('place-speed-reset');
   function paintMove() {
-    const view = moveView({ ...settings, placesWalkSpeed: indoorSpeed, pace: groundPace() },
+    const view = moveView({ ...settings, travelMode: travelModeNow(), placesWalkSpeed: indoorSpeed, pace: groundPace() },
       { flying, walk: indoor ? PLACES_WALK : PACES.walk });
     const { pace, mode, slider } = view;
     if (paceLabel) paceLabel.textContent = PACES[pace]?.label ?? pace;
@@ -954,7 +972,7 @@ export function createHud({
   }
   /** The picker: a ground mode lands you if you were flying; Fly takes off. */
   function setMoveMode(mode) {
-    if (mode === 'fly' && !indoor) { if (!flying) setFly(true); return 'fly'; }
+    if (mode === 'fly' && !indoor) { if (!flying && !flyByHand(true)) return groundPace(); return 'fly'; }
     if (!PACE_CYCLE.includes(mode)) return flying ? 'fly' : groundPace();
     if (flying) setFly(false, { announce: false });
     if (groundPace() !== mode) setPace(mode); else paintMove();
@@ -1022,10 +1040,35 @@ export function createHud({
       : Number.isFinite(state.dist_m) ? formatDistance(state.dist_m, settings.units) : '';
     const stopKey = $('travel-stop');
     if (stopKey) stopKey.textContent = state.stop ?? 'Stop';
+    paintViewKey(state.view ?? null, stopKey);
     banner.dataset.kind = state.kind ?? 'travel';
     banner.removeAttribute('hidden');
   }
   $('travel-stop')?.addEventListener('click', () => onTravelStop?.());
+  // T-4118 (Kevin, 2026-12-09: "switch the camera ... for anything that you drive"): while driving,
+  // the bar's view key steps the camera (the helm's, behind, overhead), as V does. `view` is
+  // `{ label, title, press }`; made here on first use (index.html is at its byte floor).
+  let viewKey = null, viewPress = null;
+  function paintViewKey(view, stopKey) {
+    viewPress = view?.press ?? null;
+    if (!view) { if (viewKey) viewKey.hidden = true; return; }
+    if (!viewKey && stopKey) {
+      viewKey = doc.createElement('button');
+      viewKey.type = 'button';
+      viewKey.className = 'tb-view';
+      viewKey.id = 'travel-view';
+      viewKey.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" '
+        + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5h4l1.6-2.5h6.8L17 8.5h4v10H3z"/>'
+        + '<circle cx="12" cy="13" r="3.4"/></svg><span class="tb-view-word"></span>';
+      viewKey.addEventListener('click', () => viewPress?.());
+      stopKey.before(viewKey);
+    }
+    if (!viewKey) return;
+    viewKey.hidden = false;
+    viewKey.querySelector('.tb-view-word').textContent = view.label ?? '';
+    viewKey.title = view.title ?? view.label ?? '';
+    viewKey.setAttribute('aria-label', view.title ?? view.label ?? '');
+  }
 
   // ---- Go to ---------------------------------------------------------------
   //
@@ -1058,7 +1101,7 @@ export function createHud({
     else if (k === 'c') { e.preventDefault(); if (onConfidenceKey) onConfidenceKey(); else setConfidence(!confidenceOn); }
     // T-2622: N is the Navigator's now (navigator.js); What's new is under Settings and H.
     else if (k === 'g') { e.preventDefault(); openGoTo(); }
-    else if (k === 'f') { e.preventDefault(); setFly(!flying); }
+    else if (k === 'f') { e.preventDefault(); flyByHand(!flying); }
     else if (k === 'p') { e.preventDefault(); setPace(paceAfter(groundPace())); }
     else if (e.key === 'Escape' && panelOpen()) setPanel(false);
   });
@@ -1112,7 +1155,7 @@ export function createHud({
     paintMove,
     /** The getting-there choice, for Go to, the Map and Jaunts (T-2652). */
     /** The owner, 2026-11-15: whether the adults-only jaunts are listed (Move › Adults-only jaunts). */
-    get gettingThere() { return { travelMode: settings.travelMode, pace: groundPace(), follow: settings.jauntsFollowChoice === true }; },
+    get gettingThere() { return { travelMode: travelModeNow(), pace: groundPace(), follow: settings.jauntsFollowChoice === true }; },
     /** Move's mode: 'fly' while flying, else the ground pace (T-2651). */
     get indoorWalkSpeed() { return indoorSpeed; },
     get moveMode() { return flying ? 'fly' : groundPace(); },
@@ -1133,6 +1176,10 @@ export function createHud({
     },
     get flying() { return flying; },
     setFly,
+    /** T-4118: a take-off asked for by hand, which waits for Expert mode; landing always works. */
+    flyByHand,
+    /** T-4118: Go to's travel mode in force (Fly over is Teleport off Expert). */
+    get travelModeNow() { return travelModeNow(); },
     setAltitude,
     /** Restore the visitor's last choice without narrating it back at them. */
     restore() {

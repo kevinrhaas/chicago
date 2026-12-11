@@ -714,5 +714,8 @@
   ],
   "research_note": "TERRACE ROW, built by T-3886 from Davis's bird's-eye view (key no. 24) and Andreas's engraving (vol. 2, p. 738): the terrace of eleven houses on the west side of Michigan Avenue between Van Buren and Congress Streets, facing the lake over Lake Park. On the morning of 9 October 'Terrace Row was the last to yield' (Andreas vol. 2, pp. 739-740), and the fire went no further south on the avenue than Congress Street.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/terrace_row_1871__terrace_1856_1871.light.glb"
+  }
 }

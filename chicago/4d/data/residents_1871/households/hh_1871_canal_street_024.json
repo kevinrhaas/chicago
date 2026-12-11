@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_024",
  "scene": "1871",
- "name": "The Hayes household at S. Canal",
+ "name": "The Nolan household at Monroe",
  "head": "hh_1871_canal_street_024_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_064_n_r05",
+   "place_or_structure_id": "context1871_core_0130_021_n_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Hayes at S. Canal (p. 412); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Nolan at Monroe (p. 670); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 412",
-   "claim": "The head of the household as the alphabetical directory prints them: Hayes Patrick, laborer, r. S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 670",
+   "claim": "The head of the household as the alphabetical directory prints them: Nolan Patrick, bartender, James O'Neal, r. Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_024_1",
-   "name": "Patrick Hayes",
+   "name": "Patrick Nolan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "bartender",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 412."
+    "note": "As Edwards' 1871 directory prints the calling, p. 670."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 412: printed 'Hayes Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 670: printed 'Nolan Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 412)",
+     "value": "As Edwards' 1871 directory prints it (p. 670)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "S. Canal",
+     "value": "Monroe",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Bartender",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on South Water Street, where its dray stands",
+     "value": "A saloon at 60 N. Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 412",
-     "claim": "Hayes Patrick, laborer, r. S. Canal"
+     "locator": "p. 670",
+     "claim": "Nolan Patrick, bartender, James O'Neal, r. Monroe"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Hayes, laborer, living at S. Canal (p. 412). He was born about 1814 in County Limerick, Ireland and came to Chicago about 1857. He works as a laborer, and the household lives on the West Side by the river, near Canal Street. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Nolan, bartender, living at Monroe (p. 670). He was born about 1814 in County Limerick, Ireland and came to Chicago about 1857. He works as a bartender, and the household lives on the West Side by the river, near Canal Street. On a working day he leaves home in the morning for work at a saloon at 60 N. Clark. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_024_2",
-   "name": "Alice Hayes",
+   "name": "Alice Nolan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [

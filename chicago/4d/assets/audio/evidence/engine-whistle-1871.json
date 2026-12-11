@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Bidone/sounds/71778/",
+  "creator": "Bidone",
+  "description": "Steam whistle",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-10",
+  "source_page_sha256": "2ff0b8764bd4854014fb641a076fe280b819315da3a5912c2538b15552994504",
+  "download_url": "https://cdn.freesound.org/previews/71/71778_706955-hq.mp3",
+  "file_sha256": "42c528eda2c2038fa3dce9ae32c430acce64dec23bc58886307a333c597d8d8c",
+  "file_bytes": 75862,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

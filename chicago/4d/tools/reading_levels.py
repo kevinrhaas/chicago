@@ -242,7 +242,7 @@ def current_texts(scene, files):
 def scenes():
     # A card may ask for its age table before any retellings are authored. An empty
     # table preserves the card's own prose and gives that scene a valid lazy endpoint.
-    by = {p.stem: [] for p in sorted((ROOT / "data/scenes").glob("[0-9][0-9][0-9][0-9].json"))}
+    by = {p.stem: [] for p in sorted((ROOT / "data/scenes").glob("*.json"))}
     for path in sorted(WORDS.glob('*.json')):
         scene = path.stem.split('-', 1)[0]
         by.setdefault(scene, []).append(path)

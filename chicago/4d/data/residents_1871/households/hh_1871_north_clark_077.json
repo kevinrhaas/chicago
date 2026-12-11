@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_077",
  "scene": "1871",
- "name": "The Miller household at 258 Indiana",
+ "name": "The Hacker household at 361 Erie",
  "head": "hh_1871_north_clark_077_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_001_s_03",
+   "place_or_structure_id": "context1871_core_0071_010_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jacob Miller at 258 Indiana (p. 630); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Hacker at 361 Erie (p. 384); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 630",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Jacob, blacksmith, r. 258 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 384",
+   "claim": "The head of the household as the alphabetical directory prints them: Hacker Henry, blacksmith, r. 361 Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_077_1",
-   "name": "Jacob Miller",
+   "name": "Henry Hacker",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 630."
+    "note": "As Edwards' 1871 directory prints the calling, p. 384."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 630: printed 'Miller Jacob', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 384: printed 'Hacker Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 630)",
+     "value": "As Edwards' 1871 directory prints it (p. 384)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "258 Indiana",
+     "value": "361 Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 276 Chicago av.",
+     "value": "Works at 209 S. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 630",
-     "claim": "Miller Jacob, blacksmith, r. 258 Indiana"
+     "locator": "p. 384",
+     "claim": "Hacker Henry, blacksmith, r. 361 Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jacob Miller, blacksmith, living at 258 Indiana (p. 630). He was born about 1819 in Hanover and came to Chicago about 1855. He works as a blacksmith, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a manufacturer's shop at 276 Chicago av.. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Henry Hacker, blacksmith, living at 361 Erie (p. 384). He was born about 1819 in Hanover and came to Chicago about 1855. He works as a blacksmith, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at works at 209 S. Canal. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_077_2",
-   "name": "Catharina Miller",
+   "name": "Catharina Hacker",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1821 in Hanover and came to Chicago about 1855. She keeps house for her husband Jacob and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Monroe Street and along the street. The family's church is St. Michael's."
+     "She was born about 1821 in Hanover and came to Chicago about 1855. She keeps house for her husband Henry and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Monroe Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_077_3",
-   "name": "Bertha Miller",
+   "name": "Bertha Hacker",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

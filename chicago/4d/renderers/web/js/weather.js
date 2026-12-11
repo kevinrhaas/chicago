@@ -49,6 +49,22 @@ const MPH = 0.44704;
  * record leaves out is the climate's. Every record names the sources it rests on.
  */
 export const WEATHER_RECORDS = Object.freeze([
+  // T-4117 (Kevin, 2026-12-09: "1871 free roam ... its raining and it was definitely not
+  // raining"). 1871's summer view is 15 July, inside the dry stretch the NWS page dates:
+  // 3.55 in. from 7 July to 8 October, the second-driest such stretch on record, and in
+  // September measurable rain only on the 15th, 16th and 28th. The page does not date July's
+  // and August's few wet days, so the view keeps them dry; those three September days are left
+  // to the climate.
+  {
+    id: 'dry-summer-1871', from: '1871-07-07T00:00', to: '1871-09-15T00:00', precip: 'none', cloud: 'fair',
+    sources: ['nws_chicago_2021_great_fire_weather'], grade: 'inferred',
+    says: 'The dry summer before the fire: 3.55 in. of rain from 7 July to 8 October, its few wet days undated, so none is shown.',
+  },
+  {
+    id: 'dry-september-1871', from: '1871-09-17T00:00', to: '1871-09-28T00:00', precip: 'none', cloud: 'fair',
+    sources: ['nws_chicago_2021_great_fire_weather'], grade: 'attested',
+    says: 'September 1871 had measurable rain only on the 15th, 16th and 28th.',
+  },
   {
     id: 'drought-1871', from: '1871-09-29T00:00', to: '1871-10-08T00:00', precip: 'none', cloud: 'fair',
     sources: ['nws_chicago_2021_great_fire_weather'], grade: 'attested',

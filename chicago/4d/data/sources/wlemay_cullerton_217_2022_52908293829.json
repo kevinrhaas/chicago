@@ -1,0 +1,27 @@
+{
+ "id": "wlemay_cullerton_217_2022_52908293829",
+ "type": "photograph",
+ "citation": "Cullerton Street, Near South Side, Chicago, IL. Photograph by Warren LeMay (w_lemay), November 7, 2022. Flickr, photo 52908293829; CC BY-SA 2.0.",
+ "author": "Warren LeMay (w_lemay)",
+ "date": "2022-11-07",
+ "describes_date": "2022-11-07",
+ "repository": "Flickr",
+ "url": "https://www.flickr.com/photos/59081381@N03/52908293829/",
+ "locator": "The Flickr page's large display rendition (768 x 1024 px): 217 E. Cullerton (East Twentieth) Street's roof storey from the street, its front gable over the corner oriel at the top left of the frame, the turreted slope dormer to its right.",
+ "tier": 4,
+ "rights_status": "cleared",
+ "rights_note": "Copyright Warren LeMay. CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), as the Flickr page states it. Read as a reference only; no crop, texture or traced pattern is used as a model asset, and no copy is kept in the repository.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-11 (T-3783) from the Flickr page's large display rendition; licence, author and date taken read off the page the same day.",
+ "note": "A modern photograph of the surviving house, about 118 years after the scene date: it shows the form of the front gable, not its 1904 condition. The copper's green patina is 2022's. The page's description dates the house to 1892 (Thomas and Rapp) and names a front gable with a carved red sandstone relief and arched fourth-floor windows.",
+ "what_it_supplies": [
+  "217's front gable seen square to the street: it faces the street over the corner oriel, its rakes running from the front's corner to about 0.61 of the front's width and its apex at about 0.29, pitched at about 60 degrees",
+  "the gable's face in red brick, two round-arched lights with moulded brick rings standing in it over the oriel's cresting, a carved relief in its head, copper rakes kicked out at their feet and a copper finial on its apex, and no pinnacles"
+ ],
+ "what_it_does_not_supply": [
+  "a 1904 date: the photograph is of the surviving house in 2022",
+  "a measured size: the gable's proportions are read off the front's width in the photograph, from a camera looking up from the street",
+  "the copper's 1904 colour"
+ ]
+}

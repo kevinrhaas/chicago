@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_097",
  "scene": "1871",
- "name": "The Cole household at 104 Huron",
+ "name": "The Taylor household at 359 N. Dearborn",
  "head": "hh_1871_north_clark_097_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_016_n_11",
+   "place_or_structure_id": "context1871_core_0135_017_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Cole at 104 Huron (p. 211); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank C. Taylor at 359 N. Dearborn (p. 877); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 211",
-   "claim": "The head of the household as the alphabetical directory prints them: Cole Henry, rag merchant 110 Michigan, r. 104 Huron. The rest of the household is reconstructed."
+   "locator": "p. 877",
+   "claim": "The head of the household as the alphabetical directory prints them: Taylor Frank C., (Taylor & Wriglil), r. 359 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_097_1",
-   "name": "Henry Cole",
+   "name": "Frank C. Taylor",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,7 +58,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 211: printed 'Cole Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 877: printed 'Taylor Frank C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 211)",
+     "value": "As Edwards' 1871 directory prints it (p. 877)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "104 Huron",
+     "value": "359 N. Dearborn",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -105,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "110 Michigan",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 211",
-     "claim": "Cole Henry, rag merchant 110 Michigan, r. 104 Huron"
+     "locator": "p. 877",
+     "claim": "Taylor Frank C., (Taylor & Wriglil), r. 359 N. Dearborn"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Cole living at 104 Huron (p. 211). He was born about 1818 in Indiana. On a working day he leaves home in the morning for work at 110 Michigan (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Frank C. Taylor living at 359 N. Dearborn (p. 877). He was born about 1818 in Indiana. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_097_2",
-   "name": "Jane Cole",
+   "name": "Jane Taylor",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Indiana. She keeps house for her husband Henry and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1822 in Indiana. She keeps house for her husband Frank and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_097_3",
-   "name": "Anna Cole",
+   "name": "Anna Taylor",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

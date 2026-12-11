@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_044",
  "scene": "1871",
- "name": "Henry Braun's lodging at 28 W. Erie",
+ "name": "August Bergmann's lodging at 294 Milwaukee av.",
  "head": "hh_1871_milwaukee_avenue_044_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0220_000_n_06",
+   "place_or_structure_id": "context1871_curve_5526_l_164",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Braun at 28 W. Erie (p. 145); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints August Bergmann at 294 Milwaukee av. (p. 118); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 145",
-   "claim": "The head of the household as the alphabetical directory prints them: Braun Henry, conductor, r. 28 W. Erie. The rest of the household is reconstructed."
+   "locator": "p. 118",
+   "claim": "The head of the household as the alphabetical directory prints them: Bergmann August, cabiBetmkr, r. 294 Milwaukee av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_044_1",
-   "name": "Henry Braun",
+   "name": "August Bergmann",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 26,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "conductor",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 145."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 145: printed 'Braun Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 118: printed 'Bergmann August', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 145)",
+     "value": "As Edwards' 1871 directory prints it (p. 118)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "28 W. Erie",
+     "value": "294 Milwaukee av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Conductor",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 145",
-     "claim": "Braun Henry, conductor, r. 28 W. Erie"
+     "locator": "p. 118",
+     "claim": "Bergmann August, cabiBetmkr, r. 294 Milwaukee av."
     }
    ],
    "history": {
@@ -133,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Braun, conductor, living at 28 W. Erie (p. 145). He was born about 1845 in Prussia and came to Chicago about 1868. He works as a conductor, and the household lives on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints August Bergmann living at 294 Milwaukee av. (p. 118). He was born about 1845 in Prussia and came to Chicago about 1868. The family's church is St. Michael's."
     ]
    }
   }

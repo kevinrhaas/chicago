@@ -29,7 +29,11 @@
    "status": "open"
   },
   {
-   "what": "the gabled dormers and wall gables: the print draws a tall gable over the front's middle light column (x 1010-1150 px), the round tower's gabled dormer and the flank tower's gables, each with crockets and a finial; the build has one street and one flank dormer",
+   "what": "the Prairie front's gables (T-3801): this print draws a narrow gabled dormer past the round tower's pinnacle (x about 920-975 px), the tall broad gable over the front's middle (x about 1006-1150) and a smaller dormer beside the square tower (x about 1156-1225). Now built (T-3801): three gabled dormers in the Prairie front's mansard, where one stood at 8.7 m: a narrow one at 4.1 m, the broad one at 7.1 m (2.0 m across, its pediment carried 1.0 m back over the curb) and a smaller, lower one at 9.75 m, each with coping, crockets, pinnacles and finial; on this print the narrow one and the broad one's south edge within about 10 px and their apexes within about 30 px, the smaller one about 30 px (about 0.4 m) south of the print's",
+   "status": "fixed"
+  },
+  {
+   "what": "the gabled dormers and wall gables: still open: the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, and the broad middle gable's own form (about 0.3-0.5 m wider than the build's, which K01's widest single-light dormer cannot reach, carried down as a wall gable over a narrow round-headed light in print A); the flank's gabled dormer stands",
    "status": "open"
   },
   {
@@ -53,5 +57,5 @@
    "status": "within tolerance"
   }
  ],
- "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

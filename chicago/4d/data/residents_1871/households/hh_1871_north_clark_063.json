@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_063",
  "scene": "1871",
- "name": "The Miller household at 144 N. Clark",
+ "name": "The Hosmer household at 218 N. Dearborn",
  "head": "hh_1871_north_clark_063_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_007_n_r03",
+   "place_or_structure_id": "context1871_core_0135_009_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Miller at 144 N. Clark (p. 628); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles B. Hosmer at 218 N. Dearborn (p. 447); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 628",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Charles, waiter, Matteson House, r. 144 N. Clark. The rest of the household is reconstructed."
+   "locator": "p. 447",
+   "claim": "The head of the household as the alphabetical directory prints them: Hosmer Charles B., lawyer, 118 Randolph, r. 218 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_063_1",
-   "name": "Charles Miller",
+   "name": "Charles B. Hosmer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "waiter",
+    "value": "lawyer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 628."
+    "note": "As Edwards' 1871 directory prints the calling, p. 447."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 628: printed 'Miller Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 447: printed 'Hosmer Charles B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 628)",
+     "value": "As Edwards' 1871 directory prints it (p. 447)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "144 N. Clark",
+     "value": "218 N. Dearborn",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Waiter",
+     "value": "Lawyer",
      "grade": "attested"
     },
     {
@@ -118,13 +118,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "118 Randolph",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 628",
-     "claim": "Miller Charles, waiter, Matteson House, r. 144 N. Clark"
+     "locator": "p. 447",
+     "claim": "Hosmer Charles B., lawyer, 118 Randolph, r. 218 N. Dearborn"
     }
    ],
    "history": {
@@ -133,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Miller, waiter, living at 144 N. Clark (p. 628). He was born about 1840 in Baden and came to Chicago about 1859. He works as a waiter, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles B. Hosmer, lawyer, living at 218 N. Dearborn (p. 447). He was born about 1840 in Baden and came to Chicago about 1859. He works as a lawyer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at 118 Randolph (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_063_2",
-   "name": "Caroline Miller",
+   "name": "Caroline Hosmer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Baden and came to Chicago about 1859. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1843 in Baden and came to Chicago about 1859. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Randolph Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_063_3",
-   "name": "Elisabeth Miller",
+   "name": "Elisabeth Hosmer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_063_4",
-   "name": "Christina Miller",
+   "name": "Christina Hosmer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,7 +366,7 @@
   },
   {
    "id": "hh_1871_north_clark_063_5",
-   "name": "Dorothea Miller",
+   "name": "Dorothea Hosmer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -434,22 +439,27 @@
    }
   },
   {
-   "id": "hh_1871_north_clark_063_6",
-   "name": "Philipp Miller",
-   "relationship": "son",
+   "id": "hh_1871_north_clark_063_9",
+   "name": "Mary Sullivan",
+   "relationship": "servant",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
     "mitchell_1870_chicago_map"
    ],
-   "sex": "male",
+   "sex": "female",
    "age_band": {
-    "value": "2-2",
-    "low": 2,
-    "high": 2,
+    "value": "16-16",
+    "low": 16,
+    "high": 16,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -467,7 +477,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -477,22 +487,22 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 2",
+     "value": "About 16",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Illinois",
+     "value": "County Tipperary, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "German",
+     "value": "Irish",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "At home",
+     "value": "Servant",
      "grade": "reconstructed"
     }
    ],
@@ -503,7 +513,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1869 in Illinois and born in Chicago."
+     "She was born about 1855 in County Tipperary, Ireland. She is the hired girl of the Hosmer household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

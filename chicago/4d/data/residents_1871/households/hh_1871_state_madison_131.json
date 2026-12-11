@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_131",
  "scene": "1871",
- "name": "The Church household at 174 State",
+ "name": "The Myers household at 39 Adams",
  "head": "hh_1871_state_madison_131_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_033_s_r04",
+   "place_or_structure_id": "context1871_core_0040_002_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Annie Church at 174 State (p. 199); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Mary Myers at 39 Adams (p. 657); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 199",
-   "claim": "The head of the household as the alphabetical directory prints them: Church Annie, no calling printed, r. 174 State. The rest of the household is reconstructed."
+   "locator": "p. 657",
+   "claim": "The head of the household as the alphabetical directory prints them: Myers Mary Mrs., actress, McVic.kcr\"'s Theatre, r. 39 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_131_1",
-   "name": "Annie Church",
+   "name": "Mrs. Mary Myers",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 199: printed 'Church Annie', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 657: printed 'Myers Mary Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 199)",
+     "value": "As Edwards' 1871 directory prints it (p. 657)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "174 State",
+     "value": "39 Adams",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 199",
-     "claim": "Church Annie, no calling printed, r. 174 State"
+     "locator": "p. 657",
+     "claim": "Myers Mary Mrs., actress, McVic.kcr\"'s Theatre, r. 39 Adams"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Annie Church living at 174 State (p. 199). She was born about 1826 in Connecticut and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a dry goods store on Monroe Street and along the street. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Mary Myers living at 39 Adams (p. 657). She was born about 1826 in Connecticut and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a dry goods store on Monroe Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_131_3",
-   "name": "Lyman Church",
+   "name": "Lyman Myers",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

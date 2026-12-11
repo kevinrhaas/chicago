@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_003",
  "scene": "1871",
- "name": "Frank Sager's lodging at 111 Adams",
+ "name": "Jacob J. Schaaf's lodging at 157 Adams",
  "head": "hh_1871_state_madison_003_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_021_n_r03",
+   "place_or_structure_id": "context1871_core_0040_022_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Sager at 111 Adams (p. 781); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob J. Schaaf at 157 Adams (p. 787); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 781",
-   "claim": "The head of the household as the alphabetical directory prints them: Sager Frank, no calling printed, r. 111 Adams. The rest of the household is reconstructed."
+   "locator": "p. 787",
+   "claim": "The head of the household as the alphabetical directory prints them: Schaaf Jacob J., millinery goods, 109 Lake, r. 157 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_003_1",
-   "name": "Frank Sager",
+   "name": "Jacob J. Schaaf",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 781: printed 'Sager Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 787: printed 'Schaaf Jacob J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 781)",
+     "value": "As Edwards' 1871 directory prints it (p. 787)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "111 Adams",
+     "value": "157 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "109 Lake",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 781",
-     "claim": "Sager Frank, no calling printed, r. 111 Adams"
+     "locator": "p. 787",
+     "claim": "Schaaf Jacob J., millinery goods, 109 Lake, r. 157 Adams"
     }
    ],
    "history": {
@@ -122,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Sager living at 111 Adams (p. 781). He was born about 1836 in Hanover and came to Chicago about 1861. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob J. Schaaf living at 157 Adams (p. 787). He was born about 1836 in Hanover and came to Chicago about 1861. On a working day he leaves home in the morning for work at 109 Lake (the directory prints it). The family's church is St. Michael's."
     ]
    }
   }

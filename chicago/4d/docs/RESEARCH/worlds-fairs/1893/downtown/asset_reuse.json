@@ -1,0 +1,487 @@
+{
+  "date": "1893-07-01",
+  "bounds_local_en_m": [
+    650,
+    -1300,
+    2206,
+    344
+  ],
+  "scenes": {
+    "1871": {
+      "present_geometry": 256,
+      "overlaps": [
+        {
+          "id": "academy_of_design_1871",
+          "phase": "academy_1870_1871",
+          "asset": "gltf/academy_of_design_1871__academy_1870_1871.glb",
+          "date_from": "1870-03-22",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "adams_64_front_1871",
+          "phase": "store_1870_1871",
+          "asset": "gltf/adams_64_front_1871__store_1870_1871.glb",
+          "date_from": "1870-03-22",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "adams_70_front_1871",
+          "phase": "store_1870_1871",
+          "asset": "gltf/adams_70_front_1871__store_1870_1871.glb",
+          "date_from": "1870-03-22",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "bigelow_house_1871",
+          "phase": "hotel_1871",
+          "asset": "gltf/bigelow_house_1871__hotel_1871.glb",
+          "date_from": "1871-09-25",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "booksellers_row_1871",
+          "phase": "row_1869_1871",
+          "asset": "gltf/booksellers_row_1871__row_1869_1871.glb",
+          "date_from": "1869-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "brookman_skinner_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/brookman_skinner_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "campbell_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/campbell_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "central_elevator_a_1871",
+          "phase": "elevator_1871",
+          "asset": "gltf/central_elevator_a_1871__elevator_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "central_elevator_b_1871",
+          "phase": "elevator_1871",
+          "asset": "gltf/central_elevator_b_1871__elevator_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-12-31",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "asset": "gltf/chicago_times_building_1871__office_1871.glb",
+          "date_from": "1865-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "crosbys_opera_house_1871",
+          "phase": "opera_house_1865_1871",
+          "asset": "gltf/crosbys_opera_house_1871__opera_house_1865_1871.glb",
+          "date_from": "1865-04-20",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "crosbys_west_neighbour_1871",
+          "phase": "block_1865_1871",
+          "asset": "gltf/crosbys_west_neighbour_1871__block_1865_1871.glb",
+          "date_from": "1865-04-20",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "dearborn_51_55_block_1871",
+          "phase": "block_1866_1871",
+          "asset": "gltf/dearborn_51_55_block_1871__block_1866_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "dearborn_front_south_of_tribune_1871",
+          "phase": "front_by_1871",
+          "asset": "gltf/dearborn_front_south_of_tribune_1871__front_by_1871.glb",
+          "date_from": "1869-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "dearborn_randolph_corner_1871",
+          "phase": "block_1866_1871",
+          "asset": "gltf/dearborn_randolph_corner_1871__block_1866_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "drake_block_1871",
+          "phase": "block_1871",
+          "asset": "gltf/drake_block_1871__block_1871.glb",
+          "date_from": "1871-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "egleston_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/egleston_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "field_leiter_1871",
+          "phase": "store_1868_1871",
+          "asset": "gltf/field_leiter_1871__store_1868_1871.glb",
+          "date_from": "1868-10-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "first_national_bank_1871",
+          "phase": "bank_1868_1871",
+          "asset": "gltf/first_national_bank_1871__bank_1868_1871.glb",
+          "date_from": "1868-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "first_presbyterian_church_1871",
+          "phase": "church_1868_1871",
+          "asset": "gltf/first_presbyterian_church_1871__church_1868_1871.glb",
+          "date_from": "1868-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "great_central_depot_1871",
+          "phase": "depot_1856_1871",
+          "asset": "gltf/great_central_depot_1871__depot_1856_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "green_room_saloon_1871",
+          "phase": "saloon_by_1871",
+          "asset": "gltf/green_room_saloon_1871__saloon_by_1871.glb",
+          "date_from": "1857-11-05",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "hanchett_carter_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/hanchett_carter_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "honore_block_1871",
+          "phase": "block_1871",
+          "asset": "gltf/honore_block_1871__block_1871.glb",
+          "date_from": "1871-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "asset": "gltf/illinois_central_land_department_1871__office_1871.glb",
+          "date_from": "1871-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "lingle_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/lingle_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "madison_dearborn_sw_corner_block_1871",
+          "phase": "block_by_1871",
+          "asset": "gltf/madison_dearborn_sw_corner_block_1871__block_by_1871.glb",
+          "date_from": "1857-11-05",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "madison_front_west_of_corner_block_1871",
+          "phase": "front_by_1871",
+          "asset": "gltf/madison_front_west_of_corner_block_1871__front_by_1871.glb",
+          "date_from": "1857-11-05",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "madison_low_front_east_of_green_room_1871",
+          "phase": "shop_by_1871",
+          "asset": "gltf/madison_low_front_east_of_green_room_1871__shop_by_1871.glb",
+          "date_from": "1857-11-05",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "marine_hospital_1871",
+          "phase": "hospital_1871",
+          "asset": "gltf/marine_hospital_1871__hospital_1871.glb",
+          "date_from": "1852-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "matteson_house_1871",
+          "phase": "hotel_1866_1871",
+          "asset": "gltf/matteson_house_1871__hotel_1866_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "mcvickers_theatre_1871",
+          "phase": "theatre_1857_1871",
+          "asset": "gltf/mcvickers_theatre_1871__theatre_1857_1871.glb",
+          "date_from": "1857-11-05",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "michigan_avenue_hotel_1871",
+          "phase": "hotel_1870_1871",
+          "asset": "gltf/michigan_avenue_hotel_1871__hotel_1870_1871.glb",
+          "date_from": "1870-09-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "newton_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/newton_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "palmer_house_1871",
+          "phase": "hotel_1870_1871",
+          "asset": "gltf/palmer_house_1871__hotel_1870_1871.glb",
+          "date_from": "1870-09-26",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "post_office_custom_house_1871",
+          "phase": "government_building_1855_1871",
+          "asset": "gltf/post_office_custom_house_1871__government_building_1855_1871.glb",
+          "date_from": "1855-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "randolph_fronts_east_of_woods_museum_1871",
+          "phase": "fronts_1866_1871",
+          "asset": "gltf/randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "reeds_temple_of_music_1871",
+          "phase": "store_1866_1871",
+          "asset": "gltf/reeds_temple_of_music_1871__store_1866_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "rinne_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/rinne_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "schall_trudell_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/schall_trudell_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "schuman_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/schuman_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "second_presbyterian_church_1871",
+          "phase": "church_1851_1871",
+          "asset": "gltf/second_presbyterian_church_1871__church_1851_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "second_presbyterian_north_block_1871",
+          "phase": "block_1865_1871",
+          "asset": "gltf/second_presbyterian_north_block_1871__block_1865_1871.glb",
+          "date_from": "1865-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "st_marys_church_1871",
+          "phase": "church_1843_1871",
+          "asset": "gltf/st_marys_church_1871__church_1843_1871.glb",
+          "date_from": "1843-12-25",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "st_marys_girls_school_1871",
+          "phase": "school_1871",
+          "asset": "gltf/st_marys_girls_school_1871__school_1871.glb",
+          "date_from": "1865-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "st_pauls_universalist_church_1871",
+          "phase": "church_1857_1871",
+          "asset": "gltf/st_pauls_universalist_church_1871__church_1857_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "state_street_block_north_of_field_leiter_1871",
+          "phase": "store_block_1868_1871",
+          "asset": "gltf/state_street_block_north_of_field_leiter_1871__store_block_1868_1871.glb",
+          "date_from": "1868-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "state_street_block_north_of_palmer_house_1871",
+          "phase": "block_1868_1871",
+          "asset": "gltf/state_street_block_north_of_palmer_house_1871__block_1868_1871.glb",
+          "date_from": "1868-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "terrace_row_1871",
+          "phase": "terrace_1856_1871",
+          "asset": "gltf/terrace_row_1871__terrace_1856_1871.glb",
+          "date_from": "1856-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "titsworth_engine_house_1871",
+          "phase": "engine_house_1871",
+          "asset": "gltf/titsworth_engine_house_1871__engine_house_1871.glb",
+          "date_from": "1864-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "tremont_house_1871",
+          "phase": "hotel_1850_1871",
+          "asset": "gltf/tremont_house_1871__hotel_1850_1871.glb",
+          "date_from": "1850-09-29",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "tribune_building_1871",
+          "phase": "office_1869_1871",
+          "asset": "gltf/tribune_building_1871__office_1869_1871.glb",
+          "date_from": "1869-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "trinity_episcopal_church_1871",
+          "phase": "church_1861_1871",
+          "asset": "gltf/trinity_episcopal_church_1871__church_1861_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "washington_block_west_of_wabash_1871",
+          "phase": "block_1865_1871",
+          "asset": "gltf/washington_block_west_of_wabash_1871__block_1865_1871.glb",
+          "date_from": "1865-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "washington_street_block_east_of_field_leiter_1871",
+          "phase": "block_1868_1871",
+          "asset": "gltf/washington_street_block_east_of_field_leiter_1871__block_1868_1871.glb",
+          "date_from": "1868-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "white_stockings_ball_grounds_1871",
+          "phase": "grounds_1871",
+          "asset": "gltf/white_stockings_ball_grounds_1871__grounds_1871.glb",
+          "date_from": "1871-05-08",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "wrights_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/wrights_stable_1871__stable_1871.glb",
+          "date_from": "1865-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        },
+        {
+          "id": "yott_stable_1871",
+          "phase": "stable_1871",
+          "asset": "gltf/yott_stable_1871__stable_1871.glb",
+          "date_from": "1866-01-01",
+          "date_to": "1871-10-09",
+          "same_phase_covers_date": false
+        }
+      ],
+      "eligible": []
+    },
+    "1904": {
+      "present_geometry": 287,
+      "overlaps": [],
+      "eligible": []
+    }
+  },
+  "scope": "Published named structure meshes and their physical phase intervals. Generic context is outside the reuse set."
+}

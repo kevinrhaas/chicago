@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_011",
  "scene": "1871",
- "name": "The Low household at 832 N. Franklin",
+ "name": "The Bock household at 23 Starr",
  "head": "hh_1871_lincoln_park_011_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0331_000_s_24",
+   "place_or_structure_id": "context1871_core_0354_000_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles H. Low at 832 N. Franklin (p. 564); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Christian Bock at 23 Starr (p. 131); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 564",
-   "claim": "The head of the household as the alphabetical directory prints them: Low Charles H., insurance agent 170 Washington, r. 832 N. Franklin. The rest of the household is reconstructed."
+   "locator": "p. 131",
+   "claim": "The head of the household as the alphabetical directory prints them: Bock Christian, teamster, r. 23 Starr. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_011_1",
-   "name": "Charles H. Low",
+   "name": "Christian Bock",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "insurance agent",
+    "value": "teamster",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 564."
+    "note": "As Edwards' 1871 directory prints the calling, p. 131."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 564: printed 'Low Charles H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 131: printed 'Bock Christian', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 564)",
+     "value": "As Edwards' 1871 directory prints it (p. 131)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "832 N. Franklin",
+     "value": "23 Starr",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Insurance agent",
+     "value": "Teamster",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "170 Washington",
-     "grade": "inferred"
+     "value": "A commission house's door on North Water Street, where its dray stands",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 564",
-     "claim": "Low Charles H., insurance agent 170 Washington, r. 832 N. Franklin"
+     "locator": "p. 131",
+     "claim": "Bock Christian, teamster, r. 23 Starr"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles H. Low, insurance agent, living at 832 N. Franklin (p. 564). He was born about 1840 in Canada West and came to Chicago about 1867. He works as a insurance agent, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at 170 Washington (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints Christian Bock, teamster, living at 23 Starr (p. 131). He was born about 1840 in Canada West and came to Chicago about 1867. He works as a teamster, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a commission house's door on North Water Street, where its dray stands. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_011_2",
-   "name": "Ann Low",
+   "name": "Ann Bock",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Canada West and came to Chicago about 1867. She keeps house for her husband Charles and their family on the North Side near Lincoln Park. The family's church is St. James's."
+     "She was born about 1841 in Canada West and came to Chicago about 1867. She keeps house for her husband Christian and their family on the North Side near Lincoln Park. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_011_3",
-   "name": "William Low",
+   "name": "William Bock",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,9 +291,9 @@
    }
   },
   {
-   "id": "hh_1871_lincoln_park_011_9",
-   "name": "Winifred Sullivan",
-   "relationship": "servant",
+   "id": "hh_1871_lincoln_park_011_4",
+   "name": "Janet Bock",
+   "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
@@ -302,16 +302,11 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "23-23",
-    "low": 23,
-    "high": 23,
+    "value": "8-8",
+    "low": 8,
+    "high": 8,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -329,7 +324,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -339,22 +334,22 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 23",
+     "value": "About 8",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Roscommon, Ireland",
+     "value": "Canada West",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish",
+     "value": "British and Canadian",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Servant",
+     "value": "At school",
      "grade": "reconstructed"
     }
    ],
@@ -365,7 +360,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in County Roscommon, Ireland. She is the hired girl of the Low household, living in, and has Sunday afternoons to herself."
+     "She was born about 1863 in Canada West and came to Chicago about 1867."
     ]
    }
   }

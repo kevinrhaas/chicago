@@ -487,6 +487,10 @@ step "A frame that throws is dropped, never the frame loop: the town never stand
   node tools/test_frame_faults.mjs
 step "People met and places found count only talks and footsteps in town, per year, bounded and local (T-3673)" \
   node tools/test_met_found.mjs
+step "The Log book reviews each year from records kept on this device only, and takes a trek's Recognition once (T-4118)" \
+  node tools/test_logbook.mjs
+step "Every Pack item rests on a held record, is taken only beside its seller or posted sheet, and each Use does what it says (T-4118)" \
+  node tools/test_pack.mjs
 step "The arrival clock forecasts downloads and never sits still on a slow link (T-2164)" \
   node tools/test_boot_forecast.mjs
 step "The welcome draws the town only when the town changed (T-2113)" \
@@ -525,6 +529,9 @@ step "Getting there is one choice, Teleport, Ride there, Fly over or Guide me, a
 # T-4031: Guide me — walking directions the visitor follows on foot.
 step "Guide me draws the planner's walking way, points the chip along it, plans again when the visitor strays, clears on arrival, by its key or Esc, and only on the maps (T-4031)" \
   node tools/test_guide_me.mjs
+# T-4123: Treks — game-like walks with goals, on the visitor's own feet.
+step "Treks check the visitor at each goal (reach, look, board), say the way in street names, keep time and stars, and every trek's facts are cited (T-4123)" \
+  node tools/test_treks.mjs
 # T-2653: Move's comfort settings.
 step "Move's Comfort holds the head bob, the eye height at its researched default with its Why, and snap-turn on touch (T-2653)" \
   node tools/test_move_comfort.mjs
@@ -568,6 +575,10 @@ step "Overlapping seasonal tree rebuilds retain independent templates and live i
   node tools/test_tree_rebuilds.mjs
 step "1871 context shadows use the same confidence controls as their surfaces (T-3654)" \
   node tools/test_city_context_depth.mjs
+step "every 1871 kit node kit.json names is found as three loads kit.glb, dotted variants too" \
+  node tools/test_city_context_kit_names.mjs
+step "every 1871 confidence channel of 1s shares one page buffer on a phone" \
+  node tools/test_shared_ones.mjs
 selftest "1871 grounds stay over the terrain and under the streets; walks are one surface a spot (T-3951)" \
   node tools/test_ground_layers_1871.mjs --self-test
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
@@ -583,6 +594,8 @@ step "1871 context trees retain dimensions, cards and the live forest through se
   node tools/test_1871_tree_handoff.mjs
 step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws the wood's own crowns, and goes bare where the fire has been (T-3885)" \
   node tools/test_street_canopy_t3885.mjs
+step "1871 walk trees stand in a plank box near the eye, clear of building walls (T-4117)" \
+  node tools/test_street_tree_boxes_t4117.mjs
 step "A Season chosen in town re-grows the woods, parkway trees and front yards on the in-town 40 ms budget (T-3867)" \
   node tools/test_season_regrow_budget.mjs
 step "a visitor walks into Fort Dearborn through a gate Interact opens, 1835 and 1812 (T-3319)" \
@@ -859,6 +872,13 @@ step "The 1871 grain elevators are what their table builds: places, forms, grade
   python3 tools/elevators_1871.py --check
 step "The 1871 photographic surface library is the maps its material.json names, hashed (T-3951)" \
   python3 tools/photo_1871_textures.py --check
+# T-4063: the interior material library. Each live material's base colour is measured in
+# linear light and held to its calibrated albedo range; the KTX2 arrays and trim sheet are
+# what its manifest records. The test breaks copies in a temporary directory, never the tree.
+step "Interior materials meet their calibrated albedo ranges and the KTX2 sheets are what the manifest records (T-4063)" \
+  python3 tools/interior_materials.py --check
+step "The interior albedo gate refuses an out-of-range base colour, unphysical texels and a weakened library (T-4063)" \
+  python3 tools/test_interior_materials.py
 step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
@@ -2196,6 +2216,13 @@ step "a K01 shaped gable takes a carved crest and a door's pilasters take pinnac
 # dropping them; each key refused out of its range, and a band into the sill stones refused.
 step "a K08 oriel takes a carved apron band of rosettes under its lights (T-3365)" \
   python3 tools/test_k08_apron_band.py
+
+# T-3783. A K08 oriel's round apron as deep as 217 East Twentieth's copper bowl (0.6 m of the
+# kit's 0.1-0.8 m, 0.5 m until then): held on the committed record at both tiers, its underside
+# meeting the wall's face at both ends on a ring set across the corner; a round too deep for its
+# plan, one over 0.8 m and a foot further under the floor than its radius each refused.
+step "a K08 oriel's round apron turns under as deep as 217 East Twentieth's copper bowl (T-3783)" \
+  python3 tools/test_k08_round_apron_deep.py
 
 # T-3365. The moulded hoods of a K01 named-window front's lights (2009 Prairie, the Chicagology
 # photograph): a drip band with label stops and a carved pendant over the paired light, standing
@@ -5142,6 +5169,10 @@ step "1871 city, infrastructure and terrain are reproducible" \
   bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
+step "July 1893 downtown ground rederives from dated readings" \
+  python3 generators/downtown_1893_emit.py --check
+step "July 1893 downtown context rederives from dated readings" \
+  python3 tools/build_fair_context_1893_downtown.py --check
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the
@@ -5200,6 +5231,17 @@ step "1871 frontage evidence resolves to the cited listings and sources (T-3990)
 # names them, each on a listed face, every source resolving.
 step "1871 block names are their listings' and stand on listed faces" \
   python3 -I tools/build_1871_block_names.py --check
+# T-4120 (Kevin's testing notes, 2026-12-09: many signs just "Saloon"): the fronts the directory
+# firms leave unnamed take a proprietor from Edwards' 1871 classified list where the occupancy
+# found one at that building, each with its page and line, rebuilt byte for byte from the inputs.
+step "1871 storefront names are classified listings with page and line, reproduced from their inputs (T-4120)" \
+  python3 -I tools/build_1871_storefront_names.py --check
+selftest "1871 storefront names refuse a misread, an agent's line and a lower-case name (T-4120)" \
+  python3 -I tools/build_1871_storefront_names.py --self-test
+step "1871 shop boards near the eye are lettered sharp, hide their atlas copy, and give it back (T-4120)" \
+  node tools/test_sign_closeups_1871.mjs
+step "1871 boards say whole, sensible words: headings read the right way round, pier boards keep whole words (Kevin 2026-12-10)" \
+  node tools/test_sign_words_1871.mjs
 
 # T-4007. Every 1871 shop, business block and works carries a use: the business Edwards' 1871
 # classified directory lists at its number, or an estimated trade from its street's listings.
@@ -9679,6 +9721,115 @@ step "The naked-eye star list holds its shape and its anchor stars (T-4032)" \
 
 step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
   python3 tools/register_century_progress_1933.py --check
+
+# T-4055, T-4057: an interior plan is checked against its own geometry and against the
+# outside the town already draws (storey bands and bay kinds, ported and cross-checked
+# with the Python generator); the anachronism gate keeps undated things out of a room.
+step "Interior plans hold their contract, answer the outside and pass the anachronism gate (T-4055, T-4057)" \
+  node --test tools/test_interiors_plan.mjs
+
+# T-4062, T-4064, T-4065: every 1871 shop block is planned by the generator from its kit,
+# footprint and storeys, and each plan is checked against the contract and its own outside.
+step "Every 1871 shop block gets a plan that is reachable, stair-safe and answers its outside (T-4064, T-4065)" \
+  node --test tools/test_interiors_generate.mjs
+
+# T-4081: every 1871 house and cottage is planned by the house generator, centre-hall or
+# front-parlour, and checked against the contract and its own outside.
+step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
+  node --test tools/test_interiors_house.mjs
+
+# T-4100: the 1904 Prairie Avenue houses are planned from shells the K01 generator still
+# draws as committed.
+step "The 1904 interiors' shells are what the K01 generator draws today (T-4100)" \
+  python3 tools/interiors_shells_1904.py --check
+
+# T-4084: every 1871 stable, shed, warehouse and works is planned as open floors with an
+# open stair, and every kit is planned by exactly one generator.
+step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
+  node --test tools/test_interiors_works.mjs
+
+# T-4085: a generated 1871 interior whose building a registered 1868-9 Sanborn sheet draws
+# with the same storeys, construction and use is lifted to inferred; the census counts them.
+step "Generated 1871 interiors the 1868-9 Sanborn sheets agree with are inferred, and counted (T-4085)" \
+  node --test tools/test_interiors_sanborn_lift.mjs
+
+# T-4099: the 1835 town and the 1812 fort are planned from their own exteriors files, which
+# the archetype generators must still draw as committed, with their own rooms and lists.
+step "The 1835 interiors' exteriors file is what the archetype generators draw today (T-4099)" \
+  python3 tools/interiors_exteriors.py --year 1835 --check
+step "The 1812 interiors' exteriors file is what the archetype generators draw today (T-4099)" \
+  python3 tools/interiors_exteriors.py --year 1812 --check
+step "Every 1835 and 1812 building that can be entered gets a plan with rooms of its own year (T-4099)" \
+  node --test tools/test_interiors_early.mjs
+# T-4066: a plan is assembled into one BatchedMesh per material class, on a worker with the
+# main thread as its fallback (the same bytes either way), held to T-4056's proposed budget.
+step "Interior plans assemble into batched meshes within the interior budget, openings cut (T-4066)" \
+  node --test tools/test_interiors_assemble.mjs
+# T-4061: the critic harness's indoor anchors stand in the empty slice interior and look into
+# it, the score sheet holds all eight axes at each, and every reference picture carries its
+# source record and rights status.
+step "Indoor critic anchors stand in the slice and every reference picture carries its source (T-4061)" \
+  node --test tools/test_interiors_critic.mjs
+# T-4067: a plan's floors, stairs and landings are walker decks; the real walker tours the slice
+# building's rooms and flights at 390 x 780 and 1280 x 800 through no wall, nothing too low walked.
+step "A plan's floors and stairs are walked room to room and floor to floor, through no wall (T-4067)" \
+  node --test tools/test_interiors_walk.mjs
+# T-4073: every room kind is furnished by rule from the period kit; doors, flights and the
+# walk grid stay clear (every room and flight still reached), every piece graded and sourced.
+step "Every room kind is furnished by rule, routes walked clear, every piece graded (T-4073)" \
+  node --test tools/test_interiors_furnish.mjs
+# T-4071: windows from inside: the glass the plan answers is the glass the town paints; every
+# window of the slice is cut, sashed and barred inside where the street sees it; its dressing
+# stands clear of the furniture; the sun through its panes falls in its rooms.
+step "Every window of the slice reads alike from the street and the room, its dressing clear (T-4071)" \
+  node --test tools/test_interiors_windows.mjs
+# T-4074: every room is dressed (textiles, wall pieces, small objects, wear) from the dressing
+# kit: no bare room, the slice's anchor rooms in all four layers, every fitting graded and past
+# the anachronism gate, every route walked as the furnished plan walked it.
+step "Every room is dressed with textiles, wall pieces, small objects and wear, none bare (T-4074)" \
+  node --test tools/test_interiors_dress.mjs
+# T-4116: every furniture and dressing piece kind placed has a model dated to its years, of the
+# library's materials, checked against a recorded period reference; drawn instanced from the
+# shared kit, the slice inside T-4056's phone allowances (kit 40 MiB, 60 draws, 150,000 triangles).
+step "Every furniture and dressing piece has a dated, referenced model, drawn instanced inside the phone's allowances (T-4116)" \
+  node --test tools/test_interiors_models.mjs
+# T-4068: the door transition: a building prepared on a worker 40 m out, its stoop climbed, its
+# leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
+step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
+  node --test tools/test_interiors_door.mjs
+# T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
+# planned with its census; the houses that cannot be planned as drawn are named.
+step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
+  node --test tools/test_interiors_1904.mjs
+# T-4069: portal culling: only the room the eye is in and the rooms seen through open portals are
+# drawn; no ray from the floors meets a room culled, and the draws stay under the I02 ceiling.
+step "Only the rooms seen through open portals are drawn, nothing in view culled, under the I02 ceiling (T-4069)" \
+  node --test tools/test_interiors_cells.mjs
+# T-4072: interior light: a probe grid baked a slice a frame, lamps by room kind and date, one
+# box-projected reflection probe a room, the street's tone mapper; no clipped blacks or blown
+# windows at the critic anchors, and the bake's time and memory on the phone profile.
+step "Interior light from a probe grid, lamps and reflection probes; no clipped blacks or blown windows at the critic anchors (T-4072)" \
+  node --test tools/test_interiors_light.mjs
+# T-4070: inside, the street is drawn only through the windows and open doors (nothing seen through
+# them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
+step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \
+  node --test tools/test_interiors_outlook.mjs
+# T-4115: every surface the page draws takes base colour, normal and roughness from the materials
+# library's layer (KTX2 arrays, or the masters as images), the window glass a period glass, and the
+# textures inside T-4056's kit allowance at every tier.
+step "Interior surfaces from the materials library at every tier, period glass, inside the kit allowance (T-4115)" \
+  node --test tools/test_interiors_surfaces.mjs
+# T-4056: one walkable interior's ceilings per 1871 device tier (memory_ceilings.json `interiors`):
+# every kit's largest building, installed and lit, under its building and triangle ceilings, the
+# kit's textures under the kit's, the fit onto the street's reading argued, the browser reading held.
+step "One walkable interior is priced per 1871 tier: building, kit, draws and triangles (T-4056)" \
+  node --test tools/test_interiors_ceilings.mjs
+# T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
+# to the 1871 plan's streets, only where the atlas's rights are cleared.
+step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \
+  python3 tools/register_sanborn_1868_9.py --check
+selftest "1868-9 Sanborn registration recovers a known fit and refuses uncleared or bad sheets (T-4060)" \
+  python3 tools/register_sanborn_1868_9.py --self-test
 
 check_summary
 exit $CHECK_FAILED

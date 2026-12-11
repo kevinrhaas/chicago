@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_016",
  "scene": "1871",
- "name": "The Schubert household at 130 W. Randolph",
+ "name": "The Hartmann household at 283 W. Randolph",
  "head": "hh_1871_west_madison_016_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0236_004_n_r09",
+   "place_or_structure_id": "context1871_core_0666_004_n_05",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Schubert at 130 W. Randolph (p. 801); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Nicholas Hartmann at 283 W. Randolph (p. 406); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 801",
-   "claim": "The head of the household as the alphabetical directory prints them: Schubert Henry, cahinetmkr, r. 130 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 406",
+   "claim": "The head of the household as the alphabetical directory prints them: Hartmann Nicholas, expressman. 12th cor. Myrick av. HartmanaTheo.com. merchant, r. 283 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_016_1",
-   "name": "Henry Schubert",
+   "name": "Nicholas Hartmann",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,12 +58,18 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
+   "occupation": {
+    "value": "expressman",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 406."
+   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 801: printed 'Schubert Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 406: printed 'Hartmann Nicholas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 801)",
+     "value": "As Edwards' 1871 directory prints it (p. 406)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "130 W. Randolph",
+     "value": "283 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
+    },
+    {
+     "label": "Calling",
+     "value": "Expressman",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -107,13 +118,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house's door on South Water Street, where its dray stands",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 801",
-     "claim": "Schubert Henry, cahinetmkr, r. 130 W. Randolph"
+     "locator": "p. 406",
+     "claim": "Hartmann Nicholas, expressman. 12th cor. Myrick av. HartmanaTheo.com. merchant, r. 283 W. Randolph"
     }
    ],
    "history": {
@@ -122,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Schubert living at 130 W. Randolph (p. 801). He was born about 1843 in the Rhine Province of Prussia and came to Chicago about 1865. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Nicholas Hartmann, expressman, living at 283 W. Randolph (p. 406). He was born about 1843 in the Rhine Province of Prussia and came to Chicago about 1865. He works as a expressman, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_016_2",
-   "name": "Emilie Schubert",
+   "name": "Emilie Hartmann",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in the Rhine Province of Prussia and came to Chicago about 1865. She keeps house for her husband Henry and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1849 in the Rhine Province of Prussia and came to Chicago about 1865. She keeps house for her husband Nicholas and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Madison Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_016_3",
-   "name": "Sophia Schubert",
+   "name": "Sophia Hartmann",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +292,7 @@
   },
   {
    "id": "hh_1871_west_madison_016_4",
-   "name": "Barbara Schubert",
+   "name": "Barbara Hartmann",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -345,6 +361,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1871 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_west_madison_016_9",
+   "name": "Catharina Lorenz",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "25-25",
+    "low": 25,
+    "high": 25,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 25",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Bavaria",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1846 in Bavaria. She is the hired girl of the Hartmann household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

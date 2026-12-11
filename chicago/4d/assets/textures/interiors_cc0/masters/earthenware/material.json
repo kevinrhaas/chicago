@@ -1,0 +1,44 @@
+{
+  "id": "earthenware",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "cream-coloured and yellow earthenware: crockery, pitchers and flower pots, the glaze crazed",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "earthenware",
+    "seed": 4115013,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "earthenware_basecolor.jpg",
+      "bytes": 26282,
+      "sha256": "f3d9a1c20d60b739af31873266fb66ca1e61b96606b875c8575d82d25997c2d2"
+    },
+    "normal_gl": {
+      "file": "earthenware_normal_gl.jpg",
+      "bytes": 1648,
+      "sha256": "b324a715ada0fff3fed965ea7ab0ef4314e011c39e8f944f259879065271355d"
+    },
+    "roughness": {
+      "file": "earthenware_roughness.jpg",
+      "bytes": 14279,
+      "sha256": "891dd2a9332b7f46d6c92cbe7374fc40304419a6a1c073e247ad583eed6833dc"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_093",
  "scene": "1871",
- "name": "The Enwright household at 196 S. Jefferson",
+ "name": "The Harris household at 105 W. Madison",
  "head": "hh_1871_west_madison_093_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_032_s_14",
+   "place_or_structure_id": "context1871_core_0229_007_s_r09",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Eliza Enwright at 196 S. Jefferson (p. 299); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Ada Harris at 105 W. Madison (p. 403); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 299",
-   "claim": "The head of the household as the alphabetical directory prints them: Enwright Eliza, widow of John, r. 196 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 403",
+   "claim": "The head of the household as the alphabetical directory prints them: Harris Ada Mrs, no calling printed, r. 105 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_093_1",
-   "name": "Eliza Enwright",
+   "name": "Mrs. Ada Harris",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,12 +52,6 @@
     "high": 59,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "widow",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 299."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,28 +70,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 299: printed 'Enwright Eliza', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 403: printed 'Harris Ada Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 299)",
+     "value": "As Edwards' 1871 directory prints it (p. 403)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "196 S. Jefferson",
+     "value": "105 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
-     "label": "Calling",
-     "value": "Widow",
-     "grade": "attested"
+     "label": "Work",
+     "value": "Keeping house",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -118,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 299",
-     "claim": "Enwright Eliza, widow of John, r. 196 S. Jefferson"
+     "locator": "p. 403",
+     "claim": "Harris Ada Mrs, no calling printed, r. 105 W. Madison"
     }
    ],
    "history": {
@@ -128,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Eliza Enwright, widow, living at 196 S. Jefferson (p. 299). She was born about 1812 in New York. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Ada Harris living at 105 W. Madison (p. 403). She was born about 1812 in New York. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_093_3",
-   "name": "Anna Enwright",
+   "name": "Anna Harris",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -203,7 +197,7 @@
   },
   {
    "id": "hh_1871_west_madison_093_4",
-   "name": "Benjamin Enwright",
+   "name": "Benjamin Harris",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

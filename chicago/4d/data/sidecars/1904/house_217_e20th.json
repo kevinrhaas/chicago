@@ -222,6 +222,52 @@
       ],
       "note": "Slate on the roof over the east flank in photograph 106, its rakes and the oriel's cornice in copper."
     },
+    "dormer": {
+      "value": {
+        "width_m": 3.8,
+        "face_setback_m": 0.0,
+        "face_height_m": 0.3,
+        "face_thickness_m": 0.25,
+        "pitch_deg": 60,
+        "verge_m": 0.15,
+        "sash": {
+          "sill_m": 0.5,
+          "width_m": 0.5,
+          "height_m": 0.8,
+          "variant": "k06.opening.sash_round_fanlight",
+          "at_m": [
+            -0.4,
+            0.4
+          ]
+        },
+        "v_m": 2.2,
+        "wall_gable": {
+          "face_fabric": "face_brick",
+          "lights_in_pediment": true,
+          "voussoirs": {
+            "ring_m": 0.12,
+            "proud_m": 0.03,
+            "fabric": "face_brick"
+          },
+          "panel": {
+            "inset_m": 0.2,
+            "depth_m": 0.05,
+            "base_m": 1.8
+          },
+          "finial": {
+            "height_m": 0.6,
+            "radius_m": 0.08,
+            "fabric": "copper"
+          },
+          "rake_fabric": "copper"
+        }
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "wlemay_cullerton_217_2022_52908293829"
+      ],
+      "note": "T-3783: the FRONT GABLE over the corner oriel, built as K01's wall gable (the K05 dormer with its face on the street wall's plane). Warren LeMay's 2022 street photograph shows it square-on: a steep gable facing the street, its rakes from the front's corner to about 0.61 of the front's width and its apex at about 0.29, its face red brick carried up from the wall head, two round-arched lights with moulded brick rings standing in it just over the oriel's cresting, a carved relief in its head, copper rakes and a copper finial, and no pinnacles; Jyoti Srivastava's 2009 photograph 106 (cited in text only, its rights unresolved) shows the same gable from the passage, its left rake rising from the flank's upper brick. Built 3.8 m across (the most K01 lets a wall gable stand on this front, 0.3 m inside its end) centred 2.2 m from the oriel's end, pitched 60 degrees from 0.3 m over the wall head to an apex about 15.7 m over grade; its face the front's red pressed brick (face_fabric face_brick), its verge boards copper (rake_fabric), a copper finial 0.6 m high; two round-headed lights 0.5 m across (the kit's least) and 0.8 m high, sills 0.5 m over the face's foot, 0.8 m apart, under 0.12 m brick rings (lights_in_pediment); and the relief laid as a sunk panel from 1.8 m up. The proportions are read off the photographs, not measured, so the whole is reconstructed (docs/LIBERTIES.md L-k01-217-e20th-3781, revised 2026-12-11)."
+    },
     "stoop_width_m": {
       "value": 1.2,
       "confidence": "reconstructed",
@@ -363,47 +409,47 @@
           "fabric": "copper",
           "base_m": 4.35,
           "plan": {
-            "radius_m": 1.8,
-            "centre_proud_m": -0.6,
-            "centre_in_m": 1.5
+            "radius_m": 1.02,
+            "centre_proud_m": 0.4,
+            "centre_in_m": 0.87
           },
           "apron": {
-            "foot_m": 4.23,
+            "foot_m": 3.75,
             "form": "round",
-            "radius_m": 0.12
+            "radius_m": 0.6
           },
           "storeys": [
-            {
-              "height_m": 3.4,
-              "windows": [
-                {
-                  "opening": "k06.opening.sash_2over2_flat",
-                  "clear_width_m": 0.95,
-                  "clear_height_m": 2.3,
-                  "sill_m": 0.45,
-                  "at_deg": [
-                    -45,
-                    -5,
-                    35
-                  ],
-                  "why_not_ordinary": "the oriel's lower tier in photographs 106 and 220: three broad lights bent round it, one facing the corner's diagonal and one each side, each about a metre across and taller than the tier over them"
-                }
-              ]
-            },
             {
               "height_m": 3.2,
               "windows": [
                 {
                   "opening": "k06.opening.sash_2over2_flat",
-                  "clear_width_m": 0.95,
-                  "clear_height_m": 1.9,
-                  "sill_m": 0.6,
+                  "clear_width_m": 0.6,
+                  "clear_height_m": 2.2,
+                  "sill_m": 0.1,
                   "at_deg": [
-                    -45,
-                    -5,
+                    -65,
+                    -15,
                     35
                   ],
-                  "why_not_ordinary": "the oriel's upper tier of lights in photographs 106 and 220, about as tall as the flank's third-storey light beside it, under the copper cornice at the wall head"
+                  "why_not_ordinary": "the oriel's lower tier in photographs 106 and 220: lights bent round it, one facing the corner's diagonal, one toward the flank and one toward the street, each about 0.6-0.65 m across through the solved cameras and taller than the tier over them"
+                }
+              ]
+            },
+            {
+              "height_m": 3.35,
+              "windows": [
+                {
+                  "opening": "k06.opening.sash_2over2_flat",
+                  "clear_width_m": 0.6,
+                  "clear_height_m": 1.75,
+                  "sill_m": 0.3,
+                  "at_deg": [
+                    -65,
+                    -15,
+                    35
+                  ],
+                  "why_not_ordinary": "the oriel's upper tier of lights in photographs 106 and 220, about as tall as the flank's third-storey light beside it, under the oriel's copper cornice"
                 }
               ]
             }
@@ -415,15 +461,15 @@
             "profile": {
               "points": [
                 [
-                  2.0,
+                  1.22,
                   0.0
                 ],
                 [
-                  1.98,
+                  1.2,
                   0.04
                 ],
                 [
-                  1.96,
+                  1.18,
                   0.06
                 ]
               ],
@@ -441,7 +487,7 @@
         "sanborn_1911_chicago_v3_sheet_35",
         "jyoti_blog_2009_cullerton_rowhouses"
       ],
-      "note": "The corner oriel: in photographs 106, 220 and 223 a round bay sheathed in copper stands out over the ground storey at the street front's east corner, on a rounded copper underside over the two round-headed lights, two storeys of lights bent round it up to the wall head under a copper cornice and a pierced copper cresting; it turns the corner, its first light facing the flank's way in photograph 220. The 1911 sheet bows the front's east end out about 0.8 m over about 3.4 m (rows 267-271). Built (T-3783) as a round oriel ACROSS the house's corner, on the across-corner ring K08 builds 2140 Prairie's tower on: 1.8 m in radius, its centre 0.6 m behind the front's face and 1.5 m in from the flank's plane, so it stands 1.2 m out of the front, meets the front 3.2 m from the corner (the sheet's bow about 3.4 m), buries the corner (crossing the flank's plane again 0.4 m in front of the face) and stands 0.3 m out of the flank; no picture measures the last two, and a ring that buries the corner and runs the sheet's length along the front needs about that much. Its floor the second's, on a rounded copper underside turned on 0.12 m, its walls carried to the eave at 10.95 m (cap_at_eave); three broad lights a tier round the corner's diagonal, the lower tier the taller; its cap a low copper cone over the whole ring. The cresting is not built. The photographs' green is 2009's patina."
+      "note": "The corner oriel: in photographs 106, 220 and 223 a round bay sheathed in copper stands out over the ground storey at the street front's east corner, on a rounded copper underside over the two round-headed lights, two storeys of lights bent round it under a copper cornice and a pierced copper cresting; it turns the corner, its first light facing the flank's way in photograph 220. Sized (T-3783, 2026-12-10) to the two solved cameras: both were fitted with the house's corner (u 14.6, v 0) at the very column where the photographs' copper begins (x 135 in 106, x 118 in 220), so the oriel springs from the corner and does not run back along the flank. A ring 1.02 m in radius, its centre 0.4 m out from the front's face and 0.87 m in from the flank's plane, puts its silhouette at x 130-191 in 106 (the photograph's 133-190) and x 115-162 in 220 (the photograph's 118-159/164), within 3 px (about 0.1 m) on all four edges; the ring as first built (1.8 m, centre 0.6 m behind the front, 1.5 m in) drew 91-195 in 106 and 77-161 in 220, lapping 1.6 m back over the flank's brick. So it stands about 1.4 m out of the front, meets the front 1.81 m from the corner (just past the horns of the front's s 1.2 lintel, whose column it takes over above the ground storey), crosses the flank's plane 0.15 m out (the least K01 lets an across-corner ring bury the corner by; the photographs show it flush) and is tangent to the flank's way at the corner as 220 shows. The 1911 sheet bows the front's east end out about 0.8 m over about 3.4 m (rows 267-271, read at 0.2 m a row): the two photographs disagree with it, and the image gate builds to the photographs (AGENTS.md rule 11); the disagreement is the sheet's coarse bay outline or a reading of it, unresolved. Its heights read through the same two cameras (T-3783, 2026-12-10): the lower tier's lights about 4.25-6.7 m over grade in 220 (the level camera) and 3.85-6.15 m in 106, the upper tier's sill about 8.0 m in 220 and 7.15 m in 106, its head about 9.2 m in 106, and the oriel's own copper cornice about 9.7-10.0 m in 106, all lower than the house's own floors and storeys. Built on the second floor at 4.35 m (K01 stands an oriel on a floor), on a rounded copper underside, a quarter round of 0.6 m turned under from that floor to its foot at 3.75 m (T-3783, 2026-12-10: the photographs' copper bowl reads about 0.7 m from the lower tier's sill to its foot in 106 and about 0.85 m in 220; the kit's round apron took 0.5 m at most until then, and this ring takes about 0.6 m at most, its underside's inset circle still meeting the front's face), the lower tier's lights 4.45-6.65 m and the upper tier's 7.85-9.6 m; its walls carried to 10.9 m, under the wall head at 11.85 m, because K01 caps a round oriel across its corner at the eave (cap_at_eave, no more than a metre under it). The photographs' own cornice about a metre lower stays open in the match record. three lights a tier, 0.6 m across, at bearings -65, -15 and 35 degrees (the photographs show two of them from each camera, about 0.6-0.65 m across), the lower tier the taller; its cap a low copper deck over the whole ring under the cresting. The photographs' green is 2009's patina."
     },
     "chimneys": {
       "value": {
@@ -644,6 +690,23 @@
         "Elevations, grades, curb heights or fill depths -- no Sanborn sheet carries a level",
         "Architecture above the footprint beyond its story count, material colour and roof symbol",
         "Any lake edge: the sheet ends at Calumet Avenue"
+      ]
+    },
+    {
+      "source_id": "wlemay_cullerton_217_2022_52908293829",
+      "citation": "Cullerton Street, Near South Side, Chicago, IL. Photograph by Warren LeMay (w_lemay), November 7, 2022. Flickr, photo 52908293829; CC BY-SA 2.0.",
+      "url": "https://www.flickr.com/photos/59081381@N03/52908293829/",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "217's front gable seen square to the street: it faces the street over the corner oriel, its rakes running from the front's corner to about 0.61 of the front's width and its apex at about 0.29, pitched at about 60 degrees",
+        "the gable's face in red brick, two round-arched lights with moulded brick rings standing in it over the oriel's cresting, a carved relief in its head, copper rakes kicked out at their feet and a copper finial on its apex, and no pinnacles"
+      ],
+      "what_it_does_not_supply": [
+        "a 1904 date: the photograph is of the surviving house in 2022",
+        "a measured size: the gable's proportions are read off the front's width in the photograph, from a camera looking up from the street",
+        "the copper's 1904 colour"
       ]
     }
   ],

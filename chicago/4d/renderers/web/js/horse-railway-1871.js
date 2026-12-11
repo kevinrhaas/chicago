@@ -70,6 +70,20 @@ export const CAP = Object.freeze({ full: 6, balanced: 4, light: 2 });
 const TRACK_REACH = Object.freeze({ full: 700, balanced: 550, light: 380 });
 const ACCEL_S = 4;
 const HOLD_GIVE_UP_S = 25;
+/** Kevin, 2026-12-09 (riding the State Street car: "frame jumpiness"): a car held by what is in its
+ *  way slows to a stand over this (s) and gets away again over it, never stopping dead in a frame. */
+export const BRAKE_S = 1.2;
+/** A built car keeps its place among the CAP nearest this much (m) ahead of an unbuilt one, so two
+ *  cars near the cap's edge do not take turns being drawn ("it would disappear and then reappear"). */
+const KEEP_BIAS_M = 14;
+/** Kevin, 2026-12-09 ("the wagons should move for the trains"): the way a moving car is about to take (m past its leaders' noses), which a town
+ *  team keeps out of (town-transport.js obstacles) rather than the car stopping for the team. */
+export const GIVE_WAY_M = 4;
+/** No crewman is drawn with his body this near the eye (m across): the visitor never sees inside him. */
+export const EYE_CLEAR_M = .45;
+/** Where a visitor rides a horse car's platform: this far (m) across from its middle, on the other
+ *  side from the crewman who stands there (the driver at 0.2 m, the conductor at 0.35 m). */
+export const RIDER_X = .55;
 /** Straps a car draws (instanced): each horse's traces laid along its sides, cheek pieces, bit, blinkers and reins, and the pole. */
 const STRAPS = 96;
 /** Within this distance (m) a car's tack follows the horse's own skin (cheeks and traces on their guides). */
@@ -474,6 +488,52 @@ export function teamRoundPath(ahead, r = 1.15) {
   return fn;
 }
 
+/**
+ * Where a horse car's driver and conductor stand on their platforms, in the car's own frame (x
+ * across, z along its +z end), while `fs` (+1 or -1) is the end that leads: the driver at the front
+ * dash a little to one side, the conductor on the back platform a little to the other.
+ */
+export function crewPlaces(car, fs) {
+  const driverZ = car.body_m / 2 + car.platform_m * .48, conductorZ = -(car.body_m / 2 + car.platform_m * .5);
+  return { driver: { x: .2 * fs, z: fs * driverZ }, conductor: { x: -.35 * fs, z: fs * conductorZ } };
+}
+
+/**
+ * Where a visitor riding a horse car stands: on the platform at the car's `sigma` end (+1 its +z end),
+ * RIDER_X across on the other half from either crewman's place there (each stands at +sigma's side of
+ * its middle, crewPlaces), whichever end leads. A visitor stays on the platform they stepped onto for
+ * the whole ride: at a line end the car does not turn, and nor do they (before, they were moved to the
+ * new back platform halfway through the stand, six metres and a half-turn in one frame).
+ */
+export function riderSpot(car, sigma) {
+  return { x: -RIDER_X * sigma, z: sigma * (car.body_m / 2 + car.platform_m * .5) };
+}
+
+/**
+ * Kevin, 2026-12-09 at the Twenty-second Street end ("I saw inside his head while he was changing
+ * over for the next stop", and "he just blends through the wall"): the driver's and conductor's walk
+ * through the car at a line end, f (0..1) of the way, the car having come in with its `came` end
+ * (+1 or -1) leading. Each goes from his place to the middle of his platform's end door, through the
+ * door, down the car on his own side of the gangway (the two pass each other half a metre apart),
+ * out of the far door and across to his new place, which is where crewPlaces puts him once the car
+ * leads with its other end. Before, at the end where the car came in with its -z end leading, the
+ * conductor stepped first and last onto the visitor's place on the back platform (his side was the
+ * leading end's, not the end he stood on), the two men met in one body in the middle, and each went
+ * through the end wall beside the door.
+ */
+export function crewChange(car, came, f) {
+  const before = crewPlaces(car, came), after = crewPlaces(car, -came), door = car.body_m / 2;
+  const walk = (a, b, lane) => {
+    const z = a.z + (b.z - a.z) * f, az = Math.abs(z);
+    if (az >= door) {
+      const spot = Math.sign(z) === Math.sign(a.z) ? a : b;
+      return { z, x: spot.x * Math.min(1, (az - door) / Math.max(.05, Math.abs(spot.z) - door)) };
+    }
+    return { z, x: lane * smooth01((door - az) / .6) };
+  };
+  return { driver: walk(before.driver, after.driver, .25 * came), conductor: walk(before.conductor, after.conductor, -.25 * came) };
+}
+
 // ---- the car -------------------------------------------------------------------------------
 
 /** The car's shape (x across, y up from the rail, z forward), in the company's colours. `wheels: false`
@@ -560,6 +620,28 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}
   }
   box(1.42, .05, CL + .04, 0, yCT, 0, body);
   arch(cx + .02, yCT, 0, yCT + .1, CL + .04, roof); arch(-cx - .02, yCT, 0, yCT + .1, CL + .04, roof);
+  // Kevin, 2026-12-09 ("I am not sure you would see through the top of it like that, transparent
+  // nothing there"): the car's ends are closed above the eaves, the end wall carried up under the
+  // roof's arch to the hood, and the clerestory's end under its own roof, so nobody sees the sky
+  // through a car from behind it (before, the ends were open from the eaves to the clerestory roof)
+  const slab = (pts, z, color) => {
+    const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+    const g = new THREE.ExtrudeGeometry(shape, { depth: .04, bevelEnabled: false, steps: 1, curveSegments: 1 });
+    g.translate(0, 0, z - .02); paint(g, color); parts.push(g);
+  };
+  const archPts = (x0, y0, x1, y1, steps = 6) => Array.from({ length: steps + 1 }, (_, k) => {
+    const f = k / steps;
+    return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * Math.sin(f * Math.PI / 2)];
+  });
+  const side = archPts(hw, yEave + .05, cx, yC - .01);
+  const yHood = yC + .09;   // the underside of the hood's plate over the platform
+  const bulkhead = [[-hw, yEave - .01], [hw, yEave - .01], ...side, [cx, yHood], [-cx, yHood], ...side.slice().reverse().map(([x, y]) => [-x, y])];
+  const top = archPts(cx, yCT, 0, yCT + .09, 4);
+  const cap = [[-cx, yC + .07], [cx, yC + .07], ...top, ...top.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
+  for (const s of [-1, 1]) {
+    slab(bulkhead, s * Lb / 2, body);
+    slab(cap, s * (CL / 2 + .02), body);
+  }
   // the platforms: floor, dashboard, step, brake staff, the hood's posts and the end grab rails
   for (const s of [-1, 1]) {
     const z0 = s * Lb / 2, z1 = s * (Lb / 2 + P);
@@ -1208,17 +1290,41 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   // turns. Its body keeps one end towards the far terminus all day (`bodyYaw`, the out leg's way);
   // `front` says which of its ends leads now (+1 its +z end, on the out leg; -1 on the back leg).
   // At a stub only the team goes round and the men walk through to the other platform.
-  const tmp = {}, tmp2 = {};
+  const tmp = {}, tmp2 = {}, tmpA = {}, tmpB = {};
+  /**
+   * Kevin, 2026-12-09 ("on the train and there was some frame jumpiness"): which way a car faces at
+   * loop distance s, as the chord between its two axles on the track (the omnibus's, round its
+   * loop) and within the leg it is on. A run is a polyline, and facing each piece's own way turned
+   * the car, and the eye of a visitor riding it, by a piece's whole bend in one frame: on State
+   * Street south of Twenty-second, 67 bends of 5 to 9 degrees each way. Across a wheelbase the car
+   * turns through a bend as it rolls over it.
+   */
+  function chordAt(line, s, leg) {
+    const { path } = line, h = (line.car ?? car).wheelbase_m / 2, L = path.length;
+    let a, b;
+    if (line.omnibus) {
+      a = path.at((((s - h) % L) + L) % L, tmpA); b = path.at((((s + h) % L) + L) % L, tmpB);
+    } else {
+      const out = leg ? leg === 'out' : s < line.cusp;
+      const lo = out ? 0 : line.cusp, hi = out ? line.cusp : L;
+      a = path.at(Math.max(lo, Math.min(hi, s - h)), tmpA); b = path.at(Math.max(lo, Math.min(hi, s + h)), tmpB);
+    }
+    const de = b.e - a.e, dn = b.n - a.n, d = Math.hypot(de, dn);
+    if (d > 1e-3) return { e: de / d, n: dn / d };
+    const p = path.at(Math.max(0, Math.min(L, s)), tmpA);
+    return { e: p.de, n: p.dn };
+  }
   function poseAt(line, place) {
     const { path, cusp } = line;
     if (line.omnibus) {
       // T-3898: round and round its loop, always forwards; at a stand it faces on the way it goes
       const p = path.at(((place.s % path.length) + path.length) % path.length, tmp);
-      const yaw = yawOf(p.de, p.dn);
-      return { e: p.e, n: p.n, de: p.de, dn: p.dn, yaw, bodyYaw: yaw, front: 1, s: place.s, speed: place.speed, dwell: place.dwell, leave: null, came: null };
+      const d = chordAt(line, place.s, null), yaw = yawOf(d.e, d.n);
+      return { e: p.e, n: p.n, de: d.e, dn: d.n, yaw, bodyYaw: yaw, front: 1, s: place.s, speed: place.speed, dwell: place.dwell, leave: null, came: null };
     }
     const p = path.at(place.s, tmp);
     let de = p.de, dn = p.dn, leave = null, came = null;
+    if (!place.dwell) ({ e: de, n: dn } = chordAt(line, place.s, place.leg));
     let front = place.leg === 'back' ? -1 : 1;
     if (place.dwell) {
       // at a stub the team faces the way the car leaves (after the horses are round) or came in (before)
@@ -1240,12 +1346,14 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   const envelopeOf = line => (line?.omnibus ? BUS_ENVELOPE : ENVELOPE);
   const printOf = (pose, margin = 0, line = null) => footprintOfPose({ e: pose.e, n: pose.n, yaw: pose.yaw }, envelopeOf(line), margin);
 
-  let clock = 0, running = true, lastHour = null, lastDate = null;
+  let clock = 0, running = true, lastHour = null, lastDate = null, frame = 0;
   const held = { why: null };
 
   /** Is the way ahead of car c (pose) clear? Returns the word for what holds it, or null. */
   function wayClear(line, c, pose) {
-    if (!pose || pose.dwell || !(pose.speed > .05)) return null;
+    // asked of the timetable's pace, not the pace the car has braked to (or a car pulling up would
+    // find its way clear the moment it stood, get away, and pull up again)
+    if (!pose || pose.dwell || !((pose.tableSpeed ?? pose.speed) > .05)) return null;
     const ahead = line.omnibus ? line.path.at((pose.s + 3) % line.path.length, tmp2) : line.path.at(Math.min(line.path.length, pose.s + 3), tmp2);
     const aheadPose = { e: ahead.e, n: ahead.n, yaw: yawOf(ahead.de, ahead.dn) };
     const mine = printOf(aheadPose, .2, line), now = printOf(pose, 0, line);
@@ -1258,9 +1366,18 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     try { list = blockers() ?? []; } catch { list = []; }
     for (const o of list) {
       const p = o?.print ?? o;
-      if (Array.isArray(p)) { if (p.some(x => x?.corners && overlaps(mine, x) && !overlaps(now, x))) return 'a team'; continue; }
+      // Kevin, 2026-12-09: "the wagons should move for the trains". A team's footprint now, not where
+      // its round takes it a second or two on (town-transport.js footprintsAhead): a team keeps out of
+      // a coming car's way itself (obstacles(), GIVE_WAY_M), and the car waits only for one already
+      // standing on its track. Stopping for where a team would be had each wait for the other.
+      if (Array.isArray(p)) { const x = p[0]; if (x?.corners && overlaps(mine, x) && !overlaps(now, x)) return 'a team'; continue; }
       if (p?.corners && overlaps(mine, p) && !overlaps(now, p)) return o.word ?? 'a team';
     }
+    return carAhead(line, c, pose);
+  }
+  /** The car (or omnibus) of the line close ahead of car c on its track, as a word, or null. */
+  function carAhead(line, c, pose) {
+    if (!pose || pose.dwell || !((pose.tableSpeed ?? pose.speed) > .05)) return null;
     for (const other of line.cars) {
       if (other === c || !other.pose) continue;
       if (line.omnibus) {
@@ -1313,8 +1430,10 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       const eye = cameraPosition ?? b.root.position;
       crewLevel(actor, Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z));
       actor.update(dt, eye, dt);
+      // Kevin, 2026-12-09 ("I saw inside his head while he was changing over"): a crewman whose body
+      // stands about the eye is not drawn, whatever brought them together
+      if (cameraPosition && actor.root && Math.hypot(at.x - eye.x, at.z - eye.z) < EYE_CLEAR_M && eye.y > ey - .2 && eye.y < ey + 2.1) actor.root.visible = false;
     };
-    const driverZ = car.body_m / 2 + car.platform_m * .48, conductorZ = -(car.body_m / 2 + car.platform_m * .5);
     const changing = !bus_ && pose.dwell && pose.dwell.u > .15 && pose.dwell.u < .85;
     const fs = pose.front;
     // T-3844: he holds the reins in his left hand before him while he drives
@@ -1325,14 +1444,16 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       // it will leave by, and the conductor the other way (the car itself does not turn)
       const cameFront = pose.dwell.end === 'a' ? -1 : 1, f = smooth01((pose.dwell.u - .2) / .6);
       const leaveYaw = yawOf(pose.leave.e, pose.leave.n), cameYaw = yawOf(pose.came.e, pose.came.n);
-      placeMan(b.driver, cameFront * driverZ * (1 - 2 * f), 0, leaveYaw);
-      placeMan(b.conductor, cameFront * conductorZ * (1 - 2 * f), -.35 * (1 - 2 * f), cameYaw);
+      const w = crewChange(car, cameFront, f);
+      placeMan(b.driver, w.driver.z, w.driver.x, leaveYaw);
+      placeMan(b.conductor, w.conductor.z, w.conductor.x, cameYaw);
     } else if (bus_) {
       // T-3898: on the omnibus's box, a little to the right, his feet on the footboard
       placeMan(b.driver, vc.body_m / 2 - .42, -.28, pose.yaw, vc.box_m);
     } else {
-      placeMan(b.driver, fs * driverZ, .2 * fs);
-      placeMan(b.conductor, fs * conductorZ, -.35 * fs);
+      const at = crewPlaces(car, fs);
+      placeMan(b.driver, at.driver.z, at.driver.x);
+      placeMan(b.conductor, at.conductor.z, at.conductor.x);
     }
     const front = bus_ ? new THREE.Vector3(0, .95, vc.body_m / 2 + .25).applyMatrix4(b.root.matrixWorld)
       : new THREE.Vector3(0, .95, fs * (car.body_m / 2 + car.platform_m + .1)).applyMatrix4(b.root.matrixWorld);
@@ -1353,11 +1474,13 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         h.walking = true;
       } else {
         let q;
-        if (bus_) q = line.path.at((pose.s + ahead) % line.path.length, tmp2);   // on along its round, standing or going
+        // (each facing the chord of its own length of the track, as the car does: chordAt)
+        if (bus_) { q = line.path.at((pose.s + ahead) % line.path.length, tmp2); ({ e: q.de, n: q.dn } = chordAt(line, pose.s + ahead, null)); }   // on along its round, standing or going
         else if (!dw) {
           // on the track ahead, following its curves; past a stub's end, straight on
           const s = pose.s + ahead, cuspAt = pose.s < line.cusp ? line.cusp : line.path.length;
-          if (s <= cuspAt) q = line.path.at(s, tmp2); else q = { e: pose.e + fwd.e * ahead, n: pose.n + fwd.n * ahead, de: fwd.e, dn: fwd.n };
+          if (s <= cuspAt) { q = line.path.at(s, tmp2); ({ e: q.de, n: q.dn } = chordAt(line, s, pose.s < line.cusp ? 'out' : 'back')); }
+          else q = { e: pose.e + fwd.e * ahead, n: pose.n + fwd.n * ahead, de: fwd.e, dn: fwd.n };
         } else q = { e: pose.e + fwd.e * ahead, n: pose.n + fwd.n * ahead, de: fwd.e, dn: fwd.n };
         const lx = -q.dn, ln = q.de;
         e = q.e + lx * h.side * vc.horse_half_spacing_m; n = q.n + ln * h.side * vc.horse_half_spacing_m;
@@ -1452,28 +1575,47 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     if (!paused) clock += dt;
     const reach = REACH[level], cap = CAP[level];
     const want = [];
+    if (!paused) frame++;
+    // Kevin, 2026-12-09 (BRAKE_S): a car's time slips at the rate its brake is on, which rises
+    // toward 1 while it is held and falls back once its way is clear, so it slows to a stand and
+    // gets away again instead of stopping dead in one frame and starting at full pace in the next
+    const brake = (b, on) => (paused ? b : Math.max(0, Math.min(1, b + (on ? 1 : -1) * dt / BRAKE_S)));
     for (const line of lines) {
       // T-3844: a single line's cars keep one time between them (they pass only at the turnouts the
       // timetable lays): while one is held, all of the line's cars stand, and the line makes it up
       // when none of its cars is near enough to be seen.
       if (line.single) {
-        line.held = line.holding;
-        if (line.held && !paused) line.delay += dt;
-        else if (!line.cars.some(c => c.built) && line.delay > 0) line.delay = Math.max(0, line.delay - dt * .5);
+        line.brake = brake(line.brake ?? 0, line.holding);
+        line.held = line.brake > 0;
+        if (!paused) line.delay += dt * line.brake;
+        if (!line.holding && !line.brake && !line.cars.some(c => c.built) && line.delay > 0) line.delay = Math.max(0, line.delay - dt * .5);
         line.holding = false;
       }
       for (const c of line.cars) {
-        // a car out of sight makes up the time it lost
-        if (!line.single && !c.built && c.delay > 0) c.delay = Math.max(0, c.delay - dt * .5);
+        if (!line.single) {
+          c.brake = brake(c.brake ?? 0, c.wantHold);
+          if (!paused) c.delay += dt * c.brake;
+          // a car out of sight makes up the time it lost (but never through the car ahead: below)
+          if (!c.built && !c.wantHold && !c.brake && c.delay > 0) c.delay = Math.max(0, c.delay - dt * .5);
+        }
         c.place = line.table.place(clock + c.k * line.service.headway_s - (line.single ? line.delay : c.delay) + 30);
         c.pose = poseAt(line, c.place);
-        if (line.single && line.held) c.pose.speed = 0;
+        c.pose.tableSpeed = c.place.speed;
+        c.pose.speed *= 1 - (line.single ? line.brake : c.brake);
         if (!showCars || !cameraPosition) continue;
         const dist = Math.hypot(c.pose.e - cameraPosition.x, c.pose.n + cameraPosition.z);
-        if (dist < reach) want.push({ line, c, dist });
+        // the car a visitor rides is always kept (seat() marks it each frame), and a built car keeps
+        // its place a little past the reach and ahead of an unbuilt one (KEEP_BIAS_M)
+        const ridden = c.riddenAt != null && frame - c.riddenAt <= 2;
+        if (ridden || dist < reach + (c.built ? KEEP_BIAS_M : 0)) want.push({ line, c, dist, nearness: ridden ? -1 : c.built ? dist - KEEP_BIAS_M : dist });
       }
+      // Kevin, 2026-12-09 ("it kept creeping up and then it would disappear and then it would
+      // reappear right on top of us"): a car of a double line or an omnibus run out of sight is held
+      // behind the car ahead too, as a drawn one is (wayClear). Before, only drawn cars were: a car
+      // making up its time unseen ran on through the one ahead, standing or ridden, and was drawn there.
+      if (!line.single) for (const c of line.cars) if (!c.built) c.wantHold = !!carAhead(line, c, c.pose);
     }
-    want.sort((a, b) => a.dist - b.dist);
+    want.sort((a, b) => a.nearness - b.nearness);
     const keep = new Set(want.slice(0, cap).map(w => w.c));
     for (const line of lines) for (const c of line.cars) {
       if (c.built && !keep.has(c)) { release(c.built); c.built = null; c.lastS = null; }
@@ -1487,15 +1629,17 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         continue;
       }
       if (!c.built) continue;
-      // held by what is in its way: it stands, and its time slips
+      // held by what is in its way: it pulls up and stands, and its time slips. It waits for a team,
+      // a rider or the visitor HOLD_GIVE_UP_S at most, and for the car ahead as long as it stands
+      // (Kevin, 2026-12-09: after 25 s a car ran on through the car in front, the one he rode).
       if (!paused) {
         const why = wayClear(line, c, c.pose);
-        if (why && c.held < HOLD_GIVE_UP_S) {
-          c.held += dt; c.why = why;
-          if (line.single) line.holding = true; else c.delay += dt;
-          c.place = line.table.place(clock + c.k * line.service.headway_s - (line.single ? line.delay + dt : c.delay) + 30);
-          c.pose = poseAt(line, c.place); c.pose.speed = 0;
-        } else { if (!why) c.held = 0; c.why = null; }
+        const behind = why === 'the car ahead' || why === 'the omnibus ahead';
+        if (why && (behind || c.held < HOLD_GIVE_UP_S)) {
+          if (!behind) c.held += dt;
+          c.why = why;
+          if (line.single) line.holding = true; else c.wantHold = true;
+        } else { if (!why) c.held = 0; c.why = null; if (!line.single) c.wantHold = false; }
       }
       try { placeBuilt(line, c, paused ? 0 : dt, cameraPosition); } catch (error) { problems.push(`horse railways: ${error.message}`); release(c.built); c.built = null; }
     }
@@ -1508,7 +1652,15 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     /** What a team must not drive into: each built car, its horses and its platforms. */
     obstacles() {
       const out = [];
-      for (const line of lines) for (const c of line.cars) if (c.built && c.pose) out.push({ id: `horse-car:${c.id}`, word: line.omnibus ? 'an omnibus' : 'a horse car', print: printOf(c.pose, 0, line) });
+      // Kevin, 2026-12-09 ("the wagons should move for the trains"): a car under way also claims the
+      // track GIVE_WAY_M on past its leaders and a little to each side, so a town team pulls up short
+      // of a coming car (town-transport.js obstacleClear) instead of driving into its way; standing or
+      // pulled up, it claims only itself, so a team it waits for is free to go on.
+      for (const line of lines) for (const c of line.cars) if (c.built && c.pose) {
+        const env = envelopeOf(line), going = !c.pose.dwell && c.pose.speed > .05;
+        const print = going ? footprintOfPose({ e: c.pose.e, n: c.pose.n, yaw: c.pose.yaw }, [env[0] - .3, env[1], env[2] + .3, env[3] + GIVE_WAY_M], 0) : printOf(c.pose, 0, line);
+        out.push({ id: `horse-car:${c.id}`, word: line.omnibus ? 'an omnibus' : 'a horse car', print });
+      }
       return out;
     },
     snapshot() {
@@ -1544,22 +1696,33 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       return out;
     },
     /**
-     * T-3978: where a visitor riding car `id` stands this frame: a horse car's back platform beside
-     * the conductor, the omnibus's box beside its driver. { e, n, y (their feet), heading, speed,
-     * halfWidth, seated } or null when the car is no longer drawn (out of service, out of reach).
+     * T-3978: where a visitor riding car `id` stands this frame: on the horse car's platform they
+     * stepped onto (`u`; without it, the back one) across from its crewman, or on the omnibus's box
+     * beside its driver. { e, n, y (their feet), heading, speed, halfWidth, seated, platform, body } or null
+     * when the car is no longer drawn (out of service). `body` (T-4118) is the car's middle and length, for
+     * the views from behind and above (transit-ride.js).
      */
-    seat(id) {
+    seat(id, { u = null } = {}) {
       for (const line of lines) for (const c of line.cars) {
         if (`horse-car:${c.id}` !== id) continue;
         const b = c.built, p = c.pose;
         if (!b || !p || !running) return null;
+        c.riddenAt = frame;   // the car ridden is never put away while it is (update)
         const bus_ = !!line.omnibus, vc = line.car ?? car;
-        const local = bus_ ? new THREE.Vector3(.3, vc.box_m - .25, vc.body_m / 2 - .42)
-          : new THREE.Vector3(.35 * p.front, .72, -p.front * (car.body_m / 2 + car.platform_m * .5));
+        // Kevin, 2026-12-09: on the platform the visitor stepped onto (`u`, transit-ride.js boardU: how
+        // far along the car's +z end they stood when they boarded), on the far side from its crewman,
+        // and facing with the body, which never turns: at a line end the eye stays where it is
+        // (riderSpot) instead of jumping to the other platform and turning half round
+        const sigma = Number.isFinite(u) && Math.abs(u) > 1e-6 ? Math.sign(u) : -p.front;
+        const spot = bus_ ? null : riderSpot(car, sigma);
+        const local = bus_ ? new THREE.Vector3(.3, vc.box_m - .25, vc.body_m / 2 - .42) : new THREE.Vector3(spot.x, .72, spot.z);
         const at = local.applyMatrix4(b.root.matrixWorld);
-        const de = Math.sin(p.yaw), dn = -Math.cos(p.yaw);
+        const yaw = bus_ ? p.yaw : p.bodyYaw;
+        const de = Math.sin(yaw), dn = -Math.cos(yaw);
         const heading = ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
-        return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_ };
+        return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_, platform: bus_ ? null : sigma,
+          // T-4118: the car's middle and length, for the views from behind and above (transit-ride.js)
+          body: { e: p.e, n: p.n, length: bus_ ? vc.body_m + .9 : car.body_m + 2 * car.platform_m } };
       }
       return null;
     },

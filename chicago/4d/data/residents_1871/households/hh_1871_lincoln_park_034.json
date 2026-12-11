@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_034",
  "scene": "1871",
- "name": "The Knorr household at N. Wells",
+ "name": "The Hart household at 710 N. Wells",
  "head": "hh_1871_lincoln_park_034_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0336_007_n_07",
+   "place_or_structure_id": "context1871_core_0336_007_s_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Emma Knorr at N. Wells (p. 514); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Julia Hart at 710 N. Wells (p. 405); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 514",
-   "claim": "The head of the household as the alphabetical directory prints them: Knorr Emma Miss, machine operator, Wegterman & shoeninger, r. N. Wells. The rest of the household is reconstructed."
+   "locator": "p. 405",
+   "claim": "The head of the household as the alphabetical directory prints them: Hart Julia, Mrs. washerwoman, r. 710 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_034_1",
-   "name": "Emma Knorr",
+   "name": "Julia Hart",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 514: printed 'Knorr Emma Miss', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 405: printed 'Hart Julia', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 514)",
+     "value": "As Edwards' 1871 directory prints it (p. 405)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "N. Wells",
+     "value": "710 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 514",
-     "claim": "Knorr Emma Miss, machine operator, Wegterman & shoeninger, r. N. Wells"
+     "locator": "p. 405",
+     "claim": "Hart Julia, Mrs. washerwoman, r. 710 N. Wells"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Emma Knorr living at N. Wells (p. 514). She was born about 1808 in County Kerry, Ireland and came to Chicago about 1867. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Julia Hart living at 710 N. Wells (p. 405). She was born about 1808 in County Kerry, Ireland and came to Chicago about 1867. On a working day she takes in washing and does it at the tub by her door. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_034_3",
-   "name": "Owen Knorr",
+   "name": "Owen Hart",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_034_4",
-   "name": "Bartholomew Knorr",
+   "name": "Bartholomew Hart",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

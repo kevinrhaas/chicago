@@ -21,6 +21,9 @@
  * the better record), and the context city's own stand-ins give way to each landmark drawn.
  */
 import * as THREE from 'three';
+import { onesAttribute, upNormalsAttribute } from './shared-ones.js';
+import { compactStreams } from './compact-streams.js';
+const { compactNormals } = compactStreams(THREE);
 import { patchSeason } from './season.js';
 import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
@@ -705,20 +708,21 @@ function indexedGround(pos, col, lay) {
       slot = (slot + 1) & mask;
     }
   }
-  const position = new Float32Array(u * 3); const color = new Uint8Array(u * 4); const layer = new Float32Array(u);
-  const normal = new Int8Array(u * 4);
+  // 2026-12-09 (the owner's phone, 1871): the layer is a small whole number (-1 for none), so one
+  // signed byte a corner, not a float; the shader still reads it as a float (photo-surfaces-1871.js).
+  const position = new Float32Array(u * 3); const color = new Uint8Array(u * 4); const layer = new Int8Array(u);
   for (let k = 0; k < u; k++) {
     const i = first[k];
     position[3 * k] = P[3 * i]; position[3 * k + 1] = P[3 * i + 1]; position[3 * k + 2] = P[3 * i + 2];
     color[4 * k] = C[4 * i]; color[4 * k + 1] = C[4 * i + 1]; color[4 * k + 2] = C[4 * i + 2]; color[4 * k + 3] = C[4 * i + 3];
-    layer[k] = Y[i]; normal[4 * k + 1] = 127;
+    layer[k] = Y[i];
   }
   const geo = new THREE.BufferGeometry();
   geo.setIndex(new THREE.BufferAttribute(u < 65536 ? Uint16Array.from(index) : index, 1));
   geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(normal, 4, true));
+  geo.setAttribute('normal', upNormalsAttribute(u)); // every corner faces up: one shared buffer (shared-ones.js)
   geo.setAttribute('color', new THREE.BufferAttribute(color, 4, true));
-  geo.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(u).fill(1), 1));
+  geo.setAttribute('_confidence', onesAttribute(u));
   geo.setAttribute('aPhoto', new THREE.BufferAttribute(layer, 1));
   return geo;
 }
@@ -1156,7 +1160,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   for (const [key, list] of byCell) {
     const verts = list.reduce((n, r) => n + r.vCount, 0);
     const tris = list.reduce((n, r) => n + r.count, 0);
-    const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Float32Array(verts);
+    const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Int8Array(verts);
     const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
     const cellRanges = [];
     let v = 0; let t = 0;
@@ -1169,9 +1173,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(cn, 3));
+    geometry.setAttribute('normal', compactNormals(cn)); // Int8 x 4, as the far tiles' (compact-streams.js)
     geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
-    geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(verts).fill(1), 1));
+    geometry.setAttribute('_confidence', onesAttribute(verts));
     geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
     geometry.setIndex(new THREE.BufferAttribute(ci, 1));
     geometry.computeBoundingSphere(); geometry.computeBoundingBox();
@@ -1200,7 +1204,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   for (const [key, list] of oCells) {
     const verts = list.reduce((n, r) => n + r.vCount, 0);
     const tris = list.reduce((n, r) => n + r.count, 0);
-    const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Float32Array(verts);
+    const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Int8Array(verts);
     const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
     const cellRanges = [];
     let v = 0; let t = 0;
@@ -1213,9 +1217,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(cn, 3));
+    geometry.setAttribute('normal', compactNormals(cn)); // Int8 x 4, as the far tiles' (compact-streams.js)
     geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
-    geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(verts).fill(1), 1));
+    geometry.setAttribute('_confidence', onesAttribute(verts));
     geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
     geometry.setIndex(new THREE.BufferAttribute(ci, 1));
     geometry.computeBoundingSphere(); geometry.computeBoundingBox();

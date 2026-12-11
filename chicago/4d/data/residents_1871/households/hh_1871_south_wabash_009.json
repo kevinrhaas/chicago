@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_009",
  "scene": "1871",
- "name": "The Clark household at 393 3d av.",
+ "name": "The Barton household at 352 Clark",
  "head": "hh_1871_south_wabash_009_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0196_005_n_10",
+   "place_or_structure_id": "context1871_core_0052_024_s_r11",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Caroline Clark at 393 3d av. (p. 201); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henriette Barton at 352 Clark (p. 103); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 201",
-   "claim": "The head of the household as the alphabetical directory prints them: Clark Caroline, widow of John, r. 393 3d av.. The rest of the household is reconstructed."
+   "locator": "p. 103",
+   "claim": "The head of the household as the alphabetical directory prints them: Barton Henriette Miss, dressmaker, r. 352 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_009_1",
-   "name": "Caroline Clark",
+   "name": "Henriette Barton",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "widow",
+    "value": "dressmaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 201."
+    "note": "As Edwards' 1871 directory prints the calling, p. 103."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 201: printed 'Clark Caroline', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 103: printed 'Barton Henriette Miss', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 201)",
+     "value": "As Edwards' 1871 directory prints it (p. 103)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "393 3d av.",
+     "value": "352 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Widow",
+     "value": "Dressmaker",
      "grade": "attested"
     },
     {
@@ -118,13 +118,18 @@
      "label": "Community",
      "value": "British and Canadian (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 201",
-     "claim": "Clark Caroline, widow of John, r. 393 3d av."
+     "locator": "p. 103",
+     "claim": "Barton Henriette Miss, dressmaker, r. 352 Clark"
     }
    ],
    "history": {
@@ -133,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Caroline Clark, widow, living at 393 3d av. (p. 201). She was born about 1827 in the North of Ireland and came to Chicago about 1865. The family's church is St. James's."
+     "Edwards' 1871 directory prints Henriette Barton, dressmaker, living at 352 Clark (p. 103). She was born about 1827 in the North of Ireland and came to Chicago about 1865. She works as a dressmaker, and the household lives on the South Side near Wabash and Michigan avenues. On a working day she goes down town to a fancy goods store on Randolph Street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_009_3",
-   "name": "John Clark",
+   "name": "John Barton",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

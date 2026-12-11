@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_030",
  "scene": "1871",
- "name": "The Weir household at 47 Clark",
+ "name": "The Cleaver household at 156 Lake av.",
  "head": "hh_1871_court_house_030_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_040_n_r06",
+   "place_or_structure_id": "context1871_core_0108_009_n_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Weir at 47 Clark (p. 933); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Cleaver at 156 Lake av. (p. 205); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 933",
-   "claim": "The head of the household as the alphabetical directory prints them: Weir Charles, bell boy, r. 47 Clark. The rest of the household is reconstructed."
+   "locator": "p. 205",
+   "claim": "The head of the household as the alphabetical directory prints them: Cleaver William, groc(^r, r. 156 Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_030_1",
-   "name": "Charles Weir",
+   "name": "William Cleaver",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 933: printed 'Weir Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 205: printed 'Cleaver William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 933)",
+     "value": "As Edwards' 1871 directory prints it (p. 205)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "47 Clark",
+     "value": "156 Lake av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank at 162 LaSalle",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 933",
-     "claim": "Weir Charles, bell boy, r. 47 Clark"
+     "locator": "p. 205",
+     "claim": "Cleaver William, groc(^r, r. 156 Lake av."
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Weir living at 47 Clark (p. 933). He was born about 1842 in New York and came to Chicago about 1863. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Cleaver living at 156 Lake av. (p. 205). He was born about 1842 in New York and came to Chicago about 1863. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_030_2",
-   "name": "Martha Weir",
+   "name": "Martha Cleaver",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in New York and came to Chicago about 1863. She keeps house for her husband Charles and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1844 in New York and came to Chicago about 1863. She keeps house for her husband William and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_030_3",
-   "name": "Mary Weir",
+   "name": "Mary Cleaver",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +281,7 @@
   },
   {
    "id": "hh_1871_court_house_030_4",
-   "name": "Benjamin Weir",
+   "name": "Benjamin Cleaver",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

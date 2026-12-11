@@ -251,5 +251,8 @@
   ],
   "research_note": "THE O'LEARY BARN, built by T-3689 for the 1871 scene: a frame barn sixteen by twenty feet and fourteen feet high at the rear of the O'Leary lot on the north alley, a hayloft over five cows, a calf and a horse, where the fire began between 8:45 and 9:30 on the evening of Sunday 8 October 1871 (Andreas vol. 2, pp. 707-715). No picture of it is known: it burned that night.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/oleary_barn_1871__barn_1871.light.glb"
+  }
 }

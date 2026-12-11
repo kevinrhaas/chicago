@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_032",
  "scene": "1871",
- "name": "The Fitzgerald household at 174 Randolph",
+ "name": "The Ford household at 227 Randolph",
  "head": "hh_1871_court_house_032_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_012_s_r04",
+   "place_or_structure_id": "context1871_core_0165_013_n_r04",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Fitzgerald at 174 Randolph (p. 319); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Ford at 227 Randolph (p. 326); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 319",
-   "claim": "The head of the household as the alphabetical directory prints them: Fitzgerald Patrick, drayman, r. 174 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 326",
+   "claim": "The head of the household as the alphabetical directory prints them: Ford Michael, cabinetmaker, r. 227 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_032_1",
-   "name": "Patrick Fitzgerald",
+   "name": "Michael Ford",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "cabinetmaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 319."
+    "note": "As Edwards' 1871 directory prints the calling, p. 326."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzgerald Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 326: printed 'Ford Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 319)",
+     "value": "As Edwards' 1871 directory prints it (p. 326)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "174 Randolph",
+     "value": "227 Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Drayman",
+     "value": "Cabinetmaker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on South Water Street, where its dray stands",
+     "value": "A smithy at 72 Harrison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 319",
-     "claim": "Fitzgerald Patrick, drayman, r. 174 Randolph"
+     "locator": "p. 326",
+     "claim": "Ford Michael, cabinetmaker, r. 227 Randolph"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Fitzgerald, drayman, living at 174 Randolph (p. 319). He was born about 1830 in County Kerry, Ireland and came to Chicago about 1852. He works as a drayman, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Ford, cabinetmaker, living at 227 Randolph (p. 326). He was born about 1830 in County Kerry, Ireland and came to Chicago about 1852. He works as a cabinetmaker, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a smithy at 72 Harrison. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_032_2",
-   "name": "Norah Fitzgerald",
+   "name": "Norah Ford",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in County Kerry, Ireland and came to Chicago about 1852. She keeps house for her husband Patrick and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a fancy goods store on State Street and along the street. The family's church is Holy Family."
+     "She was born about 1830 in County Kerry, Ireland and came to Chicago about 1852. She keeps house for her husband Michael and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a fancy goods store on State Street and along the street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_032_3",
-   "name": "Owen Fitzgerald",
+   "name": "Owen Ford",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,75 +297,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an errand boy. On a working day he goes down town to a dry goods store on Monroe Street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_court_house_032_4",
-   "name": "Rose Fitzgerald",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "16-16",
-    "low": 16,
-    "high": 16,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 16",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1855 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street."
     ]
    }
   }

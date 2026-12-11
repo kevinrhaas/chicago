@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_040",
  "scene": "1871",
- "name": "The Taylor household at 72 Randolph",
+ "name": "The Fleetwood household at 188 Wabash",
  "head": "hh_1871_state_madison_040_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_009_s_r05",
+   "place_or_structure_id": "context1871_core_0209_023_s_r02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Luke A. Taylor at 72 Randolph (p. 878); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Clarence Fleetwood at 188 Wabash (p. 321); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 878",
-   "claim": "The head of the household as the alphabetical directory prints them: Taylor Luke A., saloman, F. B. Curtis, r. 72 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 321",
+   "claim": "The head of the household as the alphabetical directory prints them: Fleetwood Clarence, clerk Gould, Briggs & Co, r. 188 Wabash. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_040_1",
-   "name": "Luke A. Taylor",
+   "name": "Clarence Fleetwood",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 34,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 321."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 878: printed 'Taylor Luke A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 321: printed 'Fleetwood Clarence', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 878)",
+     "value": "As Edwards' 1871 directory prints it (p. 321)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "72 Randolph",
+     "value": "188 Wabash",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "F. B. Curtis, 72 Randolph",
+     "value": "Gould, Briggs & Co, 52 Wabash av.",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 878",
-     "claim": "Taylor Luke A., saloman, F. B. Curtis, r. 72 Randolph"
+     "locator": "p. 321",
+     "claim": "Fleetwood Clarence, clerk Gould, Briggs & Co, r. 188 Wabash"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Luke A. Taylor living at 72 Randolph (p. 878). He was born about 1837 in Ohio and came to Chicago about 1856. On a working day he leaves home in the morning for work at F. B. Curtis, 72 Randolph (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Clarence Fleetwood, clerk, living at 188 Wabash (p. 321). He was born about 1837 in Ohio and came to Chicago about 1856. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Gould, Briggs & Co, 52 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_040_2",
-   "name": "Louisa Taylor",
+   "name": "Louisa Fleetwood",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Ohio and came to Chicago about 1856. She keeps house for her husband Luke and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1839 in Ohio and came to Chicago about 1856. She keeps house for her husband Clarence and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_040_3",
-   "name": "Lucy Taylor",
+   "name": "Lucy Fleetwood",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +292,7 @@
   },
   {
    "id": "hh_1871_state_madison_040_4",
-   "name": "Horace Taylor",
+   "name": "Horace Fleetwood",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +366,7 @@
   },
   {
    "id": "hh_1871_state_madison_040_5",
-   "name": "Charles Taylor",
+   "name": "Charles Fleetwood",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

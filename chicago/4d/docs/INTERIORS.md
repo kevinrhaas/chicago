@@ -1,0 +1,1290 @@
+# Interiors — the plan contract
+
+**Owner, 2026-12-07:** walkable, interactive, photographic interiors for every building,
+1871 first and every scene year after it, kept fast in the browser. The programme is band
+7D of the queue (T-4055 to T-4100). This page is the contract an interior is written to
+(T-4055). Read it before writing a generator, a room recipe or a renderer that draws a room.
+
+## Three tiers
+
+| tier | what a visitor gets | grade |
+|---|---|---|
+| fake rooms | a lit room seen through every window of every building, drawn by a shader from a cubemap atlas of the room kinds (T-4076, T-4077) | `reconstructed` |
+| generated interiors | every building can be entered and walked: its plan is generated from its kit, footprint and storeys by the room library and the generator, seeded by its id (T-4062 to T-4084) | `reconstructed`, or `inferred` where an 1868-9 Sanborn sheet gives use, storeys and construction (T-4085) |
+| authored interiors | the landmarks' rooms built to their engravings and descriptions (T-4086 onward), under the image gate | `attested` where pictured |
+
+A building is ONE walkable space. Rooms are cells for drawing and lighting: a visitor sees
+from one room into the next through open portals, and the street only through windows and
+open doors.
+
+## The plan
+
+One JSON document per building, `schema: "interior-plan/1"`, generated at publish (rule 4:
+mesh from data by command) and shipped in the same 500 m tile packs as the town.
+`interiors/lib/plan.mjs` is the check; `interiors/samples/commercial_3_attached.plan.json`
+is a plan laid out by hand at the `commercial_3` template size that passes it.
+
+**Frame.** The same as the context kit's (`data/context/1871/kit.json`, `coordinates`):
+metres; `x` across the width, +X; `z` from the front wall at `-depth/2` to the back wall at
+`+depth/2` (the front faces −Z); `y` up from the base of the walls. Points are `[x, z]`.
+The renderer places the plan with the building's own sidecar transform, as it places the
+building (GLB-CONTRACT.md: placement comes from the sidecar).
+
+| field | meaning |
+|---|---|
+| `building`, `kit`, `year`, `library` | the building's id, its kit template, the scene year, and the room library the plan draws on (`rooms-1871`, `rooms-1835`, …) |
+| `attached` | the building stands in an attached row: its flank bays are party wall |
+| `footprint` | `width_m`, `depth_m`, `eave_m`, as the building record gives them |
+| `levels[]` | ground first: `index`, `floor_m` (above the base), `height_m` (floor to floor). Storey heights follow the exterior's own `storey_bands` |
+| `rooms[]` | `id`, `level`, `kind` (a room-library kind), `polygon` (simple, either winding, inside the footprint; L-shapes, bays and alcoves are polygons, not boxes), `ceiling` {`form`: flat, coved, sloped, mansard, vaulted, open_joists or void; `height_m`}, `spans_levels` for a double-height room |
+| `portals[]` | `id`, `kind`, `rooms` (two ids, or one and `"outside"`), `edge` (two points along a wall of each room), `sill_m`, `head_m`, `state` (open, closed, ajar, fixed), and `exterior` {`side`, `floor`, `bay`} when it answers an opening drawn outside |
+| `rooms[].sunk_m`, `rooms[].steps` | a room whose floor lies `sunk_m` (up to 2 m) under its level's, and the steps that climb out of it {`polygon`, `risers`, `tread_m`, `width_m`}, inside the room, along the edge of each walked portal to the higher floor (T-4100) |
+| `stairs[]` | `id`, `from` and `to` {`level`, `room`}, `polygon` (the flight's outline, inside the room at its foot and the room at its head, where the well is cut), `width_m`, `risers`, `tread_m` |
+| `slots[]`, `lamps[]`, `fittings[]` | what stands in a room: `id`, `room`, `at`, and `tags`, which the anachronism gate reads |
+| `grade`, `sources` | on the plan and on every room, portal and stair: `attested`, `inferred` or `reconstructed`; anything above `reconstructed` names sources that resolve in `data/sources/` |
+| `evidence` | on a plan a source lifts: the `source`, the `reading` and `sheet` it was read from, the date the source `describes` beside the `scene` year, and what it read (T-4085) |
+
+**Portal kinds.** `doorway`, `archway`, `sliding_doors` and `open` join rooms on one level
+and can be walked through; `street_door` is walked in from outside; `window` and
+`hoist_door` are seen through; `stair_well` and `void` join levels by sight; `blind` is a
+party-wall bay.
+
+**What the check refuses** (each a sentence naming the element): rooms that overlap on a
+level or leave the footprint; a room under 1.2 m²; a room that cannot be reached from a
+street door; a portal that is not along a wall of each room it joins, or narrower than its
+kind allows; a walked portal with a sill over 0.25 m or a head under 1.9 m; a stair that
+does not climb exactly one level, whose risers fall outside 0.14-0.22 m or treads outside
+0.22-0.34 m, whose run does not fit its outline, or whose foot or head is not inside its
+rooms; a flight standing over the flight below (headroom); a room under a sunk floor, steps
+that do not climb its drop or a walked portal between two floors that no steps meet (a
+portal's sill and head are measured over the higher floor); a grade above `reconstructed`
+with no source; and, given the building's exterior, an opening drawn outside with no
+portal inside, or a portal that is not where the opening is drawn.
+
+## The outside, answered
+
+`interiors/lib/exterior.mjs` reads the same rules that draw the outside: `storeyBands` and
+`bayKind` are ports of `storey_bands` and `bay_kind` in `generators/city_context_emit.py`,
+and `tools/test_interiors_plan.mjs` holds them to the generator's answers for every kit
+template. `exteriorOpenings(template, building)` lists every bay of every storey with its
+kind and its edge, so every window seen from the street has its window inside, every shop
+front its glass and every door its doorway. Since T-4071 a window's or a shop front's edge,
+sill and head are the glass its atlas cell paints (`GLASS_PX`, below), not a nominal size.
+
+## The anachronism gate (T-4057)
+
+`interiors/anachronisms/<year>.json` lists what may not stand in a room on that scene
+date, each entry with tags, the year it first existed, a grade, a reason and its sources.
+`interiors/lib/anachronism.mjs` refuses any slot, lamp or fitting carrying a listed tag.
+1871 starts with Eastlake furniture (1872), the telephone (1876) and the incandescent
+lamp (1879); the list grows with the room library, and only with a source that dates the
+thing. Lists for 1812, 1835 and 1904 come with their room sets (T-4099, T-4100).
+
+## Liberty
+
+Generated interiors are recorded as `L-interiors-generated-4055` in LIBERTIES.md: every
+room of a generated interior is `reconstructed` unless a source lifts it.
+
+## The generator (T-4062, T-4064, T-4065)
+
+`interiors/lib/generate.mjs` plans a business block with a shop below (frame_shop and
+commercial_2 to commercial_6: 9,526 buildings in 1871) from its kit template, footprint
+and storeys, drawing its room kinds from `interiors/library/rooms-1871.json`.
+
+- **Seeded by the building's id.** The same building always gets the same plan; a plan
+  that cannot be laid out or fails the check is drawn again from `id:1`, `id:2`, ….
+- **Walls on bay lines.** Partitions stand only on the lines between the bays the outside
+  is drawn in, so no wall cuts a window.
+- **The program.** Below: a sales room behind the shop front, a back store behind it with
+  the loading doors, and (most often) a counting room partitioned off it, which makes the
+  back store an L. Above: a front room, a stair hall along one flank, rooms beside the
+  hall grouped from one to three bays (offices on the first floor, upper rooms above,
+  joined by doors or sliding doors), and a loft at the back where the hoist door opens.
+- **Stairs.** Each storey's flight stands at the other end of the hall from the flight
+  below, so none stands over another; a hall too short for that takes a dog-leg. Risers
+  are at most 0.2 m with 0.26 m treads, steepened toward 0.22 m only where the hall is
+  short.
+- **The outside answered.** Openings are read in the template's frame and scaled with the
+  building, as the town draws it; the shop door and glass fill the bay between the
+  pilasters, as `city_context_emit.py` draws the storefront.
+
+`tools/test_interiors_generate.mjs` plans every 1871 shop block, checks each plan again
+against its building's own openings, and prints the failure rate (none failed at
+2026-12-07). Drawing a plan is T-4066, walking it T-4067 and furnishing it T-4073, below.
+
+## The house generator (T-4081)
+
+`interiors/lib/house.mjs` plans every house and cottage (timber_cottage, timber_house,
+timber_hip, brick_cottage, brick_rowhouse, brick_mansard and villa_hip: 39,549 buildings
+in 1871) with the hall, parlor, sitting room, dining room, kitchen and chamber kinds of
+the same library. It is seeded and reseeded as the shop generator is.
+
+The outside draws a house's front door in the middle front bay and its back door in the
+middle back bay, so two plans fit:
+
+- **Centre hall.** A hall the width of the middle bay runs from the front door to the
+  kitchen, with the stair against one of its walls, a front and a back room on either
+  side (double parlors open to each other through sliding doors), and the kitchen across
+  the back. Upstairs, chambers on either side, one over the kitchen, and sometimes a small
+  chamber over the front of the hall. It needs rooms of 2.4 m on both sides of the hall,
+  so only the wider houses take it.
+- **Front parlour.** The front door opens straight into a parlor the width of the house,
+  as in the city's narrow cottages. Behind it a side hall along one flank holds the stair,
+  with rooms beside it (a sitting room, then a dining room next the kitchen) and the
+  kitchen across the back. A one-storey cottage either keeps a narrow side passage or has
+  none, its rooms running one behind another with their doors off one flank.
+
+A brick or stone house is lit by gas in its parlor, sitting room, dining room and hall; a
+frame house, every kitchen and every chamber by an oil lamp.
+
+A side hall entered from the street needs a front door in a flank bay, which the outside
+does not draw; that plan waits for it. Rooms under the roof are below (T-4082).
+
+A house whose storeys are drawn under 2.5 m floor to floor, or whose front door is drawn
+under 0.58 m, cannot be planned, and `tools/test_interiors_house.mjs` would name it. Until
+T-4102 the outside drew 566 brick_rowhouses and four narrow villa_hips so; it now draws
+none, and every house plans (2026-12-08). A street door may be as narrow as a narrow house
+front draws it (0.58 m; 0.59 m is the narrowest a timber_hip is drawn with).
+
+A house's principal floor stands at its stoop's or porch's landing, 0.34 to 1.36 m up (T-4102,
+below): the outside draws the front door from the landing and the walls over a stone
+foundation, and steps up to the back door.
+
+## Stables, sheds, warehouses and works (T-4084)
+
+`interiors/lib/works.mjs` plans every stable, industrial_shed, warehouse and factory
+(9,970 buildings in 1871; frame_shop, a store with rooms above, is a shop block). These
+are open floors: each storey one room the size of the building, its loading and hoist
+doors where the outside draws them. On the ground a small room stands against one flank
+between the end walls, so it takes no loading door: a harness room in a stable, a
+counting room in a shed, warehouse or works. An open stair climbs against the other
+flank, each flight at the other end from the one below. A frame stable is planned as a
+stable or a workshop, as its kit's name ("Frame stable or workshop") has it.
+
+Every kit is now planned by exactly one generator, and `tools/test_interiors_works.mjs`
+holds that.
+
+**What the contract asks of an opening.** A window or hoist door is only seen through, so
+it answers whatever the outside draws, down to the 0.28 m glass of a small dormer (T-4071). A door
+a visitor walks through must be at least 0.58 m wide with a head of at least 1.9 m.
+Where the outside draws a building's doors smaller than that, the building cannot be
+entered and is not planned. Until T-4102 that was 1,218 low stables (door heads drawn from
+1.58 m), 812 narrow industrial_sheds (loading doors drawn from 0.49 m), one warehouse and
+two factories; they are now drawn from size variants of their kits, and all 9,970 plan.
+With the houses above, all 59,045 of the town's buildings plan (2026-12-08).
+
+## The 1868-9 Sanborn sheets (T-4085)
+
+`interiors/lib/sanborn.mjs` lifts a generated 1871 interior from `reconstructed` to
+`inferred` where a registered sheet of D.A. Sanborn's 1868-9 insurance atlas
+(`sanborn_1868_9_chicago_insurance_map`) draws its building. Sheets 9, 10 and 14 are
+registered (T-4060); their footprints are read in `data/traces/sanborn_1868_9/inputs.json`
+and projected by `tools/register_sanborn_1868_9.py` into `readings.json`: 396 footprints,
+each with the storeys, construction (from the key's colours) and use the sheet prints. A
+footprint's outline is the block the sheet's solid walls close around one 1871 building's
+centre, read on the full-resolution scan; where the sheet leaves that point open (a street,
+a yard, the Court House square) there is no reading.
+
+A generated building whose centre falls inside a footprint is planned with the readings'
+index (`sanborn` on `generatePlan`, `generateHousePlan` and `generateWorksPlan`). Its plan
+is lifted only where the sheet agrees with the building the town draws: the same
+construction (brick or stone against the sheet's brick, which includes its stone fronts;
+timber against its frame), the same whole number of storeys, and a use the program draws (a
+stable for the works generator; a bakery or billiard hall for a shop block; none lettered
+for anything). The outside is not changed, so the interior must still fit it: a sheet that
+disagrees lifts nothing and is counted instead. A lifted plan names the atlas and carries
+`evidence` with the survey's date (1868-1869) beside the scene's (1871), so the reading is
+never presented as certain for 1871 and never lifts anything to `attested`. Its rooms,
+portals and stairs stay `reconstructed`, since an insurance map draws no partitions.
+
+The census (`tools/test_interiors_sanborn_lift.mjs`), 2026-12-08: 430 generated buildings
+stand inside a footprint, and 68 moved from reconstructed to inferred (commercial_3 15,
+commercial_4 29, commercial_5 22, brick_mansard 1, villa_hip 1). The rest stay
+reconstructed: 97 where the sheet shows more storeys than the town draws, 88 fewer, 79 frame
+where the town draws masonry (44 of them on sheet 14, south of Monroe), 78 with no storey figure
+legible, 12 with a half storey and 8 with a use the generators do not plan (two hotels,
+a theatre, the Tribune, an engine house, marble works and the Custom House). Whether the 1871 town's downtown exteriors should
+follow the sheets, so those interiors can follow them too, is the owner's to decide; this
+ticket changes no kit, lot or exterior.
+
+### The exteriors follow the sheets (T-4113)
+
+The owner chose on 2026-12-08 to match the sheets. `generators/city_1871_emit.py`
+(`lay_sanborn`) now matches every generated 1871 building to the readings the same way
+`sanbornIndex` does, and where a legible reading disagrees on storeys or construction it
+redraws the building with a kit form of the same program (shop, works or house) that has the
+sheet's storeys and its brick or frame, scaling the eave by the form's. Kit variants chosen
+by `when: {"sheet_storeys": n}` (`data/context/1871/kit-recipe.json`) add the forms the kit
+lacked: one-storey shops and stores, a three-storey frame shop, a four-storey town house, a
+three-storey mansard, and a half storey drawn as a gable with a window in it
+(`half_storey`, the cottage precedent) over one to four storeys. Every building that carries
+a reading gets `sanborn` (the reading id) and `sheet_storeys`; `context/1871.json` records the
+census under `sanborn_1868_9`, graded `inferred` and naming the atlas and the survey's date.
+`tools/build_1871_street_walls.py` keeps those buildings' kit and eave when it restyles a row.
+`sanbornAgreement` counts a half storey as drawn where the form has one.
+
+The census, 2026-12-09: of the 362 buildings the sheets disagreed with, 276 are redrawn (274
+for storeys, 2 for construction alone). 78 are left as drawn because no storey figure is
+legible on the sheet, and 8 already had the sheet's storeys and construction and differ only
+in use. 315 interiors are now `inferred`; the rest stay `reconstructed` with the 78
+illegible readings and 37 whose lettered use the generators do not plan (hotels, engine
+houses, the Custom House, a theatre, a hall, the Tribune, a school, and frame stables and
+workshops on shop lots). The shop generator now plans a one-storey shop and a garret under a
+pitched roof for these forms. The fronts `street_walls.json` adds to fill a row are not
+generated buildings and are not checked against the sheets.
+
+## Rooms under the roof (T-4082)
+
+`interiors/lib/roof.mjs` floors the roof of a house where the roof the outside draws can
+hold a room: garrets under a gable or hip, attic chambers under a mansard. The roof is read
+from the generator itself (`roofHeight()` and `dormers()` in `interiors/lib/exterior.mjs`
+port `roof()` and the mansard dormers of `generators/city_context_emit.py`), and
+`tools/test_interiors_plan.mjs` builds every kit template's mesh and checks the port to
+1 cm, so a garret's slope is the slope seen from the street.
+
+The level under the roof stands on the top storey's ceiling, at the eave, and its height
+is the clear under the ridge (the ridge's outer height less 0.15 m of rafters and boards).
+The contract marks it with `roof` (gable, hip or mansard): it must be the top level, at
+least 2.25 m under the ridge, and a room's ceiling may rise to 0.15 m under the level's
+height rather than the 0.3 m of a floor slab.
+
+- **Rooms.** They fill the part of the floor with at least 1 m of headroom (the knee
+  wall); a long roof is split on a side-bay line into two rooms, each at least 2.4 m long.
+  A room's ceiling is its highest clear. A mansard's front attic chamber reaches out into
+  its two dormers, whose windows the outside draws and the plan answers.
+- **The flight up.** It stands where the roof gives 2 m of clear over the whole of it, 0.75
+  or 0.8 m wide, along the ridge or across it, in any top-storey room but the parlor; in a
+  hall it leaves a 0.9 m passage beside it. A door its foot would block slides along its
+  wall, or is walled up where every room stays reachable without it.
+- **No room.** A flat roof has none. Nor has a roof drawn too low to stand in (`roofTooLow()`):
+  under 2.25 m at the ridge, without a floor 0.5 m wide and 1.2 m² in all under 2.1 m of
+  clear (T-4102: the contract's least ceiling and least room, so a ridge just over 2.1 m
+  does not make a room), or without a strip 0.75 m wide under 2 m of clear for the flight.
+  The plan says why in `under_roof`, and it has no level under the roof and no flight up. A
+  wall across the roof stands only where both rooms keep such a floor. Where no room below
+  holds the flight on any draw, the last draw leaves the roof unfloored and says so;
+  `tools/test_interiors_house.mjs` allows that for under 1 % of a kit's roofs.
+
+Of the 39,549 houses (all of which plan, 2026-12-08), 25,979 have rooms under the roof:
+every timber_house, brick_mansard and villa_hip but one timber_house, every frame cottage
+drawn at one and a half storeys (below), and about a third of the other timber_cottages,
+timber_hips and brick_cottages. Four keep their roof unfloored for want of a room below to
+hold the flight (two timber_hips, one timber_cottage, one timber_house). The other 12,798
+(5,339 one-storey timber_cottages, 7,072 timber_hips and 387 brick_cottages) are drawn with
+roofs too low to stand in, and have no room or stair there. The flat-roofed brick_rowhouse
+has none.
+
+**Nothing too low to stand in (T-4102).** The owner, 2026-12-08: "nothing too low to stand in
+should be possible all buildings should be able to be walked into". `tools/test_interiors_house.mjs`
+(`tooLowToStand`) holds every planned house to the contract's least heights, read from the
+roof as drawn where a room is under it: every storey 2.1 m clear, every room a 2.1 m ceiling
+and, under the roof, a floor 0.5 m wide and 1.2 m² under 2.1 m of clear; every walked
+doorway a 1.9 m head, with that much roof over both jambs; every flight 2.0 m of roof over
+the whole of its outline, where it lands.
+
+## Drawn to be entered (T-4102)
+
+The outside (`generators/city_context_emit.py`, `data/context/1871/kit-recipe.json`) now
+draws every building so its plan can be walked:
+
+- **Size variants.** A kit may carry `variants`: a full template used for the buildings
+  under a bound (`eave_below_m` or `width_below_m`), or on a share of the kit's buildings
+  chosen by id (`share_by_id`, the cottages of one and a half storeys below), the first that fits. The renderer,
+  the street furniture laying and the planners pick it by the same rule (`formOf()` in
+  `interiors/lib/exterior.mjs`). Low stables (eave under 3.6 m) are drawn from a 3.1 m
+  stable; brick_rowhouses under 10 m from a two-storey house over a raised basement;
+  narrow villa_hips (under 8 m) with three bays; narrow industrial_sheds (under 9 m) with
+  two bays, and narrow warehouses and factories (under 12 m) with two and three. Each
+  keeps its footprint, its height and its roof as drawn before.
+- **The landing.** A house's storeys run from its stoop's or porch's landing to the eave,
+  over a stone foundation band, so the front door opens off the landing and the principal
+  floor follows it. A back landing with steps is drawn at the back door. The timber_hip's
+  landing is now 0.34 m, as its stoop was drawn.
+- **Door heads.** A ground-storey door or loading door in a short storey is shown from
+  lower in its cell, so its leaf is never drawn under the head the plan answers (2.45 m
+  for a door, 2.6 m for a loading door, or less where the storey is lower), and never
+  under 1.9 m. The cell's fanlight is a little shorter for every door.
+
+`tools/test_interiors_plan.mjs` builds each variant's mesh and checks the door heads, the
+landing and the variant rule against the port.
+
+**Cottages of one and a half storeys.** The Commission on Chicago Landmarks says the city's
+worker's cottages "could be either one or one-and-a-half stories", the half-storey lit by a
+window in the front gable (Claremont Cottage District report, pp. 17-18; Martin Schnitzius
+Cottage report, p. 9). The owner, 2026-12-08: "Yes cottages at one and a half are ok". No
+source in the repo gives the share, so the two are drawn equally often: the timber_cottage
+kit's `half` variant (`data/context/1871/kit-recipe.json`, `when: {share_by_id: 0.5}`) takes
+the cottages whose id falls in the lower half (`idShare()` in `interiors/lib/exterior.mjs`:
+FNV-1a over `share:` and the id, over 2^32; city-context.js, the street furniture and
+`tools/kit_street_view.py` compute the same). It keeps the walls and draws a 45-degree gable
+(rise 3.9 m at the template's size, 2.6 m before) with a window in the front gable
+(`gableWindows()`), which the garret answers. 7,776 of the 15,904 frame cottages are drawn
+so, and every one has a garret; a cottage that must floor its half storey lays its middle
+rooms two bays long after half its draws, so the flight up fits. The timber_hip is a
+two-storey house whose Italianate roof is low-pitched, and the brick cottage is not a frame
+cottage, so neither changed: where their roofs are too low, they have no room under them.
+
+## The 1835 town and the 1812 fort and settlement (T-4099)
+
+The earlier towns are not built from a kit. Six archetype generators (`frame_dwelling`,
+`frame_storefront`, `frame_tavern`, `log_dwelling`, `outbuilding`, `fort_structure`) draw
+each building from its own record, so the outside is read from them, not ported:
+`tools/interiors_exteriors.py` runs each generator's build without Blender, records every
+door, window, show window and hay door it lays through the openings kit, every gable it
+lays, and the storeys its params state, and writes them in the plan frame to
+`interiors/exteriors/<year>.json` (`--check` says whether the file is current;
+`tools/test_interiors_early.mjs` runs it). A camp, palisade, bridge, pier or haystack is
+named there as no building.
+
+`interiors/lib/early.mjs` plans from that record with the year's room library
+(`interiors/library/rooms-1835.json`, `rooms-1812.json`: candle, whale-oil lamp and
+hearth in 1835; candle and firelight in 1812) and the year's anachronism list (gas, not
+before 1850; kerosene, not before 1854; with 1871's later items). Which rooms a building
+holds comes from its archetype and the record's `function`: a single-pen cabin's one room,
+a hall and parlor, a deep house's front room and kitchen, a centre passage, a store with
+its goods or work room behind and rooms or goods above, a tavern's bar room, dining room
+and kitchen off a passage with chambers above, a fort's row of barrack rooms, officers'
+quarters, guard room, store and blockhouse floors. A partition stands only where it meets
+an outer wall clear of the openings drawn there; a layout that cannot is traded for the
+next simpler one. Every plan is reconstructed, with no sources.
+
+- **Nothing too low to stand in** (the owner, 2026-12-08: "nothing too low to stand in
+  should be possible all buildings should be able to be walked into"). Every room and
+  landing stands at 2.1 m clear or more, every storey is 2.5 m floor to floor, every walked
+  door is 1.9 m to its head. The archetype generators draw the outside to that: the
+  outbuilding man door is 1.90 m clear (was 1.88), the magazine door 1.90 m (was 1.83),
+  a log door stated lower is drawn at 1.88 m clear over its sill with log above it, no
+  outbuilding eave stands under 2.25 m, a half storey's floor stands 2.5 m up (its knee
+  wall is what the eave leaves, so the outline does not move), and a building of two or
+  three storeys whose eave cannot carry them at 2.5 m each has its eave raised to. These
+  floors live in the `*_params.py` modules, under the record's stated values.
+  `tools/test_interiors_early.mjs` fails if any planned room, landing or doorway of 1835 or
+  1812 stands lower, or if any door of the two scenes is drawn under 1.9 m.
+- **Under the roof.** A gable that clears 2.25 m over the top storey gets a garret, as in
+  1871 (T-4082), when a flight fits under 2 m of it; its rooms stand only where the roof
+  clears 2.1 m, at least 1.2 m across the ridge (not to a 1 m knee wall as in 1871);
+  otherwise the roof stays unfloored.
+- **Open to the roof.** A one-storey log house or outbuilding drawn too low to floor a loft
+  over (walls under 2.5 m, or a light or hay door in a gable too low to floor), or whose
+  loft holds no flight, is one level under its gable: its rooms ceiled by the rafters,
+  its gable openings seen from the room below. A shed's single slope or a pyramid's cap
+  is the same, its rooms ceiled at the eave's clear. A frame house with a half storey is
+  not opened this way. A raised entrance (the Tremont's 0.6 m platforms) sets the ground
+  floor at its threshold.
+- **Named, not planned.** The flagstaffs, the parades and the Lake House frame (no walls
+  yet). Every other building of the two scenes is planned (T-4108, below).
+
+Of 750 buildings read in 1835 (2026-12-08), 747 plan: every outbuilding, storefront, frame
+house, log house and tavern, and 12 of 15 fort structures; 307 have a garret, two a top
+storey open to its gable, and 232 are open to the roof. Of 35 in 1812, 33 plan: every
+outbuilding and log house and the fort's eight buildings, among them the barracks, the
+officers' and commanding officer's quarters, both blockhouses and the magazine, and the
+Kinzie house.
+
+## Buildings of several parts (T-4108)
+
+A building drawn as a main body with wings (a tavern's rear ell or cross wing, a log
+house's frame addition or lean-to, the Green Tree's annex of shoulder, connector and turned
+boarding range) or as an L of rooms (the Cobweb Castle's five log rooms, the Wolf Point's
+elbow) is not one rectangle. `tools/interiors_exteriors.py` reads such a building part by
+part into `parts`, from the same params the archetype draws it from: each part the
+rectangle its own walls stand on (`polygon`, corners front-left, front-right, back-right,
+back-left in the building's frame), with its own storeys and roof (in its own frame), and
+every opening tagged with the part whose wall it is drawn on, numbered along that part's
+sides. Only a building that cannot be read as one rectangle is read so (17 in 1835, Lee's
+Place in 1812), so no building read as one rectangle moves. The Western Hotel, whose record
+is an L but whose archetype draws the L's bounding box, is read as that box. The Green
+Tree's connector stops where its turned boarding range begins.
+
+The contract (`interiors/lib/parts.mjs`, which `validatePlan` hands any plan with `parts`):
+
+- `plan.parts[i]` is `{ id, kind, polygon, levels, footprint, scheme, layouts,
+  open_to_roof, seed }`; `parts[0]` is the main body and `plan.levels` are its levels.
+- `room.part` names the part a room stands in, and `room.level` indexes that part's
+  levels; a flight carries its part; `portal.exterior` is `{ part, side, floor, bay }`.
+- A **join** is a doorway between rooms of two parts, in the wall they share, their floors
+  level within 0.02 m. A window drawn in a shared wall joins the rooms either side of it
+  where both stand at one floor.
+- Each part is checked as a plan of one rectangle in its own frame (where a join is its
+  door to the rest of the building), and the whole across its parts: no two parts overlap,
+  every join stands in both rooms' walls, and every room is reached from the street.
+
+`interiors/lib/compound.mjs` plans each part with the planner above, in its own frame, as a
+building of one rectangle whose joins are doors at its ground: a door in each wall two parts
+share, nearest the wall's middle and clear of the openings drawn in it, under a head the
+roofs either side clear. A part is entered by its own door, or by the first join where it
+has none, so its rooms make one tree reached from the street. A wing keeps its own use:
+a rear ell's or an ell's kitchen, a carriage ell's or a lean-to's shed, a cross wing's
+dining room with a chamber over it, the Green Tree's kitchen, entry and boarding chamber,
+the Cobweb Castle's side chambers and two store closets (1.5 by 1.0 m, the library's
+`store_closet`); a frame addition is a hall, or a tavern's dining room.
+
+Three more answers close the two scenes:
+
+- **The top storey open to its gable.** Where no plan above answers a building of two
+  storeys or more (the Sauganash's gable light over its upper storey; Peck's store, whose
+  gable strip clears 2.1 m only 1.19 m across), its top storey is open to the gable over
+  it, ceiled by the rafters, and the gable's light opens from it (`top_open_to_roof`). It is
+  tried only after every other plan fails, so no building planned before moves.
+- **The root houses.** A cellar banked over with earth, entered by a plank door in its end:
+  the end is drawn as a stood-up face holding a door 1.90 m clear, the bank 2.5 m over a
+  room inside its slopes (`fort_structure_params.walked_entrance`; the 1.9 m bank and the
+  door's height are reconstructions; Kinzie names the root houses and no more). The room
+  is a root cellar.
+- **The 1832 lighthouse.** Drawn with a keeper's door at its foot, 0.62 m by 1.92 m clear,
+  in the facet nearest the record's front, and planned as the room inside its stone wall
+  (0.45 m thick, reconstructed), open to the stair that climbs to the lantern.
+
+The generators draw the parts to the same rule: the Cobweb Castle's 2.0 m wing walls are
+drawn at 2.075 m, standing height inside their wall line under their own gables, and
+Lee's lean-to door is 1.90 m to its head (was 1.80). A building of one rectangle is
+planned byte for byte as before: `tools/test_interiors_early.mjs` holds the digests of the
+725 plans of 1835 and the 32 of 1812 from before T-4108, and of the 1871 shops, works and
+every eighth house.
+## Drawing a plan (T-4066)
+
+`interiors/lib/assemble.mjs` builds a plan into the arrays of **one BatchedMesh per material
+class**, and `interiors/lib/batched.mjs` turns them into three.js objects (three is handed in,
+so neither module needs the import map). It is a job kernel in the street renderer's sense
+(`renderers/web/js/jobs/`): plain data in, typed arrays out, no bare imports. It runs on a
+module worker (`assemble-worker.mjs`, the job pool's `{ id, kind, payload }` protocol, its
+arrays sent home by transfer), and `assemble-job.mjs` falls back to the main thread with no
+Worker, with `?jobs=0`, or when the worker fails, re-running a dropped job there from its own
+copy of the plan. The same plan gives the same bytes on either path.
+
+- **What is drawn.** Each room's floor, with the well of a flight arriving in it cut out; its
+  ceiling, open over a flight leaving it; and a wall face along every edge of its outline,
+  looking into the room, with every door, window, archway and open bay cut through from sill
+  to head. A partition is two faces back to back, one per room; an outer wall is its inside
+  face only. A window is glazed; each flight has risers, treads, strings and a soffit; the
+  slab's edge lines each well from the ceiling below to the floor above.
+- **Rooms under the roof.** A garret's ceiling is the roof the outside draws less its 0.15 m
+  of rafters (`roofHeight`), capped at the room's ceiling height, cut exactly into its planes;
+  a mansard's dormers have their own flat ceilings, with the step where they meet the roof.
+- **Materials.** A room's finishes in the room library pick the class: `pine_boards`,
+  `lime_plaster`, `wallpaper_ground`, `grained_wood` (stairs, and a counting room's wainscot to
+  0.9 m), `brick`, `glass` (`cast_iron` waits for shop-front columns). These are T-4063's
+  library ids; the colours and textures are T-4063's. `textile` (a window's blind and
+  curtains, T-4071) is drawn as the library's linen (T-4115, below).
+- **Draw calls.** One per class present, so four to six a building. Each class's geometry
+  is one part per level, an entry of its multi-draw, which `showLevels` hides whole; a GL
+  without multi-draw issues one draw per entry, so entries are held to the budget too.
+- **A flight's direction.** The contract does not say which end of a flight is its foot, so
+  the assembler climbs toward the end with more floor beyond it in the room above. Since
+  T-4067, where only one way up can be walked (free floor, clear of every other flight,
+  0.3 m beyond or beside both its foot and its head), that way is drawn; the contract still
+  names no foot (see "Walking a plan").
+
+**The budget.** T-4056 priced it (see "The ceilings" below; `tools/memory_ceilings.json`
+`interiors`): at most 60 draw calls inside and 25 MiB for one building, the phone's tier.
+`tools/test_interiors_assemble.mjs` assembles the slice building (T-4075 names no building;
+`context1871_core_0108_006_n_r03`, a three-storey attached commercial_3 on the north side of
+Lake Street between State and Dearborn, stands for it), every other shop block fronting Lake
+Street, and 24 buildings of every 1871 kit, and holds each to that budget, to its openings
+cut, its wells open and its floors' area, and the worker to the main thread's bytes.
+At 2026-12-08 the slice building is 6 draw calls (15 entries), 764 triangles and 59 KiB,
+about 10 ms to assemble (with its windows drawn from inside, T-4071: 7 draw calls, 18
+entries, 2,123 triangles and 152 KiB); the largest of any kit, a six-storey commercial_6, is 6 draw calls
+(30 entries) and 206 KiB. Geometry is a small part of a building's 25 MiB: textures (T-4063)
+and furniture (T-4073) will spend the rest. A tall building's entries grow with its levels, so
+a hotel's floors (T-4089) will want portal culling (T-4069) to draw only the levels in view.
+## Walking a plan (T-4067)
+
+`interiors/lib/walk.mjs` bakes a plan into the walk grid the Places bake writes for a scanned
+interior (`placesRecord` gives a layer in places.js `walkGrid`'s own record), one grid a
+level (and a part), all in one frame, at 0.05 m cells. A cell is walkable where a visitor's
+centre stands 0.2 m clear of every wall, the near plane's reach at 390 x 780 and 1280 x 800
+being 0.16 m, and at least 1.82 m under the ceiling or the roof (the owner, 2026-12-08:
+"nothing too low to stand in should be possible all buildings should be able to be walked
+into"). Walls are every room edge but a walked portal; a drop of more than 0.45 m between
+two cells is a balustrade, held off the same way. Each flight is laid tread by tread as
+`assemble.mjs` draws it, in the room at its foot and in the room its well is cut in, and every
+street door gets a 0.6 m landing outside at its room's floor.
+
+`interiorWalk(bake, frame)` is the walker's provider (`walker.js setSubsurface`, the tunnels'
+pattern): `floorAt` answers the floor of the level the visitor is on, so a floor overhead is
+never stepped onto, and `clamp` keeps every move, however long the frame, on walkable cells and
+across no wall. `contextFrame` places a plan as `city-context.js` places its building. Wiring it
+into the page at the door is T-4068's (below).
+
+The slice building's grid is 172 x 632 cells over three levels, about 90 ms to bake and 50 ms
+to walk through from its doors. `tools/test_interiors_walk.mjs` walks the real walker in from
+the street through all 12 rooms, up and down both flights and out of both doors at 390 x 780
+and 1280 x 800, failing if the eye's path or the near plane passes through any wall, glass,
+well, flight, floor or ceiling of the assembled interior; batters it at random sprints in
+frames up to 0.1 s; and reads every layer back through `walkGrid`.
+
+**Not yet walkable throughout.** Of 102 plans sampled across every 1871 kit (6 a kit), 3 have
+rooms or flights a visitor cannot reach; of 408 (24 a kit), 28. The test holds the sample's
+count and must only fall. Each is the planners', not the walk's:
+
+- **Dog-leg halls** (`generate.mjs`, commercial_3 to commercial_6, and some brick rowhouses):
+  every flight stands at one end of the hall in two lanes 0.15 m apart, so an upper flight's
+  foot or head ends on a 0.15 m strip beside the next flight's well.
+- **A door onto a well.** A room's door opens over the high end of a flight's well, leaving
+  0.15-0.2 m of floor beside it (brick rowhouses, mansards).
+- **A garret's well across its standing strip** (`roof.mjs`, timber and brick cottages and
+  houses): the well is cut where the ridge gives standing height, cutting off the rest.
+
+Putting the foot in the contract (a `from` end on each flight) would let the planners state
+the way up rather than the assembler guess it.
+
+## Furnishing a plan (T-4073)
+
+`interiors/lib/furnish.mjs` fills a generated plan's `slots[]` from the room library's
+`furnishing` groups and the period kit, `interiors/furniture/period-kit.json`. The kit extends
+the Places catalog (`places/furniture/catalog.json`): each of its 147 pieces carries the
+catalog's fields (`id`, `name`, `category`, `footprint`, `height`, `model` and so on) and an
+anchor (against a wall, in a corner, in the middle, around a table, hung, at the door). Every
+library group, 155 of them across 1812 to 1904, names its pieces in the kit, with overrides by
+room kind (an office's two office chairs, a school room's benches) and by year (an 1835 stove).
+
+`furnishPlan(plan, { library, kit, template })` answers the furnished plan, its bake and a
+report. Each slot adds to the plan's `id`, `room`, `at`, `tags`: `group`, `piece`, `anchor`,
+`floor_m`, `facing_deg` (degrees counterclockwise from +X in the x-z plane, the way the
+piece's front faces), `footprint` [width, depth], `height_m`, `mount_m` for a hung piece,
+`blocks`, `grade`, `basis` and `sources`.
+
+**Graded and sourced.** Every piece is graded `reconstructed`: the kit's rules are read from
+period guides, not from an inventory of the room. Its `basis` names the guides it follows,
+and the slot cites them only inside the years they speak for; outside them the basis is
+`reconstructed` with no source. The bases are the household guides (Beecher and Stowe 1869,
+Vaux 1857), the pattern books (Woodward 1869, Cummings and Miller 1865, Bicknell 1872), the
+Clarke House booklet's hall, staircase and double parlour, the 1833 ordinance on wooden
+buildings' stoves, and Chappell's school, whose pupils brought their own chairs. The guides
+are cited as records: no page of them could be read here, so a piece they cover is still
+`reconstructed`, and reading their plates is the way to raise it.
+
+**Clear routes.** No piece stands in a doorway's 1.0 m, a hoist's 1.5 m, a flight's foot or
+head (1.0 m) or beside it (0.3 m), or a sunk step's 0.6 m; nothing stands in front of a
+window it would blind but a low piece (a stall, a manger). A wall piece runs only along wall,
+never across an opening. A blocking piece is held off 0.2 m as a wall is, and the plan is
+walked again: every room and flight reached before furnishing must still be reached, and no
+cell walked before may be cut off. Where one is, the room's pieces come out last first until
+it walks. `holdFurniture(bake, plan)` gives the walker a bake with the furniture held off.
+
+**Lamps.** The generators give a room's lamps one point; furnishing spreads them. Hung lamps
+go on a grid over the room (one over a middle table), brackets and lanterns along the walls,
+a hearth fire to its hearth, stove or forge, and standing lamps along a table or counter.
+Each lamp keeps its id, kind and tags. The slice's sales room's six gas pendants, once at one
+point, hang 4.1 m apart.
+
+**Every room furnished.** A room whose groups find no place gets the kit's fallback, a peg
+rail. Of the 1904 sample (115 plans, 2,180 rooms) 256 rooms take it: back stairs, cellar
+passages and attic halls, which the library gives no furniture, and one stair hall.
+
+The slice building furnishes in about 0.3 s: 12 rooms, 48 pieces and 22 lamps.
+`tools/test_interiors_furnish.mjs` holds the kit to the Places catalog, the library and the
+anachronism lists, and furnishes the slice, 3 plans of every 1871 kit, every 12th 1835
+building, every 1812 building and every 13th 1904 house and outbuilding: no room unfurnished,
+every piece graded with its sources resolving inside their years, nothing outside its room,
+on a flight, in a door or on another piece, no two lamps at one point, and every route walked
+as before, checked with a bake of its own.
+
+**Open.** The 1833 ordinance has wooden buildings heated by stoves, while the 1835 library
+names fireplaces for some rooms; the kit keeps the library's rooms and gives 1835 stove groups
+the ordinance as their basis.
+
+## Dressing a room (T-4074)
+
+The ticket: "Full dressing, not a few pieces against the walls: textiles, things on the walls,
+lamps, small objects, wear and decals, by room kind." Its acceptance: no bare room in the slice
+at the critic anchors; every object carries a grade and passes the anachronism gate.
+
+`interiors/lib/dress.mjs` lays a furnished plan's dressing into its `fittings[]`, the
+contract's place for what a room holds beyond its furniture: the anachronism gate reads their
+tags, and the portal culling (`heldIn`, T-4069) keeps them with their room. They come from the
+dressing kit, `interiors/furniture/dressing-kit.json`: 65 pieces in four layers.
+
+- **Textiles**: a carpet square or rag rug under the room's table, a rug before the hearth or
+  the bed, a mat inside the street door, a runner or painted floorcloth down a hall, a cover on
+  the table, a coverlet or blanket on the bed, curtains or a shade at each window, a towel on
+  the washstand, sacking over the goods, bolts of cloth on a shop's shelves, a coat on a peg.
+- **On the walls**: prints, a looking glass over the washstand, bureau or sideboard, a sampler,
+  an almanac, printed notices, a map, a clock, a school's maps and scripture texts.
+- **Small objects**: books, crockery, a pitcher and basin, a ledger, goods on the shelves, scale
+  weights, tools on the bench, a kettle on the stove, a globe and hymn books, a potted plant;
+  and on the floor beside a piece a spittoon, a coal scuttle or a firewood basket, a broom.
+- **Wear and decals**: boards worn from the door, a scuffed threshold at each door, soot on the
+  wall over a stove or fireplace, water before the washstand or sink, grease before the range,
+  the floor worn where a clerk stands at a desk or counter, straw litter in a stable.
+
+Lamps are the generators', spread by furnishing (T-4073); dressing adds no light, only an unlit
+candlestick on a table where the year allows one.
+
+`dressPlan(plan, { kit, library, bake })` answers the plan with its fittings and a report. A
+room's kind names one of 23 families (`kinds`, read through `by_year`: an 1871 business block's
+stair hall and upper rooms are an office hall and a workroom, not a house's). An entry applies
+inside its own years and its piece's (a coal scuttle from 1840, a firewood basket to 1870, a
+potted plant in 1904), and on the floors it allows: no rug on earth, brick or tile, no carpet
+square where the library already lays carpet or rugs. A room left without a layer takes that
+layer's fallback (a coat on a peg, an almanac, a broom, a worn patch), so no room is bare.
+
+Each fitting: `id`, `room`, `layer`, `piece`, `place`, `at` [x, z], `floor_m`, `base_m` (above
+the room's floor: 0 on it, a table's top, a shelf's height, a wall piece's foot), `facing_deg`
+(as a slot's), `footprint`, `height_m`, `on` (the slot or window it goes with), `blocks`,
+`tags`, `grade`, `basis`, `sources`, and `material` or `wants`.
+
+**Graded and sourced.** Every piece is graded `reconstructed` and cites its basis only inside
+the years it speaks for, as the furniture does. The bases, each a record in `data/sources/`:
+the Tremont House letter (`chicagology_prefire021`, the Tribune of 2 February 1874 as
+transcribed) for the 1830s chamber's rug before the bed and no whole carpet ("none of the rooms
+were entirely carpeted, little pieces in front of the bed being considered sufficient");
+Eliza Chappell's school (`drloih_chappell`) for the 1830s school room's maps, scripture texts,
+globe and hymn books; the Chicago Democrat of 26 November 1833 for a store's dry goods,
+crockery and hardware; Artistic Houses (1884) on Marshall Field's conservatory for the 1904
+houses' plants; and the household guides (Beecher and Stowe 1869, Vaux 1857) for an 1857-1872
+dwelling room's carpet, covers, curtains and pictures. The guides are cited as their catalogue
+records only: no page of either could be read here (their scans did not come through the
+proxy), so what they cover is still `reconstructed`, and reading their pages is the way to
+raise it. Everything else cites nothing. The Relief and Aid Society's report is not used: it
+describes what was given after the fire, not rooms before it.
+
+**Materials.** Every piece names a live material of the library (`material`), and the further
+ones it is made of (`also`): `grained_wood` frames, `cast_iron` scuttles and kettles,
+`pine_boards` wear, `lime_plaster` soot. Until T-4115 the library held no textile, and the rest
+named what they wanted (`wants`, listed in `materials_wanted`). T-4115 added each of them, textiles
+first: wool, cotton rag and muslin, linen, coir and rush, painted canvas, sacking, printed paper,
+brass, earthenware, porcelain, leather, tinplate, willow, straw, slate, foliage, a mirror's glass
+and bottle glass. A mirror's silvered plate is its own material, not the window glass.
+
+**Clear routes.** A flat piece lies on its own room's floor, off every flight and on no other
+flat piece; wear lies under no standing furniture. A wall piece hangs clear of every window and
+door and of the furniture against that wall, with its own room's floor before it. A small thing
+standing on the floor keeps the furniture's clear (1.0 m inside a door, a flight's foot, head
+and sides, a sunk room's steps), and the plan is walked again with the furniture and it held
+off as walls are: every room and flight the furnished plan reached is reached still and no
+floor it walked is cut off, or it is taken out again, the last first. `holdDressing(bake, plan)`
+gives the walker that bake.
+
+The slice building dresses in about 0.2 s: 12 rooms, 157 fittings (38 textiles, 35 on the
+walls, 44 small objects, 40 wear), every room in all four layers, the rooms the six critic
+anchors see among them. `tools/test_interiors_dress.mjs` holds the kit to the room libraries,
+the materials library, the furniture kit and the anachronism lists, and dresses the slice, 2
+plans of every 1871 kit, every 12th 1835 building, every 1812 building and every 13th 1904
+house and outbuilding (143 plans, 838 rooms, about 10,000 fittings): no bare room, every fitting
+graded and past the gate with its sources inside their years, nothing outside its room or across
+an opening, nothing standing in a door, on a flight or on another piece, every route walked as
+before; 830 rooms carry all four layers and all of them three or more.
+
+**Open.** Nothing is drawn yet: the fittings are data for the assembler, as the furniture's
+slots are, until models and the wanted materials come.
+
+## Models for the furniture and dressing (T-4116)
+
+Every piece kind the period kit (T-4073) and the dressing kit (T-4074) place is drawn from the
+model kit, `interiors/furniture/models.json`: 197 models for 212 kinds, made in the repo by
+`interiors/lib/models.mjs`, a job kernel of 31 parameterised low-poly families (a carcase, a
+table, a chair of ten styles, a stove of seven, a turned vessel, a flat cloth, a framed sheet,
+a stack...), in the street dress's manner (geometry in code to the kits' measures, no binary
+asset). 19,335 triangles in all, none over 1,000; 1.77 MiB a copy.
+
+- **Dated.** A kind names a model for each span of years (`kinds`), and every year the room
+  libraries place it in is taken: a chair is slat-backed with a rush seat to 1825, a painted
+  Windsor to 1858, a Thonet No. 14 bentwood from 1859, pressed-back oak from 1891; a bedstead is
+  high-posted, then a walnut headboard bed, then oak panel; stoves by kind (box, parlour, cook,
+  range, laundry, furnace).
+- **Materials by name.** Each part names a class of `interiors/materials/library.json`, tinted;
+  what the library lacks (cloth, paper, brass, earthenware, leather...) is `wants`, drawn in the
+  stand-in class (`textile`, a flat colour) tinted to `materials_wanted`'s colour until it does.
+  A dressing piece's model is of the material the dressing kit names. A kind may re-tint a part,
+  never move it to another class.
+- **Checked against a reference.** Every model names one of `references`: the repo's own source
+  records where they serve (Woodward 1869 for the store fittings, Beecher and Stowe 1869 for the
+  stoves, Carbutt's Lake Street stereograph for barrels and cases, the Clarke House, Wau-Bun,
+  Artistic Houses...) and public-domain works cited by title and date (Sheraton's Drawing-Book,
+  Hall 1840, Downing 1850, Thonet's chair No. 14, Sears No. 112 of 1902, Tousard 1809...). None was
+  opened here (`opened: false`): the models take the type's form and the kits' sizes, graded
+  reconstructed.
+
+**Drawn instanced.** `door.mjs prepareEntry` takes the kits (`kits`, optional): the rooms are
+furnished and dressed in the job, `furniture` is what they draw (`instancesOf`: a matrix, room
+and tint a piece; a draw a model and class) and the walk holds the visitor off what stands on
+the floor (`holdDressing`). The page (`interiors/lib/furniture-draw.mjs`) builds each model once
+into shared geometry (every role's colour in its vertex colours; a building's release leaves it)
+and draws each (model, class) a building holds as one `THREE.InstancedMesh`, a draw on any GL.
+Each view packs the instances of the rooms in view to the front; past the draws the rooms leave
+under T-4056's phone ceiling (`DRAWS_INSIDE`, 60), `drawsInView` leaves out the draws that look
+smallest from the eye. On the slice every critic anchor keeps every draw (at most 59 with the
+rooms); from 954 of 24,903 stands on its walk, mostly the stair hall seeing eleven rooms, up to
+17 far draws of small goods go; the triangles stay under 8,600. The kit with the materials'
+textures at their RGBA8 worst is 17.5 of the phone's 40 MiB. `tools/test_interiors_models.mjs`
+holds all of it.
+
+T-4126 moved two critic anchors off the work tables T-4073 sets, to the nearest clear floor of
+the walk in the same room with the same view: `upper_through_sliding_doors` from [0.93, 3.0] to
+[1.63, 3.0] (still through the sliding doors into f2_room1) and `upper_front` from [0, -12.3] to
+[0.06, -11.7] (still the three front windows). Left for later: the models are not yet compared
+with an opened plate, photograph or museum piece.
+
+## The door transition (T-4068)
+
+The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
+pattern); the visitor walks through while exposure and grade ease from street to room over
+about a second. No fade, no loading screen." On the 1871 town behind `?interiors=1` until the
+interiors are signed off (T-4075); without it nothing loads and the page is what it was.
+
+- **Prefetch.** `renderers/web/js/interior-entry.js` reads the context town round the visitor
+  four times a second; the nearest building with a planner whose front door is within 40 m is
+  prepared on a worker (`interiors/lib/entry-job.mjs`, `entry-worker.mjs`, falling back to the
+  main thread as `assemble-job.mjs` does): its plan, walk, mesh and stoop in one job
+  (`door.mjs prepareEntry`). At most two are held; one the visitor is not in is let go past 60 m.
+  No job starts and nothing is built while the visitor is at a prepared door, on its stoop or
+  inside, so the crossing's frames carry only the walk.
+- **The stoop.** `door.mjs stoopOf` ports `entrance()` in `generators/city_context_emit.py`,
+  front and back, scaled as the town scales the building, so the walker climbs the treads it
+  sees to a raised floor (a mansard's at 1.2-1.3 m).
+- **The door.** A leaf hangs on one jamb of each street door (ours: nothing records which) and
+  Interact swings it inward through 90 degrees in 1.6 s; it will not close on a visitor in its
+  sweep, and shut it is a wall held 0.2 m off from either side. The town paints its doors on the
+  front, so a mask the door's size, 2 cm proud of the wall, is drawn into the depth buffer only,
+  after the rooms and the leaf and before the town: from the street the painted door gives way to
+  the leaf and the open leaf to the room. From inside it faces away and is not drawn. The
+  building's own footprint leaves the walker's push-out while it is prepared; its walls hold.
+- **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
+  a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to
+  0.6, so a room keeps about its light while the street seen back through the door reads
+  brighter. Ours, not a record; 0 is the calibrated frame exactly.
+
+`tools/test_interiors_door.mjs` holds the stoop to the generator's boxes, walks the real walker
+from the street to every street door of two buildings of every 1871 kit, held at the shut leaf,
+in through the open one and back down, and drives the crossing through the page's own module at
+a walking pace: prepared 40 m out, nothing prepared or built near the door, the leaf open in
+1.6 s, the ease a second long. At 2026-12-08 the crossing's own work in a frame (the walker's
+step, the module and Interact) is under 0.2 ms at the phone stand-in's 4x CPU throttle against
+the frame governor's 18.3 ms budget; the build 40 m out is about 4 ms at 4x warm and up to about 20 ms the
+first time (three's first BatchedMesh), outside the crossing, and the job, 25-90 ms
+here, is the worker's. The GPU's share of those frames is not measured here (no browser).
+
+**A door off its stoop.** A four-bay villa (`villa_hip` at 8 m wide and over, 223 of the town's
+257) has its front door drawn in its third bay and its stoop under the middle of the front, so
+the door stands over no landing and cannot be climbed to; its back door takes the visitor in.
+The test names it and lets no other kind through; centring the stoop under the door is the
+generator's to do.
+
+## Windows from inside (T-4071)
+
+The ticket: "Sashes, muntins and period glass seen from inside; blinds, shutters and curtains
+by room kind; daylight falling through them at the scene's hour; the real street beyond."
+Acceptance: "Every window of the slice reads correctly from both sides in the critic anchors."
+
+- **The street's window.** The town paints each window in its bay's atlas cell
+  (`italianate_window`, `italianate_shop`, `front_cell` and `make_atlas` in
+  `generators/city_context_emit.py`), and the bay's face shows the whole cell less its gutter.
+  `GLASS_PX` in `interiors/lib/exterior.mjs` records each painted glass of the window, second
+  window and shop cells of the four families in the cell's pixels: its jambs, its crown, where
+  an arched head springs, its sill, its head (flat, segmental or round), its lights and whether
+  the bar across the middle is a double-hung sash's meeting rail. `exteriorOpenings` (and the
+  dormers and gable windows of `roofOpenings`) give each window that edge, sill and head, scaled
+  with its bay and storey, and its `glazing`. So the plan's window is where the street sees the
+  glass, to the centimetre.
+- **The room's window** (`interiors/lib/window.mjs`, drawn by `assemble.mjs` in every outer
+  wall's window): the opening cut to the painted outline, square or arched; a reveal lining its
+  edge; the sash (stiles, rails, glazing bars, a thicker meeting rail) to the painted lights,
+  two-over-two, six-over-six, a four-light sash, or a shop's two plates on an iron mullion; the
+  glass behind it; and in a plastered or papered room a grained casing, a stool and an apron.
+  The plan's walls have no thickness and the town's face stands at the wall, so everything
+  stands in the room, within 6 cm of the face. A window between two rooms, or one whose outside
+  is not a kit's (1812, 1835, 1904), keeps a plain sash of one light: those outsides are not
+  read yet. The sizes of the sash's members are ours, at a period sash's proportions; no record
+  gives them.
+- **Dressing by room kind.** A kind's `windows` in `interiors/library/rooms-1871.json` names its
+  dressing: a holland blind on a roller, let down a seeded share of the way within the kind's
+  range (sales and counting rooms, offices, upper rooms, stair halls, kitchens, attic chambers),
+  with curtains drawn back to either side from a pole as well in a house's hall, parlor,
+  sitting and dining rooms and chambers; or inside board
+  shutters folded back in leaves no wider than 0.24 m (back stores, lofts, stable and warehouse
+  floors). A garret, a work floor, a tack room or a basement store has none, and a shop front is
+  never dressed. The choices are reconstructed, as the rooms are (L-interiors-generated-4055).
+- **Clear of the furniture.** T-4073 keeps a piece taller than a window's sill 0.3 m off it,
+  and the dressing stands no more than 0.28 m beside it. Where a piece does stand there (a low
+  chest under a sill, a manger or stall that may stand before a window, a hoist tackle hung
+  beside one), the dressing and trim yield: the stool and apron are left off, curtains stop at
+  the sill or are not hung, a blind or shutters are not drawn. Only the window itself stands
+  where a stall or manger does.
+- **Glass.** No CC0 scan of window glass was found (T-4063), so T-4115 paints one
+  (`tools/interior_procedural.py`, recorded as original procedural output): a period sheet,
+  drawn from inside with a slight green tint in what it lets through, a waviness that moves the
+  room's reflection in it, and the room's box-projected reflection probe (T-4072) seen in it
+  (The rooms' surfaces, below). The street beyond is the town itself, seen through it, not
+  refracted.
+- **Daylight.** `assemble.mjs` answers `daylight`: the glass between the bars and under the
+  blind of every outside window, and the floors and walls of the rooms they light.
+  `interiors/lib/daylight.mjs sunPatches` carries each pane along the sun's direction onto those
+  surfaces and clips it to them, so a room's sunlight comes in by its windows. It draws no
+  shadow of the furniture, a partition of an L-shaped room or the buildings across the street.
+  The page draws the patches with the rooms' own light (T-4072, `interiors/lib/lit.mjs`), and
+  the probe grid takes their flux into its rooms' bounce: one daylight path, not two.
+- **Both sides.** `windowViews` in `interiors/lib/critic.mjs` reads each window from the street
+  (the painted opening) and from the room (the window `assemble.mjs` drew), and `checkAnchors`
+  lists at each anchor the windows of the rooms it stands in and looks into, and refuses a
+  window no anchor sees or one whose two sides differ. `node tools/critic_interiors.mjs` prints
+  them and the blank score sheet carries them, so the critic judges each window against the
+  window the town paints.
+
+`tools/test_interiors_windows.mjs` runs the generator's own atlas code and reads every painted
+glass back (its jambs, sill and crown within the 2 px a sash member is painted over the glass,
+its head's curve within 1.5 px, its lights and meeting rail); casts rays across every window of
+the slice (open inside its outline, wall just outside it); holds the dressing and trim of 34
+furnished plans (the slice and two buildings of every 1871 kit) clear of every piece; checks
+the sun's patches; and prices it. At 2026-12-08 the slice's 14 windows (two shop fronts, three
+two-over-two flat-headed second windows on the first floor, nine segmental two-over-two windows
+above and at the back) all read alike from both sides, each seen from an anchor. The slice is 7
+draw calls and 2,123 triangles (glass 73, textile 84), 152 KiB, assembled in about 4 ms on the
+worker (about 14 ms at the phone stand-in's 4x CPU throttle); its sun patches, recomputed only
+when the hour moves the sun, take about 2 ms at 4x against the frame governor's 18.3 ms. The
+GPU's share is not measured here (no browser), and no frame has been scored: the scored pass
+is T-4075's.
+
+## The 1904 Prairie Avenue houses (T-4100)
+
+The houses the 1904 doors lead into are not kit templates: each K01 frontage house is drawn
+by its own record. `tools/interiors_shells_1904.py` reads every one through the generator
+(`generators/archetypes/k01_frontage_params.py`, the phase standing on 1 July 1904) and
+writes `interiors/shells/1904.json`: the main body's outline and floors, each wing's
+outline, floors and joint, every window and door with its sill and head, the back door
+from `data/back_yards/1904.json`, and the roof. `--check` holds the file to the generator;
+`tools/test_interiors_1904.mjs` runs it. A building of several parts gives the contract
+`footprint.parts` (`{ id, polygon, levels }`): a room stands inside a part on its level, and
+an outside opening on a part's wall that no other part on that level stands against.
+
+`interiors/lib/mansion.mjs` plans each shell with `interiors/library/rooms-1904.json`:
+
+- **Levels.** A basement under a principal floor raised 1 m or more (at least 2.5 m, its
+  floor at grade or below): furnace room, laundry, cellars. Then the main body's storeys,
+  and rooms under a mansard where its lower face (`mansardFaceHeight()`, the generator's
+  `mansard_face_height` ported and held to it) clears a 1 m knee wall. A top storey drawn
+  under 2.5 m is left unfloored and its windows counted.
+- **Hall and stairs.** A hall strip from the front door to the back: at the side when the
+  door stands within 3.2 m of a flank, otherwise round the door, its walls between the
+  windows. The main stair climbs in it from the principal floor to the top storey; over
+  the vestibule upstairs is a bathroom. Where the house is deep enough the strip's rear is
+  a back stair, two flights a storey, from the basement to the roof; otherwise the hall's
+  flights run the whole height.
+- **Rooms.** Beside the hall the main body is cut between its windows into rooms: parlor,
+  library, sitting rooms and dining room on the principal floor, bedrooms and a nursery
+  above, servants' rooms on the top storey or attic rooms under the mansard. A wing is
+  entered through its joint where its floor lies within 6 cm of a storey of the main body;
+  its principal storey is the kitchen, with a butler's pantry by the joint where it is
+  long enough. Light is gas and electric, both of 1904.
+- **The census.** Every person `data/humans/inside_1904.json` places in the house (care
+  infants included) is given a room to sleep in (`household`): servants in servants' and
+  attic rooms first, infants in the nursery, the family in bedrooms. A plan in which
+  anyone has no bed fails and is drawn again.
+- **Counted, not hidden.** `unanswered` lists the openings no room answers and why: a wing
+  storey not level with the main body, a door no floor inside walks out of, a window off
+  its wall or facing another part, a bay against a solid wall, a dormer.
+
+- **A front door below the floor.** Where a front door's sill stands more than a step under
+  the principal floor (Goodman, 1612, 1.15 m under it; Sears/Meeker, 1815, through the 1902
+  entrance block at grade, 1.65 m under it), it opens on a vestibule sunk to the door's own
+  floor, whose inner flight climbs the rest across the hall, as both records describe; the
+  floor is moved to meet the door, not the door to meet the floor. The shell tool exports
+  1815's entrance block as a part of its own (`entrance`), with a lobby on its floor.
+
+**K16 frame houses.** A `k16_timber` house whose record lays a `frame_house` is read from its
+blocks: the block its street door stands in is the main body, the floors over the door's
+are read from the window sills, and the blocks it shares a wall with are wings joined to it.
+The plans need one rectangular main body, so a house whose street door stands in a smaller
+front block before a larger body (2000 and 2010) is named and left; Walker (1720) plans.
+
+**Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
+and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
+and lean-to, the stable basement), the district draft (its boxes and the glass and doors
+painted on them, read through the draft's own mesh calls) or the K16 frame kit. Each is
+planned with:
+
+- **The ground.** The carriage room behind the widest carriage door; where the building is
+  long enough, a stable beside it cut off between openings, a gangway before a row of
+  stalls 2.4-3.6 m deep against the back wall, the stall nearest the carriage room a harness
+  room and the next a feed room. With no stable beside, the stalls stand across the back of
+  the carriage room (or one half of it, to leave a wall for the stair). A stall whose wall
+  holds a door is left open as a bay of the stable.
+- **The stair.** One straight flight a storey against a wall of the carriage room or stable,
+  clear of the space inside every door (3 m inside a carriage door) and, under a roof, with
+  2 m clear over its walking line.
+- **Above.** A coachman's room at an end clear of the stair and the hatch, cut off between
+  windows, and the hay loft; a storey whose walls stand under 2.5 m is floored as the room
+  under its roof where the roof gives 2.25 m and a 1 m knee wall, and is otherwise left
+  unfloored with its openings counted. Other parts (a range, lean-to or wing) are a room on
+  each storey level with the main body's and high enough to stand in.
+
+**Standing height** (the owner, 2026-12-08: "nothing too low to stand in should be possible
+all buildings should be able to be walked into"). `tools/test_interiors_1904.mjs` fails if a
+planned 1904 house or carriage house has a storey under 2.5 m (2.25 m under a roof), a room
+under 2.1 m, a walked door under 1.9 m clear or with a sill over 0.25 m, steps that do not
+climb their sunk floor, or a flight off the contract's rise and going; and if a building the
+1904 scene sends people into (`data/humans/doors_1904.json`) has no plan and is not named
+with why.
+
+On 2026-12-08, all 65 K01 houses and one of the four K16 houses plan, with 378 of the
+census's 402 people in them; 96 of the 98 carriage houses plan (the draft draws no door on
+two Indiana Avenue coach houses, 2011 and 2017). Left, each named in the test: Glessner House
+(authored), the K16 houses 2000 and 2010 (their street doors in a front block), the K16
+cottage at 1638 (a form whose openings are not read yet) and the Robbins house, 2126, whose
+district draft draws no door on its walls. The 1904 anachronism list
+(`interiors/anachronisms/1904.json`) keeps out fluorescent tubes, television, radio sets,
+electric vacuum cleaners and Bakelite, each dated by a patent read on Google Patents; no
+style after 1904 is listed yet, for want of a source read that dates one.
+
+## Judging a room (T-4061)
+
+Interiors are judged as the street is (RENDERING.md § 0 and G0): an independent critic scores
+fixed camera anchors 1-10 on the same eight axes against a reference set, with a written
+justification for every score and a specific fix for every axis under 8; a pass is a mean of
+at least 8.0 with no axis under 7, in at most four iterations. `interiors/lib/critic.mjs` holds
+the axes, each with what it asks of a room (atmosphere indoors is the depth of a deep shop and
+the street bright through its glass, not fog).
+
+- **Anchors.** `interiors/critic/anchors-1871.json` stands nine cameras in the slice building
+  (`context1871_core_0108_006_n_r03`) in its plan's frame (`at` = [x, z]; `yaw_deg` 0 looks at
+  the front wall, 90 toward +X; eye 1.6 m): the sales room from the street door and toward its
+  glass, the back store, the first-floor stair hall and front office, the second-floor rooms
+  through their sliding doors, and (T-4071) the second-floor front room and the two lofts at the
+  back, so that every window of the slice is seen from inside. Each is checked against the generated plan: inside its room,
+  0.4 m clear of every wall, off every flight and well, 0.2 m of headroom over the eye, and a
+  view at least 2 m deep, followed through open portals until a wall, a closed door or glass
+  stops it. Together they stand on every storey and in daylight. `anchorPose` carries an anchor
+  into the town's frame by the building's placement, as `city-context.js` places the building.
+- **References.** `interiors/critic/references-1871.json` names each picture by its source
+  record (T-4058), which carries its rights status: Leslie's 1866 engraving of Crosby's Opera
+  House under gas, and the interior plates of Cummings and Miller (1865), Woodward (1869),
+  Bicknell (1872), Vaux (1857) and Beecher and Stowe (1869). A picture is looked at, never
+  sampled, and none is committed: each is viewed where its record says. Only a picture whose
+  rights allow it is put before the critic; the Clarke House booklet's photographs of restored
+  rooms (rights unread) are kept out with their question for the owner. No present-day
+  photograph of a surviving room is in the set yet.
+- **The sheet.** `node tools/critic_interiors.mjs --out DIR` prints each anchor's pose and what
+  the plan says it sees, and writes a blank sheet: every anchor, all eight axes, its readings
+  and its references. `--score FILE` refuses a sheet that misses an axis, a justification, a
+  fix under 8 or the frame scored, whose critic wrote code under review, or that judged another
+  plan, and prints the verdict. `tools/test_interiors_critic.mjs` holds all of it, on the slice
+  as it stands: empty, no furnishing yet (T-4073).
+
+No frame has been captured or scored yet: the interiors are not drawn in the town until they
+can be walked (T-4067), and the scored pass is T-4075's. A pose gives `local_e`, `local_n` and a
+compass yaw as `tools/critic_shots.mjs` stands its sweep stations, and the eye's height above the
+building's base, for a walker that stands on interior floors.
+
+## Portal culling (T-4069)
+
+The ticket: "Draw the current room and rooms seen through open portals; a building is one
+walkable space and rooms are cells for drawing and lighting." `interiors/lib/cells.mjs` turns a
+plan into cells, one a room, joined by every portal that can be seen through (doorways,
+archways, sliding doors, open bays and windows between two rooms) and by each flight's well;
+`visibleRooms` answers the rooms seen from the eye.
+
+- **The test.** From the eye's point, each portal is the arc of plan directions through it, the
+  plan distances at which they pass it and the slopes that meet it between its sill and head (a
+  well: between the ceiling below and the floor above, the slab taken as 0.4 m). A room is seen
+  along the directions and slopes that pass every portal on the way, each portal no nearer than
+  the one before. A straight sightline meets each opening in that order at a height inside it,
+  so no room in view is culled; the ranges are taken whole across each portal, so a few rooms
+  out of view may be drawn. A portal within 0.35 m of the eye (in plan and height: a visitor in
+  a doorway, on a flight) opens every way, and both its rooms are the eye's. An eye in the
+  building but in no room is drawn every room; a plan of several parts (T-4108) is drawn whole
+  until its parts share one frame here.
+- **From the street.** Only an open street door shows a room (the town paints its windows); a
+  door whose leaf is shut is a wall, so from the street a building whose doors are shut draws no
+  room at all. Every other portal is drawn as an opening (no leaf hangs in it), so it is open.
+- **What is drawn.** `assembleInterior(..., cells: true)` makes each class's parts a level's rooms
+  rather than its levels (a flight and its well's slab are its foot room's), with `cells` naming
+  each part's room; `door.mjs prepareEntry` asks for it. `batched.mjs showRooms` hides the rooms
+  out of view, and `drawRuns` draws the rooms in view that lie next to each other in the buffer
+  as one range, so a GL without multi-draw issues one draw a run, not one a room; three's
+  per-part frustum test, which would break the runs, is off. `heldIn` keeps the slots, lamps and
+  fittings (T-4073) of the rooms in view, so whatever a room holds is drawn and lit with it.
+- **The page.** `interior-entry.js` culls every prepared building each frame from where
+  `walker.js apply()` puts the eye.
+
+`tools/test_interiors_cells.mjs`, 2026-12-08: from 490 eyes on the floors of 35 buildings (two of
+every 1871 kit and the slice), 181,608 rays through every portal and well and all round meet,
+first, a room drawn; from the street, rays through each of 104 open street doors do too; 1,008
+doorways, 10 archways and 74 sliding doors are each seen through both ways. From every 0.4 m of
+floor of six buildings of every kit and all 59 commercial_6 blocks, the vendored three issues at
+most 35 draws for the rooms in view (a commercial_6 standing in its dog-leg stair hall, seeing up
+and down all six storeys; a mean of 2 to 9 a kit), against the I02 ceiling of 60, and at most one
+a class, seven, with multi-draw. The cull and its draw lists take about 15 µs a building at the
+median and 60 µs at the 99th percentile, about 0.24 ms at the phone stand-in's 4x throttle against
+the frame governor's 18.3 ms. Drawn whole, a building is one range a class (six draws); culled, it
+draws more ranges but on average 18 % of a commercial_6's triangles (23 to 78 % in the other kits
+of more than one room), and those are what furniture, textures and lamps will multiply. The GPU's
+share is not measured here (no browser).
+
+## The rooms' surfaces (T-4115)
+
+Every material class the page draws (`assemble.mjs MATERIAL_CLASSES`) takes its base colour,
+normal and roughness from the materials library (`interiors/materials/library.json`, written by
+`tools/interior_materials.py` to `assets/textures/interiors_cc0/`), by `interiors/lib/surfaces.mjs`:
+
+- **The arrays.** The library's room materials are one layer each of three array textures
+  (`interiors_{basecolor,normal,roughness}_array.ktx2`, 1024, 512 and 512 px, eight layers:
+  pine boards, lime plaster, wallpaper ground, grained wood, brick, cast iron, glass and linen).
+  A class reads its layer by its own UVs, which are metres, repeating every `tile_m`; `textile`
+  is linen (the manifest's `classes`). One program serves every class; the layer is a uniform.
+- **The tiers.** The KTX2 arrays come through the exterior's one KTX2 loader (`ktx2.js
+  loadCompressed`), which drops the top mip on the light texture tier (a phone). Where that path
+  cannot serve, the image fallback packs the masters (JPEG) into RGBA8 arrays at half the
+  arrays' size, a quarter on the light tier; where neither arrives, the flat finishes, which are
+  the layers' measured means and what `light.mjs` bakes the bounce with.
+- **The shader.** A patched `MeshStandardMaterial`: the base colour multiplies a white diffuse,
+  the roughness map a roughness of 1, and the normal perturbs the normal in a tangent frame from
+  the screen derivatives (the batches carry no tangents). `lit.mjs` chains the patch before its
+  own, so the rooms' light is read with the relief's normal.
+- **The glass.** Near-polished (roughness 0.05), with the glass layer's normal map as its
+  waviness, so the reflection probe's ray, and the room seen in the pane, waver. The street
+  through it keeps `light.mjs`'s share (`1 - GLASS_OPACITY`), tinted by the glass layer's mean
+  colour (its brightest channel 1: it takes light out, never adds it); the film over it is the
+  old 0xcfe2dc on average; the reflection is not dimmed by the film's coverage.
+- **What it costs.** The page-bound arrays are 16.8 M texels: at most 16.0 MiB at Full and 4.0
+  MiB at Light compressed (a byte a texel), and 16.0 and 4.0 MiB as the image fallback, against
+  T-4056's kit allowance of 40 MiB (phone, Chromebook, shared) and 80 (desktop), which nothing
+  here raises (`tools/test_interiors_surfaces.mjs`). The trim sheet and the dressing arrays are
+  not loaded by the page.
+- **The dressing's materials.** Every material the dressing kit names is in the library: the
+  21 it wanted, textiles first, are painted (`tools/interior_procedural.py`, deterministic,
+  seeded, graded reconstructed, under `textures/camp_1812_pbr/`'s project terms) and held to
+  their albedo bands by the gate, in their own arrays (`interiors_dressing_*_array.ktx2`, 512,
+  256 and 256 px), which no page loads until the dressing is drawn. No recorded CC0 source fits
+  them: the camp's cattail mat and hay and photo_1871's slate roofing are named in the library
+  with why not.
+
+## Interior light (T-4072)
+
+The ticket: "A LightProbeGrid baked over a few frames at load; gas jets or oil lamps by room
+kind; one box-projected reflection probe per room; one tone mapper and LUT shared with the
+street." `interiors/lib/light.mjs` bakes and composes a building's light (pure, no three);
+`interiors/lib/lit.mjs` draws it; `interior-entry.js` runs it a slice a frame for each prepared
+building; `interiors/light/lamps.json` is the lamp kit.
+
+- **The lamps.** The plan's lamps (T-4073 `spreadLamps`; spread here too when a plan is not
+  furnished) burn by their kind in `lamps.json`: a gas pendant or bracket, an oil lamp, desk lamp
+  or bracket, a lantern, a candlestick, a hearth. Each kind's fuel is graded and cited as the
+  furnishing kit's are: gas from Chicago's gaslight of 1850 (an open flame before 1890, a mantle
+  from 1890, both from the Chicago Public Library's account), kerosene from Gesner's patent of
+  1854, electric from Edison's of 1880; candles, whale oil and firelight cite nothing and are
+  `reconstructed`. A lamp whose fuel is outside its years falls to `reconstructed`; in 1871 every
+  lamp is gas or kerosene, and the anachronism gate keeps the incandescent lamp out. Each kind's
+  candela and colour temperature are ours (a fishtail jet about 24 cd at 2000 K, an oil lamp
+  about 8 cd), no record read here giving them.
+- **The grid.** Probes stand a metre apart across and 1.2 m up inside the rooms (the spacing
+  grows in a large building, at most 2,048 probes), each holding nine spherical-harmonic
+  coefficients. The bake, once a building, projects each lamp onto its probes and each window,
+  by its lites and their sub-panes near and whole from afar, as the sky above the probe and the
+  street below it, seen through glass of 0.85 transmittance; a room's outline that is not
+  convex hides what is round its corner. Each hour then composes the coefficients from the
+  street's own light (`world.js interiorDaylight`: the key, the sky fill, the ground), adds the
+  sun's patches (T-4071 `daylight.mjs sunPatches`, drawn: below), and adds each room's bounce,
+  an integrating sphere of its finishes with the light borrowed through its doorways and stair
+  wells. Point sources are de-rung (Lanczos' sigma factors) so a lamp casts no black lobe.
+- **The lamplighter (ours).** A room's lamps burn when the daylight it has, its own and its
+  neighbours', is less than they would give; lamps and sky are in lux scaled between the
+  street's day and night keys, so a lit room at dusk reads against the street as it should.
+- **The page.** The patched materials (one copy of each class's material a building, under one
+  program a class) read their diffuse light from the grid by three's own LightProbeGrid maths
+  and their specular light from the room's box-projected reflection probe, blended to the
+  diffuse light as the finish roughens; the street's direct lights and sky fill are taken off
+  them. No LightProbeGrid is put in the scene, which would light the whole town. The sun's
+  patches are their surface's material lit by the key too, drawn over it, so the patch is the
+  surface lit and tone-mapped once. Tone mapper, exposure and grade are the street's (ACES
+  Filmic); there is no LUT here or in the street, so there is none of the interior's own.
+- **The eye's adaptation (a liberty, ours).** `world.js setIndoorStops` eases the street's
+  exposure by the stops `meterStops` reads from the eye's room and the rooms it sees: its key to
+  mid-grey, no window seen past sRGB 252 and no surface under sRGB 2. A daylit back room holds
+  12 to 13 stops between its window and its darkest wainscot, more than the tone mapper's 11, and
+  a lamplit room at night more than that between flame and corner. Where a room's range is more
+  than the tone mapper holds, its shadows are lifted, light from every way at once, just enough to
+  read at the stops of the brightest room it is seen from. This is a presentation choice, not
+  evidence: the eye's local adaptation, which one exposure cannot do.
+- **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
+  for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
+  are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
+  textures, then the patches built hidden a class and level a frame, then shown together).
+
+`tools/test_interiors_light.mjs`, 2026-12-08, on 35 buildings (two of every enterable 1871 kit and
+the slice): the bake and relight take a median of 27 to 33 ms and at most 74 ms at the phone
+stand-in's 4x throttle (three runs), over at most 75 frames; a frame's light work is 1.2 ms at 4x (`SLICE_MS` and a unit
+at the 95th percentile) against the frame governor's 18.3 ms. The largest building holds 146 KiB
+on the GPU (the grid, RGBA half floats, and the reflection probes, 4x4 texels a face) and 538 KiB
+on the CPU (the bake's transfer, and the textures' sources three keeps); the two buildings held at
+once, 1.34 MiB of the 6.3 MiB the 1871 phone profile has under its ceiling. At the nine critic
+anchors at 10:00, 13:00, the scene's 16:00, 17:20 and 21:00, a frame shaded as the page shades and
+tone-mapped as the street does has no pixel at sRGB 0 and no window pixel above 252. Not measured
+here: the GPU's share of the frame and a real phone's (no browser); the textures' look in a
+browser; the bake on a worker (it runs on the main thread, a slice a frame).
+
+**One daylight path (with T-4071).** The grid's window light is baked from the same panes
+`assemble.mjs daylight` gives `daylight.mjs`, and its sun is the flux of `sunPatches` over them
+(the key, times each patch's area and cosine, through the glass): the test holds the sun each room
+takes into its bounce to its patches' own, and the patches the page draws (`patchBuffers`) to the
+same sunlit area. Over 140 sunlit building-hours the patches carry a median 0.99 of what the
+panes pass (the rest leaves by inner doors or falls past the floors and walls); in 7 of 625
+room-hours a notched room's patches carry up to 1.10 of it, daylight.mjs's stated simplification
+(no shadow of a room's own inner corner), held under 1.15.
+
+**Memory against T-4070.** The light is held from install (40 m out), so it counts outside as
+well as in: with two buildings held, 1.34 MiB on top of the 1871 phone profile's 918.7 MiB is
+920.0 MiB of its 925 MiB ceiling. Inside, T-4070 lets go 0 to 12.9 MiB of the street's pictures
+by stand; at the stands where it lets go nothing (the front rooms) the light's 1.34 MiB still fits.
+## The street through openings (T-4070)
+
+The ticket: "Draw the street only through windows and open doors; release distant exterior
+textures while inside." Acceptance: "Memory inside at or under the street's at the same stand."
+`interiors/lib/outlook.mjs` answers what of the street the eye can see; `renderers/web/js/street-
+through.js` hides the rest for the frame and lets go of the town's pictures nothing seen draws.
+
+- **The outlook.** `cells.mjs cellGraph` now also lists each room's openings to the street
+  (windows, hoist doors, street doors). `outlook(graph, eye)` takes the sightline bundles that
+  `visibleRooms` carried into each room in view and passes them through that room's openings (a
+  shut street door is a wall): the street is seen along those plan directions, slopes and
+  distances, and nowhere else. `street` is `some`, `none` (a room with no opening in view: no
+  street at all) or `all` (the eye in no room). `seesSphere` tests a sphere against it, keeping
+  anything within 1 m of the eye. `nearOutlook` is the union of the outlook from the eye and from
+  eight points 1.5 m round it that fall in a room: what a step or two would show.
+- **The draw.** `interior-entry.js beforeRender()`, just before `confidence.render`, hides every
+  leaf mesh of the scene whose bounding sphere the outlook does not see, and `afterRender()` shows
+  it again, so nothing else in the page sees a mesh hidden. Kept whole: the interiors
+  (`userData.streetKeep`), anything three does not frustum-cull (the sky), a mesh with children,
+  and while shadows are drawn, every shadow caster. Each mesh's answer is remembered while the eye
+  stands still. The test is per mesh, so a 75 m cell of the town is drawn whole if any of it is
+  seen; inside an instanced mesh, three's own frustum test still decides.
+- **The pictures.** Inside, a picture of the context kit (`city-context.js` marks each with the
+  kit.glb image it came from) that nothing seen from the near outlook draws, for a second, goes
+  to a one-texel stand-in and its GPU copy is given back. On a phone the page holds no copy
+  (upload-release.js), so the kit.glb is read once from the browser's cache and only that
+  picture's encoded bytes are kept until it comes back. A picture wanted again is decoded
+  (capped as at boot), uploaded at most 4 MiB a frame on a phone (16 MiB elsewhere), nearest
+  first, and its mesh is hidden until then; on the street everything comes back the same way.
+  The landmarks' pictures (texture residency) go distant inside where no opening shows them
+  (`setOutlook`), and return within the street's reach once the visitor is out.
+
+`tools/test_interiors_outlook.mjs`, 2026-12-08: from 350 eyes in 35 buildings (two of every 1871
+kit and the slice), 26,300 sightlines that reach a window or open street door without meeting a
+wall are drawn at every point out to 300 m. With the street doors shut, a mean 76 % of the
+street round the eye to 300 m is culled (47 % in a factory to 92 % in a commercial_3); 35 of 420
+eyes see no street at all. On the 1871 town round the slice building, modelled from kit.glb at a
+phone's sizes (29.3 MiB of the kit's pictures on the GPU), between 0 (the front rooms) and
+12.9 MiB is let go inside (the shop-front sheets and parts; the facade atlas is always seen
+through the windows), while 432 KiB of encoded pictures are kept; at every critic anchor and
+room centre the textures on the GPU and the kept bytes, inside, are at or under the street's.
+Coming back out costs one read of the 2.5 MiB kit.glb from the cache, decoding the pictures and
+13.3 MiB of uploads over 5 frames at 4 MiB a frame. On a desktop nothing of the kit is let go
+here (every sheet is seen through some window; the desktop's reach is wider), and up to 6 of the
+7 landmarks within its 160 m reach go distant. Through `interior-entry.js`, in from the street and
+out again, up to 330 of the model town's 349 meshes are hidden a frame inside, all are shown on
+the street, and the work is about 0.3 ms a frame standing and 0.7 ms a step on at the phone
+stand-in's 4x throttle, against the frame governor's 18.3 ms. The test has no browser or GPU: the
+bytes are counted as resident-estimate.js counts them, the decode is the JPEG's own size, and the
+phone's real heap and the GPU's own saving are not measured here. A painted sign page (a canvas)
+is not let go: there is nothing to make it again from.
+
+## The ceilings (T-4056)
+
+What one walkable interior may cost, per 1871 device tier, before any interior ships. The
+numbers and their argument are `tools/memory_ceilings.json` `interiors`; the rendering side is
+RENDERING.md "Interior ceilings (T-4056)". The device's 1871 total stays the memory gate's:
+these ceilings fit under it or they say by how much they do not.
+
+| tier | one building | shared kit | draws inside | triangles inside |
+|---|---|---|---|---|
+| phone (light) | 25 MiB | 40 MiB | 60 | 150,000 |
+| Chromebook, shared | 25 MiB | 40 MiB | 60 | 300,000 |
+| desktop | 25 MiB | 80 MiB | 60 | 500,000 |
+
+Two buildings are held at once (interior-entry.js `HELD`: the one walked and the next), and the
+kit is resident before a door opens, so outside = street + 2 x building + kit.
+
+**Modelled** (Node, `tools/test_interiors_ceilings.mjs`, every kit's largest building installed
+and lit by the page's own module): the slice building holds 5.2 MiB empty, 3.4 of it the walk
+grid; the largest, a commercial_6, 23.0 MiB, 17.7 of it the walk grid (0.05 m cells, about 11
+bytes a cell a level), and 24,576 triangles. The kit's textures (T-4063) are 14.0 M texels: 14.0
+MiB block-compressed, 3.5 at Light; the image fallback (RGBA8, no block format or `?ktx2=0`) is
+56.0 MiB at Full, over the Chromebook's and shared's 40.
+
+**Measured** (a browser, `tools/measure_interior_memory.mjs --gate`, the same GL meter as
+`measure_memory.mjs`): the slice at 390 x 780 and 1280 x 800, with and without `?interiors=1`,
+at the street stand, the open door, each critic anchor and out again. CI's frame-time workflow
+runs it (job `interior-memory`) and its readings go to `docs/measurements/T-4056-interior-*.json`.
+On the phone (2026-12-09): the slice 7.4 MiB as the page plans it (commercial_5, 24 rooms), two
+held 18.3; at most 37 draws and 29,324 triangles of its own inside; every anchor stood in its
+room. The switch costs 59.0 MiB at the street stand after GC (1,011.2 against the control's
+952.2), and inside reads at most 1,052.4 after GC, 1,075.5 as it stands, against the phone's 925.
+On the desktop the reading is partial: the job's limit cancelled it after five of nine anchors
+(now 150 minutes). The same slice and pair (no LOD); at most 33 draws and 11,952 triangles of its
+own; 2,223.6 MiB inside after GC, against 1,675 the street alone already overruns (1,862.2).
+
+**They do not fit.** On the PR 2779 readings no 1871 tier holds two buildings and the kit under
+its own ceiling: short by 84 MiB on the phone, 76 on the Chromebook, 88 shared and 317 on the
+desktop (which already reads 187 over). Even empty, the phone cannot: its headroom is 2.3 to 6.3
+MiB and the slice alone is 5.2. Raising a device ceiling is the owner's call, and the question is
+recorded in `memory_ceilings.json` `interiors.question`. The first saving either way is a compact
+walk grid.
+
+### Fitting the phone (T-4114)
+
+**What one interior adds, at the same stand.** T-4056's control stood at the street three seconds;
+the visit stood there as long as the building took to prepare (87 to 202 s on CI), and the town
+goes on streaming round a stand, so the control read low. The phone's control now stands where the
+visit stood: the street as long, each critic anchor's eye (flown to: the town's push-out keeps a
+walker out of a footprint), out again. At the last stand the interiors are let go on the page and
+read again. The phone's gate holds the most added to held x building + kit (90 MiB).
+
+**The cuts.** The page holds the walk packed (walk.mjs `packWalk`, from door.mjs `prepareEntry`):
+the bake's ceiling heights, read once by the headroom rule, are dropped and the room index is a
+byte: 6 bytes a cell a layer, not 11, with the same floors, walkable cells, rooms and flights
+(tools/test_interiors_walk.mjs compares them for every kit). The page lets a building's prepared
+vertex arrays go once its batches hold their own. Modelled: the slice 5.2 to 3.2 MiB, the largest
+23.0 to 13.3. Measured: the slice 7.4 to 4.4 MiB, the two held 18.3 to 10.2.
+
+**Measured on the phone** (`docs/measurements/T-4114-interior-mobile.json`, after GC):
+
+| | before | after |
+|---|---|---|
+| added at the street stand | 43.7 MiB | 30.2 |
+| added inside, at most | 42.4 | 25.6 |
+| added out again | 34.1 | 9.0 |
+| held at out-again, let go on the page | 21.3 | 9.0 |
+
+What one interior adds is under one building + kit (65 MiB), let alone two and the kit. **The
+phone's total does not fit, and it is the street's.** Without any interior the downtown street
+reads 954.3 MiB at the stand and 1,031.0 at most over the same visit, 106.0 over 925; with the
+interior, inside reads at most 1,031.7. The downtown phone walk is T-4009's. No ceiling is raised.
+## Signing off the slice (T-4075)
+
+The ticket: "One sign-off run on the slice building." Its acceptance, stated before the work and
+never weakened to pass: critic mean at least 8.0 with no axis under 7; phone and desktop memory
+and frame gates green; new smoke assertions at both viewports. The slice is
+`context1871_core_0108_006_n_r03` (above, "Drawing a plan").
+
+- **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
+  390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
+  prepare it, opens its front door with Interact, walks the real walker in, and stands at each of
+  the nine critic anchors in the frame the page placed the building with. It asserts
+  (`interiors/lib/signoff.mjs judgeRun`): no interiors problem on the page; the page plans the
+  slice as the critic sheet does; at each anchor the visitor on that room's floor, inside, the
+  room drawn, at most 60 room entries drawn and a lit frame. It saves each anchor's frame with its
+  sha256 and writes a score sheet per viewport with them, for an independent critic
+  (`critic_interiors.mjs --score`), and reads Chromium's JS heap and array buffers at the street
+  stand and each anchor beside the 1871 ceiling (the GPU not counted: the memory gate is
+  `measure_memory.mjs`). The interiors are not in the published mirror (`publish.sh` does not copy
+  `interiors/`), so the run serves them from the checkout and says so.
+- **The verdict** (`signoff.mjs acceptance`): each line is `met`, `short` or `unmeasured`, and
+  the ticket is met only when every line is met. `tools/test_interiors_critic.mjs` holds it.
+
+**Where it stands, 2026-12-08: not met.** Measured here without a browser:
+
+| line | status | reading |
+|---|---|---|
+| critic | unmeasured | no frame has been captured (no browser here) and no independent critic has scored one |
+| memory, phone | unmeasured | modelled, not read: two buildings' light puts the 1871 phone profile at 920.0 of its 925 MiB (T-4072) |
+| memory, desktop | short | the town alone reads about 1862 MiB against the 1675 MiB ceiling, about 190 MiB over before any interior (reported to this ticket, not re-read here); no interior can make it green |
+| frames, phone and desktop | unmeasured in a browser | the interiors' CPU work a frame at the phone stand-in's 4x throttle: the crossing 0.11 ms, the light 1.18 ms at the 95th percentile (one unit 28.3 ms with a collector's pause), against the governor's 18.3 ms; the GPU's share is not measured |
+| smoke, phone and desktop | unmeasured | the assertions are written; they have not run (no browser here) |
+
+What a critic would see at the anchors today, which no fix within this ticket changes: none of
+the period kit's 147 pieces has a model, so the furniture (T-4073) and the dressing (T-4074) are
+data and are not drawn. (When this was written the rooms' finishes were flat colours, the glass a
+placeholder and the dressing wanted 22 materials the library lacked; T-4115 binds the library's
+textures, paints the glass and adds the 22: The rooms' surfaces, below.) T-4056 is pricing the interior memory,
+draw-call and triangle ceilings; where its ceilings differ from I02's 60 draws and the 1871
+ceilings above, the run's draw check and these lines are read again against them.

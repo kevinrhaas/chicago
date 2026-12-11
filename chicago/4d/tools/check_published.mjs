@@ -126,6 +126,8 @@ const COPIES = [
   ['data/landmarks/1904.json', 'data/landmarks/1904.json'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib (tunnels-1871.js).
   ['data/tunnels/1871.json', 'data/tunnels/1871.json'],
+  // T-4123: the treks (treks-host.js).
+  ['data/treks/', 'data/treks/'],
   ['data/street_surfaces/', 'data/street_surfaces/'],
   ['data/street_section/', 'data/street_section/'],
   ['data/street_trees/', 'data/street_trees/'],
@@ -148,6 +150,8 @@ const COPIES = [
   // is a verbatim copy under a different prefix and belongs here rather than
   // in TRANSFORMED.
   ['data/textures/', 'assets/textures/'],
+  // T-4124: the walkable 1871 interiors behind ?interiors=1, beside data/ as the page finds them.
+  ['interiors/', 'interiors/'],
 ];
 
 /**
@@ -182,7 +186,7 @@ const TRANSFORMED = [
     gate: 'check_published compares all parsed values and checks the byte-exact compaction of only the declared value spans',
     verify: rel => compactGeometry.verifyCompactedGeometry(REPO, SITE, rel) }] : []),
   ...(packedHeightfields ? [{ re: packedHeightfields.PACKED_HEIGHTFIELD_FILES,
-    what: 'tools/pack_heightfields.mjs stores the two bounded fair heightfields as signed int16 runs',
+    what: 'tools/pack_heightfields.mjs stores the bounded fair heightfields as signed int16 runs',
     gate: 'verifyPackedHeightfields requires each published pair, compares its metadata and checks every decoded sample byte against the canonical field' }] : []),
   { re: /^places\//,
     what: 'tools/write_places.mjs generates the Places catalogue and walkthrough doors, checks source permissions and assembles split desktop GLBs (T-3970)',
@@ -598,7 +602,7 @@ if (unmapped.length) {
 // and the sandboxes that publish one file (test_ticket_mirror.mjs) have none.
 if (existsSync(path.join(SITE, 'data/prebuilt'))) {
   const { stale, PREBUILT_LAYERS } = await import('./prebuild_layers.mjs');
-  for (const why of PREBUILT_LAYERS.flatMap((layer) => stale(path.join(SITE, 'data/prebuilt'), layer))) {
+  for (const why of PREBUILT_LAYERS.flatMap((layer) => stale(path.join(SITE, 'data/prebuilt'), layer, { publishedGeometry: !!compactGeometry }))) {
     problems.push(`data/prebuilt is stale — ${why}. publish.sh rebuilds it; a stale prebuild would hand `
       + 'the page timber built from other records or other code.');
   }
