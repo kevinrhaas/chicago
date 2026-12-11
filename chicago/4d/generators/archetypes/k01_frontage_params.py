@@ -4643,6 +4643,47 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                                  f"(at most 1.5), drop_m (0.05-0.6), out_m (0.05-0.5) and margin_m (0-0.5), "
                                  f"not {e['corbel_table']}")
             v["corbel_table"] = ct
+        # T-3801: a round tower's upper drum dressed under its raised entablature (2140 Prairie's
+        # in print B and the 1898 plate: engaged colonnettes hung from the corbel row to a string
+        # course, and courses round the drum), only under a frieze-raised moulded cornice
+        if "drum_dress" in e:
+            dd, bad = e["drum_dress"], None
+            ck, lk = {"at_m", "height_m", "proud_m"}, {"at_deg", "width_m", "out_m", "top_m", "foot_m",
+                                                         "capital_m", "drop_m"}
+            ev_ = v["overrides"].get("eaves", {})
+            fr_h = ev_.get("corbels_at_m")
+            if v["kind"] != "tower" or v["plan"].get("kind") != "circle" or fr_h is None:
+                bad = "stands on a round tower whose eaves name a frieze"
+            elif not isinstance(dd, dict) or not dd or set(dd) - {"courses", "colonnettes"}:
+                bad = "takes courses and/or colonnettes"
+            else:
+                out_dd = {}
+                cs = dd.get("courses", [])
+                if not isinstance(cs, list) or any(not isinstance(c, dict) or set(c) != ck for c in cs):
+                    bad = f"courses each take {sorted(ck)}"
+                else:
+                    out_dd["courses"] = [{k: float(c[k]) for k in sorted(ck)} for c in cs]
+                    if any(not (-4.0 <= c["at_m"] < 0.0 and 0.05 <= c["height_m"] <= 0.3
+                                and 0.03 <= c["proud_m"] <= 0.2) for c in out_dd["courses"]):
+                        bad = "courses stand 0-4 m under the wall head, 0.05-0.3 m high, 0.03-0.2 m proud"
+                cl = dd.get("colonnettes")
+                if bad is None and cl is not None:
+                    if not isinstance(cl, dict) or set(cl) != lk or not isinstance(cl["at_deg"], list) \
+                            or not cl["at_deg"]:
+                        bad = f"colonnettes take {sorted(lk)}"
+                    else:
+                        c2 = {k: float(cl[k]) for k in sorted(lk - {"at_deg"})}
+                        c2["at_deg"] = [float(a) for a in cl["at_deg"]]
+                        if not (0.08 <= c2["width_m"] <= 0.4 and 0.05 <= c2["out_m"] <= 0.3
+                                and -4.0 <= c2["foot_m"] < 0.0 and 0.0 <= c2["top_m"] <= float(fr_h)
+                                and 0.05 <= c2["capital_m"] <= 0.4 and 0.0 <= c2["drop_m"] <= 0.6):
+                            bad = ("colonnettes are 0.08-0.4 m wide, 0.05-0.3 m out, from 0-4 m under the "
+                                   "wall head up to the frieze's top at most, under a 0.05-0.4 m capital, "
+                                   "with a drop of 0-0.6 m")
+                        out_dd["colonnettes"] = c2
+            if bad:
+                raise ParamError(f"bays: {e['id']}'s drum_dress {bad}, not {e['drum_dress']}")
+            v["drum_dress"] = out_dd
         # T-2525: an iron balcony rail on a bow's eaves, round its plan from wall to wall;
         # T-2780: or a stone balustrade round a flat-topped canted bay's (1637's south bay);
         # T-2888: or an iron rail round a flat-topped projection's front and cheeks (1812's)

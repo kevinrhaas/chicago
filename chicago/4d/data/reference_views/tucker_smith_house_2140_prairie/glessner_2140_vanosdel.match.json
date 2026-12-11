@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "glessner_2140_vanosdel",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
+ "glb_sha256": "c268039939f07b61f1665e15e5b9104be9ca610770a170ae5222766e01a9b866",
  "camera_sha256": "4cb80e4fd93eb1fe8f1fee780086c206c642a0305b0d6a79ac064efe2229245f",
  "photo_sha256": "51d5e6b7c5501d56698d35581dab5edebebf4890f5fa75abb3d7b1989fd91e22",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/glessner_2140_vanosdel-side-by-side.jpg",
@@ -47,7 +47,11 @@
   {
    "what": "the round tower's drum entablature (T-3801): the picture draws a corona over a row of small stone corbels on a band, about 0.85 m deep, its top a good metre over the wall head; the build carried only the 0.36 m moulding. Now built (K01's eaves.frieze): the moulding raised 0.8 m on a plain stone frieze, a band 0.42-0.54 m up and a corbel row (0.16 m blocks at 0.45 m) hung from the moulding's foot; on this copy its top within about 5 px of the print's (about 0.2 m low, as on print B)",
    "status": "within tolerance"
+  },
+  {
+   "what": "the round tower's upper storey (T-3801): the same negative as print B, at a third of its scale; its colonnettes and string course, built from print B (Now built (K08's drum dress, T-3801): four engaged stone colonnettes 0.16 m square at bearings -33, 24, 56 and 88 degrees (the pair at 24 and 56 flanking the upper light), each standing 0.18 m before the drum from 0.75 m under the wall head up to the corbel row's foot, under a capital and over a 0.3 m pendant, on a stone string course 0.14 m high round the drum 0.75 m under the wall head; the picture's upper course is the frieze's foot at the wall head, within about 0.2 m.), read here within a few pixels",
+   "status": "within tolerance"
   }
  ],
- "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

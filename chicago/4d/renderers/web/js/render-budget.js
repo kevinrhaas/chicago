@@ -45,7 +45,8 @@ export function renderBudget(base, detail, ghosting) {
  *   balanced  4,242,454 (desktop, generic storefront) + 16,806 = 4,259,260 -> 4,260,000
  * The margins are the standing ones each tier was priced with (main.js DETAIL_DECLARED). */
 export const YEAR_DETAIL_CEILINGS = Object.freeze({
-  1871: Object.freeze({ full: 5015000, balanced: 4260000 }),
+  // T-3971, raised again under T-4010 (Kevin, 2026-12-11): the Northwestern Publishing sign stand.
+  1871: Object.freeze({ full: 5615000, balanced: 4590000 }),
 });
 
 /** The detail table for one year: the shared table, with that year's own Full and Balanced
