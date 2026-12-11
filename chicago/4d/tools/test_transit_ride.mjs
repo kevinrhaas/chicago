@@ -6,7 +6,7 @@
 // with it; a fast train is neither boarded nor left.
 import assert from 'node:assert/strict';
 import { createInteractions } from '../renderers/web/js/interact.js';
-import { createTransitRide, flankOf, BOARD_REACH_M, BOARD_MAX_M_S } from '../renderers/web/js/transit-ride.js';
+import { createTransitRide, flankOf, BOARD_REACH_M, BOARD_MAX_M_S, STREET_CHASE_UP_M } from '../renderers/web/js/transit-ride.js';
 
 const checks = [];
 const check = (name, fn) => { fn(); checks.push(name); };
@@ -123,6 +123,32 @@ check('aboard, V steps the view: the platform, behind and above, overhead, never
   ride.hold(walker, W);
   assert.equal(walker.state.pitch, 0, 'off from above: looking level again');
   assert.equal(ride.view, 'helm', 'and the next ride starts on its seat');
+});
+
+check('over a bridge the view from behind hangs from the deck the car runs on, not the river under it, and passes under the trusses\' strut', () => {
+  // Kevin, 2026-12-11, on a N. Clark St. horse car over the Clark Street bridge, Behind: "we crossed a
+  // bridge and it got weird". The eye was hung from the ground under the car (the river) and sank
+  // under the deck among the piers.
+  const DECK = 3.27, RIVER = -3;
+  for (const length of [6.88, 30]) {
+    const line = fakeLine({ kind: 'horsecar', speed: 2.35 });
+    line.car.y = DECK;
+    const seat0 = line.seat;
+    line.seat = (id) => { const s = seat0(id); return s && { ...s, body: { e: line.car.e, n: line.car.n, y: DECK, length } }; };
+    const ride = createTransitRide({ sources: [line], reducedMotion: () => true, groundAt: () => RIVER });
+    const interactions = createInteractions(); interactions.add(ride.thing);
+    const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+    ride.aim(2.5, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+    ride.hold(walker, W);
+    ride.cycleView();
+    for (let k = 0; k < 5; k++) { line.step(0.5); ride.hold(walker, W); }
+    const over = walker.state.eyeY - DECK;
+    assert.ok(over >= 3, `over the deck, not under it (${over.toFixed(2)} m over it)`);
+    assert.ok(over <= STREET_CHASE_UP_M + 1e-9, `and under the strut between the trusses, 5.2 m over the lowest deck (${over.toFixed(2)} m)`);
+    // looking down at the car, not at the river: the line of sight meets the deck's height near the car
+    const back = line.car.n - walker.state.n, drop = over / Math.tan(-walker.state.pitch);
+    assert.ok(Math.abs(drop - back) < back * 0.6, `looking at the car on the deck (meets the deck ${drop.toFixed(1)} m ahead, the car is ${back.toFixed(1)} m ahead)`);
+  }
 });
 
 check('a train faster than a crawl is not boarded, nor left; a horse car or an omnibus is, at its pace', () => {

@@ -25,11 +25,22 @@
  * looks level again.
  *
  * A source is { boardable(e, n, r) → cars, seat(id) → { e, n, y, heading, speed, end, body } | null }
- * (body: { e, n, length }, the car's middle and length, for the views from behind and above):
- * trains-1871.js and horse-railway-1871.js answer for theirs. Nothing here knows THREE.
+ * (body: { e, n, y, length }, the car's middle, the height it runs at and its length, for the
+ * views from behind and above): trains-1871.js and horse-railway-1871.js answer for theirs.
+ * Nothing here knows THREE.
+ *
+ * Kevin, 2026-12-11, on a horse car crossing the Clark Street bridge in the view from behind: "we
+ * crossed a bridge and it got weird". The view was hung from the ground under the car, which on a
+ * bridge is the river: the eye sank under the deck among the piers. It hangs from the car now
+ * (`body.y`, the deck it runs on), and on a street car or an omnibus it stays low enough to pass
+ * under the strut between a swing bridge's two trusses (STREET_CHASE_UP_M).
  */
 import { createDriveView } from './drive-view.js';
 
+/** How far above a horse car or an omnibus the view from behind stands at most (m): under the
+ *  light strut between a swing bridge's bowstring trusses, 5.2 m over the deck on the lowest of the
+ *  1871 bridges (generators/city_1871_emit.py bridge_dress), with room for the eye's near plane. */
+export const STREET_CHASE_UP_M = 4.2;
 /** How near a car's flank the visitor may be to step aboard (m). */
 export const BOARD_REACH_M = 6;
 /** A train faster than this cannot be boarded or left (m/s): a walking-pace crawl through the streets is fine. */
@@ -191,9 +202,13 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       riding.lastHeading = seat.heading;
       // T-4118: the view picked (the seat's, behind, above), never under the street.
       const body = seat.body && [seat.body.e, seat.body.n].every(Number.isFinite) ? seat.body : { e: seat.e, n: seat.n, length: 8 };
-      const g = groundAt(body.e, body.n);
+      // The height the car runs at (a bridge deck, the street), never the ground under it: on a
+      // bridge that is the river (Kevin, 2026-12-11).
+      const g = Number.isFinite(body.y) ? body.y : groundAt(body.e, body.n);
+      const street = riding.kind === 'horsecar' || riding.kind === 'omnibus';
       const placed = cam.place({ e: seat.e, n: seat.n, y: seat.y + (WALK?.eyeHeight ?? 1.6) * (seat.seated ? 0.75 : 1) },
-        { e: body.e, n: body.n, y: Number.isFinite(g) ? g : seat.y, bearing: seat.heading, length: body.length },
+        { e: body.e, n: body.n, y: Number.isFinite(g) ? g : seat.y, bearing: seat.heading, length: body.length,
+          upMax: street ? STREET_CHASE_UP_M : Infinity },
         { floor: groundAt, pitch: s.pitch });
       s.e = placed.e; s.n = placed.n; s.eyeY = placed.y;
       if (placed.pitch !== null) s.pitch = placed.pitch;

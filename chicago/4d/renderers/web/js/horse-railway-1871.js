@@ -1841,8 +1841,11 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const de = Math.sin(yaw), dn = -Math.cos(yaw);
         const heading = ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
         return { e: at.x, n: -at.z, y: at.y, heading, speed: p.speed ?? 0, halfWidth: (bus_ ? vc.track_m : car.width_m) / 2, seated: bus_, platform: bus_ ? null : sigma,
-          // T-4118: the car's middle and length, for the views from behind and above (transit-ride.js)
-          body: { e: p.e, n: p.n, length: bus_ ? vc.body_m + .9 : car.body_m + 2 * car.platform_m } };
+          // T-4118: the car's middle and length, for the views from behind and above (transit-ride.js);
+          // Kevin, 2026-12-11 (the Clark Street bridge in the view from behind): and the height its
+          // wheels run at, the bridge deck or the street, so that view looks at the car and not at
+          // the river under it
+          body: { e: p.e, n: p.n, y: b.root.position.y, length: bus_ ? vc.body_m + .9 : car.body_m + 2 * car.platform_m } };
       }
       return null;
     },
