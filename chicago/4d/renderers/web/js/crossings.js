@@ -1352,7 +1352,8 @@ export async function createCrossings({
         if (out.riding && out.riding !== entry) return 'Already in a boat';
         return null;
       },
-      steps: [{ label: 'Stepping in', seconds: 1.2, run: (t) => { if (t >= 1) pilot()?.take(craftFor(entry)); } }],
+      // T-3553: the step lasts while the eye steps in to her seat (boat-pilot.js, board-way.js)
+      steps: [{ label: 'Stepping in', run: (t) => { if (t === 0) pilot()?.take(craftFor(entry)); }, until: () => !pilot()?.stepping, timeout: 8 }],
     };
   }
 

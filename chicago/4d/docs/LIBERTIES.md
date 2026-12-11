@@ -49999,3 +49999,13 @@ What is the book's, and what is ours:
 **Ticket:** T-4149.
 **Review:** `node tools/test_fire_refuges.mjs`; open the Great Fire roam at the Sands at ten on Monday, at Crosby's at three.
 **Recorded:** 2026-12-11 (T-4149).
+
+### L-board-way-3553 — Getting on and off every ride is walked: to the side, up the step, into the seat, and down again
+
+**Decision:** the owner, 2026-12-11 (T-3553): *"everywhere there is a get on and get off the machine or thing, horse wagon, carriage train, trolley boats, all of them should have a boarding and deboarding animation not just flash jump and you are driving"*.
+**Not invented:** nothing about any one vehicle. Where each ride's seat, platform, saddle and helm is, and how high its step stands, are the vehicles' own drawn dimensions (horse-railway, omnibus and train bodies, the saddle horses' saddle height, each hull's beam and deck, the Lake Tunnel's cage and earth car).
+**What is reconstructed:** the way the eye goes: on foot to the near side of the vehicle at a walking pace (1.35 m/s), up its step in treads of about 0.42 m at a climbing pace (0.62 m/s), then into the seat, the saddle or the helm; getting off the same way in reverse, ending beside the vehicle facing it. The whole move takes 0.8 to 4.2 s. A horse is mounted from its near (left) side with a foot in the stirrup; a hull is boarded over her rail from the quay. Under reduced motion the eye is placed at once, as before.
+**How to resolve:** nothing to settle from a source; the paces and the step height are the place to change it if a move reads too quick or too slow.
+**Ticket:** T-3553.
+**Review:** `renderers/web/js/board-way.js` (`createBoardWay`, `sideKeys`, `saddleKeys`, `hullKeys`), its users `transit-ride.js`, `riding.js`, `boat-pilot.js`, `tunnels-1871.js`; `node tools/test_transit_ride.mjs`, `node tools/test_vessels.mjs`.
+**Recorded:** 2026-12-11 (T-3553).

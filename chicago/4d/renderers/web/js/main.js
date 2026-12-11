@@ -254,6 +254,7 @@ import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one mot
 import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
+import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
 // T-3732 the 1835 first visit fetched 0.16 MB of 1904 code (the street grid, parkway elms, gas
@@ -3003,6 +3004,20 @@ async function boot() {
   // (walker.js setSubsurface), the field and the street surfaces are cut out over the approaches,
   // and the shafts' cages and the tunnel railway are things to work with Interact.
   api.tunnels1871 = null;
+  // T-3553 (Kevin, 2026-12-11: "a boarding and deboarding animation not just flash jump"): a way the
+  // eye walks that belongs to no ride's own module (the Lake Tunnel's cages and earth car): world nodes
+  // { e, n, floor, cap } walked in order (the eye `floor` + its height, no higher than `cap` over it),
+  // then `done`. False (and nothing walked) under reduced motion; the tick below carries it.
+  const eyeWay = createBoardWay();
+  let eyeWayDone = null;
+  const walkEyeTo = (nodes, { endBearing = null, done = null } = {}) => {
+    const eyeH = WALK.eyeHeight;
+    const pts = (nodes ?? []).map((k) => ({ e: k.e, n: k.n, y: k.floor + Math.min(eyeH, Number.isFinite(k.cap) ? k.cap : eyeH) }));
+    if (walker.state.flying || !eyeWay.begin({ dir: 'on', from: eyeOf(walker), nodes: pts, endBearing, eyeH, follow: false })) return false;
+    eyeWayDone = done;
+    return true;
+  };
+  api.eyeWay = { walk: walkEyeTo, get active() { return eyeWay.active; } };
   if (String(YEAR) === '1871') {
     try {
       const { createTunnels1871 } = await import('./tunnels-1871.js');
@@ -3010,6 +3025,7 @@ async function boot() {
         daylight: () => Math.max(0, Math.min(1, ((world.sun?.elevationDeg ?? 30) + 3) / 12)),
         place: ({ e, n, bearing }) => walker.teleport({ local_e: e, local_n: n, yaw_deg: bearing, pitch_deg: 0 }),
         visitor: () => (walker.state.flying ? null : walker.state),
+        walkTo: walkEyeTo,
         say: (text) => hud.say(text) });
       if (tunnels.walk) {
         scene3d.add(tunnels.group);
@@ -11452,6 +11468,12 @@ async function boot() {
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
+    // T-3553: onto a cage, into the earth car and out: the eye walks there (walkEyeTo), then is put there.
+    if (eyeWay.active) {
+      const q = eyeWay.place(null, null);
+      if (q) { eyeTo(walker, q, WALK.eyeHeight); visitorCarried = true; }
+      if (!q || q.done) { const done = eyeWayDone; eyeWayDone = null; try { done?.(); } catch (error) { problems.push(`eye way: ${error.message}`); } }
+    }
     // T-4147: the lagoon's ripple moves.
     api.lagoon1871?.update(visualDt);
     // T-4068: the doors round the visitor prepared, and the crossing's ease (behind ?interiors=1).

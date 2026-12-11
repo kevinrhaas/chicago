@@ -334,14 +334,15 @@ export async function createVessels({
             return null;
           },
           steps: [
-            { label: schooner ? 'Hailing her: a boat puts you aboard' : 'Stepping in', seconds: schooner ? 1.6 : 1.0, run: (t) => { if (t >= 1) pilot()?.take(craftOf(v)); } },
+            // T-3553: the step lasts while the eye goes aboard to her helm (boat-pilot.js, board-way.js)
+            { label: schooner ? 'Hailing her: a boat puts you aboard' : 'Stepping in', run: (t) => { if (t === 0) pilot()?.take(craftOf(v)); }, until: () => !pilot()?.stepping, timeout: 8 },
           ],
         }],
         // At her helm, the key puts the visitor ashore (the travel bar's Go ashore does the same).
         aboard: [{
           id: 'ashore', label: 'Go ashore', said: () => 'Ashore',
           refuse: () => (pilot()?.craft?.id === v.id ? null : 'Not aboard'),
-          steps: [{ label: 'Going ashore', seconds: 0.4, run: (t) => { if (t >= 1) pilot()?.leave(); } }],
+          steps: [{ label: 'Going ashore', run: (t) => { if (t === 0) pilot()?.leave(); }, until: () => !pilot()?.stepping, timeout: 8 }],
         }],
       },
     };
