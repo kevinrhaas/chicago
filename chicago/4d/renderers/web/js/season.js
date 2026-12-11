@@ -227,6 +227,9 @@ export const SEASON_FRAGMENT_APPLY = `
  * still share one.
  */
 const seasonPatched = new WeakSet();
+/** T-4107: whether a material already wears the season (or the foliage) patch, so a caller
+ *  collecting materials to re-key can leave it out rather than build its program twice. */
+export const isSeasonPatched = (material) => seasonPatched.has(material) || foliagePatched.has(material);
 const surfacePatchHooks = new WeakMap();
 const materialHooks = m => [m.onBeforeCompile,m.onBeforeRender,m.customProgramCacheKey];
 /** The season wrapper only adds varyings and changes albedo, never positions or

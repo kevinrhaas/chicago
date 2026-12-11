@@ -182,7 +182,7 @@ import { roomAdvice, readBitness } from './browser-room.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
-import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage }
+import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage, isSeasonPatched }
   from './season.js';
 import { inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
 import { createViewOcclusion } from './view-occlusion.js';
@@ -2736,6 +2736,28 @@ async function boot() {
    */
   const settleSlices = params.get('settleslice') !== '0';
   const settlePause = createCheckpoint({ budgetMs: 40 });
+  const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
+  /**
+   * T-4107 (the low-end PC, 2026-12-11): a memory-saving boot links each settled layer's
+   * programs as it uploads it (below), and 1871 boots in October: the buildings' and the
+   * railway's programs were linked for summer at the settle, then linked again for the fall
+   * when the boot's applySeason patched them, twelve links of ~150 thrown away, each one
+   * waited on. So where the boot's season is not summer, those layers take the season's patch
+   * before they settle, exactly as applySeason gives it (same kinds, same first-object-wins
+   * order), and applySeason leaves a material it finds already patched alone.
+   */
+  const bootSeasoned = lowMem && seasonPref.season !== 'summer' && params.get('preseason') !== '0';
+  const preSeason = (group, kindOf) => {
+    if (!bootSeasoned || !group) return;
+    group.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material)) {
+        const kind = m ? kindOf(o, m) : undefined;
+        if (kind === 'vine') patchFoliage(m, FOLIAGE.vine);
+        else if (kind !== undefined) patchSeason(m, kind);
+      }
+    });
+  };
   const settleOnGpu = async (layer) => {
     if (!lowMem) return;
     if (settleCompiles && RELEASE_KEEP[layer?.name] && layer.visible) {
@@ -2816,6 +2838,7 @@ async function boot() {
     const at = anchorFor(loaded.scene, params.get('anchor')) ?? loaded.scene.spawn ?? {};
     attachResidency(buildings.group, enuToWorld(at.local_e ?? 0, at.local_n ?? 0), { flat: true });
   }
+  preSeason(buildings.group, (o, m) => (m.name !== 'merged' ? undefined : isWallVine(m) ? 'vine' : 1));
   await settleOnGpu(buildings.group);
   // T-2548: once the batch holds its copy and the GPU its maps, a phone lets go
   // of the source geometry and the decoded images (upload-release.js).
@@ -2936,7 +2959,6 @@ async function boot() {
   // built with trees.js's own tree and drawn as one instanced batch. Only a scene
   // listing `street_trees` is handed a data base. The Season and Street trees
   // settings (T-2481) are read here so the first frame already shows the visitor's pick.
-  const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
   // T-2477 — the context city: faded stand-ins on every part of the 1904 map not yet
   // built (data/context/<scene>.json, read off the Sanborn sheets where they reach and
   // projected past them), so Prairie Avenue reads in full colour against a sketch of the
@@ -3116,6 +3138,7 @@ async function boot() {
   // T-2775: on a phone the yard goes to the GPU now and lets go of its page arrays,
   // with the zones near the spawn already deciding which rails they draw.
   railway.update(camera);
+  preSeason(railway.group, (o, m) => (/crowns/.test(o.name) || m.transparent ? undefined : /street/.test(o.name) ? 0.3 : 1));
   await settleOnGpu(railway.group);
 
   let glessnerOcclusion=null;
@@ -3391,6 +3414,7 @@ async function boot() {
       // the materials once they are ready (at once where the GPU cannot link in parallel).
       const changes = new Map();
       const change = (o, m, apply) => {
+        if (isSeasonPatched(m)) return;   // T-4107: patched before its layer settled (preSeason)
         let c = changes.get(m);
         if (!c) changes.set(m, c = { change: apply, objects: [] });
         c.objects.push(o);
@@ -11513,6 +11537,11 @@ async function boot() {
   // T-2158: before anything is uploaded, a phone marks the layers that may let
   // go of their page arrays once the GPU has them (upload-release.js).
   if (lowMem) releaseAfterUpload(scene3d);
+  // T-4107: 1871's swing bridges cut the drawn bridges' (and the city's shared plank, timber
+  // and iron) programs the first time the fleet asks for them, which was in the first frames
+  // after this compile: three programs built here and thrown away, built again in a frame.
+  // Asked here, the cut is in before anything is compiled.
+  void api.vessels?.helm?.bridges?.rows;
   roughSurfaceLighting.prepareScene(scene3d);
   // Compile programs while the gate can still repaint, before the first draw.
   // The horizon creates its initial geometry on update, so include that too.
