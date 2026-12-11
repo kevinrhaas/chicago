@@ -24,6 +24,13 @@ import * as THREE from 'three';
  *  aspect, see resize()). Named because the framing rule reads it too. */
 const H_FOV_DEG = 76;
 const DEG = Math.PI / 180;
+/** T-4141: how far (m) past a train's body people keep when it goes by (trains-1871.js trainAt). */
+const TRAIN_KEEP_OFF_M = 0.6;
+/** T-4141: no day's place or job stands within this (m) of a running track's centre line: half a car's
+ *  width (1.45 m), TRAIN_KEEP_OFF_M and a body's half width, and a little. */
+const RAIL_CLEAR_M = 2.6;
+/** T-4141: how far (m) a place in a railway's clearance is looked about for a clear one. */
+const RAIL_SHIFT_M = 8;
 /** T-4132: job and texture-transcoder threads on a memory-saving device (main.js `lowMem`). */
 const LOW_MEMORY_WORKERS = 2;
 /** T-3816: free roam through the Great Fire starts here, five minutes before the barn is drawn
@@ -135,6 +142,7 @@ import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
+import { createTownCrowd } from './town-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import * as humanTasks from './human-tasks.js';
@@ -5005,12 +5013,28 @@ async function boot() {
         instance: { id: `hi_inside_${id}`, contract_version: 1, scene: daysScene, person_id: id, appearance: { asset_id: entry.asset_id },
           placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' }, provenance: entry.provenance ?? null } };
     };
-    const dayClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers });
+    // T-4141 (the owner's walkthrough, 2026-12-11: a walker "keeps walking in the track clearance"):
+    // in 1871 no day's place or job stands anyone in a railway's clearance (RAIL_CLEAR_M of a running
+    // track, trains-1871.js trackNear), and no job's leg runs along one; a way across it at a
+    // street is the router's, and the people wait there for a train going by (humans.js keepOff).
+    const onRail = (q) => !!api.trains1871?.trackNear?.(q.e, q.n, RAIL_CLEAR_M);
+    const wallClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers });
+    const dayClear = (a, b) => wallClear(a, b) && !onRail(b) && !onRail({ e: (a.e + b.e) / 2, n: (a.n + b.n) / 2 });
     // T-3553: a place a day or the crowd stands someone is never inside a building (a ring about a
     // door or a muster point laid half through the wall): moved out to the nearest clear place.
     const outOfWalls = standOutOf(footprints.concat(lodgeWalls), { margin_m: BODY_R_M,
       ok: (q) => !houseBarriers?.near(q.e, q.n, BARRIER_STAND_M) });
-    const standPlace = (q) => (houseBarriers ? houseBarriers.clearOf(q.e, q.n, BARRIER_STAND_M, (r) => dayClear(r, r)) : null) ?? outOfWalls(q);
+    const standWalls = (q) => (houseBarriers ? houseBarriers.clearOf(q.e, q.n, BARRIER_STAND_M, (r) => wallClear(r, r)) : null) ?? outOfWalls(q);
+    // T-4141: a place in a railway's clearance is moved off it, to the nearest place clear of it and of the walls.
+    const standPlace = (q) => {
+      const r = standWalls(q), at = r ?? q;
+      if (!onRail(at)) return r;
+      for (let d = 1; d <= RAIL_SHIFT_M; d += 0.5) for (let k = 0; k < 16; k++) {
+        const b = (k / 16) * 2 * Math.PI, p = { e: at.e + Math.sin(b) * d, n: at.n + Math.cos(b) * d };
+        if (!onRail(p) && !standWalls(p)) return p;
+      }
+      return r;
+    };
     standPlace.clear = outOfWalls.clear;
     api.standPlace = standPlace;
     const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
@@ -5087,6 +5111,22 @@ async function boot() {
         },
       });
       api.fireCrowd = { get stats() { return fireCrowd?.stats ?? null; } };
+      // T-4141 (the owner's walkthrough, 2026-12-11: "downtown still had churchgoers, strollers,
+      // hacks and horse cars"): the city before the fire, its streets' passers-by by the hour and the
+      // day, most of them down town, each out of a door and in at another (town-crowd-1871.js). The
+      // street is the fire night's crowd's while a fire time is set, and the days after's after it.
+      let townCrowd = null;
+      api.crowd.addSource({
+        outdoors: (v, within, limit) => {
+          // Made again once the railway is here, so its stretches stop short of the tracks.
+          if (!townCrowd || (!townCrowd.rail && api.trains1871)) townCrowd = createTownCrowd({ streets: contextCity.streetRows(), hour: sunHour, date: () => world.sunDate ?? null,
+            people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
+            off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
+            rail: api.trains1871 ? (e, n) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M) : null });
+          return townCrowd.outdoors(v, within, limit);
+        },
+      });
+      api.townCrowd = { get stats() { return townCrowd?.stats ?? null; } };
       // T-3887: and the night's crowd through the river tunnels, under the river.
       if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
     }
@@ -5318,6 +5358,11 @@ async function boot() {
     })).then((trains) => {
       if (!trains) return null;
       api.trains1871 = trains; scene3d.add(trains.group);
+      // T-4141 (the owner's walkthrough, 2026-12-11: "the moving freight car passes through him"):
+      // the people keep off a train going by, the whole figures (humans.js keepOff) and the
+      // crowd's bodies (crowd.js solid): about to step into it, they wait for it to pass.
+      api.humans?.setKeepOff?.((e, n) => trains.trainAt(e, n, TRAIN_KEEP_OFF_M));
+      api.crowd?.setSolid?.((e, n) => trains.trainAt(e, n, TRAIN_KEEP_OFF_M));
       // T-3945 ride (owner, 2026-12-01: "I need to be able to board and ride or drive any of the
       // trains"): Interact by a coach boards it, by an engine climbs into the cab, by a train on the
       // move waves it down; in the cab the movement keys are the throttle and brake (train-ride-1871.js).

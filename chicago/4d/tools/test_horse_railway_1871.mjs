@@ -383,8 +383,46 @@ assert.equal(tm.stops.length, doc.departures.length);
 assert.ok(tm.key.some((k) => k.dash) && tm.key.filter((k) => !k.stop).length === Object.keys(doc.companies).length + 1, 'the key names every company and the omnibuses');
 const omni = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => '1871-10-08' });
 omni.update(.016, new THREE.Vector3(-6000, 0, 6000));
-assert.ok(omni.snapshot().lines.length === doc.services.length + bus.runs.length, 'every omnibus run is a line of the layer');
+assert.ok(omni.snapshot().lines.length === doc.services.length + bus.runs.length + (doc.hacks?.runs?.length ?? 0), 'every omnibus run, and every hack and carriage round (T-4141), is a line of the layer');
 omni.dispose();
+
+// T-4141 (the owner's walkthrough, 2026-12-11: downtown on the Sunday afternoon "nearly empty of people,
+// horses and carriages"): hacks and private carriages ply the downtown streets, each a closed carriage with
+// its driver on the box over a pair, built near the eye besides the cars (HACK_CAP), on every device.
+{
+  const hk = doc.hacks;
+  assert.ok(hk && hk.runs.length >= 3, 'the hacks and carriages have their rounds');
+  assert.equal(hk.liberty, 'L-1871-hacks-4141');
+  assert.ok(hk.runs.some((r) => r.operator === 'hack') && hk.runs.some((r) => r.operator === 'carriage'), 'hacks and private carriages both');
+  for (const r of hk.runs) {
+    assert.equal(r.vehicle, 'hack');
+    assert.ok(hk.proprietors[r.operator]?.livery?.body, `${r.id}: painted`);
+    assert.ok(r.sources.length && r.grade === 'reconstructed', `${r.id}: its grade and source`);
+    assert.ok(r.cusp_m[1] > 30 && r.cusp_m[1] < r.length_m - 30, `${r.id}: its two stands apart`);
+    const tt = R.createTimetable({ ...r, length_m: r.length_m }, hk);
+    assert.ok(tt.count >= 4, `${r.id}: ${tt.count} at work on it`);
+  }
+  // the streets the owner's cameras stand in see one go by: every one of State, Clark, Randolph, Lake and Dearborn is driven
+  const on = (e0, e1, n0, n1) => hk.runs.some((r) => r.loop.some(([e, n]) => e >= e0 && e <= e1 && n >= n0 && n <= n1));
+  assert.ok(on(820, 850, -500, -150), 'a round on State Street');
+  assert.ok(on(570, 610, -500, -150), 'a round on Clark Street');
+  assert.ok(on(720, 960, -275, -235), 'a round on Randolph Street');
+  assert.ok(on(600, 820, -140, -95), 'a round on Lake Street');
+  assert.ok(on(690, 730, -660, -280), 'a round on Dearborn Street');
+  for (const lv of ['full', 'balanced', 'light']) assert.ok(R.HACK_CAP[lv] >= 3, `${lv}: hacks are drawn`);
+  const g = R.hackGeometry(hk, hk.proprietors.hack.livery);
+  g.computeBoundingBox();
+  const bb = g.boundingBox;
+  assert.ok(bb.max.y > hk.box_m && bb.max.y < hk.box_m + .5, 'its box stands over the boot');
+  assert.ok(bb.max.x - bb.min.x < hk.track_m + .3, 'no wider than its wheels');
+  assert.ok(g.getAttribute('position').count < 6000, `a carriage's body stays light (${g.getAttribute('position').count} vertices)`);
+  g.dispose();
+  const layer = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 16, date: () => '1871-10-08' });
+  layer.update(.016, new THREE.Vector3(-6000, 0, 6000));
+  const kinds = new Set(layer.places().map((p) => p.kind));
+  assert.ok(kinds.has('hack') && kinds.has('carriage'), 'hacks and carriages are on their rounds at four on the Sunday');
+  layer.dispose();
+}
 
 // Kevin, 2026-12-09, riding the State Street car south of Twenty-second on dev: "this guy ... just
 // blends through the wall", "I saw inside his head while he was changing over for the next stop",
