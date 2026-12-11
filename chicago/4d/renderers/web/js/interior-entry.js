@@ -116,6 +116,8 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   const [light, lit, daylight, lamps] = await Promise.all([
     import(at('lib/light.mjs')), import(at('lib/lit.mjs')), import(at('lib/daylight.mjs')), json(at('light/lamps.json')),
   ]);
+  // T-4075: the lamps drawn where they burn (optional: without it the rooms have the lamps' light and no lamp)
+  const lampDraw = await import(at('lib/lamp-draw.mjs')).catch(() => null);
   // T-4070: the street through openings (optional: without it the street is drawn whole)
   const outlook = await import(at('lib/outlook.mjs')).catch(() => null);
   // T-4115: the rooms' surfaces from the materials library, loaded before a door is prepared (the
@@ -137,7 +139,7 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   // T-4096: what a visitor can inspect inside, and the records its cards cite (optional: without them nothing inside answers a pick)
   const inspecting = await Promise.all([import(at('lib/inspect.mjs')), json(at('furniture/sources.json'))]).catch(() => null);
   const inspect = inspecting ? { lib: inspecting[0], sources: inspecting[1]?.sources ?? {} } : null;
-  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, outlook, surfaces, furniture, kits, inspect };
+  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, lampDraw, outlook, surfaces, furniture, kits, inspect };
 }
 
 /**
@@ -451,6 +453,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     // T-4116: the shared model kit's geometry is no building's to dispose
     x.group.traverse((o) => { if (o.geometry && !o.geometry.userData?.sharedKit) o.geometry.dispose?.(); if (o.isBatchedMesh) o.dispose?.(); });
     x.furniture?.dispose();
+    x.lampFix?.dispose();   // T-4075
     for (const id of x.things) interactions?.remove(id);
     if (lampThing?.x === x) { interactions?.remove(lampThing.thing.id); lampThing = null; }   // T-4096
     x.light?.dispose();   // T-4072
@@ -478,9 +481,12 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       x.view = C.visibleRooms(x.graph, { x: px, y: eye.y - x.frame.y, z: pz }, { shut });
       const rooms = B.showRooms(x.batches, x.view.rooms);
       drawn += rooms;
+      // T-4075: the lamps of the rooms in view (two draws at most)
+      const lamps = x.lampFix ? x.lampFix.show(x.view.rooms) : 0;
+      drawn += lamps;
       // T-4116: the furniture of the rooms in view, within what the rooms leave of the interior's draws
       if (x.furniture) {
-        const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], FD.DRAWS_INSIDE - rooms);
+        const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], FD.DRAWS_INSIDE - rooms - lamps);
         drawn += made;
         census.furnitureMax = Math.max(census.furnitureMax, made);
         census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
@@ -509,7 +515,16 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (!lightOn) return;
     const plan = entry.res.plan, panes = entry.res.mesh.daylight?.panes ?? [];
     const bake = LI.createLightBake({ plan, panes, kit: libs.lamps, finishes: lightFinishes });
-    const draw = LT.createEntryLight({ THREE, group: entry.group, batches: [...entry.batches, ...(entry.furniture?.meshes ?? [])], glassT: LI.GLASS_T });
+    // T-4075: the lamps seen, their fittings lit by the rooms as the furniture is
+    if (libs.lampDraw && bake.lamps.length) {
+      try {
+        entry.lampFix = libs.lampDraw.lampFixturesOf(THREE, bake.lamps, plan, libs.lamps, materialFor('cast_iron'), ROOM_ORDER);
+        for (const m of entry.lampFix.meshes) entry.group.add(m);
+        if (entry.graph) entry.lampFix.show(new Set());
+      } catch (error) { problems.push(`interiors: lamps drawn: ${error.message}`); entry.lampFix = null; }
+    }
+    const draw = LT.createEntryLight({ THREE, group: entry.group,
+      batches: [...entry.batches, ...(entry.furniture?.meshes ?? []), ...(entry.lampFix?.meshes ?? [])], glassT: LI.GLASS_T });
     entry.light = { bake, draw, job: null, sig: null, value: null, panes, dispose() { draw.dispose(); } };
     census.light.bakes++;
     census.light.probes = Math.max(census.light.probes, bake.layout.count);
@@ -546,6 +561,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const L = x.light;
     L.value = { ...value, sh: null };   // the coefficients are packed: the meter is all the page keeps
     L.draw.apply(value, L.bake.layout);
+    x.lampFix?.glow(value, LI.asDaylight(d).lampScale);   // T-4075: the globes burn with the rooms' lamps
     const levels = sun && patches.length ? [...new Set(patches.map((p) => p.level))] : [];
     for (const level of levels) {
       yield;

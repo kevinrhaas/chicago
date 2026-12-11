@@ -1090,6 +1090,15 @@ building; `interiors/light/lamps.json` is the lamp kit.
 - **The lamplighter (ours).** A room's lamps burn when the daylight it has, its own and its
   neighbours', is less than they would give; lamps and sky are in lux scaled between the
   street's day and night keys, so a lit room at dusk reads against the street as it should.
+- **The lamps seen (T-4075).** Every lamp but a hearth's fire is drawn where it burns
+  (`interiors/lib/lamp-draw.mjs`): a globe or chimney about the flame (`GLOBE_M`, 6 to 8.5 cm)
+  on its fitting of cast-iron rods (`fittingOf`: a stand lamp's column and foot, a bracket's
+  drop and its arm to the nearest wall, a pendant's rod to the ceiling). The fittings are lit
+  by the rooms as the furniture is; the globes are drawn unlit, at the lamp's candela over the
+  globe's projected area in the scene's units when it burns (hundreds of times the room's own
+  light, so it blows out as a flame does in a photograph) and as frosted glass in the room's
+  key (`GLASS_OUT`) when it is out. Two instanced draws a building, packed by the rooms in view,
+  taken from the furniture's allowance under `DRAWS_INSIDE`.
 - **The page.** The patched materials (one copy of each class's material a building, under one
   program a class) read their diffuse light from the grid by three's own LightProbeGrid maths
   and their specular light from the room's box-projected reflection probe, blended to the
