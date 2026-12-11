@@ -2292,6 +2292,13 @@ step "an open front lays a picket fence along a side lot line, and nothing acros
 step "a swept stoop cheek falls straight where its record says so (T-3634)" \
   python3 tools/test_k07_swept_straight.py
 
+# T-3791. ...and 2008 Calumet's south cheek: a swept cheek may carry a square-headed doorway
+# from grade in its outer face beside the landing (`cheek_form.door`, the 1883 Inland Architect
+# plate's dark opening), a dark void behind it inside the cheek; one past the landing, over the
+# cheek's top or deeper than the cheek is refused.
+step "a swept stoop cheek carries a doorway beside its landing where its record says so (T-3791)" \
+  python3 tools/test_k07_cheek_door.py
+
 # T-2900. ...and what 1801 Prairie's east range needed, held on its record: a K01 wing may run
 # past its host wall's ends when it says `past_host` (still standing on 1.0 m of that wall),
 # with a front wall of its own drawn only past the host and its roof cut only along it; and a
