@@ -808,9 +808,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         continue;
       }
       // T-3891: a piece stands until it falls (seen falling where the eye is near), and a
+      // (T-4150 with T-4149: after the fire only the shader's shell draws the ruin, so no piece is 'broken'.)
       // structure brought down settles, every piece, to a black heap where it stood.
       const state = nb.rec.fate === 'collapses' ? (m >= plan.heap ? 'heap' : m >= p.at ? 'gone' : 'stand')
-        : roofPiece && m >= plan.roof ? 'gone' : m >= plan.broke ? 'broken' : 'stand';
+        : roofPiece && m >= plan.roof ? 'gone' : !after && m >= plan.broke ? 'broken' : 'stand';
       if (state === p.k) continue;
       // T-4149: seen breaking, the top of a front comes down off it.
       if (spawn && state === 'broken' && p.k === 'stand' && !p.shellGone && p.box.max.y - nb.ground > 4) {
