@@ -380,39 +380,47 @@ async function run(o) {
                       order: h.object.renderOrder }));
                   } catch (error) { return `error: ${error.message}`; }
                 })(),
-                // which layer draws the floor at the visitor's feet: the pixel low in the frame,
-                // drawn again with each mesh over the eye's spot hidden in turn (a raycast cannot
-                // see a shader's discard, nor read the batched ground)
-                floor_by: await (async () => {
+                // which layer draws the floor at the visitor's feet, on a ground floor: the pixel low in
+                // the frame, drawn again with each layer of the scene left out in turn, then each material
+                // of a layer that changed it (a raycast cannot see a shader's discard nor read the
+                // batched ground, and the page sets each mesh's visibility again every frame, so a
+                // material is left out by its colour and depth writes)
+                floor_by: room && x.res?.plan?.rooms?.find((q) => q.id === room)?.level === 0 ? await (async () => {
                   try {
-                    const T = await import('three');
                     let sc = x.group ?? null;
                     while (sc?.parent) sc = sc.parent;
                     if (!sc) return null;
                     const gl = a.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
                     const px = new Uint8Array(4);
                     const look = () => { a.step(); gl.readPixels(Math.floor(w / 2), Math.floor(h * 0.08), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; };
-                    const base = look(), eye = a.camera.position, cands = [];
-                    sc.traverse((o) => {
-                      if (!o.isMesh || !o.visible) return;
-                      let box;
-                      try { box = new T.Box3().setFromObject(o); } catch { return; }
-                      if (box.min.x <= eye.x && box.max.x >= eye.x && box.min.z <= eye.z && box.max.z >= eye.z
-                        && box.min.y <= eye.y && box.max.y >= eye.y - 2.5) cands.push(o);
-                    });
-                    const by = [];
-                    for (const o of cands.slice(0, 40)) {
-                      o.visible = false;
-                      const c = look();
-                      o.visible = true;
-                      if (Math.abs(c[0] - base[0]) + Math.abs(c[1] - base[1]) + Math.abs(c[2] - base[2]) > 6) {
-                        by.push({ name: o.name || o.type, material: [].concat(o.material ?? []).map((m) => m?.name || m?.type).join(','), order: o.renderOrder, to: c });
+                    const off = (mats, fn) => {
+                      const was = mats.map((m) => [m, m.colorWrite, m.depthWrite]);
+                      for (const m of mats) { m.colorWrite = false; m.depthWrite = false; }
+                      try { return fn(); } finally { for (const [m, c, d] of was) { m.colorWrite = c; m.depthWrite = d; } }
+                    };
+                    const matsOf = (root) => {
+                      const set = new Set();
+                      root.traverse((o) => { if (o.isMesh || o.isLine || o.isPoints || o.isSprite) for (const m of [].concat(o.material ?? [])) if (m) set.add(m); });
+                      return [...set];
+                    };
+                    const moved = (c, base) => Math.abs(c[0] - base[0]) + Math.abs(c[1] - base[1]) + Math.abs(c[2] - base[2]) > 6;
+                    const base = look(), layers = [];
+                    for (const g of sc.children) {
+                      const mats = matsOf(g);
+                      if (!mats.length) continue;
+                      const c = off(mats, look);
+                      if (!moved(c, base)) continue;
+                      const each = [];
+                      if (mats.length <= 60) for (const m of mats) {
+                        const cm = off([m], look);
+                        if (moved(cm, base)) each.push({ material: m.name || m.type, to: cm });
                       }
+                      layers.push({ layer: g.name || g.type, materials: mats.length, to: c, each });
                     }
                     a.step();
-                    return { pixel: base, candidates: cands.length, by };
+                    return { pixel: base, layers: sc.children.length, by: layers };
                   } catch (error) { return `error: ${error.message}`; }
-                })() };
+                })() : null };
             }, { pose, id: b.id, room: stand.room });
             const shot = await (await page.evaluateHandle(() => window.__chicago4d.renderer.domElement)).asElement().screenshot({ type: 'png' });
             const png = path.join(frameDir, `${stand.id}.png`);
