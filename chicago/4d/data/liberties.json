@@ -94374,8 +94374,8 @@
       ]
     },
     {
-      "id": "L-1871-fire-look-4148",
-      "title": "The Great Fire's flames in layers, its smoke in leaning columns, and the burning district one front from the air",
+      "id": "L-1871-fronts-variety-4144",
+      "title": "The 1871 downtown's generic shop fronts drawn each to its own template, weathered, glazed and furnished, with boards on the walk and on the awning frames",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -94384,31 +94384,33 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the 1871 walkthrough of 2026-12-11 found the fire's flames flat cards on walls and roofs, its smoke round soft discs, and the South Side from 120 m over the Court House at 02:30 a scatter of small fires. The acceptance: flames layered so no flat card edge shows from any side, rising from windows, roofs and the gaps between buildings and lighting what is round them; smoke a continuous dense column leaning with the south-west wind; from the air at 01:30-03:00 one fire front with burnt ground behind it. the walkthrough's fort fire code draws each 1871 flame as two or three crossed, offset sheets turned to the eye (one on a phone's Light detail is two), each its own fire, their feet rounded and their tops and sides fading before the card's edge, with an orange wash on the wall behind it near the eye (Balanced and Full); the 1812 fort's fire is unchanged. the walkthrough's city fire code adds flames at two corners of each frame building alight, in the gaps between them; from above, the near windows give their share of the flames to the blocks alight beyond, which are drawn by their biggest buildings rather than one flame a cell. the walkthrough's fire front code draws one column of smoke over each fire, a ribbon turned to the eye with billows rising through it, dark off the flames and lit orange from below, leaning down the wind (columns over a whole district a few hundred metres high), and the burnt ground: a ragged soot-black lot under each burnt or burning building, its embers glowing while they last, and under a building still burning a bed of fire seen from the air, faded out as the eye comes within about 420 m (gone inside 150 m). The round puffs stay only over fires within about 45-165 m of the eye, as the column's first billows off the roof."
+          "text": "the owner, 2026-12-11 (his 1871 walk): the downtown fronts were \"one clean repeated template with slab awnings and dead black windows\"; weather and vary them toward the Dearborn Street look of the Chicago History Museum's photograph ICHi-050225, without new unique geometry (the downtown is held to its phone memory and light triangle ceilings)."
         },
         {
           "label": "Not invented",
-          "text": "the gale \"from a southwesterly direction\" (Andreas vol. 2 p. 727; the 1871 fire data wind), which every column leans down; where and when each building burns, chars and falls (the fire map, the walkthrough's fire map code, unchanged)."
+          "text": "what the photograph's record describes ('Dearborn street looking north from Madison - before fire - storefronts and…): deep awnings with scalloped edges over the storefronts and over first-floor windows, name boards and painted wall names, boards on the walk and on the awning frames. The fronts' families, heads, cornices and storeys are those of `“The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures”`."
         },
         {
           "label": "What is reconstructed",
-          "text": "every flame's shape, layering and colour; the gap flames' places; how high, wide, dark and far down the wind each column goes; the burnt ground's black, ash and embers, and the bed of fire's brightness and reach past a lot's edge."
+          "text": "every front's draw: its window heads (from its family's own), round-headed top storey (one in four), heavy cornice (one in four), window width (full, 86% or 74%) and trim paint (its own, brown, slate grey or buff), taken from its id and redrawn when the front beside it on the same face would match (the light row draws no dearer head than its family's own, and no added top storey or cornice); a pictured building and a street profile's own heads, pairing and cornice are kept. The weathering's measures (age per front, soot rising with height, rain runs, a painted brick front chalking and flaking to its brick), the glazing's polish and what stands behind a pane (shelves of goods, a holland blind part way down, lace at an upper window, the dark room) by a seed per pane; the awnings' sag (0.05 to 0.1 m), the rolled awning's roll; a lettered board on the front rail of one let-down awning on about half the shops, an A-board on the walk with the shop's trade and number on about half; the far awnings' scalloped valance. None of the boards' wording is attested for its front: it is the front's directory firm or trade (`“The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures”`, `“The 1871 generic city weathered building by building: walls, roofs, blinds, neighbours' paint, the far shops' boards and awnings, the docks' goods and the made land”`)."
         },
         {
           "label": "How to resolve",
-          "text": "nothing in the sources gives a column's height or a flame's shape; a photograph or drawing made during the fire would set the columns' look."
+          "text": "a copy of ICHi-050225 or another 1871 Dearborn, State or Washington Street view at a resolution that reads the boards and the windows would set the boards' wording and number, the goods shown and the awnings' share rolled up block by block."
         },
         {
           "label": "Review",
-          "text": "the fire roam at the Tribune (e 683, n -498, 04:30), 120 m over the Court House (e 580, n -408, bearing 317, pitch -15, 01:30, 02:30 and 03:00), Parmelee's stables (00:30), the O'Leary barn (21:45) and the water works (03:30), each at Full and at Light on a 390x780 phone; node the qa city fire 1871 tool."
+          "text": "`api.contextCity.census.detail` (`templates`, `repeatedTemplates` 0, `rolled`, `walkBoards`, `frameBoards`); walk Dearborn south from Madison and State north from Washington at 16:00 on 8 October 1871."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4148)."
+          "text": "2026-12-11 (T-4144)."
         }
       ],
       "work_refs": [
-        "T-4148"
+        "T-4144",
+        "T-4009",
+        "T-4010"
       ]
     },
     {

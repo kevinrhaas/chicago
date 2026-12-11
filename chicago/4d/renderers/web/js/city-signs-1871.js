@@ -501,7 +501,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
     // A board is as long as its lettering wants, never longer than the front: the
     // painters' boards ran to the words, and the atlas holds no blank board.
     const fit = fitBoard;
-    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper', 'block'].includes(kind)
+    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper', 'block', 'frame'].includes(kind)
       ? fit(wM, hM, spec.lines, 0.6 + (spec.number ? 2 * (spec.number.length * hM * 0.3 * 0.5 + hM * 0.2) : 0)) : wM, hM, ...spec });
     const lines = name ? [{ text: name, face, size: 1 }, ...(trade ? [{ text: trade, face: 'trade', size: 0.5 }] : [])]
       : [{ text: trade, face, size: 1 }];
@@ -539,6 +539,20 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
       }
       if (fr.awning && s % 3 === 0) {
         add('valance', fr.w - 0.4, 0.22, { lines: [{ text: name ?? trade, face: 'condensed', size: 1 }], bare: BARE[(pick(4, 'val') % 2) + 1] });
+      }
+      // T-4144 (ICHi-050225: "boards on the walk and on the awning frames"): a board stood on an
+      // awning's front rail with the shop's name or trade, and an A-board on the walk with its trade
+      // and number, on about half the shops each (city-fronts.js stands them).
+      if (fr.awning && fr.bays >= 2 && pick(10, 'frame') < 5) {
+        add('frame', Math.min(2 * fr.bw - 0.8, 5), 0.46, { lines: [{ text: trade && pick(2, 'frametext') ? trade : (name ?? trade), face: FACE_KEYS[(pick(5, 'frm') + 3) % 5], size: 1 }],
+          board: BOARDS[(pick(BOARDS.length, 'frame') + 2) % BOARDS.length], framed: true });
+      }
+      if (trade && pick(10, 'walk') < 5) {
+        const words = trade.split(/\s+/), rows = [];
+        for (const word of words) { if (rows.length && rows[rows.length - 1].length + word.length < 9) rows[rows.length - 1] += ` ${word}`; else rows.push(word); }
+        add('walk', 0.62, 0.86, { lines: [...rows.slice(0, 3).map(text => ({ text, face: 'condensed', size: 1 })),
+          ...(number ? [{ text: `No. ${number}`, face: 'trade', size: 0.55 }] : [])],
+          board: BOARDS[(pick(BOARDS.length, 'walk') + 4) % BOARDS.length], framed: true });
       }
     }
     if (fr.upper && fr.storeys >= 3) {
@@ -1036,6 +1050,8 @@ export const FAR_DISTRICTS = {
 const AWNINGS = [['#d9cfb4', null], ['#c9bc98', null], ['#ece6d6', '#8c2b22'], ['#ece6d6', '#2c3f5c'],
   ['#e3dcc8', '#3d5a3a'], ['#c7b58f', '#6b4a2e']];
 const AWNING_STRIP = 64;
+/** T-4144: where a far awning's swatch turns from its slope to its scalloped valance, px from the swatch's top. */
+const VALANCE_TOP = 34;
 /** The board's depth and where it hangs: as the rings' fascia, from just under the storefront's head. */
 export const FAR_FASCIA_M = 0.61;
 /** How far a cell's boards are drawn from the eye, and the cell side, metres. */
@@ -1104,7 +1120,20 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
     const g = ctx.createLinearGradient(0, y, 0, y + h);
     g.addColorStop(0, 'rgba(40,30,20,0)'); g.addColorStop(1, 'rgba(40,30,20,0.22)');
     ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-    awnings.push([(x + 2) / tier.w, 1 - (y + 2) / tier.h, (x + w - 2) / tier.w, 1 - (y + h - 2) / tier.h]);
+    // T-4144: the swatch's foot is the valance, scalloped: its tabs cut out of the page (alphaTest)
+    const vy = y + VALANCE_TOP, vh = h - VALANCE_TOP, teeth = 12, tw = w / teeth;
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+    for (let q = 0; q < teeth; q++) {
+      ctx.beginPath();
+      ctx.moveTo(x + q * tw, y + h + 1); ctx.lineTo(x + q * tw, vy + vh * 0.55);
+      ctx.quadraticCurveTo(x + q * tw + tw * 0.08, y + h, x + q * tw + tw * 0.5, y + h);
+      ctx.quadraticCurveTo(x + (q + 1) * tw - tw * 0.08, y + h, x + (q + 1) * tw, vy + vh * 0.55);
+      ctx.lineTo(x + (q + 1) * tw, y + h + 1); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    const sw = [(x + 2) / tier.w, 1 - (y + 2) / tier.h, (x + w - 2) / tier.w, 1 - (y + VALANCE_TOP - 2) / tier.h];
+    sw.valance = [(x + 1) / tier.w, 1 - (vy + 1) / tier.h, (x + w - 1) / tier.w, 1 - (y + h + 2) / tier.h];
+    awnings.push(sw);
   });
   const slice = paintSlice();
   for (const it of placed.items) {
@@ -1140,7 +1169,8 @@ export function buildFasciae(frames, plans, material, awnings = null) {
     // T-4025: a board is one quad; a shop's awning two more (its slope and its valance), after the boards
     const shades = awnings?.length ? list.filter(({ fr }) => fr.awning) : [];
     const ads = list.map(({ fr }) => ({ fr, s: plans.get(fr.r.id)?.signs?.find(x => x.kind === 'wall' && x.uv) })).filter(x => x.s);
-    const quads = list.length + shades.length * 2 + ads.length;
+    // T-4144: an awning's slope in two pieces (the duck sags between frame and rail), and its valance
+    const quads = list.length + shades.length * 3 + ads.length;
     const p = new Float32Array(quads * 12), nrm = new Float32Array(quads * 12);
     const uv = new Float32Array(quads * 8), idx = [];
     const boards = [], shadeRanges = [];
@@ -1188,23 +1218,26 @@ export function buildFasciae(frames, plans, material, awnings = null) {
       const bays = Math.max(1, fr.bays ?? 1), bw = w / bays, k0 = bays > 2 ? (h0 >>> 3) % (bays - 1) : 0;
       const a0 = Math.max(0.35, k0 * bw + (k0 ? 0.3 : 0)), a1 = Math.min(w - 0.35, (k0 + 2) * bw - (k0 + 2 < bays ? 0.3 : 0));
       const top = f.top, oIn = 0.3, out = f.out, low = f.low;
-      const slope = [P(a0, top, oIn), P(a1, top, oIn), P(a1, low, out), P(a0, low, out)];
-      const valance = [P(a0, low - f.valance, out), P(a1, low - f.valance, out), P(a1, low, out), P(a0, low, out)];
-      const rise = top - low, run = out - oIn, L = Math.hypot(rise, run);
-      const slopeN = [N[0] * rise / L, run / L, -N[1] * rise / L];
-      [[slope, slopeN], [valance, [N[0], 0, -N[1]]]].forEach(([pts, nv], q) => {
-        const j = list.length + k * 2 + q;
+      const sag = 0.05 + 0.05 * ((h0 >>> 9) & 3) / 3, mid = top + (low - top) * 0.55 - sag, oM = oIn + (out - oIn) * 0.55;
+      const upper = [P(a0, mid, oM), P(a1, mid, oM), P(a1, top, oIn), P(a0, top, oIn)];
+      const lower = [P(a0, low, out), P(a1, low, out), P(a1, mid, oM), P(a0, mid, oM)];
+      const valance = [P(a0, low - f.valance - 0.07, out), P(a1, low - f.valance - 0.07, out), P(a1, low, out), P(a0, low, out)];
+      const nOf = (yA, oA, yB, oB) => { const rise = yA - yB, run = oB - oA, L = Math.hypot(rise, run) || 1; return [N[0] * rise / L, run / L, -N[1] * rise / L]; };
+      const vs = sw[1] + (sw[3] - sw[1]) * 0.55, va = sw.valance ?? sw;
+      [[upper, nOf(top, oIn, mid, oM), [[sw[0], vs], [sw[2], vs], [sw[2], sw[1]], [sw[0], sw[1]]]],
+        [lower, nOf(mid, oM, low, out), [[sw[0], sw[3]], [sw[2], sw[3]], [sw[2], vs], [sw[0], vs]]],
+        [valance, [N[0], 0, -N[1]], [[va[0], va[3]], [va[2], va[3]], [va[2], va[1]], [va[0], va[1]]]]].forEach(([pts, nv, uvs], q) => {
+        const j = list.length + k * 3 + q;
         // one swatch across the width (its stripes run down the slope); the swatch is the atlas's, it does not repeat
-        const uvs = [[sw[0], sw[3]], [sw[2], sw[3]], [sw[2], sw[1]], [sw[0], sw[1]]];
         pts.forEach((pt, m) => { p.set(pt, (j * 4 + m) * 3); nrm.set(nv, (j * 4 + m) * 3); uv.set(uvs[m], (j * 4 + m) * 2); });
         const b = j * 4;
         idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 2, b + 1, b, b + 3, b + 2);
       });
-      shadeRanges.push({ e: fr.centre[0], n: fr.centre[1], row: r, kind: 'awning', v0: (list.length + k * 2) * 4, v1: (list.length + k * 2) * 4 + 7, burnt: false });
+      shadeRanges.push({ e: fr.centre[0], n: fr.centre[1], row: r, kind: 'awning', v0: (list.length + k * 3) * 4, v1: (list.length + k * 3) * 4 + 11, burnt: false });
     });
     // T-4025: the party walls' advertisements, a hand's breadth off the side wall, high above the neighbour
     ads.forEach(({ fr, s }, k) => {
-      const r = fr.r, c = r.cos, sn = r.sin, ad = s.ad, j = list.length + shades.length * 2 + k;
+      const r = fr.r, c = r.cos, sn = r.sin, ad = s.ad, j = list.length + shades.length * 3 + k;
       const x = ad.sx * (r.w / 2 + 0.03), side = [ad.sx * c, ad.sx * sn];
       const at = (along, y) => { const z = -r.d / 2 + along; return [r.e + c * x + sn * z, r.base + y, -(r.n + sn * x - c * z)]; };
       // seen from outside the side wall, `along` runs front to back on the +x side and back to front on the -x side
