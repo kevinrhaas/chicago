@@ -31,6 +31,10 @@ each variant on a specimen lot the way T-2321 will build one behind a named hous
   stone front   (T-1937) the yard wall laid in dressed stone, for a building the sheet draws
                  with the key's blue stone-front strip along its face toward the house
                  (`yard_face: stone`, 2120 Prairie's)
+  alley bay     (T-1937) the alley wall stepping out to the alley line over the building's
+                 east end, against its east party wall: a two-storey bay under a lean roof
+                 that slides in under the main eave, the party wall carried out over it, for
+                 a building the sheet draws so (`alley_bay`, 2126 Prairie's)
   tin gable     (T-1938) a brick building free at both ends may carry a range on past its
                  east gable, and that gable above the range's roof may be tin-clad, for a
                  building the sheet draws so (`gable_upper: tin`, 2021 Prairie's)
@@ -356,6 +360,25 @@ class Variant:
             raise ValueError(f"{v['id']}: a frame coach house takes no stone yard face")
         if v.get("gable_upper") and not v.get("range"):
             raise ValueError(f"{v['id']}: gable_upper stands only over a range, from the range's roof up")
+        # T-1937: a bay on the alley face (2126 Prairie's alley building, whose 1911 sheet draws
+        # its alley wall set back from the alley line over most of its length and stepping out
+        # to the line over its south end, against the south party wall). It is drawn against the
+        # east party wall under the kit's own gable, so it asks for that shell and no fitting
+        bay = v.get("alley_bay")
+        if bay:
+            if (v.get("roof_form", "gable") != "gable" or v.get("east_end") != "party" or west != "party"
+                    or construction != "brick"):
+                raise ValueError(f"{v['id']}: an alley bay stands against the east party wall of a brick "
+                                 "coach house under the kit's gable, party walls at both ends")
+            fitted = [k for k in ("ramp", "stair", "lean_to", "wing", "range") if v.get(k)]
+            if fitted:
+                raise ValueError(f"{v['id']}: the kit fits no {', '.join(fitted)} beside an alley bay")
+            lo, hi = P["alley_bay"]["depth_range_m"]
+            if not isinstance(bay.get("depth_m"), (int, float)) or not lo <= bay["depth_m"] <= hi:
+                raise ValueError(f"{v['id']}: an alley bay's depth_m must lie inside {lo}-{hi} m")
+            if not isinstance(bay.get("length_m"), (int, float)) or not 1.0 + tp <= bay["length_m"] <= W - 2 * tp:
+                raise ValueError(f"{v['id']}: an alley bay's length_m must leave the bay at least 1 m "
+                                 "inside the party walls")
         B = P["basement"]["depth_m"]
         # T-3308: a named lot may state its own loft height, for a building the sheet counts a
         # storey and a half (1709 Prairie's by the tracks): the loft is a half-storey under the
@@ -416,7 +439,7 @@ class Variant:
         # T-2321: the fittings are the variant's to ask for. The specimen asks for all four;
         # a named lot builds only what its own sheet leaves room for
         for part, build in (("ramp", self.ramp), ("stair", self.stair), ("lean_to", self.lean_to),
-                            ("wing", self.wing), ("range", self.range_)):
+                            ("wing", self.wing), ("range", self.range_), ("alley_bay", self.alley_bay)):
             if v.get(part):
                 build()
         if v.get("workyard"):
@@ -493,12 +516,17 @@ class Variant:
         sweep(cop.mesh, [(xc, yt(s), s - D - ret) for s in (0.0, Lp / 2, Lp)], X, PW["coping"]["points"],
               closed=True, caps=(True, True))
         if east == "party":
-            # the east party wall is the west one turned about the building's middle
-            self.wall("party_east", Frame((W / 2, 0.0, ret), (0.0, 0.0, -1.0), X),
-                      [(0.0, -B), (Lp, -B), (Lp, yt(Lp)), (Lp / 2, yt(Lp / 2)), (0.0, yt(0.0))], tp,
+            # the east party wall is the west one turned about the building's middle; T-1937: an
+            # alley bay against it carries it out over the bay by the bay's depth, its rake
+            # running on down the roof's line (see alley_bay())
+            zb = v["alley_bay"]["depth_m"] if v.get("alley_bay") else 0.0
+            Lq = Lp + zb
+            yq = lambda s: yt(s - zb)
+            self.wall("party_east", Frame((W / 2, 0.0, ret + zb), (0.0, 0.0, -1.0), X),
+                      [(0.0, -B), (Lq, -B), (Lq, yq(Lq)), (zb + Lp / 2, yq(zb + Lp / 2)), (0.0, yq(0.0))], tp,
                       open_edges={0}, name="east party wall")
             cop = self.piece("east party wall coping", "stone", "rooted", host="east party wall")
-            sweep(cop.mesh, [(W / 2 - tp / 2, yt(s), s - D - ret) for s in (0.0, Lp / 2, Lp)], X,
+            sweep(cop.mesh, [(W / 2 - tp / 2, yt(s), s - D - ret) for s in (0.0, Lp / 2, Lp + zb)], X,
                   PW["coping"]["points"], closed=True, caps=(True, True))
 
         self._roof(sec_of=yu)
@@ -878,6 +906,48 @@ class Variant:
                   x0 - LP["verge_m"], x1 + LP["verge_m"], back=True, open_edges={3})
         WORLD_E.apply(roof.mesh)
 
+    def alley_bay(self):
+        """T-1937: a bay on the alley face against the east party wall (the variant's
+        `alley_bay`: `length_m` along the alley wall back from the east party wall's outer face,
+        `depth_m` out from the alley wall's face), for a building the 1911 sheet draws with its
+        alley wall stepping out to the alley line over one end (2126 Prairie's). The bay is the
+        building's own two storeys: its front wall and its end wall stand on the basement floor
+        as the shell's walls do, in the shell's brick, the front wall's end lying on the party
+        wall's inner face and the end wall's back edge on the alley wall's face. Its roof is a
+        lean roof of the gable's own slab at the gable's own pitch, dying into the alley wall
+        `gap_m` under the main roof's underside, so it runs on down the main roof's line in
+        under the eave and nothing passes through the eave; it is capped by a verge at its open
+        end and dies into the party wall at the other. The front wall's head is where the lean
+        roof's underside meets its outer face, so the bay's eave stands lower than the shell's
+        by the bay's depth at the pitch, and the bay's loft windows sit under it."""
+        d, BP, bv = self.dims, self.P["alley_bay"], self.v["alley_bay"]
+        W, t, tp, B, E, tan, dr = (d[k] for k in ("W", "t", "tp", "B", "E", "tan", "dr"))
+        b, Lb = bv["depth_m"], bv["length_m"]
+        x0, x1 = W / 2 - Lb, W / 2 - tp
+        yh = E - dr - BP["gap_m"]           # the lean roof's underside at the alley wall's face
+        yl = yh - b * tan                   # ... at the bay's outer face: the front wall's head
+        self.wall("bay", Frame((x0, 0.0, b), X, Z), [(0.0, -B), (x1 - x0, -B), (x1 - x0, yl), (0.0, yl)], t,
+                  open_edges={0, 1}, name="bay front wall")
+        self.wall("bay_end", Frame((x0, 0.0, 0.0), Z, (-1.0, 0.0, 0.0)),
+                  [(0.0, -B), (b - t, -B), (b - t, yl), (b, yl), (0.0, yh)], t, open_edges=set(range(5)),
+                  name="bay end wall")
+        e = BP["eave_m"]
+        ye = yh - (b + e) * tan
+        sec = [(0.0, yh + dr), (-(b + e), ye + dr), (-(b + e), ye), (0.0, yh)]     # anticlockwise
+        roof = self.piece("bay roof", "roof", "open")
+        # a prism capped at the verge (x0 less the verge) and open where it dies into the party
+        # wall (x1); its edge along the alley wall's face (index 3) is left open on that face
+        m, za, zb = roof.mesh, x0 - BP["verge_m"], x1
+        m.poly([(s, y, za) for s, y in sec], _mul(Z, -1))
+        for i in range(len(sec)):
+            if i == 3:
+                continue
+            a, c = sec[i], sec[(i + 1) % len(sec)]
+            m.poly([(a[0], a[1], za), (c[0], c[1], za), (c[0], c[1], zb), (a[0], a[1], zb)],
+                   (c[1] - a[1], -(c[0] - a[0]), 0.0))
+        WORLD_E.apply(m)
+        self.meta["alley_bay"] = {"x": (x0, W / 2), "z": (0.0, b), "head": round(yl, 4), "roof_at_wall": round(yh, 4)}
+
     def wing(self):
         d, WP, wv = self.dims, self.P["wing"], self.v["wing"]
         D = d["D"]
@@ -1045,7 +1115,13 @@ class Variant:
         ret = self.P["party_wall"]["return_m"]
         east = d["east"] == "party"
         hole = [(-W / 2, ret), (-W / 2 + tp, ret), (-W / 2 + tp, 0.0)]
+        bay = self.v.get("alley_bay")
+        zb = bay["depth_m"] if bay else 0.0
+        if bay:     # T-1937: the ground goes round the alley bay and the party wall carried over it
+            hole += [(W / 2 - bay["length_m"], 0.0), (W / 2 - bay["length_m"], zb), (W / 2 - tp, zb)]
         hole += [(W / 2 - tp, 0.0), (W / 2 - tp, ret), (W / 2, ret), (W / 2, -D - ret), (W / 2 - tp, -D - ret),
+                 (W / 2 - tp, -D)] if east and not bay else [
+                 (W / 2 - tp, zb + ret), (W / 2, zb + ret), (W / 2, -D - ret), (W / 2 - tp, -D - ret),
                  (W / 2 - tp, -D)] if east else [(W / 2, 0.0), (W / 2, -D)]
         hole += [(-W / 2 + tp, -D), (-W / 2 + tp, -D - ret), (-W / 2, -D - ret)]
         if d["east"] in ("hip", "flat") or d["west"] == "gable":   # T-1935, T-1937, T-1938: no party wall, no return
@@ -1057,7 +1133,7 @@ class Variant:
         face(g.mesh, [(x_lo, 0.0, z_hi), (x_hi, 0.0, z_hi), (x_hi, 0.0, z_lo), (x_lo, 0.0, z_lo)], Y,
              holes=[[(x, 0.0, z) for x, z in hole]])
         f = self.piece("basement floor (board)", "ground", "board")
-        f.mesh.poly([(-W / 2 - 0.1, -B, ret + 0.1), (W / 2 + 0.1, -B, ret + 0.1), (W / 2 + 0.1, -B, -D - ret - 0.1),
+        f.mesh.poly([(-W / 2 - 0.1, -B, ret + zb + 0.1), (W / 2 + 0.1, -B, ret + zb + 0.1), (W / 2 + 0.1, -B, -D - ret - 0.1),
                      (-W / 2 - 0.1, -B, -D - ret - 0.1)], Y)
 
     def workyard(self):

@@ -36,6 +36,8 @@ uniform highp sampler2D uIPRefl;
 uniform vec2 uIPReflSize;
 uniform float uIPFace;
 uniform mat4 uIPWorldToPlan;
+uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
+uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
@@ -96,7 +98,8 @@ const MAPS = /* glsl */ `
 	vec3 ipP = ( uIPWorldToPlan * vec4( ipW, 1.0 ) ).xyz;
 	vec3 ipN = normalize( mat3( uIPWorldToPlan ) * ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
 	float ipRoom;
-	irradiance = ipIrradiance( ipP, ipN, ipRoom );
+	irradiance = ipIrradiance( ipP, ipN, ipRoom ) + uIPFire;
+	material.diffuseColor *= 1.0 - 0.88 * uIPChar;
 	#ifdef IP_SUN
 		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
 	#endif
@@ -138,6 +141,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     uIPRes: { value: new THREE.Vector3(2, 2, 2) },
     uIPRefl: { value: null }, uIPReflSize: { value: new THREE.Vector2(1, 1) }, uIPFace: { value: 4 },
     uIPWorldToPlan: { value: new THREE.Matrix4() },
+    uIPFire: { value: new THREE.Vector3() }, uIPChar: { value: 0 },   // T-4097
   };
   const own = new Map();          // batch -> { street (its material before), lit }
   const sunMeshes = [], staged = [];
@@ -248,6 +252,9 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       staged.length = 0;
       return sunMeshes.length;
     },
+    /** T-4097: the fire in the building: its light in the rooms (rgb irradiance) and how charred they are (0..1). */
+    setFire(rgb, char) { uniforms.uIPFire.value.fromArray(rgb); uniforms.uIPChar.value = Math.max(0, Math.min(1, char)); },
+    get fire() { return { rgb: uniforms.uIPFire.value.toArray(), char: uniforms.uIPChar.value }; },
     /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut). */
     showSun(visible) { sunShown = visible; for (const m of sunMeshes) m.visible = visible; },
     dispose() {

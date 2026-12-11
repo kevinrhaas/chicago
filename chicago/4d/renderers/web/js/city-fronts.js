@@ -430,7 +430,27 @@ export function farWallAds(frames, rows, blockers = []) {
  * base, cos, sin, t, row}); `fronts` is kit.json's `fronts` section; `materials`
  * maps its material names to the loaded kit materials.
  */
-export function buildFronts({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [], kerb = null }) {
+export function buildFronts(options) {
+  const steps = buildFrontsSteps(options);
+  let step;
+  while (!(step = steps.next()).done) { /* every front, in one go */ }
+  return step.value;
+}
+
+/**
+ * T-4107 (the low-end PC, 2026-12-11): the 1871 fronts were one 4 s task there. The same
+ * build, `pause()` asked every FRONTS_PER_STEP fronts (boot-phases.js createCheckpoint: a
+ * promise when the page is due a paint), so the page paints while it runs. Same result.
+ */
+export async function buildFrontsAsync(options, pause = () => null) {
+  const steps = buildFrontsSteps(options);
+  let step;
+  while (!(step = steps.next()).done) { const p = pause(); if (p) await p; }
+  return step.value;
+}
+
+const FRONTS_PER_STEP = 64;
+function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [], kerb = null }) {
   const radius = rings.radius_m?.[detail] ?? 200;
   const cellM = 100;
   const cells = new Map();
@@ -451,7 +471,9 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
   // T-3843: what stands against a front's sides (coverIndex).
   const coverAt = coverIndex(rows, rings, radius, blockers);
 
+  let stepped = 0;
   for (const r of rows) {
+    if (++stepped % FRONTS_PER_STEP === 0) yield;
     const k = ringKind(r, rings, radius, value);
     if (!k) continue;
     const t = r.t, kind = t.id, shop = k.shop;
