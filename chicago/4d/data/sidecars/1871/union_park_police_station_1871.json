@@ -318,5 +318,8 @@
   ],
   "research_note": "UNION PARK POLICE SUB-STATION, WEST LAKE AND PAULINA STREETS, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Sub-station, Second Precinct: W. M. Douglas, sergeant; 21 patrolmen. No. 600 West Lake Street, corner of Paulina. Read in: City and County Record, 'Police Department', 'Stations and Precincts' (printed p. 34; djvu.txt lines 2257-2294); vol. 2, 'Police', precincts and stations 1863-1871 (pp. 84-86). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/union_park_police_station_1871__police_station_1871.light.glb"
+  }
 }

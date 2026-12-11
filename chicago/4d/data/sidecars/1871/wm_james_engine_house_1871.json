@@ -344,5 +344,8 @@
   ],
   "research_note": "WILLIAM JAMES ENGINE HOUSE, WEST CHICAGO AVENUE, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). William James steam fire engine No. 3 (John McLean, foreman). No. 235 West Chicago Avenue. Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); City and County Record, 'Fire Alarm and Police Telegraph', the stations by number (printed pp. 34-35; djvu.txt lines 2355-2700): No. 234, 'Wm. James Engine House, Chicago avenue'; the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'West Chicago Av.' (p. 23). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/wm_james_engine_house_1871__engine_house_1871.light.glb"
+  }
 }

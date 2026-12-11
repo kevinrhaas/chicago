@@ -339,5 +339,8 @@
   ],
   "research_note": "PROTESTANT DEACONESS' HOSPITAL, NORTH DEARBORN STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Rev. W. A. Passavant, director; Dr. George Schloetzer, physician. No. 141 North Dearborn Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539); the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'Dearborn Avenue' (p. 33): old 141 = new 641. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/deaconess_hospital_1871__hospital_1871.light.glb"
+  }
 }

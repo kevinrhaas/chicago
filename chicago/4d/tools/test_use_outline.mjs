@@ -142,6 +142,30 @@ scene.updateMatrixWorld(true);
 outline.update(0.3);
 assert.deepEqual(group.children.map((p) => p.userData.outlineOf), [body2, hat], 'the new level is outlined');
 
+// A geometry swapped on the same mesh (a face's expression wraps the head's geometry, then
+// unwraps it and empties the wrapper): the line follows at the next frame, never the emptied one.
+{
+  const before = hat.geometry;
+  const wrapper = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(before.attributes)) wrapper.setAttribute(name, a);
+  wrapper.morphAttributes.position = [before.getAttribute('position').clone()];
+  hat.geometry = wrapper;
+  outline.update(0.016);
+  const hatLine = group.children.find((p) => p.userData.outlineOf === hat);
+  assert.equal(hatLine.geometry, wrapper, 'the line takes the wrapped geometry');
+  hat.geometry = before;
+  wrapper.attributes = {}; wrapper.dispose();
+  outline.update(0.016);
+  assert.equal(hatLine.geometry, before, 'and gives it back when it is unwrapped');
+  assert.ok(hatLine.geometry.getAttribute('position'), 'never left on a geometry with no position');
+  hat.geometry = wrapper;
+  outline.update(0.016);
+  assert.equal(hatLine.visible, false, 'a mesh on an emptied geometry draws no line');
+  hat.geometry = before;
+  outline.update(0.016);
+  assert.equal(hatLine.visible, true);
+}
+
 // The cap: a figure of many parts draws at most MAX_PARTS, largest first.
 const crowd = new THREE.Group(); scene.add(crowd);
 for (let i = 0; i < MAX_PARTS + 6; i += 1) crowd.add(new THREE.Mesh(new THREE.SphereGeometry(0.05 + i * 0.01, 6, 4), mat()));

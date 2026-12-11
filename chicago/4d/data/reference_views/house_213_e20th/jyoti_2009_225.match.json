@@ -61,10 +61,10 @@
         14.222786390456768
       ],
       "rotation_y": 0,
-      "glb_sha256": "376fcbbe722120c20302540af286d549c1af6b024792149992b19c74b7c37c91"
+      "glb_sha256": "410e7694f081edcc07197f5997ba14b85448d3e39b23fdfa2d5b582d61180a20"
     }
   ],
-  "group_sha256": "1fc66e0374157c100b0e89fe921733d4e37fe7e3dca410144944e02b71ddfd6b",
+  "group_sha256": "50fe812551a339c5c506d827026aff393663f6e8535de8ff39b1cc26a1144b44",
   "side_by_side": "docs/RESEARCH/photo-match/house_213_e20th/jyoti_2009_225-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
@@ -85,7 +85,7 @@
       "status": "not shown"
     },
     {
-      "what": "the lower two storeys, the door and its hood (photograph 222 reads them), and 215 and 217: behind the trees (217's corner oriel, rebuilt across its corner by T-3783 and resized to its photographs on 2026-12-10, stands at the render's left edge where the photograph has the trees' crowns)",
+      "what": "the lower two storeys, the door and its hood (photograph 222 reads them), and 215 and 217: behind the trees (217's corner oriel, rebuilt across its corner by T-3783 and resized to its photographs on 2026-12-10, stands at the render's left edge where the photograph has the trees' crowns); 217's street gable, built by T-3783 on 2026-12-11, now stands with 215's roof and chimney at the render's top left, where the photograph has the trees' crowns and the apartment tower beyond them: neither house's roof shows over the trees in this photograph, 213 is what this view reads, and 217's gable is read from its own photographs (106 and the 2022 street view)",
       "status": "not shown"
     },
     {

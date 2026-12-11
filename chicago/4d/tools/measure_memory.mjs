@@ -500,6 +500,9 @@ function readLayers() {
     const data = attr.isInterleavedBufferAttribute ? attr.data : attr;
     if (seenData.has(data)) return { cpu: 0, gpu: 0, pending: 0 };
     seenData.add(data);
+    // T-4009: an array read back off the GPU on demand is counted as held now, never read back to count it.
+    const lazy = data.userData?.readBack;
+    if (lazy) return { cpu: lazy.arr ? lazy.bytes : 0, gpu: lazy.bytes, pending: 0 };
     const arr = data.array;
     // Marked to be let go of on upload and still holding its array: it has not
     // been uploaded (a chunk this tier hides is never drawn), so it is page bytes only.

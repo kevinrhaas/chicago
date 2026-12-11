@@ -2040,5 +2040,8 @@
   ],
   "research_note": "THE COURT HOUSE, built by T-3688 for the 1871 scene. From Lovejoy & Foster's stereograph of 1871 from Clark and Randolph Streets and Andreas's engraving 'The Court-House before the fire' (vol. 2, p. 65) from Clark and Washington: the 1853 house of Lockport marble in the middle under its domed cupola with the fire watch's balcony and the clock, a smaller octagonal belfry and domed cupola on its roof, and the two Lemont-stone wings of 1870 east and west, each with a scrolled crest over its centre pavilion and low domes on its corners. The plan sizes are the 1853 house's (Andreas vol. 1, p. 181) and the planned wing's in the Chicago Evening Post of 2 October 1868 (80 by 130 feet); the wings' fronts, height and street pavilions are read off the stereograph through its fitted camera (docs/LIBERTIES.md, T-3688).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/cook_county_court_house_1871__court_house_1870_1871.light.glb"
+  }
 }

@@ -294,5 +294,8 @@
   ],
   "research_note": "REED'S TEMPLE OF MUSIC, built by T-3927 for the 1871 scene: the pale stone front on the east side of Dearborn Street that Carbutt's stereograph of the Tremont House (Library of Congress, stereo 1s47905) shows just south of the hotel, across the alley that divides the block. By the directory's numbering (Lake at about 30, Randolph at about 64, odd numbers on the east side) it stands at Nos. 47 and 49, which Edwards' 1871 directory gives to A. Reed & Sons, 'proprs. Reed's Temple of Music', and to J. Howard Foote, musical instruments.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/reeds_temple_of_music_1871__store_1866_1871.light.glb"
+  }
 }

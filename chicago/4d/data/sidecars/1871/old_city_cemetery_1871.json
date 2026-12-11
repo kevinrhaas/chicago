@@ -9653,5 +9653,8 @@
   ],
   "research_note": "THE OLD CITY CEMETERY, built by T-3689 for the 1871 scene: the city's burial ground on the lake shore north of North Avenue, 'practically vacated since 1866, but all of the bodies had not been removed' (Colbert and Chamberlin, Chicago and the Great Conflagration, 1871, p. 140), taken into Lincoln Park by the act of February 1869 (p. 139). On Monday 9 October some thirty thousand people fled here from the burning North Side with what they could carry, and sat among 'some old headstones scattered about, and many, with their mounds, still standing among the thick undergrowth of grass and small oak trees' (pp. 265-266); the fire swept past, burned the pine head-boards and the dead-house, and moved on north (pp. 266-268, 287). This record is a part of the ground, round the place the jaunt stops: graves, headstones and head-boards. Every grave's place is reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/old_city_cemetery_1871__graves_1860_1871.light.glb"
+  }
 }

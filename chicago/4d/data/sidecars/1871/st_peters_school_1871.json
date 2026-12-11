@@ -334,5 +334,8 @@
   ],
   "research_note": "ST. PETER'S SCHOOL, CLARK AND POLK STREETS, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). St. Peter's (German) parish school. Clark Street, corner of Polk. Read in: 'Schools Independent of the Board of Education': the Catholic parochial schools, the German Lutheran schools and others (djvu.txt lines 5446-5560). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_peters_school_1871__school_1871.light.glb"
+  }
 }

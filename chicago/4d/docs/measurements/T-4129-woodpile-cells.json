@@ -1,0 +1,351 @@
+{
+ "ticket": "T-4129",
+ "what": "1835 Full normal frame at the Hiram shore red pose, before and after the woodpiles were cut into 240 m cells",
+ "how": "tools/measure_shore_pose_normal.mjs on the published mirror, desktop 1280x800, ratio 1, Full, clock held, swiftshader",
+ "pose": {
+  "e": 785.211213,
+  "n": 59.873238,
+  "yaw": -3.761562663630225,
+  "pitch": 0.08188062087415726
+ },
+ "ceiling": {
+  "triangles": 3630000,
+  "drawCalls": 7800
+ },
+ "before": {
+  "tree": "dev ddf03db02f",
+  "driver": 6129,
+  "triangles": 3625894,
+  "passTriangles": {
+   "shadow": 503649,
+   "ordinary": 3122245
+  },
+  "woodpiles": [
+   [
+    "shadow|yard|yard-woodpile-chunk",
+    1,
+    48850
+   ],
+   [
+    "ordinary|yard|yard-woodpile-chunk",
+    1,
+    48850
+   ]
+  ]
+ },
+ "after": {
+  "tree": "dev ddf03db02f + T-4129",
+  "driver": 6155,
+  "triangles": 3583577,
+  "passTriangles": {
+   "shadow": 474026,
+   "ordinary": 3109551
+  },
+  "woodpileMeshes": 38,
+  "woodpiles": [
+   [
+    "ordinary|yard|yard-woodpile-chunk",
+    19,
+    36156
+   ],
+   [
+    "shadow|yard|yard-woodpile-chunk",
+    9,
+    19227
+   ]
+  ]
+ },
+ "pixels": {
+  "size": [
+   1280,
+   800
+  ],
+  "culledVsCulledAgain": {
+   "differing": 0,
+   "max": 0,
+   "nonblack": 1024000,
+   "of": 1024000
+  },
+  "culledVsAllCellsDrawn": {
+   "differing": 0,
+   "max": 0,
+   "nonblack": 1024000,
+   "of": 1024000
+  },
+  "culledVsCulledOnceMore": {
+   "differing": 0,
+   "max": 0,
+   "nonblack": 1024000,
+   "of": 1024000
+  }
+ },
+ "reads": [
+  {
+   "mode": "woodpiles-cull",
+   "driver": 6155,
+   "triangles": 3583577,
+   "passTriangles": {
+    "shadow": 474026,
+    "ordinary": 3109551
+   },
+   "wood": [
+    [
+     "ordinary|yard|yard-woodpile-chunk",
+     19,
+     36156
+    ],
+    [
+     "shadow|yard|yard-woodpile-chunk",
+     9,
+     19227
+    ]
+   ]
+  },
+  {
+   "mode": "woodpiles-uncull",
+   "driver": 6203,
+   "triangles": 3625894,
+   "passTriangles": {
+    "shadow": 503649,
+    "ordinary": 3122245
+   },
+   "wood": [
+    [
+     "shadow|yard|yard-woodpile-chunk",
+     38,
+     48850
+    ],
+    [
+     "ordinary|yard|yard-woodpile-chunk",
+     38,
+     48850
+    ]
+   ]
+  },
+  {
+   "mode": "woodpiles-recull",
+   "driver": 6155,
+   "triangles": 3583577,
+   "passTriangles": {
+    "shadow": 474026,
+    "ordinary": 3109551
+   },
+   "wood": [
+    [
+     "ordinary|yard|yard-woodpile-chunk",
+     19,
+     36156
+    ],
+    [
+     "shadow|yard|yard-woodpile-chunk",
+     9,
+     19227
+    ]
+   ]
+  }
+ ],
+ "heaviestAfter": [
+  [
+   "ordinary|frontage|frontage-chunk",
+   103,
+   545034
+  ],
+  [
+   "ordinary|enclosures|enclosures-far-merge",
+   9,
+   456040
+  ],
+  [
+   "ordinary|enclosures|enclosure-chunk",
+   104,
+   451630
+  ],
+  [
+   "ordinary|structures|structures:merged",
+   3283,
+   441326
+  ],
+  [
+   "ordinary|trees|timber",
+   27,
+   347312
+  ],
+  [
+   "ordinary|flora|flora-near-gpu",
+   1,
+   133308
+  ],
+  [
+   "ordinary|yard|yard-chunk",
+   39,
+   124414
+  ],
+  [
+   "ordinary|yard-ground|yard-road_earth",
+   365,
+   122928
+  ],
+  [
+   "shadow|structures|structures:merged",
+   948,
+   122657
+  ],
+  [
+   "shadow|enclosures|enclosure-chunk",
+   26,
+   112286
+  ],
+  [
+   "shadow|frontage|frontage-chunk",
+   4,
+   86076
+  ],
+  [
+   "ordinary|frontage|frontage-far-merge",
+   3,
+   74690
+  ],
+  [
+   "ordinary|terrain|terrain_base__e1834_harbor_cut",
+   98,
+   55152
+  ],
+  [
+   "shadow|yard|yard-chunk",
+   13,
+   46686
+  ],
+  [
+   "ordinary|streets|streets-worn_earth",
+   95,
+   36456
+  ],
+  [
+   "ordinary|yard|yard-woodpile-chunk",
+   19,
+   36156
+  ],
+  [
+   "ordinary|gardens|garden-beds:merged",
+   1,
+   31358
+  ],
+  [
+   "ordinary|terrain|water__e1834_harbor_cut",
+   1,
+   30752
+  ],
+  [
+   "ordinary|yard|yard-far-merge",
+   3,
+   21758
+  ],
+  [
+   "shadow|frontage|frontage",
+   1,
+   20272
+  ],
+  [
+   "ordinary|frontage|frontage",
+   1,
+   20272
+  ],
+  [
+   "shadow|yard|yard-woodpile-chunk",
+   9,
+   19227
+  ],
+  [
+   "ordinary|yard-ground|yard-dooryard_green",
+   87,
+   19193
+  ],
+  [
+   "shadow|trees|timber",
+   4,
+   18264
+  ],
+  [
+   "ordinary|streets|streets-graded_earth",
+   49,
+   17824
+  ],
+  [
+   "ordinary|flora|flora-near-carry",
+   1,
+   17010
+  ],
+  [
+   "shadow|trees|timber-shade-leaves",
+   10,
+   16336
+  ],
+  [
+   "ordinary|working_bank|working_bank",
+   1,
+   13702
+  ],
+  [
+   "ordinary|streets|streets-light_worn_earth",
+   42,
+   12989
+  ],
+  [
+   "shadow|vessels|hull",
+   3,
+   12240
+  ],
+  [
+   "ordinary|terrain|terrain__e1834_harbor_cut__t545",
+   9,
+   9042
+  ],
+  [
+   "ordinary|terrain|terrain__e1834_harbor_cut__t578",
+   5,
+   8570
+  ],
+  [
+   "ordinary|trees|timber-far-wood",
+   41,
+   8038
+  ],
+  [
+   "ordinary|terrain|terrain__e1834_harbor_cut__t577",
+   5,
+   8034
+  ],
+  [
+   "ordinary|terrain|terrain__e1834_harbor_cut__t544",
+   1,
+   7947
+  ],
+  [
+   "shadow|trees|timber-shade-wood",
+   10,
+   7094
+  ],
+  [
+   "ordinary|trees|timber-far-leaves",
+   41,
+   7077
+  ],
+  [
+   "ordinary|terrain|terrain__e1834_harbor_cut__t543",
+   10,
+   6213
+  ],
+  [
+   "ordinary|yard-ground|yard-worn_earth",
+   85,
+   4847
+  ],
+  [
+   "ordinary|terrain|terrain__e1834_harbor_cut__t512",
+   9,
+   4430
+  ]
+ ],
+ "pageerrors": 0,
+ "note": "T-4128's reading on d44a937223 + T-4128 was 3,662,253 (shadow 539,982); this tree reads 3,625,894 before the change, the difference in the shadow pass's timber rows. With every woodpile cell forced to draw the after-tree reads exactly the before figure, 3,625,894, so the cut changes which cells are submitted and nothing else."
+}

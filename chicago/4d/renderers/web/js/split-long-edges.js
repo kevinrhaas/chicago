@@ -149,7 +149,12 @@ export function splitLongEdges(geometry, limit, { maxTriangles = 4e6 } = {}) {
   if (vertexCount === pos.count) return { geometry, added: 0 };
 
   const G = geometry.constructor;
-  const A = pos.constructor;
+  // T-3728 (low-end PC run on dev, 2026-12-10): the base BufferAttribute class, never the
+  // position's own. A sinkGeometry position is a Float32BufferAttribute, whose constructor makes
+  // whatever it is given a Float32Array: the 1871 yard ground's index went to the GPU as FLOAT
+  // (GL_INVALID_ENUM on every draw, the ground never drawn) and any Uint8 colour lost its type.
+  let A = pos.constructor;
+  while (typeof Object.getPrototypeOf(A)?.prototype?.copyArray === 'function') A = Object.getPrototypeOf(A);
   const g = new G();
   g.name = geometry.name;
   g.userData = { ...geometry.userData };

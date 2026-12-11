@@ -960,5 +960,8 @@
   ],
   "research_note": "THE FIRST PRESBYTERIAN CHURCH: the congregation's church of 1857 between Van Buren and Congress Streets, of Athens marble in the Norman style, its audience room 63 by 97 feet, with two towers added in the 1860s. It burned in the fire. A photograph of the church before the fire is in the Newberry (newberry_first_presbyterian_prefire_photo, found by T-4024); the build follows Andreas's engraving and is not yet checked against it. A photograph of the 1860s in the Newberry's Drama League papers (card 'No. 95. 1st Pres. Church, Wabash Ave.', newberry_first_presbyterian_prefire_photo, found by T-4024) shows the front from Wabash Avenue: T-4024 solved a camera on it and rebuilt the main tower's belfry octagonal under a crown of eight pinnacles, as it shows.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/first_presbyterian_church_1871__church_1868_1871.light.glb"
+  }
 }

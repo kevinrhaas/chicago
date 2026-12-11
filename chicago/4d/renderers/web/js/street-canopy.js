@@ -348,10 +348,54 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
   // `step`; a draw draws `count`, so what is counted is what is in reach (the shader trims the band's
   // edges to the metre). `far`: the far crown, wood and leaves, one pair of draws per variant, the
   // sun's pass too; `distant`: its leaves, one draw per variant; `blob`: the mass, one draw.
+  // T-4009 (the owner's phone, 1871): each set held room for every tree of its kind, matrices and
+  // states, on the page and again on the GPU (86,000 trees, about 30 MB in all), to draw the few
+  // hundred in reach. A set now holds room for the most a fill can take: the trees of the cells in
+  // the square round any cell the eye can stand in, out to the fill's own radius (a square bounds
+  // the fill's disc), counted from above over a coarse summed grid. The same trees are drawn, in the same order.
+  const capacityOf = (cells, radius, cellM, step, count) => {
+    if (!cells.n) return 1;
+    const r = radius + cellM * Math.SQRT1_2 + step;
+    const span = Math.ceil(r / cellM) + 1;
+    let i0 = Infinity, i1 = -Infinity, j0 = Infinity, j1 = -Infinity;
+    for (let c = 0; c < cells.n; c++) {
+      const i = Math.round(cells.x(c) / cellM - 0.5), j = Math.round(cells.z(c) / cellM - 0.5);
+      if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j;
+    }
+    const w = i1 - i0 + 1, h = j1 - j0 + 1;
+    // A reach wider than the planted field takes every tree (a desktop's unbounded blob).
+    if (2 * span + 1 >= w && 2 * span + 1 >= h) return count;
+    // Counted in blocks of about a quarter of the reach, so the grid stays small (a whole-field
+    // grid of cells is megabytes a set, thrown away at once): a fill's square of 2 span + 1 cells
+    // lies inside K blocks a side, so the most trees in any K x K blocks bounds it from above.
+    const B = Math.max(1, Math.floor(span / 4));
+    const K = Math.floor((2 * span) / B) + 2;
+    const bw = Math.ceil(w / B), bh = Math.ceil(h / B);
+    if (bw * bh > 250_000) return count;
+    const sum = new Uint32Array((bw + 1) * (bh + 1));
+    for (let c = 0; c < cells.n; c++) {
+      const i = Math.floor((Math.round(cells.x(c) / cellM - 0.5) - i0) / B);
+      const j = Math.floor((Math.round(cells.z(c) / cellM - 0.5) - j0) / B);
+      sum[(j + 1) * (bw + 1) + (i + 1)] += cells.begin[c + 1] - cells.begin[c];
+    }
+    for (let j = 1; j <= bh; j++) for (let i = 1; i <= bw; i++) {
+      const k = j * (bw + 1) + i;
+      sum[k] += sum[k - 1] + sum[k - (bw + 1)] - sum[k - (bw + 1) - 1];
+    }
+    const at = (i, j) => sum[Math.min(bh, Math.max(0, j)) * (bw + 1) + Math.min(bw, Math.max(0, i))];
+    let most = 0;
+    for (let j = 1 - K; j <= bh; j++) for (let i = 1 - K; i <= bw; i++) {
+      const v = at(i + K, j + K) - at(i, j + K) - at(i + K, j) + at(i, j);
+      if (v > most) most = v;
+    }
+    return Math.max(1, Math.min(count, most));
+  };
   const sets = [];
   const makeSet = (level, start, count, radius, cellM, step) => {
-    const set = { level, radius, cellM, step, cells: cellIndex(start, count, cellM),
-      matrices: new Float32Array(count * 16), state: new Float32Array(count), slot: new Int32Array(count),
+    const cells = cellIndex(start, count, cellM);
+    const room = capacityOf(cells, radius, cellM, step, count);
+    const set = { level, radius, cellM, step, cells, room,
+      matrices: new Float32Array(room * 16), state: new Float32Array(room), slot: new Int32Array(room),
     filled: 0, meshes: [], perTree: 0, last: null };
     set.matrixAttr = new THREE.InstancedBufferAttribute(set.matrices, 16);
     set.stateAttr = new THREE.InstancedBufferAttribute(set.state, 1);
@@ -360,7 +404,7 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
     return set;
   };
   const addMesh = (set, geometry, material, name, start, count, cast, depth) => {
-    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    const mesh = new THREE.InstancedMesh(geometry, material, 1);
     mesh.instanceMatrix = set.matrixAttr;
     mesh.name = name;
     mesh.boundingSphere = sphereOf(start, count, 30);
@@ -399,7 +443,7 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
     let n = 0;
     const cells = set.cells;
     const take = (c) => {
-      for (let t = cells.begin[c], end = cells.begin[c + 1]; t < end; t++) {
+      for (let t = cells.begin[c], end = cells.begin[c + 1]; t < end && n < set.room; t++) {
         const k = cells.order[t];
         set.matrices.set(matrices.subarray(k * 16, k * 16 + 16), n * 16);
         set.state[n] = state[k]; set.slot[n] = k; n++;

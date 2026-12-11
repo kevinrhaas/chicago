@@ -691,5 +691,8 @@
   ],
   "research_note": "HIRAM WHEELER'S ELEVATOR, built by T-3946 for the 1871 scene. Andreas vol. 2, p. 373, the table 'Elevators destroyed by fire, October 9, 1871': Hiram Wheeler's Elevator, Munger, Wheeler & Co., receiving from the C. & N. W. R. W., Galena Div., and Canal, nominal capacity 400,000 bushels. 'Hiram Wheeler built a new elevator and established himself in the business in 1859' (Andreas vol. 2, p. 374). No picture of it is known; it is built in the form the pictures of the Central and North-Western elevators show. Every elevator in Chicago had 'one side fronting navigable water, the other adjoining their tracks' (Andreas vol. 2, p. 373): the marine legs and spouts on its river face, the siding and car doors on its land side, the engine house and stack at one end.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/wheeler_elevator_franklin_1871__elevator_1871.light.glb"
+  }
 }

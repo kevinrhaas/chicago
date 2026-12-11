@@ -2110,5 +2110,8 @@
   ],
   "research_note": "THE OLD UNIVERSITY OF CHICAGO, rebuilt by T-3888 from its photographs on Kevin's 2026-11-29 ruling that it read as a real stone building with its campus. Pictures: the University of Chicago Photographic Archive's apf2-05358 (a three-quarter view from the south-east over the picket fence, the camera this record is matched to), Carbutt's stereographs no. 142 'front view' and no. 143 'back view' (apf2-10071, 10069), and engravings and a lithograph (apf2-05351, 05353). They agree on the parts: the five-storey south wing (Jones Hall), a lower link, the main building with its tall entrance tower, octagonal at the top between four pinnacles, the north part ending in a spired turret, and the Dearborn Observatory's octagon behind on the west. Andreas gives the observatory's size; the rest is read through the camera, the storeys scaled to the windows. The walls are 'a fine quality of lime stone of a light shade' (apf2-05353's caption). T-3953 (2026-12-01): the two differences the photograph still showed were fixed: every window drawn as a pair is now two separate round-headed lights side by side, Jones Hall's included, and the entrance tower's octagonal top is slimmer and some 4.5 m taller, with paired lancets in each face, as apf2-05358 shows it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/university_of_chicago_1871__university_1866_1871.light.glb"
+  }
 }

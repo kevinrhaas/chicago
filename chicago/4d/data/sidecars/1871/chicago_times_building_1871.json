@@ -324,5 +324,8 @@
   ],
   "research_note": "THE CHICAGO TIMES BUILDING, built by T-3886 from Davis's bird's-eye view (key no. 26): 'the Chicago Times building was then on the northwest corner of this alley' (the alley between Madison and Washington Streets, at Dearborn Street; Henry H. Nash, in Andreas vol. 2, p. 731), where Nash passed it in the night and saw them 'printing the Monday morning paper, which was destroyed, with their office, a few hours later. (I think it was about half-past three or four o'clock a.m.)'. No picture of it was found; its size and form are this project's. T-3953 (2026-12-01) looked again for a picture of it and found none: the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/chicago_times_building_1871__office_1871.light.glb"
+  }
 }

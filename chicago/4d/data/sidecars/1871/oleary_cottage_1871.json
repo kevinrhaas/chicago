@@ -419,5 +419,8 @@
   ],
   "research_note": "THE O'LEARY COTTAGES, built by T-3689 for the 1871 scene: two small frame houses 'one behind the other and practically attached', thirty-six feet from front to rear, the front one nearly on DeKoven Street's building line, on the east half of lot 12 in block 38 of the School Section Addition (No. 137). The McLaughlins rented the front; Patrick and Catherine O'Leary lived in the rear with their five children. Read off Andreas's account (vol. 2, pp. 707-715) and J. Mountford's stereograph of the cottages just after the fire, which shows them standing in the burnt block.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/oleary_cottage_1871__cottage_1871.light.glb"
+  }
 }

@@ -1165,5 +1165,8 @@
   ],
   "research_note": "THE ROW NORTH OF THE DRUG STORE, built by T-3846 for the 1871 scene: Marshal Williams's 'row of buildings north of' the drug store on the north-west corner of Clinton and Mather, which 'caught fire several times' and were held while the church across the street burned (Sheahan and Upton 1871, p. 163). How many there were, their trades and their forms are not recorded and no picture is known: six frame buildings, stores with their families over them and storey-and-a-half cottages, are drawn on the 41 m of Clinton Street north of the corner, as the West Side's streets of the period were built.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/clinton_street_row_1871__row_1871.light.glb"
+  }
 }
