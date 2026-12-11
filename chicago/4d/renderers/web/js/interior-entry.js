@@ -492,6 +492,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (!C) return;
     const t0 = now(), eye = eyeOf();
     let drawn = 0;
+    const inView = [];
     for (const x of live()) {
       if (!x.graph) continue;
       const [px, pz] = D.toPlan(x.frame, eye.e, eye.n);
@@ -503,21 +504,23 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // T-4075: the lamps of the rooms in view (two draws at most)
       const lamps = x.lampFix ? x.lampFix.show(x.view.rooms) : 0;
       drawn += lamps;
-      // T-4075: the sun's patches on the levels in view, and each street door's leaf and mask, are
-      // draws of the interior's too (the phone's ceiling counts them), so the furniture leaves room
+      // T-4075: the sun's patches on the levels in view, and each street door's leaf and mask while
+      // its rooms are in view, are draws of the interior's too (the phone's ceiling counts them)
       const levels = new Set();
       for (const i of x.view.rooms) { const r = x.res.plan.rooms[i]; if (r) levels.add(r.level); }
       x.sunLevels = levels;
       const sun = x.light?.draw?.lit ? x.light.draw.showSun(x.view.rooms.size > 0, levels) : 0;
-      const doors = 2 * (x.doors?.size ?? 0);
+      const doors = x.view.rooms.size > 0 ? 2 * (x.doors?.size ?? 0) : 0;
       drawn += sun + doors;
-      // T-4116: the furniture of the rooms in view, within what the rooms leave of the interior's draws
-      if (x.furniture) {
-        const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], FD.DRAWS_INSIDE - rooms - lamps - sun - doors);
-        drawn += made;
-        census.furnitureMax = Math.max(census.furnitureMax, made);
-        census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
-      }
+      if (x.furniture) inView.push([x, px, pz]);
+    }
+    // T-4116: the furniture of the rooms in view, within what the rooms, lamps, sun and doors of
+    // every building leave of the interior's draws (the ceiling is the frame's, not a building's)
+    for (const [x, px, pz] of inView) {
+      const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], Math.max(0, FD.DRAWS_INSIDE - drawn));
+      drawn += made;
+      census.furnitureMax = Math.max(census.furnitureMax, made);
+      census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
     }
     census.drawnMax = Math.max(census.drawnMax, drawn);
     census.cullMsMax = Math.max(census.cullMsMax, now() - t0);

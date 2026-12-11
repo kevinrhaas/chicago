@@ -1391,8 +1391,12 @@ its faces the probes' light falls by up to `IP_CORNER_K` (38%), a little more in
 corner. The sun's patches are added after it, undimmed.
 The phone's ceiling of 60 draws inside counts every draw the interiors make, so `interior-entry.js
 cull()` takes the sun's patches (now shown only on the levels in view, `lit.mjs showSun(visible,
-levels)`) and each street door's leaf and mask out of the furniture's allowance as well as the
-rooms and lamps; the still-frame job read 63 at the first-floor office before.
+levels)`) and each street door's leaf and mask (while its building's rooms are in view) out of
+the furniture's allowance as well as the rooms and lamps; the still-frame job read 63 at the
+first-floor office before. The allowance is the frame's, not each building's: every building's
+rooms, lamps, sun and doors are counted first and the furniture gets what is left, so a neighbour
+held beside the slice no longer takes the count past 60 (the sign-off read 64 to 66 on the ground
+floor when each building had 60 of its own).
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
