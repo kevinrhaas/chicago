@@ -6420,7 +6420,7 @@ async function boot() {
   // time and the stars, and asks "End trek?" on Esc. Loaded after the town, in a year with treks.
   api.treks = null;
   if (TREK_YEARS.has(String(YEAR))) {
-    import('./treks-host.js').then(({ mountTreks }) => mountTreks({
+    Promise.all([import('./treks-host.js'), import('./trek-chime.js')]).then(([{ mountTreks }, { createTrekChime }]) => mountTreks({
       dataBase: bases.dataBase, year: String(YEAR), walker, router, scene: scene3d,
       say: (text) => hud.say(text), units: () => hud.settings.units, streetLines: contextStreetLines,
       groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
@@ -6441,6 +6441,8 @@ async function boot() {
       // The keepsake goes in the year's Daybook, beside the jaunts' (Wayfinding).
       award: (jaunt) => api.jaunts.daybook().then((book) => book?.award?.(jaunt, { completion_eligible: true })),
       setRoute: (points) => navigation.setGuide(points ?? (guideMe.active ? guideMe.routeAhead() : null)),
+      // T-4153: a soft bell at each goal, on the Effects level (silent while sound is off).
+      chime: createTrekChime({ sound: () => api.sound ?? null }),
     })).then((treks) => {
       api.treks = treks;
       const id = new URLSearchParams(location.search).get('trek');
