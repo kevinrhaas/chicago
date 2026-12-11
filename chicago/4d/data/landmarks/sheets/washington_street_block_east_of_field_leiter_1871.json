@@ -1,0 +1,29 @@
+{
+ "_doc": "T-4159. The lettered board on washington_street_block_east_of_field_leiter_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/washington_street_block_east_of_field_leiter_1871.jpg (and its layout .json), which the landmark generator maps onto the quad the record places by the board's id.",
+ "structure_id": "washington_street_block_east_of_field_leiter_1871",
+ "px_per_m": 64,
+ "sheet_px": [
+  1024,
+  64
+ ],
+ "grade": "reconstructed",
+ "liberty": "L-1871-booksellers-row-signs-T-4159",
+ "note": "The board across the block's front under its top storey's windows is drawn lettered in Andreas's engraving (vol. 2, p. 563), but its words are not legible there. Its words are reconstructed from the 1871 directory: A. R. Wing, real estate, upstairs at 35 Washington Street, the number this front stands at on the directory's numbering of the block. The face and colours are reconstructed.",
+ "boards": {
+  "wing": {
+   "w_m": 14.0,
+   "h_m": 0.75,
+   "ground": "#e6e0d0",
+   "letter": "#201c19",
+   "seams_m": 0,
+   "margin_m": 0.04,
+   "lines": [
+    {
+     "text": "A. R. WING   REAL ESTATE   35",
+     "face": "egyptian",
+     "size": 0.95
+    }
+   ]
+  }
+ }
+}

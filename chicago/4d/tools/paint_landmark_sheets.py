@@ -83,10 +83,37 @@ def _weather(im, rng, seams_px, ground):
                fill=_mix(ground, (60, 52, 42), 0.18), width=1)
 
 
+def _brick(im, rng, spec, ppm, ground):
+    """A sign painted on a brick wall (T-4159, the Western News Company's name on Booksellers'
+    Row): the wall's courses showing through the paint, as `spec` gives them: `course_m` (a
+    course with its joint), `mortar` (the joints' colour) and `show` (how far they read
+    through, 0 to 1). Running bond: every course's joints are offset half a brick."""
+    d = ImageDraw.Draw(im)
+    w, h = im.size
+    course = max(2.0, spec.get("course_m", 0.075) * ppm)
+    brick = course * spec.get("brick_courses", 3.0)   # a stretcher is about three courses long
+    joint = _mix(ground, _rgb(spec.get("mortar", "#6a5a4c")), spec.get("show", 0.3))
+    y, row = 0.0, 0
+    while y < h:
+        d.line([(0, round(y)), (w, round(y))], fill=joint, width=1)
+        x = (brick / 2) * (row % 2)
+        while x < w:
+            d.line([(round(x), round(y)), (round(x), round(y + course))], fill=joint, width=1)
+            x += brick
+        y += course
+        row += 1
+    for _ in range(int(w * h / 400)):   # a few bricks whose own colour bleeds through the paint
+        x, y0 = rng.randrange(w), rng.randrange(h)
+        tone = _mix(ground, _rgb(spec.get("bleed", "#8a4a38")), rng.uniform(0.04, 0.12))
+        d.rectangle([x, y0, x + round(brick * 0.8), y0 + round(course * 0.7)], fill=tone)
+
+
 def _lettered(b, ppm, rng):
     w, h = round(b["w_m"] * ppm), round(b["h_m"] * ppm)
     ground = _rgb(b["ground"])
     im = Image.new("RGB", (w, h), ground)
+    if b.get("brick"):
+        _brick(im, rng, b["brick"], ppm, ground)
     _weather(im, rng, round(b.get("seams_m", 0) * ppm), ground)
     d = ImageDraw.Draw(im)
     letter, shade = _rgb(b["letter"]), _rgb(b.get("shade", b["letter"]))
@@ -107,6 +134,8 @@ def _lettered(b, ppm, rng):
         tw = d.textlength(ln["text"], font=f)
         bbox = f.getbbox(ln["text"])
         x = (w - tw) / 2
+        if b.get("align") == "left":   # T-4159: a wall sign set from the wall's front corner
+            x = b.get("indent_m", 0.3) * ppm - bbox[0]
         yy = y - bbox[1] + (px - (bbox[3] - bbox[1])) / 2
         off = max(1, round(px * 0.06))
         if shade != letter:
@@ -287,7 +316,8 @@ def paint(name: str) -> None:
     sheet = Image.new("RGB", (W, H), (120, 112, 100))
     rng = random.Random(name)
     # shelf packing, tallest boards first; each board keeps its bleed
-    items = [(bid, PAINT[b.get("kind", "lettered")](b, ppm, rng)) for bid, b in spec["boards"].items()]
+    # a board may set its own `px_per_m` (T-4159: a 46 m wall sign beside close-read shop boards)
+    items = [(bid, PAINT[b.get("kind", "lettered")](b, b.get("px_per_m", ppm), rng)) for bid, b in spec["boards"].items()]
     items.sort(key=lambda kv: (-kv[1].size[1], kv[0]))
     x = y = 0
     shelf = 0
