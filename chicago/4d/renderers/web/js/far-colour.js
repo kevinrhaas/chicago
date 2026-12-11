@@ -86,6 +86,16 @@ export const KEEP_RATIO = 0.8;
  * Cut only where main.js asks (`coarseTwins`: 1871 booted at `light`), so no other year carries it.
  */
 export const COARSE_CELL_M = 0.6;
+/**
+ * T-4010 (1871's sign stands on a desktop switched to `light`, 2026-12-11): a third twin, for the
+ * farthest view. From Clark Street looking south, the Northwestern Publishing sign stand drew
+ * landmarks two to five kilometres off from their 60 cm twins: the University of Chicago at 35th
+ * Street 17,500 triangles, the south side's schools and hospitals 4,500-6,700 each, a few pixels
+ * tall. Cut by the same pools at 2.4 m, a wall keeps its own face and every opening, cornice and
+ * chimney under that closes up; it is swapped in on the same test, where its own reach projects
+ * to at most MAX_PIXELS: past about two kilometres of depth at 800 px, the 60 cm twin between.
+ */
+export const FAR_CELL_M = 2.4;
 
 export function farColourFromSearch(search) {
   try { return new URLSearchParams(search ?? '').get('farcolour') !== '0'; } catch { return true; }
@@ -111,8 +121,10 @@ function swapFar(batch, renderer, camera, pairs, swapped, maxPixels, control) {
     const nearest = -_sphere.center.applyMatrix4(view).z - _sphere.radius;
     if (!(nearest > 0)) continue;
     // T-4001: the coarser twin where its own reach passes the test, else the fine one where its does
-    const twin = p.coarse && p.coarse.reachM * pixels / nearest <= maxPixels ? p.coarse.twin
-      : (p.twin !== null && p.reachM * pixels / nearest <= maxPixels ? p.twin : null);
+    // (T-4010: and the farthest one before either, where its reach passes)
+    const twin = p.far && p.far.reachM * pixels / nearest <= maxPixels ? p.far.twin
+      : p.coarse && p.coarse.reachM * pixels / nearest <= maxPixels ? p.coarse.twin
+        : (p.twin !== null && p.reachM * pixels / nearest <= maxPixels ? p.twin : null);
     if (twin === null) continue;
     // follow the piece if anything moved it since load, and wear its paint
     batch.getMatrixAt(twin, _mTwin);
@@ -160,7 +172,7 @@ export function drawFarColourAsTwins(batch, state) {
     } finally {
       state.swapped = swapped.length;
       let saved = 0;
-      for (const p of swapped) saved += p.shown === p.coarse?.twin ? p.coarse.saved : p.saved;
+      for (const p of swapped) saved += p.shown === p.far?.twin ? p.far.saved : p.shown === p.coarse?.twin ? p.coarse.saved : p.saved;
       state.saved = saved;
       restore(this, swapped);
       swapped.length = 0;
