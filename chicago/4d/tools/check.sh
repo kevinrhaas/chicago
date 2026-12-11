@@ -9822,6 +9822,11 @@ step "Only the rooms seen through open portals are drawn, nothing in view culled
 # windows at the critic anchors, and the bake's time and memory on the phone profile.
 step "Interior light from a probe grid, lamps and reflection probes; no clipped blacks or blown windows at the critic anchors (T-4072)" \
   node --test tools/test_interiors_light.mjs
+# T-4096: every piece and fitting a room is furnished with, and its lamps, resolve their sources
+# (copied into interiors/furniture/sources.json for the card); a look inside picks the piece it
+# meets; Interact lights or puts out the lamps of the room the visitor stands in.
+step "Inspect a room's furniture with its sources; light and put out its lamps (T-4096)" \
+  node --test tools/test_interiors_inspect.mjs
 # T-4070: inside, the street is drawn only through the windows and open doors (nothing seen through
 # them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
 step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \

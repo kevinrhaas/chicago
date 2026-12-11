@@ -1,0 +1,8 @@
+{
+  "title": "Inspect the furniture inside, and light the lamps",
+  "kind": "feature",
+  "items": [
+    "Inside, tap a piece of furniture or a fitting for its card: what it is, its grade and its records.",
+    "Interact lights or puts out the lamps of the room you stand in."
+  ]
+}
