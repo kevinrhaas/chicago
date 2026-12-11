@@ -1066,8 +1066,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     for (const fn of alight) {
       let it = null;
       try { it = fn(); } catch { it = null; }
-      if (!it?.flames?.length) continue;
-      for (const f of it.flames) {
+      // T-4136: a thing may smoulder and smoke with no flame (a coal heap after the fire)
+      if (!it || (!it.flames?.length && !it.smoke)) continue;
+      for (const f of it.flames ?? []) {
         if (flames >= F * 0.1) break;
         fx.flame(f.x, f.y, f.z, f.w, f.h * flick(f.seed), f.heat ?? 0.8, f.seed);
         flames++;

@@ -30,6 +30,7 @@ import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
 import { openingParts, archOutline } from './landmark-openings.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
+import { HEAP, HEAP_PHOTO_BASE, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
@@ -967,16 +968,18 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       for (const m of dressed.meshes) { m.userData.landmarkRecord = L; dressMeshes.push(m); }
       dressCensus.push({ id: L.id, ...dressed.census });
     }
-    const emit = (A, p, thin) => {
+    // `shade` darkens the part's colour; `layerOf(face)` gives a face its own surface (T-4136)
+    const emit = (A, p, thin, { shade = 1, layerOf = null } = {}) => {
       const [shape, dx, dz, y0, w, h, d, mat] = p;
       const c = colourOf(mat, jitter);
-      const cr = Math.min(255, Math.round(c.r * 255)); const cg = Math.min(255, Math.round(c.g * 255)); const cb = Math.min(255, Math.round(c.b * 255));
-      const photo = massPhotoLayer(mat);
+      const cr = Math.min(255, Math.round(c.r * 255 * shade)); const cg = Math.min(255, Math.round(c.g * 255 * shade)); const cb = Math.min(255, Math.round(c.b * 255 * shade));
+      const photoOf = massPhotoLayer(mat);
       const { pos: P, nor: N, col: C, idx: I, lay: Y } = A;
       for (const f of (thin ? thinFaces(w, h, d, shape) : faces(shape, w, h, d, segs, shape === 'box' && y0 > 0.25))) {
         const v0 = P.length / 3;
         // the builder's frame (x across = v, z along = u) into world (x = e, z = -n)
         const wn = [f.n[0] * v[0] + f.n[2] * u[0], f.n[1], -(f.n[0] * v[1] + f.n[2] * u[1])];
+        const photo = layerOf ? layerOf(f) : photoOf;
         for (const [px, py, pz] of f.p) {
           const lx = px + dx; const lz = pz + dz;
           P.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
@@ -994,10 +997,22 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         }
       }
     };
-    for (const p of dressed ? [] : L.parts) {
+    // T-4136: a lumber yard's pile (build_landmarks.py `lumber_pile`, boards along the part's d):
+    // its lifts of boards on a core in from its faces, the stickers' gaps between them
+    // (heap-surfaces-1871.js), the sides the boards' edges, the ends their sawn ends
+    const pileFace = (f) => HEAP_PHOTO_BASE + (f.n[1] > 0.5 ? HEAP.lumberTop : Math.abs(f.n[2]) > 0.5 ? HEAP.lumberEnd : HEAP.lumberSide);
+    const emitLumberPile = (p, seed) => {
+      const [, dx, dz, y0, w, h, d, mat] = p;
+      const r = heapRandom(seed);
+      for (const [x, y, z, lw, lh, ld, core] of lumberLifts(r, w, h, d, detail === 'light')) {
+        emit(main, ['box', dx + x, dz + z, y0 + y, lw, lh, ld, mat], false, { shade: core ? 0.5 : 0.84 + r() * 0.26, layerOf: pileFace });
+      }
+    };
+    for (const [pi, p] of (dressed ? [] : L.parts).entries()) {
       const [shape, , , y0, w, h, d, mat] = p;
       if (detail === 'light' && mat.startsWith('stock')) continue;   // T-3874: the yards' stock, a far speck on a weak machine
       if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };
+      if (mat === 'lumber_pile' && shape === 'box') { emitLumberPile(p, `${L.id}:${pi}`); continue; }
       emit(main, p, false);
     }
     // Kevin 2026-12-06: the walls' windows, doors and trim (landmark-openings.js), in their own cells
@@ -1194,6 +1209,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, metalness: 0, name: 'context-landmarks' });
   // T-3951: brick, stone, boards, shingle, slate and iron photographed in each face's own plane
   patchPhotoSurface(material, { assetBase: photoAssetBase(), bump: detail !== 'light' });
+  // T-4136: the lumber yards' piles wear their boards (a face's photo layer past HEAP_PHOTO_BASE)
+  patchHeapSurface(material, { fromPhoto: true, bump: detail !== 'light' });
   // T-3994: wear over the photographed surface, so a painted shed, a water tank or a watchman's
   // box is not one clean colour (blotched grime, rain streaks, faded paint, rust on the iron)
   weather(material, 'structure');
