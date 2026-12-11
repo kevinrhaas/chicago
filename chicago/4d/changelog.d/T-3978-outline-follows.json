@@ -1,0 +1,7 @@
+{
+  "title": "Pointing at a person no longer stops the page when their face changes",
+  "kind": "fix",
+  "items": [
+    "The fine line round the person you would talk to now follows their face as it changes, so the page no longer stops when you look at someone."
+  ]
+}
