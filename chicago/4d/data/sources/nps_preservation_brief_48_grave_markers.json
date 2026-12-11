@@ -1,0 +1,26 @@
+{
+  "id": "nps_preservation_brief_48_grave_markers",
+  "type": "article",
+  "citation": "Mary F. Striegel, Frances Gale, Jason Church and Debbie Dietrich-Smith, Preservation Brief 48: Preserving Grave Markers in Historic Cemeteries. Washington, D.C.: National Park Service, Technical Preservation Services, 2016.",
+  "author": "Mary F. Striegel; Frances Gale; Jason Church; Debbie Dietrich-Smith",
+  "date": "2016",
+  "describes_date": "American burial grounds, seventeenth to twentieth centuries",
+  "repository": "National Park Service, Technical Preservation Services",
+  "url": "https://www.nps.gov/orgs/1739/upload/preservation-brief-48-grave-markers.pdf",
+  "locator": "pp. 2-3, 'Types of Traditional Grave Markers': the three categories, single-element (a stone set upright or a slab laid on the ground), multiple-element (stacked bases; 'Tall, four-sided tapered monuments, known as obelisks, are typically placed on stacked bases') and structures (box tombs, table tombs: 'a horizontal stone tablet supported by small corner supports or columns'); p. 3, marble and limestone weather faster than granite or slate; p. 7, soil splash and biological growth on a stone's foot; p. 16, a common upright marble headstone 42 by 13 by 4 inches.",
+  "tier": 4,
+  "rights_status": "public_domain",
+  "rights_note": "A work of the United States government. Only its typology and descriptions are used; no figure is copied.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-11 (T-4147) from the NPS PDF (888.7 KB), its text extracted locally.",
+  "what_it_supplies": [
+    "the kinds of grave marker an American burial ground of the period held: upright tablets set in the ground, obelisks on stacked bases, box tombs and table tombs",
+    "how marble and limestone markers weather: soil splash, biological growth, surface loss",
+    "the size of a common upright marble headstone"
+  ],
+  "what_it_does_not_supply": [
+    "anything about Chicago's City Cemetery: which markers it held, their number, shapes or places",
+    "the dates at which each head shape was in fashion"
+  ]
+}
