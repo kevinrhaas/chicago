@@ -17,14 +17,14 @@
       "axis": [[825.191, 121.584], [822.68, 259.05]],
       "width_m": 15.0,
       "deck_depth_m": 0.55,
-      "profile": [[0, 3.27], [58, 7.75], [84, 7.75], [131.5, 3.24]],
+      "profile": [[0, 3.27], [68, 8.8], [81, 8.8], [131.5, 3.24]],
       "bent_pitch_m": 4.6,
       "posts_across": 6,
       "spans": [[70.5, 79.5]],
       "grade": "reconstructed",
       "attested": "That a long wooden viaduct on trestle work carried State Street north from the bridge over the railway's track, and that it ended at Kinzie Street beside Wright's stable (Sheahan and Upton p. 105; Andreas vol. 2, pp. 62, 719, 725).",
       "inferred": "Where the track crossed under it: on North Water Street's line, about midway between the river and Kinzie Street, as Mitchell's 1870 map draws it.",
-      "reconstructed": "Its profile (a crest 4.5 m over the street for a locomotive and its stack, climbing about 1 in 13 from the bridge and coming down about 1 in 11 to the street some 15 m short of Kinzie Street), its width (State Street's roadway, 15 m), its bents (six squared posts on a sill under a cap every 4.6 m, cross-braced where they stand over 2.2 m), its railings, and its plank deck. No picture of it is known."
+      "reconstructed": "Its profile (a crest 5.6 m over the street, so that its underside clears a locomotive's stack, 4.46 m over the rail, by about 0.4 m (Kevin, 2026-12-11: a 4.5 m crest let the North Water Street engine's stack up through the planks), climbing about 1 in 12 from the bridge and coming down about 1 in 9 to the street some 15 m short of Kinzie Street), its width (State Street's roadway, 15 m), its bents (six squared posts on a sill under a cap every 4.6 m, cross-braced where they stand over 2.2 m), its railings, and its plank deck. No picture of it is known."
     }
   ],
   "tracks": [
