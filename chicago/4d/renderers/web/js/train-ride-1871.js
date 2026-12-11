@@ -595,7 +595,14 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
         if (camRole !== null && role !== camRole && driveCam.view !== 'helm') { driveCam.reset(); s.pitch = 0; }
         camRole = role;
         const floor = (e, n) => groundAt(e, n);
-        const placed = driveCam.place(at, { e: c.e, n: c.n, y: c.y, bearing: headingOf(c), length: c.length }, { floor, pitch: s.pitch });
+        // Kevin, 2026-12-11 ("you should be able to know which way the car is going so we know how
+        // to position the camera"): the views from behind and above follow the way the train goes,
+        // the other way from the way it faces when it backs (the switching engine's run back); standing,
+        // the last way it went.
+        const info = car.tripId ? trains.trip?.(car.tripId) : null;
+        if (info?.motion) car.backing = info.motion < 0;
+        const way = (headingOf(c) + (car.backing ? 180 : 0)) % 360;
+        const placed = driveCam.place(at, { e: c.e, n: c.n, y: c.y, bearing: way, length: c.length }, { floor, pitch: s.pitch });
         at = { e: placed.e, n: placed.n, y: placed.y };
         above = placed.above;
         if (placed.pitch !== null) s.pitch = placed.pitch;

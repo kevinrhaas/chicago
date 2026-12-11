@@ -6,7 +6,7 @@
 // with it; a fast train is neither boarded nor left.
 import assert from 'node:assert/strict';
 import { createInteractions } from '../renderers/web/js/interact.js';
-import { createTransitRide, flankOf, BOARD_REACH_M, BOARD_MAX_M_S } from '../renderers/web/js/transit-ride.js';
+import { createTransitRide, flankOf, BOARD_REACH_M, BOARD_MAX_M_S, STREET_CHASE_UP_M } from '../renderers/web/js/transit-ride.js';
 
 const checks = [];
 const check = (name, fn) => { fn(); checks.push(name); };
@@ -123,6 +123,59 @@ check('aboard, V steps the view: the platform, behind and above, overhead, never
   ride.hold(walker, W);
   assert.equal(walker.state.pitch, 0, 'off from above: looking level again');
   assert.equal(ride.view, 'helm', 'and the next ride starts on its seat');
+});
+
+check('over a bridge the view from behind hangs from the deck the car runs on, not the river under it, and passes under the trusses\' strut', () => {
+  // Kevin, 2026-12-11, on a N. Clark St. horse car over the Clark Street bridge, Behind: "we crossed a
+  // bridge and it got weird". The eye was hung from the ground under the car (the river) and sank
+  // under the deck among the piers.
+  const DECK = 3.27, RIVER = -3;
+  for (const length of [6.88, 30]) {
+    const line = fakeLine({ kind: 'horsecar', speed: 2.35 });
+    line.car.y = DECK;
+    const seat0 = line.seat;
+    line.seat = (id) => { const s = seat0(id); return s && { ...s, body: { e: line.car.e, n: line.car.n, y: DECK, length } }; };
+    const ride = createTransitRide({ sources: [line], reducedMotion: () => true, groundAt: () => RIVER });
+    const interactions = createInteractions(); interactions.add(ride.thing);
+    const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+    ride.aim(2.5, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+    ride.hold(walker, W);
+    ride.cycleView();
+    for (let k = 0; k < 5; k++) { line.step(0.5); ride.hold(walker, W); }
+    const over = walker.state.eyeY - DECK;
+    assert.ok(over >= 3, `over the deck, not under it (${over.toFixed(2)} m over it)`);
+    assert.ok(over <= STREET_CHASE_UP_M + 1e-9, `and under the strut between the trusses, 5.2 m over the lowest deck (${over.toFixed(2)} m)`);
+    // looking down at the car, not at the river: the line of sight meets the deck's height near the car
+    const back = line.car.n - walker.state.n, drop = over / Math.tan(-walker.state.pitch);
+    assert.ok(Math.abs(drop - back) < back * 0.6, `looking at the car on the deck (meets the deck ${drop.toFixed(1)} m ahead, the car is ${back.toFixed(1)} m ahead)`);
+  }
+});
+
+check('on a double-ended car the view from behind follows the way it goes, and swings round after the team at a line end', () => {
+  // Kevin, 2026-12-11, State Street car: "since it goes back and forth there is no way to get the actual
+  // behind view, so you should be able to know which way the car is going". The body faces north all day;
+  // on its back leg it runs south, and "Behind" stood before the team looking back at the horse.
+  let t = 0;
+  const now = () => t;
+  const line = fakeLine({ kind: 'horsecar', speed: 2.35 });
+  let way = 180;   // going south, the body still facing north (heading 0)
+  line.step = (dt) => { line.car.n += (way === 180 ? -1 : 1) * line.car.speed * dt; };
+  const seat0 = line.seat;
+  line.seat = (id) => { const s = seat0(id); return s && { ...s, heading: 0, travel: way, body: { e: line.car.e, n: line.car.n, y: 0, length: 6.88 } }; };
+  const ride = createTransitRide({ sources: [line], reducedMotion: () => true, groundAt: () => 0, now });
+  const interactions = createInteractions(); interactions.add(ride.thing);
+  const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+  ride.aim(2.5, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+  ride.hold(walker, W); ride.cycleView();
+  for (let k = 0; k < 20; k++) { t += 0.1; line.step(0.1); ride.hold(walker, W); }
+  assert.ok(walker.state.n > line.car.n + 8, `behind the way it goes (north of a car going south): eye n ${walker.state.n.toFixed(1)}, car n ${line.car.n.toFixed(1)}`);
+  // the line's end: the team goes round, the car sets off north
+  way = 0;
+  const seen = [];
+  for (let k = 0; k < 60; k++) { t += 0.05; line.step(0.05); ride.hold(walker, W); seen.push({ dn: walker.state.n - line.car.n, de: walker.state.e - line.car.e }); }
+  assert.ok(seen[0].dn > 6, `the first frame after the turn still stands behind where it was going (no jump): ${seen[0].dn.toFixed(1)}`);
+  assert.ok(seen.some((d) => Math.abs(d.dn) < 4 && Math.abs(d.de) > 6), 'it swings round beside the car rather than jumping through it');
+  assert.ok(seen.at(-1).dn < -8, `and ends behind the car going north: ${seen.at(-1).dn.toFixed(1)}`);
 });
 
 check('a train faster than a crawl is not boarded, nor left; a horse car or an omnibus is, at its pace', () => {
