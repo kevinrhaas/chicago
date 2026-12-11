@@ -34,6 +34,25 @@ const EDGE_GAP_M = 0.15;      // a flight stands this far off its hall's end wal
 // with a door or partition"): where the hall is long enough, a flight's foot stands a landing off
 // the end wall, so one walks onto it straight, not edging in from the side past the door.
 export const LANDING_M = 0.9;
+
+/**
+ * How far a flight stands off its hall's end wall: a full landing where the hall allows,
+ * else half of what is left (so both ends of a flight share it), never under EDGE_GAP_M.
+ * `used` is the length the hall's flights take: one run, or two and the 0.9 m between;
+ * `spare` is what a flight shorter than the longest leaves at its own end.
+ */
+export function flightGap(len, used, spare = 0) {
+  return round(Math.min(LANDING_M, Math.max(EDGE_GAP_M, (len - used) / 2) + spare));
+}
+/**
+ * A dog-leg's flights stand level at the end they turn at, close to its wall unless a full
+ * landing fits at both ends: the turn's way across from one strip to the other is the
+ * open floor at the far end, and a part landing there would leave which way each flight
+ * climbs to chance (assemble.mjs flightDirection), stranding the floors above.
+ */
+export function doglegGap(len, longest) {
+  return longest + 2 * LANDING_M <= len ? LANDING_M : EDGE_GAP_M;
+}
 const DOOR_CLEAR_M = 1.4;     // and this far back from the front door in a centre hall
 const PASSAGE_M = 0.9;        // clear width beside a flight
 
@@ -66,9 +85,9 @@ export function placeFlights(levels, zLo, zHi, xFlight, dog, R) {
   const dogleg = n > 2 && 2 * longest + 2 * EDGE_GAP_M + 0.9 > len;
   if (dogleg && !dog) return { reason: 'the hall is too narrow for a dog-leg' };
   const startBack = R.chance(0.6);
-  const need = (dogleg || n <= 2 ? longest : 2 * longest + 0.9) + 2 * LANDING_M;
-  const gap = need <= len ? LANDING_M : EDGE_GAP_M;
   for (const f of flights) {
+    // a dog-leg's flights stand level at the end they turn at; straight flights share the hall
+    const gap = dogleg ? doglegGap(len, longest) : flightGap(len, n <= 2 ? longest : 2 * longest + 0.9, n <= 2 ? 0 : longest - f.run_m);
     const back = dogleg ? startBack : (f.k % 2 === 0) === startBack;
     const z0 = back ? round(zHi - gap - f.run_m) : round(zLo + gap);
     const xs = dogleg ? dog[f.k % 2] : xFlight;

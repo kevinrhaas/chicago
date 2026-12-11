@@ -1357,10 +1357,14 @@ wall's face (1136 did before). Flat floor pieces that overlap (a rug, a worn pat
 street door: `furnish.mjs doorKeep` keeps an aisle `street_door_clear_m` (2.4 m) deep and the
 door's width plus `street_door_extra_m` (0.8 m) wide clear inside every street door, as the
 period kit's rules say. And a stair's foot stood 0.15 m from the hall's end wall, beside its
-end door, so the visitor had to edge on from the side: where the hall is long enough the
-generators now leave a `LANDING_M` (0.9 m) landing before the flight. Over 118 sampled flights
-the feet boxed in by a wall or a door fell from 64 to 9; the rest are garret flights and doglegs
-in halls too short for one.
+end door, so the visitor had to edge on from the side: the generators now stand a flight
+`house.mjs flightGap` off its end walls, a `LANDING_M` (0.9 m) landing where the hall is long
+enough and half of what is left where it is not, a shorter flight taking what it leaves at its
+own end; and `roof.mjs` first tries garret flights with 0.75 m of floor straight on at both ends.
+A dog-leg keeps its flights close to the wall at the end they turn at unless full landings fit
+(`doglegGap`): a part landing there left which way each flight climbs to chance and stranded two
+upper floors in the walk test. Over 118 sampled flights the feet boxed in by a wall or a door
+fell from 64 to 6, the rest in halls and garrets too short for more.
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to

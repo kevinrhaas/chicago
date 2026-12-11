@@ -340,10 +340,11 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // the houses and works that stood in them, and the directory's trades are placed again on
     // the redrawn town; the shops are as they were.
     // T-4075 (2026-12-11): a flight leaves a LANDING_M landing at its foot where the hall is
-    // long enough, so the shops', houses' and works' stairs (and the wells and halls around
-    // them) moved; 1835 and 1812 are as they were.
-    '1871 shops': [9526, 'c919713c24d20bf29708095714edd6c0b0d1807aab81e184f154fc0e51c53109'],
-    '1871 houses': [4942, '5721349555f93dce8482616aa2b5d0e8ed6915c61736ae3b7daad48f904a124e'],
+    // long enough, and half of what is left where it is not (a garret flight first tries
+    // places with a landing at both ends), so the shops', houses' and works' stairs (and the
+    // wells and halls around them) moved; 1835 and 1812 are as they were.
+    '1871 shops': [9526, 'cc09a730890afa9fc75d3461780f007229f57fdf932b9d89834fb02d27ce0f92'],
+    '1871 houses': [4942, '92f9735b9803541e35094b82e99e4623b400c19fc8c64964b80551d3880e5762'],
     '1871 works': [9945, '67161cdff6cd88c7f0b29000003fca2f08070a9e10d639e7300d81554f38f187'],
   });
 });
