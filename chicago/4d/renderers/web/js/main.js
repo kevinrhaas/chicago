@@ -24,6 +24,8 @@ import * as THREE from 'three';
  *  aspect, see resize()). Named because the framing rule reads it too. */
 const H_FOV_DEG = 76;
 const DEG = Math.PI / 180;
+/** T-4132: job and texture-transcoder threads on a memory-saving device (main.js `lowMem`). */
+const LOW_MEMORY_WORKERS = 2;
 /** T-3816: free roam through the Great Fire starts here, five minutes before the barn is drawn
  *  catching (fire-clock.js BARN_CATCH, 8:55), so the clock's words and the flames agree. */
 const FIRE_ROAM_FROM = '1871-10-08T20:50';
@@ -116,7 +118,7 @@ import { createFrontage, fetchPrebuiltFrontage, pageBuild } from './frontage.js'
 import { setPickRenderer, setPickLog, pickResources } from './gpu-pick.js';
 import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
-import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources,
+import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources, releaseSourceRow,
   closeUploadedImages, freeUploadedPictures, RELEASE_KEEP } from './upload-release.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
@@ -175,7 +177,8 @@ import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.
 import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
 import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
-import { jobsState } from './jobs/pool.js';
+import { jobsState, limitJobWorkers } from './jobs/pool.js';
+import { roomAdvice } from './browser-room.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
@@ -1904,7 +1907,9 @@ api.blackbox = blackbox;
 const bugs = createBugReports({ config: SIGN_IN, year: YEAR, build: blackbox.box.build });
 api.bugs = bugs;
 if (wasCut(blackbox.previous)) {
-  const line = blackboxSummary(blackbox.previous);
+  // T-4132: on the 32-bit edition of Chrome the card says so, and what runs the town.
+  const advice = roomAdvice(bootProfile?.signals ?? {});
+  const line = [blackboxSummary(blackbox.previous), advice].filter(Boolean).join(' ');
   crashGuard.show(crashGuard.state.notice ? `${crashGuard.state.notice} ${line}` : line,
     { copyText: blackboxReport(blackbox.previous) });
   bugs.crash(blackbox.previous, line);
@@ -2240,6 +2245,14 @@ async function boot() {
    */
   const lowMem = coarse || !!device.choice?.lowMemory || !!crashGuard.state.stepdown;
   api.lowMemory = lowMem;
+  /**
+   * T-4132 (Bill Tyre's PC at the Glessner House, 2026-12-10: 1904 died five times while it
+   * loaded, at Light as at Balanced). A worker is a whole script engine inside the tab, and the
+   * houses' textures were transcoded on four threads beside four job threads. A memory-saving
+   * device runs two of each: the same work, a little slower, eight engines' room handed back.
+   */
+  const lowMemWorkers = lowMem ? LOW_MEMORY_WORKERS : null;
+  if (lowMemWorkers) limitJobWorkers(lowMemWorkers);
   // T-3542: the horses' pictures are what keeping the teams on a phone costs it (six maps,
   // about 22 MB): on a memory-saving device each is redrawn at 512 px (1024 on a computer)
   // before the template is shared — blurrier up close, never gone (draft-horse-assets.js).
@@ -2453,7 +2466,7 @@ async function boot() {
   // T-2582: GPU-compressed library sheets. One KTX2 loader, detected once against
   // this renderer before any layer loads (ktx2.js); the `light` texture tier drops
   // each sheet's top mip. `?ktx2=0` keeps every sheet on its image path.
-  initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0' });
+  initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0', workers: lowMemWorkers });
   api.ktx2 = ktx2State;
   // T-2599: whether procedural geometry is being built on workers, and how much.
   api.jobs = jobsState;
@@ -2774,6 +2787,8 @@ async function boot() {
     // cells identical so a same-asset Balanced -> Light switch stays culled.
     spatialCells: inspectionLod && detailLevel !== 'full' ? { cellM: 4, heightM: 2 } : null,
     lowSpec: lowMem,
+    // T-4132: a memory-saving device lets go of each house's source model as it is batched.
+    releaseSource: lowMem ? releaseSourceRow : null,
     // The ordinary 1871 scene keeps its authored building batches across tier
     // switches. Prepare its existing Light twins regardless of the starting tier.
     // farColourTier still selects when these representations may be drawn.
@@ -2799,7 +2814,7 @@ async function boot() {
   // T-2548: once the batch holds its copy and the GPU its maps, a phone lets go
   // of the source geometry and the decoded images (upload-release.js).
   if (lowMem) {
-    releaseSources(loaded.registry);
+    releaseSources(loaded.registry); // T-4132: each row already went as it was batched; any left go here
     closeUploadedImages(buildings.group, renderer);
   }
   bootController.end('buildings');
