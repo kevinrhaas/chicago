@@ -3637,9 +3637,11 @@ async function boot() {
   // T-2600: the distant base's cells are cut on the job pool. T-2709: unless it
   // came prebuilt, when it is already the batch and this resolves false at once.
   performance.mark('distant-base:start');
-  await terrain.batchDistantGround();
-  // Read by tools/measure_boot_phases.mjs, beside the frontage measure above.
-  performance.measure('distant-base', 'distant-base:start');
+  // T-4107 (the low-end PC, 2026-12-11): 1871's base is cut here, not prebuilt, and the cut
+  // is one job of 16 s on one worker, which the boot stood waiting for with the page, the
+  // other worker and the GPU all idle. The base it read draws until the batch replaces it,
+  // so the boot goes on building the town meanwhile and joins the cut before its compile.
+  const distantBase = terrain.batchDistantGround().catch(() => false);
   /**
    * A walk that RIDES a committed deck registers its planks as a surface the
    * walker stands on (T-0119): the river walk's crossing footway lies over the
@@ -11539,6 +11541,9 @@ async function boot() {
   }
   // T-2158: before anything is uploaded, a phone marks the layers that may let
   // go of their page arrays once the GPU has them (upload-release.js).
+  await distantBase;
+  // Read by tools/measure_boot_phases.mjs, beside the frontage measure above.
+  performance.measure('distant-base', 'distant-base:start');
   if (lowMem) releaseAfterUpload(scene3d);
   // T-4107: 1871's swing bridges cut the drawn bridges' (and the city's shared plank, timber
   // and iron) programs the first time the fleet asks for them, which was in the first frames
