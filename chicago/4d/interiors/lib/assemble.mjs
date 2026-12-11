@@ -494,6 +494,44 @@ export function alongWall(polygon, alongX, w, a0, a1, eps = 1e-3) {
   return covered >= 0.9 * (hi - lo);
 }
 
+/**
+ * T-4075: a flight's nosings and, on each side not run along a wall, its balustrade: a newel on
+ * the first tread, a handrail RAIL.height_m above the line of the nosings up to the head, and two
+ * square balusters a tread. Sizes are the plain stair of a builder's manual of the day.
+ */
+export const RAIL = { nose_m: 0.025, nose_t_m: 0.025, inset_m: 0.05, height_m: 0.86, rail_w_m: 0.06, rail_h_m: 0.05,
+  bal_m: 0.032, newel_m: 0.09, newel_h_m: 1.05 };
+
+/** A box in a flight's frame: a from a0 to a1, w from wa to wb, its bottom and top straight lines in a. */
+function stairBox(quad, P, N, a0, a1, wa, wb, yb0, yb1, yt0, yt1) {
+  const up = (dy, da) => { const l = Math.hypot(dy, da); return [-dy / l, da / l]; };
+  const [ta, ty] = up(yt1 - yt0, a1 - a0), [ba, by] = up(yb1 - yb0, a1 - a0);
+  quad([P(a0, yt0, wa), P(a1, yt1, wa), P(a1, yt1, wb), P(a0, yt0, wb)], [[a0, wa], [a1, wa], [a1, wb], [a0, wb]], N(ta, ty, 0));
+  quad([P(a0, yb0, wa), P(a1, yb1, wa), P(a1, yb1, wb), P(a0, yb0, wb)], [[a0, wa], [a1, wa], [a1, wb], [a0, wb]], N(-ba, -by, 0));
+  quad([P(a0, yb0, wa), P(a0, yb0, wb), P(a0, yt0, wb), P(a0, yt0, wa)], [[wa, yb0], [wb, yb0], [wb, yt0], [wa, yt0]], N(-1, 0, 0));
+  quad([P(a1, yb1, wa), P(a1, yb1, wb), P(a1, yt1, wb), P(a1, yt1, wa)], [[wa, yb1], [wb, yb1], [wb, yt1], [wa, yt1]], N(1, 0, 0));
+  for (const [w, nw] of [[wa, -1], [wb, 1]]) {
+    quad([P(a0, yb0, w), P(a1, yb1, w), P(a1, yt1, w), P(a0, yt0, w)], [[a0, yb0], [a1, yb1], [a1, yt1], [a0, yt0]], N(0, 0, nw));
+  }
+}
+
+function balustrade(quad, P, N, n, r, t, run, wc) {
+  const pitch = (a) => r + a * r / t, R = RAIL;
+  const n0 = 0.01, n1 = n0 + R.newel_m, hn = R.newel_m / 2;
+  stairBox(quad, P, N, n0, n1, wc - hn, wc + hn, r, r, r + R.newel_h_m, r + R.newel_h_m);
+  const top = (a) => pitch(a) + R.height_m, hr = R.rail_w_m / 2;
+  stairBox(quad, P, N, n1, run, wc - hr, wc + hr, top(n1) - R.rail_h_m, top(run) - R.rail_h_m, top(n1), top(run));
+  const hb = R.bal_m / 2;
+  for (let i = 0; i < n - 1; i++) {
+    for (const f of [0.3, 0.75]) {
+      const a = i * t + f * t;
+      if (a - hb < n1 + 0.02) continue;
+      const yb = (i + 1) * r, yt = top(a) - R.rail_h_m;
+      stairBox(quad, P, N, a - hb, a + hb, wc - hb, wc + hb, yb, yb, yt, yt);
+    }
+  }
+}
+
 function emitFlight(B, s, below, above, levels, stairs = null) {
   const lvA = levels[below.level], lvB = levels[above.level];
   const H = lvB.floor_m - lvA.floor_m, n = s.risers, r = H / n, t = s.tread_m, run = (n - 1) * t;
@@ -510,9 +548,13 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
     quad([P(a, i * r, w0), P(a, i * r, w1), P(a, (i + 1) * r, w1), P(a, (i + 1) * r, w0)],
       [[w0, i * r], [w1, i * r], [w1, (i + 1) * r], [w0, (i + 1) * r]], N(-1, 0, 0));
   }
-  for (let i = 0; i < n - 1; i++) {             // treads
-    const y = (i + 1) * r, a0 = i * t, a1 = (i + 1) * t;
+  const nose = RAIL.nose_m, nt = Math.min(RAIL.nose_t_m, r / 2);
+  for (let i = 0; i < n - 1; i++) {             // treads, each with a rounded-off nosing over its riser
+    const y = (i + 1) * r, a0 = i * t - nose, a1 = (i + 1) * t;
     quad([P(a0, y, w0), P(a1, y, w0), P(a1, y, w1), P(a0, y, w1)], [[a0, w0], [a1, w0], [a1, w1], [a0, w1]], N(0, 1, 0));
+    quad([P(a0, y - nt, w0), P(a0, y - nt, w1), P(a0, y, w1), P(a0, y, w0)], [[w0, y - nt], [w1, y - nt], [w1, y], [w0, y]], N(-1, 0, 0));
+    quad([P(a0, y - nt, w0), P(a0 + nose, y - nt, w0), P(a0 + nose, y - nt, w1), P(a0, y - nt, w1)],
+      [[a0, w0], [a0 + nose, w0], [a0 + nose, w1], [a0, w1]], N(0, -1, 0));
   }
   // the strings: the steps above, the soffit below, parallel to the line of the steps
   const aSoffit = Math.min(SOFFIT_M * t / r, run / 2);
@@ -524,6 +566,7 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
     // of the wall the next room sees (the two flickered there); only an open side is drawn
     if (alongWall(below.polygon, alongX, w, foot, foot + dir * run)) continue;
     for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw));
+    balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m);   // an open side gets a rail
   }
   const sa = run - aSoffit, sy = (n - 1) * r - SOFFIT_M, sl = Math.hypot(sa, sy);
   quad([P(aSoffit, 0, w0), P(aSoffit, 0, w1), P(run, sy, w1), P(run, sy, w0)],

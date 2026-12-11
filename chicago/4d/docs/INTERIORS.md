@@ -1377,6 +1377,10 @@ The plan gives back stores and lofts an `open_joists` ceiling, but it was drawn 
 `assemble.mjs joists` now hangs `JOIST` (2 x 10s, 5 x 24 cm, at 16 in. centres) across the
 building under a flat ceiling, cut round every flight's well and left out where they would
 leave under 2.1 m: 216 triangles on the slice, in the ceiling's own class, so no draw of its own.
+Each tread has a 25 mm nosing over its riser, and each side of a flight not run along a wall
+gets a balustrade (`assemble.mjs balustrade`, sizes in `RAIL`): a newel on the first tread, a rail
+0.86 m above the line of the nosings to the head, and two square balusters a tread, all in the
+stair's class.
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
