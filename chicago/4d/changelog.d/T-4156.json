@@ -1,0 +1,7 @@
+{
+  "title": "Shop doorways no longer flash as you pass",
+  "kind": "fix",
+  "items": [
+    "With interiors on, shop fronts seen from a horse car or on foot keep their doorways instead of blinking to a flat door."
+  ]
+}
