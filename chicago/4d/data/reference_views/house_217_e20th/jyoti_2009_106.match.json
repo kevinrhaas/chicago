@@ -2,15 +2,23 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_106",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "57c9a1e2ad2c1c0073f291f7d7ec9760923ff8126654e617fa9478554ff74d08",
+  "glb_sha256": "410e7694f081edcc07197f5997ba14b85448d3e39b23fdfa2d5b582d61180a20",
   "camera_sha256": "0aa16eb558515463f690bc2a6dc01e6f8b61dd95eb4870a15b3e7b01ad5b45cb",
   "photo_sha256": "cd7323700ceea151af9a48c85b62fd5ddbf41723a7fba68ff8770910500431d0",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_106-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
     {
-      "what": "the steep gable with its finial over the oriel: re-read (T-3783, 2026-12-10) off the enlarged copy and Warren LeMay's 2022 street photograph (docs/LIBERTIES.md): it is a gable FACING THE STREET over the oriel, seen obliquely from this camera, its face red brick with a sunk ornamental panel, its rakes in copper, a copper finial at its apex and its left rake rising from the flank's upper brick; the build stands the plain hip there. K01's wall gable (k01_wall_gable, a pediment raised on the street wall over a bow, 1621's and 1811's) is the element, but the kit lays its face only in the dormer's limestone or the front's sandstone and always stands a pinnacle at each foot; a red-brick face without pinnacles is a kit extension in k01_frontage.py, which every K01 house's mesh hashes, so it is not laid here",
-      "status": "open"
+      "what": "the steep street gable with its finial over the oriel: now built (T-3783, 2026-12-11) as K01's wall gable on the street wall, 3.8 m across and pitched 60 degrees from 0.3 m over the wall head to an apex about 15.7 m over grade, its face the front's red pressed brick (the kit's new face_brick), its rakes' verge boards in the oriel's copper and a copper finial on its apex, no pinnacles at its feet, two round-headed lights standing in the pediment (the kit's new lights_in_pediment) under moulded brick rings, and a sunk panel in its head. Warren LeMay's 2022 street photograph (docs/LIBERTIES.md), read square to the front, puts the gable's rakes from the front's corner to 0.61 of its width and its apex at 0.29; the build's run from 0.0 to 0.62, apex 0.31. Seen from this camera the gable's face reads narrower and its apex about 11 px (about 0.4 m) nearer the street end than the photograph's (x 161 against 150); that is the one gap the two pictures disagree about, and it is entered below",
+      "status": "fixed"
+    },
+    {
+      "what": "the street gable from this camera: its apex about 11 px toward the street end of the photograph's and its face narrower here (its left rake's foot at about x 147 against the photograph's 122), where the 2022 street photograph read square to the front puts the build within about 0.15 m; the camera was fitted on the flank and the oriel, not the roof, and K01 keeps a wall gable's face 0.3 m inside the front's end, which puts the rake's foot about 0.15 m in from the corner where both photographs carry it to the corner",
+      "status": "within tolerance"
+    },
+    {
+      "what": "the street gable's detail: its pediment's carved leafy relief, in the 2022 street photograph, is laid as a plain sunk panel in the same brick; its two lights are 0.5 m across (the kit's least for a wall gable's light) where the photograph's read about 0.35-0.4 m; and its copper rakes' feet kick out over the cornice in the photograph and run straight in the build",
+      "status": "within tolerance"
     },
     {
       "what": "the oriel's size and place: rebuilt (T-3783, 2026-12-10) on a ring 1.02 m in radius, its centre 0.4 m out from the front and 0.87 m in from the flank, so it springs from the corner and stands about 1.4 m out of the front; its silhouette now runs x 130-191 against the photograph's 133-190 (the camera was fitted with the house's corner at x 135, where the photograph's copper begins). As first built (1.8 m, centre 0.6 m behind the front) it ran x 91-195, lapping about 1.6 m back over the flank's brick",

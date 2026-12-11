@@ -25240,7 +25240,7 @@ frame strip across the plan and the rear range's cut south-west corner (built sq
 gate, writing into the match record what is under the good-enough bar; a K01 flank gable, or a corner-turning
 round oriel, would stand the two forms not built; a dated photograph of the house nearer 1904, ingested as a
 source, would settle the copper's colour.
-**Covers:** `house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`.
+**Covers:** `house_217_e20th.as_mapped_1904.form.dormer`, `house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`.
 **Ticket:** T-3781 (piece 1 of T-1939, the X01 package of T-1837).
 **Review:** `docs/RESEARCH/k01-217-e20th-3781/README.md`.
 **Recorded:** 2026-11-27 (T-3781).
@@ -25295,6 +25295,25 @@ K08's round apron was taken from 0.5 m to 0.8 m; its section is the kit's quarte
 photographs show a copper drum with a lip at its foot. The street gable over the oriel stays unbuilt: K01's wall gable
 is the element, but it lays its face only in stone and always stands pinnacles at its feet, where
 the photographs show red brick, copper rakes and a copper finial and no pinnacles.
+
+**Revised:** 2026-12-11 (T-3783). The front gable is built. Warren LeMay's 2022 street photograph
+(`wlemay_cullerton_217_2022_52908293829`), read square to the front, shows a steep gable facing the
+street over the oriel: its rakes run from the front's corner to about 0.61 of the front's width, its
+apex stands at about 0.29, its face is red brick from the wall head up, with two round-arched lights in
+moulded brick rings just over the oriel's cresting and a carved relief in its head, and its rakes and
+finial are copper, with no pinnacles. K01's wall gable now takes a face in the house's face brick
+(`face_fabric: face_brick`), copper verge boards on a hip-roofed house (`rake_fabric`), a copper
+finial, no pinnacles, brick rings, and round-headed lights standing in the pediment
+(`lights_in_pediment`) with a sunk panel over them (`panel.base_m`). It is built 3.8 m across,
+centred 2.2 m from the oriel's end and pitched 60 degrees from 0.3 m over the wall head, so its apex
+stands about 15.7 m over grade. Every one of those numbers is a proportion read off the two
+photographs, not a measurement: reconstructed. Still the kit's and not the photographs': the face
+stops 0.3 m short of the corner (K01 keeps a wall gable inside the front's end), so the rake's foot is
+about 0.15 m in from it; the lights are 0.5 m across (the kit's least) where the photograph's read about
+0.35-0.4 m; the carved relief is a plain sunk panel; and the rakes run straight where the photograph's
+kick out at their feet. From photograph 106 the gable reads about 0.4 m nearer the street end than the
+build. That camera was fitted on the flank and the oriel, and the street photograph puts the build
+within about 0.15 m, so the record calls this a disagreement between the two pictures.
 
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'
 
