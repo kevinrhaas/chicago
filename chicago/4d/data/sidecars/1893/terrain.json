@@ -1,0 +1,263 @@
+{
+  "scene": "1893",
+  "target_date": "1893-07-01",
+  "epoch": "e1893_jackson_park",
+  "scope": "Terrain from Cottage Grove Avenue along the Midway to Jackson Park and the lake edge, with space for the surrounding street grid.",
+  "standard": "The lake edge and waterways combine period plan readings. Their elevations, submerged depths and banks are first-pass reconstructions.",
+  "context": [
+    {
+      "label": "Zero",
+      "text": "The July 1893 Milwaukee gage proxy was converted from IGLD85 through NOAA VDatum. The working lake surface is 0.193 m above the project zero of 580 ft ASL."
+    },
+    {
+      "label": "Vertical exaggeration",
+      "text": "One metre of modeled relief equals one metre in the scene."
+    },
+    {
+      "label": "The modelled box",
+      "text": "A 3,520 by 2,250 m field samples both the fairgrounds and the Midway every 2.5 m. The outer apron carries boundary heights as horizon scenery."
+    }
+  ],
+  "claims": [
+    {
+      "id": "bank",
+      "group": "the bank",
+      "label": "Lake, basins and lagoon banks",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893",
+        "cpl_cpd_drawing_489_1893"
+      ],
+      "citations": [
+        {
+          "source_id": "cpl_cpd_drawing_489_1893",
+          "citation": "Map of the Buildings & Grounds of the World’s Columbian Exposition, 1893. Chicago Park District Records: Drawings, Drawing 489, Special Collections, Chicago Public Library.",
+          "url": "https://www.chipublib.org/blogs/post/happy-birthday-frederick-law-olmsted/",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Exposition Department of Works corroboration for the dry Midway, shore, basin, lagoon, canals, bridges and piers"
+          ],
+          "what_it_does_not_supply": [
+            "An absolute geographic datum",
+            "Spot elevations for the floodable terrain mesh"
+          ]
+        },
+        {
+          "source_id": "raymond_whitcomb_jackson_park_1893",
+          "citation": "Map of the World’s Columbian Exposition grounds and vicinity, Chicago, Illinois, 1893. Prepared for Raymond & Whitcomb’s Exposition Tours. Approximate scale 1:8,450.",
+          "url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Fair-season street and rail layout west of Stony Island Avenue",
+            "Cross-check of the Jackson Park lake edge and continuation to 67th Street"
+          ],
+          "what_it_does_not_supply": [
+            "Finish grade elevations or widths suitable for construction plans",
+            "Later fair-season modifications"
+          ]
+        },
+        {
+          "source_id": "union_news_jackson_park_1893",
+          "citation": "The Union News Company’s indexed map of the World’s Columbian Exposition at Chicago, 1893. Chicago: Rand, McNally & Co.",
+          "url": "https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Mapped relation of shore, lagoons, basins, inlets and the dry Midway during the fair",
+            "Street intersections for registration and validation"
+          ],
+          "what_it_does_not_supply": [
+            "Measured ground elevations",
+            "Exact widths and levels of concealed water passages"
+          ]
+        }
+      ],
+      "notes": [
+        "Water and dry land come from the dated mask. A shallow grade transition carries the field from its waterline into the open ground. The canal and inlet joins follow the plan topology."
+      ]
+    },
+    {
+      "id": "lake_surface",
+      "group": "the lake surface",
+      "label": "July 1893 lake stage",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_jackson_park_1893_working_conversion"
+      ],
+      "citations": [
+        {
+          "source_id": "noaa_milwaukee_igld85_historical_levels",
+          "citation": "NOAA National Ocean Service. Milwaukee, Lake Michigan water level gage 7058, 1860–1969 monthly elevations, IGLD 1985.",
+          "url": "https://www.in.gov/dA/b505bee038/10HistoricalWaterLevelTable1860-1969MilwaukeeGageIGLD1985.pdf?language_id=1",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Regional 1893 lake-stage check"
+          ],
+          "what_it_does_not_supply": [
+            "A contemporaneous Jackson Park gauge reading or completed fair lagoon water level"
+          ]
+        },
+        {
+          "source_id": "noaa_vdatum_jackson_park_1893_working_conversion",
+          "citation": "NOAA VDatum conversion at representative Jackson Park coordinates, from a Milwaukee gage observation expressed in IGLD85 to NAVD88.",
+          "url": "https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=-87.574&s_y=41.789&s_z=176.811432&s_v_frame=IGLD85&t_v_frame=NAVD88",
+          "archived_url": "",
+          "tier": 4,
+          "tier_label": "later scholarship",
+          "what_it_supplies": [
+            "A reproducible regional lake-stage scenario on the project’s vertical frame"
+          ],
+          "what_it_does_not_supply": [
+            "Local hydraulic conditions at the Fair",
+            "An API-reported uncertainty for this conversion"
+          ]
+        }
+      ],
+      "notes": [
+        "Milwaukee July monthly mean and the Jackson Park conversion give a regional working level shared by the connected water features."
+      ]
+    },
+    {
+      "id": "graded_ground",
+      "group": "the graded lots",
+      "label": "Open fairgrounds and Midway",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "gottlieb_exposition_foundations_1892",
+        "olmsted_exposition_landscape_report_1893"
+      ],
+      "citations": [
+        {
+          "source_id": "gottlieb_exposition_foundations_1892",
+          "citation": "Adolph Gottlieb. “Foundations at the Columbian Exposition.” The American Architect and Building News 35, no. 840 (January 30, 1892), p. 76.",
+          "url": "https://usmodernist.org/AMAR/AMAR-1892-0130.pdf#page=13",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "1891 grading and datum observations by the chief engineer: Chicago datum based on 1847 low water, recent lake level about +1 ft, open ground +6 ft, selected raised drives and terraces +10–12 ft"
+          ],
+          "what_it_does_not_supply": [
+            "A completed 1893 spot-height survey",
+            "Midway and neighborhood grades",
+            "A direct conversion to NAVD88"
+          ]
+        },
+        {
+          "source_id": "olmsted_exposition_landscape_report_1893",
+          "citation": "Frederick Law Olmsted. “A Report Upon the Landscape Architecture of the Columbian Exposition to the American Institute of Architects,” August 2, 1893. The Papers of Frederick Law Olmsted Digital Edition.",
+          "url": "https://rotunda.upress.virginia.edu/founders/default.xqy?keys=OLMS-print-01-09-02-0012-0011&printable=yes",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "First-hand fair-season explanation distinguishing initial landscape proposals from the completed shores, lagoons and landing arrangements"
+          ]
+        }
+      ],
+      "notes": [
+        "Gottlieb gives six feet above Chicago Datum for open grounds and approximately one foot for the lake; the field uses a common 1.524 m land height above the water. This means the higher drive and terrace grades still require their own evidence layer."
+      ]
+    },
+    {
+      "id": "lake_shelf",
+      "group": "the lake bed",
+      "label": "Submerged ground",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893",
+        "cpl_cpd_drawing_489_1893"
+      ],
+      "citations": [
+        {
+          "source_id": "cpl_cpd_drawing_489_1893",
+          "citation": "Map of the Buildings & Grounds of the World’s Columbian Exposition, 1893. Chicago Park District Records: Drawings, Drawing 489, Special Collections, Chicago Public Library.",
+          "url": "https://www.chipublib.org/blogs/post/happy-birthday-frederick-law-olmsted/",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Exposition Department of Works corroboration for the dry Midway, shore, basin, lagoon, canals, bridges and piers"
+          ],
+          "what_it_does_not_supply": [
+            "An absolute geographic datum",
+            "Spot elevations for the floodable terrain mesh"
+          ]
+        },
+        {
+          "source_id": "raymond_whitcomb_jackson_park_1893",
+          "citation": "Map of the World’s Columbian Exposition grounds and vicinity, Chicago, Illinois, 1893. Prepared for Raymond & Whitcomb’s Exposition Tours. Approximate scale 1:8,450.",
+          "url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Fair-season street and rail layout west of Stony Island Avenue",
+            "Cross-check of the Jackson Park lake edge and continuation to 67th Street"
+          ],
+          "what_it_does_not_supply": [
+            "Finish grade elevations or widths suitable for construction plans",
+            "Later fair-season modifications"
+          ]
+        },
+        {
+          "source_id": "union_news_jackson_park_1893",
+          "citation": "The Union News Company’s indexed map of the World’s Columbian Exposition at Chicago, 1893. Chicago: Rand, McNally & Co.",
+          "url": "https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Mapped relation of shore, lagoons, basins, inlets and the dry Midway during the fair",
+            "Street intersections for registration and validation"
+          ],
+          "what_it_does_not_supply": [
+            "Measured ground elevations",
+            "Exact widths and levels of concealed water passages"
+          ]
+        }
+      ],
+      "notes": [
+        "The first-pass field uses an arbitrary 3 m limiting depth to maintain wet navigation and the traced planform. Soundings would establish the bed profile."
+      ]
+    },
+    {
+      "id": "datum.lake_stage",
+      "group": "the vertical datum",
+      "label": "How high the 1835 water surface stood",
+      "confidence": "reconstructed",
+      "confidence_key": "lake_stage_confidence",
+      "fields": [
+        {
+          "key": "export_offset_ft_asl",
+          "value": 580.0
+        }
+      ],
+      "sources": [],
+      "citations": [],
+      "notes": [
+        "No 1835 Lake Michigan stage record located. The mid-1830s fall in a high-water phase; 580 +/- 1.5 ft ASL is the working assumption. Check NOAA/GLERL historical Michigan-Huron reconstructions to narrow it.",
+        "Z = 0.0 ft at the summer-1835 lake and river water surface"
+      ]
+    }
+  ],
+  "not_modelled": []
+}

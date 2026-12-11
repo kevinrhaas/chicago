@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_053",
  "scene": "1871",
- "name": "Thomas Kennedy's lodging at 367 W. Taylor",
+ "name": "Dennis Considine's lodging at 245 W. Polk",
  "head": "hh_1871_dekoven_053_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0668_035_s_20",
+   "place_or_structure_id": "context1871_core_0233_006_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Kennedy at 367 W. Taylor (p. 499); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Dennis Considine at 245 W. Polk (p. 221); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 499",
-   "claim": "The head of the household as the alphabetical directory prints them: Kennedy Thomas, hay merchant, r. 367 W. Taylor. The rest of the household is reconstructed."
+   "locator": "p. 221",
+   "claim": "The head of the household as the alphabetical directory prints them: Considine Dennis, (Considine Bros. >, r. 245 W. Polk. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_053_1",
-   "name": "Thomas Kennedy",
+   "name": "Dennis Considine",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 499: printed 'Kennedy Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 221: printed 'Considine Dennis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 499)",
+     "value": "As Edwards' 1871 directory prints it (p. 221)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "367 W. Taylor",
+     "value": "245 W. Polk",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A dry goods store at 437 Clark",
+     "value": "An office at 49 W. Madison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 499",
-     "claim": "Kennedy Thomas, hay merchant, r. 367 W. Taylor"
+     "locator": "p. 221",
+     "claim": "Considine Dennis, (Considine Bros. >, r. 245 W. Polk"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Kennedy living at 367 W. Taylor (p. 499). He was born about 1850 in County Donegal, Ireland and came to Chicago about 1864. On a working day he leaves home in the morning for work at a dry goods store at 437 Clark. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Dennis Considine living at 245 W. Polk (p. 221). He was born about 1850 in County Donegal, Ireland and came to Chicago about 1864. On a working day he leaves home in the morning for work at an office at 49 W. Madison. The family's church is Holy Family."
     ]
    }
   }

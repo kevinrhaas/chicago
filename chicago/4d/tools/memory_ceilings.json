@@ -890,5 +890,197 @@
         "reading": "docs/measurements/T-2163-memory-walk-mobile.json (cloud container, SwiftShader)"
       }
     }
+  },
+  "interiors": {
+    "ticket": "T-4056",
+    "what": "Ceilings for one walkable interior at each 1871 device tier, priced before any interior ships (T-1674): one building's pack (`building_bytes`: what the page holds for a prepared building, the plan, its walk grid, its mesh on the CPU and the GPU, its light; later its furniture and dressing instances), the shared interior kit (`kit_bytes`: the materials' textures and the furniture and dressing models, once for all buildings), the GL's draws and the triangles of the rooms in view from inside (`draws_inside`, `triangles_inside`, the interior's own: the street seen through the openings is the street's). `held` buildings are prepared at once (interior-entry.js HELD: the one being walked and the next, 40 m out). `fit` sums them onto the street's reading against the device's own 1871 ceiling, which this does not move: outside = street + held x building + kit (the kit is resident before a door opens: no loading screen); inside = street - what the street lets go inside (T-4070) + held x building + kit.",
+    "rule": "A building, the kit, the draws and the triangles are held by tools/test_interiors_ceilings.mjs (modelled in Node: every kit's largest building installed and lit by the page's own module) and by tools/measure_interior_memory.mjs --gate (measured in a browser: the slice building, at 390 x 780 and 1280 x 800, on CI's frame-time workflow). assemble.mjs BUDGET holds every plan's mesh to the phone's building and draw ceilings. The device's 1871 total stays the memory gate's.",
+    "held": 2,
+    "modelled": {
+      "on": "2026-12-09",
+      "how": "tools/test_interiors_ceilings.mjs: each enterable 1871 kit's largest building (by width x depth x eave) and the slice, installed by interior-entry.js with the light libraries on three in Node and stepped until lit; its typed arrays counted once each (plan, walk grid, mesh, light bake), three's geometry arrays, the batched meshes' data textures and the light's textures (lit.mjs bytes). Node bytes, not a browser's heap.",
+      "slice": {
+        "id": "context1871_core_0108_006_n_r03",
+        "bytes": 3332836,
+        "walk_grid_bytes": 1956672,
+        "triangles": 7445
+      },
+      "largest": {
+        "id": "context1871_core_0100_001_n_r03",
+        "kit": "commercial_6",
+        "bytes": 13987260,
+        "walk_grid_bytes": 10093968,
+        "triangles": 24576
+      },
+      "kit_textures": {
+        "texels": 18874359,
+        "source": "interiors/materials/library.json array and trim_sheet, assets/textures/interiors_cc0/manifest.json layers: 1024 px base colour, 512 px normal and roughness, six layers, and the trim sheet, full mip chains",
+        "image_fallback_over_at_full": ["chromebook", "shared"],
+        "image_fallback": "ktx2.js falls back to the WebP/PNG image path (RGBA8, 4 bytes a texel) on a GPU with no block format or with ?ktx2=0: 72.0 MiB at Full with T-4115's textiles and glass (56.0 with T-4063's alone), over the 40 MiB kit ceiling of the Chromebook and shared tiers; 18.0 at Light. The gate is the block-compressed path every 1871 device takes."
+      },
+      "light_two_held_bytes": 658071,
+   "packed": "T-4114: the walk as the page holds it (walk.mjs packWalk): the bake's ceiling heights dropped and the room index a byte, 6 bytes a cell a layer, not 11; the prepared vertex arrays let go once the batches hold their own. Before: the slice 5,489,210 B (walk grid 3,587,232), the largest 24,130,084 B (walk grid 18,505,608).",
+      "empty_fit": "Even empty (no furniture, no dressing), the phone cannot hold one: its headroom under 925 MiB is 6.3 MiB on the PR 2779 spawn reading and 2.3 on the CI reading of 2026-12-08 (922.7). The slice alone is 5.2 MiB and the kit's textures at Light 3.5; two commercial_6 buildings held are 46.0 and the kit 3.5. On the Chromebook (14.0 MiB under 1275) the slice and the kit fit, two of the largest do not; shared (1.9) and desktop (already 187 over) hold none.",
+      "note": "T-4072's 1.34 MiB for two buildings counted the light alone; the walk grid T-4067 bakes at 0.05 m cells (about 11 bytes a cell a level) is three quarters and more of an empty building: 3.4 MiB of the slice's 5.2, 17.7 of a commercial_6's 23.0."
+    },
+    "measured": {
+      "mobile": {
+        "reading": "docs/measurements/T-4056-interior-mobile.json",
+        "on": "2026-12-09",
+        "how": "tools/measure_interior_memory.mjs --gate --only mobile on CI (frame-time workflow, job interior-memory, run 48193400156, commit b45e0020f): /1871/ at 390 x 780 dpr 3, booted with ?interiors=1 and again without (the control); after two forced GCs and as it stands.",
+        "slice_bytes": 7763968,
+        "held_bytes": 19181568,
+        "draws_inside_max": 37,
+        "triangles_inside_max": 29324,
+        "spawn_mb": {
+          "with": 942.5,
+          "without": 926.7
+        },
+        "street_mb": {
+          "with": 1011.2,
+          "without": 952.2
+        },
+        "inside_max_mb": {
+          "after_gc": 1052.4,
+          "as_it_stands": 1075.5
+        },
+        "note": "Measured, empty. At the street stand the switch costs 59.0 MiB after GC (two buildings held, 18.3 MiB of them, the libraries, the worker's results and the light); inside reads at most 1,052.4 after GC, 127.4 over the phone's 925, against the control's own 952.2 at the street stand (27.2 over without any interior). The page plans the slice as commercial_5 (24 rooms, 7.4 MiB); the Node model reads the context's commercial_3 (5.2 MiB). Which kit the page should give it is not checked here."
+      },
+      "desktop": {
+        "reading": "docs/measurements/T-4056-interior-desktop.json",
+        "on": "2026-12-09",
+        "partial": true,
+        "how": "tools/measure_interior_memory.mjs --gate --only desktop on CI (run 48193400156, commit b45e0020f): /1871/ at 1280 x 800, booted with ?interiors=1. PARTIAL: software GL at Full took 355 s to prepare the slice and ~5 min an anchor, and the job's 60-minute limit cancelled it after 5 of 9 anchors, before the control boot; the job's limit is now 150 minutes.",
+        "slice_bytes": 7763968,
+        "held_bytes": 19181568,
+        "draws_inside_max": 33,
+        "triangles_inside_max": 11952,
+        "spawn_mb": {
+          "with": 1918.0,
+          "without_same_run_memory_job": 1862.2
+        },
+        "street_mb": {
+          "with": 2089.3
+        },
+        "inside_max_mb": {
+          "after_gc": 2223.6,
+          "as_it_stands": 2231.5
+        },
+        "note": "The same slice and held pair as the phone (7.4 and 18.3 MiB: no LOD). Inside reads at most 2,223.6 MiB after GC over the first five anchors, 548.6 over the desktop's 1,675, which the street alone already overruns (1,862.2 in the same run's memory job)."
+      }
+    },
+    "same_stand": {
+      "ticket": "T-4114",
+      "reading": "docs/measurements/T-4114-interior-mobile.json",
+      "how": "tools/measure_interior_memory.mjs --gate --only mobile on CI, the control standing where the visit stood (the street as long as the building took to prepare, each critic anchor's eye flown to, out again); each stand's after-GC difference is what the interiors add there, and at the last stand they are let go on the page and read again. The phone's gate holds the most of these to held x building + kit.",
+      "before_mb": {
+        "added_street": 43.7,
+        "added_inside_max": 42.4,
+        "added_out_again": 34.1,
+        "held_let_go_out_again": 21.3,
+        "held_buildings": 18.3
+      },
+      "after_mb": {
+        "added_street": 30.2,
+        "added_inside_max": 25.6,
+        "added_out_again": 9.0,
+        "held_let_go_out_again": 9.0,
+        "held_buildings": 10.2
+      },
+      "allowance_mb": {
+        "held_x_building_plus_kit": 90.0,
+        "one_building_plus_kit": 65.0
+      },
+      "street_alone_mb": {
+        "street_stand": 954.3,
+        "most_over_the_visit": 1031.0,
+        "at": "out-again"
+      },
+      "inside_most_mb": 1031.7,
+      "note": "What one interior adds at the same stand is under the ceilings' allowance, and under one building + kit: 30.2 MiB at most (the street stand), 25.6 inside. The phone's total is not: the downtown street alone reads 954.3 MiB at the stand and 1,031.0 over the same visit without any interior (106.0 over 925; T-4009 holds the downtown phone walk), and 1,031.7 inside with it. The T-4056 figures (1,011.2 against 952.2) compared a street held for a building's preparation with one held three seconds; the town goes on streaming round a stand."
+    },
+    "tiers": {
+      "mobile": {
+        "tier": "light",
+        "building_bytes": 26214400,
+        "kit_bytes": 41943040,
+        "kit_prefetched": true,
+        "draws_inside": 60,
+        "triangles_inside": 150000,
+        "fit": {
+          "device_ceiling_bytes": 969932800,
+          "street_reading_bytes": 963326771,
+          "street_reading_mb": 918.7,
+          "street_reading": "PR 2779 (T-4009), measure_memory.mjs --gate, dev and branch read the same day; its 1871 table",
+          "released_inside_bytes": 0,
+          "outside_bytes": 1057698611,
+          "inside_bytes": 1057698611,
+          "fits": false,
+          "short_bytes": 87765811
+        },
+        "why": "The phone at Light. Building 25 MiB: the walk grid, plan, mesh and light are the same bytes on every device (no LOD), and the largest empty building, a six-storey commercial_6, holds 23.0 MiB in the model (its 0.05 m walk grid 17.7 of it); furniture and dressing drawn from the shared kit add instances, not models. Kit 40 MiB: T-4063's six materials and trim sheet are 14.0 M texels, 3.5 MiB on a phone that drops the top mip (ktx2.js, Light) if they transcode to a one-byte block format and 14.0 MiB if they fall back to RGBA8; the furniture and dressing models the kit has not got yet take the rest. Draws 60: T-4069 drew at most 35 a frame (7 with multi-draw) from every 0.4 m of six buildings of every kit and all 59 commercial_6 blocks; the furniture's piece kinds in view add a draw each. Triangles 150,000 inside: T-4070 culls at least 47 % of the street round the eye (a factory; 76 % on average), so the street through the openings is at most 53 % of Light's 1,305,000 (692,000), and 150,000 of rooms on top stays under it; the largest empty building is 24,576 with every room drawn."
+      },
+      "chromebook": {
+        "tier": "balanced",
+        "building_bytes": 26214400,
+        "kit_bytes": 41943040,
+        "kit_prefetched": true,
+        "draws_inside": 60,
+        "triangles_inside": 300000,
+        "fit": {
+          "device_ceiling_bytes": 1336934400,
+          "street_reading_bytes": 1322254336,
+          "street_reading_mb": 1261.0,
+          "street_reading": "PR 2779 (T-4009), measure_memory.mjs --gate, dev and branch read the same day; its 1871 table",
+          "released_inside_bytes": 0,
+          "outside_bytes": 1416626176,
+          "inside_bytes": 1416626176,
+          "fits": false,
+          "short_bytes": 79691776
+        },
+        "why": "A classroom Chromebook, Balanced on the memory diet. The building is the phone's (the same bytes). The kit is the phone's: Balanced keeps every mip, so the materials are 14.0 MiB compressed or 56 MiB as RGBA8, which the 40 MiB holds only compressed. Triangles 300,000: the street through the openings at most 53 % of 1871's Balanced ceiling (4,260,000, T-3971) leaves 2.0 M; 300,000 is the phone's share doubled."
+      },
+      "shared": {
+        "tier": "balanced",
+        "building_bytes": 26214400,
+        "kit_bytes": 41943040,
+        "kit_prefetched": true,
+        "draws_inside": 60,
+        "triangles_inside": 300000,
+        "fit": {
+          "device_ceiling_bytes": 1336934400,
+          "street_reading_bytes": 1334942106,
+          "street_reading_mb": 1273.1,
+          "street_reading": "PR 2779 (T-4009), measure_memory.mjs --gate, dev and branch read the same day; its 1871 table",
+          "released_inside_bytes": 0,
+          "outside_bytes": 1429313946,
+          "inside_bytes": 1429313946,
+          "fits": false,
+          "short_bytes": 92379546
+        },
+        "why": "A desktop on integrated graphics (?device=weak), Balanced on the memory diet: as the Chromebook."
+      },
+      "desktop": {
+        "tier": "full",
+        "building_bytes": 26214400,
+        "kit_bytes": 83886080,
+        "kit_prefetched": true,
+        "draws_inside": 60,
+        "triangles_inside": 500000,
+        "fit": {
+          "device_ceiling_bytes": 1756364800,
+          "street_reading_bytes": 1952763085,
+          "street_reading_mb": 1862.3,
+          "street_reading": "PR 2779 (T-4009), measure_memory.mjs --gate, dev and branch read the same day; its 1871 table",
+          "released_inside_bytes": 0,
+          "outside_bytes": 2089077965,
+          "inside_bytes": 2089077965,
+          "fits": false,
+          "short_bytes": 332713165
+        },
+        "why": "A desktop at Full. The building is the phone's. Kit 80 MiB: every mip and the RGBA8 fallback (56 MiB) with room for the models. Triangles 500,000: 10 % of 1871's Full ceiling (5,015,000, T-3971)."
+      }
+    },
+    "question": "No 1871 tier holds a walkable interior under its existing ceiling, even an empty one on the phone. Raise each 1871 device ceiling by an interiors allowance (two held buildings plus the kit, modelled: phone +90 MiB to 1,015, though the phone measured 1,052 MiB inside, empty, after GC, Chromebook +80 to 1,355, shared +90 to 1,365, desktop to be set with its own overrun), or keep the ceilings and hold ?interiors=1 off until the street gives the room back (T-4070 lets a phone's street pictures go only inside, 0 to 12.9 MiB, and outside, where both buildings and the kit are held, nothing)? Either way a compact walk grid (three quarters of an empty building) is the first saving."
   }
 }

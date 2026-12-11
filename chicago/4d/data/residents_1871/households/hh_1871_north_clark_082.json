@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_082",
  "scene": "1871",
- "name": "The Gade household at 239 Rush",
+ "name": "The Haase household at 184 Superior",
  "head": "hh_1871_north_clark_082_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0167_012_n_04",
+   "place_or_structure_id": "context1871_core_0194_012_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Gade at 239 Rush (p. 342); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Theodore Haase at 184 Superior (p. 384); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 342",
-   "claim": "The head of the household as the alphabetical directory prints them: Gade William, tailor, r. 239 Rush. The rest of the household is reconstructed."
+   "locator": "p. 384",
+   "claim": "The head of the household as the alphabetical directory prints them: Haase Theodore, tailor, r 70 Mohawk Haatoie Henry, porter, Merker Bros, r. 184 Superior. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_082_1",
-   "name": "William Gade",
+   "name": "Theodore Haase",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "tailor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 342."
+    "note": "As Edwards' 1871 directory prints the calling, p. 384."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 342: printed 'Gade William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 384: printed 'Haase Theodore', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 342)",
+     "value": "As Edwards' 1871 directory prints it (p. 384)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "239 Rush",
+     "value": "184 Superior",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 5 Lake",
+     "value": "A commission house's door on North Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 342",
-     "claim": "Gade William, tailor, r. 239 Rush"
+     "locator": "p. 384",
+     "claim": "Haase Theodore, tailor, r 70 Mohawk Haatoie Henry, porter, Merker Bros, r. 184 Superior"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Gade, tailor, living at 239 Rush (p. 342). He was born about 1840 in Pennsylvania and came to Chicago about 1869. He works as a tailor, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at works at 5 Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Theodore Haase, tailor, living at 184 Superior (p. 384). He was born about 1840 in Pennsylvania and came to Chicago about 1869. He works as a tailor, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a commission house's door on North Water Street, where its dray stands. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_082_2",
-   "name": "Louisa Gade",
+   "name": "Louisa Haase",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Pennsylvania and came to Chicago about 1869. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1846 in Pennsylvania and came to Chicago about 1869. She keeps house for her husband Theodore and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_082_3",
-   "name": "Clara Gade",
+   "name": "Clara Haase",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_082_4",
-   "name": "Jane Gade",
+   "name": "Jane Haase",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_north_clark_082_5",
-   "name": "Elizabeth Gade",
+   "name": "Elizabeth Haase",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

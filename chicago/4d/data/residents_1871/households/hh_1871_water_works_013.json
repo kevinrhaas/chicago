@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_water_works_013",
  "scene": "1871",
- "name": "The Jamison household at St. Clair",
+ "name": "The Bentley household at 416 Erie",
  "head": "hh_1871_water_works_013_1",
  "division": "water_works",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0192_005_n_06",
+   "place_or_structure_id": "context1871_core_0071_008_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Jamison at St. Clair (p. 467); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Bentley at 416 Erie (p. 116); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 467",
-   "claim": "The head of the household as the alphabetical directory prints them: Jamison John, laborer DcGolyer <$ Bro, r. St. Clair. The rest of the household is reconstructed."
+   "locator": "p. 116",
+   "claim": "The head of the household as the alphabetical directory prints them: Bentley Joseph, machinist, r. 416 Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_water_works_013_1",
-   "name": "John Jamison",
+   "name": "Joseph Bentley",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "machinist",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 467."
+    "note": "As Edwards' 1871 directory prints the calling, p. 116."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 467: printed 'Jamison John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 116: printed 'Bentley Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 467)",
+     "value": "As Edwards' 1871 directory prints it (p. 116)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "St. Clair",
+     "value": "416 Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Machinist",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A lumber yard",
+     "value": "A manufacturer's shop at 215 N. Wells",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 467",
-     "claim": "Jamison John, laborer DcGolyer <$ Bro, r. St. Clair"
+     "locator": "p. 116",
+     "claim": "Bentley Joseph, machinist, r. 416 Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Jamison, laborer, living at St. Clair (p. 467). He was born about 1830 in Pennsylvania and came to Chicago about 1867. He works as a laborer, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Joseph Bentley, machinist, living at 416 Erie (p. 116). He was born about 1830 in Pennsylvania and came to Chicago about 1867. He works as a machinist, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a manufacturer's shop at 215 N. Wells. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_013_2",
-   "name": "Martha Jamison",
+   "name": "Martha Bentley",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Pennsylvania and came to Chicago about 1867. She keeps house for her husband John and their family on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "She was born about 1831 in Pennsylvania and came to Chicago about 1867. She keeps house for her husband Joseph and their family on the North Side near the Water Works. The family's church is Second Presbyterian."
     ]
    }
   }

@@ -67,6 +67,71 @@ assert.equal(walkIndex([road]).rows.length, 0, 'only walks are indexed');
   assert.equal(q2.work, undefined, 'a place with no walk: the day is kept at home');
 }
 
+// T-3553 (the owner, 2026-12-09: "There were 4 kids crouched together ... I think there is supposed to
+// be some marble playing"): a household's children at play kneel round one marbles ring on the walk
+// before their door, a seat's distance from its middle and turned to it, a body's width apart; more
+// than five make a second ring along the walk; their play stays at the ring (no `front_end`).
+{
+  const { PLAY_RING } = await import('../renderers/web/js/human-tasks.js');
+  const kids = (n, home) => Array.from({ length: n }, (_, i) => ({ person: `${home}_k${i}`, home, near: [14, 98], asset_id: 'x', routine: 'child' }));
+  const inside3 = { homes: { hh_a: 'the A house' }, people: [...kids(4, 'hh_a'), { person: 'grown', home: 'hh_a', near: [14, 98], asset_id: 'x', routine: 'r' }], care: [] };
+  const placed = placeTown1871(inside3, city);
+  assert.equal(placed.standing.rings, 1, 'four children: one ring');
+  const four = inside3.people.filter((p) => p.routine === 'child');
+  const [ce, cn] = four[0].play_ring;
+  for (const p of four) {
+    assert.deepEqual(p.play_ring, [ce, cn], `${p.person} plays at the household's one ring`);
+    const [e, n, h] = p.points.front;
+    assert(Math.abs(Math.hypot(e - ce, n - cn) - PLAY_RING.seat_m) < 0.02, `${p.person} kneels a seat's distance from the ring`);
+    const to = ((Math.atan2(ce - e, cn - n) * 180) / Math.PI + 360) % 360;
+    assert(Math.abs(((h - to + 540) % 360) - 180) < 1, `${p.person} is turned to the ring (${h} vs ${to.toFixed(1)})`);
+    assert(onWalk([e, n]), `${p.person} kneels on the walk (${e}, ${n})`);
+    assert.equal(p.points.front_end, undefined, `${p.person}'s play stays at the ring`);
+    for (const o of four) if (o !== p) assert(Math.hypot(o.points.front[0] - e, o.points.front[1] - n) >= PLAY_RING.apart_m - 0.02, 'players a body\'s width apart');
+  }
+  assert(inside3.people.find((p) => p.person === 'grown').points.front_end, 'a grown-up keeps their walk along the front');
+  const inside4 = { homes: { hh_a: 'the A house' }, people: kids(7, 'hh_a'), care: [] };
+  assert.equal(placeTown1871(inside4, city).standing.rings, 2, 'seven children: two rings');
+  assert(new Set(inside4.people.map((p) => p.play_ring.join())).size === 2 && inside4.people.every((p) => onWalk(p.points.front)), 'each ring on the walk');
+}
+
+// T-3553 (the owner, 2026-12-09: "In 1871 scene I saw a person standing in a cart, they broke the whole
+// cart and walked through it"): nobody's place is in a parked vehicle or the river front's goods; each
+// is moved out to clear ground, and those things go to the people layer as walls to keep out of.
+{
+  const { standingThings1871, thingIndex } = await import('../renderers/web/js/town-1871.js');
+  // A dray in a dock yard, heading 0: it lies along its side (east), bed 1.85 m back, shafts to 4.3 m.
+  const [dray] = standingThings1871({ props: { yard: [{ kind: 'wagon', e: 0, n: 0, heading_deg: 0, w: 2, d: 4.6 }] } });
+  const es = dray.pts.map((q) => q[0]), ns = dray.pts.map((q) => q[1]);
+  assert(Math.min(...es) < -1.8 && Math.max(...es) > 4.2 && Math.max(...ns) < 1 && Math.min(...ns) > -1, `a dock-yard dray lies along its side (${JSON.stringify(dray.pts)})`);
+  // A parked farm-box wagon heading north: its bed and wheels, not a point.
+  const [wagon] = standingThings1871({ parked: [{ id: 'w', model: 'farm_box_w01', at_local_enu_m: [5, 5], bearing_deg: 0 }] });
+  const idx = thingIndex([wagon]);
+  assert(idx.blocked(5, 5) && idx.blocked(5, 6.5) && idx.blocked(5.8, 3.4) && !idx.blocked(7, 5), 'the wagon\'s body is blocked, beside it is not');
+  const out = idx.outOf([5, 5.5, 90]);
+  assert(out && !idx.blocked(out[0], out[1]) && out[2] === 90, `a place in the wagon is moved out of it (${out})`);
+  // Freight on a quay and goods on a walk: the size each is drawn at, from its seed.
+  const goods = standingThings1871({ props: { freight: [{ e: 0, n: 0, heading_deg: 0, goods: 'crates', seed: 1 }], walk_goods: [{ e: 9, n: 9, heading_deg: 0, goods: 'sacks', seed: 2 }] } });
+  const span = (t) => [Math.max(...t.pts.map((q) => q[0])) - Math.min(...t.pts.map((q) => q[0])), Math.max(...t.pts.map((q) => q[1])) - Math.min(...t.pts.map((q) => q[1]))];
+  const [fw, fd] = span(goods[0]), [gw, gd] = span(goods[1]);
+  assert(fw >= 2.4 && fw <= 4.8 && fd >= 1.6 && fd <= 3.2, `quay freight is a pile 2.4-4.6 m by 1.6-3 m (${fw}, ${fd})`);
+  assert(gw >= 1.8 && gw <= 3.2 && gd >= 0.9 && gd <= 1.6, `walk goods are a pile 1.8-3 m by 0.9-1.4 m (${gw}, ${gd})`);
+  // At placement: a worker whose place before the door falls in a wagon at the walk is moved out of it,
+  // and the wagon goes with the doors as a wall the people layer keeps everyone out of.
+  const inside5 = { homes: { hh_a: 'the A house' }, people: [{ person: 'r1', home: 'hh_a', near: [14, 98], asset_id: 'x', routine: 'r' }], care: [] };
+  const probe = structuredClone(inside5);
+  placeTown1871(probe, city);
+  const [fe, fn] = probe.people[0].points.front;
+  const parked = [{ id: 'cart', model: 'farm_box_w01', at_local_enu_m: [fe, fn], bearing_deg: 0 }];
+  const placed = placeTown1871(inside5, city, { parked });
+  const q = inside5.people[0].points.front;
+  assert(!thingIndex(standingThings1871({ parked })).blocked(q[0], q[1]), `the place before the door is out of the cart (${q})`);
+  assert(placed.standing.moved >= 1, 'a place was moved out of the cart');
+  const row = placed.doors.structures.find((s) => s.structure === 'standing_things_1871');
+  assert(row && row.walls.length === 1 && row.doors.length === 0, 'the cart goes to the people layer as a wall');
+  console.log(`standing things 1871: a cart's place moved out (${placed.standing.moved}), children at ${placed.standing.rings} ring(s) PASS`);
+}
+
 // The generated file: every person has a template and a home; drivers are out all day; the
 // wagons' drivers are those people.
 const doc = JSON.parse(fs.readFileSync(new URL('../data/humans/inside_1871.json', import.meta.url)));
@@ -144,7 +209,10 @@ assert(standMen.length > 20, `men load the drays standing at the doors (${standM
 const walkers = doc.people.filter((p) => Array.isArray(p.commute));
 assert(walkers.length > 100, `some walk to work (${walkers.length})`);
 {
-  const w = walkers.find((p) => /_(shop|porter|lumber|works|dray_stand|carpenter)$/.test(p.routine));
+  // A walker whose working day has a walk to work in it (a dray-stand man has none: he stands at the
+  // stand all day), so the pick does not hang on which household the directory lists first (T-4117).
+  const w = walkers.find((p) => /_(shop|porter|lumber|works|dray_stand|carpenter)$/.test(p.routine)
+    && p.commute.length && doc.routines[p.routine].find((v) => !v.dates).spans.some((sp) => sp.commute === 'to'));
   const pts = { front: [0, 0, 0], front_end: [1, 0], stroll: [0, 0, 0], stroll_end: [1, 0], work: [50, 50, 90], work_end: [55, 50] };
   const e = { ...w, points: pts, walkTo: w.commute };
   const spans = doc.routines[w.routine].find((v) => !v.dates).spans;

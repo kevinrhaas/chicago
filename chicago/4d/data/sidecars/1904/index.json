@@ -37,9 +37,9 @@
     },
     {
       "id": "buckingham_house_2036_prairie_coach_house",
-      "name": "2036 S. Prairie Avenue — the alley building of the house at 2036 (district draft; refined by T-1937)",
+      "name": "2036 Prairie Avenue: the brick stable on the alley at 21st Street (222 East 21st Street), K12",
       "sidecar": "sidecars/1904/buckingham_house_2036_prairie_coach_house.json",
-      "asset": "gltf/buckingham_house_2036_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/buckingham_house_2036_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "coleman_ames_house_1811_prairie",
@@ -1561,9 +1561,9 @@
     },
     {
       "id": "robbins_house_2126_prairie_coach_house",
-      "name": "2126 S. Prairie Avenue — the alley building of the house at 2126 (district draft; refined by T-1937)",
+      "name": "2126 Prairie Avenue: the brick stable whose alley wall steps out to the alley at its south end, K12",
       "sidecar": "sidecars/1904/robbins_house_2126_prairie_coach_house.json",
-      "asset": "gltf/robbins_house_2126_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/robbins_house_2126_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "roloson_house_2109_prairie",
@@ -1681,9 +1681,9 @@
     },
     {
       "id": "tucker_smith_house_2140_prairie_alley_building",
-      "name": "2140 S. Prairie Avenue — the three-storey building on the alley behind 2140 (district draft; refined by T-1937)",
+      "name": "2140 Prairie Avenue: the three-storey brick building on the alley at 22nd Street, K12",
       "sidecar": "sidecars/1904/tucker_smith_house_2140_prairie_alley_building.json",
-      "asset": "gltf/tucker_smith_house_2140_prairie_alley_building__draft_1904.glb"
+      "asset": "gltf/tucker_smith_house_2140_prairie_alley_building__as_standing_1904.glb"
     },
     {
       "id": "tucker_smith_house_2140_prairie_coach_house",

@@ -330,6 +330,45 @@ for (const [asset, age, sex] of [['bardwell_otis_1835', 30, 'male'], ['child_tod
   console.log(`${asset} eased ${push} m aside standing: shuffles over (feet skate ${(skate.l * 100).toFixed(0)} / ${(skate.r * 100).toFixed(0)} cm, end ${(Math.abs(mid) * 100).toFixed(0)} cm off): PASS`);
 }
 
+// Kevin, 2026-12-09, aboard a schooner under way (1871): "these guys all still jump up and down
+// when the boat is moving". A hand standing on a deck that carries him at 3 m/s, turning, heaving
+// and heeled, is not pushed: given the deck's move (`carried`, fleet-helm.js through humans.js
+// carry), his feet stay under him on the deck and his hips at their height. Without it the gait
+// read 5 cm a frame as a shove and shuffled after the body for ever, the pelvis down to 8 %.
+for (const [asset, age, sex] of [['bardwell_otis_1835', 30, 'male'], ['child_toddler_1812', 3, 'female']]) {
+  const gltf = await load(asset, 2);
+  const root = new THREE.Group(); root.add(gltf.scene);
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  mixer.clipAction(gltf.animations.find(a => a.name === 'idle')).play(); mixer.update(0); root.updateMatrixWorld(true);
+  const gait = createHumanGait({ id: asset, scene: gltf.scene, profile: { sex, age } });
+  const B = {}; gltf.scene.traverse(o => { if (o.isBone) B[o.name] = o; });
+  const W = n => B[n].getWorldPosition(new THREE.Vector3());
+  const dt = 1 / 60, deck = new THREE.Matrix4(), was = new THREE.Matrix4(), spot = new THREE.Vector3(2, 1.4, 0.8);
+  let s = 0, bearing = 0, legs = null, lo = Infinity, hi = 0, steps = 0, drift = 0, foot0 = null;
+  for (let f = 0; f < 60 * 8; f++) {
+    const t = f * dt;
+    if (t > 1) { s += 3 * dt; bearing += 2 * Math.PI / 180 * dt; }   // under way at 3 m/s after 1 s, turning 2 deg/s
+    was.copy(deck);
+    deck.compose(new THREE.Vector3(s * Math.cos(bearing), 0.05 * Math.sin(t * 1.5), -s * Math.sin(bearing)),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05, bearing, 0)), new THREE.Vector3(1, 1, 1));
+    root.position.copy(spot).applyMatrix4(deck); root.rotation.y = bearing;
+    root.updateMatrixWorld(true); mixer.update(dt);
+    const carried = f > 0 ? deck.clone().multiply(was.clone().invert()) : null;
+    gait.apply(dt, { state: 'standing', root, moved: 0, carried }); gltf.scene.updateMatrixWorld(true);
+    const p = W('pelvis').y - root.position.y; legs ??= p;
+    if (t > 1.2) {
+      lo = Math.min(lo, p / legs); hi = Math.max(hi, p / legs);
+      if (gait.mode === 'close') steps++;
+      const fl = W('foot_l').sub(root.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -bearing);
+      foot0 ??= fl.clone(); drift = Math.max(drift, fl.distanceTo(foot0));
+    }
+  }
+  assert.equal(steps, 0, `${asset} carried on a deck under way: steps after the body ${steps} frames (jumps up and down)`);
+  assert.ok(lo > 0.99 && hi < 1.01, `${asset} carried on a deck under way: pelvis ${(lo * 100).toFixed(1)}..${(hi * 100).toFixed(1)} % of its standing height`);
+  assert.ok(drift < 0.01, `${asset} carried on a deck under way: a foot drifts ${(drift * 100).toFixed(1)} cm over the deck`);
+  console.log(`${asset} carried on a deck under way at 3 m/s: feet ${(drift * 1000).toFixed(1)} mm off, pelvis ${(lo * 100).toFixed(1)}..${(hi * 100).toFixed(1)} %, no steps: PASS`);
+}
+
 // T-3553: running. Past about 2 m/s the walk becomes a run: each foot is down for about a third
 // of the cycle and both are off the ground between the steps; the stance knee bends to about 40
 // degrees and the swing knee folds past 90; the stride is the measured one for the runner's

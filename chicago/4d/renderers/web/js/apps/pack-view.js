@@ -1,0 +1,146 @@
+/**
+ * Pack (SCR 47), loaded the first time it opens (T-4118, Kevin's testing notes, 2026-12-09:
+ * "collect things in your pack and use them").
+ *
+ * SCOPE OF THE FIRST VERSION. One screen for the year the visitor is in: each thing in the
+ * pack with what it is, when and where it was got, its Use keys and Leave it; under them,
+ * Still to find, the year's other things with where each is had. The items, where each comes
+ * from and what each Use does are js/pack-items.js's (its header has what is left for later).
+ * Taking is the Nearby menu's (main.js asks offersAt); this screen only shows and uses.
+ *
+ * Plain DOM calls only, so tools/test_pack.mjs drives it on a fake page.
+ */
+import { t } from '../strings/index.js';
+import '../strings/pack.js';
+import { pack as pagePack, ITEMS, itemsOf, itemWords } from '../pack-items.js';
+import { dayWords } from '../met-found-view.js';
+
+const sceneYear = (ctx) => String(ctx?.scene?.id ?? ctx?.scene?.target_date ?? '').slice(0, 4);
+let view = null;
+
+function make(doc, tag, cls, text) {
+  const el = doc.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+/** The posted newspaper of the year in town (data/readables): the 1871 paper's second Use. */
+export function postedPaper(readables) {
+  return (readables?.list ?? []).find((r) => r?.kind === 'newspaper') ?? null;
+}
+
+/** What each Use does, given the page (`ctx`). Answers false where it could not. */
+export function useItem(id, use, ctx = {}, { doc = globalThis.document } = {}) {
+  const it = ITEMS[id];
+  const nav = ctx.navigator;
+  if (!it) return false;
+  if (use === 'map') return nav?.select ? Promise.resolve(nav.select('map', { focus: true })) : false;
+  if (use === 'businesses') {
+    if (!nav?.select) return false;
+    return Promise.resolve(nav.select('goto', { focus: true })).then((ok) => {
+      const chip = doc?.querySelector?.('#welcome-kinds [data-kind="business"]');
+      if (chip && !chip.hidden && chip.getAttribute?.('aria-pressed') !== 'true') chip.click?.();
+      return ok;
+    });
+  }
+  if (use === 'read') {
+    const r = ctx.api?.readables?.list?.find?.((x) => x.id === it.readable);
+    if (!r) return false;
+    ctx.api.readables.open(r);
+    return true;
+  }
+  if (use === 'posted') {
+    const r = postedPaper(ctx.api?.readables);
+    if (!r) return false;
+    ctx.api.readables.open(r);
+    return true;
+  }
+  return false;
+}
+
+export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
+  const doc = el.ownerDocument;
+  let context = ctx;
+  const reading = new Set();     // items whose reading is open
+  el.replaceChildren();
+  const intro = make(doc, 'p', 'nav-sub pk-intro');
+  const list = make(doc, 'div', 'pk-list');
+  const still = make(doc, 'section', 'pk-still');
+  const status = make(doc, 'p', 'nav-sub pk-status');
+  status.setAttribute('role', 'status');
+  el.append(intro, list, still, status);
+  let said = '';
+
+  function key(text, cls, fn) {
+    const b = make(doc, 'button', `nav-key ${cls}`, text);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function paint() {
+    const y = sceneYear(context);
+    const ids = itemsOf(y);
+    const held = store.held(y);
+    intro.textContent = ids.length ? t('pack.intro', { year: y }) : t('pack.none', { year: y });
+    list.replaceChildren(...held.map(({ id, d, from }) => {
+      const words = itemWords(id);
+      const card = make(doc, 'article', 'pk-item');
+      card.dataset.item = id;
+      card.append(make(doc, 'h3', 'nav-label pk-title', words.title), make(doc, 'p', 'nav-sub pk-about', words.about),
+        make(doc, 'p', 'nav-sub pk-got', t('pack.got', { day: dayWords(d), from })));
+      const keys = make(doc, 'div', 'pk-uses');
+      for (const use of ITEMS[id].uses) {
+        keys.append(key(t(`pack.use.${use}`), 'pk-use', () => {
+          said = '';
+          if (use === 'reading') { if (reading.has(id)) reading.delete(id); else reading.add(id); paint(); return; }
+          Promise.resolve(useItem(id, use, context, { doc })).then((ok) => { if (!ok) { said = t('pack.use.away'); paint(); } });
+        }));
+      }
+      keys.append(key(t('pack.drop'), 'pk-drop', () => { store.drop(id); said = t('pack.drop.done'); paint(); }));
+      card.append(keys);
+      if (reading.has(id)) {
+        const box = make(doc, 'div', 'pk-reading');
+        box.append(make(doc, 'p', 'nav-sub', words.reading));
+        if (postedPaper(context?.api?.readables)) {
+          box.append(key(t('pack.use.posted'), 'pk-use', () => { if (!useItem(id, 'posted', context, { doc })) { said = t('pack.use.away'); paint(); } }));
+        }
+        card.append(box);
+      }
+      return card;
+    }));
+    if (ids.length && !held.length) list.append(make(doc, 'p', 'nav-sub pk-empty', t('pack.empty', { year: y })));
+    const left = ids.filter((id) => !held.some((h) => h.id === id));
+    still.replaceChildren();
+    still.hidden = !left.length;
+    if (left.length) {
+      still.append(make(doc, 'h3', 'nav-label pk-head', t('pack.still')));
+      const ul = make(doc, 'ul', 'pk-left');
+      for (const id of left) {
+        const li = make(doc, 'li', 'pk-left-item');
+        li.dataset.item = id;
+        li.append(make(doc, 'strong', '', itemWords(id).title), make(doc, 'span', 'nav-sub', t(`pack.item.${id.replace(/-/g, '')}.where`)));
+        ul.append(li);
+      }
+      still.append(ul);
+    }
+    const error = store.error;
+    status.textContent = said || (error ? t(`pack.error.${error}`) : t('pack.privacy'));
+  }
+
+  const off = store.subscribe?.(() => paint());
+  paint();
+  return {
+    el, paint,
+    refresh(c) { context = c ?? context; paint(); },
+    destroy() { off?.(); },
+  };
+}
+
+export function mount(el, ctx = {}) {
+  view?.destroy();
+  view = createPackView(el, ctx);
+}
+export function shown(el, ctx = {}) { view?.refresh(ctx); }
+export function unmount(el) { view?.destroy(); view = null; el.replaceChildren(); }

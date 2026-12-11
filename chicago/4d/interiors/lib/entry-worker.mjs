@@ -1,0 +1,37 @@
+// T-4068: the module worker that prepares a building's entry off the main thread (door.mjs
+// prepareEntry: plan, walk, mesh and stoop), so a visitor nearing a door never waits on it and
+// the crossing draws no frame heavier for it. It speaks the street renderer's job protocol, as
+// assemble-worker.mjs does: { id, kind, payload } in, { id, result } or { id, error } out, every
+// array of the result sent home by transfer. It imports nothing with a bare specifier.
+
+import { prepareEntry, transferablesOf } from './door.mjs';
+
+export const KERNELS = { prepareEntry };
+
+const port = typeof self !== 'undefined' && typeof self.postMessage === 'function'
+  ? null : (await import('node:worker_threads')).parentPort;
+
+function answer(message, transfer) {
+  if (port) port.postMessage(message, transfer);
+  else self.postMessage(message, transfer);
+}
+
+async function onJob({ id, kind, payload }) {
+  let result;
+  try {
+    const kernel = KERNELS[kind];
+    if (!kernel) throw new Error(`no job named ${kind}`);
+    result = await kernel(payload);
+  } catch (err) {
+    answer({ id, error: String(err?.message ?? err) }, []);
+    return;
+  }
+  try {
+    answer({ id, result }, [...transferablesOf(result)]);
+  } catch (err) {
+    answer({ id, error: `the entry could not be sent home: ${err?.message ?? err}` }, []);
+  }
+}
+
+if (port) port.on('message', onJob);
+else if (typeof self !== 'undefined') self.onmessage = ({ data }) => onJob(data);

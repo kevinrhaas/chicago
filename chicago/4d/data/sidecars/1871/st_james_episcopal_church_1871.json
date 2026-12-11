@@ -1142,5 +1142,8 @@
   ],
   "research_note": "ST. JAMES' CHURCH, built by T-3955 for the 1871 scene to P. B. Greene's stereograph 'St. James Church' (Views in Chicago & Vicinity Before and After the Fire; Newberry Library) and C. R. Clark's photograph of it before the fire (Newberry Library). Andreas (vol. 2, pp. 409-410): a handsome edifice of Athens stone on the south-east corner of Cass and Huron Streets, occupied from December 1857; in 1868 the congregation 'resolved to place a tower on the northwest corner of the building, and to carry a massive stone facade to the street line, forming a spacious vestibule, and over it a commodious chapel'; finished Christmas eve 1870; destroyed by the fire, the tower 'remained standing, and almost intact'. Both photographs show the tower and the new front, so they show the church as it stood in 1871. It replaces the massing block data/landmarks/research.json held at this corner (st_james_episcopal_cass_huron_1871).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/st_james_episcopal_church_1871__church_1870_1871.light.glb"
+  }
 }

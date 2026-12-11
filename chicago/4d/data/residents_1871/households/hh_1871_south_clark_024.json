@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_clark_024",
  "scene": "1871",
- "name": "The Cunningham household at 288 Clark",
+ "name": "The Gillard household at Harrison",
  "head": "hh_1871_south_clark_024_1",
  "division": "south_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_027_s_r00",
+   "place_or_structure_id": "context1871_core_0087_007_n_02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Cunningham at 288 Clark (p. 239); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Gillard at Harrison (p. 356); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 239",
-   "claim": "The head of the household as the alphabetical directory prints them: Cunningham John, agent George Howison, r. 288 Clark. The rest of the household is reconstructed."
+   "locator": "p. 356",
+   "claim": "The head of the household as the alphabetical directory prints them: Gillard James, laborer, r. Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_clark_024_1",
-   "name": "John Cunningham",
+   "name": "James Gillard",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "agent",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 239."
+    "note": "As Edwards' 1871 directory prints the calling, p. 356."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 239: printed 'Cunningham John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 356: printed 'Gillard James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 239)",
+     "value": "As Edwards' 1871 directory prints it (p. 356)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "288 Clark",
+     "value": "Harrison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Agent",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A lumber yard",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 239",
-     "claim": "Cunningham John, agent George Howison, r. 288 Clark"
+     "locator": "p. 356",
+     "claim": "Gillard James, laborer, r. Harrison"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Cunningham, agent, living at 288 Clark (p. 239). He was born about 1836 in Baden and came to Chicago about 1866. He works as a agent, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints James Gillard, laborer, living at Harrison (p. 356). He was born about 1836 in Baden and came to Chicago about 1866. He works as a laborer, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a lumber yard. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_south_clark_024_2",
-   "name": "Sophia Cunningham",
+   "name": "Sophia Gillard",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Baden and came to Chicago about 1866. She keeps house for her husband John and their family on the South Side near Clark Street. The family's church is St. Michael's."
+     "She was born about 1839 in Baden and came to Chicago about 1866. She keeps house for her husband James and their family on the South Side near Clark Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_south_clark_024_3",
-   "name": "Heinrich Cunningham",
+   "name": "Heinrich Gillard",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_south_clark_024_4",
-   "name": "Louise Cunningham",
+   "name": "Louise Gillard",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_south_clark_024_5",
-   "name": "Sophia Cunningham",
+   "name": "Sophia Gillard",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -435,6 +435,80 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1863 in Baden and came to Chicago about 1866."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_south_clark_024_6",
+   "name": "August Gillard",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "6-6",
+    "low": 6,
+    "high": 6,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 6",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Baden",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1865 in Baden and came to Chicago about 1866."
     ]
    }
   }

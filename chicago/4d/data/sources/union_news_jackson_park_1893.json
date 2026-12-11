@@ -1,0 +1,17 @@
+{
+  "id": "union_news_jackson_park_1893",
+  "type": "map",
+  "citation": "The Union News Company’s indexed map of the World’s Columbian Exposition at Chicago, 1893. Chicago: Rand, McNally & Co.",
+  "author": "Union News Company and Rand, McNally & Co.",
+  "date": "1893",
+  "repository": "Harvard Map Collection, Harvard College Library",
+  "url": "https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg",
+  "locator": "Original map-side image, 5949 × 4338, Jackson Park at right and Midway extending west",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Nineteenth-century U.S. publication. The reproduction record marks the original public domain. The raster is linked and the scene uses independent coordinate readings.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Mapped relation of shore, lagoons, basins, inlets and the dry Midway during the fair", "Street intersections for registration and validation"],
+  "what_it_does_not_supply": ["Measured ground elevations", "Exact widths and levels of concealed water passages"]
+}

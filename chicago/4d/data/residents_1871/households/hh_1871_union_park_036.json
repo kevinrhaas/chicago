@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_036",
  "scene": "1871",
- "name": "The Bell household at 14 N. Sheldon",
+ "name": "The Fox household at 18 N. Sheldon",
  "head": "hh_1871_union_park_036_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0660_017_s_02",
+   "place_or_structure_id": "context1871_core_0561_001_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John M. Bell at 14 N. Sheldon (p. 113); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward A. Fox at 18 N. Sheldon (p. 330); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 113",
-   "claim": "The head of the household as the alphabetical directory prints them: Bell John M., jr. bookkeeper Doggett, Bassett & Hilla, r. 14 N. Sheldon. The rest of the household is reconstructed."
+   "locator": "p. 330",
+   "claim": "The head of the household as the alphabetical directory prints them: Fox Edward A., (Wolcott & Fox), r. 18 N. Sheldon. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_036_1",
-   "name": "John M. Bell",
+   "name": "Edward A. Fox",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 113: printed 'Bell John M.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 330: printed 'Fox Edward A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 113)",
+     "value": "As Edwards' 1871 directory prints it (p. 330)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "14 N. Sheldon",
+     "value": "18 N. Sheldon",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 344 W. Harrison",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 113",
-     "claim": "Bell John M., jr. bookkeeper Doggett, Bassett & Hilla, r. 14 N. Sheldon"
+     "locator": "p. 330",
+     "claim": "Fox Edward A., (Wolcott & Fox), r. 18 N. Sheldon"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John M. Bell living at 14 N. Sheldon (p. 113). He was born about 1827 in New Hampshire and came to Chicago about 1864. On a working day he leaves home in the morning for work at an office at 344 W. Harrison. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Edward A. Fox living at 18 N. Sheldon (p. 330). He was born about 1827 in New Hampshire and came to Chicago about 1864. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_036_2",
-   "name": "Mary Bell",
+   "name": "Mary Fox",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in New Hampshire and came to Chicago about 1864. She keeps house for her husband John and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1829 in New Hampshire and came to Chicago about 1864. She keeps house for her husband Edward and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a fancy goods store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_036_3",
-   "name": "Henry Bell",
+   "name": "Henry Fox",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_union_park_036_4",
-   "name": "Silas Bell",
+   "name": "Silas Fox",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -370,7 +370,7 @@
   },
   {
    "id": "hh_1871_union_park_036_5",
-   "name": "Helen Bell",
+   "name": "Helen Fox",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -434,6 +434,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1856 in New Hampshire and came to Chicago about 1864."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_union_park_036_9",
+   "name": "Margaretha Lorenz",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "18-18",
+    "low": 18,
+    "high": 18,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 18",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Baden",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1853 in Baden. She is the hired girl of the Fox household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

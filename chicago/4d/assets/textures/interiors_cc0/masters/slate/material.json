@@ -1,0 +1,44 @@
+{
+  "id": "slate",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "a writing slate's face: split and smoothed dark grey slate with rubbed-out writing",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "slate",
+    "seed": 4115019,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "slate_basecolor.jpg",
+      "bytes": 14657,
+      "sha256": "e782ac638c137581461dfe0338cf1602b1a1766b05873616091dd28cec693648"
+    },
+    "normal_gl": {
+      "file": "slate_normal_gl.jpg",
+      "bytes": 810,
+      "sha256": "797bb8b7ce59a82a3c20998b48cc880a5a16ac946c0b5defa18999fe3f79811a"
+    },
+    "roughness": {
+      "file": "slate_roughness.jpg",
+      "bytes": 13414,
+      "sha256": "3df80f0d65c5688b5c88ed3a912d20d135928da5b5ea9a7fe0643bf7e353711a"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

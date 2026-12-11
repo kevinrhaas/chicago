@@ -36,7 +36,7 @@ export const TALK_M = 8;
 /** How far outside a place's walls still counts as standing at it, in metres. */
 export const FOUND_M = 3;
 /** The person actions that are talking with someone. */
-export const TALK_ACTIONS = Object.freeze(['greet', 'tale', 'ask']);
+export const TALK_ACTIONS = Object.freeze(['greet', 'life', 'tale', 'ask']);
 
 const YEAR_RE = /^\d{4}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;

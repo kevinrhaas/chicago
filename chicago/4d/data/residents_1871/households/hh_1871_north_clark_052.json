@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_052",
  "scene": "1871",
- "name": "The Gay household at 224 N. Market",
+ "name": "The Vogt household at 83 Pearson",
  "head": "hh_1871_north_clark_052_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0142_014_s_09",
+   "place_or_structure_id": "context1871_core_0158_003_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Gay at 224 N. Market (p. 349); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Vogt at 83 Pearson (p. 912); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 349",
-   "claim": "The head of the household as the alphabetical directory prints them: Gay William, plumber, r. 224 N. Market. The rest of the household is reconstructed."
+   "locator": "p. 912",
+   "claim": "The head of the household as the alphabetical directory prints them: Vogt John, gilder, r. 83 Pearson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_052_1",
-   "name": "William Gay",
+   "name": "John Vogt",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "plumber",
+    "value": "gilder",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 349."
+    "note": "As Edwards' 1871 directory prints the calling, p. 912."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 349: printed 'Gay William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 912: printed 'Vogt John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 349)",
+     "value": "As Edwards' 1871 directory prints it (p. 912)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "224 N. Market",
+     "value": "83 Pearson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Plumber",
+     "value": "Gilder",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A lumber yard",
+     "value": "A smithy at 102 W. Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 349",
-     "claim": "Gay William, plumber, r. 224 N. Market"
+     "locator": "p. 912",
+     "claim": "Vogt John, gilder, r. 83 Pearson"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Gay, plumber, living at 224 N. Market (p. 349). He was born about 1838 in Vermont and came to Chicago about 1868. He works as a plumber, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Vogt, gilder, living at 83 Pearson (p. 912). He was born about 1838 in Vermont and came to Chicago about 1868. He works as a gilder, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a smithy at 102 W. Lake. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_052_2",
-   "name": "Julia Gay",
+   "name": "Julia Vogt",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in Vermont and came to Chicago about 1868. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1845 in Vermont and came to Chicago about 1868. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_052_3",
-   "name": "Edwin Gay",
+   "name": "Edwin Vogt",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_052_4",
-   "name": "Jane Gay",
+   "name": "Jane Vogt",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,159 +361,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1866 in Vermont and came to Chicago about 1868."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_north_clark_052_5",
-   "name": "Joseph Gay",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "4-4",
-    "low": 4,
-    "high": 4,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 4",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Vermont",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At home",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1867 in Vermont and came to Chicago about 1868."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_north_clark_052_10",
-   "name": "Samuel Baker",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "27-27",
-    "low": 27,
-    "high": 27,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "merchant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 27",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "New Hampshire",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Merchant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1844 in New Hampshire. He boards with the Gay household and works as a merchant."
     ]
    }
   }

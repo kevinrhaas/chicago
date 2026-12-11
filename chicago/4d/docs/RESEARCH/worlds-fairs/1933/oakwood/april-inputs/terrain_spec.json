@@ -1,0 +1,113 @@
+{
+  "epoch": "e1933_burnham_park",
+  "describes": "1933-07-01",
+  "generator": "generators/fair_terrain_emit.py",
+  "liberty": "L-1933-burnham-park-ground",
+  "scope": "Terrain for the 1933 Burnham Park fair from the Roosevelt approach to the mapped south entrance, including Northerly Island and its lagoon.",
+  "critical_caveat": "The April map gives the fair shore and bridge openings. Alignment is strongest at the northern landmarks. Historical grades and submerged depths use a simplified first pass.",
+  "vertical": {
+    "datum": "Calumet Harbor July 1933 monthly mean is 176.03 m IGLD85. NOAA VDatum converts this to 176.195 m NAVD88 at the fair coast, or -0.589 m relative to the project working zero of 580 ft.",
+    "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
+  },
+  "grid": {
+    "e_min_m": 1100,
+    "e_max_m": 3350,
+    "n_min_m": -6460,
+    "n_max_m": -1960,
+    "cell_m": 5.0,
+    "note": "A 2,250 by 4,500 m field samples the fairgrounds and surrounding mainland every 5 m. The area beyond the traced south entrance is reserved for further map control."
+  },
+  "reconstruction": {
+    "water_surface_m": -0.589,
+    "land_grade_m": 3.0,
+    "bed_depth_m": 3.0,
+    "bank_transition_m": 12.0
+  },
+  "lake_surface": {
+    "label": "July 1933 lake stage",
+    "confidence": "reconstructed",
+    "sources": [
+      "noaa_calumet_lake_michigan_water_levels_1933",
+      "noaa_vdatum_burnham_park_1933_working_conversion"
+    ],
+    "note": "Calumet Harbor supplies a nearby lake-level proxy. The same stage carries through the lagoon openings."
+  },
+  "graded_ground": {
+    "label": "Fairground fill and open ground",
+    "confidence": "reconstructed",
+    "sources": [
+      "usgs_jackson_park_quadrangle_1929"
+    ],
+    "note": "The 1929 USGS sheet, surveyed in 1926, labels a 590 ft contour in the mainland fill east of the 31st Street railroad crossing. The contour uses the sheet’s historical mean sea level datum. The preview uses a uniform 3 m of fill above the working July lake stage. Museum terraces and the island hill await their own grade surfaces."
+  },
+  "bank": {
+    "label": "Burnham Park and Northerly Island shore",
+    "confidence": "reconstructed",
+    "sources": [
+      "sanborn_1933_century_progress",
+      "usgs_jackson_park_quadrangle_1929",
+      "kaufmann_fabry_century_progress_panorama_1933"
+    ],
+    "note": "The April Sanborn views supply the mapped shoreline and bridge openings. A uniform transition carries each bank into the common fill and bed levels."
+  },
+  "lake_shelf": {
+    "label": "Submerged ground",
+    "confidence": "reconstructed",
+    "sources": [
+      "sanborn_1933_century_progress",
+      "usgs_jackson_park_quadrangle_1929",
+      "kaufmann_fabry_century_progress_panorama_1933"
+    ],
+    "note": "A 3 m limiting depth gives the water mask a consistent bed for the first preview. Period soundings would establish depth variation."
+  },
+  "controls": [
+    {
+      "id": "field_museum_grounds_dry",
+      "local_e": 1648.81,
+      "local_n": -2178.17,
+      "surface": "dry"
+    },
+    {
+      "id": "northerly_island_dry",
+      "local_e": 2357.59,
+      "local_n": -3066.28,
+      "surface": "dry"
+    },
+    {
+      "id": "lake_michigan_open_water",
+      "local_e": 2658.26,
+      "local_n": -3241.61,
+      "surface": "wet"
+    },
+    {
+      "id": "wooden_bridges_north_inlet_open",
+      "local_e": 2160.95,
+      "local_n": -2257.47,
+      "surface": "wet"
+    },
+    {
+      "id": "hall_of_science_bridge_mid_lagoon_wet",
+      "local_e": 2184.08,
+      "local_n": -2933.71,
+      "surface": "wet"
+    },
+    {
+      "id": "lagoon_open_water",
+      "local_e": 2231.16,
+      "local_n": -3286.96,
+      "surface": "wet"
+    },
+    {
+      "id": "venetian_bridge_south_inlet_open",
+      "local_e": 2283.67,
+      "local_n": -3791.33,
+      "surface": "wet"
+    },
+    {
+      "id": "burnham_park_south_dry",
+      "local_e": 2841.55,
+      "local_n": -6266.29,
+      "surface": "dry"
+    }
+  ]
+}

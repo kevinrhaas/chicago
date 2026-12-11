@@ -1,0 +1,24 @@
+{
+  "id": "rand_mcnally_century_progress_road_map_1933",
+  "type": "map",
+  "citation": "Rand McNally & Company. Cities Service Pictorial Road Map: Chicago and Vicinity, World's Fair edition, 1933, O-188. David Rumsey Historical Map Collection, list 14545.039.",
+  "author": "Rand McNally & Company",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "David Rumsey Historical Map Collection",
+  "url": "https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~371517~90138718:Cities-service-pictorial-road-map--",
+  "locator": "Downtown Chicago inset, which marks the Century of Progress grounds and road approaches.",
+  "tier": 6,
+  "rights_status": "check_required",
+  "rights_note": "Use as a catalog reference while reuse rights for the map scan are checked.",
+  "asset_use": "orientation",
+  "verified": true,
+  "access_notes": "Read the original 11,874 × 13,703 pixel JP2 and inspected its downtown and fair inset. SHA-256 bb06b7840261c7bf06aabe38db343a8e08c22372d8cb05a94b4f2754f4802fa3.",
+  "what_it_supplies": [
+    "Fair-era orientation for Roosevelt Road, Cermak Road, the 31st Street entrance, Illinois Central Railroad and Oakwood Boulevard."
+  ],
+  "what_it_does_not_supply": [
+    "Engineering distances, terrain elevations or cadastral positions."
+  ],
+  "archived_url": "https://www.davidrumsey.com/rumsey/download.pl?image=/218/14545039.jp2"
+}

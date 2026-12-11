@@ -111,7 +111,8 @@ assert.equal(heardLine(talk, "The marriage licence acquired in London in 1905 ga
 assert.equal(heardLine({ text: 'Good morning. I came to Chicago from Springfield, Ohio, in 1870, a few weeks married. Mr. Richardson designed this house.' },
   'In 1870 John J. Glessner moved from Springfield, Ohio, to Chicago, bringing his wife Frances, whom he had just married.'),
   'I came to Chicago from Springfield, Ohio, in 1870, a few weeks married.');
-assert.deepEqual([...bands].sort(), [...CHECK_BANDS].sort());
+// T-4051: the full (M) tellings are asked at the band they read at, so no telling is asked at 18+ now.
+assert.deepEqual([...bands].sort(), CHECK_BANDS.filter((b) => b !== '18+').sort());
 assert.deepEqual(KINDS, ['where', 'who', 'sure']);
 assert(kinds.where + kinds.who >= count, `most tellings ask a place or person question as well as a grade: ${JSON.stringify(kinds)}`);
 assert(!Object.keys(kinds).includes('source'), 'no citation-recall question (owner, 19 November)');
@@ -120,5 +121,5 @@ for (const value of ['javascript:alert(1)', 'data:text/html,test', '/relative', 
 assert.equal(sourceURL('https://example.org/a'), 'https://example.org/a');
 const first = createUnderstandingDraft(), second = createUnderstandingDraft();
 first.answers[0] = 'My reading'; assert.equal(second.answers[0], '');
-assert.equal(checkBand({ grade_band: '6-8', audience: 'adults' }), '18+');
+assert.equal(checkBand({ grade_band: '6-8', audience: 'adults' }), '6-8', 'T-4051: a full (M) telling is asked at the band it reads at');
 console.log(`JAUNT UNDERSTANDING PASS — ${count} catalog tellings quizzed (${silent.length} with no line close enough to a record: ${silent.join(', ')}), five bands, guide questions ${JSON.stringify(kinds)} with one settled answer and retry, cited visited claims only, every one a line the stop said, interrupted/uncited/reconstructed exclusions`);

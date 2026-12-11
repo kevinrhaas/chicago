@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_045",
  "scene": "1871",
- "name": "The Miller household at 383 N. Wells",
+ "name": "The Kleemann household at 380 Chicago av.",
  "head": "hh_1871_north_clark_045_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0149_019_n_r03",
+   "place_or_structure_id": "context1871_core_0051_008_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John C. Miller at 383 N. Wells (p. 630); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Louis Kleemann at 380 Chicago av. (p. 510); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 630",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller John C., paper boxes, 17 Clark, r. 383 N. Wells. The rest of the household is reconstructed."
+   "locator": "p. 510",
+   "claim": "The head of the household as the alphabetical directory prints them: Kleemann Louis, tinware, r. 380 Chicago av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_045_1",
-   "name": "John C. Miller",
+   "name": "Louis Kleemann",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 630: printed 'Miller John C.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 510: printed 'Kleemann Louis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 630)",
+     "value": "As Edwards' 1871 directory prints it (p. 510)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "383 N. Wells",
+     "value": "380 Chicago av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -107,18 +107,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "17 Clark",
-     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 630",
-     "claim": "Miller John C., paper boxes, 17 Clark, r. 383 N. Wells"
+     "locator": "p. 510",
+     "claim": "Kleemann Louis, tinware, r. 380 Chicago av."
     }
    ],
    "history": {
@@ -127,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John C. Miller living at 383 N. Wells (p. 630). He was born about 1832 in Mecklenburg and came to Chicago about 1863. On a working day he leaves home in the morning for work at 17 Clark (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Louis Kleemann living at 380 Chicago av. (p. 510). He was born about 1832 in Mecklenburg and came to Chicago about 1863. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_045_2",
-   "name": "Christina Miller",
+   "name": "Christina Kleemann",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Mecklenburg and came to Chicago about 1863. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1839 in Mecklenburg and came to Chicago about 1863. She keeps house for her husband Louis and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   }

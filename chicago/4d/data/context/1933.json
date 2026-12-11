@@ -1,0 +1,1964 @@
+{
+  "id": "burnham_park_neighborhood_1933",
+  "kind": "fair_neighborhood",
+  "buildings": [],
+  "date": "1933-07-01",
+  "terrain_epoch": "e1933_burnham_park",
+  "liberty": "L-1933-fair-neighborhood-routes",
+  "source_ids": [
+    "century_progress_visitor_guide_june_1933",
+    "kaufmann_fabry_century_progress_panorama_1933",
+    "rand_mcnally_century_progress_road_map_1933",
+    "sanborn_1911_chicago_v3_sheet_20",
+    "sanborn_1911_chicago_v3_sheet_27",
+    "sanborn_1911_chicago_v3_sheet_28",
+    "sanborn_1911_chicago_v3_sheet_35",
+    "sanborn_1933_century_progress",
+    "us_lake_survey_chicago_harbor_july_1933",
+    "usgs_jackson_park_quadrangle_1929"
+  ],
+  "geometry_source_ids": [
+    "sanborn_1911_chicago_v3_sheet_20",
+    "sanborn_1911_chicago_v3_sheet_27",
+    "sanborn_1911_chicago_v3_sheet_28",
+    "sanborn_1911_chicago_v3_sheet_35",
+    "sanborn_1933_century_progress",
+    "us_lake_survey_chicago_harbor_july_1933",
+    "usgs_jackson_park_quadrangle_1929"
+  ],
+  "alignment_confidence": "inferred",
+  "note": "The 1926 survey anchors the city grid and railroad. The April 1933 Sanborn locates Leif Eriksen Drive. The July 1933 Lake Survey chart locates the Oakwood approaches. The colored widths and surface grades are reconstructed. Bridge decks, tracks and station grades still require elevations.",
+  "fields": [
+    "e0",
+    "n0",
+    "e1",
+    "n1",
+    "route_id",
+    "name"
+  ],
+  "batches": [
+    {
+      "id": "streets",
+      "width_m": 10.5,
+      "lift_m": 0.05,
+      "color": "#8e8574",
+      "map_street": true,
+      "width_note": "Representative carriageway marking for the city approaches.",
+      "width_confidence": "reconstructed",
+      "rows": [
+        [
+          1139.3,
+          -1965.26,
+          1139.3,
+          -2065.8,
+          "michigan_roosevelt_north",
+          "South Michigan Avenue"
+        ],
+        [
+          1139.3,
+          -2065.8,
+          1135.3,
+          -2157.8,
+          "michigan_roosevelt_north",
+          "South Michigan Avenue"
+        ],
+        [
+          1135.3,
+          -2157.8,
+          1135.3,
+          -2277.8,
+          "michigan_roosevelt_north",
+          "South Michigan Avenue"
+        ],
+        [
+          1135.3,
+          -2277.8,
+          1139.3,
+          -2409.8,
+          "michigan_roosevelt_north",
+          "South Michigan Avenue"
+        ],
+        [
+          1135.3,
+          -2157.8,
+          1247.3,
+          -2157.8,
+          "roosevelt_west_grid",
+          "Roosevelt Road west of Illinois Central"
+        ],
+        [
+          1247.3,
+          -2157.8,
+          1299.3,
+          -2161.8,
+          "roosevelt_west_grid",
+          "Roosevelt Road west of Illinois Central"
+        ],
+        [
+          1379.3,
+          -2105.8,
+          1555.3,
+          -2109.8,
+          "roosevelt_field_museum_approach",
+          "Roosevelt Road at Field Museum"
+        ],
+        [
+          1555.3,
+          -2109.8,
+          1595.3,
+          -2105.8,
+          "roosevelt_field_museum_approach",
+          "Roosevelt Road at Field Museum"
+        ],
+        [
+          1595.3,
+          -2105.8,
+          1675.3,
+          -2089.8,
+          "roosevelt_field_museum_approach",
+          "Roosevelt Road at Field Museum"
+        ],
+        [
+          1675.3,
+          -2089.8,
+          1759.3,
+          -2097.8,
+          "roosevelt_field_museum_approach",
+          "Roosevelt Road at Field Museum"
+        ],
+        [
+          1759.3,
+          -2097.8,
+          1859.3,
+          -2117.8,
+          "roosevelt_field_museum_approach",
+          "Roosevelt Road at Field Museum"
+        ],
+        [
+          1859.3,
+          -2117.8,
+          1939.3,
+          -2149.8,
+          "roosevelt_field_museum_approach",
+          "Roosevelt Road at Field Museum"
+        ],
+        [
+          1147.3,
+          -3757.8,
+          1271.3,
+          -3757.8,
+          "cermak_roosevelt_west",
+          "Cermak Road (East 22nd Street)"
+        ],
+        [
+          1271.3,
+          -3757.8,
+          1411.3,
+          -3757.8,
+          "cermak_roosevelt_west",
+          "Cermak Road (East 22nd Street)"
+        ],
+        [
+          1411.3,
+          -3757.8,
+          1475.3,
+          -3757.8,
+          "cermak_roosevelt_west",
+          "Cermak Road (East 22nd Street)"
+        ],
+        [
+          1155.3,
+          -3917.8,
+          1259.3,
+          -3917.8,
+          "east_23rd_west_grid",
+          "East 23rd Street"
+        ],
+        [
+          1259.3,
+          -3917.8,
+          1339.3,
+          -3917.8,
+          "east_23rd_west_grid",
+          "East 23rd Street"
+        ],
+        [
+          1339.3,
+          -3917.8,
+          1427.3,
+          -3913.8,
+          "east_23rd_west_grid",
+          "East 23rd Street"
+        ],
+        [
+          1427.3,
+          -3913.8,
+          1531.3,
+          -3909.8,
+          "east_23rd_west_grid",
+          "East 23rd Street"
+        ],
+        [
+          1531.3,
+          -3909.8,
+          1655.3,
+          -3909.8,
+          "east_23rd_west_grid",
+          "East 23rd Street"
+        ],
+        [
+          1147.3,
+          -3613.8,
+          1147.3,
+          -3757.8,
+          "michigan_cermak",
+          "South Michigan Avenue"
+        ],
+        [
+          1147.3,
+          -3757.8,
+          1151.3,
+          -3917.8,
+          "michigan_cermak",
+          "South Michigan Avenue"
+        ],
+        [
+          1151.3,
+          -3917.8,
+          1151.3,
+          -3997.8,
+          "michigan_cermak",
+          "South Michigan Avenue"
+        ],
+        [
+          1271.3,
+          -3757.8,
+          1339.3,
+          -3917.8,
+          "cottage_grove_cermak",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          1339.3,
+          -3917.8,
+          1411.3,
+          -4081.8,
+          "cottage_grove_cermak",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          1411.3,
+          -4081.8,
+          1427.3,
+          -4141.8,
+          "cottage_grove_cermak",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          1451.3,
+          -5369.8,
+          1603.3,
+          -5369.8,
+          "east_31st_west_grid",
+          "East 31st Street"
+        ],
+        [
+          1603.3,
+          -5369.8,
+          1747.3,
+          -5365.8,
+          "east_31st_west_grid",
+          "East 31st Street"
+        ],
+        [
+          1747.3,
+          -5365.8,
+          1919.3,
+          -5361.8,
+          "east_31st_west_grid",
+          "East 31st Street"
+        ],
+        [
+          1919.3,
+          -5361.8,
+          2067.3,
+          -5361.8,
+          "east_31st_west_grid",
+          "East 31st Street"
+        ],
+        [
+          2067.3,
+          -5361.8,
+          2203.3,
+          -5361.8,
+          "east_31st_west_grid",
+          "East 31st Street"
+        ],
+        [
+          2203.3,
+          -5361.8,
+          2271.3,
+          -5365.8,
+          "east_31st_west_grid",
+          "East 31st Street"
+        ],
+        [
+          1455.3,
+          -5225.8,
+          1603.3,
+          -5225.8,
+          "east_30th_west_inset",
+          "East 30th Street vicinity"
+        ],
+        [
+          1603.3,
+          -5225.8,
+          1747.3,
+          -5221.8,
+          "east_30th_west_inset",
+          "East 30th Street vicinity"
+        ],
+        [
+          1747.3,
+          -5221.8,
+          1891.3,
+          -5217.8,
+          "east_30th_west_inset",
+          "East 30th Street vicinity"
+        ],
+        [
+          1891.3,
+          -5217.8,
+          2007.3,
+          -5185.8,
+          "east_30th_west_inset",
+          "East 30th Street vicinity"
+        ],
+        [
+          2007.3,
+          -5185.8,
+          2147.3,
+          -5145.8,
+          "east_30th_west_inset",
+          "East 30th Street vicinity"
+        ],
+        [
+          1459.3,
+          -5565.8,
+          1607.3,
+          -5565.8,
+          "east_32nd_west_inset",
+          "East 32nd Street vicinity"
+        ],
+        [
+          1607.3,
+          -5565.8,
+          1759.3,
+          -5561.8,
+          "east_32nd_west_inset",
+          "East 32nd Street vicinity"
+        ],
+        [
+          1759.3,
+          -5561.8,
+          1935.3,
+          -5561.8,
+          "east_32nd_west_inset",
+          "East 32nd Street vicinity"
+        ],
+        [
+          1935.3,
+          -5561.8,
+          2059.3,
+          -5545.8,
+          "east_32nd_west_inset",
+          "East 32nd Street vicinity"
+        ],
+        [
+          1891.3,
+          -5153.8,
+          1919.3,
+          -5237.8,
+          "cottage_grove_31st",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          1919.3,
+          -5237.8,
+          1963.3,
+          -5365.8,
+          "cottage_grove_31st",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          1963.3,
+          -5365.8,
+          2015.3,
+          -5521.8,
+          "cottage_grove_31st",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2015.3,
+          -5521.8,
+          2059.3,
+          -5625.8,
+          "cottage_grove_31st",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          1262.6,
+          -2938.335,
+          1265.48,
+          -3218.72,
+          "prairie_grid_indiana_16_18",
+          "South Indiana Avenue"
+        ],
+        [
+          1265.865,
+          -3198.275,
+          1269.24,
+          -3481.72,
+          "prairie_grid_indiana_18_20",
+          "South Indiana Avenue"
+        ],
+        [
+          1268.45,
+          -3463.25,
+          1271.52,
+          -3770.19,
+          "prairie_grid_indiana_20_22",
+          "South Indiana Avenue"
+        ],
+        [
+          1398.685,
+          -2937.39,
+          1401.98,
+          -3217.12,
+          "prairie_grid_prairie_16_18",
+          "South Prairie Avenue"
+        ],
+        [
+          1401.76,
+          -3196.725,
+          1404.625,
+          -3482.2,
+          "prairie_grid_prairie_18_20",
+          "South Prairie Avenue"
+        ],
+        [
+          1404.615,
+          -3461.89,
+          1407.195,
+          -3768.24,
+          "prairie_grid_prairie_20_22",
+          "South Prairie Avenue"
+        ],
+        [
+          1475.06,
+          -3205.625,
+          1479.88,
+          -3205.83,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1479.88,
+          -3205.83,
+          1484.66,
+          -3206.265,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1484.66,
+          -3206.265,
+          1489.28,
+          -3207.51,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1489.28,
+          -3207.51,
+          1493.52,
+          -3209.74,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1493.52,
+          -3209.74,
+          1497.125,
+          -3212.865,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1497.125,
+          -3212.865,
+          1500.025,
+          -3216.65,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1500.025,
+          -3216.65,
+          1502.38,
+          -3220.76,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1502.38,
+          -3220.76,
+          1504.255,
+          -3225.14,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1504.255,
+          -3225.14,
+          1505.71,
+          -3229.745,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1505.71,
+          -3229.745,
+          1507.165,
+          -3234.355,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1507.165,
+          -3234.355,
+          1508.615,
+          -3238.97,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1508.615,
+          -3238.97,
+          1510.055,
+          -3243.58,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1510.055,
+          -3243.58,
+          1511.505,
+          -3248.19,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1511.505,
+          -3248.19,
+          1512.955,
+          -3252.8,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1512.955,
+          -3252.8,
+          1514.415,
+          -3257.405,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1514.415,
+          -3257.405,
+          1515.865,
+          -3262.02,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1515.865,
+          -3262.02,
+          1517.32,
+          -3266.63,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1517.32,
+          -3266.63,
+          1518.77,
+          -3271.24,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1518.77,
+          -3271.24,
+          1520.225,
+          -3275.845,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1520.225,
+          -3275.845,
+          1521.68,
+          -3280.455,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1521.68,
+          -3280.455,
+          1523.13,
+          -3285.065,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1523.13,
+          -3285.065,
+          1524.59,
+          -3289.675,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1524.59,
+          -3289.675,
+          1526.04,
+          -3294.285,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1526.04,
+          -3294.285,
+          1527.495,
+          -3298.89,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1527.495,
+          -3298.89,
+          1528.945,
+          -3303.5,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1528.945,
+          -3303.5,
+          1530.4,
+          -3308.11,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1530.4,
+          -3308.11,
+          1531.855,
+          -3312.72,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1531.855,
+          -3312.72,
+          1533.305,
+          -3317.33,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1533.305,
+          -3317.33,
+          1534.765,
+          -3321.935,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1534.765,
+          -3321.935,
+          1536.215,
+          -3326.545,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1536.215,
+          -3326.545,
+          1537.52,
+          -3331.18,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1537.52,
+          -3331.18,
+          1538.29,
+          -3335.895,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.29,
+          -3335.895,
+          1538.51,
+          -3340.7,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.51,
+          -3340.7,
+          1538.53,
+          -3345.535,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.53,
+          -3345.535,
+          1538.55,
+          -3350.365,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.55,
+          -3350.365,
+          1538.57,
+          -3355.195,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.57,
+          -3355.195,
+          1538.595,
+          -3360.03,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.595,
+          -3360.03,
+          1538.625,
+          -3364.86,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.625,
+          -3364.86,
+          1538.65,
+          -3369.7,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.65,
+          -3369.7,
+          1538.68,
+          -3374.53,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.68,
+          -3374.53,
+          1538.71,
+          -3379.36,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.71,
+          -3379.36,
+          1538.735,
+          -3384.195,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.735,
+          -3384.195,
+          1538.765,
+          -3389.025,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.765,
+          -3389.025,
+          1538.79,
+          -3393.86,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.79,
+          -3393.86,
+          1538.815,
+          -3398.695,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.815,
+          -3398.695,
+          1538.845,
+          -3403.525,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.845,
+          -3403.525,
+          1538.87,
+          -3408.36,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.87,
+          -3408.36,
+          1538.905,
+          -3413.19,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.905,
+          -3413.19,
+          1538.945,
+          -3418.02,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.945,
+          -3418.02,
+          1538.975,
+          -3422.855,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1538.975,
+          -3422.855,
+          1539.01,
+          -3427.69,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.01,
+          -3427.69,
+          1539.045,
+          -3432.525,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.045,
+          -3432.525,
+          1539.085,
+          -3437.355,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.085,
+          -3437.355,
+          1539.12,
+          -3442.185,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.12,
+          -3442.185,
+          1539.155,
+          -3447.02,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.155,
+          -3447.02,
+          1539.205,
+          -3451.85,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.205,
+          -3451.85,
+          1539.265,
+          -3456.685,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.265,
+          -3456.685,
+          1539.315,
+          -3461.52,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.315,
+          -3461.52,
+          1539.365,
+          -3466.35,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.365,
+          -3466.35,
+          1539.42,
+          -3471.18,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.42,
+          -3471.18,
+          1539.475,
+          -3476.015,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.475,
+          -3476.015,
+          1539.525,
+          -3480.845,
+          "prairie_grid_calumet_18_20",
+          "South Calumet Avenue"
+        ],
+        [
+          1539.83,
+          -3460.535,
+          1542.215,
+          -3766.295,
+          "prairie_grid_calumet_20_22",
+          "South Calumet Avenue"
+        ],
+        [
+          1255.505,
+          -3208.61,
+          1411.77,
+          -3206.81,
+          "prairie_grid_e18th_indiana_prairie",
+          "East 18th Street"
+        ],
+        [
+          1391.945,
+          -3206.31,
+          1475.075,
+          -3205.64,
+          "prairie_grid_e18th_prairie_calumet",
+          "East 18th Street"
+        ],
+        [
+          1258.475,
+          -3473.51,
+          1549.965,
+          -3470.59,
+          "prairie_grid_e20th_indiana_calumet",
+          "East 20th Street"
+        ],
+        [
+          1259.99,
+          -3608.515,
+          1551.02,
+          -3605.47,
+          "prairie_grid_e21st_indiana_calumet",
+          "East 21st Street"
+        ],
+        [
+          1146.394,
+          -3500.0,
+          1136.349,
+          -2930.0,
+          "prairie_context_1904_row_35",
+          "South Michigan Avenue"
+        ],
+        [
+          1415.072,
+          -3920.0,
+          1412.499,
+          -3774.0,
+          "prairie_context_1904_row_38",
+          "South Prairie Avenue"
+        ],
+        [
+          1148.362,
+          -3611.664,
+          1259.8,
+          -3609.7,
+          "prairie_context_1904_row_62",
+          "East 21st Street"
+        ],
+        [
+          1551.2,
+          -3604.6,
+          1628.4,
+          -3603.2,
+          "prairie_context_1904_row_63",
+          "East 21st Street"
+        ],
+        [
+          1145.981,
+          -3476.579,
+          1258.3,
+          -3474.6,
+          "prairie_context_1904_row_64",
+          "East 20th Street"
+        ],
+        [
+          1550.2,
+          -3469.5,
+          1586.0,
+          -3468.8,
+          "prairie_context_1904_row_65",
+          "East 20th Street"
+        ],
+        [
+          1141.303,
+          -3211.107,
+          1255.3,
+          -3209.1,
+          "prairie_context_1904_row_66",
+          "East 18th Street"
+        ],
+        [
+          1706.33,
+          -7120.33,
+          2054.83,
+          -7120.71,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2054.83,
+          -7120.71,
+          2347.4,
+          -7118.07,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2347.4,
+          -7118.07,
+          2422.46,
+          -7116.16,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2422.46,
+          -7116.16,
+          2499.0,
+          -7088.85,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2499.0,
+          -7088.85,
+          2537.31,
+          -7071.38,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2537.31,
+          -7071.38,
+          2629.22,
+          -7031.49,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2629.22,
+          -7031.49,
+          2737.74,
+          -6982.84,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2737.74,
+          -6982.84,
+          2836.08,
+          -6935.38,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2836.08,
+          -6935.38,
+          2866.73,
+          -6920.39,
+          "oakwood_39th_grid",
+          "Oakwood Boulevard (39th Street approach)"
+        ],
+        [
+          2389.74,
+          -6621.62,
+          2430.73,
+          -6737.59,
+          "oakwood_39th_cottage_grove",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2430.73,
+          -6737.59,
+          2466.8,
+          -6834.45,
+          "oakwood_39th_cottage_grove",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2466.8,
+          -6834.45,
+          2499.16,
+          -6918.59,
+          "oakwood_39th_cottage_grove",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2499.16,
+          -6918.59,
+          2524.12,
+          -6975.97,
+          "oakwood_39th_cottage_grove",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2524.12,
+          -6975.97,
+          2531.43,
+          -7014.15,
+          "oakwood_39th_cottage_grove",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2531.43,
+          -7014.15,
+          2537.31,
+          -7071.38,
+          "oakwood_39th_cottage_grove",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2537.31,
+          -7071.38,
+          2568.68,
+          -7121.19,
+          "oakwood_39th_cottage_grove",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2568.68,
+          -7121.19,
+          2574.736,
+          -7134.74,
+          "oakwood_39th_cottage_grove",
+          "South Cottage Grove Avenue"
+        ],
+        [
+          2980.36,
+          -6869.25,
+          3015.94,
+          -6873.36,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3015.94,
+          -6873.36,
+          3045.07,
+          -6888.85,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3045.07,
+          -6888.85,
+          3078.09,
+          -6894.21,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3078.09,
+          -6894.21,
+          3116.37,
+          -6879.28,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3116.37,
+          -6879.28,
+          3153.42,
+          -6860.53,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3153.42,
+          -6860.53,
+          3177.74,
+          -6841.67,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3177.74,
+          -6841.67,
+          3188.1,
+          -6820.16,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3188.1,
+          -6820.16,
+          3183.16,
+          -6802.33,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3183.16,
+          -6802.33,
+          3168.0,
+          -6790.77,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3168.0,
+          -6790.77,
+          3148.91,
+          -6791.88,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ],
+        [
+          3148.91,
+          -6791.88,
+          3128.47,
+          -6801.87,
+          "oakwood_lakeside_approach",
+          "Oakwood Boulevard lakeside approach"
+        ]
+      ]
+    },
+    {
+      "id": "leif_eriksen",
+      "width_m": 12.0,
+      "lift_m": 0.06,
+      "color": "#ad9678",
+      "map_street": true,
+      "width_note": "Representative band within the mapped Leif Eriksen Drive corridor.",
+      "width_confidence": "reconstructed",
+      "rows": [
+        [
+          1968.095,
+          -2395.944,
+          1968.888,
+          -2458.624,
+          "leif_eriksen_north",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1968.888,
+          -2458.624,
+          1969.19,
+          -2529.289,
+          "leif_eriksen_north",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1969.19,
+          -2529.289,
+          1969.934,
+          -2599.842,
+          "leif_eriksen_north",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1969.934,
+          -2599.842,
+          1972.354,
+          -2685.691,
+          "leif_eriksen_north",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1972.354,
+          -2685.691,
+          1972.262,
+          -2772.176,
+          "leif_eriksen_north",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1972.262,
+          -2772.176,
+          1973.792,
+          -2811.089,
+          "leif_eriksen_north",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1973.792,
+          -2811.089,
+          1970.573,
+          -2821.338,
+          "leif_eriksen_north",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1985.853,
+          -3182.492,
+          1980.814,
+          -3224.642,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1980.814,
+          -3224.642,
+          1982.198,
+          -3287.172,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1982.198,
+          -3287.172,
+          1980.087,
+          -3366.309,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1980.087,
+          -3366.309,
+          1981.522,
+          -3444.547,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1981.522,
+          -3444.547,
+          1990.194,
+          -3520.951,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1990.194,
+          -3520.951,
+          1995.121,
+          -3559.004,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1995.121,
+          -3559.004,
+          2002.313,
+          -3588.622,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2002.313,
+          -3588.622,
+          2036.293,
+          -3650.752,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2036.293,
+          -3650.752,
+          2075.218,
+          -3710.057,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2075.218,
+          -3710.057,
+          2113.51,
+          -3756.946,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2113.51,
+          -3756.946,
+          2140.655,
+          -3819.394,
+          "leif_eriksen_exhibits",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2139.363,
+          -3819.879,
+          2126.015,
+          -3898.719,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2126.015,
+          -3898.719,
+          2109.515,
+          -3962.638,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2109.515,
+          -3962.638,
+          2092.817,
+          -4010.887,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2092.817,
+          -4010.887,
+          2088.31,
+          -4057.618,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2088.31,
+          -4057.618,
+          2087.922,
+          -4120.598,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2087.922,
+          -4120.598,
+          2101.673,
+          -4167.418,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2101.673,
+          -4167.418,
+          2128.406,
+          -4228.241,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2128.406,
+          -4228.241,
+          2157.759,
+          -4299.404,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2157.759,
+          -4299.404,
+          2170.248,
+          -4321.391,
+          "leif_eriksen_midway_west",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2213.393,
+          -4451.941,
+          2219.5,
+          -4466.114,
+          "leif_eriksen_midway_east",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2219.5,
+          -4466.114,
+          2256.24,
+          -4558.985,
+          "leif_eriksen_midway_east",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2256.24,
+          -4558.985,
+          2285.476,
+          -4639.61,
+          "leif_eriksen_midway_east",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2285.476,
+          -4639.61,
+          2312.073,
+          -4727.192,
+          "leif_eriksen_midway_east",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2312.073,
+          -4727.192,
+          2324.739,
+          -4769.728,
+          "leif_eriksen_midway_east",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2321.969,
+          -4770.587,
+          2342.214,
+          -4859.779,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2342.214,
+          -4859.779,
+          2362.755,
+          -4948.896,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2362.755,
+          -4948.896,
+          2383.443,
+          -5037.975,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2383.443,
+          -5037.975,
+          2403.146,
+          -5119.444,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2403.146,
+          -5119.444,
+          2418.611,
+          -5170.546,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2418.611,
+          -5170.546,
+          2431.319,
+          -5214.487,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2431.319,
+          -5214.487,
+          2444.421,
+          -5266.188,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2444.421,
+          -5266.188,
+          2456.537,
+          -5310.278,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2456.537,
+          -5310.278,
+          2471.333,
+          -5359.978,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2471.333,
+          -5359.978,
+          2492.641,
+          -5434.752,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2492.641,
+          -5434.752,
+          2506.382,
+          -5478.43,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2506.382,
+          -5478.43,
+          2528.94,
+          -5551.316,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2528.94,
+          -5551.316,
+          2548.936,
+          -5609.129,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2548.936,
+          -5609.129,
+          2579.727,
+          -5702.094,
+          "leif_eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2576.514,
+          -5703.065,
+          2623.549,
+          -5836.559,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2623.549,
+          -5836.559,
+          2641.576,
+          -5890.942,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2641.576,
+          -5890.942,
+          2669.057,
+          -5954.719,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2669.057,
+          -5954.719,
+          2699.227,
+          -6027.247,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2699.227,
+          -6027.247,
+          2730.786,
+          -6094.707,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2730.786,
+          -6094.707,
+          2762.866,
+          -6163.607,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2762.866,
+          -6163.607,
+          2794.435,
+          -6234.209,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2794.435,
+          -6234.209,
+          2821.305,
+          -6291.853,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2821.305,
+          -6291.853,
+          2849.357,
+          -6349.197,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2849.357,
+          -6349.197,
+          2873.833,
+          -6398.016,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ],
+        [
+          2873.833,
+          -6398.016,
+          2882.599,
+          -6411.515,
+          "leif_eriksen_entrance",
+          "Leif Eriksen Drive"
+        ]
+      ]
+    },
+    {
+      "id": "illinois_central",
+      "width_m": 14.0,
+      "lift_m": 0.075,
+      "color": "#64594e",
+      "map_street": false,
+      "width_note": "Corridor marking without individual track positions or grades.",
+      "width_confidence": "reconstructed",
+      "rows": [
+        [
+          1309.343,
+          -1967.01,
+          1339.3,
+          -2113.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1339.3,
+          -2113.8,
+          1411.3,
+          -2325.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1411.3,
+          -2325.8,
+          1503.3,
+          -2573.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1503.3,
+          -2573.8,
+          1587.3,
+          -2837.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1587.3,
+          -2837.8,
+          1635.3,
+          -2989.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1635.3,
+          -2989.8,
+          1687.3,
+          -3201.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1687.3,
+          -3201.8,
+          1727.3,
+          -3461.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1727.3,
+          -3461.8,
+          1779.3,
+          -3709.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1779.3,
+          -3709.8,
+          1799.3,
+          -3873.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1799.3,
+          -3873.8,
+          1839.3,
+          -4085.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1839.3,
+          -4085.8,
+          1931.3,
+          -4377.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          1931.3,
+          -4377.8,
+          2007.3,
+          -4621.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2007.3,
+          -4621.8,
+          2059.3,
+          -4869.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2059.3,
+          -4869.8,
+          2119.3,
+          -5069.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2119.3,
+          -5069.8,
+          2171.3,
+          -5265.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2171.3,
+          -5265.8,
+          2199.3,
+          -5369.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2199.3,
+          -5369.8,
+          2287.3,
+          -5577.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2287.3,
+          -5577.8,
+          2363.3,
+          -5793.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2363.3,
+          -5793.8,
+          2463.3,
+          -6021.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2463.3,
+          -6021.8,
+          2575.3,
+          -6225.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2575.3,
+          -6225.8,
+          2695.3,
+          -6409.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2695.3,
+          -6409.8,
+          2791.3,
+          -6613.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2791.3,
+          -6613.8,
+          2911.3,
+          -6793.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          2911.3,
+          -6793.8,
+          3011.3,
+          -6969.8,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ],
+        [
+          3011.3,
+          -6969.8,
+          3092.895,
+          -7132.99,
+          "illinois_central_rail",
+          "Illinois Central Railroad corridor"
+        ]
+      ]
+    }
+  ],
+  "omitted_routes": {
+    "cermak_23rd_crossing": "The period viaduct needs an elevated crossing above the railroad.",
+    "oakwood_39th_viaduct": "The period viaduct needs an elevated crossing above the railroad."
+  },
+  "counts": {
+    "routes": 40,
+    "segments": 235,
+    "traced_m": 21050.9,
+    "clipped_m": 512.2
+  }
+}

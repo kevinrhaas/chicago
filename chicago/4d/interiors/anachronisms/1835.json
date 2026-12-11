@@ -1,0 +1,70 @@
+{
+  "year": 1835,
+  "scene_date": "1835-07-01",
+  "note": "What may not stand in a Chicago room on 1 July 1835 (T-4099). A furnishing, lamp or fitting carrying one of these tags is refused by the gate (interiors/lib/anachronism.mjs, T-4057). Every entry names a source read for it; the lighting of the town is the first thing it holds, since the 1871 library's rooms are lit by gas and kerosene. The list grows with the room library, and only with a source that dates the thing.",
+  "items": [
+    {
+      "id": "gas_light",
+      "tags": [
+        "gas"
+      ],
+      "not_before": 1850,
+      "grade": "attested",
+      "reason": "Chicago lit its first gaslights on 4 September 1850 (the Chicago Public Library's account of the city's gaslight); no room in the town was lit by gas before then.",
+      "sources": [
+        "chipublib_gaslight_blog"
+      ]
+    },
+    {
+      "id": "kerosene",
+      "tags": [
+        "kerosene"
+      ],
+      "not_before": 1854,
+      "grade": "attested",
+      "reason": "Gesner's patent for kerosene burning fluids was issued on 27 June 1854, so no kerosene lamp or lantern stood in a room before it; rooms were lit by firelight, candles and oil lamps.",
+      "sources": [
+        "gesner_1854_us11205_kerosene_burning_fluids"
+      ]
+    },
+    {
+      "id": "eastlake_furniture",
+      "tags": [
+        "eastlake"
+      ],
+      "not_before": 1872,
+      "grade": "inferred",
+      "reason": "American furniture in the 'Eastlake' manner takes its name from Eastlake's Hints on Household Taste, whose Boston printing is dated 1872. Earlier English editions existed, so this is an inference about American rooms, not a dated fact about every piece.",
+      "sources": [
+        "eastlake_1872_hints_household_taste"
+      ]
+    },
+    {
+      "id": "telephone",
+      "tags": [
+        "telephone",
+        "telephone_box"
+      ],
+      "not_before": 1876,
+      "grade": "attested",
+      "reason": "Bell's telephone patent was issued on 7 March 1876.",
+      "sources": [
+        "bell_1876_us174465_telegraphy"
+      ]
+    },
+    {
+      "id": "incandescent_light",
+      "tags": [
+        "incandescent",
+        "electric_light",
+        "electric_fixture"
+      ],
+      "not_before": 1879,
+      "grade": "attested",
+      "reason": "Edison filed his incandescent lamp patent on 4 November 1879 and it was issued on 27 January 1880; rooms in 1871 were lit by gas, oil, candles and daylight.",
+      "sources": [
+        "edison_1880_us223898_electric_lamp"
+      ]
+    }
+  ]
+}

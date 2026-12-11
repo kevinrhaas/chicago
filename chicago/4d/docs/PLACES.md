@@ -1,6 +1,11 @@
 # Places and MatterPak imports
 
 Places uses the launcher's account, settings, device check and controller setup.
+
+The launch page's top-bar Places link is hidden (owner, 2026-12-07, T-4101): the
+link stays in `portal/index.html` with `hidden`, Places still publishes and opens
+at `/places/`, and its own page keeps the Years link back. Remove `hidden` to show it.
+
 The walkthrough uses the same sign-in, Navigator, profile and controls as the years.
 General preferences such as appearance, text size, units, camera, movement and
 graphics are shared on the same origin. The viewer uses the account's existing

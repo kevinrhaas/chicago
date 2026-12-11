@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_037",
  "scene": "1871",
- "name": "The Daily household at 92 Indiana",
+ "name": "The Lynch household at 43 Michigan",
  "head": "hh_1871_kilgubbin_037_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_007_s_03",
+   "place_or_structure_id": "context1871_core_0126_008_n_11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Daily at 92 Indiana (p. 243); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Morris Lynch at 43 Michigan (p. 569); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 243",
-   "claim": "The head of the household as the alphabetical directory prints them: Daily Patrick, laborer, r. 92 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 569",
+   "claim": "The head of the household as the alphabetical directory prints them: Lynch Morris, laborer, r. 43 Michigan. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_037_1",
-   "name": "Patrick Daily",
+   "name": "Morris Lynch",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 243."
+    "note": "As Edwards' 1871 directory prints the calling, p. 569."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 243: printed 'Daily Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 569: printed 'Lynch Morris', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 243)",
+     "value": "As Edwards' 1871 directory prints it (p. 569)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "92 Indiana",
+     "value": "43 Michigan",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 243",
-     "claim": "Daily Patrick, laborer, r. 92 Indiana"
+     "locator": "p. 569",
+     "claim": "Lynch Morris, laborer, r. 43 Michigan"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Daily, laborer, living at 92 Indiana (p. 243). He was born about 1827 in County Kerry, Ireland and came to Chicago about 1869. He works as a laborer, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at Northwestern Elevator (Munn & Scott). The family's church is Holy Family."
+     "Edwards' 1871 directory prints Morris Lynch, laborer, living at 43 Michigan (p. 569). He was born about 1827 in County Kerry, Ireland and came to Chicago about 1869. He works as a laborer, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at Northwestern Elevator (Munn & Scott). The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_037_2",
-   "name": "Norah Daily",
+   "name": "Norah Lynch",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in County Kerry, Ireland and came to Chicago about 1869. She keeps house for her husband Patrick and their family by the North Branch near Kinzie Street. On a weekday afternoon she goes down town to the stores, to a dry goods store on State Street and along the street. The family's church is Holy Family."
+     "She was born about 1833 in County Kerry, Ireland and came to Chicago about 1869. She keeps house for her husband Morris and their family by the North Branch near Kinzie Street. On a weekday afternoon she goes down town to the stores, to a dry goods store on State Street and along the street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_037_3",
-   "name": "Patrick Daily",
+   "name": "Patrick Lynch",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

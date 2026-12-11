@@ -7142,3 +7142,16 @@ Restore the south flank and wing’s masonry bands at the existing floor levels 
 Verify the Places-only Walk speed control across room entry, analog movement and the desktop and touch Navigator. Track release in T-4011.
 
 T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.
+
+## 1933 Century of Progress terrain
+
+T-4039 archived the five April Sanborn scans by checksum and registered the shorelines in the common Chicago datum. T-4028 uses those traces to build and test a terrain preview with an explicit lake level, reconstructed grades and a dry start. Follow with the compact Roosevelt, 23rd, 31st and 39th Street context using the 1929 USGS survey and 1933 approach evidence. [Registration notes](RESEARCH/century_progress_1933_registration.md)
+
+
+## T-4028 — 1933 streets and buildings after the terrain preview
+
+Extend the route layer along Leif Eriksen Drive, the mainland approaches and Oakwood Boulevard. Reuse the earlier Prairie Avenue streets and buildings where period sources support their 1933 form. Resolve grades at the rail crossings and fair bridges with period profiles before drawing their decks. Use period soundings and finished grades to refine the banks and underwater surface. [Oakwood evidence](RESEARCH/century_progress_1933_oakwood.md)
+
+### 1933 Burnham Park street context (T-4042)
+
+The first route layer traces the western approaches, mainland fair drive and Oakwood approaches on T-4028's ground with the shared renderer from T-4041. The grade-separated routes remain in the archive pending period crossing profiles. [Context research and reconstruction notes](RESEARCH/century_progress_1933_context.md)

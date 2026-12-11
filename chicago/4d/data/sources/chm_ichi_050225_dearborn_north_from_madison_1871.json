@@ -1,0 +1,29 @@
+{
+  "id": "chm_ichi_050225_dearborn_north_from_madison_1871",
+  "type": "photograph",
+  "author": "Unknown photographer",
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true,
+  "citation": "'Dearborn street looking north from Madison - before fire - storefronts and Speed's Block building', photographic print. Chicago History Museum, ICHi-050225.",
+  "date": "circa 1871 (the Museum: 'before fire')",
+  "describes_date": "1866-1871",
+  "repository": "Chicago History Museum.",
+  "url": "https://images.chicagohistory.org/asset/20046",
+  "locator": "The whole print (reproduced in a later newspaper page; Kevin shared it 2026-12-07): from a little above the street at Madison, looking north up Dearborn along its east side: the arcaded front lettered SPEED'S BLOCK, a corner block lettered CHICAGO REAL ESTATE JOURNAL, deep scalloped canvas awnings let down over every shop, awnings over the first floor's windows, name boards over the storefronts, boards on the walk and on the awning frames, carriages at the curb, a gas lamp.",
+  "rights_status": "public_domain",
+  "rights_note": "The Museum's partner page on Google Arts & Culture marks it 'No Copyright - United States'.",
+  "access_notes": "Read 2026-12-07 from the Museum's image archive record (asset 20046) and its Google Arts & Culture partner page ('Dearborn Street looking north from Madison', c. 1871, 'Taken before the Chicago Fire of 1871'), and from the reproduction Kevin shared.",
+  "note": "Monochrome. Dated by the Museum only as before the fire.",
+  "what_it_supplies": [
+    "the form of the shops' canvas awnings: hung from the storefront's head, let down deep and steep over most of the walk, a deep scalloped valance, triangular cheeks",
+    "awnings over the first floor's windows along a block",
+    "a block's name painted across its front between its upper storeys (SPEED'S BLOCK)",
+    "Speed's Block's place: the east side of Dearborn, north of the Madison corner"
+  ],
+  "what_it_does_not_supply": [
+    "colour",
+    "measured dimensions",
+    "the street numbers of the fronts"
+  ]
+}

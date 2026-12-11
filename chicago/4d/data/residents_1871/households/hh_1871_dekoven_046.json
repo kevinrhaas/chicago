@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_046",
  "scene": "1871",
- "name": "Michael Quinn's lodging at 24 Bunker",
+ "name": "James Walsh's lodging at 539 S. Union",
  "head": "hh_1871_dekoven_046_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0044_000_n_07",
+   "place_or_structure_id": "context1871_curve_0227_l_067",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Quinn at 24 Bunker (p. 735); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Walsh at 539 S. Union (p. 921); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 735",
-   "claim": "The head of the household as the alphabetical directory prints them: Quinn Michael, laborer, r. 24 Bunker. The rest of the household is reconstructed."
+   "locator": "p. 921",
+   "claim": "The head of the household as the alphabetical directory prints them: Walsh James, painter, r. 539 S. Union. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_046_1",
-   "name": "Michael Quinn",
+   "name": "James Walsh",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "painter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 735."
+    "note": "As Edwards' 1871 directory prints the calling, p. 921."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 735: printed 'Quinn Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 921: printed 'Walsh James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 735)",
+     "value": "As Edwards' 1871 directory prints it (p. 921)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "24 Bunker",
+     "value": "539 S. Union",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Painter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Stevens & Barker's elevator",
+     "value": "Works at 925 S. Halsted",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 735",
-     "claim": "Quinn Michael, laborer, r. 24 Bunker"
+     "locator": "p. 921",
+     "claim": "Walsh James, painter, r. 539 S. Union"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Quinn, laborer, living at 24 Bunker (p. 735). He was born about 1843 in County Limerick, Ireland and came to Chicago about 1847. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at Stevens & Barker's elevator. The family's church is Holy Family."
+     "Edwards' 1871 directory prints James Walsh, painter, living at 539 S. Union (p. 921). He was born about 1843 in County Limerick, Ireland and came to Chicago about 1847. He works as a painter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at works at 925 S. Halsted. The family's church is Holy Family."
     ]
    }
   }

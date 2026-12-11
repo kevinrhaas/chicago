@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_16_007",
  "scene": "1871",
- "name": "The Winter household at 1103 State",
+ "name": "The Shafer household at 989 Wentworth av.",
  "head": "hh_1871_city_16_007_1",
  "division": "city_16",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0768_008_n_01",
+   "place_or_structure_id": "context1871_core_0738_000_n_03",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Winter at 1103 State (p. 960); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob Shafer at 989 Wentworth av. (p. 813); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 960",
-   "claim": "The head of the household as the alphabetical directory prints them: Winter Charles, clerk, r. 1103 State. The rest of the household is reconstructed."
+   "locator": "p. 813",
+   "claim": "The head of the household as the alphabetical directory prints them: Shafer Jacob, foreman. Hancock, Nay & Co. r 379 Maxwell 1 Shafer John. laborer, r. 989 Wentworth av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_16_007_1",
-   "name": "Charles Winter",
+   "name": "Jacob Shafer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "foreman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 960."
+    "note": "As Edwards' 1871 directory prints the calling, p. 813."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 960: printed 'Winter Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 813: printed 'Shafer Jacob', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 960)",
+     "value": "As Edwards' 1871 directory prints it (p. 813)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "1103 State",
+     "value": "989 Wentworth av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Foreman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A dry goods store at 127 22d",
+     "value": "A yard at 258 Sherman",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 960",
-     "claim": "Winter Charles, clerk, r. 1103 State"
+     "locator": "p. 813",
+     "claim": "Shafer Jacob, foreman. Hancock, Nay & Co. r 379 Maxwell 1 Shafer John. laborer, r. 989 Wentworth av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Winter, clerk, living at 1103 State (p. 960). He was born about 1818 in Saxony and came to Chicago about 1867. He works as a clerk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a dry goods store at 127 22d. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob Shafer, foreman, living at 989 Wentworth av. (p. 813). He was born about 1818 in Saxony and came to Chicago about 1867. He works as a foreman, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a yard at 258 Sherman. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_007_2",
-   "name": "Catharina Winter",
+   "name": "Catharina Shafer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1824 in Saxony and came to Chicago about 1867. She keeps house for her husband Charles and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1824 in Saxony and came to Chicago about 1867. She keeps house for her husband Jacob and their family in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_007_3",
-   "name": "Nicholas Winter",
+   "name": "Nicholas Shafer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_city_16_007_4",
-   "name": "Sophia Winter",
+   "name": "Sophia Shafer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

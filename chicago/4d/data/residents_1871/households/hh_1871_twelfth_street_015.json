@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_015",
  "scene": "1871",
- "name": "The Pringle household at 97 14th",
+ "name": "The Brown household at 143 W. 12th",
  "head": "hh_1871_twelfth_street_015_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0076_020_s_05",
+   "place_or_structure_id": "context1871_core_0202_006_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John D. Pringle at 97 14th (p. 730); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Brown at 143 W. 12th (p. 157); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 730",
-   "claim": "The head of the household as the alphabetical directory prints them: Pringle John D., oirpenter, r. 97 14th. The rest of the household is reconstructed."
+   "locator": "p. 157",
+   "claim": "The head of the household as the alphabetical directory prints them: Brown William, expressman, r. 143 W. 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_015_1",
-   "name": "John D. Pringle",
+   "name": "William Brown",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,12 +58,18 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
+   "occupation": {
+    "value": "expressman",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 157."
+   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 730: printed 'Pringle John D.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 157: printed 'Brown William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 730)",
+     "value": "As Edwards' 1871 directory prints it (p. 157)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "97 14th",
+     "value": "143 W. 12th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Expressman",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -107,13 +118,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house's door on South Water Street, where its dray stands",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 730",
-     "claim": "Pringle John D., oirpenter, r. 97 14th"
+     "locator": "p. 157",
+     "claim": "Brown William, expressman, r. 143 W. 12th"
     }
    ],
    "history": {
@@ -122,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John D. Pringle living at 97 14th (p. 730). He was born about 1812 in Massachusetts and came to Chicago about 1850. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Brown, expressman, living at 143 W. 12th (p. 157). He was born about 1812 in Massachusetts and came to Chicago about 1850. He works as a expressman, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_015_2",
-   "name": "Anna Pringle",
+   "name": "Anna Brown",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Massachusetts and came to Chicago about 1850. She keeps house for her husband John and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
+     "She was born about 1816 in Massachusetts and came to Chicago about 1850. She keeps house for her husband William and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_015_3",
-   "name": "Clara Pringle",
+   "name": "Clara Brown",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +287,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_015_4",
-   "name": "Hattie Pringle",
+   "name": "Hattie Brown",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,0 +1,325 @@
+{
+  "source_id": "sanborn_1933_century_progress",
+  "coordinate_system": "local_enu_m",
+  "utm_crs": "EPSG:26916",
+  "origin_utm_e_n": [
+    447072.7,
+    4637395.8
+  ],
+  "registered_map_date": "1933-04",
+  "fit": {
+    "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py are mosaic pixels",
+    "coefficients": {
+      "a": 0.0374345213,
+      "b": -0.1477168555,
+      "c": 2513.324248,
+      "d": -0.1477168555,
+      "e": -0.0374345213,
+      "f": -1731.139525
+    },
+    "scale_m_per_px": 0.15238639,
+    "landmark_rms_m": 1.49,
+    "landmark_checks": [
+      {
+        "id": "field_museum_northwest",
+        "local_en_m": [
+          1611.98,
+          -2242.53
+        ],
+        "target_en_m": [
+          1611.27,
+          -2241.14
+        ],
+        "residual_m": 1.56
+      },
+      {
+        "id": "field_museum_northeast",
+        "local_en_m": [
+          1825.41,
+          -2239.84
+        ],
+        "target_en_m": [
+          1825.99,
+          -2238.53
+        ],
+        "residual_m": 1.43
+      },
+      {
+        "id": "field_museum_southeast",
+        "local_en_m": [
+          1825.98,
+          -2337.64
+        ],
+        "target_en_m": [
+          1827.48,
+          -2338.81
+        ],
+        "residual_m": 1.9
+      },
+      {
+        "id": "field_museum_southwest",
+        "local_en_m": [
+          1613.25,
+          -2339.35
+        ],
+        "target_en_m": [
+          1612.62,
+          -2340.8
+        ],
+        "residual_m": 1.58
+      },
+      {
+        "id": "adler_planetarium_original_shell_center",
+        "local_en_m": [
+          2570.79,
+          -2279.21
+        ],
+        "target_en_m": [
+          2570.06,
+          -2279.29
+        ],
+        "residual_m": 0.73
+      }
+    ],
+    "holdouts": [
+      {
+        "id": "23rd_street_mainland_approach",
+        "local_en_m": [
+          1901.59,
+          -3872.28
+        ],
+        "signed_perpendicular_m": 78.55,
+        "note": "Residual perpendicular to an extrapolation from surviving city-block centreline west of the railway. The fair bridge need not have shared this exact bearing."
+      },
+      {
+        "id": "31st_street_viaduct_mainland_approach",
+        "local_en_m": [
+          2247.6,
+          -5320.78
+        ],
+        "signed_perpendicular_m": 45.36,
+        "note": "Residual perpendicular to modern 31st Street centreline extrapolation from its last straight inland segment."
+      }
+    ],
+    "fit_note": "Two surviving building footprints anchor the north. The access-street checks are residuals to extrapolated grid lines, with the rail crossings or approaches potentially realigned. They are retained as limits on southern precision."
+  },
+  "mosaic": {
+    "method": "Consecutive views at full scan width, translated vertically using visible seam continuities. Fold gaps are retained in the source and bridged in the trace.",
+    "offset_x_y_px": {
+      "1": [
+        0,
+        0
+      ],
+      "2": [
+        6342,
+        13.0
+      ],
+      "3": [
+        12684,
+        22.0
+      ],
+      "4": [
+        19026,
+        37.0
+      ],
+      "5": [
+        25368,
+        63.0
+      ]
+    },
+    "checks": [
+      {
+        "images": [
+          1,
+          2
+        ],
+        "id": "island_bathing_beach",
+        "use": "fit",
+        "y_residual_px": -3.0,
+        "residual_m": 0.46
+      },
+      {
+        "images": [
+          1,
+          2
+        ],
+        "id": "mainland_lagoon_shore",
+        "use": "holdout",
+        "y_residual_px": 29.0,
+        "residual_m": 4.42
+      },
+      {
+        "images": [
+          1,
+          2
+        ],
+        "id": "us_government_building_hall_walk",
+        "use": "fit",
+        "y_residual_px": 3.0,
+        "residual_m": 0.46
+      },
+      {
+        "images": [
+          2,
+          3
+        ],
+        "id": "mainland_lagoon_shore",
+        "use": "fit",
+        "y_residual_px": -1.0,
+        "residual_m": 0.15
+      },
+      {
+        "images": [
+          2,
+          3
+        ],
+        "id": "venetian_bridge_outer_edge",
+        "use": "holdout",
+        "y_residual_px": 31.0,
+        "residual_m": 4.72
+      },
+      {
+        "images": [
+          2,
+          3
+        ],
+        "id": "inner_drive_edge",
+        "use": "fit",
+        "y_residual_px": 1.0,
+        "residual_m": 0.15
+      },
+      {
+        "images": [
+          3,
+          4
+        ],
+        "id": "models_beach_edge",
+        "use": "fit",
+        "y_residual_px": 5.0,
+        "residual_m": 0.76
+      },
+      {
+        "images": [
+          3,
+          4
+        ],
+        "id": "leif_eriksen_drive_water_side",
+        "use": "fit",
+        "y_residual_px": -5.0,
+        "residual_m": 0.76
+      },
+      {
+        "images": [
+          3,
+          4
+        ],
+        "id": "rapid_transit_lane",
+        "use": "holdout",
+        "y_residual_px": -20.0,
+        "residual_m": 3.05
+      },
+      {
+        "images": [
+          4,
+          5
+        ],
+        "id": "pageant_of_transportation_shore",
+        "use": "fit",
+        "y_residual_px": -1.0,
+        "residual_m": 0.15
+      },
+      {
+        "images": [
+          4,
+          5
+        ],
+        "id": "pageant_stage",
+        "use": "holdout",
+        "y_residual_px": 24.0,
+        "residual_m": 3.66
+      },
+      {
+        "images": [
+          4,
+          5
+        ],
+        "id": "street_line",
+        "use": "fit",
+        "y_residual_px": 1.0,
+        "residual_m": 0.15
+      }
+    ]
+  },
+  "preview_bounds_local_en_m": [
+    1100,
+    -6460,
+    3350,
+    -1960
+  ],
+  "probes": [
+    {
+      "id": "field_museum_grounds_dry",
+      "wet": false,
+      "local_en_m": [
+        1648.81,
+        -2178.17
+      ]
+    },
+    {
+      "id": "northerly_island_dry",
+      "wet": false,
+      "local_en_m": [
+        2357.59,
+        -3066.28
+      ]
+    },
+    {
+      "id": "lake_michigan_open_water",
+      "wet": true,
+      "local_en_m": [
+        2658.26,
+        -3241.61
+      ]
+    },
+    {
+      "id": "wooden_bridges_north_inlet_open",
+      "wet": true,
+      "local_en_m": [
+        2160.95,
+        -2257.47
+      ]
+    },
+    {
+      "id": "hall_of_science_bridge_mid_lagoon_wet",
+      "wet": true,
+      "local_en_m": [
+        2184.08,
+        -2933.71
+      ]
+    },
+    {
+      "id": "lagoon_open_water",
+      "wet": true,
+      "local_en_m": [
+        2231.16,
+        -3286.96
+      ]
+    },
+    {
+      "id": "venetian_bridge_south_inlet_open",
+      "wet": true,
+      "local_en_m": [
+        2283.67,
+        -3791.33
+      ]
+    },
+    {
+      "id": "burnham_park_south_dry",
+      "wet": false,
+      "local_en_m": [
+        2841.55,
+        -6266.29
+      ]
+    }
+  ]
+}

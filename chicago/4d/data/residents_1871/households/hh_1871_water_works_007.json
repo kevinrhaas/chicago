@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_water_works_007",
  "scene": "1871",
- "name": "The Woods household at es. Pine av.",
+ "name": "The Morris household at 397 Erie",
  "head": "hh_1871_water_works_007_1",
  "division": "water_works",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0199_r_111",
+   "place_or_structure_id": "context1871_core_0071_009_s_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Isaac Woods at es. Pine av. (p. 966); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Morris at 397 Erie (p. 644); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 966",
-   "claim": "The head of the household as the alphabetical directory prints them: Woods Isaac, mason, r 571 W. Indiana Woods James, foundryman, r. es. Pine av.. The rest of the household is reconstructed."
+   "locator": "p. 644",
+   "claim": "The head of the household as the alphabetical directory prints them: Morris William, watchman, r. 397 Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_water_works_007_1",
-   "name": "Isaac Woods",
+   "name": "William Morris",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "mason",
+    "value": "watchman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 966."
+    "note": "As Edwards' 1871 directory prints the calling, p. 644."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 966: printed 'Woods Isaac', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 644: printed 'Morris William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 966)",
+     "value": "As Edwards' 1871 directory prints it (p. 644)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "es. Pine av.",
+     "value": "397 Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Mason",
+     "value": "Watchman",
      "grade": "attested"
     },
     {
@@ -118,18 +118,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A brick building going up on the North Side near the Water Works",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 966",
-     "claim": "Woods Isaac, mason, r 571 W. Indiana Woods James, foundryman, r. es. Pine av."
+     "locator": "p. 644",
+     "claim": "Morris William, watchman, r. 397 Erie"
     }
    ],
    "history": {
@@ -138,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Isaac Woods, mason, living at es. Pine av. (p. 966). He was born about 1825 in the Rhine Province of Prussia and came to Chicago about 1848. He works as a mason, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a brick building going up on the North Side near the Water Works. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints William Morris, watchman, living at 397 Erie (p. 644). He was born about 1825 in the Rhine Province of Prussia and came to Chicago about 1848. He works as a watchman, and the household lives on the North Side near the Water Works. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_007_2",
-   "name": "Johanna Woods",
+   "name": "Johanna Morris",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in the Rhine Province of Prussia and came to Chicago about 1848. She keeps house for her husband Isaac and their family on the North Side near the Water Works. The family's church is St. Michael's."
+     "She was born about 1825 in the Rhine Province of Prussia and came to Chicago about 1848. She keeps house for her husband William and their family on the North Side near the Water Works. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_007_3",
-   "name": "Nicholas Woods",
+   "name": "Nicholas Morris",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,6 +292,75 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a newsboy. On a working day he calls the papers at a corner by a jeweller's on State Street."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_water_works_007_4",
+   "name": "Magdalena Morris",
+   "relationship": "daughter",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "14-14",
+    "low": 14,
+    "high": 14,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 14",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1857 in Illinois and born in Chicago."
     ]
    }
   }

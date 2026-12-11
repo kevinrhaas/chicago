@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { createIntent } from '../renderers/web/js/controls/intent.js';
-import { createDesktopKeyCapture, ownsKeyboard, worldKeyAllowed, isTyping } from '../renderers/web/js/controls/keyboard.js';
+import { createDesktopKeyCapture, createWalkRelease, ownsKeyboard, worldKeyAllowed, isTyping, padEvents, WALK_KEYS } from '../renderers/web/js/controls/keyboard.js';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url);
 const hooks = registerHooks({ resolve(specifier, context, next) {
@@ -45,6 +45,7 @@ class Element {
     return null;
   }
   focus() { doc.activeElement = this; win.fire('focusin', { target: this }); }
+  blur() { if (doc.activeElement === this) doc.activeElement = body; }
 }
 globalThis.HTMLElement = Element;
 const body = new Element('body'), canvas = new Element('canvas', body);
@@ -160,6 +161,48 @@ rail.focus(); assert.equal(down('KeyE', rail).defaultPrevented, false);
 body.focus(); down('KeyW', body); assert.equal(intent.forward, 1, 'visible Inspect does not disable world focus'); up('KeyW', body);
 reset(); inspectButton.focus(); assert.equal(down('KeyE', inspectButton).defaultPrevented, false, 'automatic Inspect is not an E-to-close card');
 
+// The owner, 2026-12-07 (dev 1904, Go to the Grey house): "it seemed like i had no control and
+// could not get it back". The arrival's card held the keyboard and W did nothing (the loop above,
+// popupButton/inspectButton). A walking key now lets go of a HELD card and is the first step;
+// the arrows still scroll it, and text, dialogs, other screens and a controller keep their keys.
+{
+  win.removeEventListener('keydown', capture);
+  let releases = 0, refuse = false;
+  const release = createWalkRelease({ held: () => holding || inspecting,
+    release: () => { if (refuse) return false; releases++; holding = inspecting = false; return true; } });
+  win.addEventListener('keydown', release, { capture: true });
+  win.addEventListener('keydown', capture, { capture: true });
+  for (const [card, button] of [['popup', popupButton], ['inspect', inspectButton], ['popup', popup]]) {
+    reset(); if (card === 'popup') holding = true; else inspecting = true; button.focus();
+    assert.equal(down('KeyW', button).defaultPrevented, true, `W on a held ${card} card is taken by the town`);
+    assert.equal(releases, 1, `W lets the held ${card} card go`); releases = 0;
+    assert.equal(intent.forward, 1, `the press that lets the ${card} card go is the first step`);
+    assert.equal(lockRequests, 1, 'and takes the look back');
+    assert.equal(doc.activeElement, body, 'focus left the card, so the next frame keeps walking');
+    backend.update(); assert.equal(intent.forward, 1, 'held W still walks next frame'); up('KeyW', body); still('W up stops');
+  }
+  reset(); inspecting = true; inspectButton.focus(); down('KeyD', inspectButton); assert.equal(intent.strafe, 1, 'D too'); up('KeyD', body); releases = 0;
+  reset(); inspecting = true; inspectButton.focus(); down('KeyZ', inspectButton); assert.equal(releases, 1, 'Z (turn) lets it go too'); releases = 0; up('KeyZ', body);
+  assert.deepEqual([...WALK_KEYS].sort(), ['KeyA', 'KeyD', 'KeyS', 'KeyW', 'KeyX', 'KeyZ']);
+  // The card keeps what is its own.
+  for (const [code, target, why] of [['ArrowDown', popupButton, 'arrows scroll the card'], ['KeyE', popupInput, 'typing'],
+    ['KeyW', popupInput, 'typing W'], ['KeyW', pictureButton, 'a picture viewer'], ['KeyW', nativeDialogButton, 'a dialog'],
+    ['Space', popupButton, 'Space presses the button']]) {
+    reset(); holding = true; target.focus(); down(code, target);
+    assert.equal(releases, 0, `${why}: no release`); assert.equal(holding, true, `${why}: card still held`);
+    assert.equal(intent.forward, 0, `${why}: no walk`);
+  }
+  reset(); holding = true; popupButton.focus(); const pad = event('KeyW', popupButton); padEvents.add(pad);
+  win.fire('keydown', pad, true); assert.equal(releases, 0, 'a controller\'s own key press is not the keyboard');
+  for (const extra of [{ metaKey: true }, { ctrlKey: true }, { altKey: true }, { isComposing: true }, { defaultPrevented: true }]) {
+    reset(); holding = true; popupButton.focus(); down('KeyW', popupButton, extra); assert.equal(releases, 0, 'modified W is not a step');
+  }
+  // Nothing held: another screen's focus still owns W (the Go to list, a rail tab).
+  reset(); rail.focus(); down('KeyW', rail); assert.equal(releases, 0); still('an unheld screen keeps W');
+  reset(); refuse = true; holding = true; popupButton.focus(); down('KeyW', popupButton); still('a card that would not go keeps the keys'); refuse = false;
+  win.removeEventListener('keydown', release);
+}
+
 // Arrival/XR/window mode can disable desktop activation without disturbing UI keys.
 reset(); enabled = false; capture(event('ArrowUp', body)); assert.equal(activates, 0); assert.equal(lockRequests, 0);
 assert.equal(worldKeyAllowed(event('KeyE', popupInput), { holding: true }), false);
@@ -178,4 +221,4 @@ backend.controls.isLocked = false;
 backend.disable(); assert.equal((win.listeners.get('focusin') ?? []).length, 0, 'no focus listener leaked');
 backend.enable(); assert.equal((win.listeners.get('focusin') ?? []).length, 1);
 backend.dispose(); win.removeEventListener('keydown', capture);
-console.log('Keyboard ownership PASS — actual capture/backend, UI arrows/Space, world controls, focus transfer, prevented keys, popup/Inspect E, lifecycle.');
+console.log('Keyboard ownership PASS — actual capture/backend, UI arrows/Space, world controls, focus transfer, prevented keys, popup/Inspect E, walking key lets a held card go, lifecycle.');

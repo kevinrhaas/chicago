@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_080",
  "scene": "1871",
- "name": "The Ackermann household at White, bet. Rush and State",
+ "name": "The Niemann household at 375 N. Wells",
  "head": "hh_1871_north_clark_080_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0249_006_n_07",
+   "place_or_structure_id": "context1871_core_0149_019_s_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Ackermann at White, bet. Rush and State (p. 67); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Niemann at 375 N. Wells (p. 668); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 67",
-   "claim": "The head of the household as the alphabetical directory prints them: Ackermann George, porter, Z. M. Hall, r. White, bet. Rush and State. The rest of the household is reconstructed."
+   "locator": "p. 668",
+   "claim": "The head of the household as the alphabetical directory prints them: Niemann Henry, furniture, 172 Clark, r. 375 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_080_1",
-   "name": "George Ackermann",
+   "name": "Henry Niemann",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "porter",
+    "value": "furniture",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 67."
+    "note": "As Edwards' 1871 directory prints the calling, p. 668."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 67: printed 'Ackermann George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 668: printed 'Niemann Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 67)",
+     "value": "As Edwards' 1871 directory prints it (p. 668)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "White, bet. Rush and State",
+     "value": "375 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Porter",
+     "value": "Furniture",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Z. M. Hall, 261 Randolph",
+     "value": "172 Clark",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 67",
-     "claim": "Ackermann George, porter, Z. M. Hall, r. White, bet. Rush and State"
+     "locator": "p. 668",
+     "claim": "Niemann Henry, furniture, 172 Clark, r. 375 N. Wells"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Ackermann, porter, living at White, bet. Rush and State (p. 67). He was born about 1829 in Württemberg and came to Chicago about 1866. He works as a porter, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at Z. M. Hall, 261 Randolph (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Henry Niemann, furniture, living at 375 N. Wells (p. 668). He was born about 1829 in Württemberg and came to Chicago about 1866. He works as a furniture, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at 172 Clark (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_080_2",
-   "name": "Johanna Ackermann",
+   "name": "Johanna Niemann",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Württemberg and came to Chicago about 1866. She keeps house for her husband George and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1837 in Württemberg and came to Chicago about 1866. She keeps house for her husband Henry and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_080_3",
-   "name": "Anna Ackermann",
+   "name": "Anna Niemann",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

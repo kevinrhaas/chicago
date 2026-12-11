@@ -13,8 +13,11 @@
  *
  *   fences   one quad a run, its pattern a texture painted here (pickets, rails, boards,
  *            iron, laths) repeated along it at the run's own length, cut out by alpha: a whole
- *            fence is two triangles. An iron railing stands on a stone coping; a hedge is a
- *            clipped box.
+ *            fence is two triangles. An iron railing stands on a stone coping. A hedge near
+ *            the eye is a clipped hedge's own shape (T-4117: the owner found the boxes "SUPER
+ *            boxy"): a battered face rounding over at the shoulders to a crowned top, swelling
+ *            and sinking a few centimetres along its length as a clipped privet does, darker
+ *            toward its foot (HEDGE_PROFILE, 154 triangles); past NEAR it is the old box.
  *   items    privies, sheds, woodpiles, coops, cow sheds, pig pens, pumps, barrels, clothes
  *            lines, wagons, drays, buggies, carriages, handcarts, bushes, benches: each kind a
  *            small procedural model built here, drawn instanced near the eye; past NEAR it is
@@ -324,6 +327,79 @@ function leafPicture() {
   }
   for (let i = 0; i < 90; i++) { g.fillStyle = 'rgba(20,28,16,.5)'; g.beginPath(); g.arc(rnd() * S, S * (.3 + rnd() * .7), 3 + rnd() * 6, 0, Math.PI * 2); g.fill(); }
   return tex(c);
+}
+
+// ------------------------------------------------------------------------------------------
+// The clipped hedge (T-4117). Its cross-section, (across, up) in a unit 1 x 1, front foot to back
+// foot: the faces lean in a little as a hedge is clipped (narrower at the top, so the foot keeps its
+// light), the shoulders round over and the top is crowned. Run out along x in HEDGE_SEG lengths.
+const HEDGE_PROFILE = [[-.5, 0], [-.49, .3], [-.46, .62], [-.41, .8], [-.31, .93], [-.12, 1],
+  [.12, 1], [.31, .93], [.41, .8], [.46, .62], [.49, .3], [.5, 0]];
+const HEDGE_SEG = 6;
+function hedgeGeometry() {
+  const P = HEDGE_PROFILE, np = P.length;
+  // Arc length up each side to the ridge, so the leaf picture's top (lit) runs along the crown
+  // from both faces and its foot (shaded) along the ground.
+  const arc = [0];
+  for (let i = 1; i < np; i++) arc.push(arc[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const half = arc[np - 1] / 2;
+  const vOf = (i) => 1 - Math.abs(arc[i] - half) / half;
+  const shade = (y) => .5 + .5 * Math.min(1, Math.max(0, y / .9)) ** .8;   // darker toward the foot
+  const pos = [], uv = [], col = [], idx = [];
+  for (let s = 0; s <= HEDGE_SEG; s++) {
+    const x = s / HEDGE_SEG - .5;
+    for (let i = 0; i < np; i++) {
+      pos.push(x, P[i][1], P[i][0]); uv.push(s / HEDGE_SEG, vOf(i));
+      const c = shade(P[i][1]); col.push(c, c, c);
+    }
+  }
+  for (let s = 0; s < HEDGE_SEG; s++) for (let i = 0; i < np - 1; i++) {
+    const a = s * np + i, b = a + np;
+    idx.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  // The two ends: a fan from the middle of the section.
+  for (const x of [-.5, .5]) {
+    const c0 = pos.length / 3;
+    pos.push(x, .5, 0); uv.push(.5, .5); col.push(shade(.5), shade(.5), shade(.5));
+    for (let i = 0; i < np; i++) {
+      pos.push(x, P[i][1], P[i][0]); uv.push((P[i][0] + .5), P[i][1]);
+      const c = shade(P[i][1]); col.push(c, c, c);
+    }
+    for (let i = 0; i < np - 1; i++) {
+      if (x < 0) idx.push(c0, c0 + 1 + i, c0 + 2 + i); else idx.push(c0, c0 + 2 + i, c0 + 1 + i);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** The hedge's leaves swell and sink a few centimetres along its length, from the world position
+ *  (so a long run and a short one bulge alike), out from the middle of the section: the ends'
+ *  fans move with the faces, and the foot stays on the ground. */
+function hedgeMaterial(params, name) {
+  const m = repeatedMaterial({ ...params, vertexColors: true }, name);
+  const base = m.onBeforeCompile;
+  m.onBeforeCompile = (shader) => {
+    base(shader);
+    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  {
+    vec2 hw = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xz;
+    float hb = sin(hw.x * 2.1 + hw.y * 1.3) * .55 + sin(hw.x * 4.3 - hw.y * 3.7 + 1.7) * .3 + sin(hw.x * 7.9 + hw.y * 6.1) * .15;
+    float hs = .065 * smoothstep(.04, .5, position.y);
+    vec2 hd = normalize(vec2(position.z, position.y - .45) + vec2(0., 1e-4));
+    transformed.y += hd.y * hb * hs / max(length(instanceMatrix[1].xyz), .3);
+    transformed.z += hd.x * hb * hs / max(length(instanceMatrix[2].xyz), .3);
+  }
+#endif`);
+  };
+  m.customProgramCacheKey = () => `chicago4d-lots-rep-${name}-bulge`;
+  return m;
 }
 
 // ------------------------------------------------------------------------------------------
@@ -731,9 +807,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   const solidMat = keep(repeatedMaterial({ map: woodMap }, 'solid'));
   const solid = add(instanced(box.clone(), solidMat, 4096, { rep: true }));
   solid.name = 'lots-far';
-  const hedgeMat = keep(repeatedMaterial({ map: leafPicture() }, 'hedge'), .8);
-  const hedge = add(instanced(box.clone(), hedgeMat, 1024, { rep: true }));
+  const leafMap = leafPicture();
+  const hedgeMat = keep(repeatedMaterial({ map: leafMap }, 'hedge'), .8);
+  const hedge = add(instanced(box.clone(), hedgeMat, 1024, { rep: true }));      // past NEAR
   hedge.name = 'lots-hedge';
+  const hedgeNearMat = keep(hedgeMaterial({ map: leafMap }, 'hedge-near'), .8);
+  const hedgeNear = add(instanced(hedgeGeometry(), hedgeNearMat, 512, { rep: true }));
+  hedgeNear.name = 'lots-hedge-near';
   const groundMesh = {};
   for (const [code, gdef] of Object.entries(GROUND)) {
     const m = keep(repeatedMaterial({ map: groundPicture(gdef.tex), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 - +code }, `ground-${gdef.tex}`), 1);
@@ -811,7 +891,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     const need = new Map();
     const want = (mesh, k = 1) => need.set(mesh, (need.get(mesh) ?? 0) + k);
     for (const c of near) {
-      for (const i of c.f) { const t = FA[i * FEN] & 15; const d = FENCE[t]; want(d.pat === 'hedge' ? hedge : fenceMesh[d.pat]); if (t === F.iron) want(solid); }
+      for (const i of c.f) { const t = FA[i * FEN] & 15; const d = FENCE[t]; if (d.pat === 'hedge') { want(hedge); want(hedgeNear); } else want(fenceMesh[d.pat]); if (t === F.iron) want(solid); }
       for (const i of c.i) { const k = IA[i * ITM]; want(itemMesh[k] ?? solid); want(solid); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
       for (const i of c.g) { const k = GA[i * GRD]; want(groundMesh[k]); if (k === G.garden) want(plantMesh.crops, 1 + GA[i * GRD + 6] / .7); if (k === G.flower_bed) want(plantMesh.flowers, 3); }
     }
@@ -831,9 +911,15 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       const k = fs ? CHAR : 1;
       const L = Math.hypot(bx - ax, bn - an), rot = Math.atan2(bn - an, bx - ax);
       if (d.pat === 'hedge') {
-        if (season === 'winter') { W(hedge).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, .9, .7, .62 * k, .52 * k, .46 * k, L / 2.5, .4); continue; }
+        // Near the eye the clipped shape (its leaves reach over the run's ends a little, so the
+        // returns meet the front without a notch); beyond, the box. Winter: the bare twigs' tone.
+        const close = me * me + mn * mn < near2, mesh = close ? hedgeNear : hedge;
+        const Lh = close ? L + .3 : L;
+        if (season === 'winter') { W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, .9, .7, .62 * k, .52 * k, .46 * k, Lh / 2.5, .4); continue; }
         const hh = .85 + .5 * (((Math.sin(ax * 3.1 + an * 1.7) * 43758.5453) % 1 + 1) % 1);
-        W(hedge).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, hh, .75, d.rgb[0] * k, d.rgb[1] * k, d.rgb[2] * k, L / 2.5, hh / 2.5);
+        const tone = .92 + .16 * (((Math.sin(ax * 7.7 + an * 5.3) * 24634.6345) % 1 + 1) % 1);   // one hedge greener than the next
+        W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, close ? .8 : .75, d.rgb[0] * k * tone, d.rgb[1] * k * tone, d.rgb[2] * k * tone,
+          Lh / 2.5, close ? hh / 2 : hh / 2.5);
         continue;
       }
       const base = d.base ?? 0;

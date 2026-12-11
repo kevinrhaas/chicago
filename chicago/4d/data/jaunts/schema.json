@@ -70,13 +70,13 @@
         "all",
         "adults"
       ],
-      "description": "Who the jaunt is for. `adults` (the owner, 2026-11-15: \"this one is targeted at adults and shows everything incredibly graphically\") stages the fighting itself, blows, shots and the wounded (stage beats `arm` and `act`), and is listed only for a visitor who has turned on Settings › Move › Adults-only jaunts (18 or over); it never appears in a teacher handout. Absent means all."
+      "description": "Who the jaunt is for. `adults` (the owner, 2026-11-15: \"this one is targeted at adults and shows everything incredibly graphically\") stages the fighting itself, blows, shots and the wounded (stage beats `arm` and `act`), and is the default telling, marked Adult (T-4051, the owner, 2026-12-07: \"11-13 will be our 'default' telling language but with the most graphic content\"): listed under the Adult reading age (the default) or when none is picked, never under a younger age, a class's cap or in a teacher handout; its words measure at grades 6-8. Absent means all."
     },
     "content_warning": {
       "type": "string",
       "minLength": 8,
       "maxLength": 120,
-      "description": "Required when audience is adults: a few words on what the visitor will see, the tooltip of the card's 18+ tag. The owner, 2026-11-16: no warning text on the card or in the telling."
+      "description": "Required when audience is adults: a few words on what the visitor will see, the tooltip of the card's Adult tag. The owner, 2026-11-16: no warning text on the card or in the telling."
     },
     "menu_rank": {
       "type": "integer",

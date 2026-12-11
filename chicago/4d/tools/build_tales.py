@@ -70,9 +70,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'docs/RESEARCH/tales-3553'
 ASKS = ROOT / 'docs/RESEARCH/asks-3553'
+LIFE = ROOT / 'docs/RESEARCH/life-3553'
 OUT = ROOT / 'data/tales'
 SCENES = ('1812', '1835', '1871', '1904')
-FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'title', 'meet', 'from', 'to'}
+FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'title', 'meet', 'from', 'to', 'voice', 'slot', 'fits'}
+# `voice: later` keeps an item text only: tools/narrate_jaunts.mjs talesToVoice leaves it out of the
+# recordings until the owner approves voicing it (T-3553, the owner 2026-12-09: nothing new is voiced
+# before he approves a budget).
 
 # The figure a person is drawn as says what the visitor sees: a woman's figure tells a
 # woman's tale. Asset ids from data/humans/inside_<scene>.json.
@@ -112,7 +116,7 @@ def parse(path: Path) -> list[dict]:
     return out
 
 
-ASK_FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'meet', 'q'}
+ASK_FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'meet', 'q', 'voice'}
 
 # What a tale or a question is about, read from its words: (code, pattern). An item carries the
 # (at most three) codes its text matches most.
@@ -447,7 +451,7 @@ SELF_M = re.compile(r"\bI was (?:a |only a )?(?:little |young |small )?(?:boy|la
                     r"|\bI was a young man\b|\bI enlisted\b", re.I)
 # A grown person's life: never told by a child.
 WED = re.compile(r"\bmy (?:late )?(?:husband|wife)\b|\bthe wife\b|\bmy youngest\b|\bmy (?:eldest|own) (?:boy|girl|son|daughter)\b", re.I)
-KID_ROLES = {'child', 'toddler', 'potawatomi_child'}
+KID_ROLES = {'child', 'toddler', 'potawatomi_child', 'fire_child', 'after_child'}
 
 # Where a teller comes from, as a code: 1835 by community, 1871 by community and birthplace,
 # 1904 by birthplace.
@@ -821,6 +825,43 @@ ASK_WIDER_1871 = {
 }
 
 
+# Kevin 2026-12-09 ("one of these guys you could interact with and one you could not"): a figure
+# of the crowd no record names (crowd-walkers.js, identity 'extra') borrows the roles, sex, age and
+# origin of one of the town's own tellers of their class: adult man (m), woman (f), boy (mc), girl
+# (fc). STAND_INS of each class are taken evenly through the class sorted by a hash of their ids,
+# so the crowd talks in the town's own proportions. The figure keeps a temperament of its own and
+# never the stand-in's record (stand-ins.js standInOf picks one by a hash of the figure's id).
+STAND_INS = 96
+# And what the crowd talks about is the hour it walks in (Kevin 2026-12-09): the crowds of 1871 are
+# the fire night's and the burnt district's, so between these dates (the scene date, inclusive) a
+# figure of the crowd tells these roles' stories and answers these roles' questions, never the
+# Sunday afternoon's (docs/RESEARCH/tales-3553/1871/fire.txt, asks-3553/1871/fire.txt).
+CROWD_ROLES = {
+    '1871': [{'from': '1871-10-08', 'to': '1871-10-10', 'adult': ['fire_night'], 'child': ['fire_child']},
+             {'from': '1871-10-11', 'to': None, 'adult': ['after_fire'], 'child': ['after_child']}],
+}
+
+
+def stand_ins(tell: dict) -> dict:
+    classes = {}
+    for pid, key in tell.items():
+        roles, sex, *rest = key.split('/')
+        if roles == 'toddler':
+            continue
+        classes.setdefault(sex + ('c' if 'c' in rest else ''), []).append(pid)
+    def fnv(text: str) -> int:
+        h = 0x811c9dc5
+        for ch in text.encode('utf-8'):
+            h = ((h ^ ch) * 0x01000193) & 0xffffffff
+        return h
+    out = {}
+    for cls, ids in sorted(classes.items()):
+        ids.sort(key=lambda i: (fnv(i), i))
+        step = max(1, len(ids) / STAND_INS)
+        out[cls] = [ids[int(k * step)] for k in range(min(STAND_INS, len(ids)))]
+    return out
+
+
 def widen(tell: dict, tales: list) -> dict:
     def pool(roles, who):
         return sum(1 for t in tales if set(t['roles']) & roles and suits(t, who))
@@ -848,6 +889,98 @@ def prepare(t: dict, body: str, at: str, role_sex: dict, problems: list) -> None
     fit(t, body, at, role_sex, problems)
 
 
+# ---- "Tell me your story" (Kevin 2026-12-09, Chicago App Next pp. 20-21) ----------------------- #
+# A person's own story is cut together from reusable segments, one for each slot in this order, each
+# chosen by the class the person's own card facts file them under (life_1871). Facts first; where a
+# class holds two segments, the app's seed picks (tales.js lifeOf). A person some slot has no class
+# or no segment for gets no story of their own yet (they tell a story of their times instead).
+LIFE_SLOTS = ('roots', 'work', 'family', 'hopes')
+LIFE_EAST = {'New York', 'Connecticut', 'New Hampshire', 'Pennsylvania', 'Massachusetts', 'Maine', 'Vermont',
+             'Rhode Island', 'New Jersey', 'Delaware', 'Maryland'}
+LIFE_WEST = {'Ohio', 'Indiana', 'Illinois', 'Michigan', 'Wisconsin', 'Iowa', 'Minnesota', 'Missouri'}
+LIFE_COMMUNITY = {'German': 'german', 'Irish': 'irish', 'British and Canadian': 'british', 'Black Chicagoan': 'black'}
+LIFE_WORK = {
+    'labor': {'laborer', 'freight handler', 'lumber shover', 'teamster', 'porter', 'longshoreman', 'bartender',
+              'drayman', 'expressman', 'hod carrier', 'coal heaver', 'stevedore', 'helper', 'watchman', 'hostler'},
+    'lake': {'sailor', 'mate on a lake vessel', 'tug captain', 'tugman', 'canal boatman', 'bridge tender',
+             'captain', 'vessel owner', 'ship carpenter', 'caulker'},
+    'trade': {'carpenter', 'tailor', 'machinist', 'blacksmith', 'shoemaker', 'butcher', 'printer', 'barber',
+              'stonecutter', 'painter', 'baker', 'mason', 'plumber', 'tinner', 'bricklayer', 'cabinetmaker',
+              'locksmith', 'tinsmith', 'roofer', 'cooper', 'mechanic', 'upholsterer', 'foreman', 'miller',
+              'harness maker', 'wagon maker', 'cigar maker', 'moulder', 'engineer', 'plasterer', 'joiner',
+              'gas fitter', 'jeweler', 'watchmaker', 'bookbinder', 'saddler', 'turner', 'carver', 'glazier'},
+    'office': {'clerk', 'salesman', 'bookkeeper', 'agent', 'canvasser', 'conductor', 'manager', 'cashier',
+               'collector', 'telegrapher', 'copyist', 'insurance agent', 'commission merchant'},
+    'shop': {'saloon', 'grocer', 'druggist', 'pedlar', 'builder', 'contractor', 'capitalist', 'merchant',
+             'dealer', 'shopkeeper', 'hotel keeper', 'boarding house', 'dry goods', 'confectioner'},
+}
+LIFE_WORK_OF = {o: k for k, v in LIFE_WORK.items() for o in v}
+
+
+def life_1871(facts: dict, persons: dict) -> dict:
+    """1871's people filed under each slot's class, from their card facts (L-life-stories-3553)."""
+    house = {}
+    for pid, p in persons.items():
+        house.setdefault(re.sub(r'_\d+$', '', pid), []).append(p.get('relationship'))
+    out = {}
+    for pid, (roles, sex, child, age, row, person) in sorted(facts.items()):
+        if child or age is None or age < 16 or not person:
+            continue
+        card = {f.get('label'): f.get('value') for f in person.get('card_facts') or []}
+        community = str(card.get('Community') or '').split(' (')[0]
+        born = str(card.get('Born') or '')
+        roots = (LIFE_COMMUNITY.get(community) or ('east' if born in LIFE_EAST else 'west' if born in LIFE_WEST else None)
+                 if community != 'American-born' else 'east' if born in LIFE_EAST else 'west' if born in LIFE_WEST else None)
+        calling = (person.get('occupation') or {}).get('value')
+        work = LIFE_WORK_OF.get(calling) if calling else 'odd'
+        rel, kin = person.get('relationship'), house.get(re.sub(r'_\d+$', '', pid), [])
+        wife, kids = 'wife' in kin, any(r in ('son', 'daughter', 'child') for r in kin)
+        if rel == 'head':
+            family = ('older' if kids else 'grown') if age >= 50 and wife else ('kids' if kids else 'couple') if wife else 'alone'
+        else:
+            family = {'boarder': 'boarder', 'son': 'son'}.get(rel)
+        hopes = 'young' if age < 30 else 'mid' if age < 50 else 'old'
+        classes = [roots, work, family, hopes]
+        if all(classes):
+            out[pid] = (sex, age, classes)
+    return out
+
+
+def life(scene: str, facts: dict, problems: list) -> tuple[list, dict]:
+    """The scene's story segments and, for each person all four slots can be filled for, their
+    classes ("roots,work,family,hopes"). A segment whose sex or age refuses someone filed under its
+    class is never given them: that person goes without (and test_tales.mjs proves none slips)."""
+    src = LIFE / scene
+    if not src.is_dir():
+        return [], {}
+    segs = []
+    for f in sorted(src.glob('*.txt')):
+        for t in parse(f):
+            at = t.pop('_at')
+            if t.get('slot') not in LIFE_SLOTS:
+                problems.append(f'{at}: {t["id"]}: slot must be one of {LIFE_SLOTS}')
+            if not t.get('fits') or not t.get('text'):
+                problems.append(f'{at}: {t["id"]} needs fits: and its words')
+            seg = {'id': t['id'], 'slot': t.get('slot'), 'fits': t.get('fits'), 'text': t.get('text', [])}
+            if t.get('sex'):
+                seg['sex'] = t['sex']
+            if t.get('age'):
+                seg['age'] = parse_age(t['age'], at, problems)
+            for k in ('from', 'to', 'voice'):
+                if t.get(k):
+                    seg[k] = t[k]
+            segs.append(seg)
+    filed = life_1871(facts, households(scene)) if scene == '1871' else {}
+    fit = lambda s, sex, age: (not s.get('sex') or s['sex'] == sex) and (
+        not s.get('age') or ((s['age'][0] is None or age >= s['age'][0]) and (s['age'][1] is None or age <= s['age'][1])))
+    told = {}
+    for pid, (sex, age, classes) in filed.items():
+        if all(any(s['slot'] == slot and s['fits'] == c and fit(s, sex, age) for s in segs) for slot, c in zip(LIFE_SLOTS, classes)):
+            told[pid] = ','.join(classes)
+    return segs, told
+
+
+
 def build(scene: str) -> dict:
     src = SRC / scene
     tales, personal, problems = [], {}, []
@@ -863,8 +996,10 @@ def build(scene: str) -> dict:
             if not t.get('title') or not t.get('text'):
                 problems.append(f'{at}: {t["id"]} needs a title and a story')
             prepare(t, ' '.join([t.get('title', ''), *t.get('text', [])]), at, role_sex, problems)
+            if t.get('voice', 'later') != 'later':
+                problems.append(f'{at}: {t["id"]}: voice: may only say later')
             tale = {'id': t['id'], 'title': t['title'], 'text': t['text']}
-            for k in ('sex', 'age', 'origin', 'from', 'to'):
+            for k in ('sex', 'age', 'origin', 'from', 'to', 'voice'):
                 if t.get(k):
                     tale[k] = t[k]
             if t.get('meet'):
@@ -888,8 +1023,10 @@ def build(scene: str) -> dict:
             if not 1 <= len(t['more']) <= 2 or any(not m['q'] or not m['a'] for m in t['more']):
                 problems.append(f'{at}: {t["id"]} needs one or two follow-ups, each a ?? question and its answer')
             prepare(t, ' '.join([*t['a'], *(' '.join(m['a']) for m in t['more'])]), at, role_sex, problems)
+            if t.get('voice', 'later') != 'later':
+                problems.append(f'{at}: {t["id"]}: voice: may only say later')
             ask = {'id': t['id'], 'q': t.get('q', ''), 'a': t['a'], 'more': t['more']}
-            for k in ('sex', 'age', 'origin', 'meet'):
+            for k in ('sex', 'age', 'origin', 'meet', 'voice'):
                 if t.get(k):
                     ask[k] = t[k]
             if t.get('for'):
@@ -932,6 +1069,7 @@ def build(scene: str) -> dict:
     for pid in [*personal, *personal_asks]:
         if pid not in rows:
             problems.append(f'personal tales or questions for {pid}, who is no one in the {scene} directory')
+    life_segs, life_of = life(scene, facts, problems)
     if problems:
         raise SystemExit('build_tales: ' + '\n  '.join(problems))
     roles, ask_roles = {}, {}
@@ -951,6 +1089,11 @@ def build(scene: str) -> dict:
         'tales': tales,
         'personal': dict(sorted(personal.items())),
         'tellers': tell,
+        'stand_ins': stand_ins(tell),
+        'crowd_roles': CROWD_ROLES.get(scene, []),
+        'life_slots': list(LIFE_SLOTS),
+        'life': life_segs,
+        'life_of': life_of,
         'fallback': FALLBACK[scene],
         'ask_roles': dict(sorted(ask_roles.items())),
         'asks': asks,
@@ -982,6 +1125,7 @@ def main(argv):
         print(f'{scene}: {len(doc["tales"])} library tales, {n_personal} personal for {len(doc["personal"])} people, '
               f'{len(doc["tellers"])} tellers; {len(doc["asks"])} questions, '
               f'{sum(len(v) for v in doc["personal_asks"].values())} personal for {len(doc["personal_asks"])} people; '
+              f'{len(doc["life"])} life segments, {len(doc["life_of"])} with a story of their own; '
               f'{len(text) / 1024:.0f} KiB')
     return bad
 

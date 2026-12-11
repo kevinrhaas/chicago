@@ -66,6 +66,9 @@ export function polygonDistance(e, n, poly) {
   return best;
 }
 
+/** T-4117: how far a named street may lie for an unnamed one to be said as near it. */
+const UNNAMED_NEAR_M = 400;
+
 const SUFFIX = / (Street|Avenue|Place|Court|Road)$/;
 /** "State Street" + "Madison Street" → "State and Madison streets"; mixed kinds stay whole. */
 export function intersectionWords(a, b) {
@@ -84,6 +87,10 @@ export function createWhere({ streets = null, grid = null, lines = [], junctions
     .filter((w) => w.name);
   // `{ name, e0, n0, e1, n1 }`, keyed by name so a street the grid also draws is one street.
   const named = (lines ?? []).filter((l) => l?.name && [l.e0, l.n0, l.e1, l.n1].every(Number.isFinite));
+  // T-4117 (Kevin, 2026-12-09, by the old University: "it said there was no street then"): a
+  // street the city draws without a name (1871's `reconstructed_grid` and the map's unlettered
+  // lines) is still a street, so standing on one says so instead of "no street here".
+  const unnamed = (lines ?? []).filter((l) => l && !l.name && [l.e0, l.n0, l.e1, l.n1].every(Number.isFinite));
   const gridNames = new Set(ways.map((w) => w.name));
   // Lots on the avenues' east and west faces, with the numbers the sheet prints on them.
   const lots = (grid?.parcels ?? [])
@@ -255,16 +262,39 @@ export function createWhere({ streets = null, grid = null, lines = [], junctions
     return { mode: 'on', place: names[0] };
   }
 
+  /** T-4117: on an unnamed drawn street, `{ mode: 'on', place, unnamed: true }`, said with the
+   *  crossing or the named street nearest it where one is in reach; else null. */
+  function onUnnamed(e, n) {
+    let d = Infinity;
+    for (const l of unnamed) d = Math.min(d, segmentDistance(e, n, l.e0, l.n0, l.e1, l.n1));
+    if (!(d <= lineHalfWidth + corner)) return null;
+    // Nearer a named street than this one: that street's own answer stands.
+    const line = nearestLine(e, n);
+    if (line && line.d <= d) return null;
+    let close = null;
+    for (const j of meets) {
+      const dj = Math.hypot(j[0] - e, j[1] - n);
+      if (dj <= nearJunction && (!close || dj < close.d)) close = { d: dj, a: j[2], b: j[3] };
+    }
+    const by = close ? intersectionWords(close.a, close.b)
+      : line && line.d <= UNNAMED_NEAR_M ? line.name : null;
+    return { mode: 'on', place: by ? `an unnamed street, near ${by}` : 'an unnamed street', unnamed: true };
+  }
+
   return {
     /** T-2741: the scene draws no streets at all (1812), so "none here" means "none yet". */
-    get empty() { return !ways.length && !named.length && !(streets?.records?.length); },
+    get empty() { return !ways.length && !named.length && !unnamed.length && !(streets?.records?.length); },
     /** T-3684: the city lists where its named streets meet. */
     get junctions() { return meets.length; },
     /** `{ mode: 'corner'|'on'|'near', place, address?, number?, street_2026? }` or null;
      *  `address` is the period house number and street, where the lot beside you carries
      *  one, and `street_2026` that street's name today (the grid's `name_2026`). */
     at(e, n, bearingDeg = 0) {
-      if (ways.length || named.length) return fromGrid(e, n);
+      if (ways.length || named.length) {
+        const said = fromGrid(e, n);
+        if (said && said.mode !== 'near') return said;
+        return (unnamed.length && onUnnamed(e, n)) || said;
+      }
       return fromStreets(e, n, bearingDeg);
     },
   };

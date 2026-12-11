@@ -1,0 +1,26 @@
+{
+  "id": "leslies_1866_11_10_crosbys_opera_house_interior",
+  "type": "illustration",
+  "citation": "'The Crosby Opera House, Chicago - The interior, on the occasion of the concert in honor of the presidential party, September 6th, 1866.' Wood engraving, Frank Leslie's Illustrated Newspaper, 10 November 1866, p. 116.",
+  "author": "Frank Leslie's Illustrated Newspaper",
+  "date": "1866-11-10",
+  "describes_date": "1866-09-06",
+  "repository": "Archives and Special Collections, Dickinson College; scan shown by House Divided: The Civil War Research Engine at Dickinson College (node 45796)",
+  "url": "https://hd.housedivided.dickinson.edu/node/45796",
+  "locator": "The whole cut on p. 116: the auditorium during the concert for President Johnson's party. The facing p. 117 carries the exterior ('The Crosby Opera House, Chicago - The Exterior', House Divided node 45798).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866 in the United States; public domain. The scan is Dickinson College's and is not committed; nothing traced or sampled.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058): the House Divided catalogue page for the scan, which gives the paper, date, page and original caption quoted here. The engraving was not measured.",
+  "note": "An artist's engraving of the house five years before the fire, so it is read for what furnished the auditorium (boxes, tiers, gas light, the stage) and checked against Andreas vol. 2's description, not measured.",
+  "what_it_supplies": [
+    "the opera house auditorium as an engraver drew it in September 1866: the stage, boxes and tiers, and the audience"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions (it is a drawing)",
+    "colours",
+    "the house as redecorated for its October 1871 reopening"
+  ]
+}

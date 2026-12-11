@@ -113,6 +113,12 @@
       { "id": "moustache", "label": "Moustache", "wears": ["moustache"] }
     ]
   },
+  "whiskered_faces": {
+    "_doc": "Library faces (assets/humans/web/photo_faces) whose photograph itself wears a moustache or a beard, read off their source pictures 2026-12-07: Auto never gives one of them (visitor-person.js autoPhotoFace), because the person's own Whiskers choice is grown over the face and a Clean-shaven choice could not be honoured on it. Still offered in Face, where the picture shows them as they are.",
+    "pilot_145": "beard", "pilot_150": "beard", "pilot_161": "moustache", "pilot_164": "moustache and stubble beard",
+    "pilot_182": "moustache", "pilot_231": "beard", "pilot_241": "short beard", "ref_european_02_02": "moustache",
+    "ref_black_asian_01_02": "moustache", "ref_black_asian_01_03": "moustache"
+  },
   "brows": { "male": ["brows_full"], "female": ["brows_fine", "lashes_upper"], "neutral": ["brows_fine"] },
   "outfits": {
     "1812": {

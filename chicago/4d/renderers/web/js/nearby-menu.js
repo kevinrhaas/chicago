@@ -18,7 +18,7 @@
  *   └ Around you      trees, streets, lamps … grouped by kind where there are several
  *     └ Trees         each tree: Examine
  *
- * A row is `{ id, title, detail?, icon?, rows?, read?, run?, live? }`:
+ * A row is `{ id, title, detail?, icon?, rows?, read?, run?, live?, aim? }`:
  *   rows()  opens a page of its own (a person, a building, a group)
  *   read()  opens a card to read (Examine). The menu stays where it is, marked as reading, and
  *           Back from the card comes back to the same row.
@@ -26,10 +26,11 @@
  *           with the same row chosen, so the next thing can be done at once; a run that answers
  *           'close' (getting into a carriage) puts the menu away.
  *   live()  what the row says now ({ title, busy }), re-read while the page is up.
+ *   aim()   where the thing is (a world point), so choosing it turns the view to face it.
  * Each page remembers the row that opened the next one, so Back lands where the visitor was.
  * Pure state here; main.js gives it the town (targets) and the screen (show, leave, readerClose).
  */
-export function createNearbyMenu({ targets, show, leave, origin, attend = () => null, readerClose = () => {} }) {
+export function createNearbyMenu({ targets, show, leave, origin, attend = () => null, readerClose = () => {}, face = () => {} }) {
   let pages = [], reading = false, started = null, release = null;
   const clear = () => { release?.(); release = null; pages = []; started = null; reading = false; };
   const present = () => { reading = false; show(); };
@@ -56,7 +57,14 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
     /** The page on screen, reading or not (the menu stays up beside the card). */
     get page() { return pages.at(-1) ?? null; },
     get depth() { return pages.length; },
-    open() { start(); push(top()); return true; },
+    /** Kevin 2026-12-07: open on a row's own page (a person picked by a click or a tap) — Back
+     *  goes up to the whole Nearby list. */
+    open(row = null) {
+      start(); push(top());
+      // Opened on a pick (R with someone picked): their page, the view left where it is.
+      if (row) api.choose(row, { turn: false });
+      return true;
+    },
     /** A role card (an unnamed figure's) is read as a page of the menu. */
     role(card) {
       if (!card) return;
@@ -64,10 +72,15 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
       push({ id: 'role', title: card.title, paragraphs: [card.description, card.basis, card.fallbackBasis, card.wardrobeBasis].filter(Boolean),
         note: [card.scene, 'Reconstructed role'].filter(Boolean).join(' · '), rows: () => [] });
     },
-    choose(row) {
+    choose(row, { turn = true } = {}) {
       const page = pages.at(-1);
       if (!page || !row) return;
       page.focus = row.id;
+      // Kevin 2026-12-09: "when you click on the thing can you pivot the view to be facing the
+      // thing you are clicking on?" A row says where it is (`aim`); an action on a page faces
+      // the page's own thing. Mouse, keys, controller and touch all choose here.
+      const aim = turn ? row.aim ?? page.aim ?? null : null;
+      if (aim) { try { face(aim, row); } catch { /* a turn never stops a choice */ } }
       if (row.rows) {
         if (pages.length === 1) { release?.(); release = attend(row) ?? null; }
         push({ ...row, id: row.id, rows: row.rows });

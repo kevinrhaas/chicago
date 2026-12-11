@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_water_works_022",
  "scene": "1871",
- "name": "William Walker's lodging at 418 Erie",
+ "name": "Peter J. Hand's lodging at Chicago av.",
  "head": "hh_1871_water_works_022_1",
  "division": "water_works",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_008_n_06",
+   "place_or_structure_id": "context1871_core_0051_004_n_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Walker at 418 Erie (p. 918); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Peter J. Hand at Chicago av. (p. 394); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 918",
-   "claim": "The head of the household as the alphabetical directory prints them: Walker William, laborer, r. 418 Erie. The rest of the household is reconstructed."
+   "locator": "p. 394",
+   "claim": "The head of the household as the alphabetical directory prints them: Hand Peter J., cigarmaker, r. Chicago av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_water_works_022_1",
-   "name": "William Walker",
+   "name": "Peter J. Hand",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "cigarmaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 918."
+    "note": "As Edwards' 1871 directory prints the calling, p. 394."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 918: printed 'Walker William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 394: printed 'Hand Peter J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 918)",
+     "value": "As Edwards' 1871 directory prints it (p. 394)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "418 Erie",
+     "value": "Chicago av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Cigarmaker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "The second Michigan Central freight house",
+     "value": "Works at 5 Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 918",
-     "claim": "Walker William, laborer, r. 418 Erie"
+     "locator": "p. 394",
+     "claim": "Hand Peter J., cigarmaker, r. Chicago av."
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Walker, laborer, living at 418 Erie (p. 918). He was born about 1842 in Ohio and came to Chicago about 1857. He works as a laborer, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at the second Michigan Central freight house. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Peter J. Hand, cigarmaker, living at Chicago av. (p. 394). He was born about 1842 in Ohio and came to Chicago about 1857. He works as a cigarmaker, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at works at 5 Lake. The family's church is Second Presbyterian."
     ]
    }
   }

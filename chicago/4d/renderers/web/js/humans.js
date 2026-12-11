@@ -120,10 +120,23 @@ export const ANIMATE_M = 70;
  * are staggered by their id, so a crowd's posing is spread over the frames, not bunched.
  */
 export const ANIMATE_STRIDE_M = Object.freeze([Object.freeze([30, 2]), Object.freeze([50, 3])]);
+/**
+ * T-4106 (the owner, 2026-12-07: "frame rate should be higher"). Both distances above, the
+ * stride's and CLOTH_HANDS_M, are pixel bounds: where a person is so many pixels tall, where a
+ * finger is under one. A weak computer on Fast pacing draws its frames at the governor's scale
+ * (0.55 of the Sharpness ratio moving, 0.67 still), so a person reaches those pixel sizes that
+ * much nearer: the bounds are multiplied by this, which main.js sets each frame from the
+ * governor (1 everywhere else, and for every capture, which the governor draws at 1). Measured
+ * on the owner's UHD 630 test PC in 1812 by the fort, fast walk, alternating in one page: the
+ * people's update 14.4 to about 8-10 ms a frame. Every figure is still drawn, placed and moved
+ * every frame; only its pose is taken less often, as past 30 m before.
+ */
+let pixelScale = 1;
+export function setHumanPixelScale(s) { pixelScale = Number.isFinite(s) && s > 0 && s < 1 ? s : 1; }
 /** Frames between poses at `distance` metres (1 = every frame). */
 export function animateEvery(distance) {
   let every = 1;
-  for (const [m, n] of ANIMATE_STRIDE_M) if (distance >= m) every = n;
+  for (const [m, n] of ANIMATE_STRIDE_M) if (distance >= m * pixelScale) every = n;
   return every;
 }
 export const DRAW_M = 140;
@@ -256,6 +269,15 @@ const PAIL_BAIL = 0.02;
 const PAIL_DOWN = 0.97;
 const TASK_V = new THREE.Vector3(), TASK_V2 = new THREE.Vector3(), TASK_V3 = new THREE.Vector3(), TASK_Q2 = new THREE.Quaternion(), TASK_M1 = new THREE.Matrix4();
 const HAUL_V = new THREE.Vector3(), SCALE_V = new THREE.Vector3();
+const HAUL_G = new THREE.Vector3(), HAUL_C = new THREE.Vector3(), HAUL_R = new THREE.Vector3(), HAUL_RIDE = new THREE.Vector3();
+/** T-3553: a hauled thing rides the chest's motion about its average over this long (s): the steps' bob and sway pass, a settled lean does not. */
+const HAUL_FOLLOW_S = 0.6;
+/** T-3553: and never more than this far from its hold (m), whatever the body does in a frame. */
+const HAUL_RIDE_MAX = 0.12;
+const clampAbs = (v, m) => Math.max(-m, Math.min(m, v));
+const HAUL_QR = new THREE.Quaternion(), HAUL_QC = new THREE.Quaternion(), HAUL_QD = new THREE.Quaternion(), HAUL_QD2 = new THREE.Quaternion(), HAUL_QT = new THREE.Quaternion();
+/** T-3553: how much of the chest's turn and lean about its average the hauled thing takes, and at most (rad). */
+const HAUL_TURN_K = 0.7, HAUL_TURN_MAX = 0.12;
 /** T-3553: where a long tool's head and upper hand start from as the work is taken up from the carry. */
 const LINE_FROM = Object.freeze({ l: { head: [-0.3, 0.16, 0.16], at: [-0.12, -0.36, 0.14] }, r: { head: [-0.2, 0.2, 0.3], at: [0.08, -0.4, 0.1] } });
 // T-3553: in a full skirt the head is taken up from out past her hem on the right, not from beside her foot under it.
@@ -631,6 +653,11 @@ function turnLimit(actor, dt) {
   return actor.root?.visible && actor.inRange ? Math.min(most, TURN_FRAME_MAX_DEG) : most;
 }
 
+/** The visitor's own whiskers (Kevin, 2026-12-07, the character creator's Moustache): grown as
+ * fine hairs in their hundreds, as the photographed beards are (human-hair.js `fine_facial`),
+ * not the town's few broad cards. Everyone else's style as it was. */
+const fineFacial = (style, record) => (style && record?.visitor ? { ...style, fine_facial: true } : style);
+
 export class HumanActor {
   constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, expressionPool = null }) {
     this.instance = instance;
@@ -821,7 +848,7 @@ export class HumanActor {
     dt = Math.max(0, dt);
     s.w = Math.min(1, Math.max(0, s.w + (on ? 1 : -1) * dt / TASK_EASE_S));
     if (on) s.t += dt;
-    if (T?.haul) this.stepHaul(dt, on);
+    if (T?.haul) { this.stepHaul(dt, on); s.followDt = (s.followDt ?? 0) + dt; }
     if (!this.task && s.w <= 0) {
       if (this.posture?.task) this.posture = null;
       if (s.posed) { this.actions?.hold?.(null); s.posed = false; }
@@ -928,10 +955,21 @@ export class HumanActor {
     const hip = (this.life?.dims?.hipY ?? 0.94) * k;
     const hp = s.haulPush;
     const hold = this.spotPoint(spec.hold[0] + (hp?.m > 0 ? hp.x * hp.m : 0), 0, spec.hold[2] * k + (hp?.m > 0 ? hp.z * hp.m : 0), new THREE.Vector3());
-    hold.y += hip + spec.hold[1] * k;
+    // Up from the ground the carrier stands on, not the ground under the thing: on a hull's deck
+    // (fleet-helm.js stands a hand at `standY`) the ground a stride ahead is her berth's water.
+    hold.y = this.spotPoint(0, 0, 0, HAUL_G).y + hip + spec.hold[1] * k;
     const yawHold = headingToYaw((this.heading ?? 0) % 360);
-    if (!h.phase) return h.load ? { pos: hold, yaw: yawHold, w: 1 } : null;
-    const ph = h.phase, u = ph.t / ph.len, depth = haulDepth(u);
+    const ph = h.phase, u = ph ? ph.t / ph.len : 0, depth = ph ? haulDepth(u) : 0;
+    // Kevin, 2026-12-07: "they jump up and down and the box stays perfectly level ... when people are
+    // walking and carrying the box, it does not move with them, it moves in a perfect line and the
+    // person moves around it". The hold was a point on a level line ahead of the feet, and the hands
+    // were put on it wherever the body went. Now it rides the chest: its rise and fall, its sway and
+    // its give fore and aft as the steps go (haulFollow), so the arms keep their shape and the thing
+    // goes with them. Let go of as the body goes down to a pile, where the pile has it.
+    const ride = this.haulFollow();
+    if (ride) hold.addScaledVector(ride, 1 - depth);
+    const tilt = s.followTurn ? HAUL_QT.identity().slerp(s.followTurn, 1 - depth).clone() : null;
+    if (!ph) return h.load ? { pos: hold, yaw: yawHold, w: 1, tilt } : null;
     const g = ph.pile.pile.group;
     g.updateWorldMatrix(true, false);
     const slot = new THREE.Vector3(...ph.pile.pile.slot(ph.slot)).applyMatrix4(g.matrixWorld);
@@ -941,7 +979,55 @@ export class HumanActor {
     const before = u < HAUL_CONTACT;
     // The hands: reaching down for it, or let go of it, as the body goes down and comes up.
     const w = ph.mode === 'take' ? (before ? Math.min(1, u / 0.3) : 1) : (before ? 1 : 1 - Math.min(1, (u - HAUL_CONTACT) / 0.35));
-    return { pos, yaw: yawHold + dy * depth, w, held: ph.mode === 'take' ? !before : before };
+    return { pos, yaw: yawHold + dy * depth, w, held: ph.mode === 'take' ? !before : before, tilt };
+  }
+
+  /**
+   * T-3553: how the chest has moved this frame from where it rides on average (world metres), or
+   * null before there is a body: the bob, sway and fore-and-aft give of the steps, and the stoop's
+   * own start, but not the body's settled place (which the hold already is). Kept in the figure's
+   * own frame (left, up, ahead), so a turn does not read as a sway. The average follows the chest
+   * over HAUL_FOLLOW_S, advanced once a frame by the time stepTask gave it.
+   */
+  haulFollow() {
+    const s = this.taskState, b = this.body?.scene;
+    if (!s || !b) return null;
+    const chest = (this.chestBone?.scene === b ? this.chestBone : (this.chestBone = { scene: b, bone: b.getObjectByName('spine_03') ?? b.getObjectByName('pelvis') })).bone;
+    if (!chest) return null;
+    chest.getWorldPosition(HAUL_C);
+    this.root.getWorldPosition(HAUL_R);
+    // The chest's turn and lean in the body's frame, and how far it is from its average: the
+    // thing in the hands turns and rolls with the shoulders (HAUL_TURN_K of it).
+    this.root.getWorldQuaternion(HAUL_QR);
+    chest.getWorldQuaternion(HAUL_QC);
+    HAUL_QC.premultiply(HAUL_QR.clone().invert());
+    HAUL_C.sub(HAUL_R);
+    const h = (this.heading ?? 0) * (Math.PI / 180), fe = Math.sin(h), fn = Math.cos(h);
+    // World x is east, world z is south: ahead (fe, -fn), left (-fn, -fe).
+    const ahead = HAUL_C.x * fe - HAUL_C.z * fn, left = -HAUL_C.x * fn - HAUL_C.z * fe, up = HAUL_C.y;
+    const f = s.follow;
+    if (!f || !Number.isFinite(f.up)) {
+      s.follow = { left, up, ahead, q: HAUL_QC.clone() }; s.followDt = 0;
+      s.followTurn = new THREE.Quaternion();
+      return HAUL_RIDE.set(0, 0, 0);
+    }
+    const dt = s.followDt ?? 0;
+    if (dt > 0) {
+      const a = 1 - Math.exp(-Math.min(dt, 0.5) / HAUL_FOLLOW_S);
+      f.left += (left - f.left) * a; f.up += (up - f.up) * a; f.ahead += (ahead - f.ahead) * a;
+      f.q.slerp(HAUL_QC, a);
+      s.followDt = 0;
+    }
+    // The turn from the average, in the body's frame, then carried into the world's: a part of it,
+    // and never more than HAUL_TURN_MAX (a stoop's bend is not a box tipped over).
+    const turn = HAUL_QD.copy(f.q).invert().multiply(HAUL_QC);
+    // (about the chest's own axes; read back in the root's frame by conjugating with the average)
+    turn.premultiply(f.q).multiply(HAUL_QD2.copy(f.q).invert());
+    const ang = 2 * Math.acos(Math.min(1, Math.abs(turn.w)));
+    const k = ang > 1e-5 ? Math.min(HAUL_TURN_K * ang, HAUL_TURN_MAX) / ang : 0;
+    s.followTurn.identity().slerp(turn, k).premultiply(HAUL_QR).multiply(HAUL_QD.copy(HAUL_QR).invert());
+    const dl = clampAbs(left - f.left, HAUL_RIDE_MAX), du = clampAbs(up - f.up, HAUL_RIDE_MAX), da = clampAbs(ahead - f.ahead, HAUL_RIDE_MAX);
+    return HAUL_RIDE.set(da * fe - dl * fn, du, -da * fn - dl * fe);
   }
 
   /**
@@ -1034,10 +1120,13 @@ export class HumanActor {
       // The palms on its two sides, whichever way round it lies, the thumbs up and the fingers ahead.
       const across = Math.abs(left.dot(bodyLeft)) > 0.7 ? left.multiplyScalar(Math.sign(left.dot(bodyLeft)) || 1) : bodyLeft;
       const half = spec.grip[0] * k, up = spec.grip[1] * k;
-      const side = (sgn) => hp.pos.clone().addScaledVector(across, sgn * half).add(new THREE.Vector3(0, up, 0));
+      // Turned and leant with the thing as it rides the shoulders (haulPlace `tilt`).
+      const tq = hp.tilt ?? null, rot = (v) => (tq ? v.applyQuaternion(tq) : v);
+      const side = (sgn) => hp.pos.clone().add(rot(across.clone().multiplyScalar(sgn * half).add(new THREE.Vector3(0, up, 0))));
+      const upA = rot(new THREE.Vector3(0, 1, 0)), palmR = rot(across.clone());
       out.world = {
-        r: { pos: side(-1), axis: new THREE.Vector3(0, 1, 0), palm: across.clone(), pole: bodyLeft.clone().multiplyScalar(-0.9).add(new THREE.Vector3(0, -0.5, 0)) },
-        l: { pos: side(1), axis: new THREE.Vector3(0, 1, 0), palm: across.clone().negate(), pole: bodyLeft.clone().multiplyScalar(0.9).add(new THREE.Vector3(0, -0.5, 0)) },
+        r: { pos: side(-1), axis: upA.clone(), palm: palmR.clone(), pole: bodyLeft.clone().multiplyScalar(-0.9).add(new THREE.Vector3(0, -0.5, 0)) },
+        l: { pos: side(1), axis: upA.clone(), palm: palmR.clone().negate(), pole: bodyLeft.clone().multiplyScalar(0.9).add(new THREE.Vector3(0, -0.5, 0)) },
       };
       out.worldW = hp.w;
     }
@@ -1345,6 +1434,11 @@ export class HumanActor {
           parent.updateWorldMatrix(true, false);
           parent.worldToLocal(s.item.position);
           s.item.rotation.set(0, hp.yaw, 0);
+          // Turned and leant with the shoulders (haulPlace `tilt`, world), under whatever turns the parent.
+          if (hp.tilt) {
+            const pq = parent.getWorldQuaternion(HAUL_QD2);
+            s.item.quaternion.premultiply(HAUL_QD.copy(pq).invert().multiply(hp.tilt).multiply(pq).normalize());
+          }
           s.item.scale.setScalar(this.scaleK ?? 1);
           // Held out before the skirt as far as it has to be (haulPlace).
           this.keepThingOut(s.item, T.tool.r, 'haulPush', SKIRT_MAX.haul, dt);
@@ -1466,6 +1560,15 @@ export class HumanActor {
     if (y < h) y = h;
     this.keepStep(e, n, y);
     return y;
+  }
+
+  /**
+   * The ground under him moved rigidly by `m` (Matrix4, world to world): a hull's deck under way
+   * (fleet-helm.js). Kept until the gait is next posed, which carries its planted feet with it.
+   */
+  carry(m) {
+    if (!m?.isMatrix4) return;
+    if (this.carried) this.carried.premultiply(m); else this.carried = m.clone();
   }
 
   /** stepGround's last foot, kept in one object per figure (place() runs every frame). */
@@ -1820,7 +1923,7 @@ export class HumanActor {
     // own scalp and face, by the person's cut (human-hair-styles.js). Not counted in its height.
     const year = Number(this.instance.scene) || null;
     // T-3639: a near level's first head of hair grows over a few frames (dressHairSteps).
-    const hair = yield* dressHairSteps(scene, { lod, person: this.personId ?? null, year, style, budgeted: !!this.hairBudget });
+    const hair = yield* dressHairSteps(scene, { lod, person: this.personId ?? null, year, style: fineFacial(style, record), budgeted: !!this.hairBudget });
     if (this.variation?.photoFace) scene.traverse(o => {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });
@@ -2263,7 +2366,7 @@ export class HumanActor {
       b.mixer.update(clipDt);
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
-      if (gait) gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped, turned: this.animTurned || 0 });
+      if (gait) { gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped, turned: this.animTurned || 0, carried: this.carried ?? null }); this.carried = null; }
       this.animTurned = 0;
       // Life rides the clip's own clock, so a held clip holds it too.
       if (this.life?.bound && !b.oneShot) this.life.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, posture: this.posture });
@@ -2275,7 +2378,7 @@ export class HumanActor {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
         this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands(),
-          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M ? this.skirt.depth : null, grasp: this.distance < CLOTH_HANDS_M });
+          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M * pixelScale ? this.skirt.depth : null, grasp: this.distance < CLOTH_HANDS_M * pixelScale });
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
       if (this.taskState?.kind) this.placeTaskThings(clipDt);

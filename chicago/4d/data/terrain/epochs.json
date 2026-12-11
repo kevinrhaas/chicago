@@ -1,5 +1,5 @@
 {
-  "_doc": "Terrain epochs are states of the ground, not years. Intervals must not overlap. A scene's target_date must fall inside its epoch's interval. Anything that changes on a human project schedule (piers, bridges, wharves) is a STRUCTURE with phases, not an epoch \u2014 see docs/EPOCHS.md.",
+  "_doc": "Terrain epochs describe dated states of the ground within geographic areas. Intervals in the same area are disjoint. A scene's target date falls inside its epoch's interval. Piers, bridges and wharves use structure phases. See docs/EPOCHS.md.",
   "epochs": [
     {
       "id": "e1830_natural",
@@ -134,6 +134,80 @@
         "heightfield": "e1871_postfire/heightfield.json"
       },
       "research_doc_terrain": "docs/RESEARCH/terrain_e1871_postfire.md"
+    },
+    {
+      "id": "e1893_downtown",
+      "area": "chicago_downtown_1893",
+      "from": "1893-07-01",
+      "to": "1893-07-01",
+      "representative_date": "1893-07-01",
+      "title": "Downtown Chicago from Congress to the Main Stem in July 1893",
+      "status": "planned",
+      "note": "Period street context across downtown from Dearborn to the Illinois Central lake edge. The July scene uses its own river, embankment, dock slips and reconstructed grades.",
+      "sources": [
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "tribune_1893_souvenir",
+        "census_1890_first_ward",
+        "cpl_chicago_elevation",
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_downtown_1893",
+        "rand_mcnally_1893_alley_elevated",
+        "ingham_county_democrat_alley_elevated_1893"
+      ],
+      "layers": {
+        "water_mask": "e1893_downtown/water_mask.geojson",
+        "terrain_spec": "e1893_downtown/terrain_spec.json",
+        "heightfield": "e1893_downtown/heightfield.json"
+      }
+    },
+    {
+      "id": "e1893_jackson_park",
+      "area": "jackson_park",
+      "from": "1893-07-01",
+      "to": "1893-07-01",
+      "representative_date": "1893-07-01",
+      "title": "Jackson Park and the Midway during the Columbian Exposition",
+      "status": "planned",
+      "note": "Terrain from Cottage Grove Avenue along the Midway to Jackson Park and the lake edge, with space for the surrounding street grid.",
+      "sources": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893",
+        "cpl_cpd_drawing_489_1893",
+        "gottlieb_exposition_foundations_1892",
+        "olmsted_exposition_landscape_report_1893",
+        "noaa_milwaukee_igld85_historical_levels",
+        "noaa_vdatum_jackson_park_1893_working_conversion"
+      ],
+      "layers": {
+        "water_mask": "e1893_jackson_park/water_mask.geojson",
+        "terrain_spec": "e1893_jackson_park/terrain_spec.json",
+        "heightfield": "e1893_jackson_park/heightfield.json"
+      }
+    },
+    {
+      "id": "e1933_burnham_park",
+      "area": "burnham_park",
+      "from": "1933-07-01",
+      "to": "1933-07-01",
+      "representative_date": "1933-07-01",
+      "title": "Burnham Park during the Century of Progress",
+      "status": "planned",
+      "note": "Terrain for the 1933 Burnham Park fair from Roosevelt Road through Oakwood Boulevard, including Northerly Island and its lagoon.",
+      "sources": [
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "noaa_calumet_lake_michigan_water_levels_1933",
+        "noaa_vdatum_burnham_park_1933_working_conversion",
+        "rand_mcnally_century_progress_road_map_1933",
+        "sanborn_1933_century_progress",
+        "us_lake_survey_chicago_harbor_july_1933",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "layers": {
+        "water_mask": "e1933_burnham_park/water_mask.geojson",
+        "terrain_spec": "e1933_burnham_park/terrain_spec.json",
+        "heightfield": "e1933_burnham_park/heightfield.json"
+      }
     }
   ]
 }

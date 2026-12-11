@@ -79,6 +79,9 @@ varying float vVesselY;
 #ifdef VESSEL_WEATHER
 varying float vVesselSeed;
 #endif
+#ifdef VESSEL_SEED_ATTR
+attribute float aVesselSeed;
+#endif
 `;
 const SHADER_VERT_MAIN = /* glsl */`
   vSurf = aSurf;
@@ -86,8 +89,13 @@ const SHADER_VERT_MAIN = /* glsl */`
   vVesselWN = normalize(mat3(modelMatrix) * objectNormal);
   vVesselY = position.y;
 #ifdef VESSEL_WEATHER
-  // One number per hull, from where her instance lies: how long since she was painted, her trim.
-  #ifdef USE_INSTANCING
+  // One number per hull: how long since she was painted, her trim. A fleet that moves its hulls
+  // hands each her own (aVesselSeed, from her berth): read from where she lies now, her paint
+  // and wear changed with every metre she made (Kevin, 2026-12-06, at a schooner's helm: "the
+  // surfaces on the boat were moving as the boat moved").
+  #if defined(VESSEL_SEED_ATTR)
+  vVesselSeed = aVesselSeed;
+  #elif defined(USE_INSTANCING)
   vVesselSeed = fract(sin(dot(instanceMatrix[3].xz, vec2(0.1271, 0.3117))) * 43758.5453);
   #else
   vVesselSeed = fract(sin(dot(modelMatrix[3].xz, vec2(0.1271, 0.3117))) * 43758.5453);

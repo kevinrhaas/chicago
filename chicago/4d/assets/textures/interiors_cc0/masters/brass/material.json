@@ -1,0 +1,44 @@
+{
+  "id": "brass",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "brass: candlesticks, spittoons, clock faces and scale weights, polished where handled and tarnished elsewhere",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "brass",
+    "seed": 4115012,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "brass_basecolor.jpg",
+      "bytes": 23811,
+      "sha256": "29c6d4c54d654afa190435697d50b48c864aee0efff27661f2582db7efd23a06"
+    },
+    "normal_gl": {
+      "file": "brass_normal_gl.jpg",
+      "bytes": 757,
+      "sha256": "3fa6430542e4a2deeab09d7061ca6308222492520a397a72ab8bd2e6bfbc6659"
+    },
+    "roughness": {
+      "file": "brass_roughness.jpg",
+      "bytes": 10643,
+      "sha256": "b3d0741751ed6fe93d86ecbf075ca0a50f52c5e41405cb7dbf2958a7563cdbc4"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

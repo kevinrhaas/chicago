@@ -162,6 +162,56 @@ class SceneSelectionTests(unittest.TestCase):
                 patch.object(C, "compile_scene", return_value=0):
             self.assertEqual(0, C.main())
 
+    def test_fair_citations_follow_layers_and_own_households(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.ExitStack() as stack:
+            root = Path(directory)
+            data = root / "data"
+
+            def put(path, doc):
+                file = root / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(json.dumps(doc))
+
+            sources = {sid: {"citation": sid, "tier": 1}
+                       for sid in ("legacy-household", "fair-household", "plant", "animal")}
+            put("data/datum.json", {})
+            put("data/flora/index.json", {"sources": ["plant"]})
+            put("data/fauna/index.json", {"sources": ["animal"]})
+            put("data/residents/index.json", {"sources": ["legacy-household"]})
+            put("tools/forb_clamp_baseline.json", {"clamped": [{"community": "prairie"}]})
+
+            stack.enter_context(patch.object(C, "ROOT", root))
+            stack.enter_context(patch.object(C, "DATA", data))
+            for name in ("compile_residents", "compile_lodging"):
+                stack.enter_context(patch.object(C, name, return_value={}))
+            for name in ("compile_versions", "compile_exclusions", "compile_ground", "compile_people"):
+                stack.enter_context(patch.object(C, name, return_value=0))
+            stack.enter_context(patch.object(C, "compile_streets", return_value=(None, [])))
+            stack.enter_context(patch.object(C, "compile_intersections", return_value=[]))
+            stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+
+            def check(scene_id, layers, expected):
+                doc = {**scene([], explicit=True), "id": scene_id, "layers": layers}
+                put(f"data/scenes/{scene_id}.json", doc)
+                self.assertEqual(0, C.compile_scene(scene_id, sources, {}))
+                outdir = data / "sidecars" / scene_id
+                for layer, ids in zip(("residents", "flora", "fauna"), expected):
+                    joined = C.load(outdir / f"{layer}_sources.json")
+                    self.assertEqual(scene_id, joined["scene"])
+                    self.assertEqual(ids, set(joined["citations"]))
+                clamped = C.load(outdir / "flora_clamp.json")["clamped"]
+                self.assertEqual(bool(expected[1]), bool(clamped))
+
+            for scene_id in ("1893", "1893_downtown", "1933"):
+                check(scene_id, ["terrain", "water", "context"], [set(), set(), set()])
+            for scene_id in ("1812", "1835", "1871", "1880", "1904"):
+                check(scene_id, ["terrain"], [{"legacy-household"}, {"plant"}, {"animal"}])
+            put("data/residents_1933/households/fair.json", {"sources": ["fair-household"]})
+            check("1933", ["terrain", "flora", "fauna"],
+                  [{"fair-household"}, {"plant"}, {"animal"}])
+            check("1933", ["terrain", "residents"],
+                  [{"legacy-household", "fair-household"}, set(), set()])
+
 
 if __name__ == "__main__":
     unittest.main()

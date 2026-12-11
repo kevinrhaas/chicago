@@ -1,0 +1,475 @@
+{
+  "coordinate_source": "https://github.com/Chicago/osd-street-center-line/blob/818b3a0d0659cc14e595fa2cd865d39f3eb63d50/data/Transportation.geojson",
+  "source_license": "https://github.com/Chicago/osd-street-center-line#license",
+  "observations": [
+    {
+      "name": "E 56th St & S Stony Island Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.58663756999994,
+        41.79338382600008
+      ],
+      "union_px": [
+        3058,
+        303
+      ],
+      "raymond_px": [
+        1894,
+        258
+      ]
+    },
+    {
+      "name": "E 57th Dr/E 57th St & S Stony Island Ave",
+      "role": "holdout",
+      "longitude_latitude": [
+        -87.58671179099991,
+        41.791547011000034
+      ],
+      "union_px": [
+        3043,
+        648
+      ],
+      "raymond_px": [
+        1892,
+        454
+      ]
+    },
+    {
+      "name": "E 59th St & S Stony Island Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.58663462399994,
+        41.78790146700004
+      ],
+      "union_px": [
+        3040,
+        1321
+      ],
+      "raymond_px": [
+        1896,
+        833
+      ]
+    },
+    {
+      "name": "E 60th St & S Stony Island Ave",
+      "role": "holdout",
+      "longitude_latitude": [
+        -87.58659538199993,
+        41.78614251000005
+      ],
+      "union_px": [
+        3040,
+        1665
+      ],
+      "raymond_px": [
+        1899,
+        1016
+      ]
+    },
+    {
+      "name": "E 63Rd St & S Stony Island Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.5864580459999,
+        41.780619407000074
+      ],
+      "union_px": [
+        3051,
+        2692
+      ],
+      "raymond_px": [
+        1906,
+        1597
+      ]
+    },
+    {
+      "name": "E 64th St & S Stony Island Ave",
+      "role": "holdout",
+      "longitude_latitude": [
+        -87.58642004599994,
+        41.77876920300008
+      ],
+      "union_px": [
+        3057,
+        3031
+      ],
+      "raymond_px": [
+        1909,
+        1786
+      ]
+    },
+    {
+      "name": "E 65th St & S Stony Island Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.5863295119999,
+        41.77698027100007
+      ],
+      "union_px": null,
+      "raymond_px": [
+        1910,
+        1985
+      ]
+    },
+    {
+      "name": "E 67th St & S Stony Island Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.586296154,
+        41.77333929
+      ],
+      "union_px": [
+        3072,
+        4070
+      ],
+      "raymond_px": [
+        1916,
+        2377
+      ]
+    },
+    {
+      "name": "E 59th St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60607978299993,
+        41.78769555400004
+      ],
+      "union_px": [
+        344,
+        1323
+      ],
+      "raymond_px": [
+        363,
+        868
+      ]
+    },
+    {
+      "name": "E 60th St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60603749199993,
+        41.78587406500009
+      ],
+      "union_px": [
+        344,
+        1680
+      ],
+      "raymond_px": [
+        363,
+        1046
+      ]
+    },
+    {
+      "name": "E 67th St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60576875399994,
+        41.77314086100006
+      ],
+      "union_px": [
+        329,
+        4062
+      ],
+      "raymond_px": [
+        384,
+        2400
+      ]
+    },
+    {
+      "name": "E 59th St & S Ellis Ave",
+      "role": "holdout",
+      "longitude_latitude": [
+        -87.6012293199999,
+        41.78774837900005
+      ],
+      "union_px": [
+        1006,
+        1321
+      ],
+      "raymond_px": [
+        738,
+        864
+      ]
+    },
+    {
+      "name": "E 59th St & S Kimbark Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.59474871299994,
+        41.78782212800007
+      ],
+      "union_px": [
+        1894,
+        1321
+      ],
+      "raymond_px": [
+        1246,
+        852
+      ]
+    },
+    {
+      "name": "E 59th St & S Woodlawn Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.59637240399991,
+        41.78780462200007
+      ],
+      "union_px": [
+        1669,
+        1321
+      ],
+      "raymond_px": [
+        1131,
+        855
+      ]
+    },
+    {
+      "name": "E 67th St & S Ellis Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60090214399992,
+        41.773187961000076
+      ],
+      "union_px": [
+        1018,
+        4062
+      ],
+      "raymond_px": [
+        759,
+        2396
+      ]
+    },
+    {
+      "name": "E 67th St & S Woodlawn Ave",
+      "role": "holdout",
+      "longitude_latitude": [
+        -87.59604086899992,
+        41.773236257000065
+      ],
+      "union_px": [
+        1689,
+        4063
+      ],
+      "raymond_px": [
+        1158,
+        2393
+      ]
+    },
+    {
+      "name": "E 56th St & S Woodlawn Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.59650022999995,
+        41.793267419000074
+      ],
+      "union_px": null,
+      "raymond_px": [
+        1117,
+        278
+      ]
+    },
+    {
+      "name": "E 56th St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60618985699995,
+        41.79315479500008
+      ],
+      "union_px": null,
+      "raymond_px": [
+        357,
+        291
+      ]
+    },
+    {
+      "name": "E 57th Dr/E 57th St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60615309399992,
+        41.79132524900007
+      ],
+      "union_px": null,
+      "raymond_px": [
+        358,
+        483
+      ]
+    },
+    {
+      "name": "E 57th St & S Ellis Ave",
+      "role": "holdout",
+      "longitude_latitude": [
+        -87.60130076099995,
+        41.79139320000007
+      ],
+      "union_px": null,
+      "raymond_px": [
+        736,
+        474
+      ]
+    },
+    {
+      "name": "E 58th St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.6061179969999,
+        41.78951347200007
+      ],
+      "union_px": null,
+      "raymond_px": [
+        361,
+        675
+      ]
+    },
+    {
+      "name": "E 58th St & S Ellis Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60126391199992,
+        41.789634482000054
+      ],
+      "union_px": null,
+      "raymond_px": [
+        738,
+        670
+      ]
+    },
+    {
+      "name": "E 58th St & S Woodlawn Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.5964149969999,
+        41.78962349100004
+      ],
+      "union_px": null,
+      "raymond_px": [
+        1124,
+        661
+      ]
+    },
+    {
+      "name": "E 60th St & S Woodlawn Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.59633224599992,
+        41.78601361400007
+      ],
+      "union_px": [
+        1675,
+        1670
+      ],
+      "raymond_px": [
+        1134,
+        1035
+      ]
+    },
+    {
+      "name": "E 61St St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60600938699992,
+        41.78405761600004
+      ],
+      "union_px": null,
+      "raymond_px": [
+        367,
+        1259
+      ]
+    },
+    {
+      "name": "E 62Nd St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60596851499992,
+        41.782232709000084
+      ],
+      "union_px": null,
+      "raymond_px": [
+        371,
+        1444
+      ]
+    },
+    {
+      "name": "E 63Rd St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.6059299699999,
+        41.780410104000055
+      ],
+      "union_px": null,
+      "raymond_px": [
+        373,
+        1635
+      ]
+    },
+    {
+      "name": "E 63Rd St & S Woodlawn Ave",
+      "role": "holdout",
+      "longitude_latitude": [
+        -87.59620394399991,
+        41.780522268000084
+      ],
+      "union_px": null,
+      "raymond_px": [
+        1141,
+        1620
+      ]
+    },
+    {
+      "name": "E 65th St & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60584929899994,
+        41.77677759800008
+      ],
+      "union_px": null,
+      "raymond_px": [
+        380,
+        2017
+      ]
+    },
+    {
+      "name": "E 65th St & S Woodlawn Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.59611775399992,
+        41.77688149000005
+      ],
+      "union_px": null,
+      "raymond_px": [
+        1150,
+        2010
+      ]
+    },
+    {
+      "name": "E Marquette Rd & S Cottage Grove Ave",
+      "role": "fit",
+      "longitude_latitude": [
+        -87.60580897199992,
+        41.77496004200009
+      ],
+      "union_px": null,
+      "raymond_px": [
+        383,
+        2207
+      ]
+    },
+    {
+      "name": "Palace of Fine Arts central portico axis midpoint",
+      "role": "holdout",
+      "coordinate_source": "https://www.openstreetmap.org/way/24826230",
+      "coordinate_basis": "Midpoint of the modern north and south central-portico exterior face centers, measured in UTM. Building footprint gives a check independent of the street grid, with uncertainty for 1929-era reconstruction. \u00a9 OpenStreetMap contributors, ODbL.",
+      "longitude_latitude": [
+        -87.582930467941,
+        41.79054994057513
+      ],
+      "union_px": [
+        3567,
+        839
+      ],
+      "raymond_px": [
+        2190,
+        557
+      ]
+    }
+  ]
+}

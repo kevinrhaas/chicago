@@ -45,7 +45,7 @@ const state = { year: '', reading: null, device: null, verdict: null, failed: fa
 // ---- Years ---------------------------------------------------------------------------------
 // The page opens on Chicago 4D itself, with no year chosen (owner, 2026-11-27: the page should
 // not decide a year for the player). Calm by design (same day: "not jumpy and busy"):
-//   - with nothing chosen, the backdrop drifts slowly through the four years' stills;
+//   - with nothing chosen, the backdrop drifts slowly through the years' stills;
 //   - a mouse resting on a tile fades only the backdrop to that year; the words stay put;
 //   - choosing a year (click, tap, or keyboard focus) crossfades the hero's words, which sit in
 //     space reserved for the longest of them, so nothing below moves;
@@ -77,7 +77,7 @@ function writeHero(year) {
   const st = $('#hero-state');
   if (tile) {
     $('#hero-coord').textContent = `DESTINATION ${tile.dataset.index} · ${tile.dataset.date}`;
-    st.textContent = tile.dataset.state; st.classList.toggle('nominal', tile.dataset.state === 'READY');
+    st.textContent = tile.dataset.state; st.classList.toggle('nominal', tile.dataset.state === 'OPEN');
     $('#hero-year').replaceChildren(year);
     $('#hero-name').textContent = tile.querySelector('.tile-name').textContent;
     $('#hero-lede').textContent = tile.dataset.lede;
@@ -183,7 +183,7 @@ for (const tile of tiles) {
   face.addEventListener('focus', () => { if (face.matches(':focus-visible')) choose(year); });
   const here = tile.querySelector('.depart-here');
   here.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); if (year !== chosen) choose(year); launch(here.getAttribute('href'), year); });
-  tile.querySelector('.depart-cloud').addEventListener('click', () => { if (year !== chosen) choose(year); void cloudClick(tile); });
+  tile.querySelector('.depart-cloud')?.addEventListener('click', () => { if (year !== chosen) choose(year); void cloudClick(tile); });
   tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); } });
 }
 // T-3934: the public site's "Request teacher access" comes here as /4d/#teach: once the page knows
@@ -424,7 +424,7 @@ function failCheck(err) {
 void runCheck().catch(failCheck);
 
 // ---- Cloud play ----------------------------------------------------------------------------
-// Every year tile carries the cloud way in. With cloud play it starts a machine at that year;
+// The cloud buttons start a machine at their year for players with access;
 // without it, it puts the player on the waitlist (owner, 2026-11-27), signing them in first if
 // they are not. What it has to say is said on the tile, under its words (T-3849).
 const CLOUD_WORDS = {

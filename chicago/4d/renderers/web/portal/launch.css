@@ -150,6 +150,8 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-depart{opacity:1;visibility:visible;transform:none;transition:opacity .3s ease .05s,transform .35s var(--ease-machine),visibility 0s}
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-body{transform:translateY(calc(-1 * var(--depart-h, 104px)))}
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-marker{opacity:0}
+.year-tile[data-state="IN DEVELOPMENT"]{--depart-h:54px}
+.year-tile[data-state="IN DEVELOPMENT"] .tile-marker{opacity:1}
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-plate::before{opacity:1}
 :is(.year-tile.is-selected,.year-tile:has(:focus-visible)) .tile-plate img{transform:scale(1.04)}
 @media (hover:hover){.year-tile:hover{transform:translateY(-3px);border-color:var(--ink-dim)}.year-tile.is-selected:hover{border-color:var(--accent)}}

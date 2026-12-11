@@ -1,0 +1,44 @@
+{
+  "id": "straw",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "straw and broom corn: brooms and stable litter, stalks along their length",
+  "tile_m": [
+    0.4,
+    0.4
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "straw",
+    "seed": 4115018,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "straw_basecolor.jpg",
+      "bytes": 97708,
+      "sha256": "bdef5a02573d4e252eed89a9e9267a40790a5942044f48d6879e4f5b39eb7d04"
+    },
+    "normal_gl": {
+      "file": "straw_normal_gl.jpg",
+      "bytes": 20013,
+      "sha256": "7491523bbd05fc9299e7087bc7ead8ea5ce04c1422b7b0d3b7166c40c7d12d85"
+    },
+    "roughness": {
+      "file": "straw_roughness.jpg",
+      "bytes": 8463,
+      "sha256": "048ff01da488dae9db16b492066388f8d53b7ec1169b127b16973cbbb89e3fd3"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

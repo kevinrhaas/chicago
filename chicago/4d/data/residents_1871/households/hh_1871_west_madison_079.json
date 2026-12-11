@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_079",
  "scene": "1871",
- "name": "The Squire household at 74 S. Sangamon",
+ "name": "The Redmond household at W. Quincy",
  "head": "hh_1871_west_madison_079_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0625_000_n_08",
+   "place_or_structure_id": "context1871_core_0234_000_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Squire at 74 S. Sangamon (p. 847); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Redmond at W. Quincy (p. 743); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 847",
-   "claim": "The head of the household as the alphabetical directory prints them: Squire John, bookkeeper Hopson & Co, r. 74 S. Sangamon. The rest of the household is reconstructed."
+   "locator": "p. 743",
+   "claim": "The head of the household as the alphabetical directory prints them: Redmond John, laborer, r. W. Quincy. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_079_1",
-   "name": "John Squire",
+   "name": "John Redmond",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 847."
+    "note": "As Edwards' 1871 directory prints the calling, p. 743."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 847: printed 'Squire John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 743: printed 'Redmond John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 847)",
+     "value": "As Edwards' 1871 directory prints it (p. 743)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "74 S. Sangamon",
+     "value": "W. Quincy",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Hopson & Co, 74 State",
-     "grade": "inferred"
+     "value": "The yard of South Side Gas Works",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 847",
-     "claim": "Squire John, bookkeeper Hopson & Co, r. 74 S. Sangamon"
+     "locator": "p. 743",
+     "claim": "Redmond John, laborer, r. W. Quincy"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Squire, bookkeeper, living at 74 S. Sangamon (p. 847). He was born about 1821 in England and came to Chicago about 1866. He works as a bookkeeper, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at Hopson & Co, 74 State (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints John Redmond, laborer, living at W. Quincy (p. 743). He was born about 1821 in England and came to Chicago about 1866. He works as a laborer, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at the yard of South Side Gas Works. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_079_2",
-   "name": "Elizabeth Squire",
+   "name": "Elizabeth Redmond",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_west_madison_079_3",
-   "name": "Christina Squire",
+   "name": "Christina Redmond",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_west_madison_079_4",
-   "name": "John Squire",
+   "name": "John Redmond",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,6 +366,80 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1855 in England and came to Chicago about 1866. He lives at home and works as an errand boy. On a working day he goes down town to a jeweller's on Clark Street."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_west_madison_079_5",
+   "name": "David Redmond",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "13-13",
+    "low": 13,
+    "high": 13,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 13",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "England",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "British and Canadian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1858 in England and came to Chicago about 1866."
     ]
    }
   }

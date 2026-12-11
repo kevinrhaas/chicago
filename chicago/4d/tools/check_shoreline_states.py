@@ -99,9 +99,10 @@ def parse_iso(value: str) -> date:
     return date.fromisoformat(value)
 
 
-def epoch_for(epochs: list[dict], target: date) -> dict | None:
+def epoch_for(epochs: list[dict], target: date, area: str = "chicago") -> dict | None:
     matches = [e for e in epochs
-               if parse_iso(e["from"]) <= target <= parse_iso(e["to"])]
+               if e.get("area", "chicago") == area
+               and parse_iso(e["from"]) <= target <= parse_iso(e["to"])]
     return matches[0] if len(matches) == 1 else None
 
 

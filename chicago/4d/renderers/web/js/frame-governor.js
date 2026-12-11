@@ -24,8 +24,9 @@
  *           and `light` while moving (T-3857: +15 to +36% fps measured) it is
  *           re-rendered every second drawn frame: the sun
  *           does not move during a walk, only the eye does. A weak computer
- *           (T-3728) does the same at every tier, and draws every moving frame
- *           at `weakScale` from the first.
+ *           (T-3728) does the same at every tier, every fourth drawn frame
+ *           since T-4106 (`weakMovingShadowEvery`), and draws every moving
+ *           frame at `weakScale` from the first.
  *           T-3553 (Kevin, 2026-12-01, aboard Nolan's wagon in 1871: "the horse
  *           leader and the top of the tails and part of the horses are
  *           jittery"): that holds only while what is near the eye stands still.
@@ -58,7 +59,8 @@ export const GOVERNOR = Object.freeze({
    *  On a WEAK computer every moving frame is drawn at this multiple of the
    *  Sharpness ratio from its first frame, without waiting for a slow window to
    *  ask for it, and the sun's shadow map is re-rendered every second drawn
-   *  moving frame at any detail tier, as `light` does. Measured walking 1904 on
+   *  moving frame at any detail tier, as `light` does (every fourth since
+   *  T-4106, `weakMovingShadowEvery`). Measured walking 1904 on
    *  Balanced on that PC: 9.6 fps before, 11.4-12.3 fps after. Still frames are
    *  untouched: full Sharpness and a shadow every frame, so every capture is
    *  what it was. Second pass, swept on the same PC (Prairie walk, twice):
@@ -74,6 +76,15 @@ export const GOVERNOR = Object.freeze({
    *  Sharpness and a fresh shadow. Travel and stops on that PC: 9-10 / 10-11 fps
    *  before T-3728, about 17 / 16-18 after. */
   weakStillScale: 0.67,
+  /** T-4106 (the owner, 2026-12-07: "frame rate should be higher"). On a weak
+   *  computer a MOVING frame re-renders the sun's shadow map every this many
+   *  drawn frames, not every second: the sun stands still during a walk, and
+   *  the shadow pass is a quarter of the draw calls (218 of about 900 walking
+   *  1904's Prairie Avenue on Balanced). Measured there on the UHD 630 test PC,
+   *  fast walk north, 20 s: every 2nd 14.3-14.4 fps, every 3rd 15.0, every 4th
+   *  15.7-16.0, never 16.5-17.7. Carried frames keep a fresh shadow every
+   *  frame (T-3553) and still frames keep every second. */
+  weakMovingShadowEvery: 4,
   /** Drawn moving frames read per decision; one decision per window, so a
    *  change is always followed by a full window of frames drawn under it. */
   window: 10,
@@ -142,7 +153,8 @@ const quantile = (xs, p) => {
  * @param {boolean} [o.enabled=true]  false = Fixed
  * @param {string} [o.tier='full']    the scene-detail level in force
  * @param {boolean} [o.weak=false]    a weak computer (T-3728): moving frames at
- *                                    `weakScale` and a shadow every second one;
+ *                                    `weakScale` and a shadow every
+ *                                    `weakMovingShadowEvery`th one (T-4106);
  *                                    still frames at `weakStillScale`, their
  *                                    shadow every second one too
  * @param {(state) => void} [o.onChange]  called when scale, pace or mode changes
@@ -175,7 +187,7 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
 
   const snapshot = () => ({
     mode: on ? 'adaptive' : 'fixed', scale, pace, fps: pace === 2 ? 30 : 60,
-    moving, shadowEvery: on && !carried && (weakOn || (moving && level !== 'full')) ? 2 : 1, fast: on && weakOn,
+    moving, shadowEvery: !on || carried ? 1 : weakOn ? (moving ? G.weakMovingShadowEvery : 2) : moving && level !== 'full' ? 2 : 1, fast: on && weakOn,
     decisions, p80: lastP80, tier: level, scaleHeld: futile,
   });
   let told = '';
@@ -288,7 +300,7 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
       decide(p80, p50);
     }
     if (weakOn && scale > G.weakScale) scale = G.weakScale;
-    shadowFresh = (level === 'full' && !weakOn) || carried || drawn % 2 === 0;
+    shadowFresh = carried || (weakOn ? drawn % G.weakMovingShadowEvery === 0 : level === 'full' || drawn % 2 === 0);
     tell();
   }
 

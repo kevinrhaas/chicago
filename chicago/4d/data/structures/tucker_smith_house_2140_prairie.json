@@ -241,14 +241,14 @@
             "dormers": [
               {
                 "face": "street",
-                "along_m": 8.7,
+                "along_m": 4.1,
                 "sash": {
                   "variant": "k06.opening.sash_2over2_flat",
-                  "width_m": 0.9,
-                  "height_m": 1.6,
+                  "width_m": 0.85,
+                  "height_m": 1.8,
                   "sill_m": 0.15
                 },
-                "surround_m": 0.3,
+                "surround_m": 0.25,
                 "face_setback_m": 0.05,
                 "head": "gable",
                 "gable_pitch_deg": 60,
@@ -260,6 +260,79 @@
                   },
                   "crockets": {
                     "count": 3,
+                    "size_m": 0.15
+                  },
+                  "pinnacles": {
+                    "shaft_m": 0.2,
+                    "rise_m": 0.6,
+                    "cap_m": 0.1,
+                    "spire_m": 0.5
+                  },
+                  "finial": {
+                    "height_m": 0.8,
+                    "radius_m": 0.1
+                  }
+                }
+              },
+              {
+                "face": "street",
+                "along_m": 7.1,
+                "sash": {
+                  "variant": "k06.opening.sash_2over2_flat",
+                  "width_m": 1.2,
+                  "height_m": 1.65,
+                  "sill_m": 0.15
+                },
+                "surround_m": 0.4,
+                "face_setback_m": 0.05,
+                "head": "gable",
+                "gable_pitch_deg": 60,
+                "ornament": {
+                  "coping": {
+                    "width_m": 0.2,
+                    "proud_m": 0.06,
+                    "back_m": 0.25
+                  },
+                  "crockets": {
+                    "count": 4,
+                    "size_m": 0.15
+                  },
+                  "pinnacles": {
+                    "shaft_m": 0.2,
+                    "rise_m": 0.6,
+                    "cap_m": 0.1,
+                    "spire_m": 0.5
+                  },
+                  "finial": {
+                    "height_m": 0.8,
+                    "radius_m": 0.1
+                  }
+                },
+                "over_curb": {
+                  "back_m": 1.0
+                }
+              },
+              {
+                "face": "street",
+                "along_m": 9.75,
+                "sash": {
+                  "variant": "k06.opening.sash_2over2_flat",
+                  "width_m": 0.75,
+                  "height_m": 1.2,
+                  "sill_m": 0.15
+                },
+                "surround_m": 0.25,
+                "face_setback_m": 0.05,
+                "head": "gable",
+                "gable_pitch_deg": 60,
+                "ornament": {
+                  "coping": {
+                    "width_m": 0.2,
+                    "proud_m": 0.06,
+                    "back_m": 0.25
+                  },
+                  "crockets": {
+                    "count": 2,
                     "size_m": 0.15
                   },
                   "pinnacles": {
@@ -330,9 +403,10 @@
           "confidence": "inferred",
           "sources": [
             "chicagology_2140_photo_a",
-            "chicagology_2140_photo_b"
+            "chicagology_2140_photo_b",
+            "aic_quarter_century_1898_tucker_residence"
           ],
-          "note": "The mansard's lower faces rise about 3.8 m at about 75 degrees in both photographs (the second's curb at about y 345 px over the cornice at about y 610 px between the towers). Its dormers are read where both pictures put them: one over the Prairie front's light column north of the entrance (8.7 m), one over its north bay (17.2 m) and one over the 22nd Street flank's light column (7.2 m from the rear), each under a steep gable. T-3771: the gables as both photographs draw them (the second's street dormer x 1080-1200 px, y 230-520 px): pitched steeply, about 60 degrees, a stone coping up each rake with crockets along its back, a square pinnacle engaged at each edge of the face, and a cross-topped finial at the apex (built as K01's turned finial). Iron cresting round the deck in the second photograph. T-3801: the square tower's crown stands 1.0 m over the main curb (was 0.4 m), where the Van Osdel print puts its deck (y about 142 px, the build's within about 1 px) and the 1898 plate its cresting's foot (y about 300 px); print B reads it about 0.25 m higher still."
+          "note": "The mansard's lower faces rise about 3.8 m at about 75 degrees in both photographs (the second's curb at about y 345 px over the cornice at about y 610 px between the towers). Its dormers are read where both pictures put them: one over the Prairie front's light column north of the entrance (8.7 m), one over its north bay (17.2 m) and one over the 22nd Street flank's light column (7.2 m from the rear), each under a steep gable. T-3771: the gables as both photographs draw them (the second's street dormer x 1080-1200 px, y 230-520 px): pitched steeply, about 60 degrees, a stone coping up each rake with crockets along its back, a square pinnacle engaged at each edge of the face, and a cross-topped finial at the apex (built as K01's turned finial). Iron cresting round the deck in the second photograph. T-3801: the square tower's crown stands 1.0 m over the main curb (was 0.4 m), where the Van Osdel print puts its deck (y about 142 px, the build's within about 1 px) and the 1898 plate its cresting's foot (y about 300 px); print B reads it about 0.25 m higher still. T-3801 (the front's gables): the Prairie front's mansard carries THREE gabled dormers between the round tower and the square tower, where the build stood one at 8.7 m. Read on the 1898 plate (south to north: a narrow gable just past the round tower's pinnacle, its light tall, x about 753-794 px; a broad, steep gable, x about 816-885 px, its apex at about y 316 px; a smaller, lower gable, x about 903-940 px, apex at about y 355 px, against the square tower) and on print B (the narrow one mostly behind the round tower's cap and pinnacle; the broad one x about 1067-1192 px with a tall light; the smaller one beside it, its apex about 1 m under the broad one's). Placed along the front through each picture's own camera: the narrow one at 4.1 m, the broad one at 7.1 m, the smaller one at 9.75 m (its face ends 0.7 m short of the square tower's crown, as on the plate). The broad one is built as wide as K01's single light allows (1.2 m light in a 0.4 m surround, 2.0 m across) and its pediment carried 1.0 m back over the curb, its apex about 0.3 m over it; the plate prints its apex about 0.6 m under the build's and print B about 0.55 m over it, so the build stands between the two cameras. Its face reads about 0.3-0.5 m wider in both pictures, with a narrower round-headed light (open in the match records)."
         },
         "roof_covering": {
           "value": {
@@ -637,18 +711,113 @@
               },
               "eaves": {
                 "cornice": "k10.cornice.moulded_stone",
-                "frieze": {"height_m": 0.8, "band": {"at_m": 0.42, "height_m": 0.12, "proud_m": 0.09}}
+                "frieze": {
+                  "height_m": 0.8,
+                  "band": {
+                    "at_m": 0.42,
+                    "height_m": 0.12,
+                    "proud_m": 0.09
+                  }
+                }
               },
-              "corbel_table": {"spacing_m": 0.45, "width_m": 0.16, "drop_m": 0.27, "out_m": 0.2, "margin_m": 0.0},
+              "corbel_table": {
+                "spacing_m": 0.45,
+                "width_m": 0.16,
+                "drop_m": 0.27,
+                "out_m": 0.2,
+                "margin_m": 0.0
+              },
+              "drum_dress": {
+                "courses": [
+                  {
+                    "at_m": -0.75,
+                    "height_m": 0.14,
+                    "proud_m": 0.08
+                  }
+                ],
+                "colonnettes": {
+                  "at_deg": [
+                    -33,
+                    24,
+                    56,
+                    88
+                  ],
+                  "width_m": 0.16,
+                  "out_m": 0.18,
+                  "top_m": 0.52,
+                  "foot_m": -0.75,
+                  "capital_m": 0.15,
+                  "drop_m": 0.3
+                }
+              },
               "roof": {
                 "kind": "cone",
                 "pitch": 3.0,
                 "covering": "slate_pennsylvania",
                 "slated_as_house": true,
                 "profile": {
-                  "points": [[1.79, 0.0], [1.76, 0.55], [1.63, 1.2], [1.51, 1.8], [1.37, 2.4], [1.32, 3.0], [1.28, 3.6],
-                             [1.22, 4.0], [1.38, 4.0], [1.42, 4.1], [1.42, 4.45], [1.48, 4.6], [1.48, 4.77], [1.25, 4.77]],
-                  "cresting": {"height_m": 0.8, "thickness_m": 0.04}
+                  "points": [
+                    [
+                      1.79,
+                      0.0
+                    ],
+                    [
+                      1.76,
+                      0.55
+                    ],
+                    [
+                      1.63,
+                      1.2
+                    ],
+                    [
+                      1.51,
+                      1.8
+                    ],
+                    [
+                      1.37,
+                      2.4
+                    ],
+                    [
+                      1.32,
+                      3.0
+                    ],
+                    [
+                      1.28,
+                      3.6
+                    ],
+                    [
+                      1.22,
+                      4.0
+                    ],
+                    [
+                      1.38,
+                      4.0
+                    ],
+                    [
+                      1.42,
+                      4.1
+                    ],
+                    [
+                      1.42,
+                      4.45
+                    ],
+                    [
+                      1.48,
+                      4.6
+                    ],
+                    [
+                      1.48,
+                      4.77
+                    ],
+                    [
+                      1.25,
+                      4.77
+                    ]
+                  ],
+                  "cresting": {
+                    "height_m": 0.8,
+                    "thickness_m": 0.04
+                  }
                 }
               },
               "storeys": [
@@ -823,7 +992,7 @@
             "chicagology_2140_photo_a",
             "chicagology_2140_photo_b"
           ],
-          "note": "Three towers, as the sheet draws their plans and both photographs their forms. THE ROUND TOWER at the Prairie/22nd Street corner, set ACROSS the corner (T-3800, K08's round tower across its corner): its axis where both photographs put it on T-3799's joint fit, (13.0, 0.8), 0.38 m behind the Prairie front's plane and 0.8 m inside the 22nd Street wall, its 2.3 m drum (the sheet's radius) standing 1.5 m out of the flank and 1.9 m past the front; its walls stand on the ring outside the house, from its junction on the flank round to the front's plane. Rendered from both solved cameras it prints at x 613-925 px on the first print (its drum's edges there at x 625-920) and x 307-432 px on the Van Osdel print (303-433). The sheet's circle (centre column 741, row 1667) agrees with them along the flank (0.65 m behind the front) but stands it 1.3 m OUT of the 22nd Street wall, 2.1 m south of the photographs' axis, a gap along neither picture's line of sight; built there, the drum prints about 110 px and 28 px west of both prints' drums, so the photographs are followed and the sheet's offset is a disagreement recorded here. Its drum's cornice is the main cornice in both pictures (cap_at_eave), one tall light a storey toward the corner, and its slated cap is LATHED from the pictures (T-3801, K08's profile cap): read on print B through its camera (80.5 px/m at the axis) and on the 1898 plate (37.4 px/m), it rises from inside the drum's cornice at about 1.9 m radius, flared at its foot and nearly upright above, to a neck about 1.05 m in radius some 4.85 m over the eaves, a moulded ring about 1.35 m in radius and 0.65 m deep, and a flat deck at about 16.65 m ringed with open iron cresting 0.8 m tall (the plate's ring top at 16.5 m, print B's at 16.8 m, their cresting 0.8-0.85 m). The stereograph reads the ring about 1 m lower, a gap its coarser camera and the other two disagree about. Built on the drum's present cornice, which the pictures draw as a deeper bracketed entablature standing 0.6-1.0 m higher, so the cap's foot is that much lower than theirs and its body that much taller; recorded open in the match records. THE POLYGONAL TOWER on the 22nd Street flank near the rear (the sheet's canted projection, columns 680-698, about 3.2 m out): K08's octagon, its third stage over the main cornice lit in every face as both pictures show it under its gables, under a short slated cap and a crested deck (the second photograph). THE SQUARE TOWER on the Prairie front's north part (the sheet's projection rows 1574-1599, about 1.2 m proud and 4.65 m wide): a K08 projection with paired lights in both storeys, under its own mansard crown standing a little over the main curb with its own cresting (the second photograph). The 1904 state of all three caps is the flat-topped, crested one (the 1898 plate and the second photograph): see L-k01-2140-tucker-3770."
+          "note": "Three towers, as the sheet draws their plans and both photographs their forms. THE ROUND TOWER at the Prairie/22nd Street corner, set ACROSS the corner (T-3800, K08's round tower across its corner): its axis where both photographs put it on T-3799's joint fit, (13.0, 0.8), 0.38 m behind the Prairie front's plane and 0.8 m inside the 22nd Street wall, its 2.3 m drum (the sheet's radius) standing 1.5 m out of the flank and 1.9 m past the front; its walls stand on the ring outside the house, from its junction on the flank round to the front's plane. Rendered from both solved cameras it prints at x 613-925 px on the first print (its drum's edges there at x 625-920) and x 307-432 px on the Van Osdel print (303-433). The sheet's circle (centre column 741, row 1667) agrees with them along the flank (0.65 m behind the front) but stands it 1.3 m OUT of the 22nd Street wall, 2.1 m south of the photographs' axis, a gap along neither picture's line of sight; built there, the drum prints about 110 px and 28 px west of both prints' drums, so the photographs are followed and the sheet's offset is a disagreement recorded here. Its drum's cornice is the main cornice in both pictures (cap_at_eave), one tall light a storey toward the corner, and its slated cap is LATHED from the pictures (T-3801, K08's profile cap): read on print B through its camera (80.5 px/m at the axis) and on the 1898 plate (37.4 px/m), it rises from inside the drum's cornice at about 1.9 m radius, flared at its foot and nearly upright above, to a neck about 1.05 m in radius some 4.85 m over the eaves, a moulded ring about 1.35 m in radius and 0.65 m deep, and a flat deck at about 16.65 m ringed with open iron cresting 0.8 m tall (the plate's ring top at 16.5 m, print B's at 16.8 m, their cresting 0.8-0.85 m). The stereograph reads the ring about 1 m lower, a gap its coarser camera and the other two disagree about. Built on the drum's present cornice, which the pictures draw as a deeper bracketed entablature standing 0.6-1.0 m higher, so the cap's foot is that much lower than theirs and its body that much taller; recorded open in the match records. Under that entablature the drum's upper storey is dressed as print B, print A and the 1898 plate draw it (T-3801, K08's drum dress): four engaged stone colonnettes hung from the corbel row to a stone string course 0.75 m under the wall head, each under a capital and over a short pendant, the pair at 24 and 56 degrees flanking the chamber light and the others at -33 and 88 degrees where the three pictures put them (within about 0.1-0.25 m of each picture's shafts); the course the pictures draw at the wall head is the frieze's foot. THE POLYGONAL TOWER on the 22nd Street flank near the rear (the sheet's canted projection, columns 680-698, about 3.2 m out): K08's octagon, its third stage over the main cornice lit in every face as both pictures show it under its gables, under a short slated cap and a crested deck (the second photograph). THE SQUARE TOWER on the Prairie front's north part (the sheet's projection rows 1574-1599, about 1.2 m proud and 4.65 m wide): a K08 projection with paired lights in both storeys, under its own mansard crown standing a little over the main curb with its own cresting (the second photograph). The 1904 state of all three caps is the flat-topped, crested one (the 1898 plate and the second photograph): see L-k01-2140-tucker-3770."
         },
         "rear_wings": {
           "value": [

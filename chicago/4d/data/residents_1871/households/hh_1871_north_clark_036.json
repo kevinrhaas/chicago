@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_036",
  "scene": "1871",
- "name": "Henry T. Fry's lodging at 227 Ohio",
+ "name": "Joseph Gill's lodging at 249 N. Market",
  "head": "hh_1871_north_clark_036_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0155_044_n_07",
+   "place_or_structure_id": "context1871_core_0142_015_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry T. Fry at 227 Ohio (p. 339); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Gill at 249 N. Market (p. 356); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 339",
-   "claim": "The head of the household as the alphabetical directory prints them: Fry Henry T., bookkeeper J. T. Rawleigh & ?o, r. 227 Ohio. The rest of the household is reconstructed."
+   "locator": "p. 356",
+   "claim": "The head of the household as the alphabetical directory prints them: Gill Joseph, laborer, r. 249 N. Market. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_036_1",
-   "name": "Henry T. Fry",
+   "name": "Joseph Gill",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,17 +54,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 339."
+    "note": "As Edwards' 1871 directory prints the calling, p. 356."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -76,17 +76,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 339: printed 'Fry Henry T.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 356: printed 'Gill Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 339)",
+     "value": "As Edwards' 1871 directory prints it (p. 356)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "227 Ohio",
+     "value": "249 N. Market",
      "grade": "attested"
     },
     {
@@ -96,7 +96,7 @@
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "J. T. Rawleigh & ?o, 15 Franklin",
+     "value": "A brick building going up on the North Side near the Water Works",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 339",
-     "claim": "Fry Henry T., bookkeeper J. T. Rawleigh & ?o, r. 227 Ohio"
+     "locator": "p. 356",
+     "claim": "Gill Joseph, laborer, r. 249 N. Market"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry T. Fry, bookkeeper, living at 227 Ohio (p. 339). He was born about 1836 in New York. He works as a bookkeeper, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at J. T. Rawleigh & ?o, 15 Franklin (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Joseph Gill, laborer, living at 249 N. Market (p. 356). He was born about 1836 in New York. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a brick building going up on the North Side near the Water Works. The family's church is Second Presbyterian."
     ]
    }
   }

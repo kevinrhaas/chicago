@@ -14,7 +14,7 @@
   "id": "glessner-household-tour-grades-11-12",
   "scene": "1904",
   "title": "The Glessner Household",
-  "premise": "Spend a spring morning in 1904 circling 1800 Prairie Avenue with the people who inhabit and maintain it: the Glessners, their cook and maids, the stable helper, and the retired coachman returned for the occasion, each stationed at a separate entrance.",
+  "premise": "Spend a spring morning in 1904 circling 1800 Prairie Avenue with the people who inhabit and maintain it: the Glessners, their cook and maids, the stable helper, and their longtime coachman, each stationed at a separate entrance.",
   "default_mode": "walk",
   "allowed_modes": [
     "walk",
@@ -27,7 +27,7 @@
   },
   "opening": {
     "read_s": 28,
-    "text": "JAUNT: THE GLESSNER HOUSEHOLD. A spring morning, April 1904, at 1800 Prairie Avenue.\n\nSeven stops encircling the exterior of the residence, and at each one somebody who lives or works here awaits you at their particular entrance: John and Frances Glessner, their cook, the parlor maid and the house maid, the stable helper, and the veteran coachman, who concluded his service in 1902 and has returned this morning to exhibit his stable. Each describes their responsibilities within the household and directs you onward.\n\nThe individuals and the facts derive from the residence's own documentation: John Glessner's 1923 account of the house, the museum's research into Frances Glessner's journals, and the federal census of 1900. Their dialogue is composed for this walk.\n\nCommence the morning with Mr. Glessner, on his front walk."
+    "text": "JAUNT: THE GLESSNER HOUSEHOLD. A spring morning, April 1904, at 1800 Prairie Avenue.\n\nSeven stops encircling the exterior of the residence, and at each one somebody who lives or works here awaits you at their particular entrance: John and Frances Glessner, their cook, the parlor maid and the house maid, the stable helper, and Charles, their coachman of many years, who has come this morning to exhibit his stable. Each describes their responsibilities within the household and directs you onward.\n\nThe individuals and the facts derive from the residence's own documentation: John Glessner's 1923 account of the house, the museum's research into Frances Glessner's journals, and the federal census of 1900. Their dialogue is composed for this walk.\n\nCommence the morning with Mr. Glessner, on his front walk."
   },
   "stops": [
     {
@@ -187,7 +187,7 @@
           "local_n": -3209.32
         }
       ],
-      "text": "Hello, I'm Mary Reynolds, the house maid, a native of Illinois, and welcome to our side of the residence, where beneath the great arch stands our private entrance. We even possess a separate address, 35 Eighteenth Street, so our correspondence never intermingles with the family's. We women sleep above the kitchen wing, in four bedrooms along a single corridor with a small porch overlooking the street, while the men occupy quarters above the coach house, with no connecting passage between the two wings. This entrance also facilitates musical conspiracies: on the twenty-fifth wedding anniversary, Mr. Thomas smuggled his entire orchestra through here and up the service stairs, and nobody upstairs suspected anything until the performance commenced. Last New Year's Day a double quartet of horns ascended by the identical route. Charles, our coachman until 1902, awaits you at the stable doors.",
+      "text": "Hello, I'm Mary Reynolds, the house maid, a native of Illinois, and welcome to our side of the residence, where beneath the great arch stands our private entrance. We even possess a separate address, 35 Eighteenth Street, so our correspondence never intermingles with the family's. We women sleep above the kitchen wing, in four bedrooms along a single corridor with a small porch overlooking the street, while the men occupy quarters above the coach house, with no connecting passage between the two wings. This entrance also facilitates musical conspiracies: on the twenty-fifth wedding anniversary, Mr. Thomas smuggled his entire orchestra through here and up the service stairs, and nobody upstairs suspected anything until the performance commenced. Last New Year's Day a double quartet of horns ascended by the identical route. Charles, the Glessners' coachman of many years, awaits you at the stable doors.",
       "evidence": [
         "voices",
         "outing",
@@ -206,7 +206,7 @@
         }
       ],
       "next": "charles",
-      "read_s": 39
+      "read_s": 40
     },
     {
       "id": "charles",
@@ -221,7 +221,7 @@
           "local_n": -3211.63
         }
       ],
-      "text": "Good morning to you; I'm Charles Nelson, and I'll be forthright: I'm not the coachman here in 1904. I drove for Mr. Glessner from 1878, beginning at the former residence on Washington Street, until 1902, and I've returned this morning to exhibit my former stable. I emigrated from Sweden in 1871, and by 1900 Martha and I were raising five children in the rear building. There are six stalls, with comparable capacity for carriages, all constructed of white glazed brick so the interior can be washed like a dairy. The furnace room lies beneath, ensuring coal and ashes never approach the residence. When construction commenced in June 1886, young George drove his father's horse and buggy to the site and turned the ceremonial first soil with his sister. Who currently holds the reins, the surviving records don't specify. August waits at the courtyard gates.",
+      "text": "Good morning to you; I'm Charles Nelson. I drove for Mr. Glessner for many years, beginning in 1878 at the former residence on Washington Street, and I've come this morning to exhibit the stable. I emigrated from Sweden in 1871, and by 1900 Martha and I were raising five children in the rear building. There are six stalls, with comparable capacity for carriages, all constructed of white glazed brick so the interior can be washed like a dairy. The furnace room lies beneath, ensuring coal and ashes never approach the residence. When construction commenced in June 1886, young George drove his father's horse and buggy to the site and turned the ceremonial first soil with his sister. August waits at the courtyard gates.",
       "evidence": [
         "voices",
         "outing",

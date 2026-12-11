@@ -1,0 +1,20 @@
+{
+  "id": "bell_1876_us174465_telegraphy",
+  "type": "legal",
+  "citation": "Bell, Alexander Graham. Improvement in Telegraphy. U.S. Patent 174,465, filed 14 February 1876, issued 7 March 1876.",
+  "author": "Alexander Graham Bell",
+  "date": "1876-03-07",
+  "repository": "United States Patent and Trademark Office, via Google Patents",
+  "url": "https://patents.google.com/patent/US174465",
+  "locator": "The patent's front matter: number, title, inventor, filing and issue dates.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A United States patent; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-07 (T-4057) on Google Patents.",
+  "note": "Bell's telephone patent. No telephone stood in a Chicago room in 1871.",
+  "what_it_supplies": [
+    "the date the telephone was patented, which bounds a telephone in any room"
+  ]
+}

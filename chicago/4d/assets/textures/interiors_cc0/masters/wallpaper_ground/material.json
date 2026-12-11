@@ -1,0 +1,54 @@
+{
+  "id": "wallpaper_ground",
+  "library": "interiors_cc0",
+  "ticket": "T-4063",
+  "role": "the ground (base coat) of a printed wallpaper, the colour its pattern is printed on",
+  "tile_m": [
+    3.0,
+    3.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "beige_wall_001",
+    "url": "https://polyhaven.com/a/beige_wall_001",
+    "license": "CC0 1.0",
+    "name": "Beige Wall 001",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "dimensions_mm": [
+      3000,
+      3000
+    ],
+    "originals_sha256": {
+      "beige_wall_001_diff_1k.jpg": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+      "beige_wall_001_nor_gl_1k.jpg": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+      "beige_wall_001_rough_1k.jpg": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.0, gain 1.0, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "wallpaper_ground_basecolor.jpg",
+      "bytes": 21078,
+      "sha256": "b8a1a8f3a5170112fba6c5e05f4de00fd95a0ac87bf88c424f8b68cdac5b963f"
+    },
+    "normal_gl": {
+      "file": "wallpaper_ground_normal_gl.jpg",
+      "bytes": 160517,
+      "sha256": "fa35e96d5dbda196831ea20883313becea72e8097c56f96efe059ef5971372d7"
+    },
+    "roughness": {
+      "file": "wallpaper_ground_roughness.jpg",
+      "bytes": 34378,
+      "sha256": "d87f0d93ed3b4fbe76765e6b0271b6639c1a3e4fc7a370c24356183c9c44fcdf"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

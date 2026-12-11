@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_009",
  "scene": "1871",
- "name": "The Wright household at 106 Monroe",
+ "name": "The Gleason household at 84 Adams",
  "head": "hh_1871_state_madison_009_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0130_016_n_r03",
+   "place_or_structure_id": "context1871_core_0040_020_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Wright at 106 Monroe (p. 969); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Gleason at 84 Adams (p. 359); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 969",
-   "claim": "The head of the household as the alphabetical directory prints them: Wright William, traveling asrt, r. 106 Monroe. The rest of the household is reconstructed."
+   "locator": "p. 359",
+   "claim": "The head of the household as the alphabetical directory prints them: Gleason James, law student, Moore & Caulfield, r. 84 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_009_1",
-   "name": "William Wright",
+   "name": "James Gleason",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 969: printed 'Wright William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 359: printed 'Gleason James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 969)",
+     "value": "As Edwards' 1871 directory prints it (p. 359)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "106 Monroe",
+     "value": "84 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 969",
-     "claim": "Wright William, traveling asrt, r. 106 Monroe"
+     "locator": "p. 359",
+     "claim": "Gleason James, law student, Moore & Caulfield, r. 84 Adams"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Wright living at 106 Monroe (p. 969). He was born about 1815 in New York and came to Chicago about 1848. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James Gleason living at 84 Adams (p. 359). He was born about 1815 in New York and came to Chicago about 1848. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_009_2",
-   "name": "Clara Wright",
+   "name": "Clara Gleason",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1815 in New York and came to Chicago about 1848. She keeps house for her husband William and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Clark Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1815 in New York and came to Chicago about 1848. She keeps house for her husband James and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Clark Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_009_3",
-   "name": "John Wright",
+   "name": "John Gleason",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

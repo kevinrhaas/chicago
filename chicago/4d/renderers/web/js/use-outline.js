@@ -23,8 +23,11 @@
  * each of its own meshes and nothing else: the same geometry, skeleton and morph weights,
  * depth-tested equal (pulled a hair forward), so it shows only where the object itself is
  * seen, and a fragment lights where it lies within `width` pixels of
- *   - for bodies (people, horses, teams, hulls), the silhouette: n·v over its screen
- *     derivative is the pixels to where the surface turns away;
+ *   - for bodies (horses, teams, hulls), the silhouette: n·v over its screen derivative is the
+ *     pixels to where the surface turns away;
+ *   - for PEOPLE (Kevin 2026-12-07: "the outline of the body as i see it or the exterior not
+ *     every eye and lip"), an inverted hull: the larger parts' back faces pushed out by the
+ *     line's width, which the body hides but for the rim round its outer edge;
  *   - for `frame` things (door leaves, gate leaves, flat and with no silhouette of their own),
  *     the edge of the leaf's own box: the distance to the box's faces over their screen
  *     derivative, on the axes the face runs along, with a soft band FRAME_BAND_M in from it
@@ -55,11 +58,29 @@ export function lineWidthFor(height) {
   return Math.min(3, Math.max(1.25, h / 560));
 }
 
-/** `frame` for flat leaves (doors, gates), `silhouette` for bodies. A thing may say. */
+/** `frame` for flat leaves (doors, gates), `hull` for people, `silhouette` for other bodies. A thing may say. */
 export function outlineMode(thing) {
   if (!thing) return null;
-  if (thing.outlineMode === 'frame' || thing.outlineMode === 'silhouette') return thing.outlineMode;
+  if (['frame', 'silhouette', 'hull'].includes(thing.outlineMode)) return thing.outlineMode;
+  if (thing.kind === 'person') return 'hull';
   return thing.kind === 'door' || thing.kind === 'gate' || thing.kind === 'passage' ? 'frame' : 'silhouette';
+}
+/** Kevin 2026-12-07: a person's outline is their outer edge as seen, never every eye and lip:
+ *  in `hull` mode a part smaller than this share of the largest (eyes, teeth, brows, lips) is left out. */
+export const HULL_MIN_SHARE = 0.1;
+
+/**
+ * Whether a PICKED person is outlined, by Settings › Display › Nearby people (hud.js settings):
+ * where Show who you picked asks for it ('person', 'both'). Kevin 2026-12-07 let a name-card mark
+ * fall back to the outline while the name cards are off; Kevin 2026-12-09 (1871, both switched
+ * off, a picked man drawn with a lamp-white rim: "marked as not having an outline of what you can
+ * use but they show an outline") — that fallback asks Outline what you can use too, so with it
+ * off a person is outlined only where the pick mark itself says outline. Nobody unpicked, ever.
+ */
+export function personOutlined(settings = {}) {
+  const mark = settings.pickMark ?? 'card';
+  if (mark === 'person' || mark === 'both') return true;
+  return mark === 'card' && settings.nameCards === false && settings.useOutline !== false;
 }
 
 /** The Object3D roots a thing asks to be outlined, or [] (never a guess). */
@@ -97,7 +118,7 @@ function sizeOf(mesh) {
  * The meshes of `roots` an outline draws: shown, solid, ordinary or skinned (not instanced,
  * batched, points or lines), each with the root it belongs to; the `max` largest.
  */
-export function outlineMeshes(roots, { max = MAX_PARTS } = {}) {
+export function outlineMeshes(roots, { max = MAX_PARTS, minShare = 0 } = {}) {
   const out = [];
   for (const root of roots) {
     if (!shownInScene(root)) continue;
@@ -108,14 +129,22 @@ export function outlineMeshes(roots, { max = MAX_PARTS } = {}) {
     });
   }
   out.sort((a, b) => b.size - a.size);
-  return out.slice(0, max);
+  const least = (out[0]?.size ?? 0) * minShare;
+  return out.filter((x) => x.size >= least).slice(0, max);
 }
 
+/** Metres a person's shell is set back from the eye (their hollows never show it). */
+export const HULL_BACK_M = 0.06;
+
 const VERTEX = /* glsl */`
+#define HULL_BACK_M ${HULL_BACK_M.toFixed(3)}
 #include <common>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
 uniform mat4 toRoot;
+uniform float hull;
+uniform float width;
+uniform float viewH;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vRoot;
@@ -130,6 +159,24 @@ void main() {
   #include <morphtarget_vertex>
   #include <skinning_vertex>
   #include <project_vertex>
+  if ( hull > 0.5 ) {
+    // Kevin 2026-12-07: a person's outer edge alone. The body's back faces, pushed out along
+    // their normals by the line's width in pixels at their depth: the body itself hides all of
+    // this shell but the rim past its silhouette (an inverted hull; no stencil, no extra pass).
+    float px = 2.0 * max( -mvPosition.z, 0.01 ) / ( viewH * projectionMatrix[1][1] );
+    // Outward: a BackSide material has three flip its normal (FLIP_SIDED), which would
+    // push the shell inward, inside the body, where nothing of it shows.
+    vec3 outN = transformedNormal;
+    #ifdef FLIP_SIDED
+      outN = - outN;
+    #endif
+    mvPosition.xyz += normalize( outN ) * ( width + 1.0 ) * px;
+    // Set back a few centimetres: where the shell crosses the body's own hollows (eye sockets,
+    // the mouth, a fold) it then stays behind the near surface, and only the outer rim, with
+    // the street far behind it, is seen.
+    mvPosition.z -= HULL_BACK_M;
+    gl_Position = projectionMatrix * mvPosition;
+  }
   vN = transformedNormal;
   vV = -mvPosition.xyz;
   vRoot = ( toRoot * vec4( position, 1.0 ) ).xyz;
@@ -145,10 +192,16 @@ uniform float band;
 uniform vec3 across;
 uniform vec3 boxMin;
 uniform vec3 boxMax;
+uniform float hull;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vRoot;
 void main() {
+  if ( hull > 0.5 ) {
+    gl_FragColor = vec4( lineColour, 0.95 * strength );
+    #include <colorspace_fragment>
+    return;
+  }
   vec3 n = normalize( vN );
   vec3 v = normalize( vV );
   // Pixels to the silhouette: where n.v reaches 0, at the rate it is falling across the screen.
@@ -194,6 +247,8 @@ function makeMaterial() {
       boxMin: { value: new THREE.Vector3() },
       boxMax: { value: new THREE.Vector3() },
       toRoot: { value: new THREE.Matrix4() },
+      hull: { value: 0 },
+      viewH: { value: 1080 },
     },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -273,8 +328,11 @@ export function createUseOutline({ scene, current, enabled = () => true, height 
       if (src.morphTargetInfluences) proxy.morphTargetInfluences = src.morphTargetInfluences;
     };
     const ms = Array.isArray(src.material) ? src.material[0] : src.material;
-    material.side = ms?.side ?? THREE.FrontSide;
     const u = material.uniforms;
+    // A person's shell is their back faces (the front ones would cover them); no pull forward.
+    u.hull.value = mode === 'hull' ? 1 : 0;
+    material.side = mode === 'hull' ? THREE.BackSide : ms?.side ?? THREE.FrontSide;
+    material.polygonOffset = mode !== 'hull';
     // The part's box, in its root's frame, for the frame line (skinned bodies take the silhouette only).
     const framed = mode === 'frame' && !src.isSkinnedMesh;
     u.frame.value = framed ? 1 : 0;
@@ -333,14 +391,22 @@ export function createUseOutline({ scene, current, enabled = () => true, height 
     }
     if (since >= recheckS) {
       since = 0;
-      const list = outlineMeshes(outlineRoots(thing));
+      const list = outlineMeshes(outlineRoots(thing), { minShare: mode === 'hull' ? HULL_MIN_SHARE : 0 });
       if (!sameList(list)) build(list);
     }
     strength = Math.min(1, strength + (FADE_S > 0 ? dt / FADE_S : 1));
-    const width = lineWidthFor(height());
+    const h = height();
+    const width = lineWidthFor(h);
     let drawn = 0;
     for (const p of parts) {
-      p.proxy.visible = shownInScene(p.src);
+      p.material.uniforms.viewH.value = Math.max(1, Number(h) || 1080);
+      // The same mesh can change its geometry under the line: a face's expression wraps the
+      // head's geometry while the person is near and unwraps it after, emptying the wrapper's
+      // attributes. A proxy left on the old one is drawn with morph targets and no position,
+      // and three throws reading its count (the Mac reports of Dec 7-9). Follow the mesh, and
+      // draw nothing for a geometry with no position.
+      if (p.proxy.geometry !== p.src.geometry) p.proxy.geometry = p.src.geometry;
+      p.proxy.visible = shownInScene(p.src) && !!p.proxy.geometry?.attributes?.position;
       if (p.proxy.visible) drawn += 1;
       p.material.uniforms.strength.value = strength;
       p.material.uniforms.width.value = width;

@@ -1,0 +1,617 @@
+{
+  "id": "1893_downtown",
+  "kind": "fair_neighborhood",
+  "date": "1893-07-01",
+  "terrain_epoch": "e1893_downtown",
+  "source_ids": [
+    "rm_1892_chicago_ne",
+    "greeley_carlson_1891_92_volume_1"
+  ],
+  "liberty": "L-1893-downtown-street-bands",
+  "alignment_confidence": "inferred",
+  "note": "Period centerlines from Dearborn to Michigan and South Water to Congress. The widths and surface colours are reconstructed.",
+  "fields": [
+    "e0",
+    "n0",
+    "e1",
+    "n1",
+    "route_id",
+    "name"
+  ],
+  "batches": [
+    {
+      "id": "downtown_streets",
+      "width_m": 10.5,
+      "color": "#8e8574",
+      "lift_m": 0.05,
+      "width_note": "Reconstructed carriageway bands within the mapped streets.",
+      "width_confidence": "reconstructed",
+      "map_street": true,
+      "rows": [
+        [
+          701.81,
+          -117.0,
+          704.95,
+          -256.86,
+          "dearborn_street",
+          "Dearborn Street"
+        ],
+        [
+          704.95,
+          -256.86,
+          705.31,
+          -388.26,
+          "dearborn_street",
+          "Dearborn Street"
+        ],
+        [
+          705.31,
+          -388.26,
+          709.81,
+          -522.56,
+          "dearborn_street",
+          "Dearborn Street"
+        ],
+        [
+          709.81,
+          -522.56,
+          710.23,
+          -674.93,
+          "dearborn_street",
+          "Dearborn Street"
+        ],
+        [
+          710.23,
+          -674.93,
+          710.61,
+          -811.93,
+          "dearborn_street",
+          "Dearborn Street"
+        ],
+        [
+          710.61,
+          -811.93,
+          713.74,
+          -950.39,
+          "dearborn_street",
+          "Dearborn Street"
+        ],
+        [
+          713.74,
+          -950.39,
+          715.5,
+          -1090.22,
+          "dearborn_street",
+          "Dearborn Street"
+        ],
+        [
+          701.81,
+          -117.0,
+          820.17,
+          -118.31,
+          "lake_street",
+          "Lake Street"
+        ],
+        [
+          820.17,
+          -118.31,
+          970.19,
+          -123.13,
+          "lake_street",
+          "Lake Street"
+        ],
+        [
+          970.19,
+          -123.13,
+          1117.44,
+          -119.51,
+          "lake_street",
+          "Lake Street"
+        ],
+        [
+          704.95,
+          -256.86,
+          820.55,
+          -255.31,
+          "randolph_street",
+          "Randolph Street"
+        ],
+        [
+          820.55,
+          -255.31,
+          970.57,
+          -258.73,
+          "randolph_street",
+          "Randolph Street"
+        ],
+        [
+          970.57,
+          -258.73,
+          1117.81,
+          -255.11,
+          "randolph_street",
+          "Randolph Street"
+        ],
+        [
+          705.31,
+          -388.26,
+          823.65,
+          -382.58,
+          "washington_street",
+          "Washington Street"
+        ],
+        [
+          823.65,
+          -382.58,
+          973.67,
+          -384.61,
+          "washington_street",
+          "Washington Street"
+        ],
+        [
+          973.67,
+          -384.61,
+          1119.54,
+          -383.75,
+          "washington_street",
+          "Washington Street"
+        ],
+        [
+          709.81,
+          -522.56,
+          825.42,
+          -525.2,
+          "madison_street",
+          "Madison Street"
+        ],
+        [
+          825.42,
+          -525.2,
+          975.43,
+          -524.44,
+          "madison_street",
+          "Madison Street"
+        ],
+        [
+          975.43,
+          -524.44,
+          1121.32,
+          -527.77,
+          "madison_street",
+          "Madison Street"
+        ],
+        [
+          710.23,
+          -674.93,
+          825.81,
+          -667.79,
+          "monroe_street",
+          "Monroe Street"
+        ],
+        [
+          825.81,
+          -667.79,
+          977.21,
+          -671.25,
+          "monroe_street",
+          "Monroe Street"
+        ],
+        [
+          977.21,
+          -671.25,
+          1123.08,
+          -668.99,
+          "monroe_street",
+          "Monroe Street"
+        ],
+        [
+          710.61,
+          -811.93,
+          828.96,
+          -811.84,
+          "adams_street",
+          "Adams Street"
+        ],
+        [
+          828.96,
+          -811.84,
+          978.97,
+          -811.08,
+          "adams_street",
+          "Adams Street"
+        ],
+        [
+          978.97,
+          -811.08,
+          1124.86,
+          -815.81,
+          "adams_street",
+          "Adams Street"
+        ],
+        [
+          713.74,
+          -950.39,
+          833.5,
+          -960.12,
+          "jackson_street",
+          "Jackson Street"
+        ],
+        [
+          833.5,
+          -960.12,
+          979.35,
+          -948.07,
+          "jackson_street",
+          "Jackson Street"
+        ],
+        [
+          979.35,
+          -948.07,
+          1125.22,
+          -947.21,
+          "jackson_street",
+          "Jackson Street"
+        ],
+        [
+          715.5,
+          -1090.22,
+          833.84,
+          -1084.53,
+          "van_buren_street",
+          "Van Buren Street"
+        ],
+        [
+          833.84,
+          -1084.53,
+          981.1,
+          -1085.1,
+          "van_buren_street",
+          "Van Buren Street"
+        ],
+        [
+          981.1,
+          -1085.1,
+          1126.98,
+          -1085.64,
+          "van_buren_street",
+          "Van Buren Street"
+        ],
+        [
+          838.39,
+          -1234.21,
+          984.27,
+          -1237.54,
+          "congress_east_segment",
+          "Congress Street"
+        ],
+        [
+          984.27,
+          -1237.54,
+          1128.77,
+          -1233.85,
+          "congress_east_segment",
+          "Congress Street"
+        ],
+        [
+          705.56,
+          22.7,
+          828.04,
+          21.3,
+          "south_water_street",
+          "South Water Street"
+        ],
+        [
+          828.04,
+          21.3,
+          968.44,
+          13.9,
+          "south_water_street",
+          "South Water Street"
+        ],
+        [
+          968.44,
+          13.9,
+          1110.2,
+          10.66,
+          "south_water_street",
+          "South Water Street"
+        ],
+        [
+          701.81,
+          -117.0,
+          705.56,
+          22.7,
+          "dearborn_lake_south_water_join",
+          "Dearborn Street"
+        ]
+      ]
+    },
+    {
+      "id": "downtown_main_streets",
+      "width_m": 12.0,
+      "color": "#807c73",
+      "lift_m": 0.06,
+      "width_note": "Reconstructed bands for State Street and Wabash and Michigan avenues.",
+      "width_confidence": "reconstructed",
+      "map_street": true,
+      "rows": [
+        [
+          820.17,
+          -118.31,
+          820.55,
+          -255.31,
+          "state_street",
+          "State Street"
+        ],
+        [
+          820.55,
+          -255.31,
+          823.65,
+          -382.58,
+          "state_street",
+          "State Street"
+        ],
+        [
+          823.65,
+          -382.58,
+          825.42,
+          -525.2,
+          "state_street",
+          "State Street"
+        ],
+        [
+          825.42,
+          -525.2,
+          825.81,
+          -667.79,
+          "state_street",
+          "State Street"
+        ],
+        [
+          825.81,
+          -667.79,
+          828.96,
+          -811.84,
+          "state_street",
+          "State Street"
+        ],
+        [
+          828.96,
+          -811.84,
+          833.5,
+          -960.12,
+          "state_street",
+          "State Street"
+        ],
+        [
+          833.5,
+          -960.12,
+          833.84,
+          -1084.53,
+          "state_street",
+          "State Street"
+        ],
+        [
+          970.19,
+          -123.13,
+          970.57,
+          -258.73,
+          "wabash_street",
+          "Wabash Avenue"
+        ],
+        [
+          970.57,
+          -258.73,
+          973.67,
+          -384.61,
+          "wabash_street",
+          "Wabash Avenue"
+        ],
+        [
+          973.67,
+          -384.61,
+          975.43,
+          -524.44,
+          "wabash_street",
+          "Wabash Avenue"
+        ],
+        [
+          975.43,
+          -524.44,
+          977.21,
+          -671.25,
+          "wabash_street",
+          "Wabash Avenue"
+        ],
+        [
+          977.21,
+          -671.25,
+          978.97,
+          -811.08,
+          "wabash_street",
+          "Wabash Avenue"
+        ],
+        [
+          978.97,
+          -811.08,
+          979.35,
+          -948.07,
+          "wabash_street",
+          "Wabash Avenue"
+        ],
+        [
+          979.35,
+          -948.07,
+          981.1,
+          -1085.1,
+          "wabash_street",
+          "Wabash Avenue"
+        ],
+        [
+          1117.44,
+          -119.51,
+          1117.81,
+          -255.11,
+          "michigan_street",
+          "Michigan Avenue"
+        ],
+        [
+          1117.81,
+          -255.11,
+          1119.54,
+          -383.75,
+          "michigan_street",
+          "Michigan Avenue"
+        ],
+        [
+          1119.54,
+          -383.75,
+          1121.32,
+          -527.77,
+          "michigan_street",
+          "Michigan Avenue"
+        ],
+        [
+          1121.32,
+          -527.77,
+          1123.08,
+          -668.99,
+          "michigan_street",
+          "Michigan Avenue"
+        ],
+        [
+          1123.08,
+          -668.99,
+          1124.86,
+          -815.81,
+          "michigan_street",
+          "Michigan Avenue"
+        ],
+        [
+          1124.86,
+          -815.81,
+          1125.22,
+          -947.21,
+          "michigan_street",
+          "Michigan Avenue"
+        ],
+        [
+          1125.22,
+          -947.21,
+          1126.98,
+          -1085.64,
+          "michigan_street",
+          "Michigan Avenue"
+        ],
+        [
+          833.84,
+          -1084.53,
+          838.39,
+          -1234.21,
+          "state_van_buren_congress_join",
+          "State Street"
+        ],
+        [
+          981.1,
+          -1085.1,
+          984.27,
+          -1237.54,
+          "wabash_van_buren_congress_join",
+          "Wabash Avenue"
+        ],
+        [
+          1126.98,
+          -1085.64,
+          1128.77,
+          -1233.85,
+          "michigan_van_buren_congress_join",
+          "Michigan Avenue"
+        ],
+        [
+          820.17,
+          -118.31,
+          828.04,
+          21.3,
+          "state_lake_south_water_join",
+          "State Street"
+        ],
+        [
+          970.19,
+          -123.13,
+          968.44,
+          13.9,
+          "wabash_lake_south_water_join",
+          "Wabash Avenue"
+        ],
+        [
+          1117.44,
+          -119.51,
+          1110.2,
+          10.66,
+          "michigan_lake_south_water_join",
+          "Michigan Avenue"
+        ]
+      ]
+    }
+  ],
+  "buildings": [],
+  "background_massing": {
+    "id": "auditorium_massing_1893",
+    "label": "Auditorium Building massing",
+    "note": "A simplified exterior at Michigan and Congress. The atlas supplies the stepped plan. The 1893 Chicago guide supplies the frontages, the 145-foot main block and the 270-foot tower. The tower position and exterior shape are approximate.",
+    "confidence": "reconstructed",
+    "liberty": "L-1893-downtown-auditorium-massing",
+    "source_ids": [
+      "greeley_carlson_1891_92_volume_1",
+      "rand_mcnally_1893_guide_chicago"
+    ],
+    "color": "#a39d8c",
+    "masses": [
+      {
+        "e": 1054.331,
+        "n": -1201.452,
+        "w": 49.073,
+        "d": 110.338,
+        "bearing_deg": 269.100547,
+        "height_m": 44.196
+      },
+      {
+        "e": 1082.337,
+        "n": -1172.535,
+        "w": 7.975,
+        "d": 53.423,
+        "bearing_deg": 269.100547,
+        "height_m": 44.196
+      },
+      {
+        "e": 1069.618,
+        "n": -1216.71,
+        "w": 17.219,
+        "d": 20.061,
+        "bearing_deg": 269.100547,
+        "height_m": 82.296
+      }
+    ]
+  },
+  "area": {
+    "bounds_local_en_m": [
+      696.56,
+      -1242.79,
+      1134.77,
+      27.95
+    ],
+    "terrain_bounds_local_en_m": [
+      650.0,
+      -1300.0,
+      2206.0,
+      344.0
+    ]
+  },
+  "counts": {
+    "routes": 21,
+    "street_names": 14,
+    "segments": 64,
+    "strip_length_m": 8866.9,
+    "minimum_clearance_to_water_m": 24.69
+  }
+}

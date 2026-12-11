@@ -48,6 +48,7 @@
  * mute), quieter with distance, and the speaker's jaw follows it (human-mouth.js `say`) as a
  * jaunt host's does. A caption names who said what (`onCaption`), for anyone without sound.
  */
+import { standInOf } from './stand-ins.js';
 import { textKey, indexLocation, voiceLevel, VOICE } from './narration.js';
 import { wallsHeard } from './sound-walls.js';
 
@@ -102,10 +103,20 @@ export function linesFor(doc, who, kind, { hour = null, season = null, heard = n
  *  kind's second voice (tools/build_street_talk.mjs variantOf); their lines are played from that
  *  recording (`<voice>@<variant>`) where it is made, else from the kind's own. */
 export function personVoice(doc, personId) {
-  const row = doc?.people?.[personId];
+  // Kevin 2026-12-09: a figure of the crowd speaks in the voice of the teller standing in for it.
+  const row = doc?.people?.[personId] ?? standInOf(doc?.stand_ins, personId);
   if (!row) return null;
   const [voice, origin = null, variant = null] = String(row).split('/');
   return variant ? { voice, origin: origin || null, variant } : { voice, origin: origin || null };
+}
+/** Kevin 2026-12-07 (Greet on Charles Nelson said nothing): someone with a voice of their own
+ *  (`own`, the Glessner household) greets with their kind's greetings (`own_greet`), said in their
+ *  own voice (`own`: whose recordings, sayKey(sha, id)). Never for a conversation. */
+export function ownGreeter(doc, personId) {
+  const row = doc?.own_greet?.[personId];
+  if (!row) return null;
+  const [voice, origin = null] = String(row).split('/');
+  return { voice, origin: origin || null, own: String(personId) };
 }
 
 /** How loud a voice is at `d` metres: full beside them (near_m), then falling away, silent from hear_m. */
@@ -172,6 +183,8 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   // A person's own variant of the voice (their accent) where it is recorded, else the kind's voice.
   const clipOf = (line, variant = null) => (variant && clipAt(streetKey(shas.get(line?.id), `${line.voice}@${variant}`)))
     || clipAt(streetKey(shas.get(line?.id), line?.voice));
+  // Who says a line: their own voice's recording where they have one (ownGreeter), else the kind's.
+  const clipFor = (line, who) => (who?.own ? clipAt(sayKey(shas.get(line?.id), who.own)) : clipOf(line, who?.variant));
   const voicedTalk = (c) => c.turns.every((t) => clipOf(byId.get(t.line)));
 
   function element() {
@@ -264,16 +277,16 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     endTalk();
   }
 
-  function candidate(actor) {
-    const id = actor?.personId ?? actor?.id;
+  function candidate(actor, { personId = null, greet = false } = {}) {
+    const id = personId ?? actor?.personId ?? actor?.id;
     if (!actor || actor.disposed || actor.indoors || actor.jauntHost || host(id) || actor.root?.visible === false) return null;
-    const who = personVoice(doc, id); if (!who) return null;
+    const who = personVoice(doc, id) ?? (greet ? ownGreeter(doc, id) : null); if (!who) return null;
     return { id, actor, who };
   }
 
   // Play one line from one person; `level` the loudness at their side.
   function play(c, line, kind, level) {
-    return playClip(c, clipOf(line, c.who?.variant), line, kind, level);
+    return playClip(c, clipFor(line, c.who), line, kind, level);
   }
   function playClip(c, clip, line, kind, level) {
     const out = speech(); if (!out?.audible || !route()) return false;
@@ -282,7 +295,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     if (speaking) { try { a.pause(); } catch {} hush(); speaking = null; }
     a.src = new URL(clip.file, new URL('../', indexUrl)).href;
     const d = place(c.actor, level);
-    speaking = { ...c, line, level }; said++; last = { person: c.id, line: line.id, kind };
+    speaking = { ...c, line, level, kind }; said++; last = { person: c.id, line: line.id, kind };
     c.actor.actions?.setTalk?.(true);
     // The caption shows what is heard, and only near enough to make out the words; a telling's
     // words are on its card already.
@@ -295,7 +308,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   }
 
   function say(c, kind) {
-    const lines = linesFor(doc, c.who, kind, { hour: hour(), season: season(), heard }).filter(clipOf);
+    const lines = linesFor(doc, c.who, kind, { hour: hour(), season: season(), heard }).filter((l) => clipFor(l, c.who));
     if (!lines.length) return false;
     stop();
     const line = lines[Math.floor(random() * lines.length) % lines.length];
@@ -364,11 +377,15 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
         talk: talk ? { chat: talk.chat, id: talk.talk.id, turn: talk.turn, of: talk.talk.turns.length } : null,
         telling: telling ? { person: telling.c.id, paragraph: telling.i, of: telling.clips.length } : null };
     },
-    /** Someone the visitor greeted answers. Loads the lines the first time (a tap). */
-    greet(personId) {
+    /** Someone the visitor greeted answers. Loads the lines the first time (a tap). `actor`: the
+     *  figure greeted, where the caller has it (a coachman drawn by his team is not the actor his
+     *  day registered); else theirs by id. A greeting is answered with a card open (Kevin
+     *  2026-12-07: Greet pressed beside the question card said nothing): busy('greet'). */
+    greet(personId, actor = null) {
       const go = () => {
-        const actor = humans?.get?.(personId); const c = candidate(actor);
-        if (!c || busy()) return false;
+        const fig = actor && !actor.disposed && actor.root?.visible !== false ? actor : humans?.get?.(personId);
+        const c = candidate(fig, { personId, greet: true });
+        if (!c || busy('greet')) return false;
         return say(c, 'greet');
       };
       if (doc) return go();
@@ -379,7 +396,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       clock += dt;
       if (speaking) {
         const a = speaking.actor;
-        if (!a || a.disposed || a.indoors || busy(telling ? 'tell' : undefined) || speech()?.audible === false) { stop(); return; }
+        if (!a || a.disposed || a.indoors || busy(telling ? 'tell' : speaking.kind === 'greet' ? 'greet' : undefined) || speech()?.audible === false) { stop(); return; }
         if (talk && talk.speakers.some((p) => walking(p.actor))) { stop(); return; }   // one has set off: the talk is over
         place(a, speaking.level);
         let level = null;
@@ -415,14 +432,16 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     /** T-3553: `personId` tells the visitor these words (a story's or an answer's paragraphs, as
      *  the card shows them), each from its recording in their voice. Only when every paragraph
      *  is recorded in one voice of theirs: a story half said aloud and half not is not told aloud. */
-    async speak(personId, texts, { lead = null } = {}) {
+    async speak(personId, texts, { lead = null, actor: drawn = null } = {}) {
       const words = (texts ?? []).map((t) => String(t ?? '').trim()).filter(Boolean);
       const echo = String(lead ?? '').trim();
       if (!words.length) return false;
       const asked = hushed;
       await load();
       if (!doc || !index || busy('tell')) return false;
-      const actor = humans?.get?.(personId);
+      // `drawn`: the figure told to, where the layer knows no one by this id (a figure of the
+      // crowd, stand-ins.js, Kevin 2026-12-09).
+      const actor = humans?.get?.(personId) ?? drawn;
       if (!actor || actor.disposed || actor.indoors) return false;
       const shas = await Promise.all(words.map((t) => textKey(t, subtle)));
       const echoSha = echo ? await textKey(echo, subtle) : null;

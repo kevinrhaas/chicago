@@ -1,0 +1,499 @@
+#!/usr/bin/env node
+/**
+ * T-4068: the door transition from street to room (interiors/lib/door.mjs, entry-job.mjs,
+ * entry-worker.mjs; renderers/web/js/interior-entry.js; world.js setIndoor).
+ *
+ * The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
+ * pattern); the visitor walks through while exposure and grade ease from street to room over
+ * about a second. No fade, no loading screen." Acceptance: "No frame over the frame-governor
+ * limit during the crossing on the phone profile." The owner, 2026-12-08: every building can be
+ * walked into, nothing lower than a person stands is walkable.
+ *
+ *   1. The stoop the walk climbs is the one the town draws: door.mjs stoopOf against
+ *      generators/city_context_emit.py entrance(), box for box, for every kit form.
+ *   2. Every kit's sampled buildings: the real walker comes from the street up the stoop (a
+ *      mansard's floor stands 1.2-1.3 m up) to every street door, is held 0.2 m off it while it is
+ *      shut, walks in once it is open, and goes back down to the street.
+ *   3. The crossing through the page's own module, frame by frame, at a phone's walking pace: the
+ *      building is prepared at 40 m or more from its door, nothing is prepared or built once the
+ *      visitor is near it, Interact swings the leaf 90 degrees in 1.6 s, the ease runs street to
+ *      room in a second, and the module's and the walker's work in every frame of the crossing,
+ *      at the phone stand-in's 4x CPU throttle (tools/measure_walk_frames.mjs), is far under the
+ *      frame governor's budget (frame-governor.js budget60).
+ *   4. The ease, turned round mid-way, never jumps; the worker prepares what the main thread does.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { register } from 'node:module';
+import { Worker as NodeWorker } from 'node:worker_threads';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
+  if (s === 'three') return { url: '${vendor}three.module.js', shortCircuit: true };
+  if (s.startsWith('three/addons/')) return { url: '${vendor}addons/' + s.slice(13), shortCircuit: true };
+  return next(s, c);
+}`)}`, import.meta.url);
+
+const THREE = await import('three');
+const { createWalker, WALK } = await import('../renderers/web/js/walker.js');
+const { bearingToYaw } = await import('../renderers/web/js/angles.js');
+const { createInteractions } = await import('../renderers/web/js/interact.js');
+const { GOVERNOR } = await import('../renderers/web/js/frame-governor.js');
+const { createInteriorEntry, interiorsWanted, ROOM_ORDER, MASK_ORDER } = await import('../renderers/web/js/interior-entry.js');
+const D = await import('../interiors/lib/door.mjs');
+const job = await import('../interiors/lib/entry-job.mjs');
+const batched = await import('../interiors/lib/batched.mjs');
+const { formOf, landing } = await import('../interiors/lib/exterior.mjs');
+const { cellOf } = await import('../interiors/lib/walk.mjs');
+
+const read = (rel) => JSON.parse(fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'));
+const kit = read('data/context/1871/kit.json');
+const library = read('interiors/library/rooms-1871.json');
+const context = read('data/context/1871.json');
+const buildings = context.buildings ?? context;
+const template = (id) => kit.templates.find((t) => t.id === id);
+const FORMS = kit.templates.flatMap((t) => [t, ...(t.variants ?? []).map((v) => ({ ...v }))]);
+
+/** The slice building (T-4066, T-4067) and a mansard town house, its floor 1.2 m up. */
+const SLICE = 'context1871_core_0108_006_n_r03';
+const MANSARD = 'context1871_core_0046_014_s_10';
+/** tools/measure_walk_frames.mjs: the phone stand-in runs the page's JavaScript under a 4x CPU throttle. */
+const THROTTLE = 4;
+const DT = 1 / 60;
+const PACE = 1.4;             // m/s, a walk to a door
+
+const intentOf = (forward, yawDelta) => ({ forward, strafe: 0, yawDelta, pitchDelta: 0, rise: 0, clearLook() {}, flying: false, sprint: false });
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+/** One frame's walk toward a world point at PACE; answers the distance left. */
+function stepToward(walker, te, tn, pace = PACE) {
+  const st = walker.state, de = te - st.e, dn = tn - st.n, d = Math.hypot(de, dn);
+  if (d < 0.02) { walker.update(DT, intentOf(0, 0)); return d; }
+  const yaw = bearingToYaw(Math.atan2(de, dn) * 180 / Math.PI);
+  walker.update(DT, intentOf(Math.min(1, d / (WALK.speed * DT), pace / WALK.speed), wrap(yaw - st.yaw)));
+  return d;
+}
+
+test('the stoop the walk climbs is the one the town draws (entrance() in city_context_emit.py)', (t) => {
+  const py = spawnSync('python3', ['-c', `
+import importlib.util, json
+spec = importlib.util.spec_from_file_location('cce', 'generators/city_context_emit.py')
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+class Slots(dict):
+    def __missing__(self, k):
+        v = (len(self) % 8, len(self) // 8); self[k] = v; return v
+boxes = []
+box = m.Mesh.box
+def spy(self, x0, x1, y0, y1, z0, z1, *a, **k):
+    boxes.append([x0, x1, y0, y1, z0, z1])
+    return box(self, x0, x1, y0, y1, z0, z1, *a, **k)
+m.Mesh.box = spy
+kit = json.load(open('data/context/1871/kit.json'))
+out = {}
+for t in [f for t0 in kit['templates'] for f in [t0] + t0.get('variants', [])]:
+    boxes.clear()
+    m.entrance(m.Mesh(Slots()), t, t['width_m'], t['depth_m'], t['eave_m'], t['material'])
+    out[m.form_key(t)] = [b for b in boxes if abs(b[2]) < 1e-9]   # the treads stand on the ground
+print(json.dumps(out))
+`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (py.status !== 0) { t.skip(`python could not load the generator: ${py.stderr.split('\n').slice(-2).join(' ')}`); return; }
+  const want = JSON.parse(py.stdout);
+  const key = (x) => [x[0], x[1], x[3], x[4], x[5]].map((v) => Math.round(v * 1e6) / 1e6).join(',');
+  let raised = 0;
+  for (const f of FORMS) {
+    const id = f.variant ? `${f.id}.${f.variant}` : f.id;
+    assert.ok(id in want, `${id}: the generator's form key`);
+    const ours = D.stoopOf(f, { width_m: f.width_m, depth_m: f.depth_m, eave_m: f.eave_m }).map((s) => {
+      const xs = s.pts.map((p) => p[0]), zs = s.pts.map((p) => p[1]);
+      return key([Math.min(...xs), Math.max(...xs), 0, s.y, Math.min(...zs), Math.max(...zs)]);
+    }).sort();
+    assert.deepEqual(ours, want[id].map(key).sort(), `${id}: the stoop's treads`);
+    if (landing(f) > 0) raised++;
+  }
+  assert.ok(raised >= 7, 'every house form has its stoop or porch');
+});
+
+/** A building's entry, the walker on the street before one of its doors, and a door switch. */
+function atDoor(b, doorIndex, back = 4) {
+  const res = D.prepareEntry({ building: b, template: template(b.kit), library });
+  assert.ok(res.ok, `${b.id}: ${res.errors?.join('; ')}`);
+  const frame = D.contextFrame(b);
+  const state = { open: false };
+  const walk = D.entryWalk(res, frame, { isOpen: () => state.open });
+  const d = res.bake.doors[doorIndex];
+  const camera = new THREE.PerspectiveCamera(70, 0.5, 0.1, 1000);
+  const terrain = { walkHeight: () => frame.y, surfaceHeight: () => frame.y, isWater: () => false };
+  const [se, sn] = D.toWorld(frame, d.out[0] + back * d.normal[0], d.out[1] + back * d.normal[1]);
+  const walker = createWalker({ camera, terrain, footprints: [], spawn: { local_e: se, local_n: sn } });
+  walker.setSubsurface(walk);
+  walker.teleport({ local_e: se, local_n: sn });
+  return { res, frame, walk, d, walker, state, street: [se, sn] };
+}
+/** Walk to a plan point for up to `s` seconds; answers where they stand in the plan. */
+function walkTo(x, frame, walker, px, pz, s = 12) {
+  const [te, tn] = D.toWorld(frame, px, pz);
+  for (let k = 0; k < s / DT; k++) if (stepToward(walker, te, tn) < 0.02) break;
+  const [ax, az] = D.toPlan(frame, walker.state.e, walker.state.n);
+  return { x: ax, z: az, y: walker.state.groundY - frame.y, off: Math.hypot(ax - px, az - pz) };
+}
+
+/** Whether a raised door's opening misses its side's stoop landing altogether. */
+function offStoop(stoop, plan, d) {
+  if (d.floor_m < 0.05) return false;
+  const side = d.normal[1] < 0 ? 'front' : 'back';
+  const land = stoop.find((t) => t.side === side && t.kind === 'landing');
+  if (!land) return true;
+  const xs = land.pts.map((p) => p[0]), e = plan.portals.find((p) => p.id === d.portal).edge;
+  const lo = Math.min(e[0][0], e[1][0]), hi = Math.max(e[0][0], e[1][0]);
+  return Math.min(hi, Math.max(...xs)) - Math.max(lo, Math.min(...xs)) < 2 * 0.2 + 0.1;
+}
+
+/**
+ * The way up a door's stoop, as a visitor takes it: a metre out from its lowest step, the foot
+ * of the steps, then the point of the landing nearest the door (a four-bay villa's front door
+ * stands off its stoop's middle, as the town draws them). None at a door at grade.
+ */
+function stoopRoute(stoop, d) {
+  const side = d.normal[1] < 0 ? 'front' : 'back';
+  const mine = stoop.filter((t) => t.side === side);
+  if (!mine.length || Math.abs(d.normal[0]) > 0.5) return [];
+  const box = (t) => { const xs = t.pts.map((p) => p[0]), zs = t.pts.map((p) => p[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]; };
+  const low = mine.reduce((a, t) => (t.y < a.y ? t : a)), land = box(mine.find((t) => t.kind === 'landing'));
+  const [x0, x1, z0, z1] = box(low), mx = (x0 + x1) / 2, outer = d.normal[1] < 0 ? z0 : z1;
+  const clampTo = (v, lo, hi) => Math.max(lo + 0.3, Math.min(hi - 0.3, v));
+  return [[mx, outer + d.normal[1] * 1.0], [mx, (z0 + z1) / 2],
+    [clampTo(d.out[0], land[0], land[1]), clampTo(d.out[1], land[2], land[3])]];
+}
+
+test('every kit: up the stoop to every street door, held at it shut, in through it open, back down', () => {
+  const faults = [], counts = { buildings: 0, doors: 0, raised: 0, offStoop: [] }, reached = new Set(), tried = [];
+  for (const t0 of kit.templates) {
+    if (!D.enterable(t0)) continue;
+    const sample = buildings.filter((b) => b.kit === t0.id).slice(0, 400).filter((_, i) => i % 97 === 3).slice(0, 2);
+    for (const b of sample) {
+      const res = D.prepareEntry({ building: b, template: t0, library });
+      if (!res.ok) { faults.push(`${b.id} (${b.kit}): ${res.errors.join('; ')}`); continue; }
+      counts.buildings++;
+      tried.push(b.id);
+      for (let k = 0; k < res.bake.doors.length; k++) {
+        const s = atDoor(b, k);
+        const { d, frame, walker } = s;
+        counts.doors++;
+        if (d.floor_m > 0.45) counts.raised++;
+        const name = `${b.id} (${b.kit}) door ${d.portal}`;
+        // a door the town draws off its stoop's landing, over thin air, cannot be climbed to
+        if (offStoop(res.stoop, res.plan, d)) { counts.offStoop.push(`${b.id} ${b.kit} ${d.portal}`); continue; }
+        reached.add(b.id);
+        // up the stoop as it is drawn (from in front of its lowest step, up its middle, across its
+        // landing toward the door), to the landing outside the door
+        for (const [px, pz] of stoopRoute(res.stoop, d)) walkTo(s, frame, walker, px, pz);
+        const at = walkTo(s, frame, walker, d.out[0], d.out[1]);
+        if (at.off > 0.08 || Math.abs(at.y - d.floor_m) > 1e-6) { faults.push(`${name}: stopped ${at.off.toFixed(2)} m short of its landing at ${at.y.toFixed(2)} m (the floor is ${d.floor_m.toFixed(2)} m)`); continue; }
+        // shut: held off the leaf as off a wall
+        const held = walkTo(s, frame, walker, d.in[0], d.in[1], 3);
+        const past = (held.x - (d.out[0] + d.in[0]) / 2) * -d.normal[0] + (held.z - (d.out[1] + d.in[1]) / 2) * -d.normal[1];
+        const edge = res.plan.portals.find((p) => p.id === d.portal).edge;
+        const gap = Math.abs((held.x - edge[0][0]) * d.normal[0] + (held.z - edge[0][1]) * d.normal[1]);
+        if (held.off < 0.3 || gap < 0.2 - 1e-6) faults.push(`${name}: the shut door let them ${gap.toFixed(2)} m from it (past ${past.toFixed(2)})`);
+        // open: in to the room
+        s.state.open = true;
+        const inside = walkTo(s, frame, walker, d.in[0], d.in[1]);
+        if (inside.off > 0.08) { faults.push(`${name}: open, stopped ${inside.off.toFixed(2)} m short of the room`); continue; }
+        if (!D.inRoom(res, frame, walker.state.e, walker.state.n, walker.state.groundY)) faults.push(`${name}: inside, not in a room`);
+        // and back to the street, down the stoop
+        const out = walkTo(s, frame, walker, d.out[0] + 4 * d.normal[0], d.out[1] + 4 * d.normal[1]);
+        if (out.off > 0.08 || Math.abs(out.y) > 1e-6) faults.push(`${name}: back out, stood ${out.off.toFixed(2)} m short at ${out.y.toFixed(2)} m`);
+      }
+    }
+  }
+  console.log(`street to room: ${counts.buildings} buildings, ${counts.doors} street doors, ${counts.raised} up a stoop;`
+    + ` ${counts.offStoop.length} drawn off their stoop: ${counts.offStoop.join(', ')}`);
+  assert.deepEqual(faults, []);
+  // every building has a way in from the street (the owner, 2026-12-08)
+  assert.deepEqual(tried.filter((id) => !reached.has(id)), [], 'a building with no street door that can be reached');
+  // A four-bay villa's front door is drawn in its third bay and its stoop under the middle of the
+  // front (generators/city_context_emit.py entrance()), so the door stands over no landing: the
+  // generator's, not the walk's (docs/INTERIORS.md). Only those, and the back door takes them in.
+  for (const x of counts.offStoop) assert.match(x, /^\S+ villa_hip p\d+$/, `${x}: a door off its stoop`);
+  assert.ok(counts.raised >= 10, 'raised floors climbed');
+});
+
+/** The context town as city-context.js hands it over: rows with their kit form and outline. */
+function contextOf(list) {
+  const rows = list.map((b) => {
+    const t0 = template(b.kit), form = formOf(t0, b), rad = -b.bearing_deg * Math.PI / 180;
+    const r = { id: b.id, row: b, t: form, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, base: b.base_m,
+      bearing: b.bearing_deg, cos: Math.cos(rad), sin: Math.sin(rad), radius: Math.hypot(b.width_m, b.depth_m) / 2 };
+    r.pts = [[-r.w / 2, -r.d / 2], [r.w / 2, -r.d / 2], [r.w / 2, r.d / 2], [-r.w / 2, r.d / 2]]
+      .map(([x, z]) => [r.e + r.cos * x + r.sin * z, r.n + r.sin * x - r.cos * z]);
+    return r;
+  });
+  return { footprintsNear: (e, n) => rows.filter((r) => Math.hypot(r.e - e, r.n - n) < 64 + r.radius) };
+}
+
+/** Drive one crossing through interior-entry.js: from 48 m out, to the door, open it, into the room. */
+async function crossing(b) {
+  const scene = new THREE.Scene();
+  const frame = D.contextFrame(b);
+  const camera = new THREE.PerspectiveCamera(70, 390 / 780, 0.1, 3000);
+  const terrain = { walkHeight: () => frame.y, surfaceHeight: () => frame.y, isWater: () => false };
+  const t0 = template(b.kit);
+  // where its front door will be: the plan's, for aiming the walk only (the module finds its own)
+  const probe = D.prepareEntry({ building: b, template: t0, library });
+  const d = probe.bake.doors.find((x) => probe.plan.portals.find((p) => p.id === x.portal).exterior?.side === 0) ?? probe.bake.doors[0];
+  const [se, sn] = D.toWorld(frame, d.out[0] + 48 * d.normal[0], d.out[1] + 48 * d.normal[1]);
+  const walker = createWalker({ camera, terrain, footprints: [], spawn: { local_e: se, local_n: sn } });
+  const interactions = createInteractions();
+  const indoor = [];
+  const world = { setIndoor: (m) => { indoor.push(m); return m; } };
+  const city = contextOf([b]);
+  walker.setContextFootprints((e, n) => city.footprintsNear(e, n));
+  const entry = createInteriorEntry({ THREE, scene, walker, contextCity: city, interactions, world, libs: { door: D, job, batched, kit, library } });
+  walker.teleport({ local_e: se, local_n: sn });
+  const at = (px, pz) => D.toWorld(frame, px, pz);
+  const doorAt = at(...d.out), inAt = at(d.in[0] - 1.2 * d.normal[0], d.in[1] - 1.2 * d.normal[1]);
+  const dist = () => Math.hypot(doorAt[0] - walker.state.e, doorAt[1] - walker.state.n);
+  const log = { preparedAt: null, frames: [], opened: null, enteredAt: null, full: null, heldShut: true };
+  let frameNo = 0, phase = 'approach';
+  const tick = async (te, tn) => {
+    const ta = performance.now();
+    stepToward(walker, te, tn);
+    entry.update(DT);
+    interactions.update(DT);
+    const ms = performance.now() - ta;
+    frameNo++;
+    // let a landed job's promise run, as the page's event loop does between frames
+    await new Promise((r) => setImmediate(r));
+    if (log.preparedAt === null && entry.entries.size) log.preparedAt = dist();
+    return ms;
+  };
+  // the approach: to the landing outside the front door
+  while (phase === 'approach' && frameNo < 60 * 60) {
+    await tick(...doorAt);
+    if (dist() < 0.05) phase = 'door';
+  }
+  assert.equal(phase, 'door', `${b.id}: reached the door (${dist().toFixed(2)} m off)`);
+  // the crossing: from the landing, Interact, through the door into the room and the ease done
+  const x = [...entry.entries.values()][0];
+  const door = entry.doors().find((q) => q.portal === d.portal);
+  const before = { jobs: entry.census.jobs, installed: entry.census.installed };
+  const ms = [];
+  const r = interactions.act(door.id);
+  assert.ok(r.ok, `Interact opens the door: ${r.why ?? ''}`);
+  for (let k = 0; k < 12 * 60; k++) {
+    ms.push(await tick(...inAt));
+    const th = x.doors.get(d.portal);
+    if (log.opened === null && th.isOpen()) log.opened = k * DT;
+    // how far past the door's line, into the room (negative: still outside)
+    const [px, pz] = D.toPlan(frame, walker.state.e, walker.state.n), e0 = th.leaf.edge[0];
+    const past = (px - e0[0]) * -d.normal[0] + (pz - e0[1]) * -d.normal[1];
+    if (!th.isOpen() && past > -0.2 + 1e-6) log.heldShut = false;
+    if (log.enteredAt === null && D.inRoom(x.res, frame, walker.state.e, walker.state.n, walker.state.groundY)) log.enteredAt = k * DT;
+    if (log.enteredAt !== null && entry.crossing.mix === 1) { log.full = k * DT; break; }
+  }
+  const leaf = x.doors.get(d.portal);
+  return { entry, log, ms, before, indoor, x, leaf, d, frame, scene, walker, interactions, city };
+}
+
+for (const id of [SLICE, MANSARD]) {
+  test(`the crossing into ${id}: prepared 40 m out, the leaf swung, a second's ease, every frame light`, async () => {
+    const b = buildings.find((q) => q.id === id);
+    const runs = [];
+    for (let k = 0; k < 3; k++) runs.push(await crossing(b));
+    const { entry, log, before, indoor, leaf, d, scene } = runs[0];
+    // prefetched at about 40 m, before the visitor is anywhere near the door
+    assert.ok(log.preparedAt !== null && log.preparedAt > 30 && log.preparedAt <= D.PREFETCH_M + 1, `prepared ${log.preparedAt?.toFixed(1)} m from the door`);
+    assert.equal(entry.census.jobs, before.jobs, 'no job started during the crossing');
+    assert.equal(entry.census.installed, before.installed, 'nothing built during the crossing');
+    assert.equal(entry.census.jobsInReach + entry.census.installsInReach, 0, 'no job or build within reach of a door');
+    // the leaf swung on its hinge through 90 degrees in 1.6 s; the shut door held the visitor
+    assert.ok(Math.abs(log.opened - D.SWING_S) < 0.05, `opened in ${log.opened?.toFixed(2)} s`);
+    assert.ok(log.heldShut, 'nobody walked through the leaf while it swung');
+    const [dx, dz] = leaf.leaf.pose(1);
+    assert.ok(Math.abs(dx * leaf.leaf.inward[0] + dz * leaf.leaf.inward[1] - 1) < 1e-9, 'open, the leaf lies square into the room');
+    assert.ok(Math.abs(leaf.pivot.rotation.y - Math.atan2(-dz, dx)) < 1e-9, 'and is drawn there');
+    // the opening cut for the eye, drawn after the rooms and the leaf, facing the street
+    const mask = leaf.mask, pos = mask.geometry.attributes.position, idx = mask.geometry.index.array;
+    const v = (i) => new THREE.Vector3().fromBufferAttribute(pos, idx[i]);
+    const nrm = new THREE.Vector3().subVectors(v(1), v(0)).cross(new THREE.Vector3().subVectors(v(2), v(0)));
+    assert.ok(nrm.x * d.normal[0] + nrm.z * d.normal[1] > 0, 'the mask faces out of the building');
+    assert.ok(mask.material.colorWrite === false && mask.renderOrder === MASK_ORDER && leaf.pivot.children[0].renderOrder === ROOM_ORDER);
+    assert.ok(scene.children.length === 1, 'one building in the scene');
+    // the ease: street to room in about a second, never backwards on the way in
+    assert.ok(log.full - log.enteredAt <= D.EASE_S + 2 * DT && log.full - log.enteredAt >= D.EASE_S - 2 * DT, `eased in ${(log.full - log.enteredAt).toFixed(2)} s`);
+    for (let k = 1; k < indoor.length; k++) assert.ok(indoor[k] >= indoor[k - 1], 'the ease only rises on the way in');
+    assert.equal(indoor.at(-1), 1);
+    // every frame of the crossing (the walker's step, the module's update and Interact's), at the
+    // phone stand-in's throttle, the least of three runs a frame (so a node collection is not counted)
+    const n = Math.min(...runs.map((r) => r.ms.length));
+    let worst = 0, at = -1;
+    for (let k = 0; k < n; k++) {
+      const m = Math.min(...runs.map((r) => r.ms[k])) * THROTTLE;
+      if (m > worst) { worst = m; at = k; }
+    }
+    console.log(`crossing ${id}: prepared ${log.preparedAt.toFixed(1)} m out in ${entry.census.jobMs[0].toFixed(0)} ms (a worker's, on the page)`
+      + `; ${n} frames from the landing to the room's full ease,`
+      + ` the worst ${worst.toFixed(2)} ms at 4x (frame ${at}) against the governor's ${GOVERNOR.budget60} ms`);
+    assert.ok(worst < GOVERNOR.budget60 / 6, `the crossing's own work in a frame, ${worst.toFixed(2)} ms at 4x, leaves the frame its budget`);
+    // the build, 40 m out: its warm cost (the least of the three runs) fits a frame at 4x too
+    const build = Math.min(...runs.map((r) => r.entry.census.installMs[0]));
+    console.log(`  the build: ${build.toFixed(2)} ms warm (${(build * THROTTLE).toFixed(1)} ms at 4x), ${entry.census.installMs[0].toFixed(2)} ms the first time`);
+    assert.ok(build * THROTTLE < GOVERNOR.budget60, 'the build, 40 m out, fits in a frame');
+    for (const r of runs) r.entry.dispose();
+  });
+}
+
+test('the ease runs a second either way, turns round mid-way without a jump, and is 0 on the street', () => {
+  const c = D.createCrossing();
+  assert.equal(c.update(DT, false), 0);
+  let last = 0, k = 0;
+  for (; k < 30; k++) { const m = c.update(DT, true); assert.ok(m >= last); last = m; }
+  assert.ok(last > 0.2 && last < 0.8);
+  for (let j = 0; j < 5; j++) { const m = c.update(DT, false); assert.ok(m <= last && last - m < 0.06); last = m; }
+  for (k = 0; k < 120 && c.update(DT, true) < 1; k++);
+  assert.equal(c.mix, 1);
+  for (k = 0; k < 120 && c.update(DT, false) > 0; k++);
+  assert.ok(Math.abs((k + 1) * DT - D.EASE_S) < 2 * DT, `out in ${((k + 1) * DT).toFixed(2)} s`);
+  assert.equal(interiorsWanted('?interiors=1'), true);
+  assert.equal(interiorsWanted(''), false);
+});
+
+/** A node worker thread with a browser Worker's face (test_interiors_assemble.mjs). */
+class ThreadWorker {
+  constructor(url) {
+    this.thread = new NodeWorker(url);
+    this.thread.on('message', (data) => this.onmessage?.({ data }));
+    this.thread.on('error', (err) => this.onerror?.({ message: err.message, preventDefault() {} }));
+  }
+  postMessage(m, transfer) { this.thread.postMessage(m, transfer); }
+  terminate() { return this.thread.terminate(); }
+}
+
+test('the worker prepares what the main thread does, and a failed worker falls back', async () => {
+  const b = buildings.find((q) => q.id === MANSARD);
+  const payload = { building: b, template: template(b.kit), library };
+  const here = D.prepareEntry(payload);
+  const same = (a) => {
+    assert.ok(a.ok);
+    assert.deepEqual(a.plan, here.plan);
+    assert.deepEqual(a.stoop, here.stoop);
+    assert.equal(a.bake.layers.length, here.bake.layers.length);
+    a.bake.layers.forEach((L, i) => {
+      assert.deepEqual(Buffer.from(L.h.buffer), Buffer.from(here.bake.layers[i].h.buffer));
+      assert.deepEqual(Buffer.from(L.kind.buffer), Buffer.from(here.bake.layers[i].kind.buffer));
+    });
+    a.mesh.classes.forEach((c, i) => assert.deepEqual(Buffer.from(c.position.buffer), Buffer.from(here.mesh.classes[i].position.buffer)));
+  };
+  const w = new ThreadWorker(new URL('../interiors/lib/entry-worker.mjs', import.meta.url));
+  try {
+    job.useEntryWorker(w);
+    same(await job.prepareOffThread(payload));
+    assert.equal(job.entryJobState.mode, 'worker');
+    assert.equal(job.entryJobState.ran.worker, 1);
+  } finally {
+    await w.terminate();
+  }
+  const broken = { postMessage() { queueMicrotask(() => this.onerror?.({ message: 'did not start' })); }, terminate() {} };
+  job.useEntryWorker(broken);
+  same(await job.prepareOffThread(payload));
+  assert.equal(job.entryJobState.mode, 'main thread');
+  assert.match(job.entryJobState.failed.at(-1), /did not start/);
+  job.useEntryWorker(null, 'test');
+  // the walk's own grid reads the door's landing at the floor the stoop climbs to
+  const d = here.bake.doors[0];
+  const L = here.bake.layers.find((q) => q.key === d.key);
+  assert.equal(L.kind[cellOf(here.bake, ...d.out)], 1);
+});
+
+// T-4097: the street heard through the building's own door, as the walls (sound-walls.js) hear
+// any building's: muffled through its walls with the door shut, more of it as the door opens.
+test('inside, the street comes through the walls and the open door (sound-walls.js)', async () => {
+  const { createSoundWalls, openness } = await import('../renderers/web/js/sound-walls.js');
+  const b = buildings.find((q) => q.id === SLICE);
+  const { entry, walker, interactions, city, d, frame } = await crossing(b);
+  // the page's own hooks (main.js): the context rows near, and the doors Interact keeps for the building
+  const walls = createSoundWalls({
+    near: (e, n) => city.footprintsNear(e, n),
+    openings: (id) => interactions.list.filter((t) => t.structureId === id && (t.kind === 'door' || t.kind === 'gate'))
+      .map((t) => ({ e: t.at[0], n: t.at[1], open: openness(t) })),
+  });
+  const eye = () => ({ x: walker.state.e, y: walker.state.groundY + 1.6, z: -walker.state.n });
+  let st;
+  for (let k = 0; k < 400; k++) st = walls.tick(eye());
+  assert.equal(st.place?.kind, 'building', 'the visitor is heard as inside a building');
+  assert.equal(st.place?.id, b.id, 'this building');
+  assert.ok(st.place.openings >= 1, `its street doors are its openings (${st.place.openings})`);
+  assert.ok(st.place.open > 0.9, 'the front door open');
+  const open = st.bed;
+  // shut the door behind the visitor, a few steps further in, clear of the leaf's sweep
+  const deeper = D.toWorld(frame, d.in[0] - 3 * d.normal[0], d.in[1] - 3 * d.normal[1]);
+  for (let k = 0; k < 4 * 60; k++) { stepToward(walker, ...deeper); entry.update(DT); interactions.update(DT); }
+  const door = entry.doors().find((q) => q.portal === d.portal);
+  const shut = interactions.act(door.id);
+  assert.ok(shut.ok, `the door closes: ${shut.why ?? ''}`);
+  for (let k = 0; k < 3 * 60; k++) interactions.update(DT);
+  assert.equal(interactions.list.find((t) => t.id === door.id).state, 'closed');
+  for (let k = 0; k < 10; k++) st = walls.tick(eye());
+  assert.equal(st.place.open, 0, 'no opening open');
+  assert.ok(st.bed.gain < open.gain && st.bed.hz < open.hz, `the street muffled with the door shut (${JSON.stringify(open)} -> ${JSON.stringify(st.bed)})`);
+  assert.ok(st.bed.gain < 0.5, `through the walls alone, the street is quiet (${st.bed.gain})`);
+  entry.dispose();
+});
+
+test('a packed town row keeps its row, so an attached building is planned attached (T-4075)', async () => {
+  const { recordOfRow } = await import('../renderers/web/js/interior-entry.js');
+  const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', `file://${ROOT}`), 'utf8'));
+  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0108_006_n_r03');
+  assert.equal(b.row, 'attached');
+  const fields = ['id', 'e', 'n', 'row', 'kit'], columns = Object.fromEntries(fields.map((k, i) => [k, i]));
+  const packed = fields.map((k) => b[k]);
+  const rowValue = (row, key, fallback = null) => (Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback));
+  const placed = { id: b.id, row: packed, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, base: b.base_m, bearing: b.bearing_deg };
+  assert.equal(recordOfRow(placed, rowValue).row, 'attached', 'read through the town\'s reader');
+  assert.equal(recordOfRow(placed).row, undefined, 'without it a packed row has nothing to read');
+  assert.equal(recordOfRow({ ...placed, row: b }).row, 'attached', 'an unpacked row is read as it was');
+  const lib = JSON.parse(fs.readFileSync(new URL('interiors/library/rooms-1871.json', `file://${ROOT}`), 'utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('data/context/1871/kit.json', `file://${ROOT}`), 'utf8'));
+  const { generatePlan } = await import('../interiors/lib/generate.mjs');
+  const t = kit.templates.find((x) => x.id === b.kit);
+  const page = generatePlan(recordOfRow(placed, rowValue), t, lib).plan, sheet = generatePlan(b, t, lib).plan;
+  assert.equal(page.attached, true);
+  assert.equal(JSON.stringify(page.portals), JSON.stringify(sheet.portals), 'the page plans the slice as the critic sheet does');
+});
+
+// T-4075 (the sign-off run, CI 2026-12-11): a job that lands after the visitor has gone on is let
+// go, and the building they now stand at is asked for at once, even on a page whose clock is held
+// (dt 0: the smoke steps it by hand), where no quarter-second rescan would come.
+test('a job the visitor has walked away from is dropped and the building now near is prepared next', async () => {
+  const a = buildings.find((q) => q.id === MANSARD), b = buildings.find((q) => q.id === SLICE);
+  const frontAt = (x) => D.toWorld(D.contextFrame(x), 0, -x.depth_m / 2 - 6);
+  const [ae, an] = frontAt(a), [be, bn] = frontAt(b);
+  assert.ok(Math.hypot(ae - be, an - bn) > D.RELEASE_M + 10, 'the two are far apart');
+  const city = contextOf([a, b]);
+  const state = { e: ae, n: an, groundY: D.contextFrame(a).y, eyeY: D.contextFrame(a).y + 1.6, flying: false };
+  const walker = { state, setSubsurface() {}, setContextFootprints() {} };
+  let open;
+  const gate = new Promise((res) => { open = res; });
+  const asked = [];
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, contextCity: city,
+    libs: { door: D, job, batched, kit, library },
+    prepare: (p) => { asked.push(p.building.id); return asked.length === 1 ? gate.then(() => D.prepareEntry(p)) : D.prepareEntry(p); } });
+  entry.update(DT);
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(asked, [a.id], 'the first building is asked for where the visitor stands');
+  Object.assign(state, { e: be, n: bn, groundY: D.contextFrame(b).y });
+  entry.update(0);
+  assert.equal(asked.length, 1, 'one job at a time');
+  open();
+  await entry.pending;
+  await new Promise((r) => setImmediate(r));
+  assert.equal(entry.entries.has(a.id), false, 'the first is not built: the visitor is far from it');
+  assert.equal(entry.census.dropped, 1, 'and is counted as let go');
+  for (let i = 0; i < 3; i++) { entry.update(0); await entry.pending; await new Promise((r) => setImmediate(r)); }
+  assert.deepEqual(asked, [a.id, b.id], 'the building the visitor now stands at is asked for, the clock held');
+  assert.ok(entry.entries.has(b.id), 'and built');
+  entry.dispose();
+});

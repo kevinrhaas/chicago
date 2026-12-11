@@ -113,7 +113,10 @@
 .nav-app svg { width: 20px; height: 20px; }
 /* T-3629: every rail icon wears its name under it, as a game's tab bar does; ten unlabelled
    glyphs became eight labelled keys (Move and Jump left the rail for Home and the year chip). */
-.nav-app:has(.nav-app-label) { width: 52px; height: 50px; grid-template-rows: 22px auto; align-content: center; row-gap: 2px; }
+/* T-4118: twelve keys in Expert mode (Jaunts, Go to and Roam each their own) stand in an
+   800 px desktop's rail at 46 px, 2 px apart; a shorter window scrolls the rail. */
+.nav-app:has(.nav-app-label) { width: 52px; height: 46px; grid-template-rows: 22px auto; align-content: center; row-gap: 2px; }
+@media (min-width: 621px) { .nav-rail:has(.nav-app-label) { gap: 2px; } }
 .nav-app-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 500 9px/1.1 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
 .nav-app:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
@@ -447,9 +450,11 @@ button.nav-tile:focus-visible { outline: 2px solid var(--accent); outline-offset
   .nav-body { flex-direction: column-reverse; }
   .nav-rail { width: auto; flex-direction: row; justify-content: space-around; gap: 0; padding: 4px 4px 6px;
     border-right: 0; border-top: 1px solid var(--edge); overflow-x: auto; overflow-y: hidden; }
-  .nav-app:has(.nav-app-label) { flex: 1 1 0; width: auto; min-width: 44px; max-width: 72px; height: 50px; }
+  /* T-4118: ten keys (Jaunts, Go to and Roam each their own) share 390 px, so a key may be
+     narrower than 44 px; it stays 50 px tall. Expert mode's twelve scroll the bar a little. */
+  .nav-app:has(.nav-app-label) { flex: 1 1 0; width: auto; min-width: 34px; max-width: 72px; height: 50px; }
   /* Confidence is the longest name; its neighbours (Map, Guide) are short, so it may reach past its key. */
-  .nav-app-label { font-size: 9.5px; letter-spacing: -.01em; overflow: visible; text-overflow: clip; max-width: none; }
+  .nav-app-label { font-size: 9px; letter-spacing: -.02em; overflow: visible; text-overflow: clip; max-width: none; }
   .nav-app-foot-first { margin-top: 0; }
   .nav-collapse { display: none; }
   .navigator[data-detent="dock"] .nav-body { visibility: hidden; }
@@ -613,6 +618,56 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
 .panel-body[data-panel="settings"] .settings-group:not([hidden]) ~ .settings-group:not([hidden]) {
   margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--edge); }
 .navigator .panel-head { padding-left: 16px; }
+/* T-4048 (Kevin, 2026-12-07: "add a search for the settings ... its hard to find one"): the
+   search box leads the Settings card and stays in reach while it scrolls (js/settings-search.js).
+   While a search is on, every tab's groups that hold a match show at once under their tab's
+   name, only the matching rows in them; the words found are marked by ::highlight. */
+.set-search { position: sticky; top: 0; z-index: 2; margin: -14px -18px 12px; padding: 12px 18px 8px;
+  background: var(--panel-solid, var(--panel)); border-bottom: 1px solid var(--edge); }
+/* On a phone the docked half of the Navigator leaves Settings a strip of about 80 px to scroll
+   in; a sticky search box would take most of it and sit over the very row a visitor (or a
+   jump) scrolls to. There it scrolls away with the card, and is back at the top. */
+@media (max-width: 620px) { .set-search { position: static; } }
+/* Edge to edge in the card's own padding, which is narrower on a phone (drawer.css): never past it. */
+@media (max-width: 560px) { .set-search { margin: -12px -14px 12px; padding: 12px 14px 8px; } }
+.set-search-wrap { position: relative; display: block; color: var(--ink-dim); }
+.set-search-wrap > svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.set-search input[type="search"] { width: 100%; min-height: 40px; padding: 8px 10px 8px 32px; border: 1px solid var(--edge);
+  border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink);
+  font: inherit; font-size: 14px; outline: none; transition: border-color .12s, background .12s; }
+.set-search input[type="search"]:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.set-search input[type="search"]:focus { border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+html[data-input="gamepad"] .set-search input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.set-search input[type="search"]::placeholder { color: var(--ink-dim); opacity: .8; }
+/* A phone zooms the page into a box whose text is under 16 px: it never does here. */
+.set-search.is-touch input[type="search"] { min-height: 44px; font-size: 16px; }
+@media (pointer: coarse) { .set-search input[type="search"] { min-height: 44px; font-size: 16px; } }
+.set-search-status { margin: 6px 2px 0; }
+.set-search-status:empty { display: none; }
+.set-search-expert { display: flex; align-items: center; gap: 10px; margin: 6px 2px 0; }
+.set-search-expert[hidden] { display: none; }
+.set-search-expert .legend-note { flex: 1 1 auto; margin: 0; }
+.set-search-expert .setting-button { flex: none; }
+.panel-body[data-panel="settings"][data-searching] .settings-group { display: none !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group.set-hit-group { display: block !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group .set-miss { display: none !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group.set-hit-group ~ .settings-group.set-hit-group {
+  margin-top: 18px !important; padding-top: 14px !important; border-top: 1px solid var(--edge) !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group[data-set-tab-name]::before {
+  content: attr(data-set-tab-name); display: block; margin: 0 0 2px; color: var(--accent, currentColor);
+  font: 600 0.6875rem/1.2 var(--font-body, inherit); letter-spacing: .06em; text-transform: uppercase; }
+::highlight(settings-search) { background-color: color-mix(in srgb, var(--accent, #e0b54a) 38%, transparent); color: inherit; }
+/* A row a search jumped to flashes once in its own tab. */
+.panel-body[data-panel="settings"] .set-flash { animation: set-flash 1.6s ease-out 1; border-radius: 8px; }
+@keyframes set-flash {
+  0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #e0b54a) 70%, transparent);
+    background: color-mix(in srgb, var(--accent, #e0b54a) 14%, transparent); }
+  100% { box-shadow: 0 0 0 3px transparent; background: transparent; }
+}
+html[data-motion="reduce"] .panel-body[data-panel="settings"] .set-flash { animation: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #e0b54a) 70%, transparent); }
 /* On a laptop the card and the Navigator stand on opposite edges: the card stays put. */
 @media (min-width: 621px) {
   #hud.panel-open ~ #popup { transform: none; visibility: visible; pointer-events: auto; transition: none; }
@@ -768,11 +823,6 @@ html[data-jaunt-active] .navigator:not([data-detent="dock"]):not([data-detent="r
   background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px);
 }
 .nav-map-canvas { display: block; border-radius: 4px; cursor: crosshair; touch-action: manipulation; }
-.nav-map-businesses:not([hidden]) { display: grid; gap: .5rem; }
-.nav-map-businesses input, .nav-map-businesses select {
-  width: 100%; min-width: 0; min-height: 44px; font: inherit;
-  background: var(--paper); color: var(--ink);
-}
 .nav-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .nav-map-toggle {
   min-height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--r-control, 4px);
@@ -816,10 +866,20 @@ html[data-jaunt-active] .navigator:not([data-detent="dock"]):not([data-detent="r
   font: 500 11px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; }
 .nav-segment.is-on { background: var(--wash, color-mix(in srgb, var(--accent) 16%, transparent)); color: var(--accent); }
 .nav-seg-panel[hidden] { display: none; }
-.nav-seg-panel .welcome-region { margin-top: 0; }
+.nav-seg-panel .welcome-region, .nav-goto-search .welcome-region { margin-top: 0; }
+/* T-4118: Home wears the arrival card's choices for the year (home.js): two to a row, each
+   with its line, the roam the visitor is in marked Now, as Roam's own list marks it. */
+.nav-choices.nav-choices-landing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nav-choices-landing .nav-choice[hidden] { display: none; }
+.nav-choice.nav-choice-roam { position: relative; }
+.nav-choice.nav-choice-roam.is-on { border-color: var(--accent); background: var(--wash, color-mix(in srgb, var(--accent) 16%, transparent)); }
+.nav-choice-roam .nav-roam-now { top: 8px; right: 8px; }
+/* T-4118: a directory firm's Directory record key, under its Go to row (the Map's, moved). */
+.welcome-dest-record { display: block; width: auto; min-height: 44px; margin: -3px 0 8px auto; padding: 0 12px; font-size: 13px; }
 .nav-roam-line { margin: 4px 0 14px; font-size: 15px; }
 .nav-roam { width: 100%; min-height: 44px; }
 @media (max-width: 420px) { .nav-choice span { display: none; } .nav-choice { min-height: 44px; } }
+@media (max-width: 420px) { .nav-choices-landing .nav-choice span { display: block; } }
 /* Signal red stays Recall's (Jump); Free roam is a plain accent key. */
 .nav-key.nav-roam { border-color: var(--accent); background: transparent; color: var(--accent); box-shadow: none; }
 .nav-key.nav-roam:hover { background: var(--wash, color-mix(in srgb, var(--accent) 16%, transparent)); }
@@ -1068,3 +1128,31 @@ html[data-text-scale] .navigator:not([data-detent="dock"]):not([data-detent="rai
 .skip-link:focus, .skip-link:focus-visible { transform: none; outline: 2px solid var(--accent); outline-offset: 2px; }
 body:has(#hud[hidden]) .skip-link, body:has(#hud[inert]) .skip-link { display: none; }
 @media (prefers-reduced-motion: no-preference) { .skip-link { transition: transform 120ms ease-out; } }
+
+/* ---- T-4118: Log book (SCR 45) and Pack (SCR 47): terse rows, a year key strip ---- */
+.lb-years { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.lb-years .nav-key { margin-top: 0; min-height: 36px; padding: 0 12px; font-variant-numeric: tabular-nums; }
+.lb-years .nav-key[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, #0A1426); }
+.lb-section, .pk-still { margin: 12px 0 0; }
+.lb-head, .pk-head { margin: 0 0 4px; font-size: 12px; letter-spacing: var(--label-tracking, .14em); text-transform: uppercase; color: var(--ink-dim); }
+.lb-list, .pk-left { list-style: none; margin: 0; padding: 0; }
+.lb-item, .pk-left-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--edge); }
+.pk-left-item { flex-direction: column; align-items: flex-start; gap: 2px; }
+.lb-words { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.lb-title { color: var(--ink); font-weight: 600; font-size: 14px; }
+.lb-detail { color: var(--ink-dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.lb-item .nav-key { margin-top: 0; min-height: 36px; padding: 0 12px; }
+.lb-none, .pk-empty { margin: 2px 0; }
+.lb-status[hidden] { display: none; }
+.pk-item { padding: 10px 0; border-bottom: 1px solid var(--edge); }
+.pk-title { margin: 0 0 4px; font-size: 15px; }
+.pk-about, .pk-got { margin: 2px 0; }
+.pk-uses { display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-drop { border-color: var(--edge); color: var(--ink-dim); }
+.pk-reading { margin-top: 8px; padding: 8px 10px; border-left: 2px solid var(--accent); }
+@media (max-width: 620px) { .lb-years .nav-key, .lb-item .nav-key { min-height: 44px; } }
+
+/* T-4118 (the owner, 2026-12-09): the three 1871 roams are Chapters 1, 2 and 3; the chapter
+   sits above each roam's name on the landing card, Home and Roam. */
+.roam-chapter { display: block; font: var(--label-weight, 400) 10px/1.4 var(--font-label, var(--font-mono, ui-monospace, monospace));
+  letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }

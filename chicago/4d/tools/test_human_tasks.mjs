@@ -40,7 +40,7 @@ for (const kind of ['sweep', 'hoe', 'rake']) {
 // grown man's crouch on a child's short legs left the knees at a chair's right angle with no chair. A
 // crouch folds the knee well past that on every body, and a child's game has something on the ground.
 for (const [who, dims] of [['grown', { hipY: 0.94, thigh: 0.45, shin: 0.41 }], ['child', { hipY: 0.62, thigh: 0.27, shin: 0.25 }]]) {
-  for (const kind of ['play', 'cook']) {
+  for (const kind of ['cook']) {
     const b = T.taskPose(kind, 0, T.taskOwn('crouch'), dims).body;
     const reach = Math.hypot(b.a.ankle[0] - b.hip[0], b.a.ankle[1] - b.hip[1]);
     const knee = Math.acos((dims.thigh ** 2 + dims.shin ** 2 - reach ** 2) / (2 * dims.thigh * dims.shin)) * 180 / Math.PI;
@@ -48,6 +48,71 @@ for (const [who, dims] of [['grown', { hipY: 0.94, thigh: 0.45, shin: 0.41 }], [
   }
 }
 if (!(T.TASKS.play.props ?? []).length) fail.push('play: nothing on the ground to play with');
+// The owner, 2026-12-09: "There were 4 kids crouched together ... I think there is supposed to be some
+// marble playing, but its kind of not natural looking, they maybe are supposed to be sitting or kneeling".
+// Children at marbles kneel (one knee down, or both and sat back on the heels), never crouch: through
+// the whole turn a knee is on the ground (solved as the figure solves it), no leg is stretched past its
+// reach, the hip is never held up above an upright kneel, and the shooting knuckle comes down at the
+// ring's edge. Players vary (both ways of kneeling, either knee) and are not in step; a full skirt
+// kneels on both knees. Everyone at one ring sits a seat's distance from its middle, turned to it,
+// where each one's game is drawn, and neighbours are a body's width apart.
+{
+  const R = T.PLAY_RING;
+  if (T.TASKS.play.props[0][1] !== R.seat_m || T.TASKS.play.props[0][2] !== 0) fail.push(`play: the game is not drawn at the ring's middle (${T.TASKS.play.props[0]})`);
+  const kinds = new Set(), sides = new Set();
+  for (const [who, dims] of [['grown', { hipY: 0.94, thigh: 0.45, shin: 0.41 }], ['child', { hipY: 0.62, thigh: 0.27, shin: 0.25 }], ['little', { hipY: 0.5, thigh: 0.21, shin: 0.2 }]]) {
+    for (let i = 0; i < 40; i++) {
+      const own = T.taskOwn(`marbles:${i}`);
+      for (const skirt of [false, true]) {
+        const style = T.playStyle(own, { skirt });
+        if (!skirt) { kinds.add(style.kind); sides.add(style.side); }
+        if (skirt && style.kind !== 'kneel') fail.push(`play (${who}, skirt): a full skirt ${style.kind}s on one knee`);
+        let lowest = Infinity, shotAt = null;
+        for (let u = 0; u < 1; u += 0.02) {
+          const p = T.taskPose('play', 0, own, dims, { u, skirt });
+          const b = p.body;
+          if (b.side !== style.side) { fail.push(`play (${who}): the pose's side is not its style's`); break; }
+          let down = 0;
+          for (const leg of [b.a, b.b]) {
+            const reach = Math.hypot(leg.ankle[0] - b.hip[0], leg.ankle[1] - b.hip[1]);
+            if (reach > 0.98 * (dims.thigh + dims.shin)) fail.push(`play (${who} ${style.kind}, u ${u.toFixed(2)}): a leg stretched past its reach`);
+            const knee = T.kneeOf(b.hip, leg.ankle, dims);
+            if (leg.foot <= -150) {
+              if (!(knee[1] > 0.02 && knee[1] < 0.09)) fail.push(`play (${who} ${style.kind}, u ${u.toFixed(2)}): a knee meant on the ground is ${knee[1].toFixed(3)} m up`);
+              else down++;
+            } else {
+              const ang = Math.acos(Math.max(-1, Math.min(1, (dims.thigh ** 2 + dims.shin ** 2 - reach ** 2) / (2 * dims.thigh * dims.shin)))) * 180 / Math.PI;
+              if (!(ang > 60 && ang < 130)) fail.push(`play (${who} ${style.kind}): the foot set flat has its knee at ${ang.toFixed(0)}°`);
+            }
+          }
+          if (!down) fail.push(`play (${who} ${style.kind}, u ${u.toFixed(2)}): no knee on the ground (a crouch)`);
+          if (b.hip[1] > 0.05 + dims.thigh + 0.02) fail.push(`play (${who}): the hip held ${b.hip[1].toFixed(2)} m up, above a kneel`);
+          const a = b.hands.a.pos;
+          if (a[1] < lowest) { lowest = a[1]; shotAt = a; }
+        }
+        const edge = R.seat_m - R.ring_m;
+        if (!(lowest < 0.06 && Math.abs(shotAt[0] - edge) < 0.07)) fail.push(`play (${who} ${style.kind}): the knuckle comes down at ${shotAt.map((x) => x.toFixed(2))}, not the ring's edge (${edge.toFixed(2)} m)`);
+      }
+    }
+  }
+  if (kinds.size < 2 || sides.size < 2) fail.push(`play: every player kneels alike (${[...kinds]}, ${[...sides]})`);
+  let together = 0, samples = 0;
+  for (let t = 0; t < 120; t += 0.7, samples++) {
+    const us = ['a', 'b', 'c', 'd'].map((id) => T.taskPose('play', t, T.taskOwn(`hi_inside_hh_1871_kid_${id}`)).u);
+    if (Math.max(...us) - Math.min(...us) < 0.08) together++;
+  }
+  if (together > samples * 0.1) fail.push(`play: four at one ring shoot in step ${together} of ${samples} times`);
+  for (let n = 1; n <= R.most; n++) {
+    const c = { e: 100, n: 50 };
+    const seats = Array.from({ length: n }, (_, i) => T.playRing(c, n, i, 17));
+    for (const [i, s] of seats.entries()) {
+      if (Math.abs(Math.hypot(s.e - c.e, s.n - c.n) - R.seat_m) > 1e-9) fail.push(`playRing ${n}: player ${i} is not a seat's distance from the ring`);
+      const to = ((Math.atan2(c.e - s.e, c.n - s.n) * 180) / Math.PI + 360) % 360;
+      if (Math.abs(((s.heading - to + 540) % 360) - 180) > 0.5) fail.push(`playRing ${n}: player ${i} faces ${s.heading.toFixed(0)}, not the ring (${to.toFixed(0)})`);
+      for (const o of seats.slice(i + 1)) if (Math.hypot(o.e - s.e, o.n - s.n) < R.apart_m - 1e-9) fail.push(`playRing ${n}: two players ${Math.hypot(o.e - s.e, o.n - s.n).toFixed(2)} m apart`);
+    }
+  }
+}
 if (T.taskFor('a walk with the children', { month: 7 })) fail.push('a walk with the children sits down to work');
 // Every tool carried on the walk has a hold: a long one, the axe, the pail.
 for (const tool of ['broom', 'hoe', 'rake', 'axe', 'pail']) if (!T.CARRY_HOLDS[tool]) fail.push(`no carry hold for the ${tool}`);
@@ -63,6 +128,17 @@ for (const kind of ['carry', 'wood', 'water']) {
   if (T.haulDepth(T.HAUL_CONTACT) !== 1 || T.haulDepth(0) !== 0 || T.haulDepth(1) > 1e-6) fail.push(`${kind}: the stoop does not go down to the thing and back`);
 }
 if (!/createPile/.test(props) || !/\bHAUL\b/.test(props)) fail.push('no piles for the hauled things in task-props.js');
+// Kevin, 2026-12-07: a box carried in both hands stayed level while the carrier bobbed and heaved
+// round it. The hold rides the chest (haulFollow) up from the carrier's own ground (a hull's deck),
+// and turns with the shoulders (tilt), the hands put on its sides as it lies.
+{
+  const humans = fs.readFileSync(path.join(root, 'renderers/web/js/humans.js'), 'utf8');
+  const place = humans.slice(humans.indexOf('  haulPlace() {'), humans.indexOf('  haulFollow() {'));
+  if (!/this\.haulFollow\(\)/.test(place)) fail.push('haulPlace: the hauled thing does not ride the carrier\'s chest');
+  if (!/hold\.y = this\.spotPoint\(0, 0, 0/.test(place)) fail.push('haulPlace: the hold stands on the ground under the thing, not under the carrier');
+  if (!/getObjectByName\('spine_03'\)/.test(humans.slice(humans.indexOf('  haulFollow() {'), humans.indexOf('  heldHands() {')))) fail.push('haulFollow: not read off the chest');
+  if (!/hp\.tilt/.test(humans)) fail.push('the hauled thing and its grips do not turn with the shoulders');
+}
 // Every outdoor work span of every year's days.
 const spans = new Map();
 const walk = (o) => {
@@ -169,6 +245,36 @@ if (off(sweeper, [[40, 10]]).length) fail.push(`a sweeper with one written place
 if (off(walker, [[60, 10], [62, 10]]).length || !walker.been.some(([e]) => e === 62)) fail.push(`a sweeper with a written second place swept off them or never went (${JSON.stringify(walker.been)})`);
 if (lone.task === 'sweep' && off(lone, [[80, 10]]).length) fail.push(`a lone sweeper went to the day's invented places ${JSON.stringify(off(lone, [[80, 10]]))}`);
 if (!off(hoer, [[100, 10]]).length) fail.push('a hoe no longer potters about its place');
+// T-3553 (owner, 2026-12-07, of Frances Glessner weeding the open lawn of her court: "if you have people
+// gardening they should garden. she can walk around and inspect the house"): weeding and hoeing a garden are
+// done along the edge of a bed, turned into it; with no bed near, the span's other work, or a walk about the
+// grounds looking the house over.
+if (T.taskFor('walk the court and look over the house', { month: 5 }) !== 'inspect') fail.push('walking the court and looking the house over is not looking things over');
+if (T.besideGarden('milking, the hens and the garden', { month: 7 }) !== 'water') fail.push('a garden with no bed: "milking, the hens and the garden" is not the milking');
+if (T.besideGarden('tend the spring garden', { month: 5 }) !== null) fail.push('a garden with no bed and nothing else named is not a walk');
+if (T.needsBed('gathering rushes for mats by the river', 'weed') || T.needsBed('hoeing in the field', 'hoe') || !T.needsBed('hoeing in the Kinzie garden', 'hoe')) fail.push('needsBed reads the wrong spans as a garden\'s');
+{
+  const BED = [120, 10, 2, 0.8, 0, 'oval', 1];   // a bed 4 m north-south, 1.6 m across, about (120, 10)
+  const poly = [[120.8, 12], [120.8, 8], [119.2, 8], [119.2, 12]];
+  const inBed = ([e, n]) => e > 119.2 && e < 120.8 && n > 8 && n < 12;
+  const fromBed = ([e, n]) => Math.max(Math.abs(e - 120) - 0.8, Math.abs(n - 10) - 2, 0);
+  const house = [{ pts: [[170, 0], [180, 0], [180, 20], [170, 20]] }];
+  const weeder = worker('bed_weeder_x', { at: at(123, 10), activity: 'work', doing: 'tend the spring garden' });
+  const strayer = worker('lawn_weeder_x', { at: at(160, 10), activity: 'work', doing: 'tend the spring garden' });
+  const milker = worker('milker_x', { at: at(160, 40), activity: 'work', doing: 'milking, the hens and the garden' });
+  hour = 9; date = '1904-05-10';
+  const garden = D.createHumanDays({ humans: { actors: [weeder, strayer, milker], shown: true }, three, hour: () => hour, date: () => date,
+    visitor: () => ({ e: 140, n: 10 }), tasks: { ...T, bedNear: T.bedFinder(T.gardenBeds({ lots: [{ parcel: 'p', beds: [BED] }] })), lookAt: T.wallFacer(house) } });
+  for (let i = 0; i < 400; i++) garden.update(0.5);
+  if (weeder.task !== 'weed') fail.push(`a weeder by a bed is at ${weeder.task}, not weed`);
+  const worked = weeder.been.filter((q) => fromBed(q) > 0.01 || inBed(q));
+  if (!weeder.been.length || worked.some((q) => inBed(q) || fromBed(q) > T.BED_STAND_M.weed + 0.05)) fail.push(`a weeder worked off the bed's edge: ${JSON.stringify(weeder.been)}`);
+  if (Math.abs(((weeder.heading - 270 + 540) % 360) - 180) > 1) fail.push(`a weeder on the bed's east edge faces ${weeder.heading}, not into it (270)`);
+  if (strayer.task !== 'inspect') fail.push(`a weeder with no bed near weeds the lawn (${strayer.task}), not a walk looking the house over`);
+  if (new Set(strayer.been.map((q) => q.join())).size < 2) fail.push(`a walk about the grounds stayed put: ${JSON.stringify(strayer.been)}`);
+  if (milker.task !== 'water') fail.push(`"milking, the hens and the garden" with no bed near is at ${milker.task}, not the milking`);
+  void poly;
+}
 console.log(`human tasks: ${T.TASK_KINDS.length} kinds; ${named}/${work} work spans name a task (${(share * 100).toFixed(0)}%), ${given}/${stand} standing spans given one: ${fail.length ? 'FAIL' : 'PASS'}`);
 if (missed.length) console.log(`  not read: ${missed.slice(0, 20).join('; ')}`);
 for (const f of fail) console.log(`  FAIL ${f}`);

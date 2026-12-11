@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_034",
  "scene": "1871",
- "name": "The Cole household at 74 Polk",
+ "name": "The Curran household at 3d av.",
  "head": "hh_1871_south_wabash_034_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0200_l_042",
+   "place_or_structure_id": "context1871_core_0196_001_n_r11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Cole at 74 Polk (p. 212); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Martin Curran at 3d av. (p. 240); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 212",
-   "claim": "The head of the household as the alphabetical directory prints them: Cole William, wagonmaker, r. 74 Polk. The rest of the household is reconstructed."
+   "locator": "p. 240",
+   "claim": "The head of the household as the alphabetical directory prints them: Curran Martin, soleculier, M. D. Wells & Co, r. 3d av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_034_1",
-   "name": "William Cole",
+   "name": "Martin Curran",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,18 +58,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "wagonmaker",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 212."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 212: printed 'Cole William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 240: printed 'Curran Martin', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 212)",
+     "value": "As Edwards' 1871 directory prints it (p. 240)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "74 Polk",
+     "value": "3d av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Wagonmaker",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 307 State",
-     "grade": "reconstructed"
+     "value": "M. D. Wells & Co, 114 Wabash av.",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 212",
-     "claim": "Cole William, wagonmaker, r. 74 Polk"
+     "locator": "p. 240",
+     "claim": "Curran Martin, soleculier, M. D. Wells & Co, r. 3d av."
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Cole, wagonmaker, living at 74 Polk (p. 212). He was born about 1842 in Connecticut and came to Chicago about 1845. He works as a wagonmaker, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a manufacturer's shop at 307 State. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Martin Curran living at 3d av. (p. 240). He was born about 1842 in Connecticut and came to Chicago about 1845. On a working day he leaves home in the morning for work at M. D. Wells & Co, 114 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_034_2",
-   "name": "Ellen Cole",
+   "name": "Ellen Curran",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in Connecticut and came to Chicago about 1845. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1849 in Connecticut and came to Chicago about 1845. She keeps house for her husband Martin and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_034_3",
-   "name": "Thomas Cole",
+   "name": "Thomas Curran",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +281,7 @@
   },
   {
    "id": "hh_1871_south_wabash_034_4",
-   "name": "Samuel Cole",
+   "name": "Samuel Curran",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +355,7 @@
   },
   {
    "id": "hh_1871_south_wabash_034_5",
-   "name": "Edward Cole",
+   "name": "Edward Curran",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

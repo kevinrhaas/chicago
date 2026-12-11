@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_063",
  "scene": "1871",
- "name": "The Gray household at 207 W. Washington",
+ "name": "The Hanley household at 177 W. Madison",
  "head": "hh_1871_west_madison_063_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0673_002_s_05",
+   "place_or_structure_id": "context1871_core_0229_017_s_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles W. Gray at 207 W. Washington (p. 371); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John J. Hanley at 177 W. Madison (p. 395); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 371",
-   "claim": "The head of the household as the alphabetical directory prints them: Gray Charles W., (Gray & Burbank), r. 207 W. Washington. The rest of the household is reconstructed."
+   "locator": "p. 395",
+   "claim": "The head of the household as the alphabetical directory prints them: Hanley John J., rooler, r. 177 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_063_1",
-   "name": "Charles W. Gray",
+   "name": "John J. Hanley",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,7 +58,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -70,17 +70,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 371: printed 'Gray Charles W.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 395: printed 'Hanley John J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 371)",
+     "value": "As Edwards' 1871 directory prints it (p. 395)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "207 W. Washington",
+     "value": "177 W. Madison",
      "grade": "attested"
     },
     {
@@ -102,18 +102,13 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "An office at 357 Clark",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 371",
-     "claim": "Gray Charles W., (Gray & Burbank), r. 207 W. Washington"
+     "locator": "p. 395",
+     "claim": "Hanley John J., rooler, r. 177 W. Madison"
     }
    ],
    "history": {
@@ -122,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles W. Gray living at 207 W. Washington (p. 371). He was born about 1829 in Ohio. On a working day he leaves home in the morning for work at an office at 357 Clark. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John J. Hanley living at 177 W. Madison (p. 395). He was born about 1829 in Ohio. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_063_2",
-   "name": "Anna Gray",
+   "name": "Anna Hanley",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Ohio. She keeps house for her husband Charles and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1830 in Ohio. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_063_3",
-   "name": "Lyman Gray",
+   "name": "Lyman Hanley",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +281,7 @@
   },
   {
    "id": "hh_1871_west_madison_063_4",
-   "name": "Emily Gray",
+   "name": "Emily Hanley",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

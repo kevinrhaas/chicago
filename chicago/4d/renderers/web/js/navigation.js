@@ -168,7 +168,8 @@ const CONTEXT_HOUSE_EDGE = 'rgba(52, 40, 26, .75)';
 const HOUSES_PER_PATH = 100;
 const CONTEXT_LABEL = '#f6e7c4';
 
-export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null, context = null, floorPlan = null } = {}) {
+export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null, context = null, floorPlan = null,
+  maxBackgroundPixels = Infinity } = {}) {
   const compass = root?.querySelector('#compass');
   const needle = root?.querySelector('#compass-needle');
   const direction = root?.querySelector('#compass-direction');
@@ -221,7 +222,14 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
 
   // Background pixels per metre. Fixed for the life of the page — see SUPER.
   const metresPerPixel = floorPlan ? Math.max(fieldE, fieldN) / 85 : M_PER_PX;
-  const bgScale = floorPlan ? 1 / floorPlan.cell : SUPER / metresPerPixel;
+  // T-4009 (the owner's phone, 1871): the whole 1871 field at twice the inset's scale is a
+  // 2652 x 2811 picture, 28 MB of a phone's page. A memory-saving phone holds it under
+  // `maxBackgroundPixels`; the inset then blits nearer 1.5:1 than 2:1, and its lines keep
+  // their width on screen (superK). A zoomed full map redraws crisp from the lines as before.
+  const fullScale = floorPlan ? 1 / floorPlan.cell : SUPER / metresPerPixel;
+  const bgScale = floorPlan ? fullScale
+    : Math.min(fullScale, Math.sqrt(maxBackgroundPixels / Math.max(1, fieldE * fieldN)));
+  const superK = floorPlan ? SUPER : bgScale * metresPerPixel;
 
   let insetW = 0;
   let insetH = 0;
@@ -305,9 +313,9 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     // inset downsamples 2:1 and a 1.8px line lands as the 0.9px it always was.
     const toBg = (e, n) => { const p = point(e, n); return [p.x, p.y]; };
     drawContext(bg, toBg, bgScale);
-    strokeStreets(bg, toBg, 0.9 * SUPER);
+    strokeStreets(bg, toBg, 0.9 * superK);
     // Every compiled footprint, including water-anchored bridges and piers.
-    fillOutlines(bg, toBg, 0.7 * SUPER);
+    fillOutlines(bg, toBg, 0.7 * superK);
     drawTransit(bg, toBg, bgScale);
   }
 
@@ -317,7 +325,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     dest.save();
     dest.lineCap = 'round';
     dest.lineJoin = 'round';
-    const base = Math.max(SUPER * .9, Math.min(4.5, 2.2 * k));
+    const base = Math.max(superK * .9, Math.min(4.5, 2.2 * k));
     for (const line of transit.lines) {
       if (view && outsideView(line.box, view)) continue;
       dest.beginPath();
@@ -333,7 +341,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       dest.stroke();
     }
     dest.setLineDash([]);
-    const r = Math.max(SUPER * 1.1, Math.min(5, 2.6 * k));
+    const r = Math.max(superK * 1.1, Math.min(5, 2.6 * k));
     for (const stop of transit.stops) {
       const [x, y] = toPx(stop.at[0], stop.at[1]);
       dest.beginPath();
@@ -467,7 +475,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     const byWidth = new Map();
     for (const r of contextRoads) {
       if (view && outsideView(r.box, view)) continue;
-      const w = Math.max(SUPER * 0.6, Math.round(r.w * k * 4) / 4);
+      const w = Math.max(superK * 0.6, Math.round(r.w * k * 4) / 4);
       if (!byWidth.has(w)) byWidth.set(w, []);
       byWidth.get(w).push(r);
     }
@@ -597,7 +605,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     modernLayer.width = Math.max(1, Math.round(fieldE * bgScale));
     modernLayer.height = Math.max(1, Math.round(fieldN * bgScale));
     ml.clearRect(0, 0, modernLayer.width, modernLayer.height);
-    strokeModern(ml, (e, n) => { const p = point(e, n); return [p.x, p.y]; }, 0.9 * SUPER);
+    strokeModern(ml, (e, n) => { const p = point(e, n); return [p.x, p.y]; }, 0.9 * superK);
     modernPainted = true;
   }
 

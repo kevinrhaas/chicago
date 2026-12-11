@@ -1,0 +1,1857 @@
+{
+ "ticket": "T-4128",
+ "parent": "T-4127 (split: the ordinary 3,630,000 at this pose is T-4129)",
+ "kind": "measurement of a renderer change: X-RAY ghost twins drawn in one pass (forceSinglePass)",
+ "instrument": "node tools/measure_xray_landing.mjs --rows 40 --shots <dir> --json <file>  (published mirror, desktop 1280x800, ratio 1, Full, visual clock held). Rows are [key, driver draws, triangles, calls, calls three split back-then-front].",
+ "tree": "dev d44a937223 + this branch",
+ "build": "build d44a937223 \u00b7 Dec 10, 2026, 11:44 AM CT",
+ "ceilings": {
+  "full_xray": {
+   "drawCalls": 8900,
+   "triangles": 3870000
+  },
+  "full_ordinary": {
+   "drawCalls": 7800,
+   "triangles": 3630000
+  }
+ },
+ "summary": {
+  "xray": "Met. At the Hiram shore pose (E 785.21, N 59.87, hotel heading) Full X-RAY reads 3,703,004 triangles and 5,149 driver draws against 3,870,000 / 8,900; the same frame drawn as before (twoPass) reads 4,652,829 / 8,616, the T-4020 figure exactly. At the helm landing 2,495,886 (was 3,112,998), at the hotel stand 2,077,135 (was 2,720,007).",
+  "why": "three draws a transparent DoubleSide material as a back pass then a front pass. Every ghost twin is transparent, and the structures, timber, reeds, street wear, hulls and signs are DoubleSide, so each was drawn twice. Drawn once, every face is still drawn and every fragment still blended once (depthWrite off); only the blend order of a back and a front face within one draw changes.",
+  "pixels": "Compared inside ONE boot (two boots do not render the same frame): twoPass vs single at each stand. About 5% of pixels change, 0.03-0.49% by more than 8/255, worst 75/255 on single reed blades at the landing. The single frame re-read after the toggle is byte-identical at all three stands.",
+  "normal": "Untouched by construction (the opaque and shadow passes never wear a twin): 3,662,253 at this pose before and after, byte-identical normal vs normal-again at the red pose and the hotel. At the landing this boot 15 scattered pixels (distant rigging and roofs, max 41/255) differ between normal and normal-again; two earlier boots on this branch with the same toggling read 0 there, so it is read as a late stream at the first stand after boot, not this change. The ordinary 3,630,000 at this pose is still 32,253 over and is T-4129: no row of the normal frame is a back-then-front pair.",
+  "gate": "desktop stage 2's Hiram shore check now asserts the first and settled X-RAY triangles against the budget as well as the draws."
+ },
+ "pixel_compare": {
+  "landing": {
+   "twoPass_vs_single": {
+    "pixels": 1024000,
+    "changed": 56644,
+    "over_8": 5011,
+    "over_16": 2381,
+    "max": 75,
+    "mean": 0.1816,
+    "bbox": [
+     6,
+     0,
+     1280,
+     800
+    ]
+   },
+   "single_vs_single_again": {
+    "pixels": 1024000,
+    "changed": 0,
+    "over_8": 0,
+    "over_16": 0,
+    "max": 0,
+    "mean": 0.0,
+    "bbox": null
+   },
+   "normal_vs_normal_again": {
+    "pixels": 1024000,
+    "changed": 17,
+    "over_8": 8,
+    "over_16": 6,
+    "max": 41,
+    "mean": 0.0002,
+    "bbox": [
+     740,
+     343,
+     917,
+     372
+    ]
+   }
+  },
+  "redPose": {
+   "twoPass_vs_single": {
+    "pixels": 1024000,
+    "changed": 49783,
+    "over_8": 2461,
+    "over_16": 656,
+    "max": 48,
+    "mean": 0.1306,
+    "bbox": [
+     0,
+     412,
+     1280,
+     800
+    ]
+   },
+   "single_vs_single_again": {
+    "pixels": 1024000,
+    "changed": 0,
+    "over_8": 0,
+    "over_16": 0,
+    "max": 0,
+    "mean": 0.0,
+    "bbox": null
+   },
+   "normal_vs_normal_again": {
+    "pixels": 1024000,
+    "changed": 0,
+    "over_8": 0,
+    "over_16": 0,
+    "max": 0,
+    "mean": 0.0,
+    "bbox": null
+   }
+  },
+  "hotel": {
+   "twoPass_vs_single": {
+    "pixels": 1024000,
+    "changed": 54545,
+    "over_8": 4751,
+    "over_16": 260,
+    "max": 31,
+    "mean": 0.1646,
+    "bbox": [
+     0,
+     293,
+     1280,
+     527
+    ]
+   },
+   "single_vs_single_again": {
+    "pixels": 1024000,
+    "changed": 0,
+    "over_8": 0,
+    "over_16": 0,
+    "max": 0,
+    "mean": 0.0,
+    "bbox": null
+   },
+   "normal_vs_normal_again": {
+    "pixels": 1024000,
+    "changed": 0,
+    "over_8": 0,
+    "over_16": 0,
+    "max": 0,
+    "mean": 0.0,
+    "bbox": null
+   }
+  }
+ },
+ "landing": {
+  "pose": {
+   "e": 790.7286982697774,
+   "n": 94.64656812528192,
+   "yaw": -3.141592653589793,
+   "pitch": 0
+  },
+  "normal": {
+   "mode": "normal",
+   "driver": 2877,
+   "renderer": 268,
+   "triangles": 2336337,
+   "budget": {
+    "drawCalls": 7800,
+    "triangles": 3630000
+   },
+   "passes": {
+    "shadow": 640,
+    "ordinary": 2237
+   },
+   "passTriangles": {
+    "shadow": 452900,
+    "ordinary": 1883437
+   },
+   "accounted": 2877,
+   "ghost": {
+    "targets": 0,
+    "passes": 0,
+    "lastCalls": 0,
+    "opaqueSkipped": 0,
+    "ghostSkipped": 0
+   },
+   "heaviest": [
+    [
+     "ordinary|frontage|frontage-chunk",
+     56,
+     315096,
+     56,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     304702,
+     57,
+     0
+    ],
+    [
+     "ordinary|trees|timber",
+     16,
+     206240,
+     1,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     3,
+     182976,
+     3,
+     0
+    ],
+    [
+     "ordinary|structures|structures:merged",
+     1458,
+     179011,
+     8,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-carry",
+     1,
+     87588,
+     1,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     18,
+     83684,
+     18,
+     0
+    ],
+    [
+     "shadow|structures|structures:merged",
+     552,
+     64591,
+     10,
+     0
+    ],
+    [
+     "ordinary|yard-ground|yard-road_earth",
+     156,
+     57462,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     16,
+     55934,
+     16,
+     0
+    ]
+   ]
+  },
+  "settled": {
+   "mode": "xray-settled",
+   "driver": 2569,
+   "renderer": 259,
+   "triangles": 2495886,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 70,
+    "ordinary": 396,
+    "ghost": 2103
+   },
+   "passTriangles": {
+    "shadow": 350679,
+    "ordinary": 1271068,
+    "ghost": 874139
+   },
+   "accounted": 2569,
+   "ghost": {
+    "targets": 372,
+    "passes": 2,
+    "lastCalls": 51,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|frontage|frontage-chunk",
+     56,
+     315096,
+     56,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     304702,
+     57,
+     0
+    ],
+    [
+     "ghost|trees|timber",
+     16,
+     206240,
+     1,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     3,
+     182976,
+     3,
+     0
+    ],
+    [
+     "ghost|structures|structures:merged",
+     1457,
+     179007,
+     8,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-carry",
+     1,
+     87588,
+     1,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-carry",
+     1,
+     87588,
+     1,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     18,
+     83684,
+     18,
+     0
+    ],
+    [
+     "ghost|yard-ground|yard-road_earth",
+     156,
+     57462,
+     1,
+     0
+    ]
+   ]
+  },
+  "twoPass": {
+   "mode": "xray-two-pass",
+   "driver": 4058,
+   "renderer": 284,
+   "triangles": 3112998,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 70,
+    "ordinary": 396,
+    "ghost": 3592
+   },
+   "passTriangles": {
+    "shadow": 350679,
+    "ordinary": 1271068,
+    "ghost": 1491251
+   },
+   "accounted": 4058,
+   "ghost": {
+    "targets": 372,
+    "passes": 3,
+    "lastCalls": 76,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ghost|trees|timber",
+     32,
+     412480,
+     2,
+     1
+    ],
+    [
+     "ghost|structures|structures:merged",
+     2914,
+     358014,
+     16,
+     8
+    ],
+    [
+     "ordinary|frontage|frontage-chunk",
+     56,
+     315096,
+     56,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     304702,
+     57,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     2,
+     255024,
+     2,
+     1
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     3,
+     182976,
+     3,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-carry",
+     2,
+     175176,
+     2,
+     1
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-carry",
+     1,
+     87588,
+     1,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     18,
+     83684,
+     18,
+     0
+    ],
+    [
+     "ghost|yard-ground|yard-road_earth",
+     156,
+     57462,
+     1,
+     0
+    ]
+   ]
+  },
+  "again": {
+   "mode": "xray-single-again",
+   "driver": 2569,
+   "renderer": 259,
+   "triangles": 2495886,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 70,
+    "ordinary": 396,
+    "ghost": 2103
+   },
+   "passTriangles": {
+    "shadow": 350679,
+    "ordinary": 1271068,
+    "ghost": 874139
+   },
+   "accounted": 2569,
+   "ghost": {
+    "targets": 372,
+    "passes": 4,
+    "lastCalls": 51,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|frontage|frontage-chunk",
+     56,
+     315096,
+     56,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     304702,
+     57,
+     0
+    ],
+    [
+     "ghost|trees|timber",
+     16,
+     206240,
+     1,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     3,
+     182976,
+     3,
+     0
+    ],
+    [
+     "ghost|structures|structures:merged",
+     1457,
+     179007,
+     8,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-carry",
+     1,
+     87588,
+     1,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-carry",
+     1,
+     87588,
+     1,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     18,
+     83684,
+     18,
+     0
+    ],
+    [
+     "ghost|yard-ground|yard-road_earth",
+     156,
+     57462,
+     1,
+     0
+    ]
+   ]
+  },
+  "restored": {
+   "mode": "normal-again",
+   "driver": 2877,
+   "renderer": 268,
+   "triangles": 2336337,
+   "budget": {
+    "drawCalls": 7800,
+    "triangles": 3630000
+   },
+   "passes": {
+    "shadow": 640,
+    "ordinary": 2237
+   },
+   "passTriangles": {
+    "shadow": 452900,
+    "ordinary": 1883437
+   },
+   "accounted": 2877,
+   "ghost": {
+    "targets": 0,
+    "passes": 4,
+    "lastCalls": 51,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|frontage|frontage-chunk",
+     56,
+     315096,
+     56,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     304702,
+     57,
+     0
+    ],
+    [
+     "ordinary|trees|timber",
+     16,
+     206240,
+     1,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     3,
+     182976,
+     3,
+     0
+    ],
+    [
+     "ordinary|structures|structures:merged",
+     1458,
+     179011,
+     8,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-carry",
+     1,
+     87588,
+     1,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     18,
+     83684,
+     18,
+     0
+    ],
+    [
+     "shadow|structures|structures:merged",
+     552,
+     64591,
+     10,
+     0
+    ],
+    [
+     "ordinary|yard-ground|yard-road_earth",
+     156,
+     57462,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     16,
+     55934,
+     16,
+     0
+    ]
+   ]
+  }
+ },
+ "redPose": {
+  "pose": {
+   "e": 785.211213,
+   "n": 59.873238,
+   "yaw": -3.761562663630225,
+   "pitch": 0.08188062087415726
+  },
+  "normal": {
+   "mode": "normal",
+   "driver": 6142,
+   "renderer": 398,
+   "triangles": 3662253,
+   "budget": {
+    "drawCalls": 7800,
+    "triangles": 3630000
+   },
+   "passes": {
+    "shadow": 1310,
+    "ordinary": 4832
+   },
+   "passTriangles": {
+    "shadow": 539982,
+    "ordinary": 3122271
+   },
+   "accounted": 6142,
+   "ghost": {
+    "targets": 0,
+    "passes": 4,
+    "lastCalls": 51,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|frontage|frontage-chunk",
+     103,
+     545034,
+     103,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     9,
+     456040,
+     9,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     104,
+     451630,
+     104,
+     0
+    ],
+    [
+     "ordinary|structures|structures:merged",
+     3283,
+     441326,
+     8,
+     0
+    ],
+    [
+     "ordinary|trees|timber",
+     27,
+     347312,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     133308,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     39,
+     124414,
+     39,
+     0
+    ],
+    [
+     "ordinary|yard-ground|yard-road_earth",
+     365,
+     122928,
+     1,
+     0
+    ],
+    [
+     "shadow|structures|structures:merged",
+     948,
+     122657,
+     10,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     26,
+     112286,
+     26,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-far-merge",
+     3,
+     74690,
+     3,
+     0
+    ]
+   ]
+  },
+  "settled": {
+   "mode": "xray-settled",
+   "driver": 5149,
+   "renderer": 381,
+   "triangles": 3703004,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 82,
+    "ordinary": 558,
+    "ghost": 4509
+   },
+   "passTriangles": {
+    "shadow": 374345,
+    "ordinary": 2021473,
+    "ghost": 1307186
+   },
+   "accounted": 5149,
+   "ghost": {
+    "targets": 372,
+    "passes": 6,
+    "lastCalls": 44,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|frontage|frontage-chunk",
+     103,
+     545034,
+     103,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     9,
+     456040,
+     9,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     104,
+     451630,
+     104,
+     0
+    ],
+    [
+     "ghost|structures|structures:merged",
+     3279,
+     439132,
+     8,
+     0
+    ],
+    [
+     "ghost|trees|timber",
+     27,
+     347312,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     133308,
+     1,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     1,
+     133308,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     39,
+     124414,
+     39,
+     0
+    ],
+    [
+     "ghost|yard-ground|yard-road_earth",
+     365,
+     122928,
+     1,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     26,
+     112286,
+     26,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-far-merge",
+     3,
+     74690,
+     3,
+     0
+    ]
+   ]
+  },
+  "twoPass": {
+   "mode": "xray-two-pass",
+   "driver": 8616,
+   "renderer": 400,
+   "triangles": 4652829,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 82,
+    "ordinary": 558,
+    "ghost": 7976
+   },
+   "passTriangles": {
+    "shadow": 374345,
+    "ordinary": 2021473,
+    "ghost": 2257011
+   },
+   "accounted": 8616,
+   "ghost": {
+    "targets": 372,
+    "passes": 7,
+    "lastCalls": 63,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ghost|structures|structures:merged",
+     6558,
+     878264,
+     16,
+     8
+    ],
+    [
+     "ghost|trees|timber",
+     54,
+     694624,
+     2,
+     1
+    ],
+    [
+     "ordinary|frontage|frontage-chunk",
+     103,
+     545034,
+     103,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     9,
+     456040,
+     9,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     104,
+     451630,
+     104,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     2,
+     266616,
+     2,
+     1
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     133308,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     39,
+     124414,
+     39,
+     0
+    ],
+    [
+     "ghost|yard-ground|yard-road_earth",
+     365,
+     122928,
+     1,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     26,
+     112286,
+     26,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-far-merge",
+     3,
+     74690,
+     3,
+     0
+    ]
+   ]
+  },
+  "again": {
+   "mode": "xray-single-again",
+   "driver": 5149,
+   "renderer": 381,
+   "triangles": 3703004,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 82,
+    "ordinary": 558,
+    "ghost": 4509
+   },
+   "passTriangles": {
+    "shadow": 374345,
+    "ordinary": 2021473,
+    "ghost": 1307186
+   },
+   "accounted": 5149,
+   "ghost": {
+    "targets": 372,
+    "passes": 8,
+    "lastCalls": 44,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|frontage|frontage-chunk",
+     103,
+     545034,
+     103,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     9,
+     456040,
+     9,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     104,
+     451630,
+     104,
+     0
+    ],
+    [
+     "ghost|structures|structures:merged",
+     3279,
+     439132,
+     8,
+     0
+    ],
+    [
+     "ghost|trees|timber",
+     27,
+     347312,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     133308,
+     1,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     1,
+     133308,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     39,
+     124414,
+     39,
+     0
+    ],
+    [
+     "ghost|yard-ground|yard-road_earth",
+     365,
+     122928,
+     1,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     26,
+     112286,
+     26,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-far-merge",
+     3,
+     74690,
+     3,
+     0
+    ]
+   ]
+  },
+  "restored": {
+   "mode": "normal-again",
+   "driver": 6142,
+   "renderer": 398,
+   "triangles": 3662253,
+   "budget": {
+    "drawCalls": 7800,
+    "triangles": 3630000
+   },
+   "passes": {
+    "shadow": 1310,
+    "ordinary": 4832
+   },
+   "passTriangles": {
+    "shadow": 539982,
+    "ordinary": 3122271
+   },
+   "accounted": 6142,
+   "ghost": {
+    "targets": 0,
+    "passes": 8,
+    "lastCalls": 44,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|frontage|frontage-chunk",
+     103,
+     545034,
+     103,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosures-far-merge",
+     9,
+     456040,
+     9,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     104,
+     451630,
+     104,
+     0
+    ],
+    [
+     "ordinary|structures|structures:merged",
+     3283,
+     441326,
+     8,
+     0
+    ],
+    [
+     "ordinary|trees|timber",
+     27,
+     347312,
+     1,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     133308,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     39,
+     124414,
+     39,
+     0
+    ],
+    [
+     "ordinary|yard-ground|yard-road_earth",
+     365,
+     122928,
+     1,
+     0
+    ],
+    [
+     "shadow|structures|structures:merged",
+     948,
+     122657,
+     10,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     26,
+     112286,
+     26,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     4,
+     86076,
+     4,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-far-merge",
+     3,
+     74690,
+     3,
+     0
+    ]
+   ]
+  }
+ },
+ "hotel": {
+  "pose": {
+   "e": 122.5,
+   "n": -100,
+   "yaw": -3.7615626551357004,
+   "pitch": 0.08188061816638957
+  },
+  "normal": {
+   "mode": "normal",
+   "driver": 2186,
+   "renderer": 267,
+   "triangles": 2036546,
+   "budget": {
+    "drawCalls": 7800,
+    "triangles": 3630000
+   },
+   "passes": {
+    "shadow": 785,
+    "ordinary": 1401
+   },
+   "passTriangles": {
+    "shadow": 599802,
+    "ordinary": 1436744
+   },
+   "accounted": 2186,
+   "ghost": {
+    "targets": 0,
+    "passes": 8,
+    "lastCalls": 44,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|trees|timber",
+     30,
+     377904,
+     1,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     247902,
+     57,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     48,
+     221730,
+     48,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-chunk",
+     24,
+     176028,
+     24,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ordinary|structures|structures:merged",
+     650,
+     113560,
+     8,
+     0
+    ],
+    [
+     "shadow|trees|timber",
+     12,
+     88544,
+     1,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     5,
+     86484,
+     5,
+     0
+    ],
+    [
+     "shadow|yard|yard-chunk",
+     20,
+     70458,
+     20,
+     0
+    ],
+    [
+     "shadow|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     26,
+     44280,
+     26,
+     0
+    ]
+   ]
+  },
+  "settled": {
+   "mode": "xray-settled",
+   "driver": 1667,
+   "renderer": 248,
+   "triangles": 2077135,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 100,
+    "ordinary": 309,
+    "ghost": 1258
+   },
+   "passTriangles": {
+    "shadow": 463778,
+    "ordinary": 773892,
+    "ghost": 839465
+   },
+   "accounted": 1667,
+   "ghost": {
+    "targets": 372,
+    "passes": 10,
+    "lastCalls": 41,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ghost|trees|timber",
+     30,
+     377904,
+     1,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     247902,
+     57,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     48,
+     221730,
+     48,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-chunk",
+     24,
+     176028,
+     24,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ghost|structures|structures:merged",
+     647,
+     111370,
+     8,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     5,
+     86484,
+     5,
+     0
+    ],
+    [
+     "shadow|yard|yard-chunk",
+     20,
+     70458,
+     20,
+     0
+    ],
+    [
+     "shadow|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     26,
+     44280,
+     26,
+     0
+    ]
+   ]
+  },
+  "twoPass": {
+   "mode": "xray-two-pass",
+   "driver": 2394,
+   "renderer": 264,
+   "triangles": 2720007,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 100,
+    "ordinary": 309,
+    "ghost": 1985
+   },
+   "passTriangles": {
+    "shadow": 463778,
+    "ordinary": 773892,
+    "ghost": 1482337
+   },
+   "accounted": 2394,
+   "ghost": {
+    "targets": 372,
+    "passes": 11,
+    "lastCalls": 57,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ghost|trees|timber",
+     60,
+     755808,
+     2,
+     1
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     2,
+     255024,
+     2,
+     1
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     247902,
+     57,
+     0
+    ],
+    [
+     "ghost|structures|structures:merged",
+     1294,
+     222740,
+     16,
+     8
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     48,
+     221730,
+     48,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-chunk",
+     24,
+     176028,
+     24,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     5,
+     86484,
+     5,
+     0
+    ],
+    [
+     "shadow|yard|yard-chunk",
+     20,
+     70458,
+     20,
+     0
+    ],
+    [
+     "shadow|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     26,
+     44280,
+     26,
+     0
+    ]
+   ]
+  },
+  "again": {
+   "mode": "xray-single-again",
+   "driver": 1667,
+   "renderer": 248,
+   "triangles": 2077135,
+   "budget": {
+    "drawCalls": 8900,
+    "triangles": 3870000
+   },
+   "passes": {
+    "shadow": 100,
+    "ordinary": 309,
+    "ghost": 1258
+   },
+   "passTriangles": {
+    "shadow": 463778,
+    "ordinary": 773892,
+    "ghost": 839465
+   },
+   "accounted": 1667,
+   "ghost": {
+    "targets": 372,
+    "passes": 12,
+    "lastCalls": 41,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ghost|trees|timber",
+     30,
+     377904,
+     1,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     247902,
+     57,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     48,
+     221730,
+     48,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-chunk",
+     24,
+     176028,
+     24,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ghost|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ghost|structures|structures:merged",
+     647,
+     111370,
+     8,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     5,
+     86484,
+     5,
+     0
+    ],
+    [
+     "shadow|yard|yard-chunk",
+     20,
+     70458,
+     20,
+     0
+    ],
+    [
+     "shadow|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     26,
+     44280,
+     26,
+     0
+    ]
+   ]
+  },
+  "restored": {
+   "mode": "normal-again",
+   "driver": 2186,
+   "renderer": 267,
+   "triangles": 2036546,
+   "budget": {
+    "drawCalls": 7800,
+    "triangles": 3630000
+   },
+   "passes": {
+    "shadow": 785,
+    "ordinary": 1401
+   },
+   "passTriangles": {
+    "shadow": 599802,
+    "ordinary": 1436744
+   },
+   "accounted": 2186,
+   "ghost": {
+    "targets": 0,
+    "passes": 12,
+    "lastCalls": 41,
+    "opaqueSkipped": 5665,
+    "ghostSkipped": 7
+   },
+   "heaviest": [
+    [
+     "ordinary|trees|timber",
+     30,
+     377904,
+     1,
+     0
+    ],
+    [
+     "ordinary|enclosures|enclosure-chunk",
+     57,
+     247902,
+     57,
+     0
+    ],
+    [
+     "shadow|enclosures|enclosure-chunk",
+     48,
+     221730,
+     48,
+     0
+    ],
+    [
+     "ordinary|frontage|frontage-chunk",
+     24,
+     176028,
+     24,
+     0
+    ],
+    [
+     "ordinary|flora|flora-near-gpu",
+     1,
+     127512,
+     1,
+     0
+    ],
+    [
+     "ordinary|structures|structures:merged",
+     650,
+     113560,
+     8,
+     0
+    ],
+    [
+     "shadow|trees|timber",
+     12,
+     88544,
+     1,
+     0
+    ],
+    [
+     "shadow|frontage|frontage-chunk",
+     5,
+     86484,
+     5,
+     0
+    ],
+    [
+     "shadow|yard|yard-chunk",
+     20,
+     70458,
+     20,
+     0
+    ],
+    [
+     "shadow|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-woodpile-chunk",
+     1,
+     48850,
+     1,
+     0
+    ],
+    [
+     "ordinary|yard|yard-chunk",
+     26,
+     44280,
+     26,
+     0
+    ]
+   ]
+  }
+ },
+ "pageerrors": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "roberts_1869_unidentified",
+  "type": "book",
+  "citation": "'Roberts 1869', a work named in the interiors plan (owner's thread, 2026-12-07) as evidence for hotel lobbies, parlours and dining rooms; not yet identified.",
+  "date": "1869",
+  "describes_date": "1869",
+  "locator": "Not known: the work itself has not been identified.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Unidentified, so its rights cannot be stated. Pinned check_required until the work is found.",
+  "asset_use": "text_only",
+  "verified": false,
+  "access_notes": "NOT IDENTIFIED. T-4058 (2026-12-08) searched for an 1869 work by a Roberts describing Chicago interiors and hotels and found none that fits; Roberts' Illustrated Millwork Catalog is of 1903 and is not it. Graded at tier 4 until identified, so nothing can lean on it as period evidence.",
+  "note": "Held so the plan's citation resolves and shows its status; nothing may cite it as evidence until a reader names the work and opens it.",
+  "what_it_supplies": [
+    "nothing yet: a placeholder for an unidentified work the interiors plan names"
+  ],
+  "what_it_does_not_supply": [
+    "any fact about any interior until it is identified and read"
+  ]
+}

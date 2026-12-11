@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_087",
  "scene": "1871",
- "name": "The Delaney household at 129 Indiana",
+ "name": "The Dewald household at 400 N. Wells",
  "head": "hh_1871_north_clark_087_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_005_n_05",
+   "place_or_structure_id": "context1871_core_0149_020_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Delaney at 129 Indiana (p. 254); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Dewald at 400 N. Wells (p. 259); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 254",
-   "claim": "The head of the household as the alphabetical directory prints them: Delaney John, horseshoer, M. McNurncy, r. 129 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 259",
+   "claim": "The head of the household as the alphabetical directory prints them: Dewald William, pressman, r. 400 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_087_1",
-   "name": "John Delaney",
+   "name": "William Dewald",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "horseshoer",
+    "value": "pressman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 254."
+    "note": "As Edwards' 1871 directory prints the calling, p. 259."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 254: printed 'Delaney John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 259: printed 'Dewald William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 254)",
+     "value": "As Edwards' 1871 directory prints it (p. 259)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "129 Indiana",
+     "value": "400 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Horseshoer",
+     "value": "Pressman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 229 Elm",
+     "value": "A manufacturer's shop at 498 Milwaukee av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 254",
-     "claim": "Delaney John, horseshoer, M. McNurncy, r. 129 Indiana"
+     "locator": "p. 259",
+     "claim": "Dewald William, pressman, r. 400 N. Wells"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Delaney, horseshoer, living at 129 Indiana (p. 254). He was born about 1832 in Quebec and came to Chicago about 1856. He works as a horseshoer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a manufacturer's shop at 229 Elm. The family's church is Notre Dame."
+     "Edwards' 1871 directory prints William Dewald, pressman, living at 400 N. Wells (p. 259). He was born about 1832 in Quebec and came to Chicago about 1856. He works as a pressman, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a manufacturer's shop at 498 Milwaukee av.. The family's church is Notre Dame."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_087_2",
-   "name": "Marie Delaney",
+   "name": "Marie Dewald",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in Quebec and came to Chicago about 1856. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Notre Dame."
+     "She was born about 1840 in Quebec and came to Chicago about 1856. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Notre Dame."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_087_3",
-   "name": "Louise Delaney",
+   "name": "Louise Dewald",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_087_4",
-   "name": "François Delaney",
+   "name": "François Dewald",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_north_clark_087_5",
-   "name": "Marguerite Delaney",
+   "name": "Marguerite Dewald",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

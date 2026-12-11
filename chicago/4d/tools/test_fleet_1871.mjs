@@ -240,6 +240,164 @@ ok(pick.record.sidecar.attributes.fire.confidence === 'attested', 'her loss is n
 }
 layer.dispose();
 
+// --- 4a. the railways' river crossings swing too (T-4117; Kevin 2026-12-09, at the bark Fontenelle's
+// helm by Kinzie and Kingsbury: "it penetrated went through the tracks ... if we run into a bridge we
+// should stop and not penetrate, it should raise if the bridge correctly was raised in the era") -----
+{
+  const { createBoatPilot, blockedAt } = await import('../renderers/web/js/boat-pilot.js');
+  const { railSwingRows, TRAIN_NEAR_M } = await import('../renderers/web/js/swing-bridges-1871.js');
+  const cityDoc = read('data/context/1871.json');
+  const railDoc = read('data/railway/1871.json');
+  const city = { doc: cityDoc, group: new THREE.Group() };
+  // A railway group as railway.js makes one: a mesh of ties under the Kinzie crossing.
+  const railGroup = new THREE.Group();
+  const tieMat = new THREE.MeshStandardMaterial();
+  const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.12, 0.2), tieMat, 1);
+  ties.position.set(-80, 3.3, -202); railGroup.add(ties);
+  let trainAt = null;   // a train's body at (e, n), or none
+  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []) };
+  const probs = [];
+  const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
+    hour: () => 16, season: () => 'summer', fire: () => null, city: () => city, pilot: () => pilot,
+    rail: () => ({ doc: railDoc, group: railGroup, trains }) });
+  const pilot = createBoatPilot({ nav: () => fleet.nav, ground: (e, n) => fleet.bed(e, n), hulls: () => fleet.hulls(),
+    standable: () => true, say: (t) => heard.push(t) });
+  const heard = [];
+  const helm = fleet.helm;
+  const railRows = helm.bridges.rows.filter((r) => r.rail);
+  const decks = railDoc.tracks.flatMap((t) => (t.deck ?? []).filter((d) => d.kind === 'bridge').map((d) => `${t.line}`));
+  ok(railRows.length >= 4 && helm.bridges.rows.length === cityDoc.bridges.length + railRows.length,
+    `the railways' swing bridges: ${railRows.length} for ${decks.length} decks over water`);
+  // Every railway deck over the river has a span; a double track's two decks are one bridge.
+  for (const t of railDoc.tracks) for (const d of (t.deck ?? []).filter((x) => x.kind === 'bridge')) {
+    ok(railRows.some((r) => r.rail.tracks.includes(t.id)), `${t.id}'s river crossing has no swing span`);
+  }
+  const kinzie = railRows.find((r) => r.rail.tracks.includes('cnw_wells_a'));
+  ok(kinzie && kinzie.rail.tracks.includes('cnw_wells_b') && kinzie.span > 30 && kinzie.span <= 70,
+    `the North-Western's Kinzie Street crossing: ${kinzie?.rail.tracks} span ${kinzie?.span}`);
+  // On dry land nothing swings: a heightfield all land gives no rows.
+  ok(railSwingRows(railDoc, () => 3).length === 0, 'a railway on dry land made a swing bridge');
+  // A closed railway bridge stops her; she never passes through its deck.
+  // The bark moored in the North Branch just below the crossing.
+  const v = fleet.vessels.find((x) => x.id === 'v1871_north_branch_057') ?? fleet.vessels.find((x) => x.kind === 'bark');
+  const craft = fleet.craftOf(v.id);
+  // Up the North Branch from the south (Kinzie Street's own bridge stands just north of it).
+  const across = { e: kinzie.c[0], n: kinzie.c[1], bearing: (Math.atan2(kinzie.ue, kinzie.un) / DEG - 90 + 360) % 360 };
+  const obst = () => helm.bridges.obstaclesNear(across.e, across.n, 80);
+  ok(blockedAt({ ...fleet.nav, obstacles: obst() }, craft, across.e, across.n, across.bearing, { ground: () => -3, depth: false })
+    === 'the bridge is closed', 'a closed railway bridge did not stop her');
+  // Put her 90 m off and steaming for it: while a train is on the bridge it stays shut and she is held short.
+  ok(pilot.take(craft), 'the bark was not taken');
+  const step = (k, dt = 0.1) => { for (let i = 0; i < k; i++) { pilot.update(dt); fleet.update(dt, cam); } };
+  const put = (d) => { v.pose.e = across.e - Math.sin(across.bearing * DEG) * d; v.pose.n = across.n - Math.cos(across.bearing * DEG) * d; v.pose.bearing = across.bearing; };
+  put(65);
+  trainAt = [kinzie.c[0] + kinzie.ue * 40, kinzie.c[1] + kinzie.un * 40];
+  pilot.drive({ forward: 1, strafe: 0 });
+  step(400);
+  const reach = Math.hypot(v.pose.e - across.e, v.pose.n - across.n);
+  ok(kinzie.target === 0 && kinzie.angle === 0 && helm.bridges.waiting(kinzie.id) === 'a train',
+    `the railway bridge swung with a train on it (target ${kinzie.target}, angle ${kinzie.angle})`);
+  ok(reach > craft.beam / 2 && reach < 30 && heard.includes('Held: the bridge is closed'), `she went through the railway bridge or never reached it (${reach.toFixed(1)} m off, heard ${heard.join(' / ')})`);
+  // The train gone, the bridge opens for her; she passes beside the pivot pier.
+  trainAt = null;
+  put(65);
+  step(220);
+  ok(kinzie.target === 90 && kinzie.angle === 90, `the railway bridge did not open for her (${kinzie.angle})`);
+  ok(helm.bridges.census.swinging >= 1 && kinzie.mesh?.visible, 'no swung span drawn');
+  ok(tieMat.userData.swingCut === true, 'the railway\'s own deck is not cut where the span is turned');
+  const side = (k) => [across.e + kinzie.ue * kinzie.span * 0.3 * k, across.n + kinzie.un * kinzie.span * 0.3 * k];
+  for (const k of [-1, 1]) ok(!blockedAt({ ...fleet.nav, obstacles: obst() }, craft, ...side(k), across.bearing, { ground: () => -3, depth: false }),
+    'the open railway bridge still stops her');
+  // A train coming while she is clear of the sweep: the span closes for it.
+  put(400);
+  trainAt = [kinzie.c[0] + kinzie.ue * (TRAIN_NEAR_M - 20), kinzie.c[1] + kinzie.un * (TRAIN_NEAR_M - 20)];
+  pilot.leave({ land: false });
+  helm.bridges.ask(craft); step(220);
+  ok(kinzie.angle === 0, `the railway bridge stayed open for the train (${kinzie.angle})`);
+  ok(probs.length === 0, `problems: ${probs.join('; ')}`);
+  fleet.dispose();
+}
+
+// --- 4b. at a schooner's helm, her deck holds still (Kevin 2026-12-06: "the people looked like they
+// were jumping up and down and the surfaces on the boat were moving as the boat moved") -----------
+// Her wear is keyed to her, not to where she lies; her heel comes and goes slowly as the wind crosses
+// her stern; a hand carried aboard stands on her deck as it is drawn (heave and heel), never a jump.
+{
+  const { fleetDeckPlan } = await import('../renderers/web/js/fleet-model.js');
+  const cityDoc = read('data/context/1871.json');
+  const city = { doc: cityDoc, group: new THREE.Group() };
+  const probs = [];
+  let take = null;
+  // One hand at her starboard rail, a figure as humans.js makes it (only what fleet-helm.js asks of one).
+  // Kevin, 2026-12-09: "these guys all still jump up and down when the boat is moving". His gait
+  // keeps his planted feet in the world, so it is handed her move since the last frame (`carry`)
+  // and he is put on her deck BEFORE he is posed: the stub keeps what each frame's pose was given.
+  const hand = { personId: 'p_hand', e: 0, n: 0, heading: 0, standY: null, indoors: false, root: new THREE.Object3D(),
+    carried: null, posedAt: null, posedWith: null,
+    carry(m) { if (this.carried) this.carried.premultiply(m); else this.carried = m.clone(); },
+    update() { this.posedAt = this.root.position.clone(); this.posedWith = this.carried; this.carried = null; },
+    place() { this.root.position.set(this.e, this.standY ?? 0, -this.n); }, stopPath() {}, setState() {} };
+  const humans = { withhold: () => () => {}, get: () => hand, transferred: () => false };
+  const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
+    hour: () => 11, season: () => 'summer', fire: () => null, city: () => city,
+    people: () => ({ humans, hands: (id) => (id === take?.id ? ['p_hand'] : []), decks: null }), pilot: () => null });
+  take = fleet.vessels.find((v) => v.kind === 'schooner' && v.rec.state === 'moored');
+  ok(take, 'no moored schooner to take');
+  const plan = fleetDeckPlan('schooner');
+  const hx = 0, hz = plan.half(0) - 0.6;
+  const b = (take.rec.bearing ?? 0) * DEG;
+  hand.e = take.rec.e + Math.sin(b) * hx + Math.cos(b) * hz; hand.n = take.rec.n + Math.cos(b) * hx - Math.sin(b) * hz;
+  const at = new THREE.PerspectiveCamera(62, 16 / 9, 0.5, 28000);
+  at.position.set(take.pose.e, 4, -take.pose.n); at.updateMatrixWorld();
+  fleet.update(0.1, at);
+  const seed0 = take.seed;
+  fleet.craftOf(take.id).begin();
+  ok(take.hands?.length === 1 && take.hands[0].actor === hand, 'her hand at the rail was not carried');
+  const windFrom = 225;
+  let worstY = 0, worstHeel = 0, lastY = null, lastHeel = take.heel, off = 0, crossed = false;
+  let posedOff = 0, rideOff = 0, rides = 0, lastFoot = null;
+  for (let i = 0; i < 240; i++) {
+    // Way on, and her head swung slowly through the wind astern (relative 180 at bearing 45).
+    take.speed = 3;
+    take.pose.bearing = (20 + i * 0.25) % 360;
+    take.pose.e += Math.sin(take.pose.bearing * DEG) * 0.3; take.pose.n += Math.cos(take.pose.bearing * DEG) * 0.3;
+    at.position.set(take.pose.e, 4, -take.pose.n); at.updateMatrixWorld();
+    fleet.update(0.1, at);
+    if ((((windFrom - take.pose.bearing) % 360) + 360) % 360 < 180) crossed = true;
+    worstHeel = Math.max(worstHeel, Math.abs(take.heel - lastHeel)); lastHeel = take.heel;
+    // Where her deck is under his feet as she is drawn: her matrix on the plan's floor at his spot.
+    const foot = new THREE.Vector3(hx, plan.floor(hx, hz), hz).applyMatrix4(take.matrix);
+    off = Math.max(off, Math.abs(hand.standY - foot.y), Math.hypot(hand.e - foot.x, hand.n + foot.z));
+    if (lastY !== null) worstY = Math.max(worstY, Math.abs(hand.standY - lastY));
+    lastY = hand.standY;
+    // Posed where he stands this frame, and told how her deck moved since the last: where his
+    // foot was then, carried by that move, is where it is now (her deck, rigid, under way).
+    posedOff = Math.max(posedOff, hand.posedAt ? hand.posedAt.distanceTo(foot) : Infinity);
+    if (lastFoot) {
+      if (hand.posedWith) { rides++; rideOff = Math.max(rideOff, lastFoot.clone().applyMatrix4(hand.posedWith).distanceTo(foot)); }
+      else rideOff = Infinity;
+    }
+    lastFoot = foot.clone();
+  }
+  ok(posedOff < 1e-6, `her hand was posed ${posedOff.toFixed(3)} m from where he stands on her deck this frame`);
+  ok(rides > 200 && rideOff < 0.01, `her hand's gait was not carried with her deck (${rides} frames carried, ${rideOff.toFixed(3)} m off): it walks him after the hull`);
+  ok(crossed, 'the test never brought the wind across her stern');
+  ok(off < 1e-6, `her hand stood ${off.toFixed(3)} m off her deck as drawn`);
+  ok(worstHeel <= 1.5 * DEG * 0.1 + 1e-9, `her heel changed ${(worstHeel / DEG).toFixed(2)} degrees in 0.1 s (at a stroke)`);
+  ok(worstY < 0.03, `her hand jumped ${worstY.toFixed(3)} m in 0.1 s`);
+  ok(take.seed === seed0, 'her wear seed changed as she moved');
+  for (const m of fleet.fleet.meshes.values()) {
+    if (!m) continue;
+    for (let i = 0; i < m.used; i++) ok(m.aSeed.getX(i) >= 0 && m.aSeed.getX(i) < 1, `${m.mesh.name}: wear seed ${m.aSeed.getX(i)}`);
+  }
+  const slots = [...fleet.fleet.meshes.values()].filter((m) => m && m.used);
+  const hers = slots.some((m) => [...Array(m.used).keys()].some((i) => Math.abs(m.aSeed.getX(i) - Math.fround(seed0)) < 1e-6));
+  ok(hers, 'her own wear seed is not drawn with her');
+  ok(take.pose.y === take.heave, 'the helm eye does not ride her heave');
+  ok(probs.length === 0, `schooner helm problems: ${probs.join('; ')}`);
+  fleet.dispose();
+}
+
 // --- 4. nothing pops as the visitor walks up (T-3553, Kevin 2026-12-04) --------------------------
 // Walk up the main river from the west in 2 m steps at each detail: every hull's share of the near
 // template and of being drawn at all changes a little per step, never at a stroke; the near

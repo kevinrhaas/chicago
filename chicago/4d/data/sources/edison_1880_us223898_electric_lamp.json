@@ -1,0 +1,20 @@
+{
+  "id": "edison_1880_us223898_electric_lamp",
+  "type": "legal",
+  "citation": "Edison, Thomas A. Electric Lamp. U.S. Patent 223,898, filed 4 November 1879, issued 27 January 1880.",
+  "author": "Thomas Alva Edison",
+  "date": "1880-01-27",
+  "repository": "United States Patent and Trademark Office, via Google Patents",
+  "url": "https://patents.google.com/patent/US223898",
+  "locator": "The patent's front matter: number, title, inventor, filing and issue dates.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A United States patent; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-07 (T-4057) on Google Patents.",
+  "note": "Edison's incandescent lamp. Rooms in 1871 were lit by gas, oil, candles and daylight.",
+  "what_it_supplies": [
+    "the date of the incandescent lamp patent, which bounds electric light in a room"
+  ]
+}

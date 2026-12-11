@@ -136,10 +136,21 @@ export const hostIds = stop => (Array.isArray(stop?.hosts) ? stop.hosts : []).ma
 /** T-3525: who a jaunt keeps in the scene now: the stop's people, and on the way from a stop
  *  its hosts too, so the one who sent the visitor on does not vanish behind them. */
 export function keptPeople(s) {
-  const here = stopPeople(currentStop(s));
-  if (!['travelling', 'paused'].includes(s?.phase)) return here;
+  const here = [...stopPeople(currentStop(s)), ...hostsAhead(s).flatMap(hostIds)];
+  if (!['travelling', 'paused'].includes(s?.phase)) return [...new Set(here)];
   const from = s.jaunt?.stops.find(stop => stop.id === s.fromStopId);
   return [...new Set([...here, ...hostIds(from)])];
+}
+/** The owner, 2026-12-07: "none of the jaunts should make you wait for the person to show, the
+ *  people should be positioned near the default stop for the jaunt and they should be in view
+ *  when you land". How many stops ahead on the route have their hosts already out at their marks. */
+export const HOSTS_AHEAD = 3;
+/** The next HOSTS_AHEAD stops on this outing's route that have hosts, nearest first. */
+export function hostsAhead(s, count = HOSTS_AHEAD) {
+  if (!s?.jaunt?.stops || !Array.isArray(s.visited) || !s.visited.length) return [];
+  const byId = new Map(s.jaunt.stops.map(x => [x.id, x]));
+  return routeStops(s).stops.filter(x => x.index > s.stopIndex).slice(0, count)
+    .map(x => byId.get(x.id)).filter(stop => hostIds(stop).length);
 }
 /** T-3553: the people a stop's stage plays (jaunt-stage.js); their everyday figures stay held. */
 export const stagedIds = stop => (Array.isArray(stop?.stage?.cast) ? stop.stage.cast : []).map(c => c?.person).filter(id => typeof id === 'string' && id);
@@ -525,13 +536,14 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
     if (!state.jaunt || state.phase === 'outcome') { releaseHosts(); return; }
     if (state.phase === 'menu' || state.phase === 'closing') return; // pause keeps the existing host at their mark for Resume; the closing keeps the last
     const stop = currentStop(state), arrived = state.phase === 'atStop' || (state.phase === 'detail' && state.detailPhase === 'atStop');
-    const key = `${state.session}:${stop?.id ?? ''}:${arrived ? 'here' : 'coming'}`;
+    const ahead = hostsAhead(state);
+    const key = `${state.session}:${stop?.id ?? ''}:${arrived ? 'here' : 'coming'}:${ahead.map(x => x.id).join(',')}`;
     const cut = hostCut; hostCut = false;
     if (hostsKey === key && !cut) return;
     hostsKey = key;
     let waiting = false;
     try {
-      waiting = !!hosts.sync(stop ?? null, { arrived, retain: keptPeople(state), cut,
+      waiting = !!hosts.sync(stop ?? null, { arrived, retain: keptPeople(state), cut, ahead,
         onReady: () => {
           if (hostsKey !== key || !state.hostWaiting) return;
           state = { ...state, hostWaiting: false }; render(state);

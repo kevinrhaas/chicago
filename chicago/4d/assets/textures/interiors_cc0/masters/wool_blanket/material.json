@@ -1,0 +1,44 @@
+{
+  "id": "wool_blanket",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "a coarse wool blanket or coverlet in a 2/2 twill, grey-brown, fulled",
+  "tile_m": [
+    0.6,
+    0.6
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "wool_blanket",
+    "seed": 4115004,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "wool_blanket_basecolor.jpg",
+      "bytes": 35129,
+      "sha256": "eefb0d2168b5664b559141ae81f7e5f71c6c47acdab017cdf2e8df768a27c724"
+    },
+    "normal_gl": {
+      "file": "wool_blanket_normal_gl.jpg",
+      "bytes": 13344,
+      "sha256": "4a876213e9eae1dc034c2bc921eaabaf64d3655e2cadfc3dc339a12c2aacc569"
+    },
+    "roughness": {
+      "file": "wool_blanket_roughness.jpg",
+      "bytes": 12563,
+      "sha256": "10b5fa91ea828ba6cbadbecf196f0ed98310ed992476964e54ecd46136c6c001"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

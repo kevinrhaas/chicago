@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_022",
  "scene": "1871",
- "name": "Edwin J. Cobb's lodging at 114 Michigan av.",
+ "name": "Alfred H. Andrews's lodging at 187 Wabash av.",
  "head": "hh_1871_state_madison_022_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_michigan_0125_092",
+   "place_or_structure_id": "context1871_wabash_0209_078",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edwin J. Cobb at 114 Michigan av. (p. 208); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Alfred H. Andrews at 187 Wabash av. (p. 81); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 208",
-   "claim": "The head of the household as the alphabetical directory prints them: Cobb Edwin J., (L. M. Cobb & Co.), r. 114 Michigan av.. The rest of the household is reconstructed."
+   "locator": "p. 81",
+   "claim": "The head of the household as the alphabetical directory prints them: Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_022_1",
-   "name": "Edwin J. Cobb",
+   "name": "Alfred H. Andrews",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 208: printed 'Cobb Edwin J.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 81: printed 'Andrews Alfred H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 208)",
+     "value": "As Edwards' 1871 directory prints it (p. 81)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "114 Michigan av.",
+     "value": "187 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 176 Ohio",
+     "value": "An office at 333 N. Wells",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 208",
-     "claim": "Cobb Edwin J., (L. M. Cobb & Co.), r. 114 Michigan av."
+     "locator": "p. 81",
+     "claim": "Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av."
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edwin J. Cobb living at 114 Michigan av. (p. 208). He was born about 1842 in Ohio and came to Chicago about 1849. On a working day he leaves home in the morning for work at an office at 176 Ohio. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Alfred H. Andrews living at 187 Wabash av. (p. 81). He was born about 1842 in Ohio and came to Chicago about 1849. On a working day he leaves home in the morning for work at an office at 333 N. Wells. The family's church is Second Presbyterian."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_010",
  "scene": "1871",
- "name": "The Fowler household at 536 W. Lake",
+ "name": "The Schmidt household at 30 Southwestern av.",
  "head": "hh_1871_union_park_010_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0660_015_s_07",
+   "place_or_structure_id": "context1871_curve_5693_r_184",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Alonzo B. Fowler at 536 W. Lake (p. 330); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints August Schmidt at 30 Southwestern av. (p. 793); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 330",
-   "claim": "The head of the household as the alphabetical directory prints them: Fowler Alonzo B., bookkeeper Keith Bros, r. 536 W. Lake. The rest of the household is reconstructed."
+   "locator": "p. 793",
+   "claim": "The head of the household as the alphabetical directory prints them: Schmidt August, (John Schneider & Co.), r. 30 Southwestern av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_010_1",
-   "name": "Alonzo B. Fowler",
+   "name": "August Schmidt",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 29,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "bookkeeper",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 330."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 330: printed 'Fowler Alonzo B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 793: printed 'Schmidt August', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 330)",
+     "value": "As Edwards' 1871 directory prints it (p. 793)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "536 W. Lake",
+     "value": "30 Southwestern av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Bookkeeper",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -128,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 330",
-     "claim": "Fowler Alonzo B., bookkeeper Keith Bros, r. 536 W. Lake"
+     "locator": "p. 793",
+     "claim": "Schmidt August, (John Schneider & Co.), r. 30 Southwestern av."
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Alonzo B. Fowler, bookkeeper, living at 536 W. Lake (p. 330). He was born about 1842 in Baden and came to Chicago about 1864. He works as a bookkeeper, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a bank at 107 W. Randolph. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints August Schmidt living at 30 Southwestern av. (p. 793). He was born about 1842 in Baden and came to Chicago about 1864. On a working day he leaves home in the morning for work at a bank at 107 W. Randolph. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_010_2",
-   "name": "Caroline Fowler",
+   "name": "Caroline Schmidt",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Baden and came to Chicago about 1864. She keeps house for her husband Alonzo and their family on the West Side near Union Park. The family's church is St. Michael's."
+     "She was born about 1846 in Baden and came to Chicago about 1864. She keeps house for her husband August and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a store on Monroe Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_010_3",
-   "name": "August Fowler",
+   "name": "August Schmidt",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +281,7 @@
   },
   {
    "id": "hh_1871_union_park_010_4",
-   "name": "Magdalena Fowler",
+   "name": "Magdalena Schmidt",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +355,7 @@
   },
   {
    "id": "hh_1871_union_park_010_5",
-   "name": "Anton Fowler",
+   "name": "Anton Schmidt",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -435,6 +424,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1868 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_union_park_010_9",
+   "name": "Isabella Wilson",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "22-22",
+    "low": 22,
+    "high": 22,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 22",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Canada West",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "British and Canadian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1849 in Canada West. She is the hired girl of the Schmidt household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

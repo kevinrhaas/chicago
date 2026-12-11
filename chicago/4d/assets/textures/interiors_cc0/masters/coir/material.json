@@ -1,0 +1,44 @@
+{
+  "id": "coir",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "a coir door mat: stiff coconut fibre in close tufts",
+  "tile_m": [
+    0.4,
+    0.4
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "coir",
+    "seed": 4115007,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "coir_basecolor.jpg",
+      "bytes": 71697,
+      "sha256": "1e7c28cc538127bc629d9aa92346b1bf4fb4f6f183d26c84131e6c01b78e950f"
+    },
+    "normal_gl": {
+      "file": "coir_normal_gl.jpg",
+      "bytes": 33294,
+      "sha256": "04bbc03861cda670705548f52ec9ec474fc55923ff1bdb66989103c52e3976ce"
+    },
+    "roughness": {
+      "file": "coir_roughness.jpg",
+      "bytes": 4720,
+      "sha256": "56873b148cf5d09e22d256123d603e456f52122fbb6d3abb4924a20565450c22"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

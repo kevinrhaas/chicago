@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_003",
  "scene": "1871",
- "name": "The Walsli household at 25 Huron",
+ "name": "The Tracy household at 50 Superior",
  "head": "hh_1871_milwaukee_avenue_003_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_019_n_07",
+   "place_or_structure_id": "context1871_core_0194_016_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Walsli at 25 Huron (p. 921); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Tracy at 50 Superior (p. 895); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 921",
-   "claim": "The head of the household as the alphabetical directory prints them: Walsli Michael, laborer, r. 25 Huron. The rest of the household is reconstructed."
+   "locator": "p. 895",
+   "claim": "The head of the household as the alphabetical directory prints them: Tracy Patrick, laborer, r. 50 Superior. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_003_1",
-   "name": "Michael Walsli",
+   "name": "Patrick Tracy",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 921."
+    "note": "As Edwards' 1871 directory prints the calling, p. 895."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 921: printed 'Walsli Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 895: printed 'Tracy Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 921)",
+     "value": "As Edwards' 1871 directory prints it (p. 895)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "25 Huron",
+     "value": "50 Superior",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 921",
-     "claim": "Walsli Michael, laborer, r. 25 Huron"
+     "locator": "p. 895",
+     "claim": "Tracy Patrick, laborer, r. 50 Superior"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Walsli, laborer, living at 25 Huron (p. 921). He was born about 1843 in County Sligo, Ireland and came to Chicago about 1853. He works as a laborer, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Tracy, laborer, living at 50 Superior (p. 895). He was born about 1843 in County Sligo, Ireland and came to Chicago about 1853. He works as a laborer, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_003_2",
-   "name": "Rose Walsli",
+   "name": "Rose Tracy",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in County Sligo, Ireland and came to Chicago about 1853. She keeps house for her husband Michael and their family on the West Side near Milwaukee Avenue. The family's church is Holy Family."
+     "She was born about 1844 in County Sligo, Ireland and came to Chicago about 1853. She keeps house for her husband Patrick and their family on the West Side near Milwaukee Avenue. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_003_3",
-   "name": "Timothy Walsli",
+   "name": "Timothy Tracy",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_003_4",
-   "name": "Dennis Walsli",
+   "name": "Dennis Tracy",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_003_5",
-   "name": "Mary Walsli",
+   "name": "Mary Tracy",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -440,7 +440,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_003_6",
-   "name": "Patrick Walsli",
+   "name": "Patrick Tracy",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

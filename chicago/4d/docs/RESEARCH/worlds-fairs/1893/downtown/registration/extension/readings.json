@@ -1,0 +1,120 @@
+{
+  "target_date": "1893-07-01",
+  "map_ids": {
+    "atlas_index": "greeley_carlson_atlas_index_1891_1892",
+    "rand": "rand_mcnally_standard_1892_ne",
+    "tribune": "tribune_souvenir_c1893"
+  },
+  "sources": {
+    "atlas": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+    "atlas_manifest": "https://api.dc.library.northwestern.edu/api/v2/works/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f?as=iiif",
+    "rand": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+    "tribune": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1893-R363.html",
+    "census_ward_1": "https://www2.census.gov/prod2/decennial/documents/1890a_v4p2-03.pdf#page=22",
+    "city_datum": "https://www.chipublib.org/blogs/post/the-elevation-of-chicago-a-statistical-mystery/"
+  },
+  "atlas_plates": {
+    "5": {"iiif_id": "e76ba41e-a4d7-4066-af8b-69f8ae4bb59f", "filename": "greeley-5.jpg"},
+    "6": {"iiif_id": "cbb71b32-ac57-470e-a616-5c5daea692af", "filename": "greeley-6.jpg"},
+    "7": {"iiif_id": "44548c67-2b8d-4ca7-8c97-e9916d948c31", "filename": "greeley-7.jpg"},
+    "9": {"iiif_id": "18bcb916-2d41-4a33-a616-c8d2d6281ed3", "filename": "greeley-9.jpg"},
+    "10": {"iiif_id": "f8b67064-8244-410d-b997-ac850a839f46", "filename": "greeley-10.jpg"},
+    "34": {"iiif_id": "dffc624d-6740-4b2a-98e4-bf180f67b88a", "filename": "greeley-34.jpg"}
+  },
+  "scan_sha256": {
+    "../G4104-C6-1892-R3-NE-l6-2050-9350-4520-11500.png": "772eda9d319d934c54f5d62f047e067a27872c6e3f95c5f9e35087e45cc8257c",
+    "../G4104-C6-1893-R363-l6-1100-900-3000-3540.png": "8867107bada264c0a09fb325a5ba907a23ef3afe06732f2c032e1984451f7577",
+    "../greeley-index.jpg": "0209ac595ef813c2776923bad1ea111f5c31ab7b7aa528271ddf1adcf47a3c8e",
+    "../greeley-5.jpg": "79d46890853f0e5c83becf5e6518dda5b2e1ed636ccb17b77e49fb14a8a97385",
+    "../greeley-6.jpg": "cfc05d7547df06d4949bb95207094ebe6a11e6e80d75afed56a0bf7d14670d0e",
+    "../greeley-7.jpg": "07cb971c8e2b94530cdb7b4156cf8c2f0adac3472cbf49e2e5f9188293c6dd35",
+    "../greeley-9.jpg": "99da37ccc5e638be5c22aaf33b1aed4d584cd334b9b5cbcfef378ac934f8454b",
+    "../greeley-10.jpg": "5a8d9ccc8f0710464041eca301a25c920649e6463ce15cf1adbc703f673fe8e7",
+    "../greeley-34.jpg": "96905d32b0d554f5019d7a55106b4c33ad98883a4e373d9d18053ff6fee125b8",
+    "5-detail.jpg": "7df8ecadcf794c1c2f315e8dd276449c3ff33e6d2d0b50d96de612ebb99df6cb",
+    "9-detail.jpg": "7c9d4c7b41fcc323186dc59c9180371b0efee2d53530f7e7527b7a42806909d2"
+  },
+  "south_river_atlas_index_px": [[530, 596], [553, 596], [598, 597], [609, 598], [628, 597], [645, 590], [658, 580], [669, 567], [681, 557], [689, 557], [694, 560], [716, 560], [745, 561], [765, 563.5]],
+  "north_river_atlas_index_px": [[530, 575], [553, 575], [596, 577], [608, 578], [624, 577], [641, 565], [655, 552], [668, 542], [680, 532], [689, 529], [705, 525], [718, 526], [745, 535], [779, 543], [819, 549], [875, 556], [938, 552], [969, 552], [994, 555], [1008, 552], [1008, 478]],
+  "south_river_rand_px": [[2540, 9923], [2594, 9923], [2669, 9924], [2704, 9921], [2732, 9914], [2773, 9901], [2792, 9885], [2821, 9858], [2859, 9826], [2870, 9817], [2882, 9802], [2917, 9806], [2993, 9806], [3068, 9807]],
+  "north_river_rand_px": [[2540, 9876], [2609, 9877], [2668, 9879], [2706, 9877], [2721, 9865], [2765, 9828], [2808, 9797], [2851, 9765], [2882, 9756], [2940, 9732], [2965, 9727], [3068, 9746], [3175, 9767.5], [3304, 9794.2], [3440, 9769], [3530, 9753.3], [3530, 9630]],
+  "south_river_tribune_px": [[1700, 1434], [1810, 1434], [1904, 1434], [1946, 1439], [2003, 1415], [2075, 1391], [2120, 1362], [2200, 1300], [2260, 1245], [2325, 1211], [2362, 1168], [2410, 1182], [2525, 1183], [2764, 1181], [2928, 1223]],
+  "south_river_atlas_detail": {
+    "34": {
+      "controls_px": {"dearborn_lake": [569, 867], "dearborn_randolph": [569, 1124], "dearborn_washington": [570, 1380], "dearborn_madison": [572, 1633], "state_lake": [800, 870], "state_randolph": [801, 1124], "state_washington": [802, 1380], "state_madison": [804, 1635]},
+      "withheld": ["dearborn_randolph", "state_washington"],
+      "south_bank_px": [[434, 596], [492, 598], [551, 600], [563, 602], [576, 603], [597, 604], [704, 605], [787, 605], [798, 600], [810, 597], [822, 600], [846, 594]]
+    },
+    "5": {
+      "controls_px": {"state_lake": [677, 970], "state_randolph": [679, 1217], "state_washington": [681, 1475], "state_madison": [683, 1705], "wabash_lake": [924, 972], "wabash_randolph": [927, 1218], "wabash_washington": [930, 1477], "wabash_madison": [934, 1707], "michigan_lake": [1176, 973], "michigan_randolph": [1180, 1220], "michigan_washington": [1185, 1478], "michigan_madison": [1188, 1710]},
+      "withheld": ["state_madison", "wabash_randolph", "michigan_washington"],
+      "south_bank_px": [[617, 702], [635, 699], [668, 687], [681, 686], [708, 697], [745, 684], [779, 671], [821, 654], [861, 628], [904, 594], [950, 557], [997, 516], [1042, 472], [1081, 443], [1110, 418], [1134, 414], [1165, 411], [1225, 411], [1295, 412], [1358, 412]]
+    }
+  },
+  "south_water_street_rand_px": {
+    "dearborn": [2617, 9946], "state": [2706, 9945], "wabash": [2808, 9948], "michigan": [2911, 9948]
+  },
+  "south_rail_approach_rand_px": [[3508, 10131], [3397, 10133], [3290, 10134], [3247, 10149], [3197, 10173], [3158, 10195], [3121, 10234], [3091, 10261], [3070, 10283], [3051, 10310]],
+  "south_rail_approach_atlas_index_px": [[968, 708], [868.5, 707], [868, 710], [820, 710.3], [789, 729], [770, 752], [760, 796], [754, 833], [752, 840]],
+  "rail_plate6": {
+    "landmarks": {
+      "a_west_mouth": {"plate_px": [425, 455], "index_px": [765, 563.5], "rand_px": [3068, 9807]},
+      "a_west_foot": {"plate_px": [409, 790], "index_px": [765, 609.5], "rand_px": [3075, 9933]},
+      "a_east_foot": {"plate_px": [457, 790], "index_px": [773, 609.5], "rand_px": [3096, 9933]},
+      "a_east_mouth": {"plate_px": [491, 491], "index_px": [783, 567.5], "rand_px": [3097, 9800]},
+      "b_west_mouth": {"plate_px": [567, 493], "index_px": [796.5, 571], "rand_px": [3123.5, 9807]},
+      "b_west_foot": {"plate_px": [534, 790], "index_px": [796.5, 610.5], "rand_px": [3123.5, 9935]},
+      "b_east_foot": {"plate_px": [593, 790], "index_px": [803.5, 611], "rand_px": [3147.5, 9935]},
+      "b_east_mouth": {"plate_px": [649, 489], "index_px": [812, 574.5], "rand_px": [3151.5, 9820.5]},
+      "c_west_mouth": {"plate_px": [741, 494], "index_px": [831, 579], "rand_px": [3203.5, 9831.5]},
+      "c_west_foot": {"plate_px": [734, 1210], "index_px": [830.5, 690], "rand_px": [3206.5, 10132.5]},
+      "c_east_foot": {"plate_px": [791, 1210], "index_px": [837.5, 690], "rand_px": [3241.5, 10132.5]},
+      "c_east_mouth": {"plate_px": [826, 529], "index_px": [847, 581.5], "rand_px": [3237, 9830]}
+    },
+    "withheld": ["a_east_foot", "a_east_mouth", "b_west_mouth", "b_east_foot", "c_east_foot"],
+    "outline_px": [[425, 455], [431, 467], [409, 790], [457, 790], [491, 491], [499, 484], [559, 482], [567, 493], [534, 790], [593, 790], [649, 489], [672, 482], [734, 484], [741, 494], [734, 1210], [791, 1210], [814, 1163], [826, 529], [833, 521]]
+  },
+  "rail_plate7": {
+    "landmarks": {
+      "outer_fill_northwest": {"plate_px": [555, 491], "index_px": [847, 581.5], "rand_px": [3237, 9830]},
+      "one_head_ne": {"plate_px": [1260, 526], "index_px": [969, 594.5], "rand_px": [3508, 9850]},
+      "one_head_se": {"plate_px": [1270, 660], "index_px": [969, 621.5], "rand_px": [3505, 9914]},
+      "one_slip_bend": {"plate_px": [825, 677.5], "index_px": [888, 621.5], "rand_px": [3332.5, 9914]},
+      "one_slip_inner_n": {"plate_px": [711, 717.5], "index_px": [872, 630.5], "rand_px": [3302, 9932]},
+      "one_slip_inner_s": {"plate_px": [711, 753.5], "index_px": [872, 637], "rand_px": [3302, 9957]},
+      "two_head_ne": {"plate_px": [1262, 760], "index_px": [969, 637], "rand_px": [3506, 9957]},
+      "two_head_se": {"plate_px": [1262, 909], "index_px": [969, 668], "rand_px": [3506, 10024]},
+      "two_slip_bend": {"plate_px": [824, 926], "index_px": [893, 666], "rand_px": [3329, 10024]},
+      "two_slip_inner_n": {"plate_px": [715, 962.5], "index_px": [870, 676], "rand_px": [3299, 10040]},
+      "two_slip_inner_s": {"plate_px": [715, 1004], "index_px": [871, 681.5], "rand_px": [3299, 10061]},
+      "three_head_ne": {"plate_px": [1279, 1011], "index_px": [969, 682.5], "rand_px": [3505, 10062]},
+      "three_head_se": {"plate_px": [1279, 1161], "index_px": [969, 708], "rand_px": [3508, 10131]},
+      "three_tail_s": {"plate_px": [760, 1175], "index_px": [868.5, 710], "rand_px": [3290, 10134]}
+    },
+    "withheld": ["one_head_ne", "one_slip_bend", "one_slip_inner_s", "two_head_ne", "two_slip_inner_n", "three_head_ne", "three_tail_s"],
+    "outline_px": [[555, 491], [706, 501], [707, 529], [1260, 526], [1260, 521], [1315, 521], [1315, 533], [1270, 534], [1270, 660], [1265, 674], [825, 677.5], [711, 717.5], [711, 753.5], [1254, 751], [1262, 760], [1262, 909], [1254, 916], [824, 926], [715, 962.5], [715, 1004], [1264, 1000], [1279, 1011], [1279, 1161]]
+  },
+  "street_grade_feet": [
+    {"period_node": "wabash_lake", "plate": 5, "marker_px": [523, 465], "ccd_ft": 15},
+    {"period_node": "wabash_randolph", "plate": 5, "marker_px": [532, 971], "ccd_ft": 15},
+    {"period_node": "wabash_washington", "plate": 5, "marker_px": [531, 1494], "ccd_ft": 15},
+    {"period_node": "state_adams", "plate": 9, "marker_px": [124, 727], "ccd_ft": 14},
+    {"period_node": "wabash_adams", "plate": 9, "marker_px": [980, 626], "ccd_ft": 15},
+    {"period_node": "michigan_adams", "plate": 9, "marker_px": [1642, 707], "ccd_ft": 15},
+    {"period_node": "state_jackson", "plate": 9, "marker_px": [153, 1473], "ccd_ft": 14},
+    {"period_node": "wabash_jackson", "plate": 9, "marker_px": [987, 1376], "ccd_ft": 15},
+    {"period_node": "michigan_jackson", "plate": 9, "marker_px": [1669, 1467], "ccd_ft": 15},
+    {"period_node": "state_van_buren", "plate": 9, "marker_px": [162, 2253], "ccd_ft": 14},
+    {"period_node": "wabash_van_buren", "plate": 9, "marker_px": [1005, 2151], "ccd_ft": 15},
+    {"period_node": "michigan_van_buren", "plate": 9, "marker_px": [1685, 2227], "ccd_ft": 15},
+    {"period_node": "state_congress", "plate": 9, "marker_px": [173, 3007], "ccd_ft": 14},
+    {"period_node": "michigan_congress", "plate": 9, "marker_px": [1698, 2990], "ccd_ft": 15}
+  ],
+  "grade_crop_urls": {
+    "5": "https://iiif.dc.library.northwestern.edu/iiif/3/e76ba41e-a4d7-4066-af8b-69f8ae4bb59f/4897,5184,3745,5976/!1040,1660/0/default.jpg",
+    "9": "https://iiif.dc.library.northwestern.edu/iiif/3/18bcb916-2d41-4a33-a616-c8d2d6281ed3/4399,3244,4471,7352/!1860,3060/0/default.jpg"
+  },
+  "grid": {"origin_e": 650, "origin_n": -1300, "cell_m": 4, "cols": 390, "rows": 412},
+  "vertical": {"working_lake_project_z_m": 0.192, "scene_water_z_m": 0, "working_ccd_zero_navd88_ft": 579.2, "project_zero_navd88_ft": 580, "wet_bed_below_working_water_m": 2.0, "bank_transition_m": 8, "grade_softening_radius_m": 30},
+  "spawn_offset_east_from_state_m": 36.5
+}

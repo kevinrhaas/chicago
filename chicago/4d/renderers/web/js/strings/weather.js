@@ -27,5 +27,5 @@ export default register('weather', {
   'cloud.fair': 'Fair',
   'cloud.broken': 'Mostly cloudy',
   'cloud.overcast': 'Overcast',
-  note: 'Auto uses a record of the day where one survives, else the climate for that day and hour. A jaunt keeps its own weather. Snow on the ground follows the Season.',
+  note: 'Auto uses a record of the day where one survives, else the climate for that day and hour. In a jaunt, Auto keeps the jaunt\'s own weather; Set by hand always shows what you set, jaunts too. Snow on the ground follows the Season.',
 });

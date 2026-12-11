@@ -1,0 +1,16 @@
+{
+  "id": "noaa_vdatum_jackson_park_1893_working_conversion",
+  "type": "dataset",
+  "citation": "NOAA VDatum conversion at representative Jackson Park coordinates, from a Milwaukee gage observation expressed in IGLD85 to NAVD88.",
+  "author": "NOAA National Ocean Service",
+  "repository": "NOAA VDatum",
+  "url": "https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=-87.574&s_y=41.789&s_z=176.811432&s_v_frame=IGLD85&t_v_frame=NAVD88",
+  "locator": "API response t_z 176.977 m NAVD88; source 176.811432 m (580.09 ft IGLD85)",
+  "tier": 4,
+  "rights_status": "public_domain",
+  "rights_note": "U.S. government datum conversion.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": ["A reproducible regional lake-stage scenario on the project’s vertical frame"],
+  "what_it_does_not_supply": ["Local hydraulic conditions at the Fair", "An API-reported uncertainty for this conversion"]
+}

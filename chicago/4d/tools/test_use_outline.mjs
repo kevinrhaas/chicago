@@ -25,7 +25,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
 }`)}`, import.meta.url);
 
 const THREE = await import('three');
-const { createUseOutline, outlineMode, outlineRoots, outlineMeshes, lineWidthFor, acrossOf, MAX_PARTS } =
+const { createUseOutline, outlineMode, outlineRoots, outlineMeshes, lineWidthFor, acrossOf, MAX_PARTS, HULL_MIN_SHARE, personOutlined } =
   await import('../renderers/web/js/use-outline.js');
 
 const scene = new THREE.Scene();
@@ -51,6 +51,8 @@ const hairMat = mat(); hairMat.alphaTest = 0.5;
 const hair = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), hairMat); actorRoot.add(hair);
 const glassMat = mat(); glassMat.transparent = true;
 actorRoot.add(new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), glassMat));
+// Kevin 2026-12-07: an eye, small beside the body: no line round it on a person.
+actorRoot.add(new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 4), mat()));
 const proxyHidden = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat()); proxyHidden.visible = false; actorRoot.add(proxyHidden);
 const person = { id: 'person:p1', kind: 'person', actor: { root: actorRoot } };
 
@@ -59,14 +61,15 @@ scene.updateMatrixWorld(true);
 // ---- the pure helpers
 assert.equal(outlineMode(door), 'frame');
 assert.equal(outlineMode({ kind: 'gate' }), 'frame');
-assert.equal(outlineMode(person), 'silhouette');
+assert.equal(outlineMode(person), 'hull', 'a person: their outer edge alone (Kevin 2026-12-07)');
 assert.equal(outlineMode({ kind: 'vehicle' }), 'silhouette');
 assert.equal(outlineMode({ kind: 'door', outlineMode: 'silhouette' }), 'silhouette', 'a thing may say');
 assert.deepEqual(outlineRoots({ id: 'call:x', kind: 'vehicle' }), [], 'a thing naming nothing is never guessed at');
 assert.deepEqual(outlineRoots({ outline: () => { throw new Error('gone'); } }), [], 'a failing hook is nothing');
 assert.deepEqual(outlineRoots(person), [actorRoot]);
 const personMeshes = outlineMeshes(outlineRoots(person)).map((x) => x.mesh);
-assert.deepEqual(personMeshes, [body, hat], 'the body first (largest), the hat; no hair card, glass or hidden proxy');
+assert.deepEqual(personMeshes.slice(0, 2), [body, hat], 'the body first (largest), the hat; no hair card, glass or hidden proxy');
+assert.deepEqual(outlineMeshes(outlineRoots(person), { minShare: HULL_MIN_SHARE }).map((x) => x.mesh), [body, hat], 'and on a person, no eye');
 assert.equal(lineWidthFor(1080).toFixed(2), '1.93');
 assert.equal(lineWidthFor(300), 1.25, 'never under 1.25 px');
 assert.equal(lineWidthFor(4000), 3, 'never over 3 px');
@@ -121,13 +124,15 @@ holder.visible = true;
 target = person;
 outline.update(0.016);
 s = outline.state();
-assert.equal(s.mode, 'silhouette');
+assert.equal(s.mode, 'hull');
 assert.equal(s.parts, 2);
 const [bodyProxy, hatProxy] = group.children;
 assert.ok(bodyProxy.isSkinnedMesh, 'a skinned body is drawn skinned');
 assert.equal(bodyProxy.skeleton, body.skeleton, 'on the figure\'s own skeleton, posed as it is');
 assert.ok(hatProxy.isMesh && !hatProxy.isSkinnedMesh);
 assert.equal(bodyProxy.material.uniforms.frame.value, 0);
+assert.equal(bodyProxy.material.uniforms.hull.value, 1, 'a person is drawn as an inverted hull');
+assert.equal(bodyProxy.material.side, THREE.BackSide, 'its back faces, which the body hides but for the rim');
 assert.ok([bodyProxy.material, hatProxy.material].includes(doorMaterial), 'materials are pooled, not remade');
 
 // A LOD swap: the body replaced; the outline follows at the next re-read.
@@ -136,6 +141,30 @@ const body2 = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.7, 6), mat
 scene.updateMatrixWorld(true);
 outline.update(0.3);
 assert.deepEqual(group.children.map((p) => p.userData.outlineOf), [body2, hat], 'the new level is outlined');
+
+// A geometry swapped on the same mesh (a face's expression wraps the head's geometry, then
+// unwraps it and empties the wrapper): the line follows at the next frame, never the emptied one.
+{
+  const before = hat.geometry;
+  const wrapper = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(before.attributes)) wrapper.setAttribute(name, a);
+  wrapper.morphAttributes.position = [before.getAttribute('position').clone()];
+  hat.geometry = wrapper;
+  outline.update(0.016);
+  const hatLine = group.children.find((p) => p.userData.outlineOf === hat);
+  assert.equal(hatLine.geometry, wrapper, 'the line takes the wrapped geometry');
+  hat.geometry = before;
+  wrapper.attributes = {}; wrapper.dispose();
+  outline.update(0.016);
+  assert.equal(hatLine.geometry, before, 'and gives it back when it is unwrapped');
+  assert.ok(hatLine.geometry.getAttribute('position'), 'never left on a geometry with no position');
+  hat.geometry = wrapper;
+  outline.update(0.016);
+  assert.equal(hatLine.visible, false, 'a mesh on an emptied geometry draws no line');
+  hat.geometry = before;
+  outline.update(0.016);
+  assert.equal(hatLine.visible, true);
+}
 
 // The cap: a figure of many parts draws at most MAX_PARTS, largest first.
 const crowd = new THREE.Group(); scene.add(crowd);
@@ -179,15 +208,37 @@ for (const [file, re] of [
   ['js/transport-interactions.js', /outline: \(\) => live\?\.assembly\?\.root/],
   ['js/vessels.js', /outline: \(\) => v\.model\?\.group/],
   ['js/riding.js', /outline: \(\) => h\.built\?\.root/],
-  ['js/main.js', /createUseOutline\(\{ scene: scene3d, current: \(\) => interactKey\.current/],
+  ['js/main.js', /createUseOutline\(\{ scene: scene3d,\s*current: \(\) => \{ const t = interactKey\.lead \?\? interactKey\.current;/],
+  // Kevin 2026-12-07: a person is outlined only once picked, and only when the setting says so.
+  ['js/main.js', /outlinePerson\(\) && t === interactKey\.selected/],
+  // Kevin 2026-12-07: a picked person is marked on their name card by default; the outline is a choice.
+  ['js/main.js', /setPicked\?\.\(\['card', 'both'\]\.includes\(hud\.settings\.pickMark \?\? 'card'\)/],
+  ['js/hud.js', /pickMark: 'card',/],
+  // A BackSide material's normal comes flipped: the person's shell must still push OUT.
+  ['js/use-outline.js', /#ifdef FLIP_SIDED\s*outN = - outN;/],
+  ['js/hud.js', /wireSelect\('s-pick-mark', 'pickMark', 'card'\)/],
   ['js/main.js', /api\.useOutline\?\.update\(elapsed\)/],
   ['js/hud.js', /useOutline: true,/],
   ['js/hud.js', /wireToggle\('s-use-outline', 'useOutline'\)/],
 ]) assert.match(read(file), re, `${file}: ${re}`);
 const html = read('index.html');
-const onScreen = html.slice(html.indexOf('<h4>On screen</h4>'), html.indexOf('id="s-town"'));
-assert.match(onScreen, /<input type="checkbox" id="s-use-outline">/, 'Settings › Show › On screen carries the switch');
+// Kevin 2026-12-07: for everyone, not only Expert: Settings › Display › Nearby people.
+const nearbyPeople = html.slice(html.indexOf('<h4>Nearby people</h4>'), html.indexOf('</div>', html.indexOf('<h4>Nearby people</h4>')));
+assert.match(html.slice(html.lastIndexOf('data-set-pane=', html.indexOf('<h4>Nearby people</h4>')), html.indexOf('<h4>Nearby people</h4>')), /"display"/);
+assert.match(nearbyPeople, /<input type="checkbox" id="s-use-outline">/, 'Settings › Display › Nearby people carries the switch');
 assert.equal((html.match(/id="s-use-outline"/g) ?? []).length, 1);
+// Kevin 2026-12-09 (1871: name cards and Outline what you can use both off, Show who you picked
+// "Their name card", and a picked man still drawn with the rim): a person is outlined only where
+// the pick mark says outline, or a card mark falls back to it while Outline what you can use is on.
+assert.equal(personOutlined({ pickMark: 'card', nameCards: false, useOutline: false }), false, "Kevin's settings: no outline");
+assert.equal(personOutlined({ pickMark: 'card', nameCards: true, useOutline: true }), false, 'the card marks the pick');
+assert.equal(personOutlined({ pickMark: 'card', nameCards: false, useOutline: true }), true, 'no cards to mark: outline, while outlines are on');
+assert.equal(personOutlined({ pickMark: 'card', nameCards: false }), true, 'useOutline defaults on');
+assert.equal(personOutlined({ pickMark: 'person', useOutline: false }), true, 'an outline chosen as the pick mark is drawn');
+assert.equal(personOutlined({ pickMark: 'both', nameCards: false, useOutline: false }), true);
+assert.equal(personOutlined({ pickMark: 'none', nameCards: false, useOutline: true }), false, 'no pick mark: none');
+assert.equal(personOutlined({}), false, 'defaults: the name card');
+assert.match(read('js/main.js'), /const outlinePerson = \(\) => personOutlined\(hud\.settings\);/);
 // The Dark Mod is credited for the technique.
 assert.match(read('js/use-outline.js'), /FrobOutlineStage\.cpp/);
 

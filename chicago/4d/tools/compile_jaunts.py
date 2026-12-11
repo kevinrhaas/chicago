@@ -40,9 +40,12 @@ def read(path, default=None):
 
 def listed_jaunts(path):
     """T-3711: the jaunt ids a list of jaunts names: `jaunts` entries are an id or {id, ...}
-    (data/narration/voices.json's form). A missing file lists none."""
+    (data/narration/voices.json's form). A missing file lists none. T-4051: `jaunts_later` too,
+    the tellings the voicer reads after the street talk (T-3553, 2026-11-30): they are voiced the
+    same, and the full (M) tellings, now the default, are listed there."""
     out = set()
-    for entry in (read(path, {}) or {}).get('jaunts', []):
+    doc = read(path, {}) or {}
+    for entry in [*doc.get('jaunts', []), *doc.get('jaunts_later', [])]:
         jid = entry.get('id') if isinstance(entry, dict) else entry
         if isinstance(jid, str) and jid: out.add(jid)
     return out

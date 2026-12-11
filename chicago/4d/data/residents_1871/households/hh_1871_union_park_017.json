@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_017",
  "scene": "1871",
- "name": "The Logan household at 472 W. Randolph",
+ "name": "The Haskell household at W. Lake",
  "head": "hh_1871_union_park_017_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_5693_r_176",
+   "place_or_structure_id": "context1871_core_0660_015_n_12",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Logan at 472 W. Randolph (p. 559); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Haskell at W. Lake (p. 407); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 559",
-   "claim": "The head of the household as the alphabetical directory prints them: Logan James, coachnuiTi, r. 472 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 407",
+   "claim": "The head of the household as the alphabetical directory prints them: Haskell Frank, railroad man, r. W. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_017_1",
-   "name": "James Logan",
+   "name": "Frank Haskell",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 559: printed 'Logan James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 407: printed 'Haskell Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 559)",
+     "value": "As Edwards' 1871 directory prints it (p. 407)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "472 W. Randolph",
+     "value": "W. Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 559",
-     "claim": "Logan James, coachnuiTi, r. 472 W. Randolph"
+     "locator": "p. 407",
+     "claim": "Haskell Frank, railroad man, r. W. Lake"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Logan living at 472 W. Randolph (p. 559). He was born about 1828 in Connecticut and came to Chicago about 1845. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Frank Haskell living at W. Lake (p. 407). He was born about 1828 in Connecticut and came to Chicago about 1845. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_017_2",
-   "name": "Anna Logan",
+   "name": "Anna Haskell",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Connecticut and came to Chicago about 1845. She keeps house for her husband James and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1832 in Connecticut and came to Chicago about 1845. She keeps house for her husband Frank and their family on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_017_3",
-   "name": "Lyman Logan",
+   "name": "Lyman Haskell",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_union_park_017_4",
-   "name": "Mary Logan",
+   "name": "Mary Haskell",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "_doc": "MEASURED by tools/measure_step_isolation.mjs --build (T-1339). One row per tool the gate ran, listing every file it opened for writing INSIDE the repo. A row with an empty `wrote` was measured and wrote nothing here; a tool absent from this file was never measured, which is what the coverage half of tools/audit_step_isolation.mjs refuses. Writes to a tempdir are not recorded and are not findings — that is the distinction the measurement turns on. Each in-repo write is then CLASSIFIED by `git check-ignore` at measure time (T-2075): an ignored path is a build product and is listed under `wrote_ignored`; any other path is a tree mutation and is listed under `wrote`, which the audit refuses. A tracked path is never ignored, so no write to one is excused. An ignored build product is still SHARED STATE a concurrent step can read mid-write, and its regeneration is idempotent rather than atomic: classifying it says which question the gate may ask, not that it is safe. Regenerate when a tool changes; this is too slow for a per-commit gate and does not belong in one, the same call T-1302 made for writer_inventory.json. WHAT THIS DOES NOT PROVE: it is one tree state, so a CONDITIONAL writer is invisible to it. ticket.mjs check was one — it wrote nothing on a consistent tree and REPAIRED tickets.json on a stale one — until T-1341 made it compare instead of write (probed both ways: wrote [] on each). So this file says no tool wrote on the tree it was measured on, which is weaker than saying no tool writes, and the difference is the conditional case.",
-  "measured": "2026-12-07",
+  "measured": "2026-12-11",
   "gate_verdict": "CHECK FAIL",
   "declared_steps": 861,
   "tools": {
@@ -2624,6 +2624,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_block_names.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_1871_business_catalog.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -2640,6 +2644,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_storefront_names.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_1871_street_walls.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -2653,6 +2661,18 @@
       "wrote_ignored": []
     },
     "tools/build_context_1904.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_fair_context_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_fair_context_1893_downtown.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_fair_context_1933.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4443,6 +4463,18 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/interior_materials.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/interiors_exteriors.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/interiors_shells_1904.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/ipums_1870_households.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5518,7 +5550,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/register_century_progress_1933.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/register_letter_list_suspicions.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/register_sanborn_1868_9.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -5709,6 +5749,10 @@
       "wrote_ignored": []
     },
     "tools/site_films_ingest.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/site_jaunt_catalogue.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6002,6 +6046,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_city_context_kit_names.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_claim_value.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6059,6 +6107,10 @@
       "wrote_ignored": []
     },
     "tools/test_console_archive.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_console_archived.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6211,6 +6263,10 @@
       "wrote_ignored": []
     },
     "tools/test_fort_picture_fronts.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_frame_faults.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6782,6 +6838,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_interior_materials.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_jaunt_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7026,6 +7086,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_k07_cheek_door.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_k07_stair_foot.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7063,6 +7127,10 @@
       "wrote_ignored": []
     },
     "tools/test_k08_plain_through_plane.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_k08_round_apron_deep.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7118,6 +7186,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_dress_confidence.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_launch_page.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7159,6 +7231,10 @@
       "wrote_ignored": []
     },
     "tools/test_log_notch_front.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_logbook.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7271,6 +7347,14 @@
       "wrote_ignored": []
     },
     "tools/test_pacing_read.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_pack.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_packed_heightfields.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7506,6 +7590,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_roam_starts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_roam_tip.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7554,11 +7642,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_settings_search.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_share_class.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_shared_images.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_shared_ones.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7578,7 +7674,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_sign_closeups_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_sign_in.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_sign_words_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7663,6 +7767,10 @@
       "wrote_ignored": []
     },
     "tools/test_street_travel.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_tree_boxes_t4117.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7851,6 +7959,10 @@
       "wrote_ignored": []
     },
     "tools/test_tree_rebuilds.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_treks.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

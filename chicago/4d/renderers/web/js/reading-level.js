@@ -41,7 +41,9 @@ export const LEVELS = Object.freeze([
   Object.freeze({ id: '11-13', label: '11–13', grade: '6-8' }),
   Object.freeze({ id: '14-15', label: '14–15', grade: '9-10' }),
   Object.freeze({ id: '16-17', label: '16–17', grade: '11-12' }),
-  Object.freeze({ id: '18+', label: '18+', grade: null }),
+  // T-4051 (the owner, 2026-12-07: "make M read Adult and that can be the default"): the top
+  // age is shown as Adult; its id stays '18+' (stored choices, the account, classes keep it).
+  Object.freeze({ id: '18+', label: 'Adult', grade: null }),
 ]);
 export const LEVEL_IDS = Object.freeze(LEVELS.map((l) => l.id));
 /** The words as an author wrote them, for a card: the top of the ladder. */
@@ -63,6 +65,9 @@ export function levelOfGroup(group) {
 export const tidy = (ids) => LEVEL_IDS.filter((id) => (ids ?? []).includes(id));
 
 export const AGES_KEY = 'chicago4d.reading.ages';
+/** T-4051 (the owner, 2026-12-07): a reader who has never chosen reads at Adult, each jaunt in
+ *  its full telling. A choice they make (none included) is kept as made. */
+export const DEFAULT_AGES = Object.freeze(['18+']);
 /** T-3629's single remembered grade band, read once as the first choice of age. */
 export const LEGACY_GRADE_KEY = 'chicago4d.jaunts.grade';
 
@@ -79,7 +84,7 @@ function local() { try { return globalThis.localStorage ?? null; } catch { retur
  * as written would be 18+). `set` and `toggle` change only those ages; the reader's older
  * ones wait in `own()` for the cap to lift.
  */
-export function createReadingChoice({ storage = local() } = {}) {
+export function createReadingChoice({ storage = local(), fallback = [] } = {}) {
   let ages = [];
   try {
     const raw = storage?.getItem(AGES_KEY);
@@ -88,6 +93,7 @@ export function createReadingChoice({ storage = local() } = {}) {
       const legacy = storage?.getItem(LEGACY_GRADE_KEY) ?? '';
       const age = legacy === WRITTEN ? WRITTEN : levelOfGrade(legacy);
       if (age) ages = [age];
+      else ages = tidy(fallback);
     }
   } catch { ages = []; }
   const subs = new Set();
@@ -146,7 +152,7 @@ export function createReadingChoice({ storage = local() } = {}) {
 
 let shared = null;
 /** The one choice the page shares (Settings, the Jaunts menu, every card). */
-export function readingChoice() { return (shared ??= recapped(createReadingChoice())); }
+export function readingChoice() { return (shared ??= recapped(createReadingChoice({ fallback: DEFAULT_AGES }))); }
 /** Tests only: a fresh shared choice over the given storage. */
 export function resetReadingChoice(storage) { shared = recapped(createReadingChoice({ storage })); return shared; }
 /** A class's cap redraws the open cards' tabs at once, not when each is next drawn. */
@@ -403,9 +409,19 @@ export function cardAges(found) {
  *  (the age its first levelled string is written at). */
 export function openingAge(ages, choice = readingChoice(), found = []) {
   if (!ages.length) return WRITTEN;
-  if (!choice.get().length) return found[0]?.entry.own ?? ages[ages.length - 1];
-  const want = choice.top();
+  const own = () => found[0]?.entry.own ?? ages[ages.length - 1];
+  if (!choice.get().length) return own();
+  let want = choice.top();
   if (ages.includes(want)) return want;
+  // T-4051 (the owner, 2026-12-07): Adult is the full telling in words for ages 11-13, not an
+  // older reading age. A card with no Adult words opens at the reader's next chosen age, and
+  // with Adult alone in its own words.
+  if (want === WRITTEN) {
+    const rest = choice.get().filter((a) => a !== WRITTEN);
+    if (!rest.length) return own();
+    want = rest.reduce((a, b) => (rankOf(b) > rankOf(a) ? b : a));
+    if (ages.includes(want)) return want;
+  }
   const above = ages.find((a) => rankOf(a) > rankOf(want));
   return above ?? ages[ages.length - 1];
 }
@@ -492,7 +508,7 @@ export function readingTabs(root, { after = null, into = null, choice = readingC
     const open = covers && id === oldest;
     const low = levelLabel(id).split('–')[0];
     b.textContent = open ? `${low}+` : levelLabel(id);
-    b.setAttribute('aria-label', id === WRITTEN ? 'Ages 18 and over' : open ? `Ages ${low} and over` : `Ages ${levelLabel(id)}`);
+    b.setAttribute('aria-label', id === WRITTEN ? 'Adult' : open ? `Ages ${low} and over` : `Ages ${levelLabel(id)}`);
     const yours = choice.has(id) || (open && choice.get().some((a) => rankOf(a) > rankOf(id)));
     b.title = [b.getAttribute('aria-label'), owns.size === 1 && owns.has(id) ? 'as first written' : '', yours ? 'your reading age' : ''].filter(Boolean).join(' · ');
     if (yours) b.classList.add('reading-tab-yours');

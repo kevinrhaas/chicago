@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_021",
  "scene": "1871",
- "name": "The Hayes household at 101 W. 12th",
+ "name": "The Kennedy household at 197 W. 12th",
  "head": "hh_1871_twelfth_street_021_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0202_004_s_08",
+   "place_or_structure_id": "context1871_core_0202_007_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Hayes at 101 W. 12th (p. 412); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Kennedy at 197 W. 12th (p. 499); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 412",
-   "claim": "The head of the household as the alphabetical directory prints them: Hayes Michael, sailor, r. 101 W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 499",
+   "claim": "The head of the household as the alphabetical directory prints them: Kennedy Patrick, clk, r. 197 W. 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_021_1",
-   "name": "Michael Hayes",
+   "name": "Patrick Kennedy",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 41,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "sailor",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 412."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 412: printed 'Hayes Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 499: printed 'Kennedy Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 412)",
+     "value": "As Edwards' 1871 directory prints it (p. 499)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "101 W. 12th",
+     "value": "197 W. 12th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Sailor",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 412",
-     "claim": "Hayes Michael, sailor, r. 101 W. 12th"
+     "locator": "p. 499",
+     "claim": "Kennedy Patrick, clk, r. 197 W. 12th"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Hayes, sailor, living at 101 W. 12th (p. 412). He was born about 1830 in County Tipperary, Ireland and came to Chicago about 1868. He works as a sailor, and the household lives on the South Side near Twelfth and State streets. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Kennedy living at 197 W. 12th (p. 499). He was born about 1830 in County Tipperary, Ireland and came to Chicago about 1868. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_021_2",
-   "name": "Mary Hayes",
+   "name": "Mary Kennedy",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in County Tipperary, Ireland and came to Chicago about 1868. She keeps house for her husband Michael and their family on the South Side near Twelfth and State streets. The family's church is Holy Family."
+     "She was born about 1830 in County Tipperary, Ireland and came to Chicago about 1868. She keeps house for her husband Patrick and their family on the South Side near Twelfth and State streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_021_3",
-   "name": "Owen Hayes",
+   "name": "Owen Kennedy",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,90 +281,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1854 in County Tipperary, Ireland and came to Chicago about 1868. He lives at home and works as a newsboy. On a working day he calls the papers at a corner by a drug store on Washington Street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_twelfth_street_021_4",
-   "name": "Timothy Hayes",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "14-14",
-    "low": 14,
-    "high": 14,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "errand boy",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 14",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Tipperary, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Errand boy",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A shop on Madison Street",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1857 in County Tipperary, Ireland and came to Chicago about 1868. He lives at home and works as an errand boy. On a working day he goes down town to a shop on Madison Street."
     ]
    }
   }

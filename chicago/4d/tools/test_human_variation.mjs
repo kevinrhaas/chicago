@@ -721,7 +721,15 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
     for (let c = 0; c < 3; c++) b += (pts[j * 3 + c] - q[k * 3 + c]) ** 2;
     bound2[k] = k % 11 ? b : Infinity;
   }
-  assert.deepEqual(V.nearestBounded(grid, q, bound2), V.nearest(grid, q), 'the bounded search finds what the full one finds'); }
+  assert.deepEqual(V.nearestBounded(grid, q, bound2), V.nearest(grid, q), 'the bounded search finds what the full one finds');
+  // T-4106: and taken in slices (nearestSteps), each search gives what it gives whole.
+  const drain = (it) => { let r = it.next(), turns = 0; while (!r.done) { turns++; r = it.next(); } return [r.value, turns]; };
+  const [whole] = drain(V.nearestSteps(grid, q));
+  assert.deepEqual(whole, V.nearest(grid, q), 'nearest in steps is nearest');
+  const [bounded] = drain(V.nearestSteps(grid, q, bound2));
+  assert.deepEqual(bounded, V.nearestBounded(grid, q, bound2), 'nearestBounded in steps is nearestBounded');
+  const plain = Array.from(q);   // a plain array query is cut by slice, not subarray
+  assert.deepEqual(drain(V.nearestSteps(grid, plain))[0], V.nearest(grid, q), 'a plain array query too'); }
 
 // Not an hm08 body (the CI fixture): left as drawn.
 { const scene = await figure('c4d_fixture', 0);

@@ -33,14 +33,14 @@
  */
 import { cardOpening } from '../popup.js';
 import { displayName } from '../display-name.js';
-import { fallbackSummary, sentenceCount } from '../fallback-summary.js';
+import { fallbackSummary, overviewMore, sentenceCount, FRONT_PAGE } from '../fallback-summary.js';
 import { builtPhrase } from '../range-words.js';
 import { hydratePictures } from '../pictures.js';
 // T-3671: the tab strip's arrow keys, and each "why" saying what it opens.
 import { rovingTabs, wireToggles, flipToggle } from '../card-a11y.js';
 import { renderPhotos } from '../photos-tab.js';
 import { cameraOf } from '../show-me.js';
-import { buildingFacts, factCounts, sourcesPaneHtml, detailsPaneHtml } from '../inspect-sources.js';
+import { buildingFacts, factCounts, sourcesPaneHtml, detailsPaneHtml, sourceTitle } from '../inspect-sources.js';
 import { storyTimeline, renderStory } from '../inspect-story.js';
 import { formerResidentsBlock } from './former-residents.js';
 import { count as countField } from '../field-log.js'; // T-2660
@@ -161,12 +161,13 @@ function fallbackResidents(s) {
   return out;
 }
 
-/** The front page's summary is at most 3 sentences and 60 words (§08). A building's own
- *  account longer than that stays on the full record, and the templated summary leads here. */
+/** The front page's summary is one paragraph (§08's 3 sentences and 60 words, raised to a
+ *  paragraph by T-4118: fallback-summary.js `FRONT_PAGE`). A building's own account longer than
+ *  that stays on the full record, and the templated summary leads here. */
 function fitsFrontPage(text) {
   const words = String(text).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
   const sentences = sentenceCount(text);
-  return words <= 60 && sentences <= 3;
+  return words <= FRONT_PAGE.words && sentences <= FRONT_PAGE.sentences;
 }
 
 /** T-2636's opening for a building, or an empty one where the record has no sidecar. A
@@ -236,6 +237,14 @@ function render(root, ctx) {
   if (lead) {
     const p = el(doc, 'p', 'insp-summary', lead);
     if (!sum) p.dataset.composed = '';
+    // T-4118 (the owner, 2026-12-09, of First Baptist's "It was a church. Built in 1866.": "maybe
+    // at least a paragraph"): the opening goes on into a paragraph, each sentence from a field the
+    // record holds (fallback-summary.js `overviewMore`). Each is its own text node after the
+    // opening's, so the opening keeps its reading-age retellings and a sentence its translation.
+    const more = s ? overviewMore(s, { lead, head: `${sum?.name ?? opening.title} ${address ?? ''}`, sourceTitle }) : [];
+    let added = 0;
+    for (const t of more) { p.append(doc.createTextNode(` ${t}`)); added += 1; }
+    if (added) p.dataset.more = String(added);
     page.append(p);
   }
 

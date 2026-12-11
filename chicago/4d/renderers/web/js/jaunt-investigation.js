@@ -18,7 +18,9 @@ export function jauntInvestigation(session) {
   const jaunt = session?.jaunt;
   if (!jaunt || session.phase !== 'outcome' || session.outcome?.fallback || !session.outcome?.completion_eligible) return null;
   const spec = CASES.find(c => c.jaunt === (jaunt.version_of || jaunt.id));
-  if (!spec || String(jaunt.scene) !== spec.year || (jaunt.audience === 'adults' && !spec.adults)) return null;
+  // T-4051: a full (M) telling, the default, offers its jaunt's case too, at the band its words
+  // measure; the claims below must still be in it, as for any telling.
+  if (!spec || String(jaunt.scene) !== spec.year) return null;
   const own = key => t(`investigation.${spec.id}.${key}`);
   const word = key => own(key) || t(`investigation.${key}`);
   const band = checkBand(jaunt), question = own(`question.${band}`);

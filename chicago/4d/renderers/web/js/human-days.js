@@ -159,6 +159,12 @@ export const LEAVE_S = 4;
 /** How many Ask for <name> a door offers at once. */
 export const ASK_PAGE = 6;
 const HEAD_M = 1.6;
+/** Milliseconds of new days begun in one frame (Bill's PC, 2026-12-07): the Battle of Fort
+ * Dearborn jaunt turns the date, every person's day begins again at once and each one's walk is
+ * planned on the route grid inside that frame: 3.2 s of a 6.8 s stand-still on a UHD 630 (its
+ * worst frame 6.1 s, 4.4 s with this). Past this budget the rest begin on the frames after, a few
+ * frames late, as no one sees. */
+const ENTER_BUDGET_MS = 12;
 /** T-3554: two in a chat face each other to within this many degrees. */
 export const FACE = Object.freeze({ slack_deg: 20 });
 /** T-3504: a talk's ring: neighbours GAP_M apart, never nearer the middle than MIN_R_M; a knot
@@ -180,6 +186,9 @@ export const GATHER = Object.freeze({ every_s: [75, 150], for_s: [24, 52], join_
 export const OWN = Object.freeze({ out_m: [1.8, 3.4], off_m: [1.2, 2.6], spots: 2, tries: 6 });
 /** T-3505: a child's play between gatherings: three places this far about where they stood. */
 export const PLAY = Object.freeze({ off_m: [2.5, 6], spots: 2 });
+/** T-3553 (owner, 2026-12-07: "she can walk around and inspect the house"): someone looking things
+ *  over walks the grounds between three places this far about their own, stopping at each a while. */
+export const GROUNDS = Object.freeze({ off_m: [3, 7], spots: 3, at_s: [8, 16] });
 /** T-3524: a passage (a door drawn people open, up its stair): it starts to open this far ahead
  *  of them; they wait at it at most open_wait_s; it shuts once they are shut_past_m beyond it;
  *  a follower starts up follow_s after the last one; one waits for a way in use at most busy_s;
@@ -832,6 +841,11 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   const taskNow = tasks?.taskNow ?? ((k) => k), taskUnfit = tasks?.taskUnfit ?? (() => null);
   // T-3553: work on hard ground (a broom, a scrubbing brush) is done only where its span says.
   const keepsPlace = tasks?.keepsPlace ?? (() => false);
+  // T-3553 (owner, 2026-12-07): weeding and hoeing are done at a bed (human-tasks.js bedFinder, handed
+  // in as `bedNear` by main.js from the scene's gardens and yards); with no bed near, a walk about the
+  // grounds looking things over. `lookAt(p)`: the bearing to the nearest house wall, or null.
+  const needsBed = tasks?.needsBed ?? (() => false), bedNear = tasks?.bedNear ?? null, lookAt = tasks?.lookAt ?? (() => null);
+  const BED_REACH = tasks?.BED_REACH_M ?? 14;
   const Vec = three?.Vector3;
   let people = [];
   const workSourcePeople = new Map();
@@ -1312,9 +1326,14 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     // T-3553 (owner, 2026-11-29: "they should actually do what they need"): what the span's words
     // name is done (human-tasks.js), and someone standing at a span that names only a place and an
     // hour is at its ordinary work; humans.js plays it while they are `working` at their place.
-    const spanTask = taskOf(p, span, act);
+    let spanTask = taskOf(p, span, act);
     // The hour and the season choose among them: nobody weeds after dark or in January (owner,
     // 2026-11-29); the job keeps the span's kind and syncTasks re-fits it as the light goes.
+    // T-3553 (owner, 2026-12-07): weeding or hoeing with no bed near is the span's other work, where
+    // its words name one ("milking, the hens and the garden": the milking), else the walk below.
+    const atBed = act === 'work' && !!bedNear && needsBed(span.doing, spanTask);
+    const bed = atBed ? bedNear(pt(span.at), { reach: BED_REACH, kind: spanTask, clear: (q) => clear(q, q) }) : null;
+    if (atBed && !bed) spanTask = tasks?.besideGarden?.(span.doing, p.taskWho) ?? 'inspect';
     const task = spanTask && taskNow(spanTask, { ...p.taskWho, hour: hour() });
     // A haul (a box, the wood, the water) goes between places even where the span only names one
     // (human-tasks.js `haul`, owner 2026-11-29: "carrying it between places").
@@ -1322,6 +1341,25 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     if (act === 'stand' && spanTask) {
       a.setState?.('working');
       p.job = { kind: 'work', spots: [pt(span.at)], at: 0, until: Infinity, moving: false, face: span.at.heading_deg, task: spanTask };
+      return;
+    }
+    if (act === 'work' && (spanTask === 'inspect' || bed)) {
+      // T-3553 (owner, 2026-12-07, of Frances Glessner weeding the middle of her court's lawn: "if you
+      // have people gardening they should garden. she can walk around and inspect the house"): weeding
+      // and hoeing are done along the edge of the nearest bed, turned into it (or in it, a plot written
+      // on its own ground); anyone looking things over walks about the grounds, stopping to look the
+      // house over.
+      if (bed) {
+        // Straight to the first of them (`at` -1: not yet at any), then along the edge.
+        p.job = { kind: 'work', spots: bed.spots, at: -1, until: clock, moving: false,
+          face: bed.face ?? span.at.heading_deg, task: spanTask, bed: bed.id };
+      } else {
+        const at = pt(span.at), face0 = span.at.heading_deg ?? 0;
+        const spots = [at, ...jobAbout(at, face0, p.rand, clear, { off: GROUNDS.off_m, n: GROUNDS.spots }).spots];
+        const faces = spots.map((q, i) => lookAt(q) ?? (i ? bearing(q.e - at.e, q.n - at.n) : face0));
+        p.job = { kind: 'work', spots, faces, round: true, at: 0, until: clock + between(p, WORK.first_s), moving: false,
+          face: faces[0], task: 'inspect', pause: GROUNDS.at_s };
+      }
       return;
     }
     if (act === 'work') {
@@ -1383,10 +1421,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     if (j.kind === 'work') {
       // Back to the first place between each of the others, as a man at a woodpile or a bench goes.
       next = j.at === 0 ? 1 + Math.floor(p.rand() * Math.max(1, j.spots.length - 1)) : 0;
+      // T-3553: a walk about the grounds goes round its places in turn; a bed's work along its edge.
+      if (j.round) next = (j.at + 1) % j.spots.length;
+      else if (j.bed) next = Math.min(j.spots.length - 1, Math.max(0, j.at + (p.rand() < 0.5 ? -1 : 1)));
       if (j.spots.length < 2) next = 0;
-      face = j.face;
+      face = j.faces?.[next] ?? j.face;
       const to = j.spots[next];
-      go(p, to, face, () => { j.at = next; j.moving = false; j.until = clock + between(p, WORK.at_s); p.actor.setState?.('working'); });
+      go(p, to, face, () => { j.at = next; j.moving = false; j.until = clock + between(p, j.pause ?? WORK.at_s); p.actor.setState?.('working'); });
     } else {
       // Along the route a point at a time; a pause only at its ends. Walked once, they stop at
       // its end, turned the way they came in.
@@ -2519,6 +2560,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const h = hour();
       const today = date();
       frame++;
+      const enterUntil = performance.now() + ENTER_BUDGET_MS;
+      let entered = 0;
       byKnot = new Map();
       for (const p of people) {
         const k = p.round?.knot;
@@ -2582,7 +2625,10 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           } else span = p.override.span;
         }
         if (!span) continue;
-        if (span !== p.span) enter(p, span);
+        if (span !== p.span) {
+          if (entered > 0 && performance.now() > enterUntil) continue;   // begins next frame
+          enter(p, span); entered++;
+        }
         else if (p.round) stepRound(p);
         else if (p.mode === 'out') stepJob(p);
       }

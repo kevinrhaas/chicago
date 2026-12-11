@@ -120,6 +120,13 @@ ETC1S_DATA = ['--encode', 'basis-lz', '--clevel', '4', '--qlevel', '255']
 
 # Sheets another generator writes with this file's `ktx` and codecs (see check()).
 OTHER_WRITERS = tuple(ASSETS / 'trees' / f'{m}.ktx2' for m in ('leaf_atlas', 'bark_basecolor', 'bark_normal'))
+# The interior material library's arrays and trim sheet (T-4063), written by
+# tools/interior_materials.py with this file's `ktx` and codecs; its --check holds them.
+INTERIOR_SHEETS = tuple(ASSETS / 'interiors_cc0' / f'interiors_{n}.ktx2' for n in (
+    'basecolor_array', 'normal_array', 'roughness_array', 'trim_basecolor', 'trim_normal', 'trim_roughness',
+    # T-4115: the dressing group's arrays
+    'dressing_basecolor_array', 'dressing_normal_array', 'dressing_roughness_array'))
+OTHER_WRITERS += INTERIOR_SHEETS
 
 # wall-relief.js SUBSTRATES (T-2588): the normal as it stands, and the packed `orl`.
 # roof-relief.js's shingle (T-3041) takes the same pair by the same recipe: its riven
@@ -470,7 +477,8 @@ def check(todo):
     # file holds them only to being there and being a KTX2.
     for f in OTHER_WRITERS:
         if not f.exists():
-            bad.append(f'{f.relative_to(ROOT)}: missing — run python3 tools/generate_tree_atlas.py')
+            tool = 'interior_materials.py' if f in INTERIOR_SHEETS else 'generate_tree_atlas.py'
+            bad.append(f'{f.relative_to(ROOT)}: missing — run python3 tools/{tool}')
         elif f.read_bytes()[:12] != KTX2_MAGIC:
             bad.append(f'{f.relative_to(ROOT)}: not a KTX2')
     # An orphan ships a file nothing loads.

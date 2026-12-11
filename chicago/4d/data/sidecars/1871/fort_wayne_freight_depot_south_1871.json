@@ -647,5 +647,8 @@
   ],
   "research_note": "THE FORT WAYNE FREIGHT DEPOT (south length), built by T-3955 for the 1871 scene to the plate 'Pittsb. Ft. Wayne & Chicago R.R. Freight Dep.' in Jevne & Almini's Chicago Illustrated (1866-1867, page 176 of the Commons scan). Sheahan's letterpress (page 177, 'The River South of Madison Street'): 'On the West is to be seen the mammoth freight depot building of the Pittsburg, Fort Wayne and Chicago Railway Company. This depot occupies the river side to the extent of two blocks, and is on the eastern side of the site of the projected Union railway depot'; on the east side of the river the Chicago Gas Company's coal yard and lumber yards. The plate looks north-west from a lumber pier on the east bank: the depot's northern length on the left, its pale river front with arched doors under a broad roof, schooners at its quay. Placed where the research massing fort_wayne_freight_house_south_1871 stood (on the plan's west-bank quays, 4.5 m back, Madison to Monroe and Monroe to Adams), which it supersedes.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/fort_wayne_freight_depot_south_1871__freight_depot_1862_1871.light.glb"
+  }
 }

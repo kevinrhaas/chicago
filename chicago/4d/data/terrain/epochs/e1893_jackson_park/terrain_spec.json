@@ -1,0 +1,138 @@
+{
+  "epoch": "e1893_jackson_park",
+  "describes": "1893-07-01",
+  "generator": "generators/fair_terrain_emit.py",
+  "liberty": "L-1893-jackson-park-ground",
+  "scope": "Terrain from Cottage Grove Avenue along the Midway to Jackson Park and the lake edge, with space for the surrounding street grid.",
+  "critical_caveat": "The lake edge and waterways combine period plan readings. Their elevations, submerged depths and banks are first-pass reconstructions.",
+  "vertical": {
+    "datum": "The July 1893 Milwaukee gage proxy was converted from IGLD85 through NOAA VDatum. The working lake surface is 0.193 m above the project zero of 580 ft ASL.",
+    "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
+  },
+  "grid": {
+    "e_min_m": 2470.0,
+    "e_max_m": 5990.0,
+    "n_min_m": -12650.0,
+    "n_max_m": -10400.0,
+    "cell_m": 2.5,
+    "note": "A 3,520 by 2,250 m field samples both the fairgrounds and the Midway every 2.5 m. The outer apron carries boundary heights as horizon scenery."
+  },
+  "reconstruction": {
+    "water_surface_m": 0.193,
+    "land_grade_m": 1.524,
+    "bed_depth_m": 3.0,
+    "bank_transition_m": 8.0
+  },
+  "lake_surface": {
+    "label": "July 1893 lake stage",
+    "confidence": "reconstructed",
+    "sources": [
+      "noaa_milwaukee_igld85_historical_levels",
+      "noaa_vdatum_jackson_park_1893_working_conversion"
+    ],
+    "note": "Milwaukee July monthly mean and the Jackson Park conversion give a regional working level shared by the connected water features."
+  },
+  "graded_ground": {
+    "label": "Open fairgrounds and Midway",
+    "confidence": "reconstructed",
+    "sources": [
+      "gottlieb_exposition_foundations_1892",
+      "olmsted_exposition_landscape_report_1893"
+    ],
+    "note": "Gottlieb gives six feet above Chicago Datum for open grounds and approximately one foot for the lake; the field uses a common 1.524 m land height above the water. This means the higher drive and terrace grades still require their own evidence layer."
+  },
+  "bank": {
+    "label": "Lake, basins and lagoon banks",
+    "confidence": "reconstructed",
+    "sources": [
+      "union_news_jackson_park_1893",
+      "raymond_whitcomb_jackson_park_1893",
+      "cpl_cpd_drawing_489_1893"
+    ],
+    "note": "Water and dry land come from the dated mask. A shallow grade transition carries the field from its waterline into the open ground. The canal and inlet joins follow the plan topology."
+  },
+  "lake_shelf": {
+    "label": "Submerged ground",
+    "confidence": "reconstructed",
+    "sources": [
+      "union_news_jackson_park_1893",
+      "raymond_whitcomb_jackson_park_1893",
+      "cpl_cpd_drawing_489_1893"
+    ],
+    "note": "The first-pass field uses an arbitrary 3 m limiting depth to maintain wet navigation and the traced planform. Soundings would establish the bed profile."
+  },
+  "controls": [
+    {
+      "id": "midway_woodlawn_crossing",
+      "local_e": 3363.46,
+      "local_n": -11109.76,
+      "surface": "dry"
+    },
+    {
+      "id": "wooded_island",
+      "local_e": 4522.0,
+      "local_n": -11409.04,
+      "surface": "dry"
+    },
+    {
+      "id": "cottage_grove_context",
+      "local_e": 2633.7,
+      "local_n": -11073.41,
+      "surface": "dry"
+    },
+    {
+      "id": "lake_michigan",
+      "local_e": 5527.74,
+      "local_n": -10947.24,
+      "surface": "wet"
+    },
+    {
+      "id": "north_pond",
+      "local_e": 4467.0,
+      "local_n": -10812.72,
+      "surface": "wet"
+    },
+    {
+      "id": "grand_basin",
+      "local_e": 5019.66,
+      "local_n": -11901.89,
+      "surface": "wet"
+    },
+    {
+      "id": "main_lagoon",
+      "local_e": 4663.48,
+      "local_n": -11484.87,
+      "surface": "wet"
+    },
+    {
+      "id": "south_pond",
+      "local_e": 5313.16,
+      "local_n": -12283.89,
+      "surface": "wet"
+    },
+    {
+      "id": "north_canal",
+      "local_e": 4779.06,
+      "local_n": -11767.65,
+      "surface": "wet"
+    },
+    {
+      "id": "south_canal",
+      "local_e": 4969.57,
+      "local_n": -12162.18,
+      "surface": "wet"
+    },
+    {
+      "id": "peristyle_water_gate",
+      "local_e": 5263.54,
+      "local_n": -11828.73,
+      "surface": "wet"
+    },
+    {
+      "id": "dry_spawn",
+      "local_e": 4190.1,
+      "local_n": -11098.19,
+      "surface": "dry"
+    }
+  ]
+}

@@ -1,0 +1,984 @@
+{
+ "schema": "interior-library/1",
+ "id": "rooms-1904",
+ "year": 1904,
+ "serves": [
+  1904
+ ],
+ "note": "Room library for 1904 (T-4100): the rooms of a Prairie Avenue house (reception hall, parlor, library, dining room, butler's pantry, kitchen, back stair, bedrooms, nursery, bathrooms, servants' rooms, a basement's laundry, furnace room and cellar, and rooms under a mansard), planned by interiors/lib/mansion.mjs, and of a carriage house (stall, coach room, harness room, feed room, hay loft, coachman's quarters), planned by interiors/lib/coach.mjs. Light is gas and electric together, both of the period, often in one combination fixture. Every kind is graded reconstructed: no source naming a room, a finish or a fixture in these houses has been read for it, so none is cited.",
+ "grade": "reconstructed",
+ "sources": [],
+ "kinds": {
+  "reception_hall": {
+   "label": "Reception hall",
+   "levels": "principal",
+   "area_m2": [
+    6,
+    80
+   ],
+   "min_width_m": 1.6,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "oak_parquet",
+    "walls": "oak_panelling",
+    "ceiling": "beamed_plaster"
+   },
+   "furnishing": [
+    "hall_settle",
+    "hall_table",
+    "umbrella_stand",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_electric_chandelier",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "stair_hall": {
+   "label": "Stair hall",
+   "levels": "upper",
+   "area_m2": [
+    3,
+    60
+   ],
+   "min_width_m": 1.2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "oak_boards_carpet_runner",
+    "walls": "papered_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "hall_chair",
+    "console_table"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_pendant",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "parlor": {
+   "label": "Parlor",
+   "levels": "principal",
+   "area_m2": [
+    10,
+    80
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "coved",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "parquet_rugs",
+    "walls": "silk_paper_plaster",
+    "ceiling": "plaster_cornice"
+   },
+   "furnishing": [
+    "parlor_suite",
+    "piano",
+    "cabinet",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_electric_chandelier",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.04
+    },
+    {
+     "kind": "gas_electric_bracket",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "library": {
+   "label": "Library",
+   "levels": "principal",
+   "area_m2": [
+    8,
+    60
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "oak_parquet_rugs",
+    "walls": "oak_bookcases",
+    "ceiling": "beamed_plaster"
+   },
+   "furnishing": [
+    "bookcases",
+    "library_table",
+    "leather_chairs",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_electric_chandelier",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.04
+    },
+    {
+     "kind": "electric_desk_lamp",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "sitting_room": {
+   "label": "Sitting room",
+   "levels": "any",
+   "area_m2": [
+    6,
+    50
+   ],
+   "min_width_m": 2.2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "boards_carpet",
+    "walls": "papered_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "easy_chairs",
+    "writing_desk",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_electric_chandelier",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "dining_room": {
+   "label": "Dining room",
+   "levels": "principal",
+   "area_m2": [
+    10,
+    70
+   ],
+   "min_width_m": 2.6,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "oak_parquet_rugs",
+    "walls": "panelled_dado_paper",
+    "ceiling": "beamed_plaster"
+   },
+   "furnishing": [
+    "dining_table",
+    "dining_chairs",
+    "sideboard",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_electric_chandelier",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.05
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "butlers_pantry": {
+   "label": "Butler's pantry",
+   "levels": "principal",
+   "area_m2": [
+    2,
+    20
+   ],
+   "min_width_m": 1.2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "maple_boards",
+    "walls": "glazed_cupboards",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "dresser_cupboards",
+    "pantry_sink",
+    "plate_warmer"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_pendant",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.08
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "kitchen": {
+   "label": "Kitchen",
+   "levels": "principal_or_wing",
+   "area_m2": [
+    8,
+    50
+   ],
+   "min_width_m": 2.2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "maple_boards",
+    "walls": "tile_dado_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "coal_range",
+    "kitchen_table",
+    "dresser",
+    "sink",
+    "ice_box"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_pendant",
+     "tags": [
+      "gas"
+     ],
+     "per_m2": 0.04
+    },
+    {
+     "kind": "electric_pendant",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "back_stair": {
+   "label": "Back stair",
+   "levels": "all",
+   "area_m2": [
+    3,
+    30
+   ],
+   "min_width_m": 1.5,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "painted_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [],
+   "lamps": [
+    {
+     "kind": "electric_pendant",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.05
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "bedroom": {
+   "label": "Bedroom",
+   "levels": "upper",
+   "area_m2": [
+    8,
+    50
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "boards_rugs",
+    "walls": "papered_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "bedstead",
+    "dresser",
+    "wardrobe",
+    "washstand",
+    "easy_chair",
+    "fireplace"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_electric_bracket",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.05
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "nursery": {
+   "label": "Nursery",
+   "levels": "upper",
+   "area_m2": [
+    8,
+    40
+   ],
+   "min_width_m": 2.4,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "boards_linoleum",
+    "walls": "papered_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "crib",
+    "nurse_chair",
+    "toy_cupboard",
+    "fire_guard"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_pendant",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.05
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "bathroom": {
+   "label": "Bathroom",
+   "levels": "upper",
+   "area_m2": [
+    2.5,
+    15
+   ],
+   "min_width_m": 1.2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "tile",
+    "walls": "tile_dado_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "porcelain_bath",
+    "washbasin",
+    "water_closet"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_bracket",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.2
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "servants_room": {
+   "label": "Servant's room",
+   "levels": "upper",
+   "area_m2": [
+    5,
+    25
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "painted_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "iron_bedsteads",
+    "chest_of_drawers",
+    "washstand",
+    "chair"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_bracket",
+     "tags": [
+      "gas"
+     ],
+     "per_m2": 0.08
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "servants_hall": {
+   "label": "Servants' hall",
+   "levels": "service",
+   "area_m2": [
+    6,
+    40
+   ],
+   "min_width_m": 2.2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "painted_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "deal_table",
+    "benches",
+    "dresser"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_pendant",
+     "tags": [
+      "gas"
+     ],
+     "per_m2": 0.05
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "laundry": {
+   "label": "Laundry",
+   "levels": "basement",
+   "area_m2": [
+    6,
+    50
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "cement",
+    "walls": "limewashed_brick",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "set_tubs",
+    "laundry_stove",
+    "drying_racks",
+    "mangle"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "furnace_room": {
+   "label": "Furnace room",
+   "levels": "basement",
+   "area_m2": [
+    6,
+    60
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "cement",
+    "walls": "limewashed_brick",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "hot_air_furnace",
+    "coal_bin"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.02
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "cellar": {
+   "label": "Cellar",
+   "levels": "basement",
+   "area_m2": [
+    3,
+    80
+   ],
+   "min_width_m": 1.5,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "cement",
+    "walls": "limewashed_brick",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "wine_bins",
+    "storage_shelving"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.02
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "cellar_passage": {
+   "label": "Cellar passage",
+   "levels": "basement",
+   "area_m2": [
+    2,
+    60
+   ],
+   "min_width_m": 1.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "cement",
+    "walls": "limewashed_brick",
+    "ceiling": "joists"
+   },
+   "furnishing": [],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "attic_hall": {
+   "label": "Attic hall",
+   "levels": "roof",
+   "area_m2": [
+    2,
+    60
+   ],
+   "min_width_m": 1.0,
+   "ceiling": {
+    "form": "mansard",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "painted_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [],
+   "lamps": [
+    {
+     "kind": "gas_bracket",
+     "tags": [
+      "gas"
+     ],
+     "per_m2": 0.04
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "attic_room": {
+   "label": "Attic room",
+   "levels": "roof",
+   "area_m2": [
+    4,
+    40
+   ],
+   "min_width_m": 1.8,
+   "ceiling": {
+    "form": "mansard",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "painted_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "iron_bedsteads",
+    "chest_of_drawers",
+    "washstand",
+    "trunks"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_bracket",
+     "tags": [
+      "gas"
+     ],
+     "per_m2": 0.06
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "stall": {
+   "label": "Stall",
+   "levels": "carriage_house",
+   "area_m2": [
+    3,
+    12
+   ],
+   "min_width_m": 1.5,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "brick_paving",
+    "walls": "boarded_partitions",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "manger",
+    "hay_rack"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "stable": {
+   "label": "Stable",
+   "levels": "carriage_house",
+   "area_m2": [
+    4,
+    120
+   ],
+   "min_width_m": 1.5,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "brick_paving",
+    "walls": "whitewashed_brick",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "water_trough",
+    "saddle_peg",
+    "pitchfork"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "note": "The gangway before the stalls, and a stall left open to it as a bay where its wall holds a door.",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "coach_room": {
+   "label": "Coach room",
+   "levels": "carriage_house",
+   "area_m2": [
+    15,
+    120
+   ],
+   "min_width_m": 3.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "cement",
+    "walls": "limewashed_brick",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "carriages",
+    "wash_floor_drain"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.02
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "harness_room": {
+   "label": "Harness room",
+   "levels": "carriage_house",
+   "area_m2": [
+    4,
+    20
+   ],
+   "min_width_m": 1.8,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "matchboard_dado",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "harness_pegs",
+    "saddle_racks",
+    "stove"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.05
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "coachmans_quarters": {
+   "label": "Coachman's quarters",
+   "levels": "carriage_house_upper",
+   "area_m2": [
+    8,
+    40
+   ],
+   "min_width_m": 2.2,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "papered_plaster",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "bedstead",
+    "table",
+    "chairs",
+    "stove"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_bracket",
+     "tags": [
+      "gas"
+     ],
+     "per_m2": 0.05
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "vestibule": {
+   "label": "Vestibule",
+   "levels": "principal",
+   "area_m2": [
+    1.5,
+    20
+   ],
+   "min_width_m": 1.0,
+   "ceiling": {
+    "form": "flat",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "marble_tile",
+    "walls": "oak_panelling",
+    "ceiling": "plaster"
+   },
+   "furnishing": [
+    "door_mat",
+    "umbrella_stand"
+   ],
+   "lamps": [
+    {
+     "kind": "gas_electric_pendant",
+     "tags": [
+      "gas",
+      "electric"
+     ],
+     "per_m2": 0.1
+    }
+   ],
+   "note": "Between the street door and the hall: where the stoop stops short of the principal floor, its floor is the door's and an inner flight climbs the rest (T-4100).",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "feed_room": {
+   "label": "Feed room",
+   "levels": "carriage_house",
+   "area_m2": [
+    2,
+    14
+   ],
+   "min_width_m": 1.2,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "boarded_partitions",
+    "ceiling": "joists"
+   },
+   "furnishing": [
+    "oat_bin",
+    "feed_box"
+   ],
+   "lamps": [
+    {
+     "kind": "electric_drop",
+     "tags": [
+      "electric"
+     ],
+     "per_m2": 0.03
+    }
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  "hay_loft": {
+   "label": "Hay loft",
+   "levels": "carriage_house_upper",
+   "area_m2": [
+    6,
+    400
+   ],
+   "min_width_m": 2.0,
+   "ceiling": {
+    "form": "open_joists",
+    "drop_m": 0
+   },
+   "finishes": {
+    "floor": "pine_boards",
+    "walls": "brick_or_boards",
+    "ceiling": "rafters"
+   },
+   "furnishing": [
+    "hay",
+    "straw",
+    "hay_chute"
+   ],
+   "lamps": [],
+   "note": "No light is lit in a hay loft; it is lit through its hatch and sash.",
+   "grade": "reconstructed",
+   "sources": []
+  }
+ }
+}

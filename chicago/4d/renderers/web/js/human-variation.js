@@ -642,6 +642,31 @@ export function nearestBounded(grid, query, bound2) {
   return out;
 }
 
+/**
+ * T-4106 (the owner, 2026-12-07: "frame rate should be higher"). A garment's fit was one
+ * step: its nearest body vertex for every one of its points, and again for those its delta
+ * moved. On the owner's UHD 630 test PC, walking 1904 in the first minutes after arriving,
+ * those searches were half of the figures' building (7.5 of 14.6 ms a frame) and made the
+ * longest steps: p99 46-91 ms, up to 168 ms in one frame, which the frame's BUILD_SLICE_MS
+ * (humans.js) cannot cut short. So the search is taken NEAREST_CHUNK points at a time, and
+ * yields once NEAREST_SLICE_MS has gone, the rest coming in the next turn. Each point's
+ * answer is its own (`nearest` and `nearestBounded` read no other point), so the result is
+ * the whole search's, entry for entry. `applyVariation` drains the steps at once as before.
+ */
+export const NEAREST_SLICE_MS = 4;
+const NEAREST_CHUNK = 256;
+export function* nearestSteps(grid, query, bound2 = null) {
+  const dim = grid.dim, n = query.length / dim, out = new Uint32Array(n);
+  const part = (arr, a, b) => (arr.subarray ? arr.subarray(a, b) : arr.slice(a, b));
+  let t = performance.now();
+  for (let a = 0; a < n; a += NEAREST_CHUNK) {
+    const b = Math.min(n, a + NEAREST_CHUNK), q = part(query, a * dim, b * dim);
+    out.set(bound2 ? nearestBounded(grid, q, part(bound2, a, b)) : nearest(grid, q), a);
+    if (b < n && performance.now() - t > NEAREST_SLICE_MS) { yield; t = performance.now(); }
+  }
+  return out;
+}
+
 /** The quantisation map of a skinned mesh: bind position = M * attribute value. */
 function dequant(mesh) {
   const sk = mesh.skeleton;
@@ -1136,7 +1161,8 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
     let fit = fits.get(src);
     if (!fit || fit.pre !== pre || !sameQ(fit.q, q)) {
       const at = meshPositions(mesh, q);
-      fit = { kit, q, at, pre, near: nearest(preGrid, at.bind), carry: null, rawNormals: null };
+      const near = yield* nearestSteps(preGrid, at.bind);
+      fit = { kit, q, at, pre, near, carry: null, rawNormals: null };
       fits.set(src, fit);
     }
     if (!eyes) fit.carry ??= carryTable(preGrid, pre.ref, fit.at.bind, fit.at.n);
@@ -1157,7 +1183,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
       const moving = [], dv = [0, 0, 0];
       // A collar worn lower takes the delta of the neck it now stands on, not of the chin above.
       const low = variation.collar ? loweredCollar(mesh.name ?? '', at, variation.collar, pre) : null;
-      const sat = low ? nearest(preGrid, low.bind) : near, carry = low ? carryTable(preGrid, pre.ref, low.bind, at.n) : fit.carry;
+      const sat = low ? yield* nearestSteps(preGrid, low.bind) : near, carry = low ? carryTable(preGrid, pre.ref, low.bind, at.n) : fit.carry;
       for (let i = 0; i < at.n; i++) {
         carriedFromTable(carry, d, i, pre.ref, sat[i], dv);
         let any = !!low;
@@ -1179,7 +1205,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
           for (let c = 0; c < 3; c++) { const z = PP[j * 3 + c] - g2[k * 3 + c]; b += z * z; }
           bound2[k] = b;
         });
-        const nearPost = nearestBounded(postGrid, g2, bound2);
+        const nearPost = yield* nearestSteps(postGrid, g2, bound2);
         moving.forEach((i, k) => {
           const j0 = near[i], j1 = nearPost[k];
           let s0 = 0, s1 = 0;

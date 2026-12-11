@@ -1,0 +1,111 @@
+{
+  "id": "1933",
+  "title": "Century of Progress, 1933",
+  "target_date": "1933-07-01",
+  "terrain_epoch": "e1933_burnham_park",
+  "released": false,
+  "lighting": {
+    "local_time": "10:30"
+  },
+  "layers": [
+    "terrain",
+    "water",
+    "context"
+  ],
+  "structure_ids": [
+    "shortall_gregory_house_1638_prairie_front",
+    "keith_house_1808_prairie",
+    "glessner_house"
+  ],
+  "structure_versions": {
+    "glessner_house": "pre-v4"
+  },
+  "spawn": {
+    "local_e": 2054.85,
+    "local_n": -2366.1,
+    "yaw_deg": 90
+  },
+  "anchors": [
+    {
+      "id": "mainland_lagoon_bank",
+      "label": "Mainland lagoon bank",
+      "short": "Lagoon bank",
+      "local_e": 2054.85,
+      "local_n": -2366.1,
+      "yaw_deg": 90
+    },
+    {
+      "id": "field_museum_grounds_dry",
+      "label": "Field Museum grounds",
+      "short": "Field Museum grounds",
+      "local_e": 1648.81,
+      "local_n": -2178.17,
+      "yaw_deg": 112
+    },
+    {
+      "id": "northerly_island_dry",
+      "label": "Northerly Island",
+      "short": "Northerly Island",
+      "local_e": 2357.59,
+      "local_n": -3066.28,
+      "yaw_deg": 260
+    },
+    {
+      "id": "burnham_park_south_dry",
+      "label": "South fairgrounds",
+      "short": "South fairgrounds",
+      "local_e": 2841.55,
+      "local_n": -6266.29,
+      "yaw_deg": 10
+    },
+    {
+      "id": "oakwood_lakeside_approach_dry",
+      "label": "Oakwood Boulevard lakeside approach",
+      "short": "Oakwood",
+      "local_e": 3152.17,
+      "local_n": -6857.98,
+      "yaw_deg": 90
+    },
+    {
+      "id": "jaunt_adler_approach",
+      "label": "Adler Planetarium approach",
+      "short": "Adler approach",
+      "local_e": 2510.32,
+      "local_n": -2289.97,
+      "yaw_deg": 80
+    },
+    {
+      "id": "jaunt_sky_ride_west",
+      "label": "Sky Ride west approach",
+      "short": "Sky Ride west",
+      "local_e": 1891.28,
+      "local_n": -2932.14,
+      "yaw_deg": 312
+    },
+    {
+      "id": "jaunt_hall_of_science_court",
+      "label": "Hall of Science court",
+      "short": "Hall of Science",
+      "local_e": 2047.66,
+      "local_n": -3003.34,
+      "yaw_deg": 76
+    },
+    {
+      "id": "jaunt_house_of_tomorrow_view",
+      "label": "House of Tomorrow site",
+      "short": "House of Tomorrow",
+      "local_e": 2339.68,
+      "local_n": -4877.71,
+      "yaw_deg": 48
+    },
+    {
+      "id": "jaunt_travel_and_transport_view",
+      "label": "Travel and Transport approach",
+      "short": "Travel and Transport",
+      "local_e": 2595.23,
+      "local_n": -5753.34,
+      "yaw_deg": 289
+    }
+  ],
+  "note": "Start on the mainland lagoon bank and explore the 1933 terrain from Roosevelt Road to Oakwood Boulevard. Evidence shows the period maps and the working July lake stage."
+}

@@ -13,6 +13,7 @@ import {
   describeSharpness, ratioRange, drawNotes,
 } from '../renderers/web/js/pacing-read.js';
 import { WALK } from '../renderers/web/js/travel-settings.js';
+import { loadHeightfield } from './measure_anchors.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -235,7 +236,12 @@ function footprints(scene) {
     const columns = Object.fromEntries((context.fields?.buildings ?? []).map((key, i) => [key, i]));
     const value = (row, key, fallback) => Array.isArray(row)
       ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);
-    for (const row of context.buildings ?? []) {
+    const massing = context.background_massing;
+    const shopBoxes = (massing?.masses ?? []).map((row, i) => ({
+      id: `${massing.id} bay ${i + 1}`,
+      e: row.e, n: row.n, width_m: row.w, depth_m: row.d, bearing_deg: row.bearing_deg,
+    }));
+    for (const row of [...(context.buildings ?? []), ...shopBoxes]) {
       const e = +value(row, 'e'); const n = +value(row, 'n');
       const w = +value(row, 'width_m'); const d = +value(row, 'depth_m');
       const th = -value(row, 'bearing_deg', 0) * Math.PI / 180;
@@ -253,14 +259,31 @@ function footprints(scene) {
     e0: Math.min(...f.pts.map(([e]) => e)), e1: Math.max(...f.pts.map(([e]) => e)),
     n0: Math.min(...f.pts.map(([, n]) => n)), n1: Math.max(...f.pts.map(([, n]) => n)) }));
 }
-const scenes = readdirSync(join(ROOT, 'data/scenes')).filter((f) => /^\d+\.json$/.test(f)).map((f) => f.replace('.json', ''));
+const scenes = readdirSync(join(ROOT, 'data/scenes')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
 assert.ok(scenes.length >= 3);
 for (const scene of scenes) {
   const poses = SCENE_POSES[scene];
   assert.ok(poses, `scene ${scene} has reading poses of its own`);
   const fps = footprints(scene);
-  assert.ok(fps.length > 0, `scene ${scene} has footprints to walk against`);
+  const sceneDoc = JSON.parse(readFileSync(join(ROOT, 'data/scenes', `${scene}.json`), 'utf8'));
+  const layers = sceneDoc.layers ?? [];
+  const contextPath = join(ROOT, 'data/context', `${scene}.json`);
+  const context = layers.includes('context') && fps.length === 0 && existsSync(contextPath)
+    ? JSON.parse(readFileSync(contextPath, 'utf8')) : null;
+  const emptyContext = Array.isArray(sceneDoc.structure_ids) && sceneDoc.structure_ids.length === 0
+    && Array.isArray(context?.buildings) && context.buildings.length === 0;
+  const groundOnly = layers.includes('terrain') && !sceneDoc.structure_ids?.length && fps.length === 0
+    && layers.every((layer) => layer === 'terrain' || layer === 'water' || (layer === 'context' && emptyContext));
+  const field = groundOnly ? await loadHeightfield(sceneDoc.terrain_epoch, sceneDoc.terrain_apron) : null;
+  if (field) assert.ok(Number.isFinite(field.meta.water_surface_m), `scene ${scene} records the water level`);
+  else assert.ok(fps.length > 0, `scene ${scene} has footprints to walk against`);
   const clear = (e, n, what) => {
+    if (field) {
+      for (const [de, dn] of [[0, 0], [CLEARANCE_M, 0], [-CLEARANCE_M, 0], [0, CLEARANCE_M], [0, -CLEARANCE_M]]) {
+        assert.ok(field.contains(e + de, n + dn) && field.sample(e + de, n + dn) > field.meta.water_surface_m,
+          `${scene} ${what} at ${e.toFixed(1)},${n.toFixed(1)} has dry ground for the walker`);
+      }
+    }
     for (const fp of fps) {
       if (e < fp.e0 - CLEARANCE_M || e > fp.e1 + CLEARANCE_M
         || n < fp.n0 - CLEARANCE_M || n > fp.n1 + CLEARANCE_M) continue;
@@ -342,4 +365,4 @@ for (const scene of scenes) {
 }
 
 console.log('pacing-read: visibility, driveLive arithmetic, verdict and copied text hold (T-2732);'
-  + ` the readout names scene, Sharpness and ratio, and ${scenes.length} scenes' poses keep out of every footprint (T-2733)`);
+  + ` the readout names scene, Sharpness and ratio, and ${scenes.length} scenes' poses clear their terrain or footprints (T-2733)`);

@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Compile the period downtown centerlines for the shared fair renderer."""
+
+import argparse
+from itertools import pairwise
+import json
+from pathlib import Path
+
+from shapely.affinity import rotate, translate
+from shapely.geometry import LineString, Polygon, box, shape
+from shapely.ops import unary_union
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENE = '1893_downtown'
+EPOCH = 'e1893_downtown'
+STREETS = ROOT / 'docs/RESEARCH/worlds-fairs/1893/downtown/street_centerlines.geojson'
+MASSING = STREETS.with_name('auditorium_massing.json')
+TERRAIN = ROOT / 'data/terrain/epochs' / EPOCH
+OUTPUT = ROOT / 'data/context' / f'{SCENE}.json'
+PROFILES = {
+    'downtown_streets': {'width_m': 10.5, 'color': '#8e8574', 'lift_m': 0.050,
+                         'width_note': 'Reconstructed carriageway bands within the mapped streets.'},
+    'downtown_main_streets': {'width_m': 12.0, 'color': '#807c73', 'lift_m': 0.060,
+                              'width_note': 'Reconstructed bands for State Street and Wabash and Michigan avenues.'},
+}
+MAIN = {'State', 'Wabash', 'Michigan'}
+AVENUES = {'Wabash', 'Michigan'}
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def street_name(raw):
+    return f'{raw} Avenue' if raw in AVENUES else f'{raw} Street'
+
+
+def compile_massing(record, land_box, water, roads):
+    massing = record['background_massing']
+    outlines = []
+    for part in massing['masses']:
+        half_width = part['w'] / 2
+        half_depth = part['d'] / 2
+        footprint = box(-half_width, -half_depth, half_width, half_depth)
+        footprint = rotate(footprint, -part['bearing_deg'], origin=(0, 0))
+        outlines.append(translate(footprint, part['e'], part['n']))
+    footprint = unary_union(outlines)
+    period_outline = Polygon(record['registration']['outline_en'])
+    if not land_box.covers(footprint) or not period_outline.covers(footprint):
+        raise ValueError('Auditorium massing must stay inside the registered outline and terrain')
+    if footprint.intersects(water) or footprint.distance(roads) < 1.5:
+        raise ValueError('Auditorium massing must stay dry and clear the street bands by at least 1.5 m')
+    return massing
+
+
+def compile_context(streets, mask, heightfield, massing):
+    if streets['coordinate_system'] != mask['coordinate_system'] or streets['datum'] != mask['datum']:
+        raise ValueError('Period centerlines and water geometry must use the same local datum')
+    if heightfield['epoch'] != EPOCH or not heightfield['bounded_walk']:
+        raise ValueError('Downtown context requires its own bounded terrain epoch')
+    e0, e1 = heightfield['box_local_enu_m']['e']
+    n0, n1 = heightfield['box_local_enu_m']['n']
+    land_box = box(e0, n0, e1, n1)
+    water = unary_union([shape(feature['geometry']) for feature in mask['features']])
+    minimum_clearance = float('inf')
+    strip_length = 0.0
+    strips = []
+    map_names = set()
+    batches = {name: {'id': name, **profile, 'width_confidence': 'reconstructed', 'map_street': True, 'rows': []}
+               for name, profile in PROFILES.items()}
+    for feature in streets['features']:
+        key = feature['id']
+        raw = feature['properties']['street']
+        name = street_name(raw)
+        map_names.add(name)
+        batch = batches['downtown_main_streets' if raw in MAIN else 'downtown_streets']
+        for a, b in pairwise(shape(feature['geometry']).coords):
+            segment = LineString([a, b])
+            if segment.length <= 0:
+                raise ValueError(f'Zero-length source segment in {key}')
+            strip = segment.buffer(batch['width_m']/2, cap_style='flat')
+            clearance = water.distance(strip)
+            if not land_box.covers(strip) or clearance < heightfield['cell_m']:
+                raise ValueError(f'Dry width for {key} leaves the district or comes within one cell of water')
+            minimum_clearance = min(minimum_clearance, clearance)
+            strip_length += segment.length
+            strips.append(strip)
+            batch['rows'].append([*a, *b, key, name])
+
+    if len(streets['features']) != 21 or len(map_names) != 14:
+        raise ValueError('A documented route was lost or a street name changed')
+    road_bands = unary_union(strips)
+    return {
+        'id': SCENE, 'kind': 'fair_neighborhood', 'date': '1893-07-01', 'terrain_epoch': EPOCH,
+        'source_ids': ['rm_1892_chicago_ne', 'greeley_carlson_1891_92_volume_1'],
+        'liberty': 'L-1893-downtown-street-bands', 'alignment_confidence': 'inferred',
+        'note': 'Period centerlines from Dearborn to Michigan and South Water to Congress. The widths and surface colours are reconstructed.',
+        'fields': ['e0', 'n0', 'e1', 'n1', 'route_id', 'name'],
+        'batches': list(batches.values()),
+        'buildings': [],
+        'background_massing': compile_massing(massing, land_box, water, road_bands),
+        'area': {'bounds_local_en_m': [round(value, 2) for value in road_bands.bounds],
+                 'terrain_bounds_local_en_m': [e0, n0, e1, n1]},
+        'counts': {'routes': len(streets['features']), 'street_names': len(map_names),
+                   'segments': sum(len(batch['rows']) for batch in batches.values()),
+                   'strip_length_m': round(strip_length, 2), 'minimum_clearance_to_water_m': round(minimum_clearance, 2)},
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--streets', type=Path, default=STREETS)
+    parser.add_argument('--massing', type=Path, default=MASSING)
+    parser.add_argument('--epoch', type=Path, default=TERRAIN)
+    parser.add_argument('--output', type=Path, default=OUTPUT)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    doc = compile_context(read(args.streets), read(args.epoch / 'water_mask.geojson'),
+                          read(args.epoch / 'heightfield.json'), read(args.massing))
+    output = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + '\n'
+    if args.check:
+        if args.output.read_text(encoding='utf-8') != output:
+            parser.error(f'{args.output} is stale')
+    else:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(output, encoding='utf-8')
+    counts = doc['counts']
+    print(f"Downtown context built from {counts['routes']} readings and {counts['street_names']} street names; "
+          f"{counts['segments']} dry segments, at least {counts['minimum_clearance_to_water_m']} m from water.")
+
+
+if __name__ == '__main__':
+    main()

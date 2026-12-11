@@ -43,7 +43,8 @@ for (const name of names) {
     const bad = clone(complete); modify(bad); assert.equal(gossipInvestigation(bad), null);
   }
 }
-assert.deepEqual([...bands].sort(), ['11-12', '18+', '3-5', '6-8', '9-10']);
+// T-4051: the full (M) telling of Gossip is asked at the band it reads at (11-13), not at 18+.
+assert.deepEqual([...bands].sort(), ['11-12', '3-5', '6-8', '9-10']);
 const draft = createInvestigationDraft(), fresh = createInvestigationDraft();
 draft.claim = '<script>My reading</script>: the bank was proposed.';
 draft.uncertainty = 'We do not know the exact sale total.'; draft.selected = ['land-sale', 'bank-branch'];
@@ -120,7 +121,7 @@ for (const spec of CASES.filter(c => c.id !== 'gossip')) {
   const caseBands = new Set(), questions = new Set();
   for (const [name, jaunt] of tellings) {
     const done = session(jaunt), got = jauntInvestigation(done);
-    if (jaunt.audience === 'adults') { assert.equal(got, null, `${name}: 18+ tellings are out of scope`); continue; }
+    // T-4051: the full (M) telling is the default telling, so it offers the case too.
     assert(got, `${spec.id}: ${name} offers its case`);
     assert.equal(got.id, spec.id); assert.equal(got.year, spec.year); caseBands.add(got.band); questions.add(got.question);
     assert(got.question && got.intro && got.place && got.closing && got.readingNote);

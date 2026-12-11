@@ -316,13 +316,13 @@ export function readingAgesGroup(doc = globalThis.document) {
     b.className = 'seg-btn';
     b.dataset.readingAge = id;
     b.setAttribute('aria-pressed', 'false');
-    b.setAttribute('aria-label', id === '18+' ? 'Ages 18 and over' : `Ages ${id.replace('-', ' to ')}`);
+    b.setAttribute('aria-label', id === '18+' ? 'Adult' : `Ages ${id.replace('-', ' to ')}`);
     b.textContent = levelLabel(id);
     seg.append(b);
   }
   const note = doc.createElement('p');
   note.className = 'legend-note';
-  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages. 18+ lists the 18+ jaunts.';
+  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages. Adult, the default, tells each jaunt in full, the violence of the history shown, in words written for ages 11–13.';
   group.append(h, seg, note);
   before.parentNode.insertBefore(group, before);
   return seg;

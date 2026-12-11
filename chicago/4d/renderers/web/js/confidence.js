@@ -534,6 +534,7 @@ export function createConfidenceView({
   // are simply not drawn.
   const twins = new WeakMap();
   let nextTwinId = 1_000_000_000;
+  let ghostSinglePass = true;
   function ghostTwin(material) {
     let twin = twins.get(material);
     if (twin) return twin;
@@ -542,6 +543,21 @@ export function createConfidenceView({
     twin._listeners = undefined;
     twin.transparent = true;
     twin.depthWrite = false;
+    // ONE DRAW PER GHOST, BOTH FACES IN IT (T-4128). three draws a transparent
+    // DoubleSide material twice — every back face, then every front face — and the
+    // town's structures, timber, reeds, street wear, hulls and signs are DoubleSide,
+    // so the ghost pass drew each of them twice: at the Hiram shore pose Full X-RAY
+    // read 4,652,989 triangles against 3,870,000, and about 3.70 M drawn once. Drawn once,
+    // a DoubleSide ghost still draws every face on both sides and every fragment is
+    // still blended exactly once (depthWrite is off, so no face hides another); what
+    // changes is only the order in which a back and a front face of the SAME draw are
+    // blended over one pixel, which the two-sided draw did not sort across objects
+    // anyway. The pixels this moves were compared at three stands in one boot
+    // (docs/measurements/T-4128-xray-ghost-single-pass.json): about 5% of pixels move,
+    // almost all by under 8/255, mostly on reed blades. The opaque pass and
+    // the shadow pass never wear a twin, so the ordinary view is untouched.
+    // `ghostSinglePass = false` puts the two draws back, for that comparison only.
+    Object.defineProperty(twin, 'forceSinglePass', { configurable: true, get: () => ghostSinglePass || material.forceSinglePass, set() {} });
     Object.defineProperty(twin, 'defines', {
       configurable: true,
       get() { return { ...(material.defines || {}), CHICAGO_GHOST_PASS: '' }; },
@@ -838,6 +854,20 @@ export function createConfidenceView({
     },
     /** What the ghost pass drew last: objects it can draw, passes run, draw calls of the last. */
     get ghostStats() { return { ...ghostStats }; },
+    /**
+     * T-4128: whether a DoubleSide ghost is drawn once (true, the default) or, as
+     * three draws a transparent DoubleSide material unless told otherwise, as a back
+     * pass and then a front pass. A switch for measuring the two side by side
+     * (tools/measure_xray_landing.mjs); nothing in the walkthrough sets it.
+     */
+    get ghostSinglePass() { return ghostSinglePass; },
+    set ghostSinglePass(on) {
+      ghostSinglePass = !!on;
+      // The side is part of the program (DOUBLE_SIDED vs FLIP_SIDED): recompile.
+      for (const o of plan.ghostTargets) {
+        for (const m of [o.material].flat()) if (twins.has(m)) twins.get(m).needsUpdate = true;
+      }
+    },
     /**
      * Name the layers (scene groups, by name) whose materials ghost as a dither in
      * the opaque pass rather than in the ghost pass — the town's furniture (main.js

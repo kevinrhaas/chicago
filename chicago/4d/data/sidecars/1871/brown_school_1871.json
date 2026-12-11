@@ -399,5 +399,8 @@
   ],
   "research_note": "BROWN SCHOOL, WARREN AVENUE, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). Brown School (J. K. Merrill, principal). Warren Avenue between Wood and Page Streets. Read in: City and County Record, 'Schools and Boundaries of Districts' (Internet Archive OCR djvu.txt lines 5048-5446); vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/brown_school_1871__school_1871.light.glb"
+  }
 }

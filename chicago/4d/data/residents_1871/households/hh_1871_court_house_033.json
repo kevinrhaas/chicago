@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_033",
  "scene": "1871",
- "name": "The Smith household at 108 5th av.",
+ "name": "The Patten household at 83 LaSalle",
  "head": "hh_1871_court_house_033_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_035_n_r01",
+   "place_or_structure_id": "context1871_core_0107_007_n_r03",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John C. Smith at 108 5th av. (p. 836); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Patten at 83 LaSalle (p. 703); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 836",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith John C., laborer, r. 108 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 703",
+   "claim": "The head of the household as the alphabetical directory prints them: Patten William, laborer D. Chapman, r. 83 LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_033_1",
-   "name": "John C. Smith",
+   "name": "William Patten",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 836."
+    "note": "As Edwards' 1871 directory prints the calling, p. 703."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,23 +81,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 836: printed 'Smith John C.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 703: printed 'Patten William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 836)",
+     "value": "As Edwards' 1871 directory prints it (p. 703)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "108 5th av.",
+     "value": "83 LaSalle",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 836",
-     "claim": "Smith John C., laborer, r. 108 5th av."
+     "locator": "p. 703",
+     "claim": "Patten William, laborer D. Chapman, r. 83 LaSalle"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John C. Smith, laborer, living at 108 5th av. (p. 836). He was born about 1838 in Wales and came to Chicago about 1862. He works as a laborer, and the household lives near the Court House square. On a working day he leaves home in the morning for work at the yard of Oriental Mills. The family's church is St. James's."
+     "Edwards' 1871 directory prints William Patten, laborer, living at 83 LaSalle (p. 703). He was born about 1838 in Wales and came to Chicago about 1862. He works as a laborer, and the household lives near the Court House square. On a working day he leaves home in the morning for work at the yard of Oriental Mills. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_033_2",
-   "name": "Ann Smith",
+   "name": "Ann Patten",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in Wales and came to Chicago about 1862. She keeps house for her husband John and their family near the Court House square. The family's church is St. James's."
+     "She was born about 1838 in Wales and came to Chicago about 1862. She keeps house for her husband William and their family near the Court House square. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_033_3",
-   "name": "John Smith",
+   "name": "John Patten",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_court_house_033_4",
-   "name": "George Smith",
+   "name": "George Patten",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

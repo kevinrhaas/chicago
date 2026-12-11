@@ -141,6 +141,79 @@ def storey_bands(t):
     return [1.0] * n
 
 
+# T-4102: a house's principal floor stands at its stoop's or porch's landing (K07's sizes,
+# T-2303: risers about 0.17 m, a raised masonry house's floor 0.8-1.8 m up). The walls'
+# storeys run from the landing to the eave, over a stone foundation from the ground to the
+# landing, so the front door opens off the landing and the back door off its own steps.
+# A frame house with a hipped roof keeps a porch of two risers: at its lowest eaves (5.3 m)
+# a third would leave its storeys under 2.5 m. Shops, warehouses and works stand at grade.
+LANDING = {"brick_rowhouse": 1.36, "brick_mansard": 1.19, "villa_hip": 1.02, "brick_cottage": .51,
+           "timber_cottage": .34, "timber_house": .51, "timber_hip": .34}
+
+
+def landing(t):
+    """The principal floor's height over the ground, template metres (0 at grade)."""
+    if t.get("shop") or t.get("warehouse") or t.get("factory"):
+        return 0.0
+    return LANDING.get(t["id"], .34)
+
+
+def storey_levels(t, h=None):
+    """The floor levels, ground storey first, up to the eave: from the landing, by the bands."""
+    h = t["eave_m"] if h is None else h
+    base = landing(t) * h / t["eave_m"]
+    bands = storey_bands(t)
+    out = [base]
+    for b in bands:
+        out.append(out[-1] + (h - base) * b / sum(bands))
+    return out
+
+
+# T-4102: a walked door's leaf in its atlas cell (fractions of the cell from its top): the
+# opening's frame stands from FRAME_TOP, the leaf from LEAF_TOP under a fanlight. Where the
+# storey is too short for the leaf to reach the door's head (DOOR_HEAD_M, as
+# interiors/lib/exterior.mjs SIZE has it), the bay's face shows the cell from lower down,
+# no lower than the frame's top, so a low cottage or stable keeps a door a person can walk
+# through; the head the face then draws is door_head().
+DOOR_CELL = {"door": {"frame_top": .24 - 4 / 128, "leaf_top": .24 + 1 / 8},
+             "loading": {"frame_top": .22 - 4 / 128, "leaf_top": .22 + 1 / 8}}
+DOOR_HEAD_M = {"door": 2.45, "loading": 2.6}
+
+
+def door_crop(kind, storey):
+    """How far down the cell a walked door bay's face starts (0 = the whole cell)."""
+    c = DOOR_CELL[kind]
+    return max(0.0, min(c["frame_top"], 1 - storey * (1 - c["leaf_top"]) / DOOR_HEAD_M[kind]))
+
+
+def door_head(kind, storey):
+    """The head of the leaf a walked door bay draws, template metres over its storey's floor,
+    capped at the door's own head (exterior.mjs `drawnHead`)."""
+    c = DOOR_CELL[kind]
+    return min(DOOR_HEAD_M[kind], storey * (1 - c["leaf_top"]) / (1 - c["frame_top"]))
+
+
+def forms(recipe):
+    """Every template and its size variants (T-4102), each a complete template record."""
+    for t in recipe["templates"]:
+        yield t
+        for v in t.get("variants", []):
+            yield variant_form(t, v)
+
+
+def variant_form(t, v):
+    """A size variant: the template drawn at another reference size, with its own bays or
+    storeys where its size needs them. The town draws a building with the first variant whose
+    `when` bounds it is under (city-context.js, interiors/lib/exterior.mjs formOf)."""
+    out = {k: x for k, x in t.items() if k != "variants"}
+    out.update(v)
+    return out
+
+
+def form_key(t):
+    return t["id"] + (f".{t['variant']}" if t.get("variant") else "")
+
+
 def bay_kind(t, side, floor, bay, cols):
     """The atlas cell one bay of one storey wears. side: 0 front, 1 back, 2/3 the flanks."""
     fam, mid = t["material"], cols // 2
@@ -452,10 +525,11 @@ def make_atlas(recipe):
                 h.rectangle((a, b, c, e), fill=72)
                 p.rectangle((a, b, c, e), fill=(202, 82, 0))
                 if kind in ("door", "loading"):
-                    d.rectangle((a + 2, b + dt // 5, c - 2, e), fill=(78, 66, 50))
+                    # T-4102: the leaf under a fanlight an eighth of the cell high (DOOR_CELL)
+                    d.rectangle((a + 2, b + dt // 8, c - 2, e), fill=(78, 66, 50))
                     for q in (a + 6, (a + c) // 2, c - 6):
-                        d.line((q, b + dt // 5, q, e), fill=(110, 91, 66), width=2)
-                    p.rectangle((a, b + dt // 5, c, e), fill=(232, 223, 0))
+                        d.line((q, b + dt // 8, q, e), fill=(110, 91, 66), width=2)
+                    p.rectangle((a, b + dt // 8, c, e), fill=(232, 223, 0))
                     if kind == "loading":
                         # T-3947-fronts: the commission house's name board over its loading door.
                         loading_board(d, h, dt, family, rand)
@@ -500,7 +574,7 @@ def make_atlas(recipe):
     # template's own storeys (its shop or loading ground storey, its taller first floor).
     quarter = None
     half = tile // 2
-    for t in recipe["templates"]:
+    for t in forms(recipe):
         for face, bays in (("front", t["front_bays"]), ("side", t["side_bays"])):
             if quarter is None or quarter[2] == 4:
                 quarter = [*free.pop(0), 0]
@@ -520,7 +594,7 @@ def make_atlas(recipe):
                         source = atlas.crop((source_col*tile,source_row*tile,(source_col+1)*tile,(source_row+1)*tile))
                         composite.paste(source.resize((tile, fh), Image.Resampling.BILINEAR),(bay*tile,y))
                 atlas.paste(composite.resize((half,half),Image.Resampling.LANCZOS),(ox,oy))
-            slots[f"{t['id']}_far_{face}"]=(col,row,q)
+            slots[f"{form_key(t)}_far_{face}"]=(col,row,q)
             quarter[2] += 1
     for name, base in (("bark",(89,69,46)),("foliage_green",(83,103,55)),("foliage_ochre",(127,116,62))):
         col,row=free.pop(0); x0,y0=col*tile,row*tile
@@ -743,7 +817,8 @@ class Mesh:
         self.p, self.n, self.uv, self.idx = [], [], [], []
         self.slots = slots
 
-    def face(self, points, tile, centre=None, inward=False):
+    def face(self, points, tile, centre=None, inward=False, crop=0.0):
+        """`crop` (T-4102): the face shows its cell from that fraction of the way down."""
         a, b, c = points[:3]
         u, v = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
         normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
@@ -769,6 +844,8 @@ class Mesh:
             u0, v0, u1, v1 = (cu + gutter) / 8, (cv + gutter) / 8, (cu + .5 - gutter) / 8, (cv + .5 - gutter) / 8
         else:
             u0, v0, u1, v1 = (col + gutter) / 8, (row + gutter) / 8, (col + 1 - gutter) / 8, (row + 1 - gutter) / 8
+        if crop:
+            v0 += (v1 - v0) * crop
         coords = [(u0, v1), (u1, v1), (u1, v0), (u0, v0)]
         if len(points) == 3:
             coords = [(u0, v1), (u1, v1), ((u0 + u1) / 2, v0)]
@@ -856,6 +933,12 @@ def hoist_beam(m, side, x, w, d, h, fam, top):
     m.box(x-.09, x+.09, y0 - .38, y0, zb - .09, zb + .09, "dark", "dark", bottom="dark")
 
 
+#: T-4102: the front gable window of a cottage of one and a half storeys (`gable_window`):
+#: half its width, its face's foot and head over the eave, and how far it stands proud of the
+#: gable, template metres (interiors/lib/exterior.mjs GABLE_WINDOW holds the same).
+GABLE_WINDOW = {"half_w": .65, "y": (.35, 2.05), "out_m": .03}
+
+
 def build_mesh(t, slots, far=False, ring=False):
     m = Mesh(slots)
     w, d, h, rise = (t[k] for k in ("width_m", "depth_m", "eave_m", "rise_m"))
@@ -865,10 +948,8 @@ def build_mesh(t, slots, far=False, ring=False):
     # T-3947-fronts: storeys of their own heights (storey_bands) and each bay's cell by its
     # storey and its side (bay_kind): a shop or loading ground storey, varied upper windows,
     # a loading-door and hoist column at the back of every shop, warehouse and works.
-    bands = storey_bands(t)
-    levels = [0.0]
-    for b in bands:
-        levels.append(levels[-1] + h * b / sum(bands))
+    levels = storey_levels(t)
+    base = levels[0]
     sides = [((-w/2,-d/2),(w/2,-d/2), t["front_bays"], True),
              ((w/2,d/2),(-w/2,d/2), t["front_bays"], False),
              ((-w/2,d/2),(-w/2,-d/2), t["side_bays"], False),
@@ -883,9 +964,11 @@ def build_mesh(t, slots, far=False, ring=False):
                 q = [a[k] + (b[k] - a[k]) * (bay + 1) / cols for k in range(2)]
                 y0, y1 = (0, h) if far else (levels[floor], levels[floor + 1])
                 kind = bay_kind(t, side_index, floor, bay, cols)
+                # T-4102: a walked door shows its leaf to the door's head where the storey allows
+                crop = door_crop(kind, y1 - y0) if not far and floor == 0 and kind in DOOR_CELL and not t.get("shop") else 0.0
                 if kind == "hoist":
                     hoists.add(side_index)
-                texture = f"{t['id']}_far_{'front' if side_index < 2 else 'side'}" if far else f"{fam}_{kind}"
+                texture = f"{form_key(t)}_far_{'front' if side_index < 2 else 'side'}" if far else f"{fam}_{kind}"
                 if not far and not ring and front and floor == 0 and kind == "door" and t.get("shop"):
                     # The shop door stands in a recessed entry under the storefront's cornice.
                     shopdoor = (p[0], q[0])
@@ -894,7 +977,7 @@ def build_mesh(t, slots, far=False, ring=False):
                     # The shop's glass stands 0.15 m in, between the pilasters (below).
                     m.face([(p[0],y0,p[1]+.15),(q[0],y0,q[1]+.15),(q[0],y1,q[1]+.15),(p[0],y1,p[1]+.15)], texture, (0,h/2,0))
                     continue
-                m.face([(p[0],y0,p[1]),(q[0],y0,q[1]),(q[0],y1,q[1]),(p[0],y1,p[1])], texture, (0,h/2,0))
+                m.face([(p[0],y0,p[1]),(q[0],y0,q[1]),(q[0],y1,q[1]),(p[0],y1,p[1])], texture, (0,h/2,0), crop=crop)
     over = .23 if far else .34
     x0, x1, z0, z1 = -w/2-over, w/2+over, -d/2-over, d/2+over
     roof_tile = "shingle" if fam in ("timber", "weathered") else "slate"
@@ -919,6 +1002,15 @@ def build_mesh(t, slots, far=False, ring=False):
             # T-3947-fronts: the eaves' and verges' undersides, boarded, seen from the walk.
             m.face([(x0,h,z0),(x0,h,z1),(0,h+rise,z1),(0,h+rise,z0)], f"{fam}_trim", (0,h,0), inward=True)
             m.face([(x1,h,z1),(x1,h,z0),(0,h+rise,z0),(0,h+rise,z1)], f"{fam}_trim", (0,h,0), inward=True)
+            if t.get("gable_window"):
+                # T-4102: a cottage of one and a half storeys lights its half storey by a window
+                # in the front gable (Commission on Chicago Landmarks, Claremont Cottage District
+                # report, pp. 17-18), drawn as a dormer's face is, with a sill and a plain cap
+                # (interiors/lib/exterior.mjs gableWindows).
+                gx, (gy0, gy1), gz = GABLE_WINDOW["half_w"], GABLE_WINDOW["y"], -d/2 - GABLE_WINDOW["out_m"]
+                m.face([(-gx,h+gy0,gz),(gx,h+gy0,gz),(gx,h+gy1,gz),(-gx,h+gy1,gz)], f"{fam}_window", (0,h,0))
+                m.box(-gx-.1, gx+.1, h+gy0-.08, h+gy0, -d/2-.12, -d/2, trim, trim, bottom=True, back=False)
+                m.box(-gx-.08, gx+.08, h+gy1, h+gy1+.08, -d/2-.1, -d/2, trim, trim, bottom=True, back=False)
     elif roof == "hip":
         r0, r1 = z0 + min(w/2, d/2), z1 - min(w/2, d/2)
         planes = ([(x0,h,z0),(x1,h,z0),(0,h+rise,r0)], [(x1,h,z1),(x0,h,z1),(0,h+rise,r1)],
@@ -942,6 +1034,9 @@ def build_mesh(t, slots, far=False, ring=False):
     if not far:
         # A stone plinth and cornice are physical silhouette/shadow lines.
         m.box(-w/2-.04,w/2+.04,0,.30,-d/2-.04,d/2+.04,f"{fam}_trim")
+        if base > .30:
+            # T-4102: the foundation wall from the plinth to the principal floor, dressed stone
+            m.box(-w/2-.02,w/2+.02,.30,base,-d/2-.02,d/2+.02,"stone_trim")
         cw=.7 if not t.get("factory") else 1.4
         cx, cz=w*.29,d*.19
         ch=h+rise*.7+(1.2 if not t.get("factory") else 11)
@@ -1001,8 +1096,7 @@ def entrance(m, t, w, d, h, fam):
     """
     if t.get("shop") or t.get("warehouse") or t.get("factory"):
         return
-    floor = {"brick_rowhouse": 1.36, "brick_mansard": 1.19, "villa_hip": 1.02,
-             "brick_cottage": .51, "timber_cottage": .34, "timber_house": .51, "timber_hip": .51}.get(t["id"], .34)
+    floor = landing(t)
     risers = max(2, round(floor/.17)); rise = floor/risers
     stair_w = 1.5 if t["id"] in ("brick_rowhouse", "brick_mansard", "villa_hip") else 1.3
     trim = "stone_trim" if fam in ("brick", "stone") else f"{fam}_trim"
@@ -1020,6 +1114,15 @@ def entrance(m, t, w, d, h, fam):
     for i in range(1, risers):
         top = floor - i*rise
         m.box(-stair_w/2,stair_w/2,0,top,-d/2-land-.3*i,-d/2-land-.3*(i-1),trim)
+    # T-4102: the back door opens off the principal floor too, onto plain steps to the yard:
+    # a landing 0.9 m deep and the same risers, 1.1 m wide, on the back wall's middle bay.
+    bw = w / t["front_bays"]
+    x = -(-w/2 + (t["front_bays"] // 2 + .5) * bw)
+    steps = "stone_trim" if fam in ("brick", "stone") else f"{fam}_trim"
+    m.box(x-.55,x+.55,0,floor,d/2,d/2+.9,steps)
+    for i in range(1, risers):
+        top = floor - i*rise
+        m.box(x-.55,x+.55,0,top,d/2+.9+.3*(i-1),d/2+.9+.3*i,steps)
 
 
 # Integrate after Mesh and before glb(). These generic early-autumn silhouettes
@@ -1128,19 +1231,26 @@ def glb(recipe):
             item["max"]=[max(row[k] for row in values) for k in range(width)]
         accessors.append(item); return len(accessors)-1
     stats=[]; vegetation=[]
-    for t in recipe["templates"]+recipe.get("vegetation",[]):
-        record=dict(t); record["nodes"]={}; record["triangles"]={}
+    def emit(t):
+        record={k:v for k,v in t.items() if k!="variants"}; record["nodes"]={}; record["triangles"]={}
         is_tree="form" in t
         if is_tree:
             record.update(width_m=2*t["crown_r_m"],depth_m=2*t["crown_r_m"],eave_m=t["height_m"],vegetation=True)
+        key=t["id"] if is_tree else form_key(t)
         # T-3947-fronts: a shop form's `ring` node is its stand-in inside a detail ring.
         for tier in ("near","far")+(("ring",) if t.get("shop") else ()):
             m=build_tree_mesh(t,slots,tier=="far") if is_tree else build_mesh(t,slots,tier=="far",tier=="ring")
             attrs={"POSITION":accessor(m.p,3,bounds=True),"NORMAL":accessor(m.n,3),"TEXCOORD_0":accessor(m.uv,2),"_CONFIDENCE":accessor([1.0]*len(m.p),1)}
-            meshes.append({"name":f"{t['id']}__{tier}","primitives":[{"attributes":attrs,"indices":accessor(m.idx,1,"I"),"material":0}]})
-            nodes.append({"name":f"{t['id']}__{tier}","mesh":len(meshes)-1,"extras":{"context_template":t["id"],"tier":tier,"confidence":"reconstructed","scene_year":1871}})
+            meshes.append({"name":f"{key}__{tier}","primitives":[{"attributes":attrs,"indices":accessor(m.idx,1,"I"),"material":0}]})
+            nodes.append({"name":f"{key}__{tier}","mesh":len(meshes)-1,"extras":{"context_template":t["id"],**({"variant":t["variant"]} if t.get("variant") else {}),"tier":tier,"confidence":"reconstructed","scene_year":1871}})
             record["nodes"][tier]=nodes[-1]["name"]; record["triangles"][tier]=len(m.idx)//3
-        (vegetation if is_tree else stats).append(record)
+        return record
+    for t in recipe["templates"]+recipe.get("vegetation",[]):
+        record=emit(t)
+        # T-4102: a template's size variants, each with its own nodes, ride in its record.
+        if t.get("variants"):
+            record["variants"]=[emit(variant_form(t,v)) for v in t["variants"]]
+        (vegetation if "form" in t else stats).append(record)
     images=[{"bufferView":view(data),"mimeType":"image/jpeg","name":name} for data,name in zip(maps,("facade_basecolor","facade_normal","facade_orm"))]
     textures=[{"sampler":0,"source":i} for i in range(3)]
     materials=[{"name":"city_context_1871_atlas","pbrMetallicRoughness":{"baseColorTexture":{"index":0},"metallicRoughnessTexture":{"index":2},"metallicFactor":0,"roughnessFactor":1},"normalTexture":{"index":1,"scale":.8},"occlusionTexture":{"index":2,"strength":.28}}]

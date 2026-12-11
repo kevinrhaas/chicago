@@ -45,6 +45,11 @@ NORTHWEST_READINGS = ROOT / "data/context/1871/streets_1870_readings_northwest.j
 # T-3985: the city's parks and squares laid on the 1871 streets, the ground each keeps
 # clear of buildings and of the streets it closed (docs/RESEARCH/parks-1871-3985/build.py).
 PARKS = ROOT / "data/context/1871/parks_1871.json"
+# T-4113 (the owner, 2026-12-08: "Match the Sanborn map"): the 1868-9 Sanborn sheets' readings
+# (tools/register_sanborn_1868_9.py) and the kit's forms the buildings they read are redrawn with.
+SANBORN = ROOT / "data/traces/sanborn_1868_9/readings.json"
+KIT_RECIPE = ROOT / "data/context/1871/kit-recipe.json"
+SANBORN_SOURCE = "sanborn_1868_9_chicago_insurance_map"
 OUT = ROOT / "data/context/1871"
 EPOCH = ROOT / "data/terrain/epochs/e1871_prefire"
 GENERATOR = "generators/city_1871_emit.py"
@@ -226,7 +231,7 @@ def on_track(poly, bins, clear=RAIL_CLEAR_M):
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
-    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()):
+    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()) + ((SANBORN, KIT_RECIPE) if SANBORN.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
     return h.hexdigest()
@@ -3264,6 +3269,130 @@ def keep_street_ids(segments,walks,base_segments,surf=None,base_surf=None):
     return [number[i] for i in range(len(segments))]
 
 
+# --- T-4113: the downtown exteriors the 1868-9 Sanborn sheets read ------------------------------
+# T-4085 matched each generated building to the footprint read off a registered sheet that its
+# centre falls in (interiors/lib/sanborn.mjs sanbornIndex: the smaller of two) and found 362 drawn
+# with other storeys or another construction than the sheet's. The owner chose the sheet. Each
+# building whose reading gives both its storeys and its construction is drawn with a form of the
+# kit that has the sheet's storeys (a half storey under a gable lit by a window in it, as the
+# cottages' half storey is, T-4102) and its brick (brick or stone) or frame, keeping its program
+# (a shop stays a shop, a house a house) and its footprint; its eave is scaled from the form it
+# had to the form it takes. It carries `sanborn` (the reading's id) and `sheet_storeys`, which
+# picks the sheet's form (kit-recipe.json `when: {sheet_storeys}`), and is graded inferred: the
+# survey is two to three years older than the scene. A reading with no storey figure or no
+# construction legible changes nothing, and is counted.
+
+def _sheet_forms(tpl):
+    yield tpl
+    for v in tpl.get("variants", []):
+        f = {k: x for k, x in tpl.items() if k != "variants"}
+        f.update(v)
+        yield f
+
+
+def _form_of(tpl, b):
+    """interiors/lib/exterior.mjs formOf over the recipe's own records."""
+    def id_share(i):
+        if not isinstance(i, str):
+            return 1
+        h = 0x811c9dc5
+        for ch in "share:" + i:
+            h = ((h ^ ord(ch)) * 0x01000193) & 0xFFFFFFFF
+        return h / 4294967296
+    for f in list(_sheet_forms(tpl))[1:]:
+        if all((id_share(b.get("id")) < x) if k == "share_by_id" else (b.get("sheet_storeys") == x) if k == "sheet_storeys"
+               else b[{"eave_below_m": "eave_m", "width_below_m": "width_m"}[k]] < x for k, x in f.get("when", {}).items()):
+            return f
+    return tpl
+
+
+def _program(t):
+    return "shop" if t.get("shop") else "works" if (t.get("warehouse") or t.get("factory")) else "house"
+
+
+def _drawn(f):
+    return f["storeys"] + (.5 if f.get("half_storey") else 0)
+
+
+def _masonry(material):
+    return material in ("brick", "stone")
+
+
+def sanborn_readings():
+    feet = []
+    for r in json.loads(SANBORN.read_text())["footprints"]:
+        ring = r["polygon_local_en_m"]
+        a = abs(sum(ring[j][0]*ring[i][1]-ring[i][0]*ring[j][1] for i, j in zip(range(len(ring)), [len(ring)-1]+list(range(len(ring)-1)))))/2
+        es, ns = [p[0] for p in ring], [p[1] for p in ring]
+        feet.append((r, ring, a, (min(es), max(es), min(ns), max(ns))))
+    return feet
+
+
+def _inside_ring(e, n, ring):
+    hit = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        (ae, an), (be, bn) = ring[i], ring[j]
+        if (an > n) != (bn > n) and e < ae + (n - an) * (be - ae) / (bn - an):
+            hit = not hit
+        j = i
+    return hit
+
+
+def lay_sanborn(buildings):
+    """Redraw each building a legible 1868-9 Sanborn reading disagrees with; returns the census."""
+    if not SANBORN.exists():
+        return None
+    feet = sanborn_readings()
+    recipe = json.loads(KIT_RECIPE.read_text())
+    templates = {t["id"]: t for t in recipe["templates"]}
+    order = [t["id"] for t in recipe["templates"]]
+    census = collections.Counter()
+    for b in buildings:
+        best = None
+        for r, ring, a, (e0, e1, n0, n1) in feet:
+            if e0 <= b["e"] <= e1 and n0 <= b["n"] <= n1 and _inside_ring(b["e"], b["n"], ring) and (best is None or a < best[1]):
+                best = (r, a)
+        if best is None or b["kit"] not in templates:
+            continue
+        r = best[0]
+        if r["storeys"] is None or r["construction"] is None:
+            census["no storeys legible on the sheet" if r["storeys"] is None else "no construction legible on the sheet"] += 1
+            continue
+        want, masonry = r["storeys"], _masonry(r["construction"])
+        old_t = templates[b["kit"]]
+        old = _form_of(old_t, b)
+        agrees = _drawn(old) == want and _masonry(old["material"]) == masonry
+        if agrees:
+            b.update(sanborn=r["id"], sheet_storeys=want)
+            if _form_of(old_t, b) is not old and _drawn(_form_of(old_t, b)) != want:
+                raise ValueError(f"T-4113: {b['id']} takes another form by its sheet storeys")
+            census["agreed already"] += 1
+            continue
+        found = None
+        for kid in dict.fromkeys([b["kit"], FRAME_OF.get(b["kit"], b["kit"])] + order):
+            tpl = templates[kid]
+            if _program(tpl) != _program(old_t):
+                continue
+            for f in _sheet_forms(tpl):
+                if _drawn(f) != want or _masonry(f["material"]) != masonry:
+                    continue
+                nb = dict(b, kit=kid, eave_m=round(b["eave_m"] * f["eave_m"] / old["eave_m"], 2), sanborn=r["id"], sheet_storeys=want)
+                got = _form_of(tpl, nb)
+                if _drawn(got) == want and _masonry(got["material"]) == masonry:
+                    found = nb
+                    break
+            if found:
+                break
+        if not found:
+            raise ValueError(f"T-4113: no {_program(old_t)} form of the kit draws {want} storeys of {r['construction']} ({b['id']}, {r['id']})")
+        census["storeys" if _drawn(old) != want else "construction"] += 1
+        census["redrawn"] += 1
+        b.clear()
+        b.update(found)
+    return dict(sorted(census.items()))
+
+
 def generate():
     plan=json.loads(PLAN.read_text());digest=inputs_sha();city=City(plan)
     us,vs=city.grid()
@@ -3338,11 +3467,17 @@ def generate():
                     if abs(u)<eu/2+1 and abs(v)<ev/2+1:return False
         return True
     trees=[t for t in trees if unoccupied(t)]
+    # T-4113: the buildings the 1868-9 Sanborn sheets read, drawn as the sheets draw them
+    sanborn=lay_sanborn(buildings)
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
     stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
     doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":city.easing_by_kept_id(),"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"
+    if sanborn is not None:
+        doc["sanborn_1868_9"]={"ticket":"T-4113","source":SANBORN_SOURCE,"readings":SANBORN.relative_to(ROOT).as_posix(),"grade":"inferred","describes":"1868-1869","scene":"1871",
+            "census":sanborn,
+            "note":"A building whose centre falls in a footprint read off a registered 1868-9 Sanborn sheet, with its storeys and construction legible, carries `sanborn` (the reading's id) and `sheet_storeys`, and is drawn with the kit form of those storeys and that brick or frame, its program and footprint kept and its eave scaled to the form. Its storeys and construction are inferred for 1871 from the sheet, never attested: the survey is two to three years older than the scene. Its use, parcel and appearance otherwise stay reconstructed."}
     outputs={ROOT/"data/context/1871.json":encoded(doc),OUT/"streets.glb":roads.glb(digest),OUT/"bridges.glb":bridges.glb(digest),OUT/"rail.glb":rail.glb(digest)}
     outputs.update(terrain(city,digest))
     manifest={p.name:{"kind":"generated","generator":GENERATOR,"terrain_epoch":"e1871_prefire","inputs_sha256":digest,"bytes":len(content),"baked_ao":False} for p,content in outputs.items() if p.parent==ROOT/"assets/gltf"}

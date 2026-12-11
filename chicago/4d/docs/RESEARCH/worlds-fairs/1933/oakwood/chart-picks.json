@@ -1,0 +1,98 @@
+{
+  "source_id": "us_lake_survey_chicago_harbor_july_1933",
+  "image": "noaa-LC00752_07_1933_LS.jpg",
+  "sha256": "840769a3930400bd44d4323bc47d63550d2580a2af1a423b12723f3a5315d96a",
+  "record_url": "https://www.historicalcharts.noaa.gov/image.php?filename=LC00752_07_1933_LS",
+  "download_url": "https://historicalcharts.noaa.gov/includes/downloadsingle.php?filename=LC00752_07_1933_LS&fileExt=.jpg",
+  "record": "Chicago Harbor, Catalogue No. 752, issued July 1933. Aids to navigation corrected July 21, 1933. NOAA scan 10950 by 12689 pixels.",
+  "latitude_degrees": 41,
+  "west_longitude_degrees": 87,
+  "graticule_columns": ["x_px", "y_px", "west_longitude_minutes", "north_latitude_minutes", "use"],
+  "graticule": [
+    [5425, 7842, 38, 52, "fit"], [6516, 7839, 37, 52, "fit"], [7602, 7840, 36, 52, "fit"], [8688, 7837, 35, 52, "fit"], [9776, 7834, 34, 52, "holdout"],
+    [5425, 9296, 38, 51, "fit"], [6516, 9294, 37, 51, "fit"], [7603, 9294, 36, 51, "holdout"], [8690, 9291, 35, 51, "fit"], [9778, 9289, 34, 51, "fit"],
+    [5427, 10755, 38, 50, "holdout"], [6518, 10752, 37, 50, "fit"], [7606, 10753, 36, 50, "fit"], [8694, 10750, 35, 50, "holdout"], [9782, 10749, 34, 50, "fit"]
+  ],
+  "datum_grid": {
+    "filename": "us_noaa_nadcon5_nad27_nad83_1986_conus.tif",
+    "url": "https://cdn.proj.org/us_noaa_nadcon5_nad27_nad83_1986_conus.tif",
+    "sha256": "c7d587e0d0b39b9f46c7de850b9a6a468c17b7139f82a313aa43aa4a64d94fa8"
+  },
+  "coast": [
+    [7269,10561], [7289,10583], [7293,10600], [7286,10619], [7276,10635], [7271,10653], [7273,10681],
+    [7283,10712], [7296,10745], [7317,10770], [7344,10789], [7373,10800], [7388,10809], [7404,10825],
+    [7415,10847], [7418,10867], [7416,10902], [7418,10932], [7428,10966], [7444,11001], [7467,11030],
+    [7484,11049], [7495,11067], [7496,11077], [7488,11091], [7482,11103], [7484,11133], [7488,11163],
+    [7495,11191], [7508,11218], [7520,11247], [7533,11278], [7547,11306], [7561,11311], [7577,11317],
+    [7587,11323], [7591,11332], [7588,11341], [7578,11349], [7546,11366], [7514,11383], [7539,11420],
+    [7562,11406], [7594,11389], [7624,11375], [7645,11368], [7661,11366], [7673,11371], [7686,11387],
+    [7697,11408], [7710,11427], [7713,11449], [7711,11490], [7711,11521], [7713,11546], [7718,11570],
+    [7733,11595], [7757,11625], [7778,11660], [7793,11693], [7808,11725], [7824,11753], [7844,11778],
+    [7861,11808], [7882,11836]
+  ],
+  "chart_probes": [
+    {"id": "oakwood_west_of_illinois_central", "pixel": [7405, 11525], "surface": "dry"},
+    {"id": "oakwood_lakeside_approach_dry", "pixel": [7650, 11468], "surface": "dry"},
+    {"id": "oakwood_park_north_of_inlet_dry", "pixel": [7480, 11250], "surface": "dry"},
+    {"id": "oakwood_chart_inlet_wet", "pixel": [7540, 11393], "surface": "wet"},
+    {"id": "lake_michigan_off_oakwood", "pixel": [7935, 11468], "surface": "wet"}
+  ],
+  "chart_markers": {
+    "oakwood_illinois_central_center": [7475, 11495],
+    "oakwood_south_cottage_grove_center": [7168, 11640],
+    "east_31st_cottage_grove_center": [6704, 10300],
+    "oakwood_lakeside_road_center": [7645, 11478]
+  },
+  "roads": [
+    {
+      "id": "oakwood_39th_grid",
+      "name": "Oakwood Boulevard (39th Street approach)",
+      "role": "street",
+      "pixels": [[6515,11684],[6789,11682],[7019,11678],[7078,11676],[7138,11654],
+        [7168,11640],[7240,11608],[7325,11569],[7402,11531],[7426,11519]]
+    },
+    {
+      "id": "oakwood_39th_cottage_grove",
+      "name": "South Cottage Grove Avenue",
+      "role": "street",
+      "pixels": [[7049,11287],[7082,11378],[7111,11454],[7137,11520],[7157,11565],
+        [7163,11595],[7168,11640],[7193,11679],[7214,11725],[7239,11780]]
+    },
+    {
+      "id": "oakwood_39th_viaduct",
+      "name": "Oakwood Boulevard over the Illinois Central",
+      "role": "rail_overpass",
+      "pixels": [[7426,11519],[7475,11495],[7515,11478]],
+      "note": "The July 1933 chart and the 1933 Rand McNally inset show the rail crossing. Use an elevated deck when its grade is established."
+    },
+    {
+      "id": "oakwood_lakeside_approach",
+      "name": "Oakwood Boulevard lakeside approach",
+      "role": "street",
+      "pixels": [[7515,11478],[7543,11481],[7566,11493],[7592,11497],[7622,11485],[7651,11470],
+        [7670,11455],[7678,11438],[7674,11424],[7662,11415],[7647,11416],[7631,11424]],
+      "note": "Centrelines follow the southern branch of the lakeside turning road. The northern inlet bridges remain archive geometry."
+    }
+  ],
+  "usgs_crosschecks": {
+    "raster": "usgs-jackson-1926-context.tif",
+    "source": "usgs_jackson_park_quadrangle_1929",
+    "utm_upper_left": [447850, 4635780],
+    "cell_m": 4,
+    "picks": [
+      {"id": "cottage_grove_junction", "chart": [7168,11640], "usgs": [446,1365], "note": "Cottage Grove's principal southern carriageway where it meets the diagonal Oakwood road. Both plates simplify the fork."},
+      {"id": "oakwood_before_turn", "chart": [7080,11675], "usgs": [411,1375], "note": "West approach sampled before the direction change, along the USGS red road axis."},
+      {"id": "oakwood_rail_approach", "chart": [7455,11504], "usgs": [532,1321], "note": "The USGS approach reaches the west side of the railway. It predates the charted connection east of the corridor."},
+      {"id": "east_31st_corridor", "chart": [6704,10300], "usgs": [296,937], "note": "Earlier survey street centre near Cottage Grove. Comparison uses the mapped inland centre, clear of the later bridge curvature."}
+    ]
+  },
+  "crosscheck_sources": [
+    "sanborn_1933_century_progress",
+    "usgs_jackson_park_quadrangle_1929",
+    "rand_mcnally_century_progress_road_map_1933",
+    "century_progress_visitor_guide_june_1933",
+    "kaufmann_fabry_century_progress_panorama_1933",
+    "exposition_publications_1933_ground_plan",
+    "chicago_aerial_survey_century_progress_south_view"
+  ]
+}

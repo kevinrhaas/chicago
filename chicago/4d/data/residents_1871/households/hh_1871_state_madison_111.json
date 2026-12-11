@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_111",
  "scene": "1871",
- "name": "John Schoen's lodging at 115 Michigan av.",
+ "name": "Edward Gardner's lodging at 74 Jackson",
  "head": "hh_1871_state_madison_111_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_michigan_0125_099",
+   "place_or_structure_id": "context1871_core_0100_002_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Schoen at 115 Michigan av. (p. 798); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Gardner at 74 Jackson (p. 345); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 798",
-   "claim": "The head of the household as the alphabetical directory prints them: Schoen John, jeweler, Giles, Brothers & Co, r. 115 Michigan av.. The rest of the household is reconstructed."
+   "locator": "p. 345",
+   "claim": "The head of the household as the alphabetical directory prints them: Gardner Edward, lawyer, r. 74 Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_111_1",
-   "name": "John Schoen",
+   "name": "Edward Gardner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "jeweler",
+    "value": "lawyer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 798."
+    "note": "As Edwards' 1871 directory prints the calling, p. 345."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 798: printed 'Schoen John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 345: printed 'Gardner Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 798)",
+     "value": "As Edwards' 1871 directory prints it (p. 345)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "115 Michigan av.",
+     "value": "74 Jackson",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Jeweler",
+     "value": "Lawyer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A jeweller's at 337 S. Clark",
+     "value": "An office at Dearborn",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 798",
-     "claim": "Schoen John, jeweler, Giles, Brothers & Co, r. 115 Michigan av."
+     "locator": "p. 345",
+     "claim": "Gardner Edward, lawyer, r. 74 Jackson"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Schoen, jeweler, living at 115 Michigan av. (p. 798). He was born about 1839 in Mecklenburg and came to Chicago about 1858. He works as a jeweler, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a jeweller's at 337 S. Clark. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Edward Gardner, lawyer, living at 74 Jackson (p. 345). He was born about 1839 in Mecklenburg and came to Chicago about 1858. He works as a lawyer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at Dearborn. The family's church is St. Michael's."
     ]
    }
   }

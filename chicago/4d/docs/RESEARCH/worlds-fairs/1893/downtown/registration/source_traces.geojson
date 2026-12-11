@@ -1,0 +1,1201 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_system": "local_enu_m",
+  "datum": {
+    "horizontal": "EPSG:26916",
+    "origin_utm_e_n_m": [
+      447072.7,
+      4637395.8
+    ],
+    "vertical": "Summer 1835 Lake Michigan surface at project Z 0; 580 ft ASL is a working reference. No ground heights are adopted in this slice."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "south_main_stem",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "independent_reading": "Greeley\u2013Carlson index and plates 34 and 5"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            599.49,
+            57.27
+          ],
+          [
+            673.81,
+            55.57
+          ],
+          [
+            777.04,
+            51.82
+          ],
+          [
+            825.2,
+            54.91
+          ],
+          [
+            863.71,
+            63.82
+          ],
+          [
+            920.09,
+            80.7
+          ],
+          [
+            946.17,
+            102.47
+          ],
+          [
+            985.98,
+            139.3
+          ],
+          [
+            1038.16,
+            182.84
+          ],
+          [
+            1053.26,
+            195.07
+          ],
+          [
+            1069.72,
+            215.67
+          ],
+          [
+            1117.91,
+            208.97
+          ],
+          [
+            1222.51,
+            206.58
+          ],
+          [
+            1325.73,
+            202.83
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_main_stem_atlas_index",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+        "represents": "South edge with bridge deck gaps interpolated along adjacent dock lines"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            605.67,
+            56.36
+          ],
+          [
+            678.55,
+            56.02
+          ],
+          [
+            821.15,
+            52.34
+          ],
+          [
+            856.01,
+            49.18
+          ],
+          [
+            916.21,
+            51.9
+          ],
+          [
+            970.0,
+            72.67
+          ],
+          [
+            1011.08,
+            102.51
+          ],
+          [
+            1045.8,
+            141.39
+          ],
+          [
+            1083.71,
+            171.24
+          ],
+          [
+            1109.06,
+            171.12
+          ],
+          [
+            1124.94,
+            162.04
+          ],
+          [
+            1194.65,
+            161.71
+          ],
+          [
+            1286.55,
+            158.28
+          ],
+          [
+            1349.95,
+            150.47
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_main_stem_tribune_1893",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1893-R363.html",
+        "represents": "Fair-year secondary source. Docking areas beyond its generalized bank termination are unresolved."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            666.64,
+            67.33
+          ],
+          [
+            738.25,
+            67.62
+          ],
+          [
+            799.43,
+            67.86
+          ],
+          [
+            826.79,
+            64.71
+          ],
+          [
+            863.83,
+            80.49
+          ],
+          [
+            910.63,
+            96.3
+          ],
+          [
+            939.85,
+            115.29
+          ],
+          [
+            991.76,
+            155.86
+          ],
+          [
+            1030.67,
+            191.81
+          ],
+          [
+            1072.9,
+            214.11
+          ],
+          [
+            1096.87,
+            242.2
+          ],
+          [
+            1128.15,
+            233.21
+          ],
+          [
+            1203.01,
+            232.86
+          ],
+          [
+            1358.58,
+            234.79
+          ],
+          [
+            1465.44,
+            207.87
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_main_stem_greeley_carlson_plate_34",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+        "plate": 34,
+        "represents": "Bank edge independently registered at surviving street crossings."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            622.17,
+            29.51
+          ],
+          [
+            654.84,
+            29.13
+          ],
+          [
+            688.08,
+            28.77
+          ],
+          [
+            694.85,
+            27.83
+          ],
+          [
+            702.17,
+            27.45
+          ],
+          [
+            714.0,
+            27.16
+          ],
+          [
+            774.26,
+            27.92
+          ],
+          [
+            820.99,
+            28.93
+          ],
+          [
+            827.16,
+            31.77
+          ],
+          [
+            833.9,
+            33.53
+          ],
+          [
+            840.67,
+            32.06
+          ],
+          [
+            854.15,
+            35.59
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_main_stem_greeley_carlson_plate_5",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+        "plate": 5,
+        "represents": "Bank edge independently registered at surviving street crossings."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            795.35,
+            31.43
+          ],
+          [
+            805.65,
+            33.11
+          ],
+          [
+            824.55,
+            39.76
+          ],
+          [
+            831.99,
+            40.33
+          ],
+          [
+            847.41,
+            34.3
+          ],
+          [
+            868.6,
+            41.51
+          ],
+          [
+            888.07,
+            48.72
+          ],
+          [
+            912.13,
+            58.14
+          ],
+          [
+            935.07,
+            72.52
+          ],
+          [
+            959.73,
+            91.32
+          ],
+          [
+            986.12,
+            111.76
+          ],
+          [
+            1013.09,
+            134.42
+          ],
+          [
+            1038.92,
+            158.72
+          ],
+          [
+            1061.29,
+            174.75
+          ],
+          [
+            1077.92,
+            188.57
+          ],
+          [
+            1091.66,
+            190.8
+          ],
+          [
+            1109.4,
+            192.5
+          ],
+          [
+            1143.72,
+            192.57
+          ],
+          [
+            1183.75,
+            192.11
+          ],
+          [
+            1219.79,
+            192.19
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "north_main_stem_context",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "independent_reading": "Atlas index and plates 34, 5, 6 and 7",
+        "represents": "North bank and general harbor limit for background context."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            599.31,
+            122.98
+          ],
+          [
+            694.28,
+            119.41
+          ],
+          [
+            775.49,
+            114.76
+          ],
+          [
+            827.78,
+            116.36
+          ],
+          [
+            848.38,
+            132.66
+          ],
+          [
+            908.79,
+            183.0
+          ],
+          [
+            967.86,
+            224.98
+          ],
+          [
+            1026.91,
+            268.37
+          ],
+          [
+            1069.55,
+            279.97
+          ],
+          [
+            1149.28,
+            311.7
+          ],
+          [
+            1183.67,
+            317.9
+          ],
+          [
+            1325.5,
+            288.1
+          ],
+          [
+            1472.85,
+            254.68
+          ],
+          [
+            1650.49,
+            213.3
+          ],
+          [
+            1837.57,
+            244.25
+          ],
+          [
+            1961.38,
+            263.37
+          ],
+          [
+            1960.91,
+            435.73
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "north_main_stem_atlas_index",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+        "represents": "Independently placed atlas trace of the north bank."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            605.44,
+            119.43
+          ],
+          [
+            678.32,
+            119.09
+          ],
+          [
+            814.59,
+            112.44
+          ],
+          [
+            852.63,
+            109.26
+          ],
+          [
+            903.31,
+            112.02
+          ],
+          [
+            957.05,
+            147.81
+          ],
+          [
+            1001.27,
+            186.65
+          ],
+          [
+            1042.35,
+            216.49
+          ],
+          [
+            1080.27,
+            246.35
+          ],
+          [
+            1108.76,
+            255.22
+          ],
+          [
+            1159.41,
+            267.0
+          ],
+          [
+            1200.61,
+            263.8
+          ],
+          [
+            1286.27,
+            236.37
+          ],
+          [
+            1394.09,
+            211.83
+          ],
+          [
+            1520.9,
+            193.21
+          ],
+          [
+            1698.43,
+            171.36
+          ],
+          [
+            1898.01,
+            182.43
+          ],
+          [
+            1996.24,
+            181.97
+          ],
+          [
+            2075.49,
+            172.59
+          ],
+          [
+            2119.82,
+            181.39
+          ],
+          [
+            2119.01,
+            403.64
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "rail_docks_atlas_slips_abc",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+        "plate": 6,
+        "represents": "Independent atlas tracing georeferenced to Rand dock control features"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1329.05,
+            214.63
+          ],
+          [
+            1332.72,
+            207.24
+          ],
+          [
+            1329.78,
+            17.55
+          ],
+          [
+            1356.41,
+            15.12
+          ],
+          [
+            1366.68,
+            190.03
+          ],
+          [
+            1370.92,
+            193.76
+          ],
+          [
+            1404.14,
+            191.91
+          ],
+          [
+            1408.89,
+            185.0
+          ],
+          [
+            1399.11,
+            11.23
+          ],
+          [
+            1431.83,
+            8.25
+          ],
+          [
+            1454.25,
+            183.22
+          ],
+          [
+            1466.81,
+            186.19
+          ],
+          [
+            1501.25,
+            181.87
+          ],
+          [
+            1505.42,
+            175.61
+          ],
+          [
+            1522.08,
+            -246.98
+          ],
+          [
+            1553.69,
+            -249.87
+          ],
+          [
+            1565.1,
+            -223.27
+          ],
+          [
+            1553.56,
+            150.64
+          ],
+          [
+            1557.21,
+            155.01
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "rail_docks_atlas_piers_123_slips_12",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+        "plate": 7,
+        "represents": "Independent atlas tracing georeferenced to Rand dock control features"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1560.27,
+            163.69
+          ],
+          [
+            1638.5,
+            153.46
+          ],
+          [
+            1638.89,
+            136.24
+          ],
+          [
+            1925.57,
+            123.1
+          ],
+          [
+            1925.59,
+            126.17
+          ],
+          [
+            1954.1,
+            124.68
+          ],
+          [
+            1954.05,
+            117.31
+          ],
+          [
+            1930.71,
+            117.92
+          ],
+          [
+            1930.15,
+            40.57
+          ],
+          [
+            1927.49,
+            32.11
+          ],
+          [
+            1699.39,
+            41.88
+          ],
+          [
+            1640.12,
+            20.41
+          ],
+          [
+            1639.96,
+            -1.69
+          ],
+          [
+            1921.45,
+            -14.87
+          ],
+          [
+            1925.55,
+            -20.61
+          ],
+          [
+            1924.88,
+            -112.08
+          ],
+          [
+            1920.71,
+            -116.16
+          ],
+          [
+            1697.76,
+            -110.65
+          ],
+          [
+            1641.09,
+            -130.11
+          ],
+          [
+            1640.91,
+            -155.58
+          ],
+          [
+            1925.51,
+            -168.0
+          ],
+          [
+            1933.24,
+            -175.16
+          ],
+          [
+            1932.57,
+            -267.25
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "outer_rail_approach_to_lake_park",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "independent_reading": "Greeley\u2013Carlson plate 10 and atlas index confirm the built edge west of the legal line."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1932.56,
+            -263.94
+          ],
+          [
+            1779.8,
+            -263.25
+          ],
+          [
+            1632.53,
+            -261.28
+          ],
+          [
+            1573.41,
+            -280.9
+          ],
+          [
+            1504.69,
+            -312.88
+          ],
+          [
+            1451.1,
+            -342.4
+          ],
+          [
+            1400.32,
+            -395.76
+          ],
+          [
+            1359.14,
+            -432.56
+          ],
+          [
+            1330.32,
+            -462.65
+          ],
+          [
+            1304.28,
+            -499.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "outer_rail_approach_atlas_index",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+        "represents": "Separate index tracing at the convex rail fill and Lake Park transition."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1994.78,
+            -286.56
+          ],
+          [
+            1679.48,
+            -282.07
+          ],
+          [
+            1677.93,
+            -291.07
+          ],
+          [
+            1525.84,
+            -291.26
+          ],
+          [
+            1427.81,
+            -346.96
+          ],
+          [
+            1367.86,
+            -415.76
+          ],
+          [
+            1336.65,
+            -547.76
+          ],
+          [
+            1318.04,
+            -658.8
+          ],
+          [
+            1311.78,
+            -679.79
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lake_park_pilot_rail_crest_edge",
+      "properties": {
+        "grade": "mapped",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "represents": "Unchanged pilot coastline, previously checked against the Tribune and atlas"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1304.28,
+            -499.8
+          ],
+          [
+            1304.62,
+            -625.62
+          ],
+          [
+            1309.14,
+            -765.5
+          ],
+          [
+            1310.9,
+            -905.33
+          ],
+          [
+            1314.04,
+            -1045.18
+          ],
+          [
+            1318.55,
+            -1185.07
+          ],
+          [
+            1321.67,
+            -1317.94
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_physical_shore_adopted",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "independent_reading": "Atlas plates 5, 6, 7, 10 and 34"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            599.49,
+            57.27
+          ],
+          [
+            673.81,
+            55.57
+          ],
+          [
+            777.04,
+            51.82
+          ],
+          [
+            825.2,
+            54.91
+          ],
+          [
+            863.71,
+            63.82
+          ],
+          [
+            920.09,
+            80.7
+          ],
+          [
+            946.17,
+            102.47
+          ],
+          [
+            985.98,
+            139.3
+          ],
+          [
+            1038.16,
+            182.84
+          ],
+          [
+            1053.26,
+            195.07
+          ],
+          [
+            1069.72,
+            215.67
+          ],
+          [
+            1117.91,
+            208.97
+          ],
+          [
+            1222.51,
+            206.58
+          ],
+          [
+            1325.73,
+            202.83
+          ],
+          [
+            1332.72,
+            207.24
+          ],
+          [
+            1329.78,
+            17.55
+          ],
+          [
+            1356.41,
+            15.12
+          ],
+          [
+            1366.68,
+            190.03
+          ],
+          [
+            1370.92,
+            193.76
+          ],
+          [
+            1404.14,
+            191.91
+          ],
+          [
+            1408.89,
+            185.0
+          ],
+          [
+            1399.11,
+            11.23
+          ],
+          [
+            1431.83,
+            8.25
+          ],
+          [
+            1454.25,
+            183.22
+          ],
+          [
+            1466.81,
+            186.19
+          ],
+          [
+            1501.25,
+            181.87
+          ],
+          [
+            1505.42,
+            175.61
+          ],
+          [
+            1522.08,
+            -246.98
+          ],
+          [
+            1553.69,
+            -249.87
+          ],
+          [
+            1565.1,
+            -223.27
+          ],
+          [
+            1553.56,
+            150.64
+          ],
+          [
+            1557.21,
+            155.01
+          ],
+          [
+            1638.5,
+            153.46
+          ],
+          [
+            1638.89,
+            136.24
+          ],
+          [
+            1925.57,
+            123.1
+          ],
+          [
+            1925.59,
+            126.17
+          ],
+          [
+            1954.1,
+            124.68
+          ],
+          [
+            1954.05,
+            117.31
+          ],
+          [
+            1930.71,
+            117.92
+          ],
+          [
+            1930.15,
+            40.57
+          ],
+          [
+            1927.49,
+            32.11
+          ],
+          [
+            1699.39,
+            41.88
+          ],
+          [
+            1640.12,
+            20.41
+          ],
+          [
+            1639.96,
+            -1.69
+          ],
+          [
+            1921.45,
+            -14.87
+          ],
+          [
+            1925.55,
+            -20.61
+          ],
+          [
+            1924.88,
+            -112.08
+          ],
+          [
+            1920.71,
+            -116.16
+          ],
+          [
+            1697.76,
+            -110.65
+          ],
+          [
+            1641.09,
+            -130.11
+          ],
+          [
+            1640.91,
+            -155.58
+          ],
+          [
+            1925.51,
+            -168.0
+          ],
+          [
+            1933.24,
+            -175.16
+          ],
+          [
+            1932.56,
+            -263.94
+          ],
+          [
+            1779.8,
+            -263.25
+          ],
+          [
+            1632.53,
+            -261.28
+          ],
+          [
+            1573.41,
+            -280.9
+          ],
+          [
+            1504.69,
+            -312.88
+          ],
+          [
+            1451.1,
+            -342.4
+          ],
+          [
+            1400.32,
+            -395.76
+          ],
+          [
+            1359.14,
+            -432.56
+          ],
+          [
+            1330.32,
+            -462.65
+          ],
+          [
+            1304.28,
+            -499.8
+          ],
+          [
+            1304.62,
+            -625.62
+          ],
+          [
+            1309.14,
+            -765.5
+          ],
+          [
+            1310.9,
+            -905.33
+          ],
+          [
+            1314.04,
+            -1045.18
+          ],
+          [
+            1318.55,
+            -1185.07
+          ],
+          [
+            1321.67,
+            -1317.94
+          ]
+        ]
+      }
+    }
+  ]
+}

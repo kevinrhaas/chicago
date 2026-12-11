@@ -39,6 +39,8 @@ const RGB = {
   brick: 0x8e4632, mortar: 0xb9b3a5, coal: 0x1d1d20, sacking: 0xa48e64, paper: 0xd6cfbb, wicker: 0x9a7843, rug: 0x5e2626,
   // and the builders' sand and the elevators' spilled grain (wheat).
   sand: 0xb39a6c, grain: 0x9c7f45,
+  // T-3553: a marbles ring chalked on the walk.
+  chalk: 0xe2ddcf,
 };
 let shared = null;
 function parts() {
@@ -267,6 +269,17 @@ export const TOOLS = Object.freeze({
     P(g, 'box', 'iron', [0.008, 0.05, 0.008], [0, 0.08, -0.01]);
     P(g, 'box', 'edge', [0.11, 0.2, 0.004], [0, 0.18, -0.02]);
   },
+  // T-3553: a garden hand trowel, as the period's seed and tool catalogues draw it: a turned ash
+  // grip, a short iron neck and a dished, pointed blade out ahead of the thumb side (+Y), its point
+  // put into the soil.
+  hand_trowel(g) {
+    P(g, 'cyl6', 'ash', [0.03, 0.12, 0.03], [0, 0.0, 0]);
+    P(g, 'cyl6', 'iron', [0.012, 0.05, 0.012], [0, 0.085, 0]);
+    P(g, 'box', 'edge', [0.07, 0.11, 0.005], [0, 0.16, 0.004], [0.1, 0, 0]);
+    P(g, 'box', 'edge', [0.04, 0.05, 0.005], [0, 0.235, 0.01], [0.1, 0, 0]);
+    P(g, 'box', 'edge', [0.005, 0.12, 0.014], [0.034, 0.17, 0.0]);
+    P(g, 'box', 'edge', [0.005, 0.12, 0.014], [-0.034, 0.17, 0.0]);
+  },
   // A brick held in the left hand, its face down under the palm.
   brick(g) { P(g, 'box', 'brick', [0.065, 0.1, 0.2], [0.035, 0.02, 0.02]); },
   // A newsboy's bundle of papers under the arm, folded.
@@ -469,12 +482,16 @@ export const GROUND = Object.freeze({
     P(g, 'box', 'hide', [0.72, 0.012, 1.0], [0, 0.006, 0]);
     for (const [x, z] of [[-0.34, -0.48], [0.34, -0.48], [-0.38, 0.44], [0.38, 0.44]]) P(g, 'cyl6', 'oak', [0.02, 0.08, 0.02], [x, 0.03, z]);
   },
-  // A child's game on the ground: pebbles or clay marbles, a few in a little ring and the shooter
-  // nearer the hand (owner, 2026-11-30: a child at play crouched over nothing).
+  // A child's game on the ground: a ring chalked on the walk (human-tasks.js PLAY_RING, 0.3 m across
+  // its radius), clay and stone marbles in it, and this player's shooter at its edge toward them (+z:
+  // the game is set down turned back to its player), where their knuckle comes down. Everyone at one
+  // ring draws it at its middle, so the ring is one and its marbles are everyone's put in together
+  // (owner, 2026-12-09: "I think there is supposed to be some marble playing").
   marbles(g) {
-    const at = [[0.02, 0.06], [-0.05, 0.03], [0.07, -0.02], [-0.02, -0.05], [0.05, 0.1], [-0.08, -0.08]];
+    P(g, 'tube', 'chalk', [0.6, 0.004, 0.6], [0, 0.002, 0]);
+    const at = [[0.05, 0.08], [-0.09, 0.02], [0.11, -0.06], [-0.03, -0.1]];
     for (const [i, [x, z]] of at.entries()) P(g, 'ball', i % 3 ? 'clay' : 'stone', [0.026, 0.024, 0.026], [x, 0.012, z]);
-    P(g, 'ball', 'cut', [0.03, 0.028, 0.03], [0.02, 0.014, -0.17]);
+    P(g, 'ball', 'cut', [0.03, 0.028, 0.03], [0.02, 0.014, 0.3]);
   },
   // T-4023: a carpenter's trestle (a sawhorse) with a board laid across it, the board's end out
   // over the side where it is sawn or nailed.

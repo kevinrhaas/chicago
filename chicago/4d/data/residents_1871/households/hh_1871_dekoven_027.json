@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_027",
  "scene": "1871",
- "name": "The Casey household at 409 S. Clinton",
+ "name": "The Sullivan household at 297 W. 12th",
  "head": "hh_1871_dekoven_027_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0177_018_n_03",
+   "place_or_structure_id": "context1871_core_0241_006_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jeremiah Casey at 409 S. Clinton (p. 188); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Daniel Sullivan at 297 W. 12th (p. 867); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 188",
-   "claim": "The head of the household as the alphabetical directory prints them: Casey Jeremiah, laborer, r. 409 S. Clinton. The rest of the household is reconstructed."
+   "locator": "p. 867",
+   "claim": "The head of the household as the alphabetical directory prints them: Sullivan Daniel, moulder, Phoenix Iron Works, r. 297 W. 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_027_1",
-   "name": "Jeremiah Casey",
+   "name": "Daniel Sullivan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "moulder",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 188."
+    "note": "As Edwards' 1871 directory prints the calling, p. 867."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 188: printed 'Casey Jeremiah', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 867: printed 'Sullivan Daniel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 188)",
+     "value": "As Edwards' 1871 directory prints it (p. 867)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "409 S. Clinton",
+     "value": "297 W. 12th",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Moulder",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on Lake Street, where its dray stands",
+     "value": "A manufacturer's shop at 23 N. Peoria",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 188",
-     "claim": "Casey Jeremiah, laborer, r. 409 S. Clinton"
+     "locator": "p. 867",
+     "claim": "Sullivan Daniel, moulder, Phoenix Iron Works, r. 297 W. 12th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jeremiah Casey, laborer, living at 409 S. Clinton (p. 188). He was born about 1845 in County Kerry, Ireland and came to Chicago about 1854. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Daniel Sullivan, moulder, living at 297 W. 12th (p. 867). He was born about 1845 in County Kerry, Ireland and came to Chicago about 1854. He works as a moulder, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a manufacturer's shop at 23 N. Peoria. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_027_2",
-   "name": "Ellen Casey",
+   "name": "Ellen Sullivan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in County Kerry, Ireland and came to Chicago about 1854. She keeps house for her husband Jeremiah and their family on the West Side near DeKoven Street. The family's church is Holy Family."
+     "She was born about 1851 in County Kerry, Ireland and came to Chicago about 1854. She keeps house for her husband Daniel and their family on the West Side near DeKoven Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_027_3",
-   "name": "Bartholomew Casey",
+   "name": "Bartholomew Sullivan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

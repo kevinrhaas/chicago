@@ -33,6 +33,9 @@ const MADE = {
   jump: { icon: svg('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/><path d="M4 12H2.5M21.5 12H20"/>'), app: 'jump' },
   guide: { icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.4"/><path d="M12 16.8v.2"/>'), app: 'guide' },
   settings: { icon: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'), app: 'settings' },
+  // T-4118 (Kevin, 2026-12-09: "a button ... that you can add to the round menu bar to toggle
+  // expert mode on/off"): a scholar's cap, lit while Expert mode is on.
+  expert: { icon: svg('<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v3.9c1.5 1.5 3.3 2.2 5.5 2.2s4-.7 5.5-2.2v-3.9"/><path d="M21.5 9.5v5"/>'), toggle: true },
 };
 
 /**
@@ -42,9 +45,12 @@ const MADE = {
  * whose on/off is an older setting of its own (Report a bug's `bugKey`, T-3743).
  */
 export const RING_KEYS = Object.freeze([
-  { id: 'fly', el: 'btn-fly', on: true },
+  // T-4118: flying waits for Expert mode (hud.js § flyByHand); the key shows off Expert only
+  // while you are aloft, so a ride that flew you has its key to land.
+  { id: 'fly', el: 'btn-fly', on: true, when: 'expert' },
   { id: 'streets', el: 'street-toggle', on: true, when: 'expert' },
   { id: 'sound', made: true, on: true },
+  { id: 'expert', made: true, on: true },
   { id: 'window', el: 'btn-window', on: true, when: 'touch' },
   { id: 'recenter', el: 'btn-window-recenter', on: true, when: 'window' },
   { id: 'vr', el: 'btn-vr', on: true, when: 'headset' },
@@ -274,7 +280,8 @@ export function mountRing({ doc = globalThis.document, stored = null, bugKey = t
   // rewrite their words as you walk, and the ring must not be laid out every frame for it.
   const watch = new (win.MutationObserver ?? globalThis.MutationObserver)(soon);
   const row = inst.querySelector('.compass-row');
-  watch.observe(row ?? inst, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  // The fly key's `aria-pressed` too: off Expert it shows only while you are aloft (T-4118).
+  watch.observe(row ?? inst, { subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
   watch.observe(shelf, { childList: true });
   watch.observe(face, { attributes: true, attributeFilter: ['hidden'] });
   watch.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-researcher-mode', 'data-text-scale', 'data-skin'] });
@@ -289,17 +296,21 @@ export function mountRing({ doc = globalThis.document, stored = null, bugKey = t
     /** A new arrangement from Settings › Display › Map ring. */
     apply(next, bug = bugKey) { bugKey = bug; list = ringList(next, { bugKey }); layout(); return list; },
     layout,
-    /** Light the Sound and Music keys while each plays (main.js § paintSoundToggle). */
-    paint({ sound, music } = {}) {
+    /** Light the Sound and Music keys while each plays (main.js § paintSoundToggle), and the
+     *  Expert key while Expert mode is on (T-4118; main.js passes `expert` alone on a change). */
+    paint({ sound, music, expert } = {}) {
       const set = (el, on, word) => {
         if (!el) return;
-        el.setAttribute('aria-pressed', String(!!on));
-        const label = t(`ring.key.${word}${on ? '' : '.off'}`);
+        // The Expert key says which way it stands: "Expert mode: on" or "…: off" (T-4118).
+        const label = t(`ring.key.${word}${on ? (word === 'expert' ? '.on' : '') : '.off'}`);
+        // Written only on a change: a change of `aria-pressed` re-lays the ring.
+        if (el.getAttribute('aria-pressed') !== String(!!on)) el.setAttribute('aria-pressed', String(!!on));
         el.title = label;
         el.setAttribute('aria-label', label);
       };
-      set(made.get('sound'), sound, 'sound');
-      set(made.get('music'), music, 'music');
+      if (sound !== undefined) set(made.get('sound'), sound, 'sound');
+      if (music !== undefined) set(made.get('music'), music, 'music');
+      if (expert !== undefined) set(made.get('expert'), expert, 'expert');
     },
     get list() { return list; },
     keys: made,

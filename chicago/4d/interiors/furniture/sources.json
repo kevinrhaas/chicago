@@ -1,0 +1,146 @@
+{
+  "schema": "chicago4d.interior_card_sources.v1",
+  "note": "Made by tools/interior_card_sources.mjs from data/sources (T-4096): the records the furniture, dressing and lamp kits cite, for the inspect card.",
+  "sources": {
+    "beecher_stowe_1869_american_womans_home": {
+      "type": "book",
+      "citation": "Beecher, Catharine E., and Harriet Beecher Stowe. The American Woman's Home: or, Principles of Domestic Science; Being a Guide to the Formation and Maintenance of Economical, Healthful, Beautiful, and Christian Homes. New York: J. B. Ford and Company, 1869.",
+      "author": "Catharine Esther Beecher and Harriet Beecher Stowe",
+      "date": "1869",
+      "tier": 1,
+      "url": "https://www.loc.gov/item/07035680/",
+      "locator": "The whole book; its chapters on the plan, furnishing, heating, ventilating and lighting of a house are the interiors' interest. No page has been cited yet.",
+      "rights_status": "public_domain",
+      "note": "A prescriptive book: it says how a household ought to be arranged and furnished, not how any Chicago house was."
+    },
+    "bicknell_1872_village_builder": {
+      "type": "book",
+      "citation": "Bicknell, A. J. Bicknell's Village Builder. Elevations and Plans for Cottages, Villas, Suburban Residences, Farm Houses ... Also Exterior and Interior Details for Public and Private Buildings, with Approved Forms of Contracts and Specifications. Containing Fifty-five Plates Drawn to Scale. New York: A. J. Bicknell & Co., 1872.",
+      "author": "Amos Jackson Bicknell",
+      "date": "1872",
+      "tier": 1,
+      "url": "https://archive.org/details/bicknellsvillage00bick",
+      "locator": "The whole: fifty-five plates, the interior details among them. No plate has been cited yet. The 1872 New York printing is the copy read; Open Library lists the first edition as 1870.",
+      "rights_status": "public_domain",
+      "note": "A pattern book printed a year after the fire, read for the practice of 1870-1872, which its first edition of 1870 already printed."
+    },
+    "chicago_democrat_1833_11_26": {
+      "type": "newspaper",
+      "citation": "The Chicago Democrat. Vol. I, No. 1. Chicago, Ill.: John Calhoun, Tuesday, November 26, 1833.",
+      "author": "John Calhoun, editor and publisher",
+      "date": "1833-11-26",
+      "tier": 1,
+      "url": "",
+      "locator": "THREE page images, and they are NOT in issue order: page2.jpg is the FRONT page (it carries the full masthead), page3.jpg is the EDITORIAL page, and page1.jpg is the ADVERTISEMENT page — its column 1 continues an article running down page3's last column, so it follows the editorial page. The paper states it is 'printed on an imperial sheet', i.e. FOUR pages; only three are in the scan set, so one page of a four-page first issue is very likely still unread. Cite the page image and the advertisement heading for every claim. The advertisement columns carry their own dates — Oct. 4, Nov. 7, 18, 22, 25 and 26, 1833 — which are the dates of the copy, not of the issue.",
+      "rights_status": "public_domain",
+      "note": "THE FIRST CONTEMPORARY CHICAGO DOCUMENT IN THIS DATASET, and the first tier-1 textual source it holds. Everything else describing the town's buildings is retrospective: Andreas 1884 is tier 3 and fifty years after the fact, the chicagology pages are compilations, and Kinzie's Wau-Bun is a memoir of 1856. This is the town describing itself, in its own week, to its own readers — and an advertisement is a peculiarly good witness because the advertiser was paying for it and his customers had to be able to find him.\n\nWHAT MAKES IT EVIDENCE ABOUT BUILDINGS AT ALL: a business advertisement fixes that a trade was being carried on in Chicago in November 1833, and sometimes fixes where. It does not establish what the building looked like, and it does not establish that the same building stood on 1835-07-01 — this issue is NINETEEN MONTHS before the scene date, in the town's fastest-changing period. Treat it as strong evidence of existence and address, weak evidence of survival, and no evidence at all of form.\n\nVERIFIED BY READING THE SCAN DIRECTLY, 2026-08-10, not from the accompanying transcription. That distinction earned itself immediately: the transcription renders the dry-goods firm as 'C. & L. Harmon' where the scan plainly reads 'C. & I. HARMON'. The transcription is a useful finding aid and is NOT the source; every claim must be taken from the page image.\n\nTHE STRONGEST SINGLE ITEM is the paper's own imprint, which is self-reported and therefore about as good as an address gets: 'THE DEMOCRAT, Is published every Tuesday, in the village of Chicago, Cook co. Ill. in the building on the corner of South Water and Clark-streets.' Note precisely what that settles — the JUNCTION, not the corner. It says 'on the corner of', and which of the four corners is not in the sentence. Andreas's 'SW corner' remains a separate, later, weaker claim.\n\nA TRAP THIS SOURCE CONTAINS: the 'Two Buildings to Let' advertisement carries an engraving of a three-storey building with regular fenestration. Nineteenth-century jobbing printers kept generic stock cuts for exactly these categories, and the same block would be struck for any property advertisement. It is NOT a picture of a Chicago building and no elevation, storey count or window arrangement may be taken from it. The same applies to the ox and the strayed-cattle cuts.\n\nCORRECTIONS TO THIS RECORD, 2026-08-11, after a full column-by-column read at 2.4x-9x. The first is mine and is the kind that propagates silently.\n\n1. THE TAVERN KEEPER'S PREDECESSOR IS 'Wm. W. WATTLES', NOT 'Wm. W. Barlow'. I wrote Barlow into this record from a first quick read; the line reads WATTLES at 8x and Barlow appears nowhere in the issue. A misreading inside a tier-1 source record is worse than a missing record, because everything downstream inherits it wearing the authority of the original. It had already been passed to a builder before it was caught.\n\n2. A THIRD TRAP, and it is positioned to do real damage. In the RIGHT MARGIN of the advertisement page, level with the imprint, in a later hand, IN PENCIL, someone has written 'S. W.' — cursive, grey, outside the column rule, manifestly not letterpress. It is a later reader's gloss supplying 'south-west', and it was almost certainly written by somebody who had read Andreas. If it were ever transcribed as part of the page it would look like contemporary corroboration of the south-west corner and would silently promote `chicago_democrat_office.position` from inferred to documented on no evidence whatever. The 1833 TYPE says only 'on the corner of'. The corner is still not in this document. Quarantine the annotation exactly as the stock cuts are quarantined.\n\n3. 'Daniel Elston & Co.' — the word after the ampersand is OBLITERATED BY AN INK BLOT and is not readable. 'Co.' is a reasonable expansion and is not a reading.\n\n4. A NEGATIVE FINDING WORTH AS MUCH AS A POSITIVE ONE: there is no mention of an estray pen anywhere in this issue. The corporation's own November 1833 code legislates hogs at large in detail and says nothing about impounding; the taken-up notices are county-clerk estray filings from Du Page and Walker's Grove, not Chicago. Andreas's claim that the estray pen was Chicago's 'first public building' gets no contemporary corroboration here, and the project should say so before anything rests on it.\n\n5. THE FRONT PAGE'S 'market house' IS SPRINGFIELD'S, credited '—Sangamo Journal.' Do not read a market house into 1833 Chicago from this issue."
+    },
+    "chicagology_prefire021": {
+      "type": "website",
+      "citation": "\"Tremont House.\" Chicagology. Compiling city-directory entries 1846-1870, an uncredited building summary, Chicago Illustrated (January 1866) by James W. Sheahan, and a reader's letter headed \"THE FOUR TREMONTS\", Chicago Tribune, 2 February 1874.",
+      "date": "accessed 2026-08-11",
+      "tier": 4,
+      "url": "https://chicagology.com/prefire/prefire021/",
+      "locator": "The uncredited \"Building Summary\" paragraph beginning \"The first Tremont House, a three-story wooden building\"; the Chicago Illustrated, January 1866 section; and the Chicago Tribune, 2 February 1874 letter \"THE FOUR TREMONTS\" with its sub-heads \"The Muddy Days\" and \"The First Fire\".",
+      "rights_status": "check_required",
+      "note": "THE SOURCE OF \"A MERE SHELL\", AND IT IS AN 1874 LETTER TO A NEWSPAPER. Verbatim, under the Tribune date of 2 February 1874: \"In 1833 there was built upon the northwest corner of Lake and Dearborn streets an unpretending frame structure known as the Tremont House, and the following year Ira Couch became its proprietor. He found the house a mere shell, without any sidewalk around it, and poorly furnished, as none of the rooms were entirely carpeted, little pieces in front of the bed being considered sufficient for anyone; and very many of the beds were minus one pleasant luxury, a pillow.\" And under \"The Muddy Days\": \"Around this corner, in early spring-time, it was impossible to drive the stage, and the passengers had to walk some two blocks; on account if the marshy state of the ground, the horses could not navigate\" (the \"if\" for \"of\" is the page's). And under \"The First Fire\": \"In the fall of 1839, the Tremont House was first consumed by fire.\"\n\nTHE STOREY COUNT IS WEAKER THAN THE DOSSIER MAKES IT LOOK. docs/research/04-structures-south.md line 155 records the height as contested and says \"chicagology and Wikipedia say three-story wooden\", and adopts three. On this page the ONLY sentence giving a storey count is the uncredited editorial summary: \"The first Tremont House, a three-story wooden building at the northwest corner of Lake and Dearborn streets, was built in 1833.\" Neither period text on the page counts storeys. The 1874 letter says \"an unpretending frame structure\". Chicago Illustrated (January 1866) says \"The first house making any pretensions to the character of a hotel was a wooden structure, called the 'Tremont House,' on the north-west corner of Lake and Dearborn streets, owned and kept by the brothers Couch.\" So chicagology's three storeys is one modern uncredited sentence, not a witness, and it should not be weighed as though it were independent of Wikipedia. What the page's period texts DO agree on, twice and separately, is the north-west corner and frame construction.\n\nDO NOT READ THE PAGE HEADER. Its metadata block says \"Address: SE corner of Lake and Dearborn Streets\" and \"Architect: John M. Van Osdel\". Both belong to the later Tremonts - Van Osdel's is the 1850 brick house - and the header flatly contradicts every body text on the same page about the first building. The header also gives \"Tremont I (1833-1839), Tremont II (1839-1849)\" while the 1874 letter in the body has Couch erecting Tremont No. 2 \"in 1841\". Take the corner and the dates from the body, not the header.\n\nTIER 4 GRADES THIS WEB PAGE, NOT THE MATERIAL IT REPRINTS. A modern compilation quoting an older text is still a modern compilation: the transcription is unpaginated, uncredited editorial prose sits beside the quoted matter with no typographic break, and nothing here can be collated against a printed page. Where a claim taken from this page is load-bearing, re-read it in the underlying volume and cite that record instead."
+    },
+    "chipublib_gaslight_blog": {
+      "type": "website",
+      "citation": "Chicago Public Library, \"Technology That Changed Chicago: Gaslight\", Chicago Public Library blog",
+      "author": "Chicago Public Library",
+      "date": "accessed 2026-11-03",
+      "tier": 4,
+      "url": "https://www.chipublib.org/blogs/post/technology-that-changed-chicago-gaslight/",
+      "locator": "the post's account of the gas era: the first gaslights of 4 September 1850, mantles in the 1890s, gas streetlights still used in some areas into the early 1900s, electric light common by 1909",
+      "rights_status": "check_required",
+      "note": "Written for T-3334 (1904 by night). A general account of the city's gaslight, not a record of this district: it supports drawing the district's lamp posts (L-prairie-street-lamps-3199) lit as gas lamps with mantles, and a mix of gas and electric light in the houses, and nothing more particular."
+    },
+    "commission_chicago_landmarks_clarke_house": {
+      "type": "book",
+      "citation": "Commission on Chicago Landmarks, with Prairie Avenue House Museums. Clarke House: Chicago's Oldest Building. Research by Marion Knoblauch Franc and Elaine Harrington; text by Elaine Harrington. Chicago, 1983; revised 1996.",
+      "author": "Elaine Harrington and Marion Knoblauch Franc (1983); Michael Soet, revision editor (1996)",
+      "date": "1983; revised 1996",
+      "tier": 4,
+      "url": "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Clarke-Ford_House_1993_reprint.pdf",
+      "locator": "Front door, p. 5; the hall, staircase and double parlour with sliding doors, and the grained mantels, p. 6; the parlour ceiling and the six bedrooms upstairs, p. 7; the restoration and its period (1836 to Caroline Clarke's death in 1860), pp. 7 and 12.",
+      "rights_status": "check_required",
+      "note": "The Clarke House (1827 S. Indiana Avenue since 1977) survived the fire and is the city's oldest building; its rooms are the nearest surviving Chicago house interior older than 1871. They are a restoration, not untouched survivals."
+    },
+    "cummings_miller_1865_street_fronts": {
+      "type": "book",
+      "citation": "Cummings, M. F., and C. C. Miller. Architecture. Designs for Street Fronts, Suburban Houses, and Cottages, Including Details, for Both Exterior and Interior, ... Comprising in All 382 Designs and 714 Illustrations. Troy, N.Y.: Young & Benson, 1865.",
+      "author": "Marcus Fayette Cummings and Charles Crosby Miller",
+      "date": "1865",
+      "tier": 1,
+      "url": "https://catalog.hathitrust.org/Record/100245943",
+      "locator": "The whole: 52 plates of fronts and details, interior details among them. No plate has been cited yet.",
+      "rights_status": "public_domain",
+      "note": "A pattern book with commercial street fronts as well as houses, the nearest of these books to Chicago's business blocks and their shop interiors."
+    },
+    "drloih_chappell": {
+      "type": "website",
+      "citation": "\"Eliza Emily Chappell, the First Chicago Teacher Paid by Public Funds in 1833.\" Digital Research Library of Illinois History Journal, 19 January 2018.",
+      "date": "posted 2018-01-19; accessed 2026-09-04",
+      "tier": 4,
+      "url": "https://drloihjournal.blogspot.com/2018/01/eliza-chappell-the-first-chicago-teacher-paid-by-public-funds-in-1833.html",
+      "rights_status": "check_required",
+      "note": "Same author and same caveat as drloih_hotels and drloih_beaubien: unfootnoted, and here internally inconsistent about where the school stood. Used for the SEQUENCE — a store room, then the church in 1834 — which its two ends corroborate independently, and never for the site, which data/structures/philo_carpenter_log_shop.json records as an open conflict rather than resolving."
+    },
+    "edison_1880_us223898_electric_lamp": {
+      "type": "legal",
+      "citation": "Edison, Thomas A. Electric Lamp. U.S. Patent 223,898, filed 4 November 1879, issued 27 January 1880.",
+      "author": "Thomas Alva Edison",
+      "date": "1880-01-27",
+      "tier": 1,
+      "url": "https://patents.google.com/patent/US223898",
+      "locator": "The patent's front matter: number, title, inventor, filing and issue dates.",
+      "rights_status": "public_domain",
+      "note": "Edison's incandescent lamp. Rooms in 1871 were lit by gas, oil, candles and daylight."
+    },
+    "gesner_1854_us11205_kerosene_burning_fluids": {
+      "type": "legal",
+      "citation": "Gesner, Abraham. Improvement in Kerosene Burning-Fluids. U.S. Patent 11,205, issued 27 June 1854.",
+      "author": "Abraham Gesner",
+      "date": "1854-06-27",
+      "tier": 1,
+      "url": "https://patentimages.storage.googleapis.com/a4/5b/1f/dcc836e5e4c78b/US11205.pdf",
+      "locator": "The patent's heading: title, inventor (of Williamsburg, New York, assignor to the Asphalt Mining and Kerosene Gas Company) and the date of the letters patent.",
+      "rights_status": "public_domain",
+      "note": "Gesner's kerosene patent, one of a set issued the same day. It dates the burning fluid called kerosene, and so bounds a kerosene lamp in a room of 1812 or 1835: those rooms were lit by firelight, candles and (by 1835) whale or other oil lamps."
+    },
+    "sheldon_artistic_houses_1884_field_house": {
+      "type": "book",
+      "citation": "'Mr. Marshall Field's House' (text headed 'Marshall Field's House.'), pp. 43-47 in Artistic Houses: Being a Series of Interior Views of a Number of the Most Beautiful and Celebrated Homes in the United States, with a Description of the Art Treasures Contained Therein, vol. 2, part 1 (New York: printed for the subscribers by D. Appleton and Company, MDCCCLXXXIV), with two plates, 'Hall' and 'Library'.",
+      "author": "not named in the volume; the series is commonly attributed to George William Sheldon (that attribution is not read off this copy)",
+      "date": "1884 (title page, 'MDCCCLXXXIV'; the Internet Archive's metadata gives 1883)",
+      "tier": 1,
+      "url": "https://archive.org/details/Artistichouses2/page/n52/mode/1up",
+      "locator": "p. 43 (scan leaf n52, image Artistichouses2_0053): the situation, 'spacious lawn and scattered shade-trees'; p. 44 (n53): the porte-cochere, the conservatory, the stables; pp. 44-45 (n53-n54): the conservatory's plants and fountain; p. 47 (n56): the dining-room window on the lawn.",
+      "rights_status": "public_domain",
+      "note": "Read, p. 43: 'His house, at 1905 Prairie Avenue, deserves a place in the first rank ... It is a large and roomy mansion, standing by itself, with abundant breathing-room on the southern side, where a spacious lawn and scattered shade-trees suggest green fields and the natural attractions of the country.' Pp. 43-44: 'Mr. Field's house is of red pressed brick, with trimmings of light sandstone, three stories in height, with main entrance in the center of the west front, at the head of a broad flight of granite steps, a high porte-cochère on the northern side, and a fine large conservatory on the southern. Stables and other out-buildings are in the rear, on the side nearest the lake.' Pp. 44-45, the reception-room: 'A window opens into the conservatory, rich in rare plants and bright flowers, in the center of which a fountain plays ceaselessly into its bronze basin.' P. 47, the dining-room: 'Glass doors out of this room lead into the conservatory, and a window looks out upon the spacious lawn.' The text is an interior survey; these few sentences are all it says of the grounds. It describes the house about twenty years before the scene date."
+    },
+    "vaux_1857_villas_and_cottages": {
+      "type": "book",
+      "citation": "Vaux, Calvert. Villas and Cottages. A Series of Designs Prepared for Execution in the United States. New York: Harper & Brothers, 1857.",
+      "author": "Calvert Vaux",
+      "date": "1857",
+      "tier": 1,
+      "url": "https://archive.org/details/villascottagesse00vauxrich",
+      "locator": "The whole: designs with plans and the author's text on arranging and finishing rooms. No page has been cited yet.",
+      "rights_status": "public_domain",
+      "note": "Fourteen years before the fire, so it shows houses a Chicagoan of 1871 could have built in the 1850s and 1860s, not the newest fashion."
+    },
+    "woodward_1869_national_architect": {
+      "type": "book",
+      "citation": "Woodward, George E., and Edward G. Thompson. Woodward's National Architect; Containing ... Original Designs, Plans and Details, to Working Scale, ... Vol. 1. New York: G. E. Woodward, 1869.",
+      "author": "George Evertson Woodward and Edward G. Thompson",
+      "date": "1869",
+      "tier": 1,
+      "url": "https://catalog.hathitrust.org/Record/101826634",
+      "locator": "Vol. 1 (1869), the whole: house plans and working-scale details. No plate has been cited yet. Vol. 2 (New York: American News Co.) is later and not meant here.",
+      "rights_status": "public_domain",
+      "note": "A pattern book: working-scale details of the joinery, stairs, mantels and finish a builder of 1869 could order or copy."
+    }
+  }
+}

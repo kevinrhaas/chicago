@@ -207,7 +207,12 @@ export function autoPhotoFace(catalog, choice, wears) {
   const ages = catalog.ages ?? [];
   const groups = faceGroups(catalog, choice.sex, choice.complexion).filter((g) => g.kind === 'photo');
   const group = groups.find((g) => g.id === choice.age) ?? groups[Math.min(groups.length - 1, Math.max(0, ages.findIndex((a) => a.id === choice.age)))];
-  const faces = (group?.bands ?? []).flatMap((b) => b.faces).filter((f) => f.sex === wears);
+  const all = (group?.bands ?? []).flatMap((b) => b.faces).filter((f) => f.sex === wears);
+  // Never a face photographed with whiskers of its own (catalog `whiskered_faces`, Kevin
+  // 2026-12-07): the person's Whiskers choice is grown over the face, and on one of those a
+  // Clean-shaven choice would still wear the photograph's moustache.
+  const bare = all.filter((f) => !Object.hasOwn(catalog.whiskered_faces ?? {}, f.id));
+  const faces = bare.length ? bare : all;
   if (!faces.length) return null;
   const H = catalog.faces ?? {};
   const body = H.person_tone_rgb?.[wears === 'male' ? 'male' : 'female'] ?? [0.6, 0.3, 0.15];

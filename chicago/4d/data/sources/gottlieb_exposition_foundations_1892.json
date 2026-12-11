@@ -1,0 +1,18 @@
+{
+  "id": "gottlieb_exposition_foundations_1892",
+  "type": "article",
+  "citation": "Adolph Gottlieb. “Foundations at the Columbian Exposition.” The American Architect and Building News 35, no. 840 (January 30, 1892), p. 76.",
+  "author": "Adolph Gottlieb",
+  "date": "1892-01-30",
+  "describes_date": "1891-11-04",
+  "repository": "USModernist, American Architect archive",
+  "url": "https://usmodernist.org/AMAR/AMAR-1892-0130.pdf#page=13",
+  "locator": "PDF p. 13, paper read before the Western Society of Engineers",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "American periodical printed in 1892.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": ["1891 grading and datum observations by the chief engineer: Chicago datum based on 1847 low water, recent lake level about +1 ft, open ground +6 ft, selected raised drives and terraces +10–12 ft"],
+  "what_it_does_not_supply": ["A completed 1893 spot-height survey", "Midway and neighborhood grades", "A direct conversion to NAVD88"]
+}

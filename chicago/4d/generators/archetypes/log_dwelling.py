@@ -73,7 +73,7 @@ from archetypes.log_dwelling_params import (  # noqa: E402
     ADDITION_WIN_HALF_M, DOOR_HALF_M, WIN_AT_FRAC, WIN_HALF_M, LogDwellingParams,
     addition_extent, addition_front_rects, core_extent, core_front_rects,
     lean_to_extent, compound_front_rects, resolved_core_ridge_axis,
-    compound_aperture_rects, compound_wall_height,
+    compound_aperture_rects, compound_wall_height, WALKED_DOOR_CLEAR_M,
 )
 
 #: This archetype's roof COVERING, off the sheet's dealing rule (T-1487).
@@ -1018,7 +1018,9 @@ def _lean_to(b: MeshBuilder, p: LogDwellingParams, conf: float, c_roof: float) -
         top = wz + (half - abs(x - xm)) * math.tan(math.radians(pitch)) - 0.04
         b.add_box(x - LEAN_TO_BATTEN_W / 2, ly1, 0.0, x + LEAN_TO_BATTEN_W / 2,
                   ly1 + 0.02, top, conf, M_FRAME, skip=("bottom",))
-    _opening(b, "y", ly1 + 0.02, xm - 0.42, xm + 0.42, 0.02, min(1.8, wz - 0.1), 1,
+    # T-4108: the board door 1.9 m to its head, a visitor's walking height, where the wall
+    # stands 0.1 m over it (Lee's lean-to, drawn 1.8 m, at 2.2 m of wall)
+    _opening(b, "y", ly1 + 0.02, xm - 0.42, xm + 0.42, 0.02, min(max(1.8, 0.02 + WALKED_DOOR_CLEAR_M), wz - 0.1), 1,
              conf, kind="door", relief=0.026, frame_wall=False)
 
 

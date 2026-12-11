@@ -212,6 +212,11 @@ def stop_text(row, after):
     else:
         tail = f'Next: walk on to the {after["area_name"]} area, starting at {after["label"]}.'
     text = f'{head} {tail}'
+    if len(text.split()) > 60 and after is not None:
+        # Two long labels across an area change (2008 Calumet then 217 East Twentieth,
+        # T-3791 + T-3783 merged) overran the jaunt's 60-word stop; the short form says
+        # where to go next without the area preamble.
+        text = f'{head} Next: {after["label"]}.'
     if len(text.split()) < 25:
         text += ' Detail is this project\'s own measure of how far each model is built.'
     return text

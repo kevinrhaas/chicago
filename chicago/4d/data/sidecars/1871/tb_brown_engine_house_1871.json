@@ -319,5 +319,8 @@
   ],
   "research_note": "T. B. BROWN ENGINE HOUSE, WEST LAKE STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). T. B. Brown steam fire engine No. 12 (F. W. Taplin, foreman). No. 611 West Lake Street. Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); City and County Record, 'Fire Alarm and Police Telegraph', the stations by number (printed pp. 34-35; djvu.txt lines 2355-2700): No. 261; alphabetical directory: 'Union Park Sub. Police Station ... 600 W. Lake'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/tb_brown_engine_house_1871__engine_house_1871.light.glb"
+  }
 }

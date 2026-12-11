@@ -126,6 +126,8 @@ const COPIES = [
   ['data/landmarks/1904.json', 'data/landmarks/1904.json'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib (tunnels-1871.js).
   ['data/tunnels/1871.json', 'data/tunnels/1871.json'],
+  // T-4123: the treks (treks-host.js).
+  ['data/treks/', 'data/treks/'],
   ['data/street_surfaces/', 'data/street_surfaces/'],
   ['data/street_section/', 'data/street_section/'],
   ['data/street_trees/', 'data/street_trees/'],
@@ -148,6 +150,8 @@ const COPIES = [
   // is a verbatim copy under a different prefix and belongs here rather than
   // in TRANSFORMED.
   ['data/textures/', 'assets/textures/'],
+  // T-4124: the walkable 1871 interiors behind ?interiors=1, beside data/ as the page finds them.
+  ['interiors/', 'interiors/'],
 ];
 
 /**
@@ -170,8 +174,20 @@ for (const scene of existsSync(path.join(REPO, 'data/sidecars')) ? readdirSync(p
   }
 }
 
+// The narrow mirror fixtures used by other gates carry only the inputs they check.
+const packedHeightfields = existsSync(path.join(HERE, 'pack_heightfields.mjs'))
+  ? await import('./pack_heightfields.mjs') : null;
+const compactGeometry = existsSync(path.join(HERE, 'compact_published_geometry.mjs'))
+  ? await import('./compact_published_geometry.mjs') : null;
 let photoFaceSheetProof;
 const TRANSFORMED = [
+  ...(compactGeometry ? [{ re: compactGeometry.COMPACT_GEOMETRY_FILES,
+    what: 'publish.sh removes JSON whitespace inside the declared machine geometry values',
+    gate: 'check_published compares all parsed values and checks the byte-exact compaction of only the declared value spans',
+    verify: rel => compactGeometry.verifyCompactedGeometry(REPO, SITE, rel) }] : []),
+  ...(packedHeightfields ? [{ re: packedHeightfields.PACKED_HEIGHTFIELD_FILES,
+    what: 'tools/pack_heightfields.mjs stores the bounded fair heightfields as signed int16 runs',
+    gate: 'verifyPackedHeightfields requires each published pair, compares its metadata and checks every decoded sample byte against the canonical field' }] : []),
   { re: /^places\//,
     what: 'tools/write_places.mjs generates the Places catalogue and walkthrough doors, checks source permissions and assembles split desktop GLBs (T-3970)',
     gate: 'checked here: rebuild both Places routes in a temporary directory and verify the complete published file lists and bytes' },
@@ -408,7 +424,7 @@ const walk = (dir, base = '') => {
 };
 const sha = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
 
-const problems = [];
+const problems = packedHeightfields?.verifyPackedHeightfields(REPO, SITE) ?? [];
 if (existsSync(path.join(REPO,'tools/audio-hosting.json')) && !existsSync(path.join(SITE,'walk/audio/catalog.json')))
   problems.push('Published audio catalogue is missing');
 
@@ -522,6 +538,12 @@ for (const rel of ['data/transport/driven/loops.json', 'data/transport/driven/hi
   }
 }
 
+for (const rel of compactGeometry?.COMPACT_GEOMETRY_PATHS ?? []) {
+  if (existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
+    problems.push(`${rel} is missing from the published mirror`);
+  }
+}
+
 for (const rel of walk(SITE)) {
   const t = TRANSFORMED.find((x) => x.re.test(rel));
   if (t) {
@@ -580,7 +602,7 @@ if (unmapped.length) {
 // and the sandboxes that publish one file (test_ticket_mirror.mjs) have none.
 if (existsSync(path.join(SITE, 'data/prebuilt'))) {
   const { stale, PREBUILT_LAYERS } = await import('./prebuild_layers.mjs');
-  for (const why of PREBUILT_LAYERS.flatMap((layer) => stale(path.join(SITE, 'data/prebuilt'), layer))) {
+  for (const why of PREBUILT_LAYERS.flatMap((layer) => stale(path.join(SITE, 'data/prebuilt'), layer, { publishedGeometry: !!compactGeometry }))) {
     problems.push(`data/prebuilt is stale — ${why}. publish.sh rebuilds it; a stale prebuild would hand `
       + 'the page timber built from other records or other code.');
   }

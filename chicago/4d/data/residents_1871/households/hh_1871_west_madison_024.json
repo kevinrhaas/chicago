@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_024",
  "scene": "1871",
- "name": "Nathan Becker's lodging at 161 W. Randolph",
+ "name": "Thomas A. Kaler's lodging at 123 W. Randolph",
  "head": "hh_1871_west_madison_024_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0236_005_n_r08",
+   "place_or_structure_id": "context1871_core_0236_004_n_r11",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Nathan Becker at 161 W. Randolph (p. 110); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas A. Kaler at 123 W. Randolph (p. 486); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 110",
-   "claim": "The head of the household as the alphabetical directory prints them: Becker Nathan, bluing mnl'r, r. 161 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 486",
+   "claim": "The head of the household as the alphabetical directory prints them: Kaler Thomas A, no calling printed, r. 123 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_024_1",
-   "name": "Nathan Becker",
+   "name": "Thomas A. Kaler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 110: printed 'Becker Nathan', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 486: printed 'Kaler Thomas A', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 110)",
+     "value": "As Edwards' 1871 directory prints it (p. 486)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "161 W. Randolph",
+     "value": "123 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 110",
-     "claim": "Becker Nathan, bluing mnl'r, r. 161 W. Randolph"
+     "locator": "p. 486",
+     "claim": "Kaler Thomas A, no calling printed, r. 123 W. Randolph"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Nathan Becker living at 161 W. Randolph (p. 110). He was born about 1847 in Bavaria and came to Chicago about 1861. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Thomas A. Kaler living at 123 W. Randolph (p. 486). He was born about 1847 in Bavaria and came to Chicago about 1861. The family's church is St. Michael's."
     ]
    }
   }

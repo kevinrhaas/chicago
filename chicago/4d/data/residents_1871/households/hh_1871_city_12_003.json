@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_12_003",
  "scene": "1871",
- "name": "The Fogarty household at 671 State",
+ "name": "The Doyle household at 693 State",
  "head": "hh_1871_city_12_003_1",
  "division": "city_12",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0000_000_n_02",
+   "place_or_structure_id": "context1871_curve_0231_r_083",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Fogarty at 671 State (p. 324); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Doyle at 693 State (p. 274); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 324",
-   "claim": "The head of the household as the alphabetical directory prints them: Fogarty Michael, teamster, r. 671 State. The rest of the household is reconstructed."
+   "locator": "p. 274",
+   "claim": "The head of the household as the alphabetical directory prints them: Doyle James, clerk, r. 693 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_12_003_1",
-   "name": "Michael Fogarty",
+   "name": "James Doyle",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "teamster",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 324."
+    "note": "As Edwards' 1871 directory prints the calling, p. 274."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 324: printed 'Fogarty Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 274: printed 'Doyle James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 324)",
+     "value": "As Edwards' 1871 directory prints it (p. 274)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "671 State",
+     "value": "693 State",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Teamster",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 244 Lake",
+     "value": "A grocery at 1 Randolph",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 324",
-     "claim": "Fogarty Michael, teamster, r. 671 State"
+     "locator": "p. 274",
+     "claim": "Doyle James, clerk, r. 693 State"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Fogarty, teamster, living at 671 State (p. 324). He was born about 1823 in County Clare, Ireland and came to Chicago about 1854. He works as a teamster, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at works at 244 Lake. The family's church is Holy Family."
+     "Edwards' 1871 directory prints James Doyle, clerk, living at 693 State (p. 274). He was born about 1823 in County Clare, Ireland and came to Chicago about 1854. He works as a clerk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a grocery at 1 Randolph. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_12_003_2",
-   "name": "Ellen Fogarty",
+   "name": "Ellen Doyle",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in County Clare, Ireland and came to Chicago about 1854. She keeps house for her husband Michael and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1825 in County Clare, Ireland and came to Chicago about 1854. She keeps house for her husband James and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_12_003_3",
-   "name": "Johanna Fogarty",
+   "name": "Johanna Doyle",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_city_12_003_4",
-   "name": "Bartholomew Fogarty",
+   "name": "Bartholomew Doyle",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -361,159 +361,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an apprentice."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_city_12_003_5",
-   "name": "Jeremiah Fogarty",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "13-13",
-    "low": 13,
-    "high": 13,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 13",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1858 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_city_12_003_10",
-   "name": "Dennis Ryan",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "23-23",
-    "low": 23,
-    "high": 23,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "moulder",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 23",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Mayo, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Moulder",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1848 in County Mayo, Ireland. He boards with the Fogarty household and works as a moulder."
     ]
    }
   }

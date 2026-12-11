@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_075",
  "scene": "1871",
- "name": "The Copeland household at 110 Dearborn",
+ "name": "The Fry household at 167 Clark",
  "head": "hh_1871_state_madison_075_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0059_006_n_r01",
+   "place_or_structure_id": "context1871_core_0052_032_n_r03",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Walter Copeland at 110 Dearborn (p. 225); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Fry at 167 Clark (p. 339); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 225",
-   "claim": "The head of the household as the alphabetical directory prints them: Copeland Walter, bookkeeper, r. 110 Dearborn. The rest of the household is reconstructed."
+   "locator": "p. 339",
+   "claim": "The head of the household as the alphabetical directory prints them: Fry John, (Davis & Fry, r. 167 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_075_1",
-   "name": "Walter Copeland",
+   "name": "John Fry",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 26,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "bookkeeper",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 225."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 225: printed 'Copeland Walter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 339: printed 'Fry John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 225)",
+     "value": "As Edwards' 1871 directory prints it (p. 339)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "110 Dearborn",
+     "value": "167 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Bookkeeper",
-     "grade": "attested"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -128,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 225",
-     "claim": "Copeland Walter, bookkeeper, r. 110 Dearborn"
+     "locator": "p. 339",
+     "claim": "Fry John, (Davis & Fry, r. 167 Clark"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Walter Copeland, bookkeeper, living at 110 Dearborn (p. 225). He was born about 1845 in Ohio and came to Chicago about 1847. He works as a bookkeeper, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 49 W. Madison. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Fry living at 167 Clark (p. 339). He was born about 1845 in Ohio and came to Chicago about 1847. On a working day he leaves home in the morning for work at an office at 49 W. Madison. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_075_2",
-   "name": "Anna Copeland",
+   "name": "Anna Fry",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in Ohio and came to Chicago about 1847. She keeps house for her husband Walter and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1851 in Ohio and came to Chicago about 1847. She keeps house for her husband John and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Madison Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_075_3",
-   "name": "Edwin Copeland",
+   "name": "Edwin Fry",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

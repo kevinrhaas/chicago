@@ -1,0 +1,16 @@
+{
+  "id": "noaa_vdatum_burnham_park_1933_working_conversion",
+  "type": "dataset",
+  "author": "NOAA National Geodetic Survey",
+  "citation": "NOAA VDatum Web API, IGLD85 to NAVD88 at Burnham Park, Chicago",
+  "date": "2026",
+  "repository": "National Oceanic and Atmospheric Administration",
+  "url": "https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=-87.602&s_y=41.854&s_z=176.03&s_v_frame=IGLD85&t_v_frame=NAVD88",
+  "locator": "Lake Michigan at longitude -87.602 and latitude 41.854, with 176.03 m IGLD85 input.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "rights_note": "Numerical transformation result from a United States federal agency.",
+  "note": "The conversion returns 176.195 m NAVD88. Relative to the project working zero of 176.784 m, this yields -0.589 m. The gage is a July monthly proxy from Calumet Harbor."
+}

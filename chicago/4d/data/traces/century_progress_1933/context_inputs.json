@@ -1,0 +1,977 @@
+{
+  "_doc": "Page-indexed source picks for the scene context. Only the USGS and Sanborn scans furnish coordinates.",
+  "id": "century_progress_period_context",
+  "coordinate_system": "local_enu_m",
+  "usgs_raster": {
+    "source": "usgs_jackson_park_quadrangle_1929",
+    "source_date": "1926",
+    "crs": "EPSG:26916",
+    "origin_utm_e_n": [
+      447850.0,
+      4635780.0
+    ],
+    "size_px": [
+      728,
+      1451
+    ],
+    "pixel_m": 4,
+    "pixel_reference": "center",
+    "warp_cmd": "gdalwarp -t_srs EPSG:26916 -te 447850 4629975 450760 4635780 -tr 4 4 -r cubic INPUT OUTPUT"
+  },
+  "routes": [
+    {
+      "id": "michigan_roosevelt_north",
+      "name": "South Michigan Avenue",
+      "district": "roosevelt",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          90,
+          77
+        ],
+        [
+          90,
+          112
+        ],
+        [
+          89,
+          135
+        ],
+        [
+          89,
+          165
+        ],
+        [
+          90,
+          198
+        ]
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933"
+      ]
+    },
+    {
+      "id": "roosevelt_west_grid",
+      "name": "Roosevelt Road west of Illinois Central",
+      "district": "roosevelt",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          89,
+          135
+        ],
+        [
+          117,
+          135
+        ],
+        [
+          130,
+          136
+        ]
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933",
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "roosevelt_field_museum_approach",
+      "name": "Roosevelt Road at Field Museum",
+      "district": "roosevelt",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          150,
+          122
+        ],
+        [
+          194,
+          123
+        ],
+        [
+          204,
+          122
+        ],
+        [
+          224,
+          118
+        ],
+        [
+          245,
+          120
+        ],
+        [
+          270,
+          125
+        ],
+        [
+          290,
+          133
+        ]
+      ],
+      "checked_in_1933": [
+        "sanborn_1933_century_progress",
+        "rand_mcnally_century_progress_road_map_1933"
+      ]
+    },
+    {
+      "id": "cermak_roosevelt_west",
+      "name": "Cermak Road (East 22nd Street)",
+      "district": "cermak_23rd",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          92,
+          535
+        ],
+        [
+          123,
+          535
+        ],
+        [
+          158,
+          535
+        ],
+        [
+          174,
+          535
+        ]
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933",
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "cermak_23rd_crossing",
+      "name": "Cermak Road approach to the 23rd Street entrance",
+      "district": "cermak_23rd",
+      "role": "rail_overpass",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          174,
+          535
+        ],
+        [
+          190,
+          540
+        ],
+        [
+          207,
+          559
+        ],
+        [
+          218,
+          572
+        ],
+        [
+          240,
+          572
+        ],
+        [
+          263,
+          565
+        ],
+        [
+          281,
+          560
+        ]
+      ],
+      "checked_in_1933": [
+        "sanborn_1933_century_progress",
+        "rand_mcnally_century_progress_road_map_1933",
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "east_23rd_west_grid",
+      "name": "East 23rd Street",
+      "district": "cermak_23rd",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          94,
+          575
+        ],
+        [
+          120,
+          575
+        ],
+        [
+          140,
+          575
+        ],
+        [
+          162,
+          574
+        ],
+        [
+          188,
+          573
+        ],
+        [
+          219,
+          573
+        ]
+      ],
+      "checked_in_1933": [
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "michigan_cermak",
+      "name": "South Michigan Avenue",
+      "district": "cermak_23rd",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          92,
+          499
+        ],
+        [
+          92,
+          535
+        ],
+        [
+          93,
+          575
+        ],
+        [
+          93,
+          595
+        ]
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933",
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "cottage_grove_cermak",
+      "name": "South Cottage Grove Avenue",
+      "district": "cermak_23rd",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          123,
+          535
+        ],
+        [
+          140,
+          575
+        ],
+        [
+          158,
+          616
+        ],
+        [
+          162,
+          631
+        ]
+      ],
+      "checked_in_1933": [
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "east_31st_west_grid",
+      "name": "East 31st Street",
+      "district": "thirty_first",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          168,
+          938
+        ],
+        [
+          206,
+          938
+        ],
+        [
+          242,
+          937
+        ],
+        [
+          285,
+          936
+        ],
+        [
+          322,
+          936
+        ],
+        [
+          356,
+          936
+        ],
+        [
+          373,
+          937
+        ]
+      ],
+      "checked_in_1933": [
+        "sanborn_1933_century_progress",
+        "rand_mcnally_century_progress_road_map_1933",
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "east_30th_west_inset",
+      "name": "East 30th Street vicinity",
+      "district": "thirty_first",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          169,
+          902
+        ],
+        [
+          206,
+          902
+        ],
+        [
+          242,
+          901
+        ],
+        [
+          278,
+          900
+        ],
+        [
+          307,
+          892
+        ],
+        [
+          342,
+          882
+        ]
+      ],
+      "checked_in_1933": []
+    },
+    {
+      "id": "east_32nd_west_inset",
+      "name": "East 32nd Street vicinity",
+      "district": "thirty_first",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          170,
+          987
+        ],
+        [
+          207,
+          987
+        ],
+        [
+          245,
+          986
+        ],
+        [
+          289,
+          986
+        ],
+        [
+          320,
+          982
+        ]
+      ],
+      "checked_in_1933": []
+    },
+    {
+      "id": "cottage_grove_31st",
+      "name": "South Cottage Grove Avenue",
+      "district": "thirty_first",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          278,
+          884
+        ],
+        [
+          285,
+          905
+        ],
+        [
+          296,
+          937
+        ],
+        [
+          309,
+          976
+        ],
+        [
+          320,
+          1002
+        ]
+      ],
+      "checked_in_1933": [
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "oakwood_39th_grid",
+      "name": "Oakwood Boulevard (39th Street approach)",
+      "district": "oakwood",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          399,
+          1375
+        ],
+        [
+          424,
+          1367
+        ],
+        [
+          452,
+          1351
+        ],
+        [
+          487,
+          1338
+        ],
+        [
+          527,
+          1324
+        ]
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933",
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "oakwood_39th_cottage_grove",
+      "name": "South Cottage Grove Avenue",
+      "district": "oakwood",
+      "role": "street",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          417,
+          1275
+        ],
+        [
+          437,
+          1308
+        ],
+        [
+          459,
+          1349
+        ],
+        [
+          482,
+          1398
+        ],
+        [
+          500,
+          1437
+        ]
+      ],
+      "checked_in_1933": [
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "illinois_central_rail",
+      "name": "Illinois Central Railroad corridor",
+      "district": "rail",
+      "role": "rail_corridor",
+      "source": "usgs_jackson_park_quadrangle_1929",
+      "pixels": [
+        [
+          130,
+          75
+        ],
+        [
+          140,
+          124
+        ],
+        [
+          158,
+          177
+        ],
+        [
+          181,
+          239
+        ],
+        [
+          202,
+          305
+        ],
+        [
+          214,
+          343
+        ],
+        [
+          227,
+          396
+        ],
+        [
+          237,
+          461
+        ],
+        [
+          250,
+          523
+        ],
+        [
+          255,
+          564
+        ],
+        [
+          265,
+          617
+        ],
+        [
+          288,
+          690
+        ],
+        [
+          307,
+          751
+        ],
+        [
+          320,
+          813
+        ],
+        [
+          335,
+          863
+        ],
+        [
+          348,
+          912
+        ],
+        [
+          355,
+          938
+        ],
+        [
+          377,
+          990
+        ],
+        [
+          396,
+          1044
+        ],
+        [
+          421,
+          1101
+        ],
+        [
+          449,
+          1152
+        ],
+        [
+          479,
+          1198
+        ],
+        [
+          503,
+          1249
+        ],
+        [
+          533,
+          1294
+        ],
+        [
+          558,
+          1338
+        ],
+        [
+          582,
+          1386
+        ],
+        [
+          617,
+          1442
+        ]
+      ],
+      "checked_in_1933": [
+        "sanborn_1933_century_progress",
+        "rand_mcnally_century_progress_road_map_1933",
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "century_progress_visitor_guide_june_1933"
+      ]
+    },
+    {
+      "id": "leif_eriksen_north",
+      "name": "Leif Eriksen Drive",
+      "district": "fairgrounds",
+      "role": "fair_drive",
+      "source": "sanborn_1933_century_progress",
+      "image": 1,
+      "pixels": [
+        [
+          3350,
+          4540
+        ],
+        [
+          3750,
+          4636
+        ],
+        [
+          4200,
+          4748
+        ],
+        [
+          4650,
+          4857
+        ],
+        [
+          5200,
+          4980
+        ],
+        [
+          5750,
+          5120
+        ],
+        [
+          6000,
+          5173
+        ],
+        [
+          6060,
+          5210
+        ]
+      ],
+      "checked_in_1933": []
+    },
+    {
+      "id": "leif_eriksen_exhibits",
+      "name": "Leif Eriksen Drive",
+      "district": "fairgrounds",
+      "role": "fair_drive",
+      "source": "sanborn_1933_century_progress",
+      "image": 2,
+      "pixels": [
+        [
+          2040,
+          5682
+        ],
+        [
+          2300,
+          5782
+        ],
+        [
+          2700,
+          5874
+        ],
+        [
+          3200,
+          6015
+        ],
+        [
+          3700,
+          6132
+        ],
+        [
+          4200,
+          6200
+        ],
+        [
+          4450,
+          6230
+        ],
+        [
+          4650,
+          6232
+        ],
+        [
+          5100,
+          6116
+        ],
+        [
+          5540,
+          5964
+        ],
+        [
+          5900,
+          5796
+        ],
+        [
+          6341,
+          5724
+        ]
+      ],
+      "checked_in_1933": []
+    },
+    {
+      "id": "leif_eriksen_midway_west",
+      "name": "Leif Eriksen Drive",
+      "district": "fairgrounds",
+      "role": "fair_drive",
+      "source": "sanborn_1933_century_progress",
+      "image": 3,
+      "pixels": [
+        [
+          0,
+          5724
+        ],
+        [
+          480,
+          5936
+        ],
+        [
+          860,
+          6144
+        ],
+        [
+          1140,
+          6328
+        ],
+        [
+          1430,
+          6432
+        ],
+        [
+          1830,
+          6536
+        ],
+        [
+          2150,
+          6524
+        ],
+        [
+          2580,
+          6452
+        ],
+        [
+          3080,
+          6380
+        ],
+        [
+          3240,
+          6336
+        ]
+      ],
+      "checked_in_1933": []
+    },
+    {
+      "id": "leif_eriksen_midway_east",
+      "name": "Leif Eriksen Drive",
+      "district": "fairgrounds",
+      "role": "fair_drive",
+      "source": "sanborn_1933_century_progress",
+      "image": 3,
+      "pixels": [
+        [
+          4140,
+          6272
+        ],
+        [
+          4240,
+          6256
+        ],
+        [
+          4890,
+          6172
+        ],
+        [
+          5450,
+          6116
+        ],
+        [
+          6050,
+          6088
+        ],
+        [
+          6341,
+          6076
+        ]
+      ],
+      "checked_in_1933": []
+    },
+    {
+      "id": "leif_eriksen_south",
+      "name": "Leif Eriksen Drive",
+      "district": "fairgrounds",
+      "role": "fair_drive",
+      "source": "sanborn_1933_century_progress",
+      "image": 4,
+      "pixels": [
+        [
+          0,
+          6080
+        ],
+        [
+          600,
+          6095
+        ],
+        [
+          1200,
+          6108
+        ],
+        [
+          1800,
+          6120
+        ],
+        [
+          2350,
+          6126
+        ],
+        [
+          2700,
+          6110
+        ],
+        [
+          3000,
+          6100
+        ],
+        [
+          3350,
+          6100
+        ],
+        [
+          3650,
+          6094
+        ],
+        [
+          3990,
+          6080
+        ],
+        [
+          4500,
+          6065
+        ],
+        [
+          4800,
+          6048
+        ],
+        [
+          5300,
+          6022
+        ],
+        [
+          5700,
+          5988
+        ],
+        [
+          6341,
+          5942
+        ]
+      ],
+      "checked_in_1933": []
+    },
+    {
+      "id": "leif_eriksen_entrance",
+      "name": "Leif Eriksen Drive",
+      "district": "fairgrounds",
+      "role": "fair_drive",
+      "source": "sanborn_1933_century_progress",
+      "image": 5,
+      "pixels": [
+        [
+          0,
+          5938
+        ],
+        [
+          925,
+          5854
+        ],
+        [
+          1300,
+          5827
+        ],
+        [
+          1750,
+          5755
+        ],
+        [
+          2260,
+          5680
+        ],
+        [
+          2740,
+          5588
+        ],
+        [
+          3230,
+          5495
+        ],
+        [
+          3730,
+          5408
+        ],
+        [
+          4140,
+          5330
+        ],
+        [
+          4550,
+          5244
+        ],
+        [
+          4900,
+          5167
+        ],
+        [
+          5000,
+          5133
+        ]
+      ],
+      "checked_in_1933": []
+    }
+  ],
+  "spot_heights": [
+    {
+      "id": "field_museum_west_survey",
+      "name": "Field Museum west grounds",
+      "pixel": [
+        209,
+        195
+      ],
+      "elevation_ft": 612
+    },
+    {
+      "id": "field_museum_east_survey",
+      "name": "Field Museum east grounds",
+      "pixel": [
+        289,
+        194
+      ],
+      "elevation_ft": 611
+    },
+    {
+      "id": "soldier_field_south_survey",
+      "name": "Soldier Field south",
+      "pixel": [
+        292,
+        326
+      ],
+      "elevation_ft": 591
+    },
+    {
+      "id": "northerly_island_hill_survey",
+      "name": "Northerly Island mound",
+      "pixel": [
+        406,
+        294
+      ],
+      "elevation_ft": 601
+    },
+    {
+      "id": "31st_park_contour_reading",
+      "name": "31st Street park contour",
+      "pixel": [
+        421,
+        933
+      ],
+      "elevation_ft": 590
+    }
+  ]
+}

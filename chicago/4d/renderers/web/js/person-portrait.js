@@ -49,7 +49,9 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
   const camera = new THREE.PerspectiveCamera(22, 2 / 3, 0.1, 50);
   const turnGroup = new THREE.Group(); stage.add(turnGroup);
   let held = null;   // { year, lod, actor }
-  const level = lod;
+  // The level drawn: a number, or a function of nothing read at each build (main.js: the near
+  // level, but the lighter one on the Light tier), so a change of tier builds the figure anew.
+  const levelOf = typeof lod === 'function' ? lod : () => lod;
   const detail = () => humans()?.tier ?? 'balanced';
   let retirement = Promise.resolve(), painting = null;
   const targets = new Map();   // `${W}x${H}` -> WebGLRenderTarget, made once
@@ -58,9 +60,18 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
 
   async function build(who, year, { id, personId }) {
     if (closed) return null;
+    const level = levelOf();
     const t0 = performance.now();
     const actor = await visitorActor(humans(), who, year, { id, state: 'standing', lod: level, personId });
     if (!actor) return null;
+    // A stage of its own, one person, with no crowd to share a hair budget with (Kevin,
+    // 2026-12-07: "i have mustache selected ... and i dont see a mustache in preview"). Made by
+    // the people layer, the figure was entered in the town's hair budget, which grows its strand
+    // cards (the cut's strands, whiskers, moustache, beard) switched off until the town's own
+    // frame admits them, and never admits a figure that is not in the town. Taken out of it
+    // before its body is built, its hair is grown switched on, as every standalone figure's is.
+    actor.hairBudget?.unregister(actor);
+    actor.hairBudget = null;
     let kept = false;
     try {
       if (closed) return null;
@@ -82,12 +93,12 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
   async function figure(year) {
     for (;;) {
       if (closed) return null;
-      if (held?.year === year && held.lod === level && held.tier === detail() && held.actor.body) return held.actor;
+      if (held?.year === year && held.lod === levelOf() && held.tier === detail() && held.actor.body) return held.actor;
       await forget();
-      const g = gen, tier = detail();
+      const g = gen, tier = detail(), level = levelOf();
       const actor = await build(person, year, { id: `visitor:portrait:${year}`, personId: VISITOR_PERSON_ID });
       if (!actor) return null;
-      if (g !== gen || held || closed || tier !== detail()) { await retire(actor); if (closed) return null; continue; }
+      if (g !== gen || held || closed || tier !== detail() || level !== levelOf()) { await retire(actor); if (closed) return null; continue; }
       turnGroup.add(actor.root);
       held = { year, lod: level, tier, actor };
       return actor;
@@ -133,8 +144,25 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
     camera.updateMatrixWorld();
   }
 
+  /**
+   * The hat off (`bare`, the creator's Hair: a cut is not seen under a cap) or worn again; the
+   * strand hair's cut under a hat's band (human-hair.js) is looked for again at the next frame.
+   */
+  function bareHead(actor, bare) {
+    bare = !!bare;
+    if (!!actor.root.userData.chiBareHead === bare) return;
+    actor.root.userData.chiBareHead = bare;
+    actor.root.traverse((o) => {
+      if (!o.isMesh || !/^headwear/.test(o.material?.name ?? '')) return;
+      if (bare && o.visible) { o.visible = false; o.userData.chiBareHidden = true; }
+      else if (!bare && o.userData.chiBareHidden) { o.visible = true; delete o.userData.chiBareHidden; }
+    });
+    actor.hair?.rehat?.();
+  }
+
   /** Draw the person in `year`, turned `turn` degrees, onto `canvas`: whole, or (`frame: 'face'`)
-   * the face up close. False with no people layer. Calls run one after another. */
+   * the face up close; with the hat off where `bare`. False with no people layer. Calls run one
+   * after another. */
   function draw(canvas, opts = {}) {
     if (closed) return Promise.resolve(false);
     const run = chain.then(() => drawNow(canvas, opts));
@@ -142,7 +170,7 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
     return run;
   }
 
-  async function drawNow(canvas, { year, turn = 0, frame = 'whole' } = {}) {
+  async function drawNow(canvas, { year, turn = 0, frame = 'whole', bare = false } = {}) {
     if (!humans()?.createActor) return false;
     const actor = await figure(String(year));
     if (!actor) return false;
@@ -150,6 +178,7 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
     await ready();
     const current = () => !closed && gen === g && held?.actor === actor;
     if (!current()) return false;
+    bareHead(actor, bare);
     aim(actor, { turn, frame, aspect: canvas.width / canvas.height });
     return paintReady(canvas, current);
   }
@@ -175,6 +204,7 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
         await ready();
         const current = () => !closed && g === gen && (opts.isCurrent?.() ?? true);
         if (!current()) return false;
+        bareHead(actor, opts.bare);
         aim(actor, { turn: opts.turn ?? 0, frame: opts.frame ?? 'whole', aspect: canvas.width / canvas.height });
         return await paintReady(canvas, current);
       } finally {
@@ -272,7 +302,7 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
     return closing;
   }
 
-  return { draw, turnTo, preview, forget, dispose, stats: () => ({ builds: { ...builds }, renders: { ...renders }, lod: level }) };
+  return { draw, turnTo, preview, forget, dispose, stats: () => ({ builds: { ...builds }, renders: { ...renders }, lod: levelOf() }) };
 }
 
 /**

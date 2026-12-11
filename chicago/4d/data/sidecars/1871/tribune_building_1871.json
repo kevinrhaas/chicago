@@ -540,5 +540,8 @@
   ],
   "research_note": "THE TRIBUNE BUILDING, built by T-3688 for the 1871 scene: the Tribune Company's own building on the south-east corner of Madison and Dearborn Streets, of Joliet marble, four storeys high, at a cost of $225,000 (Andreas vol. 2, p. 492), with iron front frames, roof and shutters, 'considered absolutely fireproof' (p. 563). Built to Andreas's engraving of it. It was the only newspaper property untouched at four in the morning, and burned after daylight on 9 October 1871.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/tribune_building_1871__office_1869_1871.light.glb"
+  }
 }

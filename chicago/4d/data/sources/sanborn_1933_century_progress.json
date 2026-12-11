@@ -1,0 +1,26 @@
+{
+  "id": "sanborn_1933_century_progress",
+  "type": "map",
+  "citation": "Sanborn Map Company. A Century of Progress International Exposition, Burnham Park, Chicago, Ill. New York and Chicago, April 1933. Library of Congress, sanborn01790_190.",
+  "author": "Sanborn Map Company",
+  "date": "April 1933",
+  "describes_date": "1933-04",
+  "repository": "Library of Congress, Geography and Map Division, Sanborn Maps Collection",
+  "url": "https://www.loc.gov/item/sanborn01790_190/",
+  "archived_url": "https://www.loc.gov/resource/g4104cm.g017901933/",
+  "locator": "One 63 × 272 cm sheet, images 1–5. View 3 gives the title, APR 27 1933 stamp, MAY 22 1933 LOC receipt, and approximate scale of 150 ft/in.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "The Library of Congress states that its online Sanborn Maps Collection is public domain and free to reuse. Credit Library of Congress, Geography and Map Division, Sanborn Maps Collection. https://www.loc.gov/collections/sanborn-maps/about-this-collection/rights-and-access/",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Opened all five 6,342 × 7,605 px official JPEG 2000 scans. URLs, SHA-256 hashes and full-image positions are in data/traces/century_progress_1933/sanborn_inputs.json.",
+  "what_it_supplies": [
+    "Period plan of Burnham Park and Northerly Island, the mainland and island bank lines, and the fair's three lagoon crossing groups.",
+    "Island fill and lagoon shape through the area labelled South Entrance, plus alignable original Field Museum and Adler Planetarium outlines."
+  ],
+  "what_it_does_not_supply": [
+    "A verified heightfield or vertical datum. The generic key has a ground elevation symbol; nearby unlabeled circles and building heights cannot serve as elevation controls.",
+    "The railway land and city blocks beyond the mapped park margin, exact 39th Street crossing geometry, and final-season confirmation of exhibits marked proposed or from plans."
+  ]
+}

@@ -670,9 +670,12 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     setProfile(next) { Object.assign(profile, next); if (bound) bind(body); return api; },
     /**
      * One frame, after the mixer and before the life and arm layers. `moved` is the ground
-     * distance (world metres) the figure's root covered since the last frame.
+     * distance (world metres) the figure's root covered since the last frame. `carried` (a
+     * Matrix4, or null) is how the ground it stands on moved since the last apply, world to world:
+     * a hull's deck under way (fleet-helm.js). What the gait keeps in the world (the planted feet,
+     * where the body was) goes with that ground, so being carried is neither a push nor a walk.
      */
-    apply(dt, { state = 'standing', moved = 0, turned = 0 } = {}) {
+    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null } = {}) {
       if (!bound) return;
       const dtRaw = Number.isFinite(dt) && dt > 0 ? dt : 0;
       dt = Math.min(dtRaw, 0.1);
@@ -682,6 +685,20 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       sceneInv.copy(sceneM).invert();
       body.getWorldQuaternion(sceneQ);
       sceneQInv.copy(sceneQ).invert();
+      // Kevin, 2026-12-09, aboard a schooner under way: "these guys all still jump up and down
+      // when the boat is moving". Her hands stood on her deck, but the gait read the deck's way
+      // (5 cm a frame at 3 m/s) as a shove: it planted their feet on the river behind them and
+      // stepped after the body without end, the hips pulled down to reach. The deck's motion is
+      // the frame they stand in, so the feet and the last stand ride it.
+      if (carried?.isMatrix4 && hasLast) {
+        lastAt.applyMatrix4(carried);
+        for (const s of SIDES) {
+          const f = feet[s];
+          f.plant.applyMatrix4(carried);
+          f.facing.transformDirection(carried).setY(0);
+          if (f.facing.lengthSq() > 1e-12) f.facing.normalize();
+        }
+      }
       // T-3520: a nudge carries the planted feet with it. A foot left where it was planted
       // while the root is pushed aside pulled the hips down to reach it: a toddler shoved
       // 0.6 m in a step folded to its knees (a grown leg only bent).

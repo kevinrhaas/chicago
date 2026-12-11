@@ -17,6 +17,31 @@
   "max_chars_per_run": 250000,
   "concurrency": 4,
   "quota_reserve": 2000,
+  "respeak_numbers": {
+    "$comment": "T-4050, the owner 2026-12-07 chose re-voicing the clips where a house number or a day-first date was misread (898 clips, ~592k characters), as credits allow. With 28,843 credits: Charles's new lines and the Ouilmette respelling (always re-voiced) and the two Glessner jaunts' misread clips first (~57k characters). Next batches by adding jaunt ids here: prairie-built-so-far, battle-of-fort-dearborn (all tellings), killing-of-jean-lalime, prairie-ghosts-at-night, prairie-architects ... (docs/AUDIO.md). 2026-12-07 evening, 27,577 credits: the Adult telling (the default) next, largest first, nine jaunts (~41k characters, with the ~14k queued retellings ~24.4k credits, ~3k kept). Then the remaining -adults ids (~49k characters), then the base 6-8 telling. Drop `jaunts` to re-voice every misread clip.",
+    "misread": true,
+    "jaunts": [
+      "glessner-household-tour",
+      "glessner-household-tour-grades-3-5",
+      "glessner-household-tour-grades-9-10",
+      "glessner-household-tour-grades-11-12",
+      "glessner-household-tour-adults",
+      "frances-glessner-lee",
+      "frances-glessner-lee-grades-3-5",
+      "frances-glessner-lee-grades-9-10",
+      "frances-glessner-lee-grades-11-12",
+      "frances-glessner-lee-adults",
+      "prairie-ghosts-at-night-adults",
+      "prairie-famous-names-adults",
+      "prairie-style-second-empire-adults",
+      "prairie-style-italianate-adults",
+      "scandal-at-1612-adults",
+      "first-fort-dearborn-tour-adults",
+      "errands-before-the-march-adults",
+      "one-year-and-a-day-adults",
+      "flowers-for-prairie-avenue-adults"
+    ]
+  },
   "jaunts": [
     "glessner-household-tour-grades-3-5",
     { "id": "battle-of-fort-dearborn", "narrators": ["essayist"] },
@@ -320,6 +345,7 @@
   "street": ["1904", "1871"],
   "street_variants": ["1904"],
   "tales": ["1904", "1812", "1871", "1835"],
+  "life": { "1871": ["street:gent"] },
   "narrators": {
     "essayist": {
       "voice": "Narrator, Cultivated Essayist",

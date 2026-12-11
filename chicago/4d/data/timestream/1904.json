@@ -124,5 +124,1925 @@
   },
   "log_note": "The arrival log's lines (T-2612, design doc section 05 'Telemetry: semi-real, on purpose'): one per boot phase, shown in mono caps while the phase runs and marked OK when it ends. They are machine lore in the Navigator's voice, not findings, and claim nothing a source has to carry; where a line names the place (the 1904 elms, the Sauganash Hotel, the fort's pickets) it names what the scene itself draws.",
   "held_back": [],
-  "held_back_note": "The ticker on the way to 1904 passes no year of the 1833 treaty or the 1835 removal. No caption in any deck speaks of Native people, the 1833 Treaty of Chicago or the removal of the Potawatomi. Under the standing constraint in AGENTS.md (1835 and Indigenous history), a line about the removal would need the review_required and touches_removal flags and the review by Native scholars or community organisations, and a two-second caption in transit is not where that history should first be told. So the years whose landmark is the treaty or the removal are held back from the deck rather than captioned with something smaller, which would pass over them in silence."
+  "held_back_note": "The ticker on the way to 1904 passes no year of the 1833 treaty or the 1835 removal. No caption in any deck speaks of Native people, the 1833 Treaty of Chicago or the removal of the Potawatomi. Under the standing constraint in AGENTS.md (1835 and Indigenous history), a line about the removal would need the review_required and touches_removal flags and the review by Native scholars or community organisations, and a two-second caption in transit is not where that history should first be told. So the years whose landmark is the treaty or the removal are held back from the deck rather than captioned with something smaller, which would pass over them in silence.",
+  "pool": [
+    {
+      "year": 2026,
+      "text": "The Obama Presidential Center opens on Juneteenth.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Obama Presidential Center opened on Juneteenth\"."
+    },
+    {
+      "year": 2026,
+      "text": "Three eaglets hatch in Chicago, a first in over 100 years.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Three eaglets were born in Chicago\"."
+    },
+    {
+      "year": 2025,
+      "text": "A Chicago-born priest is elected Pope Leo XIV.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"born in Chicago, is elected Pope as Leo XIV\"."
+    },
+    {
+      "year": 2025,
+      "text": "Over 300 people swim in the Chicago River, the first time since 1926.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first Chicago River Swim since 1926\"."
+    },
+    {
+      "year": 2024,
+      "text": "Six weak tornadoes touch down inside the city limits.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"6 weak tornadoes in the city limits\"."
+    },
+    {
+      "year": 2024,
+      "text": "The Democratic convention comes to the United Center.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"2024 Democratic National Convention is held at the United Center\"."
+    },
+    {
+      "year": 2023,
+      "text": "Brandon Johnson becomes mayor.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Brandon Johnson becomes mayor\"."
+    },
+    {
+      "year": 2021,
+      "text": "The Chicago Sky win their first WNBA title.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chicago Sky won their first WNBA championship\"."
+    },
+    {
+      "year": 2020,
+      "text": "A derecho windstorm tears across the city.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"2020 Midwest derecho\"."
+    },
+    {
+      "year": 2020,
+      "text": "COVID-19 closes the city. A stay-at-home order begins.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"issue a stay at home order\"."
+    },
+    {
+      "year": 2020,
+      "text": "St. Regis Chicago is done, the tallest tower by a woman architect.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"The building was completed in 2020\"."
+    },
+    {
+      "year": 2019,
+      "text": "An alligator named Chance turns up in a Humboldt Park lagoon.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chance the Snapper\"."
+    },
+    {
+      "year": 2019,
+      "text": "Lori Lightfoot becomes mayor, the first Black woman in the job.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Lori Lightfoot became the first female African-American\"."
+    },
+    {
+      "year": 2019,
+      "text": "Piping plovers Monty and Rose nest here, the first since 1955.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first pair of piping plovers to successfully nest and breed in Chicago since 1955\"."
+    },
+    {
+      "year": 2018,
+      "text": "The TV series The Chi premieres.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chi (TV Series) premieres\"."
+    },
+    {
+      "year": 2018,
+      "text": "Walgreens plans a move into the old Main Post Office.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Old Chicago Main Post Office\"."
+    },
+    {
+      "year": 2017,
+      "text": "A women's march protests the new president downtown.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Women's protest against U.S. president Trump\"."
+    },
+    {
+      "year": 2016,
+      "text": "The Cubs win the World Series, their first in 108 years.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"November 2: Chicago Cubs win the world series\"."
+    },
+    {
+      "year": 2016,
+      "text": "The Riverwalk's last blocks open along the main branch.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_riverwalk"
+      ],
+      "note": "Wikipedia, 'Chicago Riverwalk' (read 2026-12-07): \"In October 2016, The Water Plaza, The Jetty, and The Boardwalk sections\"."
+    },
+    {
+      "year": 2016,
+      "text": "The city's first Hindu temple opens.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"the first Hindu temple in the city of Chicago\"."
+    },
+    {
+      "year": 2015,
+      "text": "The 606 opens on an old elevated rail line.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_bloomingdale_trail"
+      ],
+      "note": "Wikipedia, 'Bloomingdale Trail' (read 2026-12-07): \"In 2015, the City of Chicago converted the former Bloomingdale railway line to an elevated greenway\"."
+    },
+    {
+      "year": 2015,
+      "text": "The Blackhawks win their third Cup in six years.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"third time in six years\"."
+    },
+    {
+      "year": 2014,
+      "text": "Bitter cold gets a nickname: Chiberia.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chiberia\"."
+    },
+    {
+      "year": 2014,
+      "text": "Maggie Daley Park opens beside Millennium Park.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_maggie_daley_park"
+      ],
+      "note": "Wikipedia, 'Maggie Daley Park' (read 2026-12-07): \"ceremonial ribbon cutting on December 13, 2014\"."
+    },
+    {
+      "year": 2014,
+      "text": "Nik Wallenda walks a high wire above the city.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Wallenda performs high-wire stunt\"."
+    },
+    {
+      "year": 2013,
+      "text": "The Blackhawks score twice in 17 seconds to win the Cup.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"2 goals in 17 seconds\"."
+    },
+    {
+      "year": 2012,
+      "text": "The TV drama Chicago Fire goes on the air.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Fire, makes its world premiere\"."
+    },
+    {
+      "year": 2012,
+      "text": "World leaders gather for the 2012 Chicago Summit.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"2012 Chicago Summit\"."
+    },
+    {
+      "year": 2011,
+      "text": "A blizzard strands 900 cars on Lake Shore Drive.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"900 cars abandoned on Lake Shore Drive\"."
+    },
+    {
+      "year": 2011,
+      "text": "Rahm Emanuel becomes Chicago's first Jewish mayor.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first Jewish mayor of Chicago\"."
+    },
+    {
+      "year": 2011,
+      "text": "The last Cabrini-Green tower is torn down.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Last of Cabrini Green towers torn down\"."
+    },
+    {
+      "year": 2010,
+      "text": "The Blackhawks win their first Stanley Cup in 49 years.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Blackhawks win the Stanley Cup\"."
+    },
+    {
+      "year": 2010,
+      "text": "The Supreme Court strikes down the city's handgun ban.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"McDonald v. City of Chicago\"."
+    },
+    {
+      "year": 2009,
+      "text": "Aqua opens, the tallest tower yet designed by a woman.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Aqua was the world's tallest building designed by a woman\"."
+    },
+    {
+      "year": 2009,
+      "text": "Sears Tower is renamed Willis Tower. Many people refuse.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"the building was renamed the Willis Tower\"."
+    },
+    {
+      "year": 2009,
+      "text": "Trump Tower opens, the city's second tallest building.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"becoming the second-tallest building in Chicago\"."
+    },
+    {
+      "year": 2008,
+      "text": "Barack Obama gives his victory speech in Grant Park.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"victory speech in Grant Park\"."
+    },
+    {
+      "year": 2006,
+      "text": "Cloud Gate is finished. Chicagoans call it the Bean.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_millennium_park"
+      ],
+      "note": "Wikipedia, 'Millennium Park' (read 2026-12-07): \"dubbed \"The Bean\" by Chicagoans\"."
+    },
+    {
+      "year": 2006,
+      "text": "Over 400,000 march for immigrant rights.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"draw over 400,000\"."
+    },
+    {
+      "year": 2006,
+      "text": "The Pink Line opens.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Pink Line (CTA) opened\"."
+    },
+    {
+      "year": 2005,
+      "text": "Lollapalooza settles into Grant Park every summer.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Lollapalooza became a permanent annual summer event in Grant Park\"."
+    },
+    {
+      "year": 2005,
+      "text": "The White Sox win their first World Series in 88 years.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first World Series in 88 years\"."
+    },
+    {
+      "year": 2004,
+      "text": "Crown Fountain opens: two glass towers with faces that spit water.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_crown_fountain"
+      ],
+      "note": "Wikipedia, 'Crown Fountain' (read 2026-12-07): \"it opened in July 2004\"."
+    },
+    {
+      "year": 2004,
+      "text": "Millennium Park opens downtown.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Millennium Park opened\"."
+    },
+    {
+      "year": 2003,
+      "text": "A stampede at the E2 nightclub kills 21 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_e2_nightclub_stampede"
+      ],
+      "note": "Wikipedia, 'E2 nightclub stampede' (read 2026-12-07): \"deaths = 21\"."
+    },
+    {
+      "year": 2003,
+      "text": "Bulldozers carve X's into Meigs Field's runway at night.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Meigs Field closed\"."
+    },
+    {
+      "year": 2003,
+      "text": "Soldier Field is rebuilt inside its old columns.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_soldier_field"
+      ],
+      "note": "Wikipedia, 'Soldier Field' (read 2026-12-07): \"rebuilt as part of a major renovation project in 2002 and 2003\"."
+    },
+    {
+      "year": 2001,
+      "text": "Boeing moves its headquarters from Seattle to Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Boeing moves its headquarters from Seattle to Chicago\"."
+    },
+    {
+      "year": 2000,
+      "text": "Chicago counts 2,895,671 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"2,895,671\"."
+    },
+    {
+      "year": 1998,
+      "text": "Sears Tower loses its world's-tallest title to towers in Malaysia.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Petronas Towers in Kuala Lumpur\"."
+    },
+    {
+      "year": 1998,
+      "text": "The Bulls win a sixth title and a second three-peat.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"second three-peat in eight years\"."
+    },
+    {
+      "year": 1998,
+      "text": "The Chicago Fire soccer club wins the MLS Cup.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chicago Fire won their first MLS cup\"."
+    },
+    {
+      "year": 1997,
+      "text": "The Bulls win their fifth title.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chicago Bulls won their fifth\"."
+    },
+    {
+      "year": 1996,
+      "text": "Democrats hold their convention in Chicago again.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago hosts the 1996 Democratic National Convention\"."
+    },
+    {
+      "year": 1996,
+      "text": "The Bulls go 72 and 10 and win their fourth title.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"72-10 record\"."
+    },
+    {
+      "year": 1995,
+      "text": "A heat wave kills 739 people in five days.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_1995_chicago_heat_wave"
+      ],
+      "note": "Wikipedia, '1995 Chicago heat wave' (read 2026-12-07): \"led to 739 heat-related deaths in Chicago over a period of five days\"."
+    },
+    {
+      "year": 1994,
+      "text": "Every L line gets a color name: Red, Blue, Green and more.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"All CTA train lines were re-named to color designations\"."
+    },
+    {
+      "year": 1994,
+      "text": "The United Center opens for the Bulls and Blackhawks.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"United Center opened\"."
+    },
+    {
+      "year": 1993,
+      "text": "The Bulls win a third title in a row: a three-peat.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"three-peat\"."
+    },
+    {
+      "year": 1993,
+      "text": "The Orange Line opens to Midway Airport.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Orange Line (CTA) opened\"."
+    },
+    {
+      "year": 1992,
+      "text": "The Bulls win their second title in a row.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"second and back-to-back NBA championship\"."
+    },
+    {
+      "year": 1992,
+      "text": "The river leaks into old freight tunnels and floods the Loop.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_flood"
+      ],
+      "note": "Wikipedia, 'Chicago flood' (read 2026-12-07): \"The Chicago flood occurred on April 13, 1992\"."
+    },
+    {
+      "year": 1991,
+      "text": "Harold Washington Library opens, the biggest public library building.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"largest public library building in the world\"."
+    },
+    {
+      "year": 1991,
+      "text": "The Bulls win their first NBA championship.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chicago Bulls won their first NBA championship\"."
+    },
+    {
+      "year": 1990,
+      "text": "Two Prudential Plaza opens, the tallest concrete tower in the world.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"world's tallest reinforced concrete building\"."
+    },
+    {
+      "year": 1989,
+      "text": "Richard M. Daley becomes mayor.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Richard M. Daley inaugurated as mayor\"."
+    },
+    {
+      "year": 1988,
+      "text": "Lights go up at Wrigley Field. Night baseball arrives at last.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Lights are installed in Wrigley Field\"."
+    },
+    {
+      "year": 1987,
+      "text": "A hacker in a Max Headroom mask hijacks TV signals.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Max Headroom signal hijacking\"."
+    },
+    {
+      "year": 1987,
+      "text": "Mayor Harold Washington dies suddenly in office.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"sudden death of Mayor Harold Washington\"."
+    },
+    {
+      "year": 1986,
+      "text": "Oprah Winfrey starts Harpo Productions in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Harpo Productions\"."
+    },
+    {
+      "year": 1986,
+      "text": "The Bears win Super Bowl XX.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chicago Bears win Super Bowl XX\"."
+    },
+    {
+      "year": 1984,
+      "text": "The Bulls draft Michael Jordan third overall.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_michael_jordan"
+      ],
+      "note": "Wikipedia, 'Michael Jordan' (read 2026-12-07): \"draft_year = 1984 | draft_round = 1 | draft_pick = 3 | draft_team = Chicago Bulls\"."
+    },
+    {
+      "year": 1984,
+      "text": "The Cubs reach the playoffs for the first time since 1945.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"reach the postseason for the first time since 1945\"."
+    },
+    {
+      "year": 1984,
+      "text": "The first Chicago Blues Festival plays in Grant Park.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"First Chicago Blues Festival held in Grant Park\"."
+    },
+    {
+      "year": 1983,
+      "text": "Harold Washington becomes Chicago's first Black mayor.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Harold Washington becomes the first African American mayor\"."
+    },
+    {
+      "year": 1982,
+      "text": "Poisoned Tylenol capsules kill at least seven people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_tylenol_murders"
+      ],
+      "note": "Wikipedia, 'Chicago Tylenol murders' (read 2026-12-07): \"At least seven people died in the original poisonings\"."
+    },
+    {
+      "year": 1980,
+      "text": "The first Taste of Chicago opens on Michigan Avenue.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first Taste of Chicago\"."
+    },
+    {
+      "year": 1979,
+      "text": "Deep snow and slow plows cost the mayor his job.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Heavy snowstorm and city's slow response\"."
+    },
+    {
+      "year": 1979,
+      "text": "Flight 191 crashes after leaving O'Hare. 273 people die.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_american_airlines_flight_191"
+      ],
+      "note": "Wikipedia, 'American Airlines Flight 191' (read 2026-12-07): \"total_fatalities = 273\"."
+    },
+    {
+      "year": 1979,
+      "text": "Jane Byrne becomes Chicago's first woman mayor.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago's first female mayor\"."
+    },
+    {
+      "year": 1979,
+      "text": "The first Chicago Jazz Festival plays in Grant Park.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"First Chicago Jazz Festival held in Grant Park\"."
+    },
+    {
+      "year": 1978,
+      "text": "The first computer bulletin board goes online in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"First BBS goes online on February 16\"."
+    },
+    {
+      "year": 1977,
+      "text": "The first Chicago Marathon is run.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Marathon begins\"."
+    },
+    {
+      "year": 1974,
+      "text": "Calder's red Flamingo lands in Federal Plaza.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_flamingo_sculpture"
+      ],
+      "note": "Wikipedia, 'Flamingo (sculpture)' (read 2026-12-07): \"year = October 25, 1974\"."
+    },
+    {
+      "year": 1974,
+      "text": "Steppenwolf Theatre Company is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Steppenwolf Theatre Company founded\"."
+    },
+    {
+      "year": 1973,
+      "text": "Sears Tower is finished, the tallest building in the world.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Sears Tower, the tallest building in the world\"."
+    },
+    {
+      "year": 1973,
+      "text": "The Standard Oil Building opens, clad in white marble.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"white marble-clad\"."
+    },
+    {
+      "year": 1970,
+      "text": "Soul Train goes on the air from Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Soul Train television program begins broadcasting\"."
+    },
+    {
+      "year": 1969,
+      "text": "Black Panther leader Fred Hampton is assassinated.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Black Panther Fred Hampton assassinated\"."
+    },
+    {
+      "year": 1969,
+      "text": "One First National Plaza opens with a Chagall mosaic outside.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Marc Chagall\"."
+    },
+    {
+      "year": 1969,
+      "text": "The Chicago 8 trial opens in federal court.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chicago 8 trial opens\"."
+    },
+    {
+      "year": 1969,
+      "text": "The John Hancock Center rises, 100 floors with X-braces outside.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"distinctive X-braced exterior\"."
+    },
+    {
+      "year": 1968,
+      "text": "Lake Point Tower opens, the tallest apartment block in the world.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"tallest apartment building in the world at the time\"."
+    },
+    {
+      "year": 1968,
+      "text": "Police clash with protesters at the Democratic convention.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"1968 Democratic National Convention\"."
+    },
+    {
+      "year": 1968,
+      "text": "Riots break out after Dr. King is killed.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"1968 Chicago riots\"."
+    },
+    {
+      "year": 1967,
+      "text": "Picasso's giant steel sculpture is unveiled downtown.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_picasso"
+      ],
+      "note": "Wikipedia, 'Chicago Picasso' (read 2026-12-07): \"The 1967 installation of the Picasso\"."
+    },
+    {
+      "year": 1967,
+      "text": "Twenty-three inches of snow shut the city down for days.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Major snowstorm deposits 23 inches of snow\"."
+    },
+    {
+      "year": 1966,
+      "text": "Dr. King's Chicago Freedom Movement marches for open housing.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_freedom_movement"
+      ],
+      "note": "Wikipedia, 'Chicago Freedom Movement' (read 2026-12-07): \"In the early summer of 1966, it and Bevel focused their attention on housing discrimination\"."
+    },
+    {
+      "year": 1966,
+      "text": "The Bulls are founded and join the NBA.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_bulls"
+      ],
+      "note": "Wikipedia, 'Chicago Bulls' (read 2026-12-07): \"founded = 1966\"."
+    },
+    {
+      "year": 1965,
+      "text": "The Civic Center tops the old Board of Trade as tallest in town.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Chicago Civic Center in 1965\"."
+    },
+    {
+      "year": 1965,
+      "text": "The Morrison Hotel comes down, the tallest building ever razed.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"tallest building ever demolished at the time\"."
+    },
+    {
+      "year": 1964,
+      "text": "Marina City opens: twin towers that look like corncobs.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"resembles corncobs\"."
+    },
+    {
+      "year": 1964,
+      "text": "The Skokie Swift starts running. Today it is the Yellow Line.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Skokie Swift\"."
+    },
+    {
+      "year": 1964,
+      "text": "The Stevenson Expressway opens.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Stevenson Expressway opened\"."
+    },
+    {
+      "year": 1963,
+      "text": "The Bears win their eighth NFL championship.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Bears won their eighth NFL Championship\"."
+    },
+    {
+      "year": 1961,
+      "text": "Plumbers tracing leaks turn the river green. A tradition is born.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_river_dyeing"
+      ],
+      "note": "Wikipedia, 'Chicago River' (read 2026-12-07): \"dyeing the river green arose by accident in 1961 when plumbers were using fluorescein dye\"."
+    },
+    {
+      "year": 1961,
+      "text": "The Blackhawks win their third Stanley Cup.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Dan Ryan Expressway opened. ** Chicago Blackhawks won the NHL Stanley Cup\"."
+    },
+    {
+      "year": 1961,
+      "text": "The Dan Ryan Expressway opens on the South Side.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Dan Ryan Expressway opened\"."
+    },
+    {
+      "year": 1960,
+      "text": "Kennedy and Nixon debate on TV from Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Nixon-Kennedy televised presidential debate held\"."
+    },
+    {
+      "year": 1960,
+      "text": "The Kennedy Expressway is finished.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Kennedy Expressway was completed\"."
+    },
+    {
+      "year": 1959,
+      "text": "The Second City comedy troupe gets its start.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Second City comedy troupe active\"."
+    },
+    {
+      "year": 1959,
+      "text": "The White Sox win their first pennant in 40 years.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_white_sox"
+      ],
+      "note": "Wikipedia, 'Chicago White Sox' (read 2026-12-07): \"won their first pennant since the ill-fated 1919 campaign\"."
+    },
+    {
+      "year": 1958,
+      "text": "A fire at Our Lady of the Angels school kills 92 pupils and 3 nuns.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_our_lady_of_the_angels_school_fire"
+      ],
+      "note": "Wikipedia, 'Our Lady of the Angels School fire' (read 2026-12-07): \"A total of 92 pupils and three nuns ultimately died\"."
+    },
+    {
+      "year": 1958,
+      "text": "The Inland Steel Building opens, a model for postwar towers.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Inland Steel Building in 1958\"."
+    },
+    {
+      "year": 1958,
+      "text": "The last streetcar runs. It was once the world's biggest system.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The last streetcar ran in the city\"."
+    },
+    {
+      "year": 1956,
+      "text": "Zenith's Space Command is the first practical wireless TV remote.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_zenith_electronics"
+      ],
+      "note": "Wikipedia, 'Zenith Electronics' (read 2026-12-07): \"first practical wireless television remote control, the Space Command, developed in 1956\"."
+    },
+    {
+      "year": 1955,
+      "text": "Passenger flights begin at O'Hare.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_ohare_international_airport"
+      ],
+      "note": "Wikipedia, 'O'Hare International Airport' (read 2026-12-07): \"Scheduled passenger service began in 1955\"."
+    },
+    {
+      "year": 1955,
+      "text": "Ray Kroc opens his first McDonald's in suburban Des Plaines.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first McDonald's franchise restaurant\"."
+    },
+    {
+      "year": 1955,
+      "text": "Richard J. Daley becomes mayor. He holds the job until 1976.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_history_of_chicago"
+      ],
+      "note": "Wikipedia, 'History of Chicago' (read 2026-12-07): \"Mayor Richard J. Daley served 1955-1976\"."
+    },
+    {
+      "year": 1955,
+      "text": "The Eisenhower Expressway opens to the west.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Eisenhower Expressway opened\"."
+    },
+    {
+      "year": 1955,
+      "text": "The Prudential Building ends a 20-year pause in skyscrapers.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"The lull in skyscraper development was broken by the Prudential Building in 1955\"."
+    },
+    {
+      "year": 1955,
+      "text": "Thousands file past Emmett Till's casket in Bronzeville.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"funeral of Emmett Till\"."
+    },
+    {
+      "year": 1952,
+      "text": "Both parties hold their conventions here, the first shown on TV.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first presidential conventions to be nationally televised\"."
+    },
+    {
+      "year": 1951,
+      "text": "The Edens, Chicago's first expressway, opens.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago's first expressway, opened\"."
+    },
+    {
+      "year": 1950,
+      "text": "Chess Records starts recording the blues in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chess_records"
+      ],
+      "note": "Wikipedia, 'Chess Records' (read 2026-12-07): \"Chess Records was an American record company established in 1950 in Chicago, specializing in blues\"."
+    },
+    {
+      "year": 1950,
+      "text": "Chicago peaks at 3,620,962 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"3,620,962\"."
+    },
+    {
+      "year": 1949,
+      "text": "The city airport is renamed Midway.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"It was renamed in 1949\"."
+    },
+    {
+      "year": 1948,
+      "text": "The Chicago Sun-Times begins publication.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Daily Sun and Times newspaper begins publication\"."
+    },
+    {
+      "year": 1947,
+      "text": "The Chicago Transit Authority takes over the L and the streetcars.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_transit_authority"
+      ],
+      "note": "Wikipedia, 'Chicago Transit Authority' (read 2026-12-07): \"It started operations on October 1, 1947\"."
+    },
+    {
+      "year": 1946,
+      "text": "The Bears win their seventh NFL championship.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Bears won their seventh NFL Championship\"."
+    },
+    {
+      "year": 1945,
+      "text": "Ebony magazine prints its first issue in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Ebony magazine begins publication\"."
+    },
+    {
+      "year": 1945,
+      "text": "The Curse of the Billy Goat falls on the Cubs. It lasts until 2016.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Curse of the Billy Goat on the Chicago Cubs, which lasted until 2016\"."
+    },
+    {
+      "year": 1944,
+      "text": "Tennessee Williams' The Glass Menagerie premieres in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Premiere of Williams' play The Glass Menagerie\"."
+    },
+    {
+      "year": 1944,
+      "text": "The city's first Buddhist temples are founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"the first Buddhist temples in Chicago\"."
+    },
+    {
+      "year": 1943,
+      "text": "Ike Sewell opens Pizzeria Uno. Deep-dish pizza is on the menu.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_uno_pizzeria_and_grill"
+      ],
+      "note": "Wikipedia, 'Uno Pizzeria & Grill' (read 2026-12-07): \"Ike Sewell opened the first Pizzeria Uno in 1943\"."
+    },
+    {
+      "year": 1943,
+      "text": "The Bears win their sixth NFL championship.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Bears won their sixth NFL Championship\"."
+    },
+    {
+      "year": 1942,
+      "text": "The first Cabrini homes open on the Near North Side.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"In 1942, work finished at Cabrini\"."
+    },
+    {
+      "year": 1942,
+      "text": "Under the stands of a ball field, Fermi starts the first reactor.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_pile_1"
+      ],
+      "note": "Wikipedia, 'Chicago Pile-1' (read 2026-12-07): \"CP-1 was built under the west viewing stands of the original Stagg Field\"."
+    },
+    {
+      "year": 1941,
+      "text": "The Bears win back-to-back NFL championships.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"fifth and back-to-back NFL Championship\"."
+    },
+    {
+      "year": 1940,
+      "text": "The Bears crush Washington 73 to 0 for the title.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_bears"
+      ],
+      "note": "Wikipedia, 'Chicago Bears' (read 2026-12-07): \"73-0 victory over the favored Washington Redskins\"."
+    },
+    {
+      "year": 1938,
+      "text": "The Blackhawks win the Stanley Cup again.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Community Factbook begins publication. ** Chicago Blackhawks won the NHL Stanley Cup\"."
+    },
+    {
+      "year": 1937,
+      "text": "Police fire on striking steelworkers on Memorial Day.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Labor strike of steelworkers\"."
+    },
+    {
+      "year": 1935,
+      "text": "Jay Berwanger of the University of Chicago wins the first Heisman.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"very first Heisman Trophy\"."
+    },
+    {
+      "year": 1934,
+      "text": "Brookfield Zoo opens its gates.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Brookfield Zoo opened\"."
+    },
+    {
+      "year": 1934,
+      "text": "Fire sweeps through the Union Stock Yards.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Union Stock Yards fire (1934)\"."
+    },
+    {
+      "year": 1934,
+      "text": "The Blackhawks win their first Stanley Cup.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Blackhawks won the NHL Stanley Cup\"."
+    },
+    {
+      "year": 1934,
+      "text": "The FBI shoots John Dillinger beside the Biograph Theater.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"in the alley next to the Biograph Theater\"."
+    },
+    {
+      "year": 1933,
+      "text": "Mayor Anton Cermak is shot while riding with Roosevelt.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Mayor Anton Cermak was killed\"."
+    },
+    {
+      "year": 1933,
+      "text": "The Museum of Science and Industry opens in the 1893 fair's palace.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_museum_of_science_and_industry_chicago"
+      ],
+      "note": "Wikipedia, 'Museum of Science and Industry (Chicago)' (read 2026-12-07): \"housed in the Palace of Fine Arts built during the 1893 World's Columbian Exposition\"."
+    },
+    {
+      "year": 1933,
+      "text": "The first All-Star baseball game is played at Comiskey Park.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_comiskey_park"
+      ],
+      "note": "Wikipedia, 'Comiskey Park' (read 2026-12-07): \"The first All-Star Game was held in 1933\"."
+    },
+    {
+      "year": 1932,
+      "text": "The Bears win their second NFL championship.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Bears won their second NFL Championship\"."
+    },
+    {
+      "year": 1931,
+      "text": "Jane Addams of Hull House wins the Nobel Peace Prize.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_jane_addams"
+      ],
+      "note": "Wikipedia, 'Jane Addams' (read 2026-12-07): \"Nobel Peace Prize\"."
+    },
+    {
+      "year": 1931,
+      "text": "The Home Insurance Building, the first skyscraper, is torn down.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Home Insurance Building was demolished in 1931\"."
+    },
+    {
+      "year": 1930,
+      "text": "50,000 people rally for jobs as the Depression sets in.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"50,000 gather for International Unemployment Day\"."
+    },
+    {
+      "year": 1930,
+      "text": "Adler Planetarium opens, the first planetarium in the Americas.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first planetarium in the Western Hemisphere\"."
+    },
+    {
+      "year": 1930,
+      "text": "Shedd Aquarium opens on the lakefront.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Shedd Aquarium opens\"."
+    },
+    {
+      "year": 1930,
+      "text": "The Board of Trade tower opens, with a statue of Ceres on top.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_board_of_trade_building"
+      ],
+      "note": "Wikipedia, 'Chicago Board of Trade Building' (read 2026-12-07): \"Ceres\"."
+    },
+    {
+      "year": 1930,
+      "text": "The Merchandise Mart opens, the world's largest commercial building.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"world's largest commercial building\"."
+    },
+    {
+      "year": 1929,
+      "text": "Chicago Stadium opens, the largest indoor arena in the world.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_stadium"
+      ],
+      "note": "Wikipedia, 'Chicago Stadium' (read 2026-12-07): \"it was the largest indoor arena in the world\"."
+    },
+    {
+      "year": 1929,
+      "text": "Oscar De Priest of Chicago is elected to Congress.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Oscar De Priest becomes U.S. representative\"."
+    },
+    {
+      "year": 1929,
+      "text": "Seven men are shot dead in a North Side garage on Valentine's Day.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"February 14, the St. Valentine's Day\"."
+    },
+    {
+      "year": 1929,
+      "text": "The Civic Opera House opens with 3,563 seats.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"3,563-seat opera house\"."
+    },
+    {
+      "year": 1928,
+      "text": "The Art Deco Carbide and Carbon Building rises.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Carbide & Carbon Building (1928)\"."
+    },
+    {
+      "year": 1927,
+      "text": "Buckingham Fountain starts to spray in Grant Park.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_buckingham_fountain"
+      ],
+      "note": "Wikipedia, 'Buckingham Fountain' (read 2026-12-07): \"Buckingham Fountain was dedicated on August 26, 1927\"."
+    },
+    {
+      "year": 1927,
+      "text": "The city opens its own airport. Later it is called Midway.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Midway International Airport opened\"."
+    },
+    {
+      "year": 1926,
+      "text": "The Black Hawks play their first hockey game, and win 4 to 1.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_blackhawks"
+      ],
+      "note": "Wikipedia, 'Chicago Blackhawks' (read 2026-12-07): \"They won their first game 4-1\"."
+    },
+    {
+      "year": 1925,
+      "text": "The Goodman Theatre opens its doors.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Goodman Theatre established\"."
+    },
+    {
+      "year": 1925,
+      "text": "The Morrison Hotel becomes the tallest hotel in the world.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"tallest hotel building in the world\"."
+    },
+    {
+      "year": 1925,
+      "text": "The Uptown Theatre opens its doors.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Uptown Theatre (Chicago) opened\"."
+    },
+    {
+      "year": 1925,
+      "text": "Tribune Tower opens, with stones from famous buildings in its walls.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Tribune Tower was completed\"."
+    },
+    {
+      "year": 1925,
+      "text": "Union Station opens, twelve years after work began.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_union_station"
+      ],
+      "note": "Wikipedia, 'Chicago Union Station' (read 2026-12-07): \"The station finally opened on May 16, 1925, twelve years after construction began\"."
+    },
+    {
+      "year": 1924,
+      "text": "Leopold and Loeb are tried and convicted of murder.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Murder trial and conviction of Leopold and Loeb\"."
+    },
+    {
+      "year": 1924,
+      "text": "Soldier Field opens on the lakefront.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Soldier Field opened\"."
+    },
+    {
+      "year": 1924,
+      "text": "The Chicago Temple, a church skyscraper, tops the skyline.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Chicago Temple Building\"."
+    },
+    {
+      "year": 1923,
+      "text": "Chicago passes its first zoning law. Towers may now climb higher.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago adopts its first zoning ordinance\"."
+    },
+    {
+      "year": 1922,
+      "text": "Al-Sadiq Mosque is built, the city's first mosque.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"the first mosque in Chicago\"."
+    },
+    {
+      "year": 1922,
+      "text": "Louis Armstrong comes to Chicago to play in King Oliver's band.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_louis_armstrong"
+      ],
+      "note": "Wikipedia, 'Louis Armstrong' (read 2026-12-07): \"In 1922, Armstrong moved to Chicago at the invitation of King Oliver\"."
+    },
+    {
+      "year": 1922,
+      "text": "The Wrigley Building becomes the tallest in town.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_list_of_tallest_buildings_in_chicago"
+      ],
+      "note": "Wikipedia, 'List of tallest buildings in Chicago' (read 2026-12-07): \"Chicago's tallest building from 1922 to 1924\"."
+    },
+    {
+      "year": 1921,
+      "text": "The Balaban and Katz Chicago Theatre is built.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Balaban and Katz Chicago Theatre built\"."
+    },
+    {
+      "year": 1921,
+      "text": "The Bears win their first NFL championship.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Bears won their first NFL Championship\"."
+    },
+    {
+      "year": 1921,
+      "text": "The Field Museum moves from Jackson Park to its home near downtown.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_field_museum_of_natural_history"
+      ],
+      "note": "Wikipedia, 'Field Museum of Natural History' (read 2026-12-07): \"In 1921, the Museum moved from its original location in Jackson Park\"."
+    },
+    {
+      "year": 1920,
+      "text": "Chicago counts 2,701,705 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"2,701,705\"."
+    },
+    {
+      "year": 1920,
+      "text": "The Michigan Avenue bridge opens across the river.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_dusable_bridge"
+      ],
+      "note": "Wikipedia, 'DuSable Bridge' (read 2026-12-07): \"open=May 14, 1920\"."
+    },
+    {
+      "year": 1919,
+      "text": "A week of race riots begins at a South Side beach. 38 people die.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_race_riot_of_1919"
+      ],
+      "note": "Wikipedia, 'Chicago race riot of 1919' (read 2026-12-07): \"During the riot, 38 people died\"."
+    },
+    {
+      "year": 1919,
+      "text": "Archibald Teller opens the first Fannie May candy store.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Fannie May candy store\"."
+    },
+    {
+      "year": 1918,
+      "text": "Oscar Micheaux starts a film and book company in the city.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Micheaux Film and Book Company in business\"."
+    },
+    {
+      "year": 1918,
+      "text": "Spanish flu kills over 8,500 Chicagoans in three months.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"killed over 8,500 people in Chicago\"."
+    },
+    {
+      "year": 1917,
+      "text": "The White Sox win the World Series. The next one takes 88 years.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"They would not win again until 2005, 88 years later\"."
+    },
+    {
+      "year": 1916,
+      "text": "Municipal Pier opens on the lake. Today it is Navy Pier.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_navy_pier"
+      ],
+      "note": "Wikipedia, 'Navy Pier' (read 2026-12-07): \"Navy Pier opened to the public on July 15, 1916. Originally known as Municipal Pier\"."
+    },
+    {
+      "year": 1916,
+      "text": "Sandburg's Chicago Poems names it the City of the Big Shoulders.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_carl_sandburg"
+      ],
+      "note": "Wikipedia, 'Carl Sandburg' (read 2026-12-07): \"Chicago Poems (1916)\"."
+    },
+    {
+      "year": 1915,
+      "text": "The Eastland rolls over at her dock in the river. 844 people die.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_ss_eastland"
+      ],
+      "note": "Wikipedia, 'SS Eastland' (read 2026-12-07): \"the ship capsized while tied to a dock in the Chicago River. In total, 844 passengers and crew were killed\"."
+    },
+    {
+      "year": 1915,
+      "text": "The Great Migration begins. Black families head north by thousands.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Great Migration (African American) began\"."
+    },
+    {
+      "year": 1914,
+      "text": "The Biograph Theater opens on Lincoln Avenue.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Biograph Theater opened\"."
+    },
+    {
+      "year": 1914,
+      "text": "Weeghman Park opens. One day it will be Wrigley Field.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Wrigley Field opened (originally called Weeghman Park)\"."
+    },
+    {
+      "year": 1913,
+      "text": "The Great Lakes Storm of 1913 sinks ships across the lakes.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Great Lakes Storm of 1913\"."
+    },
+    {
+      "year": 1913,
+      "text": "The Wabash Avenue YMCA opens its doors.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Wabash Avenue YMCA opens\"."
+    },
+    {
+      "year": 1912,
+      "text": "Harriet Monroe starts Poetry magazine. Modern poets flock to Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Harriet Monroe starts Poetry\"."
+    },
+    {
+      "year": 1911,
+      "text": "The North Western Railway's new terminal is finished.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago and North Western Railway Terminal completed\"."
+    },
+    {
+      "year": 1910,
+      "text": "A great fire burns at the Union Stock Yards.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Union Stock Yards fire (1910)\"."
+    },
+    {
+      "year": 1910,
+      "text": "Chicago counts 2,185,283 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"2,185,283\"."
+    },
+    {
+      "year": 1910,
+      "text": "Comiskey Park opens for the White Sox on the South Side.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Comiskey Park opened\"."
+    },
+    {
+      "year": 1910,
+      "text": "Frank Lloyd Wright's Robie House is finished in Hyde Park.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_robie_house"
+      ],
+      "note": "Wikipedia, 'Robie House' (read 2026-12-07): \"Designed by the architect Frank Lloyd Wright in the Prairie style, it was completed in 1910\"."
+    },
+    {
+      "year": 1908,
+      "text": "Jesse Binga's bank opens for business.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Binga Bank in business\"."
+    },
+    {
+      "year": 1908,
+      "text": "The Cubs win the Series again. Their next title is 108 years away.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"108 years later\"."
+    },
+    {
+      "year": 1907,
+      "text": "Adolph Kroch opens a little bookstore that grows into a chain.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Adolph Kroch opens a bookstore\"."
+    },
+    {
+      "year": 1907,
+      "text": "The Cubs win their first World Series.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chicago Cubs win their first World Series\"."
+    },
+    {
+      "year": 1906,
+      "text": "Little freight trains begin running in tunnels under the Loop.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"narrow-gauge railway freight tunnel network\"."
+    },
+    {
+      "year": 1906,
+      "text": "The White Sox beat the Cubs in the only all-Chicago World Series.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"only all-Chicago World Series\"."
+    },
+    {
+      "year": 1906,
+      "text": "Upton Sinclair's novel The Jungle exposes the packinghouses.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Jungle published\"."
+    },
+    {
+      "year": 1905,
+      "text": "A teamsters' strike ties up the city's delivery wagons.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Teamsters' strike\"."
+    },
+    {
+      "year": 1905,
+      "text": "Chicago finishes rebuilding its City Hall.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"City Hall rebuilding completed\"."
+    },
+    {
+      "year": 1905,
+      "text": "Robert Abbott founds the Chicago Defender newspaper.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_the_chicago_defender"
+      ],
+      "note": "Wikipedia, 'The Chicago Defender' (read 2026-12-07): \"founded in 1905 by Robert S. Abbott\"."
+    },
+    {
+      "year": 1905,
+      "text": "The IWW labor union is founded in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Industrial Workers of the World was founded in June\"."
+    }
+  ],
+  "pool_note": "A wider pool of sourced events the ticker passes on its way to 1904. Each load the arrival draws a fresh set from the deck's captions and this pool together, about one event per stretch of years, so no two trips read alike. Pool events carry no importance; the draw ranks its picks at random. Every event is graded and sourced like a caption, and tools/check_timestream.py holds them to the same rules."
 }

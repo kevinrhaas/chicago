@@ -910,5 +910,8 @@
   ],
   "research_note": "THE HONORÉ BLOCK: H. H. Honoré's six-storey stone business block at the corner of Dearborn and Monroe Streets, across from the Post Office, one of the blocks Andreas counts 'conspicuous for their size and architectural beauty'. It burned on the morning of 9 October, a large part of its front wall falling into the street. C. R. Clark also photographed the block before the fire (newberry_clark_honore_block_prefire, found by T-4024); the build follows Andreas's engraving and is not yet checked against the photograph.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/honore_block_1871__block_1871.light.glb"
+  }
 }

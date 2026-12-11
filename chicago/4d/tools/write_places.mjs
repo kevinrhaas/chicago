@@ -91,7 +91,7 @@ function catalogPage(source, base, items, links, preview) {
     .replace(/<title>.*?<\/title>/, '<title>Places · Chicago 4D</title>')
     .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="Explore scanned interiors on foot in Chicago 4D.">')
     .replace(/<script>\/\* T-3798:[\s\S]*?<\/script>/, '')
-    .replace('<a class="tool" href="places/"><span>Places</span></a>',
+    .replace('<a class="tool" href="places/" hidden><span>Places</span></a>',
       '<a class="tool" href="./"><span>Years</span></a>')
     .replace(/<link rel="preload" as="image"[^>]*>/, '')
     .replace('</head>', '<link rel="stylesheet" href="walk/css/places.css">\n'

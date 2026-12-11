@@ -18,6 +18,19 @@
  * ahead and the one closing astern); otherwise nothing is drawn and the discard test is one uniform
  * compare. Built when first swung, one draw, weathered like the city's structures.
  *
+ * THE RAILWAYS' BRIDGES SWING TOO (T-4117). Kevin, 2026-12-09, at the helm of the bark Fontenelle by
+ * Kinzie and Kingsbury: "I ran the boat into the train ... it penetrated went through the tracks ...
+ * if we run into a bridge we should stop and not penetrate, it should raise if the bridge correctly was
+ * raised in the era". The river was a navigable harbour and the roads crossed it on the same centre-pivot
+ * swing bridges as the streets (the Galena road's crossing at Kinzie Street shows as a swing bridge
+ * in the 1857 bird's-eye view; the Board's report describes every river bridge as revolving on a
+ * centre pier). So every railway deck data/railway/1871.json lays over the river (`deck` kind
+ * 'bridge') swings as well: one span over each stretch of water it crosses, a double track's two
+ * decks one bridge, turned on a round timber pivot pier. A railway bridge opens only when no train is
+ * on it or coming (a vessel waited for the train), and closes for a train once the hull is clear.
+ * Closed, its deck stops her as a street bridge's does. Which spans are pivoted where, their length
+ * and pier are ours (L-1871-rail-swing-bridges-4117).
+ *
  * Reconstructed play: how long a swing takes and when the tender starts it are ours
  * (L-fleet-helm-1871-3553).
  */
@@ -64,6 +77,115 @@ export function swingBridgeRows(doc) {
       id: b.id, name: b.name, c: [b.center[0], b.center[1]], ue, un, A, B, L, tp, span,
       W: +b.width_m || 16, road: +b.roadway_m || 12, y: deckY, iron: /all-iron|iron lattice/i.test(b.form ?? ''),
       pts: d.pts, angle: 0, target: 0, mesh: null,
+    });
+  }
+  return rows;
+}
+
+/** The longest railway swing span (m); a wider stretch of water keeps fixed approaches over it. */
+export const RAIL_SPAN_MAX_M = 70;
+/** A stretch of water a railway deck crosses counts from this long (m). */
+const RAIL_WATER_MIN_M = 12;
+/** Water: the bed this far under the datum (m). */
+const RAIL_WATER_BELOW_M = -0.5;
+/** No railway span opens while a train is this near its pivot (m), and an open one closes for it. */
+export const TRAIN_NEAR_M = 220;
+/** The deck's timber under the rails (railway-decks.js): a tie's seat and depth, the girders' depth. */
+const RAIL_SEAT_M = 0.049, RAIL_TIE_M = 0.12, RAIL_GIRDER_M = 1.1;
+
+/** One railway track's line: s → { e, n, te, tn }, and its bed heights (the deck's grade) at s. */
+function railLine(t) {
+  const pts = t.centreline_local_m, cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const find = (s) => {
+    let lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid; }
+    return [lo, hi, clamp((s - cum[lo]) / Math.max(cum[hi] - cum[lo], 1e-9), 0, 1)];
+  };
+  const bedM = Array.isArray(t.bed_m) && t.bed_m.length === pts.length ? t.bed_m : null;
+  return {
+    length: cum.at(-1),
+    at(s) {
+      const [lo, hi, f] = find(clamp(s, 0, cum.at(-1)));
+      const a = pts[lo], b = pts[hi], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return { e: a[0] + (b[0] - a[0]) * f, n: a[1] + (b[1] - a[1]) * f, te: (b[0] - a[0]) / L, tn: (b[1] - a[1]) / L };
+    },
+    y(s) { if (!bedM) return 3.4; const [lo, hi, f] = find(clamp(s, 0, cum.at(-1))); return bedM[lo] * (1 - f) + bedM[hi] * f; },
+  };
+}
+
+/**
+ * Where the 1871 railways cross the river: a swing span over each stretch of water a `bridge` deck
+ * spans (the bed under its line deeper than RAIL_WATER_BELOW_M for RAIL_WATER_MIN_M or more), the
+ * two decks of a double track that cross together one bridge. Each row has the street rows' numbers
+ * (pivot, axis, span, width, ends) and `rail`: its tracks' offsets across the deck from the pivot,
+ * the deck's top, and the top of the pivot pier its girders sit on.
+ * @param {object} doc  data/railway/1871.json
+ * @param {(e: number, n: number) => number} bed  the bed under (e, n) (water below 0)
+ */
+export function railSwingRows(doc, bed) {
+  const gauge = +(doc?.gauge_m ?? 1.435);
+  // Every deck over the river, with its line and its middle.
+  const decks = [];
+  for (const t of doc?.tracks ?? []) {
+    if (!(t.centreline_local_m?.length >= 2)) continue;
+    let line = null;
+    for (const d of t.deck ?? []) {
+      if (d.kind !== 'bridge' || !(d.to_s - d.from_s > RAIL_WATER_MIN_M)) continue;
+      line ??= railLine(t);
+      decks.push({ t, d, line, m: line.at((d.from_s + d.to_s) / 2) });
+    }
+  }
+  // A double track's two decks over the same water (parallel, a few metres apart): one bridge, read on
+  // the first one's line with the other's offset across it.
+  const used = new Set(), rows = [];
+  for (const k of decks) {
+    if (used.has(k)) continue;
+    used.add(k);
+    const right = [k.m.tn, -k.m.te];
+    const mates = [k];
+    for (const o of decks) {
+      if (used.has(o) || Math.abs(o.m.te * k.m.te + o.m.tn * k.m.tn) < 0.95) continue;
+      const de = o.m.e - k.m.e, dn = o.m.n - k.m.n;
+      if (Math.abs(de * right[0] + dn * right[1]) < 12 && Math.abs(de * k.m.te + dn * k.m.tn) < 30) { mates.push(o); used.add(o); }
+    }
+    const offs = mates.map((o) => (o.m.e - k.m.e) * right[0] + (o.m.n - k.m.n) * right[1]);
+    // The stretches of water under any of its tracks, a gap of a few metres closed.
+    const { d, line } = k;
+    const runs = [];
+    let open = null;
+    for (let s = d.from_s; s <= d.to_s + 1e-6; s += 1) {
+      const p = line.at(s);
+      const wet = offs.some((o) => bed(p.e + p.tn * o, p.n - p.te * o) < RAIL_WATER_BELOW_M);
+      if (wet) { if (open && s - open[1] <= 4) open[1] = s; else { if (open) runs.push(open); open = [s, s]; } }
+    }
+    if (open) runs.push(open);
+    const wet = runs.filter(([a, b]) => b - a >= RAIL_WATER_MIN_M);
+    wet.forEach(([w0, w1], j) => {
+      const lo = j === 0 ? d.from_s : (wet[j - 1][1] + w0) / 2;
+      const hi = j === wet.length - 1 ? d.to_s : (w1 + wet[j + 1][0]) / 2;
+      const sc = (w0 + w1) / 2;
+      const span = Math.min(w1 - w0 + 6, RAIL_SPAN_MAX_M, 2 * Math.min(sc - lo, hi - sc) - 2);
+      if (!(span > 8)) return;
+      const p = line.at(sc);
+      const ue = p.te, un = p.tn;
+      // The pivot midway across its tracks; each track's offset to the right of it.
+      const mid = (Math.max(...offs) + Math.min(...offs)) / 2;
+      const ce = p.e + un * mid, cn = p.n - ue * mid;
+      const offsets = offs.map((o) => o - mid);
+      const back = sc - lo, ahead = hi - sc, L = back + ahead;
+      const W = Math.max(...offsets) - Math.min(...offsets) + gauge + 2.8;
+      const top = line.y(sc) + RAIL_SEAT_M - RAIL_TIE_M;
+      const company = (doc.lines?.[k.t.line]?.company ?? k.t.company ?? '').replace(/\s*\(.*\)$/, '');
+      rows.push({
+        id: `rail:${mates.map((o) => o.t.id).join('+')}@${Math.round(sc)}`,
+        name: /^the /i.test(company) ? `the bridge of ${company}` : `the ${company || 'railway'} bridge`,
+        c: [ce, cn], ue, un, A: [ce - ue * back, cn - un * back], B: [ce + ue * ahead, cn + un * ahead], L, tp: back, span,
+        W, road: W, y: top, iron: false, angle: 0, target: 0, mesh: null,
+        pts: rect(ce + ue * (ahead - back) / 2, cn + un * (ahead - back) / 2, ue, un, L / 2, W / 2 + 0.4),
+        rail: { tracks: mates.map((o) => o.t.id), offsets, gauge, pierTop: top - RAIL_GIRDER_M, bed: Math.min(bed(ce, cn), -1) },
+        cutY: top - RAIL_GIRDER_M - 0.03,
+      });
     });
   }
   return rows;
@@ -192,10 +314,78 @@ export function buildSpanGeometry(r) {
   return geometry;
 }
 
+/**
+ * A railway swing span in its own frame (as buildSpanGeometry): the deck railway-decks.js draws, two
+ * deep timber girders under each track's rails, cross-ties on them every 0.6 m, and the rails as
+ * railway.js lays them; a light hand rail along each edge for the bridge tender.
+ */
+export function buildRailSpanGeometry(r) {
+  const parts = [];
+  const half = r.span / 2 - 0.1, top = r.y, rl = r.rail, g = rl.gauge / 2;
+  const P = (t, off, y) => [t, y, off];
+  for (const o of rl.offsets) {
+    // Across in the span's frame is +z to the right looking along +x: offsets are to the right.
+    const z = o;
+    for (const sd of [-1, 1]) {
+      const zz = z + sd * (g + 0.03);
+      box(parts, [0, top - RAIL_GIRDER_M / 2, zz], [2 * half, RAIL_GIRDER_M, 0.35], C.timber);
+      // The rail: base on the tie's seat, 0.1 m high.
+      box(parts, [0, top + RAIL_TIE_M + 0.05, z + sd * (g + 0.028)], [2 * half, 0.1, 0.06], C.iron);
+    }
+    const ties = Math.max(2, Math.round((2 * half) / 0.6));
+    for (let k = 0; k <= ties; k++) {
+      const t = -half + 0.12 + ((2 * half - 0.24) * k) / ties;
+      box(parts, [t, top + RAIL_TIE_M / 2, z], [0.2, RAIL_TIE_M, 2.6], C.plank);
+    }
+  }
+  // A hand rail along each edge, a post every 2.5 m.
+  const zs = [Math.min(...rl.offsets) - g - 0.9, Math.max(...rl.offsets) + g + 0.9];
+  for (const z of zs) {
+    beam(parts, P(-half, z, top + 1.0), P(half, z, top + 1.0), 0.06, C.timber);
+    const posts = Math.max(2, Math.round((2 * half) / 2.5));
+    for (let k = 0; k <= posts; k++) { const t = -half + (2 * half * k) / posts; beam(parts, P(t, z, top - 0.3), P(t, z, top + 1.05), 0.07, C.timber); }
+  }
+  for (const gg of parts) gg.deleteAttribute('uv');
+  const geometry = mergeGeometries(parts, false);
+  for (const gg of parts) gg.dispose();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/** The railway spans' round timber pivot piers, in the world (always drawn: the pier stands open or shut). */
+export function buildRailPierGeometry(rows) {
+  const parts = [];
+  for (const r of rows) {
+    if (!r.rail) continue;
+    const y0 = r.rail.bed - 0.5, y1 = r.rail.pierTop + 0.03;
+    const R = Math.max(5, (Math.max(...r.rail.offsets) - Math.min(...r.rail.offsets)) / 2 + 3.2);
+    const g = new THREE.CylinderGeometry(R, R * 1.04, y1 - y0, 14, 1, false);
+    g.translate(r.c[0], (y0 + y1) / 2, -r.c[1]);
+    parts.push(painted(g, C.timber));
+  }
+  if (!parts.length) return null;
+  for (const gg of parts) gg.deleteAttribute('uv');
+  const geometry = mergeGeometries(parts, false);
+  for (const gg of parts) gg.dispose();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 /* ------------------------------------------------------------------ the cut in the drawn bridges */
 
 const CUT_VERT_DECL = 'varying vec3 vSwP;\n';
-const CUT_VERT = '\n  vSwP = (modelMatrix * vec4(transformed, 1.0)).xyz;\n';
+// In the world, as project_vertex places it (an instanced or batched piece by its own matrix: the
+// railway's ties and deck timbers are instances, T-4117).
+const CUT_VERT = `
+  vec4 swP4 = vec4(transformed, 1.0);
+  #ifdef USE_BATCHING
+    swP4 = batchingMatrix * swP4;
+  #endif
+  #ifdef USE_INSTANCING
+    swP4 = instanceMatrix * swP4;
+  #endif
+  vSwP = (modelMatrix * swP4).xyz;
+`;
 const CUT_FRAG_DECL = `
 uniform vec4 uSwA[${MAX_SWINGING}];
 uniform vec4 uSwB[${MAX_SWINGING}];
@@ -226,29 +416,78 @@ function patchCut(material, uniforms) {
     shader.fragmentShader = CUT_FRAG_DECL + shader.fragmentShader.replace('void main() {', `void main() {${CUT_FRAG}`);
   };
   material.customProgramCacheKey = function customProgramCacheKey() {
-    return `${priorKey ? priorKey.call(this) : ''}|swing-cut-v1`;
+    return `${priorKey ? priorKey.call(this) : ''}|swing-cut-v2`;
   };
   material.needsUpdate = true;
 }
 
 /**
- * @param {object} o  city () => the 1871 context city (doc, group) · confidence · problems
+ * @param {object} o  city () => the 1871 context city (doc, group) · rail () => { doc (data/railway/1871.json),
+ *   group (railway.js's), trains (trains-1871.js's) } once they are up · bed (e, n) => the bed under (e, n) ·
+ *   confidence · problems
  * @returns {{ rows, group, ask(craft, speed), update(dt), obstaclesNear(e, n, r), dispose() }}
  */
-export function createSwingBridges({ city = () => null, confidence = null, problems = [] } = {}) {
+export function createSwingBridges({ city = () => null, rail = () => null, bed = null, confidence = null, problems = [] } = {}) {
   const group = new THREE.Group();
   group.name = 'swing-bridges-1871';
   const uniforms = {
     uSwA: { value: Array.from({ length: MAX_SWINGING }, () => new THREE.Vector4()) },
     uSwB: { value: Array.from({ length: MAX_SWINGING }, () => new THREE.Vector4()) },
   };
-  let rows = null, patchedFor = null, material = null;
-  const census = { bridges: 0, swinging: 0, opened: 0 };
+  let rows = null, patchedFor = null, material = null, railDone = false, railPatched = new WeakSet(), pierMesh = null;
+  const census = { bridges: 0, rail: 0, swinging: 0, opened: 0, waitedForTrain: 0 };
+
+  /** The railway's own deck, rails and ties over the river: cut where a railway span is turned. */
+  function patchRail() {
+    const rl = rail?.();
+    if (!rl?.group) return;
+    const near = (o) => {
+      const sph = o.boundingSphere ?? o.geometry?.boundingSphere;
+      if (!sph) return true;
+      const c = sph.center.clone().applyMatrix4(o.matrixWorld);
+      return rows.some((r) => r.rail && Math.hypot(c.x - r.c[0], -c.z - r.c[1]) < sph.radius + r.L / 2 + 10);
+    };
+    rl.group.updateMatrixWorld?.(true);
+    rl.group.traverse((o) => {
+      if (!o.isMesh || railPatched.has(o)) return;
+      railPatched.add(o);
+      if (!near(o)) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) patchCut(m, uniforms);
+      if (o.customDepthMaterial) patchCut(o.customDepthMaterial, uniforms);
+    });
+  }
+  /** A train on a railway span or coming to it. */
+  function trainNear(r) {
+    const trains = rail?.()?.trains;
+    if (!r.rail || !trains?.bodiesNear) return false;
+    try { return trains.bodiesNear(r.c[0], r.c[1], TRAIN_NEAR_M).length > 0; } catch { return false; }
+  }
 
   function ensure() {
     const c = city();
     if (!c?.doc) return rows ?? [];
     if (!rows) { rows = swingBridgeRows(c.doc); census.bridges = rows.length; }
+    if (!railDone && bed) {
+      const doc = rail?.()?.doc;
+      if (doc) {
+        railDone = true;
+        try {
+          const rr = railSwingRows(doc, bed);
+          rows.push(...rr); census.rail = rr.length; census.bridges = rows.length;
+          const g = buildRailPierGeometry(rr);
+          if (g) {
+            const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+            m.name = 'rail-swing-piers-1871';
+            weather(m, 'structure');
+            confidence?.patch?.(m);
+            pierMesh = new THREE.Mesh(g, m);
+            pierMesh.name = 'rail-swing-piers-1871';
+            pierMesh.castShadow = true; pierMesh.receiveShadow = true;
+            group.add(pierMesh);
+          }
+        } catch (err) { problems.push(`swing bridges: the railways' river crossings refused — ${err.message}`); }
+      }
+    }
     if (patchedFor !== c.group && c.group) {
       patchedFor = c.group;
       c.group.traverse((o) => {
@@ -271,7 +510,7 @@ export function createSwingBridges({ city = () => null, confidence = null, probl
         weather(material, 'structure');
         confidence?.patch?.(material);
       }
-      const mesh = new THREE.Mesh(buildSpanGeometry(r), material);
+      const mesh = new THREE.Mesh(r.rail ? buildRailSpanGeometry(r) : buildSpanGeometry(r), material);
       mesh.name = `swing-span:${r.id}`;
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.position.set(r.c[0], 0, -r.c[1]);
@@ -298,8 +537,18 @@ export function createSwingBridges({ city = () => null, confidence = null, probl
         const ahead = de * fe + dn * fn;
         const across = Math.abs(-de * fn + dn * fe);
         const want = d < ASK_M + craft.length / 2 && ahead > -craft.length / 2 - r.W / 2 && across < r.span / 2 + 30;
-        if (want) { if (r.target === 0) census.opened++; r.target = 90; }
-        else if (d > CLEAR_M + craft.length / 2) r.target = 0;
+        // A railway span waits for a train on it or coming, and closes for one once she is clear of its sweep.
+        const train = r.rail && (want || r.target === 90) && trainNear(r);
+        if (train) {
+          if (r.target === 0) { if (!r.waiting) census.waitedForTrain++; r.waiting = true; continue; }
+          if (d > r.span / 2 + craft.length / 2 + 2) { r.target = 0; r.waiting = true; }
+          continue;
+        }
+        r.waiting = false;
+        if (want) {
+          if (r.target === 0) { census.opened++; if (r.rail) patchRail(); }
+          r.target = 90;
+        } else if (d > CLEAR_M + craft.length / 2) r.target = 0;
       }
     },
     update(dt) {
@@ -320,7 +569,7 @@ export function createSwingBridges({ city = () => null, confidence = null, probl
         }
         if (on && k < MAX_SWINGING) {
           uniforms.uSwA.value[k].set(r.c[0], -r.c[1], r.ue, -r.un);
-          uniforms.uSwB.value[k].set(r.span / 2 - 0.1, r.W / 2 + 0.6, r.y - CUT_DEPTH_M, 1);
+          uniforms.uSwB.value[k].set(r.span / 2 - 0.1, r.W / 2 + 0.6, r.cutY ?? r.y - CUT_DEPTH_M, 1);
           k++;
         } else if (!on && m && r.target === 0) {
           // Shut again: give the drawn bridge back and let the span go.
@@ -336,11 +585,14 @@ export function createSwingBridges({ city = () => null, confidence = null, probl
       for (const r of list) if (Math.hypot(r.c[0] - e, r.c[1] - n) < reach + r.L / 2) outList.push(...bridgeObstacles(r));
       return outList;
     },
+    /** Why bridge `id` stays shut for her now, or null: a train on it or coming. */
+    waiting(id) { const r = (rows ?? []).find((x) => x.id === id); return r?.waiting ? 'a train' : null; },
     /** Whether a span is turning or open (a closing span keeps its sweep clear of hulls). */
     swinging(id) { const r = (rows ?? []).find((x) => x.id === id); return !!r && r.angle > 0; },
     dispose() {
       for (const r of rows ?? []) if (r.mesh) { r.mesh.geometry.dispose(); r.mesh = null; }
       material?.dispose();
+      if (pierMesh) { pierMesh.geometry.dispose(); pierMesh.material.dispose(); pierMesh = null; }
       for (const v of uniforms.uSwB.value) v.w = 0;
       group.clear();
     },

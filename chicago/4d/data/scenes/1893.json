@@ -1,0 +1,104 @@
+{
+  "id": "1893",
+  "title": "Columbian Exposition, 1893",
+  "target_date": "1893-07-01",
+  "terrain_epoch": "e1893_jackson_park",
+  "released": false,
+  "lighting": {
+    "local_time": "10:30"
+  },
+  "layers": [
+    "terrain",
+    "water",
+    "context"
+  ],
+  "structure_ids": [],
+  "spawn": {
+    "local_e": 4800.0,
+    "local_n": -11901.89,
+    "yaw_deg": 90
+  },
+  "anchors": [
+    {
+      "id": "grand_basin_west_bank",
+      "label": "Grand Basin west bank",
+      "short": "Grand Basin",
+      "local_e": 4800.0,
+      "local_n": -11901.89,
+      "yaw_deg": 90
+    },
+    {
+      "id": "stony_island_entrance",
+      "label": "Stony Island entrance",
+      "short": "Stony Island entrance",
+      "local_e": 4190.1,
+      "local_n": -11098.19,
+      "yaw_deg": 90
+    },
+    {
+      "id": "midway_at_woodlawn",
+      "label": "Midway at Woodlawn Avenue",
+      "short": "Midway at Woodlawn",
+      "local_e": 3363.46,
+      "local_n": -11109.76,
+      "yaw_deg": 90
+    },
+    {
+      "id": "wooded_island",
+      "label": "Wooded Island",
+      "short": "Wooded Island",
+      "local_e": 4522.0,
+      "local_n": -11409.04,
+      "yaw_deg": 175
+    },
+    {
+      "id": "south_side_elevated_fair_approach",
+      "label": "Jackson Park elevated station approach",
+      "short": "Elevated station",
+      "local_e": 4372.64,
+      "local_n": -11990.8,
+      "yaw_deg": 78
+    },
+    {
+      "id": "jaunt_ferris_wheel_site",
+      "label": "Ferris Wheel site on the Midway",
+      "short": "Ferris Wheel site",
+      "local_e": 3230.0,
+      "local_n": -11104.39,
+      "yaw_deg": 270
+    },
+    {
+      "id": "jaunt_peristyle_water_gate_bank",
+      "label": "Water Gate site at the Grand Basin",
+      "short": "Water Gate site",
+      "local_e": 5236.98,
+      "local_n": -11883.27,
+      "yaw_deg": 17
+    },
+    {
+      "id": "jaunt_north_inlet_bank",
+      "label": "North Inlet bank",
+      "short": "North Inlet",
+      "local_e": 4938.03,
+      "local_n": -10930.6,
+      "yaw_deg": 165
+    },
+    {
+      "id": "jaunt_north_pond_fine_arts_view",
+      "label": "North Pond view toward the Palace of Fine Arts site",
+      "short": "North Pond and Fine Arts",
+      "local_e": 4544.81,
+      "local_n": -10899.62,
+      "yaw_deg": 345
+    },
+    {
+      "id": "jaunt_57th_street_storefronts",
+      "label": "57th Street storefront row",
+      "short": "57th Street shops",
+      "local_e": 4182.0,
+      "local_n": -10602.0,
+      "yaw_deg": 236
+    }
+  ],
+  "note": "Walk the fairgrounds, the Midway and the surrounding streets. Open the ground evidence for the map registration, working lake stage and reconstructed grades."
+}

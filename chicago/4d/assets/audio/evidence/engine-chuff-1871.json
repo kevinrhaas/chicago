@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/birdOfTheNorth/sounds/623817/",
+  "creator": "birdOfTheNorth",
+  "description": "Single steam train chuff",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-10",
+  "source_page_sha256": "5228f17a859882bccb894c26528e7ca83a86f3d969ebf4e580b8af4b828046a8",
+  "download_url": "https://cdn.freesound.org/previews/623/623817_12923717-hq.mp3",
+  "file_sha256": "35d320af6aa34c36f0e03554124cf28a666633ebcfc64afaef231ab9dc706ee7",
+  "file_bytes": 18995,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

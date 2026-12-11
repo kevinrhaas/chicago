@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_056",
  "scene": "1871",
- "name": "The Dufly household at 16 N. Desplaines",
+ "name": "The Blumenthal household at 141 W. Washington",
  "head": "hh_1871_west_madison_056_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0174_r_049",
+   "place_or_structure_id": "context1871_core_0246_006_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Dufly at 16 N. Desplaines (p. 279); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Blumenthal at 141 W. Washington (p. 131); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 279",
-   "claim": "The head of the household as the alphabetical directory prints them: Dufly Patrick, no calling printed, r. 16 N. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 131",
+   "claim": "The head of the household as the alphabetical directory prints them: Blumenthal Michael, meatniark.t^ i:tt W, Washini.'t..n, r. 141 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_056_1",
-   "name": "Patrick Dufly",
+   "name": "Michael Blumenthal",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 279: printed 'Dufly Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 131: printed 'Blumenthal Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 279)",
+     "value": "As Edwards' 1871 directory prints it (p. 131)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "16 N. Desplaines",
+     "value": "141 W. Washington",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A meat market at 593 S. Halsted",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 279",
-     "claim": "Dufly Patrick, no calling printed, r. 16 N. Desplaines"
+     "locator": "p. 131",
+     "claim": "Blumenthal Michael, meatniark.t^ i:tt W, Washini.'t..n, r. 141 W. Washington"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Dufly living at 16 N. Desplaines (p. 279). He was born about 1831 in County Kerry, Ireland and came to Chicago about 1860. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Blumenthal living at 141 W. Washington (p. 131). He was born about 1831 in County Kerry, Ireland and came to Chicago about 1860. On a working day he leaves home in the morning for work at a meat market at 593 S. Halsted. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_056_2",
-   "name": "Ellen Dufly",
+   "name": "Ellen Blumenthal",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in County Kerry, Ireland and came to Chicago about 1860. She keeps house for her husband Patrick and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "She was born about 1835 in County Kerry, Ireland and came to Chicago about 1860. She keeps house for her husband Michael and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_056_3",
-   "name": "Michael Dufly",
+   "name": "Michael Blumenthal",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_015",
  "scene": "1871",
- "name": "Oscar House's lodging at 165 Wabash av.",
+ "name": "John Fisher's lodging at 121 Adams",
  "head": "hh_1871_state_madison_015_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_wabash_0209_086",
+   "place_or_structure_id": "context1871_core_0040_021_s_r01",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Oscar House at 165 Wabash av. (p. 448); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Fisher at 121 Adams (p. 317); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 448",
-   "claim": "The head of the household as the alphabetical directory prints them: House Oscar, clerk, r. 165 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 317",
+   "claim": "The head of the household as the alphabetical directory prints them: Fisher John, salesman, Simpson, Norwell & Co, r. 121 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_015_1",
-   "name": "Oscar House",
+   "name": "John Fisher",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "salesman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 448."
+    "note": "As Edwards' 1871 directory prints the calling, p. 317."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 448: printed 'House Oscar', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 317: printed 'Fisher John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 448)",
+     "value": "As Edwards' 1871 directory prints it (p. 317)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "165 Wabash av.",
+     "value": "121 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Salesman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A grocery at 87 S. Canal",
-     "grade": "reconstructed"
+     "value": "Simpson, Norwell & Co, 79 State",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 448",
-     "claim": "House Oscar, clerk, r. 165 Wabash av."
+     "locator": "p. 317",
+     "claim": "Fisher John, salesman, Simpson, Norwell & Co, r. 121 Adams"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Oscar House, clerk, living at 165 Wabash av. (p. 448). He was born about 1852 in Pennsylvania and came to Chicago about 1867. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a grocery at 87 S. Canal. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Fisher, salesman, living at 121 Adams (p. 317). He was born about 1852 in Pennsylvania and came to Chicago about 1867. He works as a salesman, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Simpson, Norwell & Co, 79 State (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   }

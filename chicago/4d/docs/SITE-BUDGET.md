@@ -1780,3 +1780,47 @@ The allowance moves to **746 MiB**. §20 took production's other content from 19
 138.5 MiB, so 746 + 138.5 = 884.5 MiB, 69 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only: the boot payload, frame, Light and memory limits, the 90 % warning
 and the duplicate guard are unchanged.
+
+## 22. Dev at the line on its own, 746 -> 748 MiB (T-4051, 2026-12-07)
+
+After three merges on 2026-12-07 (T-4049's sourced 1904 time-stream events, whiskers and
+haircuts in the character creator, T-4052's walking-key fix), `dev`'s published tree read about
+746.03 MiB by itself, so every open PR failed the storage line whatever it added. T-4051's PR
+(the default Adult telling) adds about 11 KB and was the first to meet it, at 746.04 MiB.
+
+The allowance moves to **748 MiB**: 748 + 138.5 = 886.5 MiB, 67 MiB under the deploy's
+1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 23. Today's streets under the whole 1871 city, 748 -> 750 MiB (T-4117, 2026-12-10)
+
+The owner's 9 December testing found "no street here today" at State and Thirtieth and by the
+old University: today's street centre lines (`data/modern/streets.json`, T-2741) stopped at
+Twenty-sixth Street and Ashland. T-4117 widens them to the whole 1871 city's extent, which adds
+about 0.63 MiB; with the redrawn 1871 streets, lots and households the PR adds about 0.85 MiB, and
+the merged tree read 748.12 MiB against 748 (dev about 747.3 by itself).
+
+The allowance moves to **750 MiB**: 750 + 138.5 = 888.5 MiB, 65 MiB under the deploy's
+1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 24. The 1871 interiors on the site, 750 -> 757 MiB (T-4124, 2026-12-10)
+
+T-4124 has `publish.sh` copy the interiors (`interiors/lib`, `library`, `light`, `furniture`,
+about 0.92 MiB) and the CC0 room textures (`data/textures/interiors_cc0`, about 3.72 MiB) into
+the published tree, so the 1871 doors open on the site. Before T-4117's raise, its PR read
+751.7 MiB against 748.
+
+The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves to
+**757 MiB**: 757 + 138.5 = 895.5 MiB, 58 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.
+
+## 25. The 1871 landmarks' phone twins, 757 -> 782 MiB (T-4009, 2026-12-10)
+
+T-4009 gives each of the 256 1871 landmarks a lighter twin of the same record and phase,
+`<name>.light.glb`, which a phone loads at Light (about 30% fewer triangles; the full models
+are unchanged and still load at Balanced and Full). Their web derivatives add about 24 MiB to
+the published tree: `share_glb_sheets.mjs` ships each texture sheet once, so a twin adds only
+its geometry and its own bytes. The PR's published tree read 781.18 MiB against 757.
+
+The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves to
+**782 MiB**: 782 + 138.5 = 920.5 MiB, 33 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.

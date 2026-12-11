@@ -36,7 +36,7 @@
 import * as THREE from 'three';
 import { vesselMaterial, vesselLight } from './vessel-model.js';
 import { FLEET_KINDS, buildFleetTemplate } from './fleet-model.js';
-import { createFleetHelm } from './fleet-helm.js';
+import { createFleetHelm, easeHeel } from './fleet-helm.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -63,6 +63,8 @@ const GRADE = { attested: 'attested', inferred: 'inferred', reconstructed: 'reco
 function fleetMaterial(confidence) {
   const mat = vesselMaterial({ seed: 1871, confidence, weathered: true });
   mat.name = 'fleet-1871';
+  // Each hull's wear seed rides with her (aVesselSeed, vessel-model.js), not where she lies now.
+  mat.defines = { ...(mat.defines ?? {}), VESSEL_SEED_ATTR: '' };
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, renderer) => {
     prev.call(mat, shader, renderer);
@@ -86,7 +88,7 @@ function fleetMaterial(confidence) {
   #include <emissivemap_fragment>`);
   };
   const key = mat.customProgramCacheKey;
-  mat.customProgramCacheKey = () => `${key.call(mat)}|fleet-1871-v2`;
+  mat.customProgramCacheKey = () => `${key.call(mat)}|fleet-1871-v3`;
   return mat;
 }
 
@@ -129,6 +131,21 @@ varying float vRopeA;
   return mat;
 }
 
+/**
+ * A hull's wear seed (vessel-model.js vVesselSeed), 0..1, from her home: her berth, or the start
+ * of her round. The shader once read it from where her instance lay, the same number for a hull
+ * that never moves, but one under way (on her round, or at the visitor's helm) got a new one
+ * every frame, and her paint and grime swam over her (Kevin, 2026-12-06).
+ */
+function wearSeed(rec, routes) {
+  const start = rec.route ? routes?.[rec.route]?.points?.[0] : null;
+  // (a round's hulls share its start: each is told apart by how far round it she starts)
+  const e = Number.isFinite(rec.e) ? rec.e : (start?.[0] ?? 0) + (rec.s0 ?? 0) * 0.731;
+  const n = Number.isFinite(rec.n) ? rec.n : start?.[1] ?? 0;
+  const h = Math.sin(e * 0.1271 + -n * 0.3117) * 43758.5453;
+  return h - Math.floor(h);
+}
+
 /** Local (x forward, z starboard) of a pose → ENU. */
 function toEnu(p, x, z) {
   const b = p.bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
@@ -138,7 +155,7 @@ function toEnu(p, x, z) {
 export function createFleet({
   doc, terrain = null, confidence = null, problems = [], detail = 'full', coarse = false,
   hour = () => null, season = () => 'summer', fire = () => null,
-  city = () => null, people = () => null, pilot = () => null,
+  city = () => null, people = () => null, pilot = () => null, rail = () => null,
 } = {}, out) {
   const group = out.group;
   group.name = 'fleet-1871';
@@ -167,6 +184,7 @@ export function createFleet({
       s: rec.s0 ?? 0, phase: (vessels.length * 0.6180339) % 1,
       paint: new THREE.Color().setRGB(rec.paint[0] / 255, rec.paint[1] / 255, rec.paint[2] / 255, THREE.SRGBColorSpace),
       present: true, char: 0, catchMin: undefined, key: null, near: false, heel: 0,
+      seed: wearSeed(rec, doc.routes),
     };
     vessels.push(v);
     byId.set(v.id, v);
@@ -175,7 +193,7 @@ export function createFleet({
   out.census.vessels = vessels.length;
   /* ---------------------------------------------------------------- the helm (fleet-helm.js) */
   // routeAt is a hoisted function below.
-  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people,
+  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people, rail,
     confidence, problems, season });
   helm.setPilot(pilot);
   group.add(helm.group);
@@ -196,6 +214,9 @@ export function createFleet({
       const aFleet = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
       aFleet.setUsage(THREE.DynamicDrawUsage);
       t.geometry.setAttribute('aFleet', aFleet);
+      const aSeed = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);
+      aSeed.setUsage(THREE.DynamicDrawUsage);
+      t.geometry.setAttribute('aVesselSeed', aSeed);
       const mesh = new THREE.InstancedMesh(t.geometry, mat, cap);
       mesh.name = `fleet-${id}`;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -212,7 +233,7 @@ export function createFleet({
         lineTemplates.set(key, { pos: t.lines.getAttribute('position').array, col: t.lines.getAttribute('color').array, rope: t.lines.getAttribute('aRope').array });
         t.lines.dispose();
       }
-      m = { mesh, cap, aFleet, dims: t.dims, used: 0 };
+      m = { mesh, cap, aFleet, aSeed, dims: t.dims, used: 0 };
     } catch (err) {
       problems.push(`fleet: template ${id} refused — ${err.message}`);
       m = null;
@@ -312,7 +333,7 @@ export function createFleet({
         if (r.fate === 'burned') v.char = smooth((fireMin - v.catchMin - 4) / 22);
       }
       // Kevin, 2026-12-04: any of them can be taken out (fleet-helm.js); one taken, or left, lies where the visitor put her.
-      if (v.present && helm.steers(v, { windFrom })) {
+      if (v.present && helm.steers(v, { windFrom, dt })) {
         v.key ??= defaultKey(v.kind);
       } else if (r.route) {
         const moving = day && !winter && fireMin === null;
@@ -327,10 +348,10 @@ export function createFleet({
         if (SET_STATES.has(v.kind) && moving && !r.tow_of) {
           const rel = (((windFrom - p.bearing) % 360) + 360) % 360;
           v.key = `${v.kind}:${rel > 180 ? 'set_s' : 'set_p'}`;
-          v.heel = (rel > 180 ? 1 : -1) * 4 * DEG;
+          easeHeel(v, (rel > 180 ? 1 : -1) * 4 * DEG, dt);
         } else {
           v.key = defaultKey(v.kind);
-          v.heel = 0;
+          easeHeel(v, 0, dt);
         }
       } else {
         v.key = defaultKey(v.kind);
@@ -359,6 +380,7 @@ export function createFleet({
       s.mesh.setMatrixAt(i, m4);
       s.mesh.setColorAt(i, v.paint);
       s.aFleet.setXYZ(i, v.char, (s.dims.deckY ?? 2) + 0.5, z);
+      s.aSeed.setX(i, v.seed);
       return true;
     };
     for (const v of vessels) {
@@ -371,6 +393,8 @@ export function createFleet({
       const w = clock * 0.9 + v.phase * 6.28;
       const heave = 0.03 * Math.sin(w) + (v.rec.state === 'underway' || v.speed ? 0.05 * Math.sin(w * 1.7) : 0);
       v.heave = heave;
+      // At the helm the eye rides her deck (boat-pilot.js reads pose.y), so it rises and falls with her.
+      if (v.helm) v.pose.y = heave;
       const roll = v.heel + 0.006 * Math.sin(w * 0.8 + 1.3);
       pos.set(v.pose.e, heave, -v.pose.n);
       e3.set(roll, (90 - v.pose.bearing) * DEG, 0.003 * Math.sin(w * 0.7), 'YZX');
@@ -388,11 +412,13 @@ export function createFleet({
       drawn++;
       if (v.key.includes(':set')) sailing++;
     }
+    // Her hands aboard stand on her deck as it now lies (heave, heel), placed after she is.
+    helm.placeAll(dt, camera);
     for (const m of meshes.values()) {
       if (!m) continue;
       m.mesh.count = m.used;
       m.mesh.visible = m.used > 0;
-      if (m.used) { m.mesh.instanceMatrix.needsUpdate = true; m.mesh.instanceColor.needsUpdate = true; m.aFleet.needsUpdate = true; }
+      if (m.used) { m.mesh.instanceMatrix.needsUpdate = true; m.mesh.instanceColor.needsUpdate = true; m.aFleet.needsUpdate = true; m.aSeed.needsUpdate = true; }
     }
     out.census.drawn = drawn;
     out.census.sailing = sailing;
@@ -414,7 +440,8 @@ export function createFleet({
     const movers = vessels.filter((v) => (v.rec.route || helm.isAway(v)) && lit(v));
     lineIn -= dt;
     const mk = sig(movers) + movers.map((v) => (v.near ? 1 : 0)).join('');
-    if (mk !== moving.key || (movers.length && lineIn <= 0)) {
+    // At the helm, every frame: twenty times a second, her spars and rigging trailed her hull.
+    if (mk !== moving.key || (movers.length && (lineIn <= 0 || helm.held))) {
       moving.key = mk;
       lineIn = 0.05;
       writeLines(moving, movers, null);

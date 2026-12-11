@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "tribune_1928_famous_homes",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
+ "glb_sha256": "c268039939f07b61f1665e15e5b9104be9ca610770a170ae5222766e01a9b866",
  "camera_sha256": "2dd0cdb3e8664da893f5b6171df573db8e52f775c5f93db4b57eefc0aa8ebf9e",
  "photo_sha256": "3023bc2d6f2eb3d2c0ab9169b4265916ba8fe0832c40a03ecc9c7f3be5f29ab7",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/tribune_1928_famous_homes-side-by-side.jpg",
@@ -21,7 +21,11 @@
    "status": "open"
   },
   {
-   "what": "the gabled dormers and wall gables: the picture draws the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, a gabled dormer over the flank and the tall gable over the front's middle, each with crockets and a finial; the build has one street dormer and one flank dormer",
+   "what": "the Prairie front's gables (T-3801): the dark halftone draws gables between the round tower and the square tower's spire. Now built (T-3801): three gabled dormers in the Prairie front's mansard, where one stood at 8.7 m: a narrow one at 4.1 m, the broad one at 7.1 m (2.0 m across, its pediment carried 1.0 m back over the curb) and a smaller, lower one at 9.75 m, each with coping, crockets, pinnacles and finial; at this page's resolution they stand where the page's do",
+   "status": "within tolerance"
+  },
+  {
+   "what": "the gabled dormers and wall gables: still open: the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, and the broad middle gable's own form (about 0.3-0.5 m wider than the build's, which K01's widest single-light dormer cannot reach, carried down as a wall gable over a narrow round-headed light in print A); the flank's gabled dormer stands",
    "status": "open"
   },
   {
@@ -34,6 +38,10 @@
   },
   {
    "what": "the colour and the walls' detail: a dark monochrome halftone",
+   "status": "not shown"
+  },
+  {
+   "what": "the round tower's upper storey dress (the colonnettes and string course built in T-3801 from print B, print A and the 1898 plate): the newsprint halftone is too dark and coarse to show it",
    "status": "not shown"
   }
  ],

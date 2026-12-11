@@ -634,5 +634,8 @@
   ],
   "research_note": "THE TREMONT HOUSE, built by T-3688 for the 1871 scene: Ira Couch's third Tremont, 'a magnificent brick structure', five and a half storeys high on 140 feet of Lake Street by 180 feet of Dearborn, opened in September 1850 at a cost of $75,000 (J. M. Van Osdel, architect; Andreas vol. 2, pp. 501-502). Built to Carbutt's stereograph of it from across the corner. It burned in the small hours of 9 October 1871.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/tremont_house_1871__hotel_1850_1871.light.glb"
+  }
 }

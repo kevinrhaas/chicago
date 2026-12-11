@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_11_006",
  "scene": "1871",
- "name": "The Boiler household at 675 W. Indiana",
+ "name": "The Meyer household at 675 W. Indiana",
  "head": "hh_1871_city_11_006_1",
  "division": "city_11",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0655_007_n_15",
+   "place_or_structure_id": "context1871_core_0655_007_n_14",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Boiler at 675 W. Indiana (p. 134); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Meyer at 675 W. Indiana (p. 625); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 134",
-   "claim": "The head of the household as the alphabetical directory prints them: Boiler Charles, laborer, r. 675 W. Indiana. The rest of the household is reconstructed."
+   "locator": "p. 625",
+   "claim": "The head of the household as the alphabetical directory prints them: Meyer John, barber. 20;) State, r. 675 W. Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_11_006_1",
-   "name": "Charles Boiler",
+   "name": "John Meyer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "barber",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 134."
+    "note": "As Edwards' 1871 directory prints the calling, p. 625."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,12 +81,12 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 134: printed 'Boiler Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 625: printed 'Meyer John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 134)",
+     "value": "As Edwards' 1871 directory prints it (p. 625)",
      "grade": "attested"
     },
     {
@@ -96,12 +96,12 @@
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Barber",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "The yard of North Chicago Rolling Mill",
+     "value": "A barber's shop at 85 S. Desplaines",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 134",
-     "claim": "Boiler Charles, laborer, r. 675 W. Indiana"
+     "locator": "p. 625",
+     "claim": "Meyer John, barber. 20;) State, r. 675 W. Indiana"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Boiler, laborer, living at 675 W. Indiana (p. 134). He was born about 1815 in Hesse and came to Chicago about 1851. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at the yard of North Chicago Rolling Mill. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Meyer, barber, living at 675 W. Indiana (p. 625). He was born about 1815 in Hesse and came to Chicago about 1851. He works as a barber, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a barber's shop at 85 S. Desplaines. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_11_006_2",
-   "name": "Christina Boiler",
+   "name": "Christina Meyer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Hesse and came to Chicago about 1851. She keeps house for her husband Charles and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1816 in Hesse and came to Chicago about 1851. She keeps house for her husband John and their family in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_11_006_3",
-   "name": "Emilie Boiler",
+   "name": "Emilie Meyer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_city_11_006_4",
-   "name": "Margaretha Boiler",
+   "name": "Margaretha Meyer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_city_11_006_5",
-   "name": "Ludwig Boiler",
+   "name": "Ludwig Meyer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -425,164 +425,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1858 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_city_11_006_6",
-   "name": "Jacob Boiler",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "11-11",
-    "low": 11,
-    "high": 11,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 11",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1860 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_city_11_006_10",
-   "name": "Adam Lorenz",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "30-30",
-    "low": 30,
-    "high": 30,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "butcher",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 30",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "the Rhine Province of Prussia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Butcher",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A jeweller's on Clark Street",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1841 in the Rhine Province of Prussia. He boards with the Boiler household and works as a butcher. On a working day he goes down town to a jeweller's on Clark Street."
     ]
    }
   }

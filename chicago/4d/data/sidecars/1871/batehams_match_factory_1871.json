@@ -313,5 +313,8 @@
   ],
   "research_note": "THE MATCH FACTORY, built by T-3831 for the 1871 scene: 'A match factory stood at the rear of the shingle mill' (Marshal Williams, Andreas vol. 2, p. 713), 'between Bateham's and Clinton street', and was going when Williams reached the mills (Sheahan and Upton, p. 163); Foreman Swenie laid a line of hose 'between the mill and church and match factory' (Andreas p. 713). Its owner, size and form are not recorded.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/batehams_match_factory_1871__factory_1871.light.glb"
+  }
 }

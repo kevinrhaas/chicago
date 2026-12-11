@@ -1,19 +1,24 @@
 /** Welcome presentation; destinations and safe spawn belong to the shared model. */
+import { startRow, addStartPick } from './roam-start-pick.js';
 import { scenePresentation } from './scene-presentation.js';
 import { iconSvg } from './menu-icons.js';
 import { markTerms } from './term-tips.js';
 import { placeDistance, arrowTurn, cardinal, ARROW_SVG, hiddenReason } from './goto.js';
 import { formatDistance } from './units.js';
 import { SORTS, normal } from './destinations.js';
+import { t } from './strings/index.js';
+import './strings/arrival.js';
 
 /** T-2740: the chosen order lasts the session (a tab), like the rest of an outing. */
 const SORT_KEY = 'chicago4d.goto.sort';
 const sortStore = (() => { try { return globalThis.sessionStorage ?? null; } catch { return null; } })();
 
-/** Go to's filters (T-2632, DESIGN §07): All, then Places · People · Shops & work ·
- *  Viewpoints. A kind the scene has none of is not offered. Corners stay in All's search. */
-export const GO_TO_KINDS = [['all', 'All'], ['structure', 'Places'], ['person', 'People'],
-  ['business', 'Shops & work'], ['anchor', 'Views'], ['photo', 'Photos']];
+/** Go to's filters (T-2632, DESIGN §07): All, then Places · Stops · People · Businesses ·
+ *  Viewpoints. A kind the scene has none of is not offered. Corners stay in All's search.
+ *  T-4118 (Kevin, 2026-12-09): Stops, every transit stop and station of the year; Businesses,
+ *  the directory's firms by firm, trade or old address (the Map's Business listings moved here). */
+export const GO_TO_KINDS = [['all', 'All'], ['structure', 'Places'], ['stop', 'Stops'], ['person', 'People'],
+  ['business', 'Businesses'], ['anchor', 'Views'], ['photo', 'Photos']];
 /** The filters a scene offers: All, and each kind it has at least one of. */
 export const offeredKinds = (destinations) => GO_TO_KINDS
   .filter(([id]) => id === 'all' || destinations.search('', { kind: id, includeReconstructed: true }).length > 0);
@@ -37,6 +42,10 @@ export const QUICK_STARTS = {
   1904: [['prairie_from_above', 'From above', 'aerial'], ['glessner_house', 'Glessner', 'arch'],
     ['pullman_house', 'Pullman', 'mansion'], ['field_house', 'Field', 'mansard'],
     ['first_presbyterian', 'Church', 'church'], ['haunted_battle_ground', '1812 battle', 'ghost']],
+  // T-4046 (the owner, 2026-12-07): 1871's showpieces, the same places Free roam can start at.
+  1871: [['start_court_house', 'Court House', 'court'], ['start_state_street', 'State Street', 'street'],
+    ['start_river_mouth', 'River mouth', 'wharf'], ['start_ball_grounds', 'Ball grounds', 'park'],
+    ['sunday_water_tower', 'Water Tower', 'view'], ['whole_city', 'From above', 'aerial']],
 };
 export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-07-01' }, sceneDate = () => scene.target_date, destinations, enter, resume, pause, hasEntered, onJaunts = () => {}, onExplore = () => {}, onYears = null, isTouch = false,
   // T-2630: told before the card shows, so the Navigator's Jaunts app hands back the
@@ -51,7 +60,11 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   // it does; any other way into the town while it shows declines it, for good.
   offer = null, onTour = () => false,
   // T-3436: the scene's pictures file (a promise), read the first time Go to shows, for Photos.
-  photos = null }) {
+  photos = null,
+  // T-4046: Free roam's starting place (js/roam-starts.js), or null: Free roam keeps the spawn.
+  starts = null,
+  // T-4118: a directory firm's record card (main.js inspectBusiness), offered beside its row.
+  onRecord = null }) {
   const $ = id => document.getElementById(id);
   const title = $('gate-title'), body = $('welcome'), close = $('welcome-close');
   const closeX = $('welcome-x'); // T-3578: the upper-right close key
@@ -68,6 +81,14 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   $('welcome-explore').insertAdjacentHTML('afterbegin', iconSvg('start', 22));
   roam.insertAdjacentHTML('afterbegin', iconSvg('explore', 22));
   roam.setAttribute('aria-label', isTouch ? 'Free roam: tap to enter Chicago' : 'Free roam: enter Chicago');
+  // T-4046 (the owner, 2026-12-07: "free roam starting at…", from a list of the best places):
+  // one quiet "Starting at" choice under Free roam, kept per year on this device. A native
+  // select under a face (roam-start-pick.js), so a phone gets its own picker; gone inside a
+  // choice's tabs (walk.css). In 1871 the Great Fire and After the fire add theirs (main.js).
+  if ((starts?.list?.() ?? []).length > 1) {
+    const row = startRow(roam.parentElement, t('arrival.welcome.startAt', null, 'Starting at'));
+    addStartPick(row, starts, { slot: 'before', id: 'roam-start', aria: t('arrival.welcome.startAtLabel', null, 'Free roam starts at') });
+  }
   back.innerHTML = iconSvg('back', 20);
   search.insertAdjacentHTML('beforebegin', iconSvg('search', 16));
   const listed = QUICK_STARTS[scene.id] || (scene.anchors || []).slice(0, 6).map(a => [a.id, a.short || a.label || a.id, a.glyph || 'view']);
@@ -172,6 +193,18 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
       }
       button.addEventListener('click', () => choose(row.kind, row.id));
       list.appendChild(button);
+      // T-4118: a directory firm offers what the Map's Business listings did: the row goes to its
+      // storefront (or the modeled stable), and Directory record opens the listing's card.
+      if (row.directory) {
+        const go = row.directory.research?.modeled_structure_id ? 'Go to modeled stable' : 'Go to storefront';
+        button.title = go;
+        if (onRecord && state === 'world') {
+          const record = document.createElement('button');
+          record.type = 'button'; record.className = 'welcome-link welcome-dest-record'; record.textContent = 'Directory record';
+          record.addEventListener('click', () => { try { onRecord(row); } catch { /* the row still goes there */ } });
+          list.appendChild(record);
+        }
+      }
     }
     if (!rows.length) message.textContent = 'No matching places. Try another name or kind.';
     if (rows.length > limit) {
@@ -285,7 +318,11 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   $('welcome-jaunts').addEventListener('click', () => region('jaunts'));
   $('welcome-explore').addEventListener('click', () => region('explore'));
   back.addEventListener('click', top);
-  roam.addEventListener('click', () => choose('spawn'));
+  roam.addEventListener('click', () => {
+    // T-4046: this way in (and only this one) starts at the chosen place.
+    starts?.arm?.();
+    try { choose('spawn'); } finally { starts?.disarm?.(); }
+  });
   tourOffer?.addEventListener('click', () => {
     tourOffer.hidden = true;
     try { offer?.spend?.('taken'); } catch { /* the tour still starts */ }

@@ -37,7 +37,10 @@
  *                                    // a screen: returning false falls through to it.
  *   }
  *
- * The rail shows at most `max` (10) icons. Apps whose `when` turns true slide in
+ * The rail shows at most `max` (12) icons, counting only the apps that wear one (T-4118: Home,
+ * Jaunts, Go to, Roam, People, Map, Log book, Pack, Guide and Settings in the simple Navigator,
+ * and Inspect and Confidence in Expert mode; an app off the rail never takes a place). On a phone
+ * the tab bar packs them tighter (navigator.css). Apps whose `when` turns true slide in
  * (240 ms, with a glint) in their order — contextual ones sit under Jaunts — and
  * the first time a contextual app ever appears it carries a lamp-amber dot until it
  * is opened (remembered per visitor; storage refused, it is simply shown again).
@@ -50,7 +53,7 @@ import { t as str } from './strings/index.js';
 import './strings/navigator.js';
 import { reducedMotion } from './motion.js';
 
-export const MAX_ICONS = 10;
+export const MAX_ICONS = 12;
 export const SLIDE_MS = 240;
 export const WARM_MS = 160;
 const SEEN_KEY = 'chicago4d.navigator.seen';
@@ -69,14 +72,18 @@ export function railOrder(apps) {
  * always-on and pinned ones keep their place and the latest contextual ones in
  * order give way.
  */
-export function capped(ordered, wants, max = MAX_ICONS) {
-  const on = ordered.filter((a) => wants.get(a.id));
-  if (on.length <= max) return new Set(on.map((a) => a.id));
+export function capped(ordered, wants, max = MAX_ICONS, offRail = () => false) {
+  // T-4118: an app with no icon (off the rail, or Expert mode's while it is off) takes no place,
+  // and is always let through: it still opens by code, and an open one must not be closed.
+  const away = ordered.filter((a) => wants.get(a.id) && offRail(a)).map((a) => a.id);
+  const on = ordered.filter((a) => wants.get(a.id) && !offRail(a));
+  if (on.length <= max) return new Set([...on.map((a) => a.id), ...away]);
   const keep = new Set(on.filter((a) => !a.when || a.pin === 'bottom').map((a) => a.id));
   for (const a of on) {
     if (keep.size >= max) break;
     keep.add(a.id);
   }
+  for (const id of away) keep.add(id);
   return keep;
 }
 
@@ -246,7 +253,7 @@ export function createRail({
       wants.set(s.app.id, want);
     }
     const order = railOrder([...apps.values()].map((s) => s.app));
-    const show = capped(order, wants, max);
+    const show = capped(order, wants, max, offRail);
     for (const s of apps.values()) {
       const on = show.has(s.app.id);
       if (on !== s.shown) { s.shown = on; if (!on) s.leaveAt = null; slide(s, on); }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_007",
  "scene": "1871",
- "name": "The Casey household at 21 Erie",
+ "name": "The Johnson household at 184 N. Jefferson",
  "head": "hh_1871_milwaukee_avenue_007_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_022_s_01",
+   "place_or_structure_id": "context1871_curve_0177_r_007",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Casey at 21 Erie (p. 188); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Johnson at 184 N. Jefferson (p. 475); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 188",
-   "claim": "The head of the household as the alphabetical directory prints them: Casey John, laborer, r. 21 Erie. The rest of the household is reconstructed."
+   "locator": "p. 475",
+   "claim": "The head of the household as the alphabetical directory prints them: Johnson John, laborer, r. 184 N. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_007_1",
-   "name": "John Casey",
+   "name": "John Johnson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 188."
+    "note": "As Edwards' 1871 directory prints the calling, p. 475."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 188: printed 'Casey John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 475: printed 'Johnson John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 188)",
+     "value": "As Edwards' 1871 directory prints it (p. 475)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "21 Erie",
+     "value": "184 N. Jefferson",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 188",
-     "claim": "Casey John, laborer, r. 21 Erie"
+     "locator": "p. 475",
+     "claim": "Johnson John, laborer, r. 184 N. Jefferson"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Casey, laborer, living at 21 Erie (p. 188). He was born about 1829 in Canada West and came to Chicago about 1869. He works as a laborer, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at the Pittsburgh, Cincinnati & St. Louis freight depot. The family's church is St. James's."
+     "Edwards' 1871 directory prints John Johnson, laborer, living at 184 N. Jefferson (p. 475). He was born about 1829 in Canada West and came to Chicago about 1869. He works as a laborer, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at the Pittsburgh, Cincinnati & St. Louis freight depot. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_007_2",
-   "name": "Agnes Casey",
+   "name": "Agnes Johnson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_007_3",
-   "name": "John Casey",
+   "name": "John Johnson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -375,7 +375,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1846 in England. He boards with the Casey household and works as a packing house hand."
+     "He was born about 1846 in England. He boards with the Johnson household and works as a packing house hand."
     ]
    }
   }

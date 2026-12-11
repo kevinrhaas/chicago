@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_clark_014",
  "scene": "1871",
- "name": "The Bowers household at Harrison",
+ "name": "The Brooks household at Sherman",
  "head": "hh_1871_south_clark_014_1",
  "division": "south_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0087_008_n_01",
+   "place_or_structure_id": "context1871_core_0172_001_n_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph F. Bowers at Harrison (p. 139); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Brooks at Sherman (p. 152); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 139",
-   "claim": "The head of the household as the alphabetical directory prints them: Bowers Joseph F., carpenter, r. Harrison. The rest of the household is reconstructed."
+   "locator": "p. 152",
+   "claim": "The head of the household as the alphabetical directory prints them: Brooks George, saloon. IM Monroe, r. Sherman. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_clark_014_1",
-   "name": "Joseph F. Bowers",
+   "name": "George Brooks",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "carpenter",
+    "value": "saloon",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 139."
+    "note": "As Edwards' 1871 directory prints the calling, p. 152."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 139: printed 'Bowers Joseph F.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 152: printed 'Brooks George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 139)",
+     "value": "As Edwards' 1871 directory prints it (p. 152)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Harrison",
+     "value": "Sherman",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Carpenter",
+     "value": "Saloon",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up in the city's outer streets",
+     "value": "A saloon at 121 W. Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 139",
-     "claim": "Bowers Joseph F., carpenter, r. Harrison"
+     "locator": "p. 152",
+     "claim": "Brooks George, saloon. IM Monroe, r. Sherman"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph F. Bowers, carpenter, living at Harrison (p. 139). He was born about 1840 in Mecklenburg and came to Chicago about 1865. He works as a carpenter, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a frame building going up in the city's outer streets. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints George Brooks, saloon, living at Sherman (p. 152). He was born about 1840 in Mecklenburg and came to Chicago about 1865. He works as a saloon, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a saloon at 121 W. Lake. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_south_clark_014_2",
-   "name": "Theresa Bowers",
+   "name": "Theresa Brooks",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Mecklenburg and came to Chicago about 1865. She keeps house for her husband Joseph and their family on the South Side near Clark Street. The family's church is St. Michael's."
+     "She was born about 1843 in Mecklenburg and came to Chicago about 1865. She keeps house for her husband George and their family on the South Side near Clark Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_south_clark_014_3",
-   "name": "Bertha Bowers",
+   "name": "Bertha Brooks",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_south_clark_014_4",
-   "name": "Adam Bowers",
+   "name": "Adam Brooks",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_south_clark_014_5",
-   "name": "Friedrich Bowers",
+   "name": "Friedrich Brooks",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

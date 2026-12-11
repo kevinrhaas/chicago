@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_046",
  "scene": "1871",
- "name": "The Todd household at 145 Monroe",
+ "name": "The Walden household at 87 Clark",
  "head": "hh_1871_state_madison_046_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0130_017_n_r04",
+   "place_or_structure_id": "context1871_core_0052_039_n_r03",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward E. Todd at 145 Monroe (p. 891); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William D. Walden at 87 Clark (p. 917); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 891",
-   "claim": "The head of the household as the alphabetical directory prints them: Todd Edward E., harncssmkr, r. 145 Monroe. The rest of the household is reconstructed."
+   "locator": "p. 917",
+   "claim": "The head of the household as the alphabetical directory prints them: Walden William D., cirpenter. Mitchell, Lawrence & Fordham, r. 87 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_046_1",
-   "name": "Edward E. Todd",
+   "name": "William D. Walden",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 891: printed 'Todd Edward E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 917: printed 'Walden William D.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 891)",
+     "value": "As Edwards' 1871 directory prints it (p. 917)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "145 Monroe",
+     "value": "87 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 891",
-     "claim": "Todd Edward E., harncssmkr, r. 145 Monroe"
+     "locator": "p. 917",
+     "claim": "Walden William D., cirpenter. Mitchell, Lawrence & Fordham, r. 87 Clark"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward E. Todd living at 145 Monroe (p. 891). He was born about 1838 in Michigan and came to Chicago about 1863. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William D. Walden living at 87 Clark (p. 917). He was born about 1838 in Michigan and came to Chicago about 1863. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_046_2",
-   "name": "Emily Todd",
+   "name": "Emily Walden",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Michigan and came to Chicago about 1863. She keeps house for her husband Edward and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1846 in Michigan and came to Chicago about 1863. She keeps house for her husband William and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_046_3",
-   "name": "Frederick Todd",
+   "name": "Frederick Walden",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_state_madison_046_4",
-   "name": "John Todd",
+   "name": "John Walden",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +350,7 @@
   },
   {
    "id": "hh_1871_state_madison_046_5",
-   "name": "Martha Todd",
+   "name": "Martha Walden",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

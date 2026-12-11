@@ -1,0 +1,20 @@
+{
+  "id": "baekeland_1909_us942699_phenol_formaldehyde",
+  "type": "legal",
+  "citation": "Baekeland, Leo H. Method of Making Insoluble Products of Phenol and Formaldehyde. U.S. Patent 942,699, filed July 1907, issued 7 December 1909.",
+  "author": "Leo H. Baekeland",
+  "date": "1909-12-07",
+  "repository": "United States Patent and Trademark Office, via Google Patents",
+  "url": "https://patents.google.com/patent/US942699",
+  "locator": "The patent's front matter: number, title, inventor, filing and issue dates.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A United States patent; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4100) on Google Patents.",
+  "note": "Baekeland's phenol-formaldehyde resin, sold as Bakelite.",
+  "what_it_supplies": [
+    "the filing year of the Bakelite patent, which bounds a moulded Bakelite object in a room"
+  ]
+}

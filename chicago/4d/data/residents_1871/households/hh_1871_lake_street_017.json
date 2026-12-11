@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_017",
  "scene": "1871",
- "name": "The Moore household at 18 Dearborn",
+ "name": "The Chase household at Lake",
  "head": "hh_1871_lake_street_017_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0059_013_s_r03",
+   "place_or_structure_id": "context1871_core_0108_005_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles S. Moore at 18 Dearborn (p. 639); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel B. Chase at Lake (p. 194); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 639",
-   "claim": "The head of the household as the alphabetical directory prints them: Moore Charles S., coin. merchant 124 Washington, r. 18 Dearborn. The rest of the household is reconstructed."
+   "locator": "p. 194",
+   "claim": "The head of the household as the alphabetical directory prints them: Chase Samuel B., (Chase Bros. & Co.), r. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_017_1",
-   "name": "Charles S. Moore",
+   "name": "Samuel B. Chase",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 639: printed 'Moore Charles S.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 194: printed 'Chase Samuel B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 639)",
+     "value": "As Edwards' 1871 directory prints it (p. 194)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "18 Dearborn",
+     "value": "Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "124 Washington",
-     "grade": "inferred"
+     "value": "An office at 333 N. Wells",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 639",
-     "claim": "Moore Charles S., coin. merchant 124 Washington, r. 18 Dearborn"
+     "locator": "p. 194",
+     "claim": "Chase Samuel B., (Chase Bros. & Co.), r. Lake"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles S. Moore living at 18 Dearborn (p. 639). He was born about 1824 in Pennsylvania and came to Chicago about 1866. On a working day he leaves home in the morning for work at 124 Washington (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Samuel B. Chase living at Lake (p. 194). He was born about 1824 in Pennsylvania and came to Chicago about 1866. On a working day he leaves home in the morning for work at an office at 333 N. Wells. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_017_2",
-   "name": "Harriet Moore",
+   "name": "Harriet Chase",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Pennsylvania and came to Chicago about 1866. She keeps house for her husband Charles and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a clothing store on Fifth Avenue and along the street. The family's church is Second Presbyterian."
+     "She was born about 1829 in Pennsylvania and came to Chicago about 1866. She keeps house for her husband Samuel and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a clothing store on Fifth Avenue and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_017_3",
-   "name": "Thomas Moore",
+   "name": "Thomas Chase",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_lake_street_017_4",
-   "name": "Edwin Moore",
+   "name": "Edwin Chase",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -448,7 +448,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in Norway. She is the hired girl of the Moore household, living in, and has Sunday afternoons to herself."
+     "She was born about 1851 in Norway. She is the hired girl of the Chase household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

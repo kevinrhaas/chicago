@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "chicagology_2140_a",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
+ "glb_sha256": "c268039939f07b61f1665e15e5b9104be9ca610770a170ae5222766e01a9b866",
  "camera_sha256": "d9766684e10380128a8a636d5e5f37f74ed19d290ef88b2b739daa0147689cea",
  "photo_sha256": "acefafb387ad9aab41983d131a1e9aa598082c73b86ba154bd4462bccb365c27",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/chicagology_2140_a-side-by-side.jpg",
@@ -29,7 +29,11 @@
    "status": "open"
   },
   {
-   "what": "the gabled dormers and wall gables: the print draws a tall gable over the front's middle light column (x 1010-1150 px), the round tower's gabled dormer and the flank tower's gables, each with crockets and a finial; the build has one street and one flank dormer",
+   "what": "the Prairie front's gables (T-3801): this print draws a narrow gabled dormer past the round tower's pinnacle (x about 920-975 px), the tall broad gable over the front's middle (x about 1006-1150) and a smaller dormer beside the square tower (x about 1156-1225). Now built (T-3801): three gabled dormers in the Prairie front's mansard, where one stood at 8.7 m: a narrow one at 4.1 m, the broad one at 7.1 m (2.0 m across, its pediment carried 1.0 m back over the curb) and a smaller, lower one at 9.75 m, each with coping, crockets, pinnacles and finial; on this print the narrow one and the broad one's south edge within about 10 px and their apexes within about 30 px, the smaller one about 30 px (about 0.4 m) south of the print's",
+   "status": "fixed"
+  },
+  {
+   "what": "the gabled dormers and wall gables: still open: the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, and the broad middle gable's own form (about 0.3-0.5 m wider than the build's, which K01's widest single-light dormer cannot reach, carried down as a wall gable over a narrow round-headed light in print A); the flank's gabled dormer stands",
    "status": "open"
   },
   {
@@ -51,6 +55,14 @@
   {
    "what": "the round tower's drum entablature (T-3801): the picture draws a corona over a row of small stone corbels on a band, about 0.85 m deep, its top a good metre over the wall head; the build carried only the 0.36 m moulding. Now built (K01's eaves.frieze): the moulding raised 0.8 m on a plain stone frieze, a band 0.42-0.54 m up and a corbel row (0.16 m blocks at 0.45 m) hung from the moulding's foot; on this print (no earlier than 1905) its top within about 10 px of the print's, under the spire this print draws (argued above, not built)",
    "status": "within tolerance"
+  },
+  {
+   "what": "the round tower's upper storey (T-3801): this print draws four engaged colonnettes hung from the corbel row to a string course under the upper light's head, and a course at the frieze's foot. Now built (K08's drum dress, T-3801): four engaged stone colonnettes 0.16 m square at bearings -33, 24, 56 and 88 degrees (the pair at 24 and 56 flanking the upper light), each standing 0.18 m before the drum from 0.75 m under the wall head up to the corbel row's foot, under a capital and over a 0.3 m pendant, on a stone string course 0.14 m high round the drum 0.75 m under the wall head; the picture's upper course is the frieze's foot at the wall head, within about 0.2 m. On this print the shafts at about x 630, 730, 815 and 895 px against the print's 630, 725, 805 and 910, the lower course at y about 640 against 632: within about 15 px (0.25 m at about 65 px/m on the drum)",
+   "status": "fixed"
+  },
+  {
+   "what": "the drum's lights, and the house's with them, print about 1.2 m lower than the picture's while the drum's cornice and cap match it (found in T-3801): on this print the upper light's head at y about 685 px against 605 (about 65 px/m on the drum). The drum's foot prints low by about as much, so the build's wall from grade to the wall head reads about 0.7-1.2 m taller than the picture draws it under a cornice that agrees; whether the storey heights (6.05 + 4.4 m) or the grade under the fence and curb is wrong is not settled on these cameras, and it wants the house's heights re-read as a whole, not one light moved",
+   "status": "open"
   }
  ],
  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

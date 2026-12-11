@@ -40,6 +40,7 @@ import { narrationScripts, textKey, clipKey, INDEX_PATH, NARRATOR, NARRATORS, DE
 import { streetKey, STREET_SPEAKER, sayKey, speakersOf } from '../renderers/web/js/street-talk.js';
 import { readTeller, suits } from '../renderers/web/js/tales.js';
 import { echoOf } from '../renderers/web/js/asks.js';
+import { speakNumbers, misreadNumbers } from './speak_numbers.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.elevenlabs.io';
@@ -148,6 +149,29 @@ export function streetVariants(config, voice) {
   return Object.keys(config?.voices ?? {}).filter((k) => k.startsWith(at)).map((k) => k.slice(at.length)).sort();
 }
 
+/**
+ * The owner, 2026-12-07 ("he says 1-800 prarire avenue and he would likely have said
+ * eighteen-hundred prarie avenue ... and he says 1 december, would he not have said december
+ * first?"): what is sent to the voice has its figures written as they are said
+ * (speak_numbers.mjs); the panel keeps the figures. `spoken_plain_sha256` is the performance
+ * before that, so plan() can tell a clip voiced from the figures (still up to date until
+ * voices.json `respeak_numbers` asks for them again) from one whose words changed.
+ */
+export function said(performed, words = SAY) {
+  const plain = pronounce(performed, words);
+  const spoken = speakNumbers(plain);
+  return { spoken, spoken_sha256: sha(spoken), spoken_plain_sha256: sha(plain) };
+}
+
+/** data/narration/say.json: names respelled for the voice (the owner, 2026-12-07: Ouilmette said
+ *  the French way). A respelled line's plain performance changes, so it is voiced again. */
+export const SAY = (() => { try { return read(path.join(ROOT, 'data/narration/say.json')).words ?? {}; } catch { return {}; } })();
+export function pronounce(text, words = SAY) {
+  let out = text;
+  for (const [name, as] of Object.entries(words)) out = out.replace(new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=s?\\b)`, 'g'), as);
+  return out;
+}
+
 /** Every script of the configured jaunts, with its words' key and its clip's index key. A
  *  narrator script is listed once for each narrator (`narrator` names which). */
 export async function scriptsFor(config, { root = ROOT, only = null } = {}) {
@@ -170,10 +194,10 @@ async function jauntScripts(config, entries, out, { root, only }) {
       // T-3755: a stop's closing line is one clip shared by every jaunt that says it, so it is
       // always read from its plain words: a jaunt's own performance of it would re-voice it per jaunt.
       const directed = script.part === 'onward' || script.part === 'invite' ? null : direction[`${script.part}:${script.id}`];
-      const spoken = directed != null && sameWords(directed, script.text) ? directed : script.text;
-      const spoken_sha256 = sha(spoken);
+      const performed = directed != null && sameWords(directed, script.text) ? directed : script.text;
+      const { spoken, spoken_sha256, spoken_plain_sha256 } = said(performed);
       for (const narrator of script.speaker === NARRATOR ? narrators : [null]) {
-        out.push({ ...script, jaunt: id, scene: source.scene, text_sha256, spoken, spoken_sha256, directed: spoken !== script.text, narrator,
+        out.push({ ...script, jaunt: id, scene: source.scene, text_sha256, spoken, spoken_sha256, spoken_plain_sha256, directed: performed !== script.text, narrator,
           key: clipKey(text_sha256, script.speaker, narrator ?? DEFAULT_NARRATOR) });
       }
     }
@@ -192,9 +216,9 @@ async function talkScripts(config, out, { root, only }) {
       // before its words (voices.json `street:<voice>` {voice, tag}, "[Irish accent]"). The app finds
       // the clip by the plain words, as ever; the tag only changes how they are said.
       const tag = streetTag(config, line.voice);
-      const spoken = tag ? `${tag} ${line.text}` : line.text;
+      const { spoken, spoken_sha256, spoken_plain_sha256 } = said(tag ? `${tag} ${line.text}` : line.text);
       out.push({ part: 'street', id: line.id, speaker: STREET_SPEAKER(line.voice), text: line.text, jaunt: id, scene,
-        text_sha256, spoken, spoken_sha256: sha(spoken), directed: !!tag, narrator: null,
+        text_sha256, spoken, spoken_sha256, spoken_plain_sha256, directed: !!tag, narrator: null,
         key: streetKey(text_sha256, line.voice) });
       // T-3553 (1904, the owner 2026-11-30: "different accents historically appropriate to the person"):
       // in a scene `street_variants` lists, each line of a voice is voiced again in each of its
@@ -202,10 +226,23 @@ async function talkScripts(config, out, { root, only }) {
       if (!(config.street_variants ?? []).includes(scene)) continue;
       for (const v of streetVariants(config, line.voice)) {
         const vt = streetTag(config, `${line.voice}@${v}`);
-        const said = vt ? `${vt} ${line.text}` : line.text;
+        const variant = said(vt ? `${vt} ${line.text}` : line.text);
         out.push({ part: 'street', id: `${line.id}@${v}`, speaker: STREET_SPEAKER(`${line.voice}@${v}`), text: line.text, jaunt: id, scene,
-          text_sha256, spoken: said, spoken_sha256: sha(said), directed: !!vt, narrator: null,
+          text_sha256, ...variant, directed: !!vt, narrator: null,
           key: streetKey(text_sha256, `${line.voice}@${v}`) });
+      }
+    }
+    // Kevin 2026-12-07 (Greet on Charles Nelson said nothing): someone with a voice of their own
+    // (the Glessner household) says their kind's greetings in it (street `own_greet`; street-talk.js
+    // greet). Only greetings, each once in each such voice.
+    for (const [personId, row] of Object.entries(doc.own_greet ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+      const [voice, origin = null] = String(row).split('/');
+      for (const line of doc.lines) {
+        if (line.kind !== 'greet' || line.voice !== voice || (line.origin && line.origin !== origin)) continue;
+        const text_sha256 = await textKey(line.text);
+        out.push({ part: 'street', id: `${line.id}@${personId}`, speaker: personId, text: line.text, jaunt: id, scene,
+          text_sha256, ...said(line.text), directed: false, narrator: null,
+          key: sayKey(text_sha256, personId) });
       }
     }
   }
@@ -217,12 +254,12 @@ async function talkScripts(config, out, { root, only }) {
     if (only && id !== only) continue;
     const lib = read(path.join(root, 'data/tales', `${scene}.json`));
     const street = read(path.join(root, 'data/narration/street', `${scene}.json`));
-    for (const t of talesToVoice(lib, street)) {
+    for (const t of talesToVoice(lib, street, config.life?.[scene] ?? [])) {
       const text_sha256 = await textKey(t.text);
       const tag = t.speaker.startsWith(STREET_SPEAKER('')) ? streetTag(config, t.speaker.slice(STREET_SPEAKER('').length)) : null;
-      const spoken = tag ? `${tag} ${t.text}` : t.text;
+      const { spoken, spoken_sha256, spoken_plain_sha256 } = said(tag ? `${tag} ${t.text}` : t.text);
       out.push({ part: 'tale', id: `${t.item}:${t.paragraph}@${t.speaker}`, speaker: t.speaker, text: t.text, jaunt: id, scene,
-        text_sha256, spoken, spoken_sha256: sha(spoken), directed: !!tag, narrator: null, tellers: t.tellers,
+        text_sha256, spoken, spoken_sha256, spoken_plain_sha256, directed: !!tag, narrator: null, tellers: t.tellers,
         key: sayKey(text_sha256, t.speaker) });
     }
   }
@@ -240,7 +277,7 @@ async function talkScripts(config, out, { root, only }) {
  * tells it, and the accents after.
  * @returns {{ item: string, paragraph: number, speaker: string, text: string, tellers: number }[]}
  */
-export function talesToVoice(lib, street) {
+export function talesToVoice(lib, street, lifeVoices = []) {
   const byKey = new Map();
   const add = (item, paragraphs, speaker) => paragraphs.forEach((text, i) => {
     const words = String(text ?? '').trim(); if (!words) return;
@@ -264,7 +301,8 @@ export function talesToVoice(lib, street) {
     if (!speakers.length) continue;
     const row = lib.tellers?.[personId];
     const who = row ? readTeller(row) : { ...readTeller(''), roles: [lib.fallback?.m].filter(Boolean) };
-    const may = (item) => suits(item, who) && item.meet?.person !== personId;
+    // `voice: later` (build_tales.py): text only until the owner approves voicing it.
+    const may = (item) => suits(item, who) && item.meet?.person !== personId && item.voice !== 'later';
     const own = lib.personal?.[personId] ?? [];
     let tales = (lib.tales ?? []).filter((t) => fits(t, who.roles) && may(t));
     if (!tales.length) tales = (lib.tales ?? []).filter((t) => fits(t, [lib.fallback?.[who.sex]]) && may(t));
@@ -275,6 +313,18 @@ export function talesToVoice(lib, street) {
       asks = [...asks, ...(lib.asks ?? []).filter((a) => !asks.includes(a) && fits(a, wider) && may(a))];
     }
     for (const item of [...own, ...tales, ...ownAsks, ...asks]) for (const speaker of speakers) said(item, speaker);
+    // Tell me your story (Kevin 2026-12-09): every segment that may fall to them in a slot, but
+    // only in the voices voices.json `life` names for the scene (the pilot: the 1871 gentleman's,
+    // Kevin 2026-12-10), so the library is recorded voice by voice as he approves each.
+    const classes = String(lib.life_of?.[personId] ?? '').split(',');
+    const lifeSpeakers = speakers.filter((sp) => lifeVoices.includes(sp));
+    if (lifeSpeakers.length && classes.length === (lib.life_slots ?? []).length) {
+      for (const [i, slot] of lib.life_slots.entries()) {
+        for (const seg of (lib.life ?? []).filter((x) => x.slot === slot && x.fits === classes[i] && x.voice !== 'later')) {
+          for (const speaker of lifeSpeakers) add(seg.id, seg.text ?? [], speaker);
+        }
+      }
+    }
   }
   return [...byKey.values()].sort((a, b) => b.tellers - a.tellers || a.item.localeCompare(b.item) || a.paragraph - b.paragraph || a.speaker.localeCompare(b.speaker));
 }
@@ -312,6 +362,19 @@ export function loadTrims(root = ROOT) {
   return out;
 }
 
+/** voices.json `respeak_numbers`: which clips voiced from their figures are voiced again with them
+ *  written as said. `true`: all; `"misread"`: those a house number or a day-first date was misread
+ *  in (speak_numbers.mjs misreadNumbers); a list: those jaunt ids (or street-/tales- scene ids);
+ *  `{ "misread": true, "jaunts": [...] }`: both conditions. Absent or false: none. */
+export function respeaks(rule, s) {
+  if (rule === true) return true;
+  if (!rule) return false;
+  if (rule === 'misread') return misreadNumbers(s.text);
+  if (Array.isArray(rule)) return rule.includes(s.jaunt);
+  if (typeof rule === 'object') return (!Array.isArray(rule.jaunts) || rule.jaunts.includes(s.jaunt)) && (!rule.misread || misreadNumbers(s.text));
+  return false;
+}
+
 /** What to voice: scripts whose words have no clip, or a clip made with other settings or another
  *  performance of them (a clip from before direction was performed from the plain words). A script
  *  `trims` names is cut from its source clip instead (`trim`), or skipped when there is none. */
@@ -326,7 +389,11 @@ export function plan(scripts, config, index, names = null, trims = new Map()) {
     if (v.missing) { skipped.push({ ...s, reason: v.missing }); continue; }
     const have = index?.clips?.[s.key];
     const performed = have ? have.spoken_sha256 ?? sha(s.text) : null;
-    const upToDate = have?.settings_sha256 === v.settings_sha256 && performed === (s.spoken_sha256 ?? sha(s.text));
+    // A clip voiced from the figures before speak_numbers.mjs (the plain performance) stays up to
+    // date until voices.json `respeak_numbers` asks for it again: re-voicing is spending the owner approves.
+    const asSaid = performed === (s.spoken_sha256 ?? sha(s.text))
+      || (!respeaks(config.respeak_numbers, s) && s.spoken_plain_sha256 != null && performed === s.spoken_plain_sha256);
+    const upToDate = have?.settings_sha256 === v.settings_sha256 && asSaid;
     const t = trims.get(`${s.jaunt}/${s.part}:${s.id}`);
     if (upToDate) current.push({ ...s, voice: v });
     else if (!t) todo.push({ ...s, voice: v });

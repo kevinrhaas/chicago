@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_009",
  "scene": "1871",
- "name": "The Novak household at 456 S. Canal",
+ "name": "The Croak household at 420 W. 12th",
  "head": "hh_1871_dekoven_009_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_030_s_r18",
+   "place_or_structure_id": "context1871_core_0241_010_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Philip Novak at 456 S. Canal (p. 674); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Richard Croak at 420 W. 12th (p. 234); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 674",
-   "claim": "The head of the household as the alphabetical directory prints them: Novak Philip, locksmith, r. 456 S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 234",
+   "claim": "The head of the household as the alphabetical directory prints them: Croak Richard, laborer, r. 420 W. 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_009_1",
-   "name": "Philip Novak",
+   "name": "Richard Croak",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "locksmith",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 674."
+    "note": "As Edwards' 1871 directory prints the calling, p. 234."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 674: printed 'Novak Philip', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 234: printed 'Croak Richard', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 674)",
+     "value": "As Edwards' 1871 directory prints it (p. 234)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "456 S. Canal",
+     "value": "420 W. 12th",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Locksmith",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 216 N. Wells",
+     "value": "A lumber yard",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 674",
-     "claim": "Novak Philip, locksmith, r. 456 S. Canal"
+     "locator": "p. 234",
+     "claim": "Croak Richard, laborer, r. 420 W. 12th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Philip Novak, locksmith, living at 456 S. Canal (p. 674). He was born about 1826 in Bohemia and came to Chicago about 1860. He works as a locksmith, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a smithy at 216 N. Wells. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints Richard Croak, laborer, living at 420 W. 12th (p. 234). He was born about 1826 in Bohemia and came to Chicago about 1860. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a lumber yard. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_009_2",
-   "name": "Terezie Novak",
+   "name": "Terezie Croak",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Bohemia and came to Chicago about 1860. She keeps house for her husband Philip and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
+     "She was born about 1829 in Bohemia and came to Chicago about 1860. She keeps house for her husband Richard and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_009_3",
-   "name": "František Novak",
+   "name": "František Croak",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_dekoven_009_4",
-   "name": "Jan Novak",
+   "name": "Jan Croak",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -381,7 +381,7 @@
   },
   {
    "id": "hh_1871_dekoven_009_5",
-   "name": "Karel Novak",
+   "name": "Karel Croak",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -450,6 +450,80 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1860 in Bohemia and came to Chicago about 1860."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_dekoven_009_6",
+   "name": "Antonín Croak",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "10-10",
+    "low": 10,
+    "high": 10,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 10",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Bohemian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1861 in Illinois and born in Chicago."
     ]
    }
   }

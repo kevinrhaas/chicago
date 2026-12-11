@@ -1,0 +1,931 @@
+{
+  "schema": "interior-materials/1",
+  "library": "interiors_cc0",
+  "ticket": "T-4063",
+  "doc": "The interior material library (T-4063): the seven surfaces a room is finished in, each with the CC0 photo-scan its maps come from and a calibrated albedo range its base colour must meet. tools/interior_materials.py builds the KTX2 array textures and trim sheet into assets/textures/interiors_cc0/ from the live materials, and --check is the albedo gate: it measures each live base colour in linear light and refuses one outside its range. A material is `live` when its maps are on disk, `pending` (with the reason) when no CC0 photo-scan of it has been brought in yet; the array and the trim sheet carry only live materials, and a pending band of the trim sheet is flat neutral grey until its material arrives. T-4115: window glass and the dressing kit's materials (T-4074), for which no CC0 scan is used or recorded in the repository, are painted by tools/interior_procedural.py (source `procedural`, its recipe and seed named) and held to their ranges by the same gate; the dressing kit's materials form the `dressing` group, with arrays of their own the page does not load until something draws them.",
+  "measure": {
+    "statistic": "mean linear Rec. 709 luminance over every texel of the base colour map, the sRGB code values decoded to linear light first (the same arithmetic as tools/ktx2_sheets.py mean_linear_luma)",
+    "tails": "the 0.5th and 99.5th percentile texel luminance must also lie inside the material's class band, so a map cannot pass on its mean while its darkest or brightest texels are not physical"
+  },
+  "bands": {
+    "dielectric": {
+      "srgb": [30, 240],
+      "basis": "The tolerant range for a non-metal's base colour in the published PBR charts: no darker than about 30 sRGB (charcoal, fresh asphalt) and no brighter than about 240 sRGB (fresh snow). The strict range starts at 50 sRGB.",
+      "references": ["mcdermott_pbr_guide_2", "lagarde_ue4_chart_2014"]
+    },
+    "transmissive": {
+      "srgb": [30, 240],
+      "basis": "Glass is a dielectric; its base colour is the tint of what it transmits and is held to the same tolerant band.",
+      "references": ["mcdermott_pbr_guide_2"]
+    },
+    "metal": {
+      "srgb": [140, 250],
+      "basis": "A metal's base colour is its reflectance: raw metals sit at about 180 to 255 sRGB in the published PBR charts (70 to 100 % reflectance). The floor of 140 admits the tarnished and dulled texels of household brass and tin.",
+      "references": ["mcdermott_pbr_guide_2"]
+    }
+  },
+  "references": {
+    "mcdermott_pbr_guide_2": "Wes McDermott, The Comprehensive PBR Guide, vol. 2: Practical guidelines for creating PBR textures (Allegorithmic, 2015; Adobe Substance 3D edition 2018), the base colour and metal reflectance ranges.",
+    "lagarde_ue4_chart_2014": "Sebastien Lagarde, DONTNOD physically based rendering chart for Unreal Engine 4 (2014), the albedo column for dielectrics and the strict and tolerant sRGB ranges.",
+    "hoffman_2013": "Naty Hoffman, Background: Physics and Math of Shading, SIGGRAPH 2013 Physically Based Shading course notes, the F0 table (glass about 0.04) and the albedo of common dielectrics.",
+    "physicallybased_info": "physicallybased.info, Anton Palmqvist's database of physically based values for CG artists: the materials as its API publishes them (api.physicallybased.info/materials), colours in linear sRGB, the values the site shows in its sRGB Linear view; read 2026-12-08."
+  },
+  "verification": "Checked 2026-12-08 against physicallybased.info (`physicallybased_info`): each range was compared with the matching material its API publishes, in linear sRGB, converted to Rec. 709 luminance. Only brick has a matching entry (Brick, luminance 0.128, inside its range), so brick alone is `verified: true`, with what was read in its `verified_against`. The database has no wood, plaster or paper ground, and its only paint is Car Paint (a dark clearcoat, 0.10), so pine boards, lime plaster, wallpaper ground, grained wood and cast iron (its paint) stay `verified: false`; glass stays false because the database's Glass is clean clear glass (base colour 1.0), not the tinted, dirty window glass its range is for, though its IOR 1.52 (F0 0.043) agrees with the F0 the basis gives. Each unverified range says why in its `checked`. The bands agree with the database's endpoints: Charcoal 0.020 linear (39 sRGB) is above the 30 sRGB floor and Snow 0.85 (237 sRGB) under the 240 ceiling. The reference pages named here (Lagarde's chart, McDermott's guide, Hoffman's notes) were refused by the session's egress proxy again on 2026-12-08 and were not read. No range was changed. The gate holds the maps to every range either way.",
+  "materials": [
+    {
+      "id": "pine_boards",
+      "role": "plain pine floor and wall boards, scrubbed or oiled, never varnished: shop, kitchen, garret and stable floors",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "polyhaven",
+        "asset": "wood_floor_worn",
+        "url": "https://polyhaven.com/a/wood_floor_worn",
+        "license": "CC0 1.0",
+        "license_read": "Read on its asset page, polyhaven.com/a/wood_floor_worn, on 2026-12-08: the page's License field reads \"CC0\" and links to polyhaven.com/license, which says the site's assets \"are all licensed as CC0\" and links the CC0 1.0 Universal deed (creativecommons.org/publicdomain/zero/1.0/).",
+        "name": "Wood Floor Worn",
+        "authors": ["Dimitrios Savva"],
+        "dimensions_mm": [2000, 2000],
+        "why": "Knotted pine floor boards, worn and unvarnished; desaturated and lifted toward scrubbed softwood, its knots flattened a little.",
+        "treat": {"desat": 0.3, "gain": 1.35, "flatten": 0.2},
+        "originals_sha256": {
+          "wood_floor_worn_diff_1k.jpg": "db386853009b92b9edd7255b35c9f7b0d4b7de16837a7a9da8422148754bc758",
+          "wood_floor_worn_nor_gl_1k.jpg": "f428496e5d6c726d17d9ecea29c0acd8660348630acf791cea7bdd7f3c6e262b",
+          "wood_floor_worn_rough_1k.jpg": "9d7492db1197f1386466dfd7dd43f692446166c1433ddeebf66c10e8b226a6d0"
+        }
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/pine_boards/pine_boards_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/pine_boards/pine_boards_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/pine_boards/pine_boards_roughness.jpg"
+      },
+      "tile_m": [2.0, 2.0],
+      "albedo": {
+        "mean_linear_luma": [0.18, 0.45],
+        "basis": "Fresh softwood is pale yellow-buff, about 130 to 180 sRGB; scrubbed and worn boards grey toward the low end, oiled ones darken toward it.",
+        "references": ["lagarde_ue4_chart_2014", "mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "physicallybased.info has no wood entry (read 2026-12-08); the reference pages were refused."
+      }
+    },
+    {
+      "id": "lime_plaster",
+      "role": "lime plaster walls and ceilings, limewashed or distempered white and aged",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "polyhaven",
+        "asset": "white_stucco",
+        "url": "https://polyhaven.com/a/white_stucco",
+        "license": "CC0 1.0",
+        "license_read": "Read on its asset page, polyhaven.com/a/white_stucco, on 2026-12-08: the page's License field reads \"CC0\" and links to polyhaven.com/license, which says the site's assets \"are all licensed as CC0\" and links the CC0 1.0 Universal deed (creativecommons.org/publicdomain/zero/1.0/).",
+        "name": "White Stucco",
+        "authors": ["Amal Kumar"],
+        "dimensions_mm": [1998, 1998],
+        "why": "A plain warm off-white matte plaster, taken as it is.",
+        "treat": {"desat": 0.0, "gain": 1.0},
+        "originals_sha256": {
+          "white_stucco_diff_1k.jpg": "5f2d11f5675ffe679155d8e38ed8eaa9b9972126675641e4977c8a4f905f276b",
+          "white_stucco_nor_gl_1k.jpg": "f0d4f34b30093ceca5e58d5168fc06c2f0cd0b81289708aa3eac7d0801bd069d",
+          "white_stucco_rough_1k.jpg": "04866e5a27a96148a744c526babad0abc27fe8c1b4c0c7edae65583d1ed6afb1"
+        }
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/lime_plaster/lime_plaster_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/lime_plaster/lime_plaster_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/lime_plaster/lime_plaster_roughness.jpg"
+      },
+      "tile_m": [2.0, 2.0],
+      "albedo": {
+        "mean_linear_luma": [0.5, 0.82],
+        "basis": "A white wall is the brightest ordinary dielectric: fresh limewash and white paint sit near 0.8 linear; age, smoke and lamp soot pull a room's walls down toward 0.5.",
+        "references": ["lagarde_ue4_chart_2014", "mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "physicallybased.info has no plaster, limewash or wall-paint entry (read 2026-12-08); the reference pages were refused."
+      }
+    },
+    {
+      "id": "wallpaper_ground",
+      "role": "the ground (base coat) of a printed wallpaper, the colour its pattern is printed on",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "polyhaven",
+        "asset": "beige_wall_001",
+        "url": "https://polyhaven.com/a/beige_wall_001",
+        "license": "CC0 1.0",
+        "license_read": "Read on its asset page, polyhaven.com/a/beige_wall_001, on 2026-12-08: the page's License field reads \"CC0\" and links to polyhaven.com/license, which says the site's assets \"are all licensed as CC0\" and links the CC0 1.0 Universal deed (creativecommons.org/publicdomain/zero/1.0/).",
+        "name": "Beige Wall 001",
+        "authors": ["Dimitrios Savva", "Rico Cilliers"],
+        "dimensions_mm": [3000, 3000],
+        "why": "A flat matte painted wall standing for a distemper paper ground. Poly Haven has no paper or wallpaper scan, and ambientCG, searched on 2026-12-08, offers none clearly better: Paper001 is a bright white sheet (mean linear luminance 0.90, over this range), Paper003 a crumpled white sheet, Paper006 brown kraft packing paper, and its Wallpaper001 and Wallpaper002 sets are procedural woodchip, not scans.",
+        "treat": {"desat": 0.0, "gain": 1.0},
+        "originals_sha256": {
+          "beige_wall_001_diff_1k.jpg": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+          "beige_wall_001_nor_gl_1k.jpg": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+          "beige_wall_001_rough_1k.jpg": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60"
+        }
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_roughness.jpg"
+      },
+      "tile_m": [3.0, 3.0],
+      "albedo": {
+        "mean_linear_luma": [0.1, 0.75],
+        "basis": "Paper grounds run from near-white to deep distemper colours; the range spans a pale ground just under a white wall down to a dark ground well above charcoal.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "physicallybased.info's only paper is Office Paper (linear sRGB [0.794, 0.834, 0.884], luminance 0.829), a modern sheet whitened with optical brighteners, not a distemper ground, so it is not the matching value (read 2026-12-08); the reference page was refused."
+      }
+    },
+    {
+      "id": "grained_wood",
+      "role": "woodwork painted in imitation of oak, walnut or mahogany (graining): doors, casings, skirtings, stair rails",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "polyhaven",
+        "asset": "dark_wood",
+        "url": "https://polyhaven.com/a/dark_wood",
+        "license": "CC0 1.0",
+        "license_read": "Read on its asset page, polyhaven.com/a/dark_wood, on 2026-12-08: the page's License field reads \"CC0\" and links to polyhaven.com/license, which says the site's assets \"are all licensed as CC0\" and links the CC0 1.0 Universal deed (creativecommons.org/publicdomain/zero/1.0/).",
+        "name": "Dark Wood",
+        "authors": ["Dario Barresi", "Dimitrios Savva", "Rico Cilliers"],
+        "dimensions_mm": [2000, 2000],
+        "why": "Mahogany-figured wood in a satin finish, its contrast flattened toward a painted graining so its darkest figure stays physical.",
+        "treat": {"desat": 0.0, "gain": 1.1, "flatten": 0.35},
+        "originals_sha256": {
+          "dark_wood_diff_1k.jpg": "d68da31655bf47024af893156a6a01a6c95bb60f55d97e2dc9bdd47be320e5b5",
+          "dark_wood_nor_gl_1k.jpg": "c42541f1bda0a14b39f120c24407eeba699af8ac85b371c7cef98ffd7d7b13bf",
+          "dark_wood_rough_1k.jpg": "47ea12dbf649109b02eaa164dde9732a74e839957f29ad0ec7f5266b575d1835"
+        }
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/grained_wood/grained_wood_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/grained_wood/grained_wood_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/grained_wood/grained_wood_roughness.jpg"
+      },
+      "tile_m": [2.0, 2.0],
+      "albedo": {
+        "mean_linear_luma": [0.03, 0.3],
+        "basis": "Dark finished hardwoods sit low, oak and light graining higher; the floor stays above the darkest physical dielectric.",
+        "references": ["lagarde_ue4_chart_2014", "mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "physicallybased.info has no wood entry (read 2026-12-08); the reference pages were refused."
+      }
+    },
+    {
+      "id": "brick",
+      "role": "unplastered common brick with lime mortar: cellars, chimney breasts, hearths, party walls left bare",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "polyhaven",
+        "asset": "red_brick",
+        "url": "https://polyhaven.com/a/red_brick",
+        "license": "CC0 1.0",
+        "via": "assets/textures/photo_1871_cc0/brick_common (T-3951): the Poly Haven 1K set, diffuse desaturated 0.15, 1024 px; read here as it stands, not copied"
+      },
+      "maps": {
+        "basecolor": "assets/textures/photo_1871_cc0/brick_common/brick_common_basecolor.jpg",
+        "normal_gl": "assets/textures/photo_1871_cc0/brick_common/brick_common_normal_gl.jpg",
+        "roughness": "assets/textures/photo_1871_cc0/brick_common/brick_common_roughness.jpg"
+      },
+      "tile_m": [1.4, 1.4],
+      "albedo": {
+        "mean_linear_luma": [0.08, 0.4],
+        "basis": "Red common brick reads about 0.1 to 0.2 linear, buff and cream brick (Chicago's common brick among them) about 0.3 to 0.4; lime mortar joints lift the mean a little.",
+        "references": ["lagarde_ue4_chart_2014", "mcdermott_pbr_guide_2", "physicallybased_info"],
+        "verified": true,
+        "verified_against": "physicallybased.info, Brick, read 2026-12-08 from api.physicallybased.info/materials and the site's sRGB Linear view: colour [0.262, 0.095, 0.061] linear sRGB, Rec. 709 luminance 0.128, inside 0.08-0.40 and inside the basis's red common brick (about 0.1 to 0.2). The buff end of the range rests on the charts, which were refused, and is not checked."
+      }
+    },
+    {
+      "id": "cast_iron",
+      "role": "cast iron in a pale lead-oil paint coat, chipped and rust-spotted: shop-front columns, stair balusters, railings seen from inside",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "ambientcg",
+        "asset": "PaintedMetal012",
+        "url": "https://ambientcg.com/view?id=PaintedMetal012",
+        "license": "CC0 1.0",
+        "via": "assets/textures/photo_1871_cc0/cast_iron_paint (T-3951): the ambientCG 1K set, diffuse desaturated 0.85 and its contrast flattened 0.55, 1024 px; read here as it stands, not copied"
+      },
+      "maps": {
+        "basecolor": "assets/textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_basecolor.jpg",
+        "normal_gl": "assets/textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_normal_gl.jpg",
+        "roughness": "assets/textures/photo_1871_cc0/cast_iron_paint/cast_iron_paint_roughness.jpg"
+      },
+      "tile_m": [1.0, 1.0],
+      "albedo": {
+        "mean_linear_luma": [0.45, 0.8],
+        "basis": "The surface seen is the paint, a dielectric, not the iron: a pale lead-oil coat reads about 0.55 to 0.8 linear, and chips and rust pull the mean down. Bare or black-leaded stove iron would be another material with its own range (black lead about 0.03 to 0.08; bare iron is a metal, F0 about 0.56).",
+        "references": ["mcdermott_pbr_guide_2", "hoffman_2013"],
+        "verified": false,
+        "checked": "physicallybased.info's only paint is Car Paint (linear sRGB 0.10, a dark automotive clearcoat), not the pale lead-oil coat this range is about (read 2026-12-08). Its Iron, a metal with colour luminance 0.515, bears only on the basis's aside on bare iron (about 0.56, from Hoffman), which is left as cited; the reference pages were refused."
+      }
+    },
+    {
+      "id": "glass",
+      "role": "crown and cylinder window glass, its faint green tint and the dirt and smears on it",
+      "class": "transmissive",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "glass",
+        "seed": 4115000,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 photo-scan of window glass was found (T-4063, 2026-12-08: Poly Haven has no glass set; ambientCG's glass sets are modern facades and its smear and dirt sets are near-black decal masks, mean linear luminance 0.006 to 0.03). T-4115 paints it instead: the recorded faint green tint of soda-lime window glass, the long waves drawn into crown and cylinder glass as it was flattened, and a few seeds (small bubbles)."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/glass/glass_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/glass/glass_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/glass/glass_roughness.jpg"
+      },
+      "tile_m": [0.6, 0.6],
+      "albedo": {
+        "mean_linear_luma": [0.55, 0.87],
+        "basis": "Glass reflects about 4 % at normal incidence (F0 0.04); its base colour is the tint of what it transmits, pale and faintly green for soda-lime window glass, darkened by dirt.",
+        "references": ["hoffman_2013", "mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "physicallybased.info's Glass (clear soda-lime, read 2026-12-08) gives IOR 1.52, so F0 0.043, agreeing with the basis's 0.04; its base colour is 1.0, clean clear glass, which is above the transmissive band's 240 sRGB ceiling and is not the tinted, dirty window glass this range is for, so the range is not verified by it and is left as it was. The reference pages were refused."
+      }
+    },
+    {
+      "id": "linen",
+      "role": "unbleached linen (holland): a window's roller blind, towels, samplers; the window dressing the assembler draws as `textile`",
+      "class": "dielectric",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "linen",
+        "seed": 4115001,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of linen or holland is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/linen/linen_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/linen/linen_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/linen/linen_roughness.jpg"
+      },
+      "tile_m": [0.25, 0.25],
+      "albedo": {
+        "mean_linear_luma": [0.35, 0.7],
+        "basis": "Unbleached flax is a pale buff, about 170 to 210 sRGB; washed and sun-faded cloth runs paler, grubby cloth darker.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "cotton_muslin",
+      "role": "muslin curtains and cotton goods: bleached or near-white cotton in an open plain weave",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "cotton_muslin",
+        "seed": 4115002,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of cotton muslin is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_roughness.jpg"
+      },
+      "tile_m": [0.25, 0.25],
+      "albedo": {
+        "mean_linear_luma": [0.45, 0.82],
+        "basis": "Bleached cotton is near-white, about 200 to 235 sRGB, below a fresh white wall; yellowed muslin sits lower.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "wool_ingrain",
+      "role": "ingrain (Kidderminster) carpet and wool rugs: a flat two-ply weave in a geometric repeat of madder red, green and buff",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "wool_ingrain",
+        "seed": 4115003,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of ingrain carpet or a wool rug is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_roughness.jpg"
+      },
+      "tile_m": [0.9, 0.9],
+      "albedo": {
+        "mean_linear_luma": [0.04, 0.3],
+        "basis": "Dyed wool in madder reds and greens is a dark cloth, about 60 to 120 sRGB; the buff ground of a repeat lifts the mean.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "wool_blanket",
+      "role": "a coarse wool blanket or coverlet in a 2/2 twill, grey-brown, fulled",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "wool_blanket",
+        "seed": 4115004,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of a wool blanket is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/wool_blanket/wool_blanket_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/wool_blanket/wool_blanket_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/wool_blanket/wool_blanket_roughness.jpg"
+      },
+      "tile_m": [0.6, 0.6],
+      "albedo": {
+        "mean_linear_luma": [0.05, 0.35],
+        "basis": "Undyed and grey wool reads about 90 to 150 sRGB; dyed blankets darker.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "wool_broadcloth",
+      "role": "coat cloth: a dark navy wool fulled until its weave is felted over",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "wool_broadcloth",
+        "seed": 4115005,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of wool broadcloth is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.02, 0.1],
+        "basis": "Black and navy broadcloth is among the darkest cloths, about 35 to 80 sRGB, above charcoal.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "cotton_rag",
+      "role": "a rag carpet: torn cotton strips in faded colours woven on a plain warp, and braided rag rugs",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "cotton_rag",
+        "seed": 4115006,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of a rag carpet is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/cotton_rag/cotton_rag_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/cotton_rag/cotton_rag_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/cotton_rag/cotton_rag_roughness.jpg"
+      },
+      "tile_m": [0.6, 0.6],
+      "albedo": {
+        "mean_linear_luma": [0.06, 0.35],
+        "basis": "A mix of faded dyed cottons averages a mid-dark cloth, about 80 to 150 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "coir",
+      "role": "a coir door mat: stiff coconut fibre in close tufts",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "coir",
+        "seed": 4115007,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of a coir mat is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/coir/coir_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/coir/coir_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/coir/coir_roughness.jpg"
+      },
+      "tile_m": [0.4, 0.4],
+      "albedo": {
+        "mean_linear_luma": [0.06, 0.25],
+        "basis": "Coir fibre is a mid brown, about 80 to 130 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "rush",
+      "role": "rush matting: plaited strips of dried rush laid on the bias",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "rush",
+        "seed": 4115008,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of rush matting is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here. camp_1812_pbr's cattail_mat is a sewn lodge mat of cattail leaves, not a plaited rush mat."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/rush/rush_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/rush/rush_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/rush/rush_roughness.jpg"
+      },
+      "tile_m": [0.6, 0.6],
+      "albedo": {
+        "mean_linear_luma": [0.12, 0.42],
+        "basis": "Dried rush and sedge is a straw-green tan, about 110 to 170 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "painted_canvas",
+      "role": "a painted floorcloth: canvas laid in oil colour in a squared pattern and varnished",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "painted_canvas",
+        "seed": 4115009,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of a painted floorcloth is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/painted_canvas/painted_canvas_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/painted_canvas/painted_canvas_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/painted_canvas/painted_canvas_roughness.jpg"
+      },
+      "tile_m": [0.6, 0.6],
+      "albedo": {
+        "mean_linear_luma": [0.06, 0.4],
+        "basis": "Oil colours of the period's floorcloths (ochres, umbers, greens) span about 60 to 160 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "hemp_sacking",
+      "role": "gunny sacking: a coarse open plain weave of hemp or jute",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "hemp_sacking",
+        "seed": 4115010,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of sacking is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.1, 0.4],
+        "basis": "Jute and hemp sacking is a light brown, about 110 to 160 sRGB, its open gaps darker.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "paper_print",
+      "role": "printed paper seen across a room: prints, maps, notices, almanacs and book edges, a toned rag paper with columns of type (dashes, never letters) and an engraved block",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "paper_print",
+        "seed": 4115011,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of printed paper is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/paper_print/paper_print_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/paper_print/paper_print_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/paper_print/paper_print_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.3, 0.75],
+        "basis": "Rag paper toned with age is about 160 to 215 sRGB; type and engraving pull the mean down.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "brass",
+      "role": "brass: candlesticks, spittoons, clock faces and scale weights, polished where handled and tarnished elsewhere",
+      "class": "metal",
+      "group": "dressing",
+      "metallic": true,
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "brass",
+        "seed": 4115012,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of brass is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/brass/brass_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/brass/brass_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/brass/brass_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.4, 0.85],
+        "basis": "Brass is a metal: its base colour is its reflectance, a yellow about 0.9, 0.8, 0.4 linear when bright, dulled by tarnish.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "earthenware",
+      "role": "cream-coloured and yellow earthenware: crockery, pitchers and flower pots, the glaze crazed",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "earthenware",
+        "seed": 4115013,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of earthenware is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/earthenware/earthenware_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/earthenware/earthenware_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/earthenware/earthenware_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.25, 0.7],
+        "basis": "Cream and yellow wares glaze about 150 to 210 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "porcelain",
+      "role": "white glazed porcelain or ironstone: a soap dish, a basin",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "porcelain",
+        "seed": 4115014,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of porcelain is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/porcelain/porcelain_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/porcelain/porcelain_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/porcelain/porcelain_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.6, 0.86],
+        "basis": "White glaze is near the brightest dielectric, about 200 to 238 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "leather",
+      "role": "brown harness and binding leather, pebble-grained",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "leather",
+        "seed": 4115015,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of leather is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/leather/leather_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/leather/leather_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/leather/leather_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.03, 0.2],
+        "basis": "Brown leather is dark, about 50 to 110 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "tinplate",
+      "role": "tinplate: mess tins and cups, sheet iron coated in tin, with its spangle and scratches",
+      "class": "metal",
+      "group": "dressing",
+      "metallic": true,
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "tinplate",
+        "seed": 4115016,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of tinplate is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/tinplate/tinplate_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/tinplate/tinplate_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/tinplate/tinplate_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.4, 0.8],
+        "basis": "Tin is a metal of moderate reflectance, a grey about 0.6 to 0.7 linear, dulled by use.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "willow",
+      "role": "a peeled willow basket: rods woven over and under stakes",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "willow",
+        "seed": 4115017,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of willow is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/willow/willow_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/willow/willow_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/willow/willow_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.15, 0.45],
+        "basis": "Peeled and dried willow is a buff, about 120 to 175 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "straw",
+      "role": "straw and broom corn: brooms and stable litter, stalks along their length",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "straw",
+        "seed": 4115018,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of straw is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here. camp_1812_pbr's hay sheets are loose hay, not bound straw and broom corn."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/straw/straw_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/straw/straw_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/straw/straw_roughness.jpg"
+      },
+      "tile_m": [0.4, 0.4],
+      "albedo": {
+        "mean_linear_luma": [0.2, 0.55],
+        "basis": "Dry straw is a pale gold, about 140 to 195 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "slate",
+      "role": "a writing slate's face: split and smoothed dark grey slate with rubbed-out writing",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "slate",
+        "seed": 4115019,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of a writing slate is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here. photo_1871_cc0/slate (ambientCG RoofingTiles003) is a roof laid in slate courses, not a writing slate's plain face."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/slate/slate_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/slate/slate_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/slate/slate_roughness.jpg"
+      },
+      "tile_m": [0.3, 0.3],
+      "albedo": {
+        "mean_linear_luma": [0.02, 0.1],
+        "basis": "Slate is a dark grey, about 50 to 90 sRGB, darker than most stone.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "mirror_glass",
+      "role": "a looking glass's silvered plate as it shows, with a little foxing; not window glass",
+      "class": "metal",
+      "group": "dressing",
+      "metallic": true,
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "mirror_glass",
+        "seed": 4115020,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of a looking glass is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/mirror_glass/mirror_glass_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/mirror_glass/mirror_glass_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/mirror_glass/mirror_glass_roughness.jpg"
+      },
+      "tile_m": [0.6, 0.6],
+      "albedo": {
+        "mean_linear_luma": [0.7, 0.95],
+        "basis": "A silvered mirror is a metal's reflectance seen through glass, about 0.85 to 0.95 linear when sound, darker where the silvering has failed.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "bottle_glass",
+      "role": "green bottle glass: bottles and drinking glasses, its tint deep and its surface rippled",
+      "class": "transmissive",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "bottle_glass",
+        "seed": 4115021,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of bottle glass is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/bottle_glass/bottle_glass_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/bottle_glass/bottle_glass_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/bottle_glass/bottle_glass_roughness.jpg"
+      },
+      "tile_m": [0.2, 0.2],
+      "albedo": {
+        "mean_linear_luma": [0.05, 0.4],
+        "basis": "Green bottle glass transmits a deep green; its base colour is that tint, well below window glass.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    },
+    {
+      "id": "foliage",
+      "role": "a potted plant's leaves seen together",
+      "class": "dielectric",
+      "group": "dressing",
+      "status": "live",
+      "source": {
+        "site": "procedural",
+        "generator": "tools/interior_procedural.py",
+        "recipe": "foliage",
+        "seed": 4115022,
+        "bump": 8,
+        "license": "Project-permissive, CC0-equivalent (original procedural output)",
+        "why": "No CC0 scan of foliage is used or recorded in the repository (assets/textures/: photo_1871_cc0, camp_1812_pbr, chicago_1835_pbr, the prairie_1904 libraries, yard_wood_pbr, cc0_ambientcg, read 2026-12-10), and no pack is brought in for it (T-4115), so it is painted here."
+      },
+      "maps": {
+        "basecolor": "assets/textures/interiors_cc0/masters/foliage/foliage_basecolor.jpg",
+        "normal_gl": "assets/textures/interiors_cc0/masters/foliage/foliage_normal_gl.jpg",
+        "roughness": "assets/textures/interiors_cc0/masters/foliage/foliage_roughness.jpg"
+      },
+      "tile_m": [0.4, 0.4],
+      "albedo": {
+        "mean_linear_luma": [0.03, 0.2],
+        "basis": "Green leaves are dark, about 40 to 110 sRGB.",
+        "references": ["mcdermott_pbr_guide_2"],
+        "verified": false,
+        "checked": "Not checked against physicallybased.info or the charts in this session (T-4115); the range rests on its basis, and the gate holds the painted map to it."
+      }
+    }
+  ],
+  "array": {
+    "doc": "One KTX2 2D array texture per map, a layer per live room material (the surfaces the page draws) in the order of `materials`; the manifest names each layer.",
+    "basecolor_px": 1024,
+    "normal_gl_px": 512,
+    "roughness_px": 512
+  },
+  "dressing_array": {
+    "doc": "T-4115: the dressing group's arrays (interiors_dressing_*_array.ktx2), a layer per live dressing material in the order of `materials`, smaller than the room's: the kit's pieces are small in a room. Nothing on the page draws them yet (the dressing has no models); the page loads the room group only.",
+    "basecolor_px": 512,
+    "normal_gl_px": 256,
+    "roughness_px": 256
+  },
+  "classes": {
+    "doc": "T-4115: an assembler material class (interiors/lib/assemble.mjs MATERIAL_CLASSES) that is drawn in a library material of another name.",
+    "textile": "linen"
+  },
+  "trim_sheet": {
+    "doc": "A trim sheet: horizontal bands, each a strip of one material that tiles along U, for skirtings, casings, rails, cornices and hearths. Bands are listed top to bottom; their heights sum to the sheet's.",
+    "px": 1024,
+    "normal_px": 512,
+    "roughness_px": 512,
+    "bands": [
+      {"material": "pine_boards", "px": 256, "use": "floor-board runs and plain skirtings"},
+      {"material": "grained_wood", "px": 192, "use": "door and window casings, dado and stair rails"},
+      {"material": "lime_plaster", "px": 192, "use": "cornices, friezes and reveals"},
+      {"material": "wallpaper_ground", "px": 128, "use": "wallpaper borders and friezes"},
+      {"material": "brick", "px": 128, "use": "hearths, arches and soldier courses"},
+      {"material": "cast_iron", "px": 64, "use": "balusters, rails and column fillets"},
+      {"material": "glass", "px": 64, "use": "sash panes and fanlights"}
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_061",
  "scene": "1871",
- "name": "The Kelly household at 247 W. 12th",
+ "name": "The Healey household at 360 W. Polk",
  "head": "hh_1871_dekoven_061_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0241_005_s_02",
+   "place_or_structure_id": "context1871_core_0233_001_s_10",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Kelly at 247 W. 12th (p. 496); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Healey at 360 W. Polk (p. 414); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 496",
-   "claim": "The head of the household as the alphabetical directory prints them: Kelly John, teamster, r. 247 W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 414",
+   "claim": "The head of the household as the alphabetical directory prints them: Healey Patrick, laborer, r. 360 W. Polk. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_061_1",
-   "name": "John Kelly",
+   "name": "Patrick Healey",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "teamster",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 496."
+    "note": "As Edwards' 1871 directory prints the calling, p. 414."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 496: printed 'Kelly John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 414: printed 'Healey Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 496)",
+     "value": "As Edwards' 1871 directory prints it (p. 414)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "247 W. 12th",
+     "value": "360 W. Polk",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Teamster",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on Lake Street, where its dray stands",
+     "value": "The yard of South Side Gas Works",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 496",
-     "claim": "Kelly John, teamster, r. 247 W. 12th"
+     "locator": "p. 414",
+     "claim": "Healey Patrick, laborer, r. 360 W. Polk"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Kelly, teamster, living at 247 W. 12th (p. 496). He was born about 1839 in County Waterford, Ireland and came to Chicago about 1859. He works as a teamster, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Healey, laborer, living at 360 W. Polk (p. 414). He was born about 1839 in County Waterford, Ireland and came to Chicago about 1859. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at the yard of South Side Gas Works. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_061_2",
-   "name": "Kate Kelly",
+   "name": "Kate Healey",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in County Waterford, Ireland and came to Chicago about 1859. She keeps house for her husband John and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is Holy Family."
+     "She was born about 1847 in County Waterford, Ireland and came to Chicago about 1859. She keeps house for her husband Patrick and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is Holy Family."
     ]
    }
   },
@@ -291,7 +291,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1844 in County Kilkenny, Ireland. He boards with the Kelly household and works as a fireman."
+     "He was born about 1844 in County Kilkenny, Ireland. He boards with the Healey household and works as a fireman."
     ]
    }
   }

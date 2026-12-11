@@ -1,0 +1,18 @@
+{
+  "id": "greeley_carlson_1891_92_volume_1",
+  "type": "map",
+  "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10 and 34.",
+  "author": "Greeley–Carlson Company",
+  "date": "1891–1892",
+  "describes_date": "1891–1892",
+  "repository": "Northwestern University Libraries",
+  "url": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
+  "locator": "Plate 34 around Dearborn and the Main Stem, plates 5 and 9 along State to Michigan, plates 6 and 7 for the Illinois Central docks, and plate 10 at Lake Park.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "United States atlas published in 1891–1892. The archive record describes the scan; the context uses traced geographic facts and credits the holding library.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Independent street names and mapped rights-of-way", "Corner street-grade marks", "Detailed riverbank and rail dock layout"],
+  "what_it_does_not_supply": ["A measured fair-day traveled road width", "A uniform paving or sidewalk profile", "Fair-season construction changes after the atlas date"]
+}

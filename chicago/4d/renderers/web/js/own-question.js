@@ -249,8 +249,8 @@ export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3
     const m = await model();
     const a = answerOwn(text, m);
     const parts = [];
-    if (a.kind === 'empty') { out.replaceChildren(make('p', 'own-question-none', t('own-question.empty'))); return a; }
-    if (a.kind === 'long') { out.replaceChildren(make('p', 'own-question-none', t('own-question.long', { n: QUESTION_MAX }))); return a; }
+    if (a.kind === 'empty') { shown(make('p', 'own-question-none', t('own-question.empty'))); return a; }
+    if (a.kind === 'long') { shown(make('p', 'own-question-none', t('own-question.long', { n: QUESTION_MAX }))); return a; }
     parts.push(make('p', 'own-question-you', t('own-question.youAsked', { q: a.question })));
     if (a.kind === 'answer') {
       parts.push(make('p', 'nav-k own-question-said', t('own-question.said')));
@@ -281,8 +281,17 @@ export function ownQuestionBox(doc, { model, dot = null, cls = '', heading = 'h3
       parts.push(make('p', 'own-question-none', t('own-question.none')));
       if (a.can.length) parts.push(make('p', 'own-question-can', t('own-question.can', { list: listWords(a.can) })));
     }
-    out.replaceChildren(...parts);
+    shown(...parts);
     return a;
+  }
+  /**
+   * Kevin 2026-12-07 ("When were they born?" on the ask card showed only "You asked: ..."): the
+   * box sits under the five questions in a card body that scrolls, so the answer was drawn below
+   * the fold and looked like none. The answer is brought into view as it is shown.
+   */
+  function shown(...parts) {
+    out.replaceChildren(...parts);
+    try { out.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); } catch { /* a document without layout */ }
   }
   form.addEventListener('submit', (e) => {
     e?.preventDefault?.();

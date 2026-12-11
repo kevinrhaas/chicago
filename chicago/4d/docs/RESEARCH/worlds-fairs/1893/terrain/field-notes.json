@@ -1,0 +1,200 @@
+{
+  "date": "1893-07-01",
+  "coordinate_frame": {
+    "crs": "EPSG:26916",
+    "origin_projected_m": [
+      447072.7,
+      4637395.8
+    ],
+    "axes": [
+      "east_m",
+      "north_m"
+    ],
+    "rfc7946": false
+  },
+  "extent_en_m": [
+    2470.0,
+    -12650.0,
+    5990.0,
+    -10400.0
+  ],
+  "grid_step_m": 2.5,
+  "spawn_en_m": [
+    4190.1,
+    -11098.19
+  ],
+  "water_level_z_m": 0.193,
+  "open_ground_above_water_m": 1.524,
+  "registration": {
+    "union": {
+      "control_count": 11,
+      "fit_rms_m": 7.31,
+      "fit_max_m": 10.19,
+      "holdouts_m": {
+        "E 57th Dr/E 57th St & S Stony Island Ave": 4.83,
+        "E 60th St & S Stony Island Ave": 4.71,
+        "E 64th St & S Stony Island Ave": 7.97,
+        "E 59th St & S Ellis Ave": 3.91,
+        "E 67th St & S Woodlawn Ave": 5.41,
+        "Palace of Fine Arts central portico axis midpoint": 2.74
+      },
+      "pixel_to_projected_xy": [
+        [
+          0.59557662,
+          0.004080047
+        ],
+        [
+          0.002556435,
+          -0.59077024
+        ],
+        [
+          449440.693265388,
+          4627165.400020179
+        ]
+      ],
+      "axis_scales_m_per_px": [
+        0.5957,
+        0.59066
+      ],
+      "axis_scale_difference_pct": 0.85
+    },
+    "raymond": {
+      "control_count": 24,
+      "fit_rms_m": 6.21,
+      "fit_max_m": 14.45,
+      "holdouts_m": {
+        "E 57th Dr/E 57th St & S Stony Island Ave": 4.94,
+        "E 60th St & S Stony Island Ave": 7.35,
+        "E 64th St & S Stony Island Ave": 14.09,
+        "E 59th St & S Ellis Ave": 8.23,
+        "E 67th St & S Woodlawn Ave": 11.42,
+        "E 57th St & S Ellis Ave": 4.32,
+        "E 63Rd St & S Woodlawn Ave": 3.32,
+        "Palace of Fine Arts central portico axis midpoint": 5.59
+      },
+      "pixel_to_projected_xy": [
+        [
+          1.056081341,
+          -0.013578574
+        ],
+        [
+          -0.004695928,
+          -1.053143421
+        ],
+        [
+          449260.185379043,
+          4627300.683069954
+        ]
+      ],
+      "axis_scales_m_per_px": [
+        1.05933,
+        1.04997
+      ],
+      "axis_scale_difference_pct": 0.89
+    },
+    "cross_map_shoreline_distances_m": [
+      {
+        "name": "56th Street shore",
+        "distance_m": 29.71
+      },
+      {
+        "name": "North Inlet near the steamer pier",
+        "distance_m": 10.7
+      },
+      {
+        "name": "Made edge opposite Manufactures",
+        "distance_m": 42.59
+      },
+      {
+        "name": "Last overlap north of the power house",
+        "distance_m": 32.74
+      }
+    ]
+  },
+  "samples": {
+    "midway_woodlawn_crossing": {
+      "east_north_m": [
+        3363.46,
+        -11109.76
+      ],
+      "wet": false
+    },
+    "wooded_island": {
+      "east_north_m": [
+        4522.0,
+        -11409.04
+      ],
+      "wet": false
+    },
+    "cottage_grove_context": {
+      "east_north_m": [
+        2633.7,
+        -11073.41
+      ],
+      "wet": false
+    },
+    "lake_michigan": {
+      "east_north_m": [
+        5527.74,
+        -10947.24
+      ],
+      "wet": true
+    },
+    "north_pond": {
+      "east_north_m": [
+        4467.0,
+        -10812.72
+      ],
+      "wet": true
+    },
+    "grand_basin": {
+      "east_north_m": [
+        5019.66,
+        -11901.89
+      ],
+      "wet": true
+    },
+    "main_lagoon": {
+      "east_north_m": [
+        4663.48,
+        -11484.87
+      ],
+      "wet": true
+    },
+    "south_pond": {
+      "east_north_m": [
+        5313.16,
+        -12283.89
+      ],
+      "wet": true
+    },
+    "north_canal": {
+      "east_north_m": [
+        4779.06,
+        -11767.65
+      ],
+      "wet": true
+    },
+    "south_canal": {
+      "east_north_m": [
+        4969.57,
+        -12162.18
+      ],
+      "wet": true
+    },
+    "peristyle_water_gate": {
+      "east_north_m": [
+        5263.54,
+        -11828.73
+      ],
+      "wet": true
+    },
+    "dry_spawn": {
+      "east_north_m": [
+        4190.1,
+        -11098.19
+      ],
+      "wet": false
+    }
+  }
+}

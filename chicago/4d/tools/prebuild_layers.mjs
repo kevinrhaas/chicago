@@ -70,6 +70,7 @@
  * 1904's context coast is refused, not approximated: no scene that draws
  * frontage has one, and the parity read is what would catch the day that moves.
  */
+import { COMPACT_GEOMETRY_FILES, compactGeometry } from './compact_published_geometry.mjs';
 import { register } from 'node:module';
 import { MessageChannel } from 'node:worker_threads';
 import { createHash } from 'node:crypto';
@@ -146,13 +147,13 @@ async function pageModules() {
     dataRead.add(file);
     return new Response(fs.readFileSync(file), { status: 200 });
   };
-  const { Heightfield, loadGlbMesh, conformGroundToField, tileGround, groundTileGrid, groundTiling,
+  const { Heightfield, loadGlbMesh, conformGroundToField, splitGroundForDepth, tileGround, groundTileGrid, groundTiling,
     distantBaseGeometry, footprintsKey, prebuiltPieceSpans } = await import(pathToFileURL(path.join(WEB, 'js/terrain.js')).href);
   const { streetSurfaces, streetLayoutOf } = await import(pathToFileURL(path.join(WEB, 'js/streets.js')).href);
   const { createFrontage } = await import(pathToFileURL(path.join(WEB, 'js/frontage.js')).href);
   const { spatialPieces, spatialBatch, batchPieces } =
     await import(pathToFileURL(path.join(WEB, 'js/spatial-batch.js')).href);
-  loaded = { Heightfield, createFrontage, loadGlbMesh, conformGroundToField, tileGround, groundTileGrid,
+  loaded = { Heightfield, createFrontage, loadGlbMesh, conformGroundToField, splitGroundForDepth, tileGround, groundTileGrid,
     groundTiling, distantBaseGeometry, footprintsKey, prebuiltPieceSpans, streetSurfaces, streetLayoutOf, spatialPieces, spatialBatch, batchPieces };
   return loaded;
 }
@@ -204,10 +205,18 @@ async function sceneTerrain(scene, Heightfield, fieldOnly = false) {
 }
 
 /** The hash a prebuild is current against: every file the build read, by path. */
-function inputsOf(files) {
+function inputsOf(files, publishedGeometry = false) {
+  let compacted = false;
   const list = [...files].map((f) => path.resolve(f)).filter((f) => f.startsWith(ROOT + path.sep))
-    .sort().map((f) => ({ path: rel(f), sha256: sha(fs.readFileSync(f)) }));
-  return { sha256: sha(list.map((f) => `${f.path} ${f.sha256}\n`).join('')), files: list };
+    .sort().map((f) => {
+      const input = rel(f);
+      const bytes = fs.readFileSync(f);
+      if (!publishedGeometry || !COMPACT_GEOMETRY_FILES.test(input)) return { path: input, sha256: sha(bytes) };
+      compacted = true;
+      return { path: input, sha256: sha(compactGeometry(bytes.toString('utf8'), input)) };
+    });
+  return { sha256: sha(list.map((f) => `${f.path} ${f.sha256}\n`).join('')), files: list,
+    ...(compacted ? { published_geometry: true } : {}) };
 }
 
 /** A geometry's arrays, as the page holds them: name, typed-array kind, bytes. */
@@ -361,6 +370,8 @@ export async function buildGround(scene) {
   // The page's confidence.ensureAttribute ADDS a zero attribute to a ground that has
   // none. That is not copied here: such a ground is refused, and no epoch is one.
   if (!ground.geometry.getAttribute('_confidence')) throw new Error(`ground ${year}: ${groundPath} has no _CONFIDENCE`);
+  // The page's own cut of the long ground triangles (terrain.js splitGroundForDepth), first.
+  ground.geometry = m.splitGroundForDepth(ground.geometry, hf, meta.water_surface_m ?? 0);
   const fit = m.conformGroundToField(ground.geometry, hf);
   if (fit && fit.residual_max_m > 1e-5) throw new Error(`ground ${year}: ${fit.residual_max_m} m off the field after conforming`);
   const source = m.tileGround(ground, m.groundTileGrid);
@@ -580,7 +591,7 @@ function packPieces(layer, year, built, inputs, buildId, gzip = false) {
   return { bin, index };
 }
 
-export async function build(outDir, buildId = null, { gzip = false, layers = ['frontage'] } = {}) {
+export async function build(outDir, buildId = null, { gzip = false, layers = ['frontage'], publishedGeometry = false } = {}) {
   const results = [];
   for (const scene of frontageScenes()) {
     const year = sceneYear(scene);
@@ -588,7 +599,7 @@ export async function build(outDir, buildId = null, { gzip = false, layers = ['f
     fs.mkdirSync(dir, { recursive: true });
     if (layers.includes('ground')) {
       const built = await buildGround(scene);
-      const inputs = inputsOf([...dataRead, ...modulesRead]);
+      const inputs = inputsOf([...dataRead, ...modulesRead], publishedGeometry);
       const { bin, index } = packGround(year, built, inputs, buildId, gzip);
       fs.writeFileSync(path.join(dir, index.bin), gzip ? gzipped(bin) : bin);
       fs.writeFileSync(path.join(dir, 'ground.json'), JSON.stringify(index) + '\n');
@@ -599,7 +610,7 @@ export async function build(outDir, buildId = null, { gzip = false, layers = ['f
     for (const layer of ['base', 'streets']) {
       if (!layers.includes(layer)) continue;
       const built = await (layer === 'base' ? buildBase : buildStreets)(scene);
-      const inputs = inputsOf([...dataRead, ...modulesRead]);
+      const inputs = inputsOf([...dataRead, ...modulesRead], publishedGeometry);
       if (layer === 'streets') {
         const { buffers, index } = packStreets(year, built, inputs, buildId, gzip);
         for (const name of STREET_LAYOUTS) {
@@ -618,10 +629,10 @@ export async function build(outDir, buildId = null, { gzip = false, layers = ['f
         meshes: index.tiles.length, pieces: index.tiles.reduce((n, t) => n + (t.counts ? t.counts.length / 2 : t.pieces.length), 0),
         inputs: inputs.files.length, index, built });
     }
-    if (layers.includes('yards')) results.push(await buildYardsInto(dir, scene, year, buildId, gzip));
+    if (layers.includes('yards')) results.push(await buildYardsInto(dir, scene, year, buildId, gzip, publishedGeometry));
     if (!layers.includes('frontage')) continue;
     const built = await buildFrontage(scene);
-    const inputs = inputsOf([...dataRead, ...modulesRead]);
+    const inputs = inputsOf([...dataRead, ...modulesRead], publishedGeometry);
     const { bin, index } = pack(year, built, inputs, buildId, gzip);
     fs.writeFileSync(path.join(dir, index.bin), gzip ? gzipped(bin) : bin);
     fs.writeFileSync(path.join(dir, 'frontage.json'), JSON.stringify(index, null, 1) + '\n');
@@ -649,7 +660,7 @@ export function listing(results, buildId = null) {
 /** Why DIR's prebuild of `layer` may not ship, or [] when every index is current. */
 export const PREBUILT_LAYERS = Object.freeze(['frontage', 'ground', 'base', 'streets', 'yards']);
 
-export function stale(outDir, layer = 'frontage') {
+export function stale(outDir, layer = 'frontage', { publishedGeometry } = {}) {
   if (!LAYERS[layer]) return [`no layer ${layer}`];
   const why = [];
   const years = frontageScenes().map(sceneYear);
@@ -674,8 +685,9 @@ export function stale(outDir, layer = 'frontage') {
     const missing = index.inputs.files.filter((f) => !fs.existsSync(path.join(ROOT, f.path)));
     for (const f of missing) why.push(`${year}: input ${f.path} is gone`);
     if (missing.length) continue;
-    const now = inputsOf(index.inputs.files.map((f) => path.join(ROOT, f.path)));
-    if (now.sha256 !== index.inputs.sha256) {
+    const now = inputsOf(index.inputs.files.map((f) => path.join(ROOT, f.path)),
+      publishedGeometry ?? (index.inputs.published_geometry === true));
+    if (now.sha256 !== index.inputs.sha256 || now.published_geometry !== index.inputs.published_geometry) {
       const moved = now.files.filter((f, i) => f.sha256 !== index.inputs.files[i]?.sha256).map((f) => f.path);
       why.push(`${year}: built from inputs that have since changed${moved.length
         ? ` (${moved.slice(0, 5).join(', ')}${moved.length > 5 ? ', …' : ''})` : ' (the index was edited)'}`);
@@ -1171,9 +1183,9 @@ export async function replayYards(index, bin) {
   return replayGround({ tiles: index.surfaces }, bin);
 }
 
-async function buildYardsInto(dir, scene, year, buildId, gzip) {
+async function buildYardsInto(dir, scene, year, buildId, gzip, publishedGeometry) {
   const built = await buildYards(scene);
-  const inputs = inputsOf([...dataRead, ...modulesRead]);
+  const inputs = inputsOf([...dataRead, ...modulesRead], publishedGeometry);
   const { bin, index } = packYards(year, built, inputs, buildId, gzip);
   fs.writeFileSync(path.join(dir, index.bin), gzip ? gzipped(bin) : bin);
   fs.writeFileSync(path.join(dir, 'yards.json'), JSON.stringify(index) + '\n');
@@ -1285,7 +1297,7 @@ async function main() {
     process.exit(fail ? 1 : 0);
   }
   const out = path.resolve(flag('--out') ?? fs.mkdtempSync(path.join(os.tmpdir(), 'prebuild-')));
-  const results = await build(out, flag('--build'), { gzip: has('--gzip'), layers });
+  const results = await build(out, flag('--build'), { gzip: has('--gzip'), layers, publishedGeometry: has('--published-geometry') });
   const report = { out, scenes: results.map(({ index, dir, built, ...r }) => ({ ...r,
     ...(r.layer === 'frontage' || r.layer === 'yards' ? { census: index.census } : r.layer === 'ground' ? { tiling: index.tiling, conform: index.conform }
       : r.layer === 'base' ? { footprints: index.footprints } : { records: index.records }) })) };

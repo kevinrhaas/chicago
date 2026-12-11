@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_037",
  "scene": "1871",
- "name": "The Wilbur household at 150 Wabash av.",
+ "name": "The Bishop household at Madison",
  "head": "hh_1871_state_madison_037_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_024_s_r08",
+   "place_or_structure_id": "context1871_core_0116_006_s_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Albert Wilbur at 150 Wabash av. (p. 949); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James H. Bishop at Madison (p. 125); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 949",
-   "claim": "The head of the household as the alphabetical directory prints them: Wilbur Albert, salesman, Hamlin, Hale & Co, r. 150 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 125",
+   "claim": "The head of the household as the alphabetical directory prints them: Bishop James H., bookkeeper E. K. Brace, r. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_037_1",
-   "name": "Albert Wilbur",
+   "name": "James H. Bishop",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "salesman",
+    "value": "bookkeeper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 949."
+    "note": "As Edwards' 1871 directory prints the calling, p. 125."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 949: printed 'Wilbur Albert', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 125: printed 'Bishop James H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 949)",
+     "value": "As Edwards' 1871 directory prints it (p. 125)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "150 Wabash av.",
+     "value": "Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Salesman",
+     "value": "Bookkeeper",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 77 Kinzie",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 949",
-     "claim": "Wilbur Albert, salesman, Hamlin, Hale & Co, r. 150 Wabash av."
+     "locator": "p. 125",
+     "claim": "Bishop James H., bookkeeper E. K. Brace, r. Madison"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Albert Wilbur, salesman, living at 150 Wabash av. (p. 949). He was born about 1827 in Pennsylvania. He works as a salesman, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 77 Kinzie. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James H. Bishop, bookkeeper, living at Madison (p. 125). He was born about 1827 in Pennsylvania. He works as a bookkeeper, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_037_2",
-   "name": "Elizabeth Wilbur",
+   "name": "Elizabeth Bishop",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Pennsylvania. She keeps house for her husband Albert and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1832 in Pennsylvania. She keeps house for her husband James and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_037_3",
-   "name": "Ellen Wilbur",
+   "name": "Ellen Bishop",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

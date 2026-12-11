@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_115",
  "scene": "1871",
- "name": "The Morrissey household at 112 Adams",
+ "name": "The Ross household at 112 Adams",
  "head": "hh_1871_state_madison_115_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_020_n_r06",
+   "place_or_structure_id": "context1871_core_0040_020_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Morrissey at 112 Adams (p. 644); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James W. Ross at 112 Adams (p. 769); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 644",
-   "claim": "The head of the household as the alphabetical directory prints them: Morrissey John, bartender W. C. Hohray, r. 112 Adams. The rest of the household is reconstructed."
+   "locator": "p. 769",
+   "claim": "The head of the household as the alphabetical directory prints them: Ross James W., giasscutter, Geoi-ge A. Misch & Bro, r. 112 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_115_1",
-   "name": "John Morrissey",
+   "name": "James W. Ross",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 35,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "bartender",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 644."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,12 +75,12 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 644: printed 'Morrissey John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 769: printed 'Ross James W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 644)",
+     "value": "As Edwards' 1871 directory prints it (p. 769)",
      "grade": "attested"
     },
     {
@@ -98,11 +92,6 @@
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Bartender",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A saloon at 219 Rush",
+     "value": "Works at 398 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 644",
-     "claim": "Morrissey John, bartender W. C. Hohray, r. 112 Adams"
+     "locator": "p. 769",
+     "claim": "Ross James W., giasscutter, Geoi-ge A. Misch & Bro, r. 112 Adams"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Morrissey, bartender, living at 112 Adams (p. 644). He was born about 1836 in England and came to Chicago about 1851. He works as a bartender, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a saloon at 219 Rush. The family's church is St. James's."
+     "Edwards' 1871 directory prints James W. Ross living at 112 Adams (p. 769). He was born about 1836 in England and came to Chicago about 1851. On a working day he leaves home in the morning for work at works at 398 Clark. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_115_2",
-   "name": "Agnes Morrissey",
+   "name": "Agnes Ross",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in England and came to Chicago about 1851. She keeps house for her husband John and their family in the blocks about State and Madison streets. The family's church is St. James's."
+     "She was born about 1840 in England and came to Chicago about 1851. She keeps house for her husband James and their family in the blocks about State and Madison streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_115_3",
-   "name": "Alexander Morrissey",
+   "name": "Alexander Ross",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +281,7 @@
   },
   {
    "id": "hh_1871_state_madison_115_4",
-   "name": "Christina Morrissey",
+   "name": "Christina Ross",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

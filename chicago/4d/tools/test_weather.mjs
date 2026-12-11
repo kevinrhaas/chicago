@@ -41,6 +41,13 @@ test('the fire night is dry in a south-west gale, and the rain comes at eleven o
   assert.equal(rain.precip, 'rain'); assert(rain.falling); assert.equal(rain.cloud, 'overcast');
   assert.equal(decideWeather({ date: '1871-10-10', hhmm: '06:00' }).basis, 'climate', 'over by first light');
   assert.equal(recordAt('1871-10-01', '12:00').id, 'drought-1871');
+  // T-4117: 1871's summer view (15 July) is in the dry stretch before the fire.
+  for (const hhmm of ['06:00', '09:15', '15:00', '22:00']) {
+    const w = decideWeather({ date: '1871-07-15', hhmm });
+    assert.equal(w.basis, 'record'); assert.equal(w.precip, 'none', `1871-07-15 ${hhmm}`);
+  }
+  assert.equal(recordAt('1871-09-20', '12:00').id, 'dry-september-1871');
+  assert.equal(recordAt('1871-09-15', '12:00'), null, 'a wet September day is left to the climate');
   assert.equal(recordAt('1835-07-01', '12:30'), null);
 });
 
@@ -54,8 +61,16 @@ test('a jaunt that holds the hour stays dry and out of the overcast unless a rec
   }
   assert(wetDays > 0, 'April has wet hours to hold off');
   assert(held > 600);
-  // Manual rain is held off too while a jaunt has the hour; the record's rain stands.
-  assert.equal(decideWeather({ date: '1835-07-01', hhmm: '12:00', jaunt: true, settings: { weather: 'manual', weatherPrecip: 'rain' } }).precip, 'none');
+  // Weather set by hand wins over the jaunt (Kevin 2026-12-07: hand-set rain in a 1904 jaunt
+  // showed nothing). Auto in a jaunt says plainly that the jaunt has the weather.
+  const hand = decideWeather({ date: '1904-04-15', hhmm: '09:00', jaunt: true,
+    settings: { weather: 'manual', weatherPrecip: 'rain', weatherIntensity: 1, weatherCloud: 'overcast' } });
+  assert.equal(hand.precip, 'rain'); assert.equal(hand.intensity, 1); assert(hand.falling); assert.equal(hand.cloud, 'overcast');
+  assert.equal(hand.basis, 'manual'); assert(!hand.jaunt); assert(hand.inJaunt);
+  assert.match(describeWeather(hand), /^Manual · heavy rain · .* · set by hand$/);
+  assert.equal(decideWeather({ date: '1871-10-08', hhmm: '21:00', jaunt: true, settings: { weather: 'manual', weatherPrecip: 'snow' } }).precip, 'snow',
+    'by hand wins over a record too');
+  assert.match(describeWeather(decideWeather({ date: '1835-07-01', hhmm: '12:00', jaunt: true })), /the jaunt sets the weather now \(choose Set by hand to change it\)$/);
   assert.equal(decideWeather({ date: '1871-10-10', hhmm: '01:00', jaunt: true }).precip, 'rain');
 });
 

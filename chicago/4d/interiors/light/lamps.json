@@ -1,0 +1,55 @@
+{
+  "schema": "interior-lamp-kit/1",
+  "id": "lamp-kit-1",
+  "note": "T-4072: what each lamp kind of the room libraries (interiors/library/rooms-<year>.json, `lamps`) burns and how much light interiors/lib/light.mjs gives it. The kind of light is graded and cited as the furniture kit is (T-4073): every lamp is `reconstructed`, and a basis cites its records only inside the years it speaks for. No record read here gives a lamp's output or the colour of its flame, so `candela` and `kelvin` are ours, round figures of the right order for a flame of that fuel, and no source is cited for them. The anachronism gate (interiors/anachronisms/<year>.json) still decides which fuels may burn in a year; this kit only says how a lamp the library hangs is lit.",
+  "grade": "reconstructed",
+  "bases": {
+    "gas_open_flame": {
+      "years": [1850, 1889],
+      "sources": ["chipublib_gaslight_blog"],
+      "text": "Chicago was lit by gas from 4 September 1850, and the gas mantle came only in the 1890s (the Chicago Public Library's account of the city's gaslight), so a gas lamp of 1850 to 1889 burns an open flame from its burner: a warm, yellow light, as a candle's or an oil lamp's."
+    },
+    "gas_mantle": {
+      "years": [1890, 1910],
+      "sources": ["chipublib_gaslight_blog"],
+      "text": "From the 1890s a gas lamp could burn a mantle, 'producing brighter light with only one-twelfth the gas consumption' (the same account), so a gas lamp of 1890 on is drawn brighter and whiter than an open flame."
+    },
+    "kerosene": {
+      "years": [1854, 1910],
+      "sources": ["gesner_1854_us11205_kerosene_burning_fluids"],
+      "text": "Gesner's patent of 1854 names kerosene as a burning fluid, which bounds a kerosene lamp from below; it says nothing of when such lamps reached Chicago or how bright they burned."
+    },
+    "electric": {
+      "years": [1880, 1910],
+      "sources": ["edison_1880_us223898_electric_lamp"],
+      "text": "Edison's patent of 1880 dates the carbon-filament incandescent lamp, which bounds electric light in a room from below; the output and colour of a lamp of 1904 are ours."
+    },
+    "reconstructed": {
+      "years": [1700, 1910],
+      "sources": [],
+      "text": "Candles, whale oil and firelight: no record read here describes them, so they cite nothing."
+    }
+  },
+  "by_fuel": {
+    "gas": { "before_1890": "gas_open_flame", "from_1890": "gas_mantle" }
+  },
+  "lamps": {
+    "candlestick": { "fuel": "candle", "basis": "reconstructed", "candela": 1.0, "kelvin": 1850, "mount": "stand" },
+    "tin_lantern": { "fuel": "candle", "basis": "reconstructed", "candela": 0.6, "kelvin": 1850, "mount": "wall" },
+    "hearth_fire": { "fuel": "wood", "basis": "reconstructed", "candela": 20.0, "kelvin": 1800, "mount": "hearth" },
+    "whale_oil_lamp": { "fuel": "whale_oil", "basis": "reconstructed", "candela": 2.0, "kelvin": 1900, "mount": "stand" },
+    "oil_lamp": { "fuel": "kerosene", "basis": "kerosene", "candela": 8.0, "kelvin": 1950, "mount": "stand" },
+    "oil_lamp_bracket": { "fuel": "kerosene", "basis": "kerosene", "candela": 6.0, "kelvin": 1950, "mount": "wall" },
+    "oil_lamp_desk": { "fuel": "kerosene", "basis": "kerosene", "candela": 6.0, "kelvin": 1950, "mount": "stand" },
+    "lantern": { "fuel": "kerosene", "basis": "kerosene", "candela": 3.0, "kelvin": 1950, "mount": "wall" },
+    "gas_bracket": { "fuel": "gas", "basis": "gas", "candela": 12.0, "kelvin": 2000, "mantle": { "candela": 40.0, "kelvin": 2700 }, "mount": "wall" },
+    "gas_pendant": { "fuel": "gas", "basis": "gas", "candela": 24.0, "kelvin": 2000, "mantle": { "candela": 80.0, "kelvin": 2700 }, "mount": "hung" },
+    "electric_bracket": { "fuel": "electric", "basis": "electric", "candela": 16.0, "kelvin": 2100, "mount": "wall" },
+    "electric_desk_lamp": { "fuel": "electric", "basis": "electric", "candela": 16.0, "kelvin": 2100, "mount": "stand" },
+    "electric_drop": { "fuel": "electric", "basis": "electric", "candela": 16.0, "kelvin": 2100, "mount": "hung" },
+    "electric_pendant": { "fuel": "electric", "basis": "electric", "candela": 32.0, "kelvin": 2100, "mount": "hung" },
+    "gas_electric_bracket": { "fuel": "gas_electric", "basis": "electric", "candela": 28.0, "kelvin": 2300, "mount": "wall" },
+    "gas_electric_pendant": { "fuel": "gas_electric", "basis": "electric", "candela": 48.0, "kelvin": 2300, "mount": "hung" },
+    "gas_electric_chandelier": { "fuel": "gas_electric", "basis": "electric", "candela": 64.0, "kelvin": 2300, "mount": "hung" }
+  }
+}

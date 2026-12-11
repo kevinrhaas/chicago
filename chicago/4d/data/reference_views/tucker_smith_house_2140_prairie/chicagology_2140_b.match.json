@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "chicagology_2140_b",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
+ "glb_sha256": "c268039939f07b61f1665e15e5b9104be9ca610770a170ae5222766e01a9b866",
  "camera_sha256": "2e6c4aef5fb9cce42f081231787bc0455edea9a9917593f7fc7ab0ce9631769d",
  "photo_sha256": "82a1c262be3efdd70d62b4a0cd66d346946ac964e989964063e29f355febd249",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/chicagology_2140_b-side-by-side.jpg",
@@ -25,7 +25,11 @@
    "status": "within tolerance"
   },
   {
-   "what": "the gabled dormers and wall gables: the picture draws the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, a gabled dormer over the flank and the tall gable over the front's middle, each with crockets and a finial; the build has one street dormer and one flank dormer",
+   "what": "the Prairie front's gables (T-3801): this print draws the narrow gable mostly behind the round tower's cap and pinnacle, the broad steep one (x about 1067-1192 px) over a tall light, and a smaller one beside it, its apex about 1 m under the broad one's. Now built (T-3801): three gabled dormers in the Prairie front's mansard, where one stood at 8.7 m: a narrow one at 4.1 m, the broad one at 7.1 m (2.0 m across, its pediment carried 1.0 m back over the curb) and a smaller, lower one at 9.75 m, each with coping, crockets, pinnacles and finial; on this print the broad one's edges within about 20 px, its apex about 42 px (0.55 m) under the print's, where the 1898 plate puts it 0.6 m high: the cameras disagree, the build stands between them",
+   "status": "fixed"
+  },
+  {
+   "what": "the gabled dormers and wall gables: still open: the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, and the broad middle gable's own form (about 0.3-0.5 m wider than the build's, which K01's widest single-light dormer cannot reach, carried down as a wall gable over a narrow round-headed light in print A); the flank's gabled dormer stands",
    "status": "open"
   },
   {
@@ -45,7 +49,11 @@
    "status": "not shown"
   },
   {
-   "what": "the round tower's upper storey (found in T-3801): the print draws engaged colonnettes with capitals under the corbel row and moulded string courses round the drum at about y 630 and 700 px; the build's drum is plain brick between its lights",
+   "what": "the round tower's upper storey (found in T-3801): the print draws engaged colonnettes with capitals under the corbel row and moulded string courses round the drum at about y 630 and 700 px. Now built (K08's drum dress, T-3801): four engaged stone colonnettes 0.16 m square at bearings -33, 24, 56 and 88 degrees (the pair at 24 and 56 flanking the upper light), each standing 0.18 m before the drum from 0.75 m under the wall head up to the corbel row's foot, under a capital and over a 0.3 m pendant, on a stone string course 0.14 m high round the drum 0.75 m under the wall head; the picture's upper course is the frieze's foot at the wall head, within about 0.2 m. On this print the shafts at about x 720, 888, 993 and 1065 px against the print's 710, 880, 985 and 1070, the lower course at y about 710 against 705 and the pendants' feet at about 735 against 740: within about 10 px (0.12 m)",
+   "status": "fixed"
+  },
+  {
+   "what": "the drum's lights, and the house's with them, print about 1.0-1.2 m lower than the picture's while the drum's cornice and cap match it (found in T-3801): on this print the upper light's head at y about 772 px against 676 and its sill at about 970 against 882, the lower light's head at about 1102 against 1014 (80.5 px/m at the axis). The drum's foot prints low by about as much, so the build's wall from grade to the wall head reads about 0.7-1.2 m taller than the picture draws it under a cornice that agrees; whether the storey heights (6.05 + 4.4 m) or the grade under the fence and curb is wrong is not settled on these cameras, and it wants the house's heights re-read as a whole, not one light moved",
    "status": "open"
   }
  ],

@@ -1,0 +1,900 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_system": "local_enu_m",
+  "datum": {
+    "horizontal": "EPSG:26916",
+    "origin_utm_e_n_m": [
+      447072.7,
+      4637395.8
+    ],
+    "vertical": "Summer 1835 Lake Michigan surface at project Z 0; 580 ft ASL is a working reference. No ground heights are adopted in this slice."
+  },
+  "note": "Period street-centerline block envelopes. Parcel boundaries are unresolved.",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "dearborn_state__lake_randolph",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              701.81,
+              -117.0
+            ],
+            [
+              704.95,
+              -256.86
+            ],
+            [
+              820.55,
+              -255.31
+            ],
+            [
+              820.17,
+              -118.31
+            ],
+            [
+              701.81,
+              -117.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dearborn_state__randolph_washington",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              704.95,
+              -256.86
+            ],
+            [
+              705.31,
+              -388.26
+            ],
+            [
+              823.65,
+              -382.58
+            ],
+            [
+              820.55,
+              -255.31
+            ],
+            [
+              704.95,
+              -256.86
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dearborn_state__washington_madison",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              705.31,
+              -388.26
+            ],
+            [
+              709.81,
+              -522.56
+            ],
+            [
+              825.42,
+              -525.2
+            ],
+            [
+              823.65,
+              -382.58
+            ],
+            [
+              705.31,
+              -388.26
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dearborn_state__madison_monroe",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              709.81,
+              -522.56
+            ],
+            [
+              710.23,
+              -674.93
+            ],
+            [
+              825.81,
+              -667.79
+            ],
+            [
+              825.42,
+              -525.2
+            ],
+            [
+              709.81,
+              -522.56
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dearborn_state__monroe_adams",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              710.23,
+              -674.93
+            ],
+            [
+              710.61,
+              -811.93
+            ],
+            [
+              828.96,
+              -811.84
+            ],
+            [
+              825.81,
+              -667.79
+            ],
+            [
+              710.23,
+              -674.93
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dearborn_state__adams_jackson",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              710.61,
+              -811.93
+            ],
+            [
+              713.74,
+              -950.39
+            ],
+            [
+              833.5,
+              -960.12
+            ],
+            [
+              828.96,
+              -811.84
+            ],
+            [
+              710.61,
+              -811.93
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dearborn_state__jackson_van_buren",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              713.74,
+              -950.39
+            ],
+            [
+              715.5,
+              -1090.22
+            ],
+            [
+              833.84,
+              -1084.53
+            ],
+            [
+              833.5,
+              -960.12
+            ],
+            [
+              713.74,
+              -950.39
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_wabash__lake_randolph",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              820.17,
+              -118.31
+            ],
+            [
+              820.55,
+              -255.31
+            ],
+            [
+              970.57,
+              -258.73
+            ],
+            [
+              970.19,
+              -123.13
+            ],
+            [
+              820.17,
+              -118.31
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_wabash__randolph_washington",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              820.55,
+              -255.31
+            ],
+            [
+              823.65,
+              -382.58
+            ],
+            [
+              973.67,
+              -384.61
+            ],
+            [
+              970.57,
+              -258.73
+            ],
+            [
+              820.55,
+              -255.31
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_wabash__washington_madison",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              823.65,
+              -382.58
+            ],
+            [
+              825.42,
+              -525.2
+            ],
+            [
+              975.43,
+              -524.44
+            ],
+            [
+              973.67,
+              -384.61
+            ],
+            [
+              823.65,
+              -382.58
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_wabash__madison_monroe",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              825.42,
+              -525.2
+            ],
+            [
+              825.81,
+              -667.79
+            ],
+            [
+              977.21,
+              -671.25
+            ],
+            [
+              975.43,
+              -524.44
+            ],
+            [
+              825.42,
+              -525.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_wabash__monroe_adams",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              825.81,
+              -667.79
+            ],
+            [
+              828.96,
+              -811.84
+            ],
+            [
+              978.97,
+              -811.08
+            ],
+            [
+              977.21,
+              -671.25
+            ],
+            [
+              825.81,
+              -667.79
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_wabash__adams_jackson",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              828.96,
+              -811.84
+            ],
+            [
+              833.5,
+              -960.12
+            ],
+            [
+              979.35,
+              -948.07
+            ],
+            [
+              978.97,
+              -811.08
+            ],
+            [
+              828.96,
+              -811.84
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_wabash__jackson_van_buren",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              833.5,
+              -960.12
+            ],
+            [
+              833.84,
+              -1084.53
+            ],
+            [
+              981.1,
+              -1085.1
+            ],
+            [
+              979.35,
+              -948.07
+            ],
+            [
+              833.5,
+              -960.12
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_michigan__lake_randolph",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              970.19,
+              -123.13
+            ],
+            [
+              970.57,
+              -258.73
+            ],
+            [
+              1117.81,
+              -255.11
+            ],
+            [
+              1117.44,
+              -119.51
+            ],
+            [
+              970.19,
+              -123.13
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_michigan__randolph_washington",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              970.57,
+              -258.73
+            ],
+            [
+              973.67,
+              -384.61
+            ],
+            [
+              1119.54,
+              -383.75
+            ],
+            [
+              1117.81,
+              -255.11
+            ],
+            [
+              970.57,
+              -258.73
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_michigan__washington_madison",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              973.67,
+              -384.61
+            ],
+            [
+              975.43,
+              -524.44
+            ],
+            [
+              1121.32,
+              -527.77
+            ],
+            [
+              1119.54,
+              -383.75
+            ],
+            [
+              973.67,
+              -384.61
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_michigan__madison_monroe",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              975.43,
+              -524.44
+            ],
+            [
+              977.21,
+              -671.25
+            ],
+            [
+              1123.08,
+              -668.99
+            ],
+            [
+              1121.32,
+              -527.77
+            ],
+            [
+              975.43,
+              -524.44
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_michigan__monroe_adams",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              977.21,
+              -671.25
+            ],
+            [
+              978.97,
+              -811.08
+            ],
+            [
+              1124.86,
+              -815.81
+            ],
+            [
+              1123.08,
+              -668.99
+            ],
+            [
+              977.21,
+              -671.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_michigan__adams_jackson",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              978.97,
+              -811.08
+            ],
+            [
+              979.35,
+              -948.07
+            ],
+            [
+              1125.22,
+              -947.21
+            ],
+            [
+              1124.86,
+              -815.81
+            ],
+            [
+              978.97,
+              -811.08
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_michigan__jackson_van_buren",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "centreline block envelope for context; not a buildable lot",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              979.35,
+              -948.07
+            ],
+            [
+              981.1,
+              -1085.1
+            ],
+            [
+              1126.98,
+              -1085.64
+            ],
+            [
+              1125.22,
+              -947.21
+            ],
+            [
+              979.35,
+              -948.07
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dearborn_state__south_water_lake",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "represents": "Period centerline block envelope."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              705.56,
+              22.7
+            ],
+            [
+              701.81,
+              -117.0
+            ],
+            [
+              820.17,
+              -118.31
+            ],
+            [
+              828.04,
+              21.3
+            ],
+            [
+              705.56,
+              22.7
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_wabash__south_water_lake",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "represents": "Period centerline block envelope."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              828.04,
+              21.3
+            ],
+            [
+              820.17,
+              -118.31
+            ],
+            [
+              970.19,
+              -123.13
+            ],
+            [
+              968.44,
+              13.9
+            ],
+            [
+              828.04,
+              21.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_michigan__south_water_lake",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "represents": "Period centerline block envelope."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              968.44,
+              13.9
+            ],
+            [
+              970.19,
+              -123.13
+            ],
+            [
+              1117.44,
+              -119.51
+            ],
+            [
+              1110.2,
+              10.66
+            ],
+            [
+              968.44,
+              13.9
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

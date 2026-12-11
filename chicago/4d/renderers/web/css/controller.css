@@ -60,6 +60,9 @@ html[data-nearby] .quick-column { top:calc(50% - 40px); transform:none; }
 .nearby-row[data-tone="return"] { --nb-tone:#d8ba86; }
 .nearby-words { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
 .nearby-name, .nearby-detail { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Kevin 2026-12-07 ("Ask the coachman for…", "Climb up beside the c…"): an action's words are
+   read whole, on two lines where they need them, never cut short. */
+.nearby-name { white-space:normal; overflow-wrap:break-word; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
 .nearby-detail { color:var(--ink-dim); font-size:11px; font-weight:400; }
 .nearby-key { flex:none; font:inherit; font-size:10px; line-height:1; padding:2px 4px; border:1px solid var(--edge); border-radius:4px; color:var(--ink-dim); }
 .nearby-more { flex:none; color:var(--ink-dim); font-size:17px; line-height:1; }

@@ -1,0 +1,282 @@
+// T-4068: the door transition from street to room.
+//
+// The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
+// pattern); the visitor walks through while exposure and grade ease from street to room over
+// about a second. No fade, no loading screen." The owner, 2026-12-08: every building can be
+// walked into, and nothing lower than a person stands is walkable (docs/INTERIORS.md).
+//
+// This module is the transition's pure part, so node, a worker and the page run the same code:
+//
+//   prepareEntry  the one job a building's entry needs, run off the main thread when a visitor
+//                 comes within PREFETCH_M of its door: the plan (the generator its kit names),
+//                 its walk (walk.mjs bakeWalk), its mesh (assemble.mjs) and its stoop. The
+//                 crossing itself then does nothing heavier than a walker step.
+//   stoopOf       the steps the town draws up to a raised floor's doors, a port of entrance()
+//                 in generators/city_context_emit.py: the landing at the principal floor and
+//                 a riser a tread down to the ground, at the front and at the back, scaled as
+//                 the town scales the building. A mansard's floor stands 1.2-1.3 m up; these
+//                 are the treads that climb to it.
+//   entryWalk     the walker's provider for one building (walker.js setSubsurface, beside the
+//                 tunnels'): the stoop's treads, then walk.mjs interiorWalk. While a street door
+//                 is shut its opening is a wall, from either side.
+//   leafOf        a street door's leaf, hinged on one jamb, turning inward through OPEN_DEG.
+//   createCrossing the ease from street to room: 0 outside, 1 in a room, moved over EASE_S as
+//                 the visitor steps across the threshold, either way.
+//
+// Pure: no three.js, no file access, no bare imports.
+
+import { generatePlan, plans as shopPlans } from './generate.mjs';
+import { generateHousePlan, plans as housePlans } from './house.mjs';
+import { generateWorksPlan, plans as worksPlans } from './works.mjs';
+import { formOf, landing } from './exterior.mjs';
+import { assembleInterior, finishesOf, transferablesOf } from './assemble.mjs';
+import { bakeWalk, packWalk, interiorWalk, cellOf, layerAt, toPlan, toWorld, contextFrame } from './walk.mjs';
+import { properlyCross } from './geometry.mjs';
+// T-4116: the rooms furnished (T-4073), dressed (T-4074) and drawn from the model kit
+import { furnishPlan } from './furnish.mjs';
+import { dressPlan, holdDressing } from './dress.mjs';
+import { instancesOf } from './models.mjs';
+import { packInspect } from './inspect.mjs';
+
+/** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
+export const PREFETCH_M = 40;
+/** A prepared entry the visitor is not in is let go this far off (hysteresis over PREFETCH_M). */
+export const RELEASE_M = 60;
+/** house-doors.js DOOR_REACH_M, DOOR_OPEN_DEG and DOOR_SWING_S: the same door, worked the same way. */
+export const REACH_M = 3.5;
+export const OPEN_DEG = 90;
+export const SWING_S = 1.6;
+/** The ticket's "about a second": street to room, or room to street. */
+export const EASE_S = 1.0;
+/** How thick a drawn leaf is, and how far inside the wall's outer face it hangs. */
+export const LEAF_M = 0.05;
+export const LEAF_INSET_M = 0.06;
+
+/** The planners, in the order the walk test tries them (tools/test_interiors_walk.mjs planFor). */
+export function planFor(building, template, library) {
+  if (shopPlans(template)) return generatePlan(building, template, library);
+  if (housePlans(template)) return generateHousePlan(building, template, library);
+  if (worksPlans(template)) return generateWorksPlan(building, template, library);
+  return { ok: false, errors: [`no planner for kit ${template?.id}`] };
+}
+/** Whether a kit template has a planner at all. */
+export const enterable = (template) => !!template && !!(shopPlans(template) || housePlans(template) || worksPlans(template));
+
+// --- the stoop (generators/city_context_emit.py entrance) ------------------------------------
+
+const RAISED = new Set(['brick_rowhouse', 'brick_mansard', 'villa_hip']);
+const PORCHED = new Set(['timber_house', 'timber_hip', 'timber_cottage']);
+
+/**
+ * The treads the town draws up to a building's doors, in its plan's frame: [{ pts (four plan
+ * points), y (top, over the base), kind: 'landing' | 'step', side: 'front' | 'back' }], the
+ * landing first. `form` is the kit form it is drawn with (exterior.mjs formOf), `b` the building
+ * ({ width_m, depth_m, eave_m }). A shop, warehouse or works stands at grade: none.
+ */
+export function stoopOf(form, b) {
+  const floor = landing(form);
+  if (!(floor > 0)) return [];
+  const W = form.width_m, D = form.depth_m;
+  const sx = (b.width_m ?? W) / W, sz = (b.depth_m ?? D) / D, sy = (b.eave_m ?? form.eave_m) / form.eave_m;
+  const risers = Math.max(2, Math.round(floor / 0.17)), rise = floor / risers;
+  const stairW = RAISED.has(form.id) ? 1.5 : 1.3;
+  const porch = PORCHED.has(form.id);
+  const land = porch ? 1.9 : 1.1;
+  const box = (x0, x1, z0, z1, y, kind, side) => ({ kind, side, y: y * sy,
+    pts: [[x0 * sx, z0 * sz], [x1 * sx, z0 * sz], [x1 * sx, z1 * sz], [x0 * sx, z1 * sz]] });
+  const out = [];
+  const half = porch ? Math.min(W * 0.62, 5.2) / 2 : stairW / 2 + 0.3;
+  out.push(box(-half, half, -D / 2 - land, -D / 2, floor, 'landing', 'front'));
+  for (let i = 1; i < risers; i++) {
+    out.push(box(-stairW / 2, stairW / 2, -D / 2 - land - 0.3 * i, -D / 2 - land - 0.3 * (i - 1), floor - i * rise, 'step', 'front'));
+  }
+  // the back door's landing and steps, on the back wall's middle bay (mirrored: the back face's
+  // bays run the other way)
+  const bw = W / form.front_bays;
+  const x = -(-W / 2 + (Math.floor(form.front_bays / 2) + 0.5) * bw);
+  out.push(box(x - 0.55, x + 0.55, D / 2, D / 2 + 0.9, floor, 'landing', 'back'));
+  for (let i = 1; i < risers; i++) {
+    out.push(box(x - 0.55, x + 0.55, D / 2 + 0.9 + 0.3 * (i - 1), D / 2 + 0.9 + 0.3 * i, floor - i * rise, 'step', 'back'));
+  }
+  return out;
+}
+
+function segDist([x, z], a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz;
+  const t = L2 > 0 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)) : 0;
+  return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+}
+
+const inBox = (x, z, pts) => {
+  const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+  return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs);
+};
+
+// --- one job: everything an entry needs ------------------------------------------------------
+
+/**
+ * Plan, walk, mesh and stoop of one building, for the worker (entry-worker.mjs) or the main
+ * thread. payload { building ({ id, kit, e, n, width_m, depth_m, eave_m, bearing_deg, base_m,
+ * row }), template (its kit.json template, variants and all), library (rooms-YYYY.json),
+ * kits (T-4116, optional: { period, dressing, models }, the period, dressing and model kits) }.
+ * Answers { ok, building, plan, form, bake, mesh, stoop, furniture, ms } or { ok: false, errors }.
+ * With kits the rooms are furnished and dressed, `furniture` is what they draw (models.mjs
+ * instancesOf) and the walk holds the visitor off what stands on the floor; without, as before.
+ */
+export function prepareEntry({ building, template, library, kits = null }) {
+  const t0 = Date.now();
+  const g = planFor(building, template, library);
+  if (!g?.ok) return { ok: false, building: building?.id, errors: g?.errors ?? ['no plan'] };
+  const form = formOf(template, building);
+  let bake = bakeWalk(g.plan, { template: form });
+  if (!bake.doors.length) return { ok: false, building: building.id, errors: bake.notes };
+  let furniture = null, inspect = null;
+  if (kits?.period && kits?.dressing && kits?.models) {
+    const f = furnishPlan(g.plan, { library, kit: kits.period, template: form, bake });
+    const d = dressPlan(f.plan, { kit: kits.dressing, library, template: form, bake });
+    furniture = instancesOf(d.plan, kits.models);
+    inspect = packInspect(d.plan);   // T-4096: what a look picks inside, and its card
+    bake = holdDressing(bake, d.plan);
+  }
+  // a flight's profile carries its height function; what goes home from a worker is data only
+  for (const f of bake.flights) { const { at, ...profile } = f.profile; f.profile = profile; }
+  // T-4114: the page holds the walk without what only the bake needed (walk.mjs packWalk)
+  packWalk(bake);
+  // T-4069: one part per room, so the page draws only the rooms in view (cells.mjs)
+  const mesh = assembleInterior({ plan: g.plan, template: form, finishes: finishesOf(library), cells: true });
+  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), furniture, inspect, ms: Date.now() - t0 };
+}
+export { transferablesOf, contextFrame, toPlan, toWorld };
+
+// --- the leaf -----------------------------------------------------------------------------------
+
+/**
+ * A street door's leaf in the plan's frame: hung on the jamb at the portal edge's first end
+ * (`hinge`, LEAF_INSET_M inside the wall's outer face; which jamb is ours, nothing records it),
+ * `along` the unit vector from the hinge to the free edge, `inward` into the room, `width`, and
+ * the leaf's foot and head over the base. pose(t) (t 0 shut .. 1 open) is the direction from the
+ * hinge to the free edge, turned inward through OPEN_DEG.
+ */
+export function leafOf(plan, door) {
+  const p = plan.portals.find((q) => q.id === door.portal);
+  const [a, b] = p.edge;
+  const width = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const along = [(b[0] - a[0]) / width, (b[1] - a[1]) / width];
+  const inward = [-door.normal[0], -door.normal[1]];
+  const foot = door.floor_m + (p.sill_m ?? 0), head = door.floor_m + (p.head_m ?? 2.1);
+  const hinge = [a[0] + inward[0] * LEAF_INSET_M, a[1] + inward[1] * LEAF_INSET_M];
+  function pose(t) {
+    const th = (OPEN_DEG * Math.PI / 180) * Math.max(0, Math.min(1, t));
+    return [along[0] * Math.cos(th) + inward[0] * Math.sin(th), along[1] * Math.cos(th) + inward[1] * Math.sin(th)];
+  }
+  return { portal: p.id, hinge, along, inward, width, foot, head, pose, edge: [a, b] };
+}
+
+/** The smoothstep a swing or an ease is drawn through. */
+export const eased = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
+
+// --- the walk ---------------------------------------------------------------------------------
+
+/**
+ * The walker's provider for one prepared building (walker.js setSubsurface): the stoop's treads,
+ * then the interior's floors (walk.mjs interiorWalk). opts.isOpen(portalId) says whether a street
+ * door stands open (shut, its opening is a wall either way); opts.ground(e, n, refY), the town's
+ * own floor there, so a tread under a raised plank walk never pulls the visitor down to it.
+ */
+export function entryWalk(entry, frame, opts = {}) {
+  const { bake, stoop = [] } = entry;
+  const base = interiorWalk(bake, frame);
+  const isOpen = opts.isOpen ?? (() => false);
+  const ground = opts.ground ?? null;
+  const doorEdges = bake.doors.map((d) => ({ portal: d.portal, edge: entry.plan.portals.find((p) => p.id === d.portal).edge }));
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const t of stoop) for (const [x, z] of t.pts) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+
+  /** The top tread under a plan point (over the base), or null. */
+  function treadAt(x, z) {
+    if (!(x >= x0 && x <= x1 && z >= z0 && z <= z1)) return null;
+    let y = null;
+    for (const t of stoop) if (inBox(x, z, t.pts) && (y === null || t.y > y)) y = t.y;
+    return y;
+  }
+  function floorAt(e, n, refY) {
+    const y = base.floorAt(e, n, refY);
+    if (Number.isFinite(y)) return y;
+    const [x, z] = toPlan(frame, e, n), t = treadAt(x, z);
+    if (t === null) return null;
+    const g = ground?.(e, n, refY);
+    return Number.isFinite(g) && g > frame.y + t ? null : frame.y + t;
+  }
+  // A shut door is a wall from either side, held off as the walls are (bake.clear, past the
+  // near plane's reach), though a step away from it is always let go.
+  function shutCrossed(e0, n0, e1, n1) {
+    const a = toPlan(frame, e0, n0), b = toPlan(frame, e1, n1);
+    for (const d of doorEdges) {
+      if (isOpen(d.portal)) continue;
+      if (properlyCross(a, b, d.edge[0], d.edge[1])) return true;
+      const to = segDist(b, d.edge[0], d.edge[1]);
+      if (to < bake.clear - 1e-9 && to < segDist(a, d.edge[0], d.edge[1]) - 1e-9) return true;
+    }
+    return false;
+  }
+  const passable = (e0, n0, e1, n1, refY) => base.passable(e0, n0, e1, n1, refY) && !shutCrossed(e0, n0, e1, n1);
+  function clamp(e, n, refY, radius = 0, e0 = e, n0 = n) {
+    if (passable(e0, n0, e, n, refY)) return null;
+    if (passable(e0, n0, e, n0, refY)) return { e, n: n0 };
+    if (passable(e0, n0, e0, n, refY)) return { e: e0, n };
+    return { e: e0, n: n0 };
+  }
+  /** Where a visitor at refY stands: { layer, y, walk, room (id or null) } or null off the building. */
+  function standAt(e, n, refY) {
+    const s = base.standAt(e, n, refY);
+    if (!s) return null;
+    const [x, z] = toPlan(frame, e, n), c = cellOf(bake, x, z), k = s.layer.room[c];
+    return { ...s, room: k >= 0 ? bake.rooms[k] : null };
+  }
+  /** Whether (e, n) is over the building's grid or its stoop at all (cheap). */
+  function near(e, n, pad = 0) {
+    const [x, z] = toPlan(frame, e, n);
+    const gx = bake.x0, gz = bake.z0, gX = gx + bake.columns * bake.cell, gZ = gz + bake.rows * bake.cell;
+    return (x >= Math.min(gx, x0) - pad && x <= Math.max(gX, x1) + pad && z >= Math.min(gz, z0) - pad && z <= Math.max(gZ, z1) + pad);
+  }
+  return { bake, frame, floorAt, clamp, passable, standAt, near, treadAt, arrive: base.arrive, arriveAt: base.arriveAt };
+}
+
+/**
+ * Whether a point stands in a room of a prepared building (not its threshold, not the street).
+ * Used for the ease, so the step over the sill is the moment it turns.
+ */
+export function inRoom(entry, frame, e, n, refY) {
+  const [x, z] = toPlan(frame, e, n), c = cellOf(entry.bake, x, z);
+  const L = layerAt(entry.bake, c, refY - frame.y);
+  return !!L && L.room[c] >= 0;
+}
+
+// --- the ease ---------------------------------------------------------------------------------
+
+/**
+ * Street to room over EASE_S: update(dt, inside) moves the linear clock toward 1 inside, 0
+ * outside, and answers the eased mix (smoothstep), which world.js setIndoor takes. A step back
+ * out mid-ease turns it round from where it is, never jumps.
+ */
+export function createCrossing(seconds = EASE_S) {
+  let u = 0;
+  return {
+    get u() { return u; },
+    get mix() { return eased(u); },
+    update(dt, inside) {
+      const target = inside ? 1 : 0, step = Math.max(0, dt) / seconds;
+      u = u < target ? Math.min(target, u + step) : Math.max(target, u - step);
+      return eased(u);
+    },
+    reset(inside = false) { u = inside ? 1 : 0; return eased(u); },
+  };
+}
+
+/** Whether plan segment a-b crosses any of the building's street doors (for the tests). */
+export function crossesDoor(entry, a, b) {
+  return entry.bake.doors.some((d) => {
+    const e = entry.plan.portals.find((p) => p.id === d.portal).edge;
+    return properlyCross(a, b, e[0], e[1]);
+  });
+}

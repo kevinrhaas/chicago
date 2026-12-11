@@ -825,6 +825,28 @@ touching this table:
   `assets/LICENSES.md` holds the clearance. And it is still not evidence for flower load —
   it is a restoration planting, and §1's correction to 4–6 % stands.
 
+
+### Interior ceilings (T-4056)
+
+One walkable interior, per 1871 device tier, priced in `tools/memory_ceilings.json`
+`interiors` and argued in INTERIORS.md "The ceilings (T-4056)". They sit inside the memory
+gate's device totals above and do not move them.
+
+| Interiors (one building, two held) | phone | Chromebook / shared | desktop | Held by |
+|---|---|---|---|---|
+| One building's pack | ≤ 25 MiB | ≤ 25 MiB | ≤ 25 MiB | `test_interiors_ceilings.mjs` (modelled), `measure_interior_memory.mjs --gate` (measured) |
+| Shared interior kit | ≤ 40 MiB | ≤ 40 MiB | ≤ 80 MiB | `test_interiors_ceilings.mjs` |
+| Draw calls inside | ≤ 60 | ≤ 60 | ≤ 60 | assemble.mjs `BUDGET`, `measure_interior_memory.mjs --gate` |
+| Triangles inside | ≤ 150,000 | ≤ 300,000 | ≤ 500,000 | the same |
+
+**Modelled:** an empty slice building 5.2 MiB, the largest (commercial_6) 23.0 MiB and 24,576
+triangles, three quarters of each the 0.05 m walk grid; the kit's textures 14.0 MiB
+block-compressed (3.5 at Light), 56.0 as the RGBA8 image fallback. **Measured:** the browser
+reading at 390 x 780 and 1280 x 800, CI's frame-time workflow, `docs/measurements/T-4056-interior-*.json`;
+the phone's slice 7.4 MiB, 37 draws and 29,324 triangles inside at most, 1,052.4 MiB inside after GC.
+**Fit:** street (PR 2779) + 2 x building + kit is over every 1871 device ceiling, by 84 / 76 /
+88 / 317 MiB; the owner's question is `interiors.question`.
+
 ---
 
 ## 6. What we will not do

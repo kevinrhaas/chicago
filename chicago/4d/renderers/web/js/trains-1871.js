@@ -52,320 +52,33 @@ import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFireMap, minutesOf } from './fire-map.js';
-import { weather, spokedWheelGeometry } from './weathering.js';
+import { weather } from './weathering.js';
+import { DRIVER_R, GAUGE_HALF, CRANK_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry,
+  flatGeometry, locoFarGeometry, farBoxGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry,
+  locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry } from './train-stock-1871.js';
 
 /** How near the eye a car is drawn in full (else as its far box), its wheels turn, it smokes and is lettered. */
 export const NEAR_M = Object.freeze({ full: 340, balanced: 250, light: 160 });
+/** T-4121: within this a standing car is drawn in its full detail; out to NEAR_M in its middle-distance shape
+ *  (train-stock-1871.js *MidGeometry, its wheels cast in: it never rolls). A moving train is drawn in full, its wheels
+ *  turning, out to NEAR_M (Kevin 2026-12-06, every wheel turns with its vehicle). */
+export const MID_M = Object.freeze({ full: 90, balanced: 65, light: 45 });
 export const WHEEL_M = Object.freeze({ full: 220, balanced: 160, light: 100 });
 export const SMOKE_M = Object.freeze({ full: 700, balanced: 450, light: 260 });
 export const LETTER_M = Object.freeze({ full: 240, balanced: 170, light: 110 });
 /** Past this a train may appear or be drawn away even inside the frustum (smaller than a pixel or two in the haze). */
 export const VANISH_M = 2600;
 const STEP_M = 4;
-const DRIVER_R = 0.76, WHEEL_R = 0.42, GAUGE_HALF = 0.7175;
 const DAY = 86400;
 
 const C = (hex) => new THREE.Color(hex);
-const IRON = C('#24211e'), DARK = C('#171615'), JACKET = C('#56656e'), BRASS = C('#b58c3c'), RED = C('#8c2b1b'),
-  WOOD = C('#6b4527'), DECK = C('#5a4630'), ROOF = C('#3b3530'), GLASS = C('#1b1f22'), LAMP = C('#efe2b0'),
-  LUMBER = C('#b9935e'), CORD = C('#6d5236'), LOGEND = C('#9c7a52'), WHITE = C('#ffffff');
+const WHITE = C('#ffffff');
 
-// ---- geometry ------------------------------------------------------------------------------
-
-/** A builder: solids pushed in the car's frame (x across, y up from the rail head, z forward). */
-function builder() {
-  const parts = [], axles = [];
-  const paint = (g, color, livery) => {
-    if (g.index) g = g.toNonIndexed();
-    g.deleteAttribute('uv');
-    const n = g.getAttribute('position').count, col = new Float32Array(n * 3), liv = new Float32Array(n), conf = new Float32Array(n).fill(1);
-    for (let i = 0; i < n; i++) { col[i * 3] = color.r; col[i * 3 + 1] = color.g; col[i * 3 + 2] = color.b; liv[i] = livery; }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('aLivery', new THREE.BufferAttribute(liv, 1));
-    g.setAttribute('_confidence', new THREE.BufferAttribute(conf, 1));
-    parts.push(g);
-  };
-  const api = {
-    /** Any geometry, painted. */
-    add(g, color, livery = 0) { paint(g, color, livery); },
-    /** A box from (x0,y0,z0) to (x1,y1,z1). `livery` 1: painted in the road's colour (times `color`). */
-    box(x0, y0, z0, x1, y1, z1, color, livery = 0) {
-      const g = new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0));
-      g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-      paint(g, color, livery);
-    },
-    /** Both sides' copies of a box (x0..x1 on the right, mirrored on the left). */
-    pair(x0, y0, z0, x1, y1, z1, color, livery = 0) { api.box(x0, y0, z0, x1, y1, z1, color, livery); api.box(-x1, y0, z0, -x0, y1, z1, color, livery); },
-    /** A cylinder (or a frustum, rTop..rBot) along `axis` from a to b, centred at (x,y) across it. */
-    cyl(axis, x, y, a, b, rA, rB = rA, color, livery = 0, seg = 12) {
-      const g = new THREE.CylinderGeometry(rB, rA, Math.abs(b - a), seg);
-      // the cylinder's +y end is rB
-      if (axis === 'z') { g.rotateX(Math.PI / 2); g.translate(x, y, (a + b) / 2); }
-      else if (axis === 'x') { g.rotateZ(-Math.PI / 2); g.translate((a + b) / 2, x, y); }
-      else g.translate(x, (a + b) / 2, y);
-      paint(g, color, livery);
-    },
-    /** A flat four-cornered face, seen from both sides. */
-    quad(p0, p1, p2, p3, color, livery = 0) {
-      const v = [p0, p1, p2, p0, p2, p3, p0, p2, p1, p0, p3, p2].flat();
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-      g.computeVertexNormals();
-      paint(g, color, livery);
-    },
-    /** Where a wheelset turns under this car (its axle's z), drawn on its own (wheelsetGeometry). */
-    axle(z) { axles.push(z); },
-    done() {
-      const g = mergeGeometries(parts, false);
-      for (const p of parts) p.dispose();
-      g.computeBoundingSphere();
-      g.userData.axles = axles.slice();
-      return g;
-    },
-  };
-  return api;
-}
-
-/** A four-wheel truck's frame at z and its two wheelsets' places, wheel centres ±half wheelbase.
- * The wheelsets themselves are drawn on their own so they turn as the car goes (wheelsetGeometry;
- * Kevin, 2026-12-06: "make sure all wheels rotate"). */
-function truck(B, z, wb = 0.8) {
-  for (const dz of [-wb, wb]) B.axle(z + dz);
-  B.pair(GAUGE_HALF + 0.07, WHEEL_R - 0.12, z - wb - 0.35, GAUGE_HALF + 0.17, WHEEL_R + 0.22, z + wb + 0.35, DARK);
-  B.box(-1.0, WHEEL_R + 0.22, z - 0.25, 1.0, WHEEL_R + 0.42, z + 0.25, DARK);
-}
-
-/** A truck's wheelset, its axle on x through the origin: two spoked cast-iron wheels (solid discs until
- * the owner's 2026-12-04 "machines with block wheels") on their axle, drawn as their own instances. */
-export function wheelsetGeometry() {
-  const B = builder();
-  for (const s of [-1, 1]) B.add(spokedWheelGeometry(WHEEL_R, 0.12, { spokes: 6, seg: 10, hubSides: 6 }).translate(s * GAUGE_HALF, 0, 0), IRON);
-  B.cyl('x', 0, 0, -GAUGE_HALF, GAUGE_HALF, 0.06, 0.06, IRON, 0, 6);
-  return B.done();
-}
-
-/** The locomotive's driving wheels: the turning ones, drawn as their own instances (driverGeometry). */
-export const DRIVERS_Z = Object.freeze([-1.05, -3.35]);
-
-/** The American-type locomotive, z from the cab's back (-5.3) to the pilot's point (+5.3). */
-export function locoGeometry() {
-  const B = builder();
-  const yB = 2.08;                                        // the boiler's centre line
-  // frame, running boards, bumper beam and pilot
-  B.pair(0.45, 0.78, -4.9, 0.6, 1.08, 4.0, DARK);
-  B.pair(0.66, 1.42, -2.95, 1.28, 1.49, 2.75, C('#3a2e24'));
-  B.box(-1.32, 0.82, 3.92, 1.32, 1.16, 4.14, RED);
-  for (const s of [-1, 1]) {
-    B.quad([s * 1.2, 0.12, 4.12], [0, 0.1, 5.32], [0, 0.98, 4.4], [s * 1.2, 0.98, 4.12], RED);
-    for (let k = 1; k < 5; k++) {                         // the pilot's bars, darker strokes on its face
-      const f = k / 5, x0 = s * 1.2 * (1 - f), z0 = 4.12 + (5.32 - 4.12) * f;
-      B.box(Math.min(x0, x0 + s * 0.04), 0.14, z0 - 0.02 - 0.3 * (1 - f), Math.max(x0, x0 + s * 0.04), 0.95 - 0.1 * f, z0 + 0.02, C('#5e1d13'));
-    }
-  }
-  // leading truck and the drivers' splashers
-  truck(B, 3.05, 0.55);
-  for (const z of DRIVERS_Z) B.pair(0.68, 1.42, z - 0.85, 0.92, 1.62, z + 0.85, BRASS);
-  // cylinders and steam chests
-  for (const s of [-1, 1]) {
-    B.cyl('z', s * 1.02, 0.95, 2.55, 3.55, 0.3, 0.3, JACKET, 0, 12);
-    B.box(s * 0.82, 1.22, 2.65, s * 1.22, 1.62, 3.45, JACKET);
-    B.cyl('z', s * 1.02, 0.95, 2.5, 2.58, 0.32, 0.32, BRASS, 0, 12);
-    B.cyl('z', s * 1.02, 0.95, 3.52, 3.6, 0.32, 0.32, BRASS, 0, 12);
-  }
-  // smokebox, boiler and its bands, firebox
-  B.cyl('z', 0, yB, 2.85, 4.02, 0.72, 0.72, DARK, 0, 16);
-  B.cyl('z', 0, yB, 4.0, 4.06, 0.6, 0.6, C('#262422'), 0, 16);
-  B.cyl('z', 0, yB, -1.7, 2.85, 0.63, 0.63, JACKET, 0, 16);
-  for (const z of [-1.4, -0.2, 1.0, 2.2, 2.82]) B.cyl('z', 0, yB, z - 0.035, z + 0.035, 0.65, 0.65, BRASS, 0, 16);
-  B.box(-0.8, 1.08, -3.15, 0.8, 2.78, -1.65, JACKET);
-  B.box(-0.82, 2.0, -1.75, 0.82, 2.25, -1.6, BRASS);
-  // the balloon stack
-  B.cyl('y', 0, 3.6, 2.6, 3.45, 0.24, 0.21, DARK, 0, 12);
-  B.cyl('y', 0, 3.6, 3.45, 4.15, 0.22, 0.74, DARK, 0, 12);
-  B.cyl('y', 0, 3.6, 4.15, 4.42, 0.74, 0.56, DARK, 0, 12);
-  B.cyl('y', 0, 3.6, 3.42, 3.5, 0.27, 0.27, BRASS, 0, 12);
-  // the headlamp on its bracket, painted, its lens forward
-  B.box(-0.12, 2.72, 3.95, 0.12, 2.86, 4.35, DARK);
-  B.box(-0.34, 2.86, 3.92, 0.34, 3.5, 4.55, WHITE, 1);
-  B.box(-0.38, 3.5, 3.88, 0.38, 3.6, 4.6, BRASS);
-  B.cyl('y', 0, 4.24, 3.6, 3.86, 0.12, 0.07, DARK, 0, 8);
-  B.box(-0.24, 2.94, 4.55, 0.24, 3.38, 4.6, LAMP);
-  // sand dome, bell, steam dome, whistle
-  B.cyl('y', 0, 1.15, 2.55, 3.1, 0.34, 0.3, BRASS, 0, 14);
-  B.cyl('y', 0, 1.15, 3.1, 3.22, 0.3, 0.18, BRASS, 0, 14);
-  B.cyl('y', 0, 2.25, 2.7, 3.12, 0.16, 0.2, BRASS, 0, 10);
-  B.box(-0.22, 2.68, 2.22, 0.22, 3.25, 2.28, DARK);
-  B.cyl('y', 0, -0.95, 2.55, 3.18, 0.38, 0.33, BRASS, 0, 14);
-  B.cyl('y', 0, -0.95, 3.18, 3.3, 0.33, 0.2, BRASS, 0, 14);
-  B.cyl('y', 0, -2.75, 3.85, 4.15, 0.05, 0.07, BRASS, 0, 8);
-  // the cab: wooden, painted, its windows dark, its roof overhanging
-  B.box(-1.27, 1.5, -5.05, 1.27, 2.55, -3.0, WHITE, 1);
-  B.pair(1.17, 2.55, -5.05, 1.27, 3.88, -4.62, WHITE, 1);
-  B.pair(1.17, 2.55, -3.45, 1.27, 3.88, -3.0, WHITE, 1);
-  B.pair(1.17, 2.55, -4.62, 1.25, 2.72, -3.45, WHITE, 1);
-  B.pair(1.17, 3.55, -4.62, 1.25, 3.88, -3.45, WHITE, 1);
-  B.pair(1.19, 2.72, -4.62, 1.23, 3.55, -3.45, GLASS);
-  B.box(-1.27, 2.75, -3.06, 1.27, 3.88, -3.0, WHITE, 1);
-  B.pair(0.6, 2.9, -3.08, 1.0, 3.45, -3.04, GLASS);
-  B.box(-1.42, 3.88, -5.25, 1.42, 4.02, -2.82, ROOF);
-  B.box(-0.9, 4.02, -5.0, 0.9, 4.1, -3.05, ROOF);
-  B.pair(0.72, 1.5, -5.25, 1.3, 1.56, -5.05, DARK);        // the deck plate
-  return B.done();
-}
-
-/** One driving wheel (to be turned about x): tyre, red centre, spokes, hub, counterweight and crank pin. */
-export function driverGeometry() {
-  const B = builder();
-  // an open wheel: the iron tyre, the red rim inside it, the hub; the spokes between (no solid disc)
-  B.add(spokedWheelGeometry(DRIVER_R, 0.14, { spokes: 0, seg: 20, rim: 0.07, hub: 0.05 }), IRON);
-  B.add(spokedWheelGeometry(DRIVER_R - 0.05, 0.09, { spokes: 0, seg: 20, rim: 0.07, hub: 0.05 }), RED);
-  B.cyl('x', 0, 0, -0.1, 0.1, 0.16, 0.16, RED, 0, 10);
-  for (let k = 0; k < 12; k++) {
-    const g = new THREE.BoxGeometry(0.06, DRIVER_R - 0.14, 0.07);
-    g.translate(0, (DRIVER_R - 0.14) / 2 + 0.06, 0);
-    g.rotateX(k * Math.PI / 6);
-    B.add(g, C('#a3341f'));
-  }
-  for (const sg of [-1, 1]) {                                       // the counterweight: a crescent cast between the spokes
-    const g = new THREE.RingGeometry(0.3, DRIVER_R - 0.08, 8, 1, -Math.PI / 2 - 0.55, 1.1);
-    g.rotateY(sg * Math.PI / 2); g.translate(sg * 0.035, 0, 0);
-    B.add(g, C('#3a120b'));
-  }
-  B.cyl('x', 0, 0.45, 0.06, 0.2, 0.06, 0.06, BRASS, 0, 6);
-  return B.done();
-}
-
-/** The tender, z ±3.6, its front (+z) to the locomotive: the tank, its coping and a load of cordwood. */
-export function tenderGeometry() {
-  const B = builder();
-  B.box(-1.22, 0.88, -3.55, 1.22, 1.12, 3.55, DARK);
-  B.box(-1.3, 1.12, -3.4, 1.3, 2.38, 3.15, WHITE, 1);
-  B.box(-1.38, 2.38, -3.45, 1.38, 2.5, 3.2, C('#2a2724'));
-  B.box(-1.18, 2.38, -0.6, 1.18, 2.72, 3.1, CORD);
-  // the top of the wood load: split sticks laid across, their ends lighter
-  for (let k = 0; k < 7; k++) {
-    const z = -0.4 + k * 0.5, y = 2.82 + (k % 2) * 0.05;
-    B.cyl('x', y, z, -1.15, 1.15, 0.11, 0.11, CORD, 0, 6);
-    B.pair(1.15, y - 0.1, z - 0.1, 1.17, y + 0.1, z + 0.1, LOGEND);
-  }
-  B.cyl('y', 0, -2.2, 2.5, 2.62, 0.38, 0.38, DARK, 0, 12);           // the water hatch
-  B.box(-1.1, 1.0, 3.55, 1.1, 1.3, 3.65, DARK);
-  truck(B, 2.3, 0.75); truck(B, -2.3, 0.75);
-  return B.done();
-}
-
-/** A wooden clerestory coach, z ±8.2 over its platforms. */
-export function coachGeometry({ length = 16.4, baggage = false } = {}) {
-  const B = builder();
-  const zb = length / 2 - 0.75, zp = length / 2 - 0.05;   // body end, platform end
-  B.box(-1.45, 1.02, -zb, 1.45, 1.28, zb, DARK);            // sills
-  for (const s of [-1, 1]) {
-    B.cyl('z', s * 0.6, 0.86, -zb * 0.7, zb * 0.7, 0.025, 0.025, IRON, 0, 4);   // truss rods
-  }
-  B.box(-1.45, 1.28, -zb, 1.45, 3.36, zb, WHITE, 1);
-  if (!baggage) {
-    const n = Math.round((2 * zb - 1.2) / 1.15);
-    const step = (2 * zb - 1.2) / n;
-    for (let i = 0; i < n; i++) {
-      const z = -zb + 0.6 + step * (i + 0.5);
-      B.pair(1.452, 2.12, z - 0.3, 1.47, 2.92, z + 0.3, GLASS);
-    }
-    B.pair(1.455, 2.0, -zb, 1.475, 2.06, zb, C('#c9a55a'));             // the belt rail, gilt
-  } else {
-    for (const z of [-2.2, 2.2]) {
-      B.pair(1.452, 1.4, z - 0.85, 1.48, 3.1, z + 0.85, WHITE, 1);      // the sliding doors (re-painted: a shade darker)
-      B.pair(1.48, 1.4, z - 0.88, 1.5, 3.12, z - 0.82, C('#2a2420'));
-      B.pair(1.48, 1.4, z + 0.82, 1.5, 3.12, z + 0.88, C('#2a2420'));
-    }
-    for (const z of [-zb + 1.2, zb - 1.2]) B.pair(1.452, 2.4, z - 0.25, 1.47, 2.85, z + 0.25, GLASS);
-  }
-  // the roof: the lower deck over the platforms, the clerestory with its deck lights, its roof
-  B.box(-1.58, 3.36, -zp, 1.58, 3.52, zp, ROOF);
-  if (!baggage) {
-    B.box(-0.78, 3.52, -zb + 0.2, 0.78, 3.96, zb - 0.2, WHITE, 1);
-    B.pair(0.785, 3.62, -zb + 0.5, 0.8, 3.86, zb - 0.5, GLASS);
-    B.box(-0.9, 3.96, -zb, 0.9, 4.08, zb, ROOF);
-    for (const s of [-1, 1]) B.quad([-0.9, 3.96, s * zb], [0.9, 3.96, s * zb], [0.9, 3.56, s * (zp - 0.05)], [-0.9, 3.56, s * (zp - 0.05)], ROOF);
-  } else {
-    B.box(-1.2, 3.52, -zb, 1.2, 3.66, zb, ROOF);
-  }
-  // ends, doors, platforms, railings, steps
-  for (const s of [-1, 1]) {
-    B.box(-0.42, 1.3, s * zb - 0.03, 0.42, 3.15, s * zb + 0.03, C('#2b2622'));
-    if (!baggage) B.pair(0.75, 2.2, s * zb - 0.03, 1.15, 2.95, s * zb + 0.03, GLASS);
-    B.box(-1.35, 1.08, Math.min(s * zb, s * zp), 1.35, 1.2, Math.max(s * zb, s * zp), DECK);
-    B.pair(1.25, 1.2, Math.min(s * zb, s * zp), 1.3, 2.2, Math.max(s * zb, s * zp), IRON);
-    B.box(-1.3, 2.15, s * zp - 0.04, -0.5, 2.22, s * zp + 0.04, IRON);
-    B.box(0.5, 2.15, s * zp - 0.04, 1.3, 2.22, s * zp + 0.04, IRON);
-    B.pair(1.28, 0.45, Math.min(s * (zp - 0.6), s * zp), 1.45, 0.5, Math.max(s * (zp - 0.6), s * zp), DARK);
-    B.pair(1.28, 0.75, Math.min(s * (zp - 0.6), s * zp), 1.45, 0.8, Math.max(s * (zp - 0.6), s * zp), DARK);
-    B.cyl('y', 0, s * (zp - 0.15), 2.2, 2.55, 0.02, 0.02, IRON, 0, 4);              // the brake staff
-    B.cyl('x', 2.55, s * (zp - 0.15), -0.18, 0.18, 0.02, 0.02, IRON, 0, 4);
-    B.box(-0.1, 0.95, s * zp - 0.1, 0.1, 1.08, s * zp + 0.1, IRON);                  // link-and-pin coupler
-  }
-  const tz = zb - 2.0;
-  truck(B, tz, 0.8); truck(B, -tz, 0.8);
-  return B.done();
-}
-
-/** A box car, z ±4.8: board sides, a sliding door each side, the roof's running board, a brake wheel. */
-export function boxGeometry() {
-  const B = builder();
-  B.box(-1.35, 1.0, -4.65, 1.35, 1.2, 4.65, DARK);
-  B.box(-1.35, 1.2, -4.6, 1.35, 3.38, 4.6, WHITE, 1);
-  for (let k = -3; k <= 3; k++) if (Math.abs(k) > 0) B.pair(1.352, 1.25, k * 1.3 - 0.05, 1.38, 3.35, k * 1.3 + 0.05, C('#d8d8d8'), 1);  // the posts and braces, a shade lighter
-  B.pair(1.36, 1.3, -0.8, 1.4, 3.15, 0.8, C('#b8b8b8'), 1);                             // the door
-  B.pair(1.4, 3.15, -1.0, 1.45, 3.22, 1.0, IRON);                                        // its track
-  B.box(-1.45, 3.38, -4.75, 1.45, 3.48, 4.75, ROOF);
-  B.box(-0.25, 3.48, -4.75, 0.25, 3.53, 4.75, DECK);
-  B.cyl('y', 0, 4.55, 3.0, 3.75, 0.02, 0.02, IRON, 0, 4);
-  B.cyl('x', 3.75, 4.55, -0.22, 0.22, 0.025, 0.025, IRON, 0, 6);
-  for (const s of [-1, 1]) B.box(-0.1, 0.95, s * 4.65 - 0.12, 0.1, 1.08, s * 4.65 + 0.12, IRON);
-  truck(B, 3.2, 0.75); truck(B, -3.2, 0.75);
-  return B.done();
-}
-
-/** A platform car, bare, or loaded with sawn lumber or cordwood between its stakes. */
-export function flatGeometry(load = null) {
-  const B = builder();
-  B.box(-1.35, 1.0, -4.75, 1.35, 1.18, 4.75, DECK);
-  B.pair(1.3, 0.95, -4.75, 1.38, 1.2, 4.75, WHITE, 1);                         // the side sills, painted
-  for (const s of [-1, 1]) B.box(-0.1, 0.92, s * 4.75 - 0.12, 0.1, 1.06, s * 4.75 + 0.12, IRON);
-  if (load === 'lumber') {
-    B.box(-1.22, 1.18, -4.55, 1.22, 2.55, 4.55, LUMBER);
-    for (let k = 1; k < 5; k++) B.box(-1.24, 1.18 + k * 0.27, -4.57, 1.24, 1.2 + k * 0.27, 4.57, C('#7d6240'));
-    for (const z of [-4.2, -1.4, 1.4, 4.2]) B.pair(1.24, 1.18, z - 0.05, 1.3, 2.7, z + 0.05, CORD);
-  } else if (load === 'cordwood') {
-    B.box(-1.2, 1.18, -4.5, 1.2, 2.42, 4.5, CORD);
-    for (let k = 0; k < 4; k++) for (let j = 0; j < 9; j++) {
-      const z = -4.1 + j * 1.02, y = 1.35 + k * 0.3;
-      B.pair(1.2, y - 0.11, z - 0.11, 1.22, y + 0.11, z + 0.11, LOGEND);
-    }
-    for (const z of [-4.5, -1.5, 1.5, 4.5]) B.pair(1.22, 1.18, z - 0.05, 1.28, 2.55, z + 0.05, IRON);
-  } else {
-    for (const z of [-4.2, -1.4, 1.4, 4.2]) B.pair(1.3, 1.18, z - 0.04, 1.36, 1.55, z + 0.04, CORD);
-  }
-  truck(B, 3.2, 0.75); truck(B, -3.2, 0.75);
-  return B.done();
-}
-
-/** The far locomotive: boiler, stack, cab, a few dozen triangles. */
-export function locoFarGeometry() {
-  const B = builder();
-  B.box(-0.8, 0.5, -3.1, 0.8, 1.5, 4.1, DARK);
-  B.cyl('z', 0, 2.08, -1.7, 4.0, 0.68, 0.68, JACKET, 0, 6);
-  B.cyl('y', 0, 3.6, 2.6, 4.4, 0.3, 0.7, DARK, 0, 6);
-  B.box(-1.27, 1.5, -5.05, 1.27, 3.95, -3.0, WHITE, 1);
-  B.box(-1.2, 0.1, 4.1, 1.2, 1.0, 5.2, RED);
-  return B.done();
-}
-
-/** The far car: a box from the rail to the car's height (scaled per instance). */
-function farBoxGeometry() {
-  const B = builder();
-  B.box(-0.5, 0, -0.5, 0.5, 1, 0.5, WHITE, 1);
-  return B.done();
-}
+// ---- geometry: the stock, built in train-stock-1871.js (T-4121) ------------------------------
+export { DRIVER_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry, flatGeometry,
+  locoFarGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry, locoMotion, coachMidGeometry, boxMidGeometry, flatMidGeometry };
+/** Which fuel a road's engines burn (the spec's `fuel`, a road's own or its parent's): the Illinois Central's and the Burlington's coal, the rest wood (L-1871-locomotive-4121). */
+export const fuelOfRoad = (road, roads = []) => road?.fuel ?? roads.find(r => r.id === road?.road)?.fuel ?? 'wood';
 
 // ---- the run ---------------------------------------------------------------------------------
 
@@ -464,7 +177,7 @@ function letteringAtlas(roads, doc = globalThis.document) {
 /** Where a kind's lettering goes: [column, width, height, y, x (the side's face), z]. */
 const LETTERING = {
   coach: [0, 11.5, 0.3, 3.18, 1.475, 0], baggage: [0, 9.6, 0.3, 3.18, 1.475, 0],
-  tender: [1, 4.4, 0.55, 1.78, 1.31, 0.1], box: [2, 3.2, 0.42, 2.75, 1.395, 2.5],
+  tender: [1, 4.6, 0.55, 1.8, 1.305, 0], box: [2, 3.2, 0.42, 2.75, 1.395, 2.5],
 };
 
 // ---- the scene binding ---------------------------------------------------------------------
@@ -489,22 +202,24 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const liveryOf = (roadId, part) => C(roadsList[roadIndex.get(roadId) ?? 0].livery[part]);
 
   // materials: one for every body (vertex colours, the road's paint per instance where aLivery is 1)
-  const bodyMat = new THREE.MeshStandardMaterial({ name: '1871_trains_body', vertexColors: true, roughness: 0.78, metalness: 0.05 });
-  bodyMat.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aLivery;')
-      .replace('#include <color_vertex>', THREE.ShaderChunk.color_vertex.replace('vColor.rgb *= instanceColor.rgb;',
-        'vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, aLivery);'));
-  };
-  bodyMat.customProgramCacheKey = () => 'trains1871-livery';
+  const bodyMat = stockMaterial(new THREE.MeshStandardMaterial({ name: '1871_trains_body', vertexColors: true, roughness: 0.78, metalness: 0.05 }));
   weather(bodyMat, 'rolling');     // soot, cinders, road dust, faded and chipped paint, rust (weathering.js)
   confidence?.patch?.(bodyMat);
   const shared = [bodyMat];
+  const fuelOf = new Map(roadsList.map(r => [r.id, fuelOfRoad(r, roadsList)]));
+  /** The mesh a car of `kind` on road `roadId` is drawn by: the engine and its tender by the road's fuel. */
+  const meshKind = (kind, roadId) => (kind === 'loco' || kind === 'tender' ? `${kind}_${fuelOf.get(roadId) ?? 'wood'}` : kind);
 
-  // the meshes: each kind near, the far boxes, the far locomotives, the drivers
-  const kinds = { loco: locoGeometry(), tender: tenderGeometry(), coach: coachGeometry({ length: stock.coach.length_m }),
+  // the meshes: each kind near (the engine and tender once per fuel), the far boxes, the far engines, the drivers, the motion
+  const kinds = { loco_coal: locoGeometry({ fuel: 'coal' }), loco_wood: locoGeometry({ fuel: 'wood' }),
+    tender_coal: tenderGeometry({ fuel: 'coal' }), tender_wood: tenderGeometry({ fuel: 'wood' }),
+    coach: coachGeometry({ length: stock.coach.length_m }),
     baggage: coachGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxGeometry(), flat: flatGeometry(),
     flat_lumber: flatGeometry('lumber'), flat_cordwood: flatGeometry('cordwood') };
+  const midKinds = { coach: coachMidGeometry({ length: stock.coach.length_m }),
+    baggage: coachMidGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxMidGeometry(), flat: flatMidGeometry(),
+    flat_lumber: flatMidGeometry('lumber'), flat_cordwood: flatMidGeometry('cordwood') };
+  const baseKind = (k) => k.replace(/_(coal|wood)$/, '');
   const counts = {};
   for (const c of doc.standing) counts[c.kind] = (counts[c.kind] ?? 0) + 1;
   const MOVING_MAX = 40;
@@ -522,16 +237,23 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   };
   let farCap = doc.standing.length;
   for (const [k, g] of Object.entries(kinds)) {
-    const cap = (counts[k] ?? 0) + MOVING_MAX * (consistMax[k] ?? 0);
+    const b = baseKind(k), cap = (counts[b] ?? 0) + MOVING_MAX * (consistMax[b] ?? 0);
     meshes[k] = instanced(g, cap, `trains:${k}`);
-    farCap += MOVING_MAX * (consistMax[k] ?? 0);
+    if (b === k) farCap += MOVING_MAX * (consistMax[k] ?? 0);
   }
+  farCap += MOVING_MAX;   // the tenders
+  const midMeshes = {};
+  for (const [k, g] of Object.entries(midKinds)) midMeshes[k] = instanced(g, counts[k] ?? 0, `trains:${k}-mid`);
   const farBox = instanced(farBoxGeometry(), farCap, 'trains:far', false);
-  const locoFar = instanced(locoFarGeometry(), MOVING_MAX, 'trains:loco-far', false);
+  const locoFar = { coal: instanced(locoFarGeometry({ fuel: 'coal' }), MOVING_MAX, 'trains:loco-far_coal', false),
+    wood: instanced(locoFarGeometry({ fuel: 'wood' }), MOVING_MAX, 'trains:loco-far_wood', false) };
   const drivers = instanced(driverGeometry(), MOVING_MAX * 4, 'trains:drivers');
-  meshes.loco.castShadow = drivers.castShadow = true;
-  // every truck's wheelsets, turning with their car wherever the car is drawn near (all tiers)
-  const AXLES = Object.fromEntries(Object.entries(kinds).map(([k, g]) => [k, g.userData.axles ?? []]));
+  // the motion, each side of each engine near: the side rod on its pins, the main rod, the crosshead and piston rod
+  const sideRods = instanced(sideRodGeometry(), MOVING_MAX * 2, 'trains:side-rods');
+  const mainRods = instanced(mainRodGeometry(), MOVING_MAX * 2, 'trains:main-rods');
+  const crossheads = instanced(crossheadGeometry(), MOVING_MAX * 2, 'trains:crossheads');
+  // every truck's wheelsets, turning with their car wherever the car is drawn near (all tiers); each axle its wheels' radius
+  const AXLES = Object.fromEntries(Object.entries(kinds).map(([k, g]) => [k, (g.userData.axles ?? []).map((z, i) => ({ z, r: g.userData.axleR?.[i] ?? 0.42 }))]));
   let axleCap = 0;
   for (const [k, m] of Object.entries(meshes)) axleCap += m.instanceMatrix.count * AXLES[k].length;
   const wheelsets = instanced(wheelsetGeometry(), axleCap, 'trains:wheelsets');
@@ -562,8 +284,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     group.add(letters);
   }
 
-  // the smoke: billboards from each locomotive's stack near the eye
-  const PUFFS = 14, smokeCap = 16 * PUFFS;
+  // the smoke and steam: billboards let go from each locomotive near the eye; coal smoke dark, wood smoke grey, steam white
+  const PUFF_RING = 44, smokeCap = 6 * PUFF_RING;
   const puffTex = (() => {
     if (!dom) return null;
     const cv = dom.createElement('canvas'); cv.width = cv.height = 64;
@@ -576,7 +298,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const puffAlpha = new THREE.InstancedBufferAttribute(new Float32Array(smokeCap), 1);
   puffAlpha.setUsage(THREE.DynamicDrawUsage);
   smokeGeom.setAttribute('aAlpha', puffAlpha);
-  const smokeMat = new THREE.MeshBasicMaterial({ name: '1871_trains_smoke', map: puffTex, transparent: true, depthWrite: false, color: C('#a7a198') });
+  const smokeMat = new THREE.MeshBasicMaterial({ name: '1871_trains_smoke', map: puffTex, transparent: true, depthWrite: false, color: WHITE });
   smokeMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float aAlpha;\nvarying float vAlpha;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlpha = aAlpha;');
@@ -588,6 +310,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const smoke = new THREE.InstancedMesh(smokeGeom, smokeMat, smokeCap);
   smoke.name = 'trains:smoke'; smoke.frustumCulled = false; smoke.count = 0; smoke.renderOrder = 2;
   smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  smoke.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(smokeCap * 3).fill(1), 3);
+  smoke.instanceColor.setUsage(THREE.DynamicDrawUsage);
   group.add(smoke);
 
   // the country track: where a way is carried on past the drawn railway, plain ballast, ties and rails
@@ -1015,27 +739,50 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
   const farM = new THREE.Matrix4(), farS = new THREE.Matrix4(), dM = new THREE.Matrix4(), dL = new THREE.Matrix4(), dR = new THREE.Matrix4();
   const cam = { x: 0, z: 0 };
-  function drawCar(kind, roadId, m, e, n, color, tier, roll = 0, loco = false) {
+  const motion = locoMotion(0), WHEELSET_R = 0.42, flipY = new THREE.Matrix4().makeRotationY(Math.PI);
+  function drawCar(kind, roadId, m, e, n, color, tier, roll = null, loco = false) {
     const d = Math.hypot(e - cam.x, n + cam.z);
     if (d < NEAR_M[tier]) {
-      put(meshes[kind], m, color);
-      for (const z of AXLES[kind]) {
-        dR.makeRotationX(roll / WHEEL_R);
-        dL.makeTranslation(0, WHEEL_R, z).multiply(dR);
+      const mk = meshKind(kind, roadId);
+      // a standing car (no roll) past MID_M is its middle-distance shape; a moving one keeps its turning wheels to NEAR_M
+      if (roll === null && d >= MID_M[tier] && midMeshes[mk]) {
+        put(midMeshes[mk], m, color);
+        if (d < LETTER_M[tier]) letter(kind, roadId, m);
+        return;
+      }
+      put(meshes[mk], m, color);
+      roll ??= 0;
+      for (const { z, r } of AXLES[mk]) {
+        // the wheelset is drawn at 0.42 m; an engine truck's smaller wheels are the same set scaled about its axle
+        dL.makeTranslation(0, r, z);
+        if (r !== WHEELSET_R) dL.multiply(farS.makeScale(1, r / WHEELSET_R, r / WHEELSET_R));
+        dL.multiply(dR.makeRotationX(roll / r));
         dM.multiplyMatrices(m, dL);
         put(wheelsets, dM, null);
       }
       if (d < LETTER_M[tier]) letter(kind === 'loco' ? null : kind === 'tender' ? 'tender' : kind, roadId, m);
       if (loco && d < WHEEL_M[tier]) {
-        for (const z of DRIVERS_Z) for (const s of [-1, 1]) {
-          dR.makeRotationX(roll / DRIVER_R + (s > 0 ? 0 : Math.PI / 2));
-          dL.makeTranslation(s * (GAUGE_HALF + 0.03), DRIVER_R, z).multiply(dR);
-          dM.multiplyMatrices(m, dL);
-          put(drivers, dM, null);
+        // the drivers, each side's rods and crosshead, where the roll puts them (locoMotion: the right side leads a quarter)
+        locoMotion(roll, motion);
+        for (const o of motion.sides) {
+          const s = o.s, xw = s * (GAUGE_HALF + 0.03);
+          for (const z of DRIVERS_Z) {
+            dL.makeTranslation(xw, DRIVER_R, z);
+            if (s < 0) dL.multiply(flipY);
+            dL.multiply(dR.makeRotationX(s > 0 ? o.a : -o.a));
+            dM.multiplyMatrices(m, dL);
+            put(drivers, dM, null);
+          }
+          dL.makeTranslation(s * LOCO.sideX, o.pinY, o.pinZR);
+          put(sideRods, dM.multiplyMatrices(m, dL), null);
+          dL.makeTranslation(s * LOCO.mainX, LOCO.cylY, o.zc).multiply(dR.makeRotationX(-o.tilt));
+          put(mainRods, dM.multiplyMatrices(m, dL), null);
+          dL.makeTranslation(s * LOCO.cylX, LOCO.cylY, o.zc);
+          put(crossheads, dM.multiplyMatrices(m, dL), null);
         }
       }
     } else if (loco) {
-      put(locoFar, m, color);
+      put(locoFar[fuelOf.get(roadId) ?? 'wood'], m, color);
     } else {
       const st = stock[kind];
       farS.makeScale(st.width_m, st.height_m - 0.55, st.length_m - 0.4).setPosition(0, 0.55, 0);
@@ -1043,34 +790,95 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       put(farBox, farM, color);
     }
   }
+  // the smoke and steam: each engine near the eye keeps its own puffs where they were let go, in the world, and they rise,
+  // spread and drift on the wind; the stack beats four times a turn of the drivers, harder the faster and the harder it works
   const smokeM = new THREE.Matrix4(), smokeQ = new THREE.Quaternion(), smokeP = new THREE.Vector3(), smokeSc = new THREE.Vector3();
   const wind = { e: 1.1, n: 0.6 };   // a light south-west wind, as on the day (the fire ran before it)
-  function puffs(x, tier, camera) {
-    // the stack is 3.6 m ahead of the locomotive's middle on its way, 4.4 m up
-    const L0 = stock.loco.length_m / 2;
-    const life = x.speed > 0.5 ? 5 : 8, every = x.speed > 0.5 ? 0.35 : 0.9;
-    const now = clock;
-    for (let k = 0; k < PUFFS; k++) {
-      const born = Math.floor(now / every - k) * every, age = now - born;
-      if (age > life || age < 0) continue;
-      // T-3945 ride: on its own clock; one driven, or easing back onto its time-table, puffs where it was
-      const rel = daySpan(x.t0, born) - x.lag;
-      const hd = x.state !== 'shown' ? null : x.driven || x.blend ? x.head - x.vs * age : (rel < x.span[0] ? null : headAt(x, rel));
-      if (hd === null) continue;
-      const sgn = x.dir === 'out' ? 1 : -1;
-      const p = x.way.at(hd - sgn * (L0 - 3.6), tmpA);
-      const f = age / life;
-      const i = cursor[smoke.name] ?? 0;
-      if (i >= smoke.instanceMatrix.count) return;
-      const rise = 1.8 * Math.sqrt(age) + 0.6 * age;
-      smokeP.set(p.e + wind.e * age, p.y + 4.5 + rise, -(p.n + wind.n * age));
-      const size = 0.7 + 3.2 * f;
-      smokeSc.set(size, size, size);
-      smokeQ.copy(camera.quaternion);
-      smokeM.compose(smokeP, smokeQ, smokeSc);
-      smoke.setMatrixAt(i, smokeM);
-      puffAlpha.setX(i, 0.62 * (1 - f) * Math.min(1, age / 0.4));
-      cursor[smoke.name] = i + 1;
+  const SMOKE_COLOR = { coal: C('#4a4541'), wood: C('#958e83'), steam: C('#f1f0ec') };
+  const BEAT_M = (2 * Math.PI * DRIVER_R) / 4;
+  const rings = new Map();             // trip -> { puffs: [], beat, lastRoll, blow, cock }
+  let smokeT = 0;
+  // T-4121: what is heard of the engines (city-audio.js, `heard()`): each exhaust beat and each jet of the
+  // cylinder cocks where it is thrown out, a whistle as an engine starts away from a stand, and the
+  // standing engines whose safety valves are lifting. Wall-clock stamped, so the sound keeps their rhythm.
+  const sounds = [], valves = [];
+  let soundId = 0;
+  function heardAt(kind, p, work = 1) {
+    const now = performance.now();
+    sounds.push({ id: ++soundId, kind, x: p.x, y: p.y, z: p.z, work, t: now });
+    while (sounds.length && (sounds.length > 48 || now - sounds[0].t > 2000)) sounds.shift();
+  }
+  const pv = new THREE.Vector3();
+  function emit(R, kind, p, o) {
+    if (R.puffs.length >= PUFF_RING) R.puffs.shift();
+    R.puffs.push({ x: p.x, y: p.y, z: p.z, t: smokeT, kind, life: o.life, v: o.v ?? 0, size: o.size ?? 0.6, grow: o.grow ?? 3,
+      vx: o.vx ?? 0, vz: o.vz ?? 0, a: o.a ?? 0.7 });
+  }
+  /** Engine x's puffs this frame: its loco's matrix m, its fuel; the beats from how far its wheels turned. */
+  function exhaust(x, m, fuel, dt) {
+    let R = rings.get(x);
+    if (!R) { R = { puffs: [], beat: 0, lastRoll: x.roll, blow: 0, side: 0, still: 0 }; rings.set(x, R); }
+    const dRoll = Math.abs(x.roll - R.lastRoll); R.lastRoll = x.roll;
+    if (!(dt > 0)) return;
+    const v = x.speed ?? 0, working = Math.min(1, 0.35 + v / 8);
+    pv.set(0, LOCO.stackTop[fuel] + 0.05, LOCO.stackZ).applyMatrix4(m);
+    // T-4121: an engine that has stood a while whistles once as it starts away
+    if (v >= 0.05) {
+      if (R.still > 8) heardAt('whistle', new THREE.Vector3(0, LOCO.yB + 1.55, LOCO.domeZ + 0.55).applyMatrix4(m));
+      R.still = 0;
+    }
+    if (dRoll > 0 && dRoll < 20) {
+      R.beat += dRoll / BEAT_M;
+      let n = 0;
+      while (R.beat >= 1 && n < 4) {
+        R.beat -= 1; n++;
+        // the exhaust beat: thrown up out of the stack, then rising slowly, spreading, falling behind the train
+        emit(R, fuel, pv, { life: 3.2 + 1.8 * (1 - working), v: 4 + 5 * working, size: 0.45, grow: 2.6 + 1.4 * working, a: 0.55 + 0.3 * working });
+        heardAt('chuff', pv, working);
+        if (v < 3.2) {
+          // starting away: the cylinder cocks open, a jet of steam out to each side at each beat
+          R.side = 1 - R.side;
+          const s = R.side ? 1 : -1;
+          const q = new THREE.Vector3(s * (LOCO.cylX + 0.1), 0.42, LOCO.cylZ).applyMatrix4(m);
+          const out = new THREE.Vector3(s, 0, 0.35).transformDirection(m).multiplyScalar(3.2);
+          emit(R, 'steam', q, { life: 1.3, v: 0.4, size: 0.35, grow: 2.2, vx: out.x, vz: out.z, a: 0.8 });
+          heardAt('cock', q);
+        }
+      }
+    }
+    if (v < 0.05) {
+      // standing: the blower's lazy smoke, and now and then the safety valves lifting on the dome
+      R.blow += dt; R.still += dt;
+      if (R.blow > 1.1) { R.blow = 0; emit(R, fuel, pv, { life: 7, v: 1.2, size: 0.4, grow: 2.2, a: 0.35 }); }
+      if (Math.floor(clock / 30) % 4 === 0) {
+        const q = new THREE.Vector3(0.17, LOCO.yB + 0.66 + 1.25, LOCO.domeZ - 0.16).applyMatrix4(m);
+        valves.push({ x: q.x, y: q.y, z: q.z });
+        if (Math.random() < dt * 6) emit(R, 'steam', q, { life: 1.8, v: 3.5, size: 0.25, grow: 1.6, a: 0.7 });
+      }
+    }
+  }
+  function drawPuffs(camera) {
+    for (const [x, R] of rings) {
+      while (R.puffs.length && smokeT - R.puffs[0].t > R.puffs[0].life) R.puffs.shift();
+      if (!R.puffs.length && (x.state !== 'shown' || !R.live)) { rings.delete(x); continue; }
+      R.live = false;
+      for (const q of R.puffs) {
+        const age = smokeT - q.t, f = age / q.life;
+        if (f < 0 || f > 1) continue;
+        const i = cursor[smoke.name] ?? 0;
+        if (i >= smoke.instanceMatrix.count) return;
+        const k = 1.6, rise = q.v * (1 - Math.exp(-k * age)) / k + 0.45 * age;    // thrown up, slowed by the air, then buoyant
+        const drag = (1 - Math.exp(-2.2 * age)) / 2.2;
+        smokeP.set(q.x + wind.e * age + q.vx * drag, q.y + rise, q.z - wind.n * age + q.vz * drag);
+        const size = q.size + q.grow * Math.pow(f, 0.6);
+        smokeSc.set(size, size, size);
+        smokeQ.copy(camera.quaternion);
+        smokeM.compose(smokeP, smokeQ, smokeSc);
+        smoke.setMatrixAt(i, smokeM);
+        smoke.setColorAt(i, SMOKE_COLOR[q.kind]);
+        puffAlpha.setX(i, q.a * Math.pow(1 - f, 1.3) * Math.min(1, age / 0.15));
+        cursor[smoke.name] = i + 1;
+      }
     }
   }
 
@@ -1106,10 +914,13 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     if (/freight/i.test(s)) return s.replace(/,.*$/, '').replace(/ freight$/i, '');
     return s.replace(/, [^,]*divisions?$/, '').replace(/ (Railroad|Railway)$/, '');
   };
+  const drawnMeshes = () => [...Object.values(meshes), ...Object.values(midMeshes), farBox, locoFar.coal, locoFar.wood, drivers, sideRods, mainRods, crossheads,
+    wheelsets, smoke, letters].filter(Boolean);
   function update(dt, camera, { paused = false } = {}) {
     if (!Number.isFinite(dt) || dt < 0) dt = 0;
     hide = hidden();
     group.visible = !hide;
+    valves.length = 0;
     if (!camera) return;
     // the clock: the scene's hour, then our own seconds; a jump of the scene's clock re-places everything
     const h = hour();
@@ -1147,19 +958,24 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         const color = liveryOf(x.road, part);
         // T-3945 ride: the car the visitor's eye is inside is not drawn from outside (its inside is train-ride-1871.js's)
         if (!(inside && inside.trip === x && inside.car === ci)) drawCar(car.kind, x.road, tmpM, carTmp.e, carTmp.n, color, tier, x.roll, car.kind === 'loco');
+        if (car.kind === 'loco' && Math.hypot(carTmp.e - cam.x, carTmp.n + cam.z) < SMOKE_M[tier]) {
+          exhaust(x, tmpM, fuelOf.get(x.road) ?? 'wood', paused ? 0 : dt);
+          rings.get(x).live = true;
+        }
         const mc = { e: carTmp.e, n: carTmp.n, y: carTmp.y, yaw: carTmp.yaw, length: car.length, x, ci, kind: car.kind };
         movingCars.push(mc);
         const k = cellKey(Math.floor(mc.e / CG), Math.floor(mc.n / CG));
         if (!carGrid.has(k)) carGrid.set(k, []);
         carGrid.get(k).push(mc);
       }
-      if (Math.hypot(x.way.at(x.head, tmpB).e - cam.x, tmpB.n + cam.z) < SMOKE_M[tier]) puffs(x, tier, camera);
     }
-    for (const m of [...Object.values(meshes), farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean)) {
+    if (!paused) smokeT += dt;
+    drawPuffs(camera);
+    for (const m of drawnMeshes()) {
       m.count = cursor[m.name] ?? 0;
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
-      m.castShadow = m !== smoke && m !== letters && m !== farBox && m !== locoFar && tier === 'full';
+      m.castShadow = m !== smoke && m !== letters && m !== farBox && m !== locoFar.coal && m !== locoFar.wood && tier === 'full';
     }
     if (letterCell) letterCell.needsUpdate = true;
     puffAlpha.needsUpdate = true;
@@ -1222,13 +1038,21 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
 
   return {
     group, doc, update, bodiesNear,
+    /** T-4121: what is heard of the engines from (x, y, z), city-audio.js's `engines`: the beats, cock jets and
+     *  whistles of the last moments, each once by id ({ id, kind, x, y, z, work, d, ageMs }), and the standing
+     *  engines whose safety valves are lifting now ({ x, y, z, d }). Nothing while the trains are hidden. */
+    heard(x, y, z) {
+      if (hide || ![x, y, z].every(Number.isFinite)) return { sounds: [], valves: [] };
+      const now = performance.now(), d = (p) => Math.hypot(p.x - x, p.y - y, p.z - z);
+      return { sounds: sounds.map((s) => ({ ...s, d: d(s), ageMs: now - s.t })), valves: valves.map((v) => ({ ...v, d: d(v) })) };
+    },
     snapshot() {
       const shown = trips.filter(x => x.state === 'shown');
       return {
         clock: clock === null ? null : Math.round(clock), roads: Object.keys(doc.routes).length, trips: trips.length,
         standing: standing.length, shown: shown.map(x => ({ id: x.id, road: x.road, dir: x.dir, kind: x.kind, cars: x.cons.cars.length,
           head: Math.round(x.head), speed: +x.speed.toFixed(2), at: (() => { const p = x.way.at(x.head, {}); return [Math.round(p.e), Math.round(p.n)]; })() })),
-        drawn: Object.fromEntries([...Object.values(meshes), farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean).map(m => [m.name, m.count])),
+        drawn: Object.fromEntries(drawnMeshes().map(m => [m.name, m.count])),
         closed: [...closedAt.entries()].filter(([, m]) => { const f = fireMinute(); return f !== null && f >= m; }).map(([k]) => k),
       };
     },
@@ -1262,7 +1086,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     /**
      * T-3978: where a visitor riding car `id` stands this frame: on a coach's platform at the end
      * nearer where they got on, or in an engine's cab. { e, n, y (their feet), heading, speed,
-     * halfWidth, end } (end: an outgoing train has run out to the city's drawn end of its track),
+     * halfWidth, end, body } (end: an outgoing train has run out to the city's drawn end of its track),
      * or null when the train is gone.
      */
     seat(id, { u = null } = {}) {
@@ -1282,7 +1106,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       const floor = engine ? 1.55 : 1.3;
       const heading = ((Math.atan2(fe, fn) * 180 / Math.PI) + 360) % 360;
       const out = { e: p.e + fe * z + re * xOff, n: p.n + fn * z + rn * xOff, y: p.y + floor, heading, speed: x.speed ?? 0,
-        halfWidth: (stock[car.kind]?.width_m ?? 3) / 2, seated: false, end: false };
+        halfWidth: (stock[car.kind]?.width_m ?? 3) / 2, seated: false, end: false, body: { e: p.e, n: p.n, length: car.length } };
       // an outgoing train past the city's drawn track (it runs on out of sight past the terrain's edge)
       if (!x.local && x.dir === 'out' && x.head > x.way.length - 25) out.end = true;
       return out;
@@ -1418,8 +1242,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     /** The trip the visitor is aboard, for the smoke and the console. */
     get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {
-      for (const g of Object.values(kinds)) g.dispose();
-      for (const m of [farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean)) m.geometry.dispose();
+      for (const g of [...Object.values(kinds), ...Object.values(midKinds)]) g.dispose();
+      for (const m of [farBox, locoFar.coal, locoFar.wood, drivers, sideRods, mainRods, crossheads, wheelsets, smoke, letters].filter(Boolean)) m.geometry.dispose();
       countryMesh?.geometry.dispose();
       for (const m of shared) { m.map?.dispose?.(); m.dispose(); }
       group.removeFromParent();

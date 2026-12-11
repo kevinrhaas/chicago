@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_069",
  "scene": "1871",
- "name": "The Curry household at 55 N. Jefferson",
+ "name": "The Hall household at 101 S. Clinton",
  "head": "hh_1871_west_madison_069_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0139_036_s_07",
+   "place_or_structure_id": "context1871_core_0177_001_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Curry at 55 N. Jefferson (p. 240); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Hall at 101 S. Clinton (p. 389); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 240",
-   "claim": "The head of the household as the alphabetical directory prints them: Curry Charles, (James Berry &Co.), r. 55 N. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 389",
+   "claim": "The head of the household as the alphabetical directory prints them: Hall James, mate of vessel, r. 101 S. Clinton. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_069_1",
-   "name": "Charles Curry",
+   "name": "James Hall",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 240: printed 'Curry Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 389: printed 'Hall James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 240)",
+     "value": "As Edwards' 1871 directory prints it (p. 389)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "55 N. Jefferson",
+     "value": "101 S. Clinton",
      "grade": "attested"
     },
     {
@@ -107,18 +107,13 @@
      "label": "Community",
      "value": "Scandinavian (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A bank at 162 LaSalle",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 240",
-     "claim": "Curry Charles, (James Berry &Co.), r. 55 N. Jefferson"
+     "locator": "p. 389",
+     "claim": "Hall James, mate of vessel, r. 101 S. Clinton"
     }
    ],
    "history": {
@@ -127,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Curry living at 55 N. Jefferson (p. 240). He was born about 1813 in Norway and came to Chicago about 1865. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints James Hall living at 101 S. Clinton (p. 389). He was born about 1813 in Norway and came to Chicago about 1865. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_069_2",
-   "name": "Maria Curry",
+   "name": "Maria Hall",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1813 in Norway and came to Chicago about 1865. She keeps house for her husband Charles and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Our Saviour's."
+     "She was born about 1813 in Norway and came to Chicago about 1865. She keeps house for her husband James and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
     ]
    }
   }

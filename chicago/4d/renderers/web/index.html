@@ -106,7 +106,7 @@
           <script>(function () { var h = document.getElementById('arrival-year'), y = String(new Date().getFullYear()).slice(-4);
             var p = (location.pathname.match(/\/(\d{4})\/?(?:index\.html)?$/) || [])[1], to = '1835', t = document.getElementById('arrival-destination'), b = document.createElement('b');
             try { to = String(new URLSearchParams(location.search).get('year') || p || '1835').replace(/[^0-9a-z_-]/gi, ''); } catch (e) { to = p || '1835'; }
-            if (!/^\d{4}$/.test(to)) to = '1835'; b.textContent = to;
+            var civil = /^(\d{4})(?:_[a-z0-9]+(?:[-_][a-z0-9]+)*)?$/i.exec(to); to = civil ? civil[1] : '1835'; b.textContent = to;
             t.textContent = 'Destination '; t.appendChild(b); t.appendChild(document.createTextNode(' \u00b7 ' + ({ 1812: 'Fort Dearborn', 1835: 'River settlement', 1904: 'Prairie Ave', 1871: 'The Great Fire' }[to] || 'Chicago')));
             h.textContent = ''; for (var i = 0; i < 4; i++) { var d = document.createElement('span'); d.className = 'arrival-digit'; d.dataset.value = y[i];
             d.innerHTML = '<span class="arrival-digit-half arrival-digit-top"><span>' + y[i] + '</span></span><span class="arrival-digit-half arrival-digit-bottom"><span>' + y[i] + '</span></span><span class="arrival-digit-half arrival-digit-flap"><span>' + y[i] + '</span></span>';
@@ -742,8 +742,21 @@
           <input type="range" id="s-road-aid" min="0" max="1" step="0.05"></label>
       </div>
       <div class="settings-group" data-set-pane="display" data-controller-setup><h4>Controller setup</h4></div>
+      <!-- Kevin 2026-12-07: out of Expert, for everyone. T-3614 name cards (a tap opens the card);
+           T-4034 a fine outline on what Interact would use now. -->
       <div class="settings-group" data-set-pane="display"><h4>Nearby people</h4>
         <label class="field row"><span>Open cards when someone approaches</span><input type="checkbox" id="s-walkup-cards"></label>
+        <label class="field row check-field" id="row-name-cards"><span>Name cards over people</span>
+          <input type="checkbox" id="s-name-cards"></label>
+        <label class="field row check-field"><span>Outline what you can use</span>
+          <input type="checkbox" id="s-use-outline"></label>
+        <label class="field row"><span>Show who you picked</span>
+          <select id="s-pick-mark">
+            <option value="card">Their name card</option>
+            <option value="person">An outline round them</option>
+            <option value="both">Both</option>
+            <option value="none">Neither</option>
+          </select></label>
       </div>
       <!-- T-2656: the four machines as preview tiles (js/skin.js fills them). -->
       <div class="settings-group" id="s-machine" data-set-pane="display">
@@ -783,9 +796,6 @@
           <input type="checkbox" id="s-today-view"></label>
         <label class="field row check-field"><span>Name of what you look at</span>
           <input type="checkbox" id="s-look-tag"></label>
-        <!-- T-4034: a fine outline on the door, gate or person Interact would use now. -->
-        <label class="field row check-field"><span>Outline what you can use</span>
-          <input type="checkbox" id="s-use-outline"></label>
         <!-- T-2942: where that name shows, and whether it fades. -->
         <label class="field row" id="row-look-tag-place"><span>Where the name shows</span>
           <select id="s-look-tag-place">
@@ -838,9 +848,6 @@
             <option value="shown">Shown</option>
             <option value="hidden">Hidden</option>
           </select></label>
-        <!-- T-3614: a small card over each person with their name; a tap opens their card. -->
-        <label class="field row check-field" id="row-name-cards"><span>Name cards over people</span>
-          <input type="checkbox" id="s-name-cards"></label>
         <label class="field row" id="row-vehicles"><span>Carriages and horses</span>
           <select id="s-vehicles">
             <option value="shown">Shown</option>
@@ -1049,11 +1056,10 @@
        by default target-tag.js docks it under the address (#instrument-below), and Bottom
        puts it at the top of .hud-bottom. -->
   <button type="button" class="target-tag" id="target-tag" data-place="centre" data-label="Ahead" hidden></button>
-  <!-- T-2627: the quick column — the Inspect key, which appears with a target. T-2977: the
-       Walk/Fly key moved into the instrument's heading row, so this holds one key, and it
-       fades in and out (css/walk.css) rather than popping; nothing beside it moves. -->
+  <!-- T-2627: the quick column. Kevin 2026-12-07: its Inspect key was folded into the Nearby
+       menu (every person and building there opens with Examine; E still inspects), so the
+       Interact key leads it, and fades in and out (css/walk.css). -->
   <div class="quick-column" id="quick-column" role="group" aria-label="Quick controls">
-    <button id="btn-inspect" class="chip quick-inspect" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> <span class="chip-label">Inspect</span><kbd class="ik-kbd" aria-hidden="true">E</kbd><kbd class="pad-prompt" data-pad-prompt="0" aria-hidden="true" hidden></kbd></button>
     <!-- T-3319: the Interact key — while something to work (a fort gate) is in reach on
          foot: what it will do ("Open gate"), and R from the keyboard (js/interact.js). -->
     <button id="btn-interact" class="chip quick-interact" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-1a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/></svg> <span class="ik-verb">Interact ·</span> <span class="ik-what">Open gate</span><kbd class="ik-kbd" aria-hidden="true">R</kbd><kbd class="pad-prompt" data-pad-prompt="2" aria-hidden="true" hidden></kbd></button>
@@ -1197,6 +1203,36 @@
 <!-- T-2735: the way home asks first; loaded ahead of main.js so the arrival card's link asks
      before the town's modules have arrived. -->
 <script type="module" src="./js/recall.js"></script>
-<script type="module" src="./js/main.js"></script>
+<!-- Bill's PC, 2026-12-07: a dev deploy answered 503 for one module (night-lights.js) while the
+     page loaded. One module that does not arrive fails every import of main.js, before
+     arrival.js can say so, and the arrival stood on "Preparing your arrival" for good. The
+     script's own error event is the sign left: load again on our own a few times (a deploy is
+     over in about a minute), then show the failure state arrival.js would have shown. -->
+<script>
+window.__bootImportFailed = function (script) {
+  var KEY = 'chicago4d.importRetry', WAITS = [3000, 10000, 30000], now = Date.now(), r = null;
+  try { r = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { r = null; }
+  if (!r || now - r.at > 300000) r = { n: 0, at: now };
+  var headline = document.getElementById('arrival-headline');
+  if (r.n < WAITS.length) {
+    var wait = WAITS[r.n];
+    r.n += 1; r.at = now;
+    try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* retry once more anyway */ }
+    if (headline) headline.textContent = 'Part of the town did not arrive. Trying again\u2026';
+    setTimeout(function () { location.reload(); }, wait);
+    return;
+  }
+  try { sessionStorage.removeItem(KEY); } catch (e) { /* nothing kept */ }
+  if (headline) headline.textContent = 'The town could not be loaded';
+  var btn = document.getElementById('gate-btn');
+  if (btn) { btn.disabled = false; btn.textContent = 'Try again'; btn.dataset.arrivalRetry = 'true'; btn.onclick = function () { location.reload(); }; }
+  var home = document.getElementById('gate-observatory');
+  if (home) home.hidden = false;
+  var detail = document.getElementById('gate-detail'), details = document.getElementById('gate-details');
+  if (detail) detail.textContent = 'Part of the program did not load (' + (script && script.src) + '). Check the connection and try again.';
+  if (details) details.hidden = false;
+};
+</script>
+<script type="module" src="./js/main.js" onerror="window.__bootImportFailed(this)"></script>
 </body>
 </html>

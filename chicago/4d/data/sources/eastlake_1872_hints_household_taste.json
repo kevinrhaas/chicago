@@ -1,0 +1,23 @@
+{
+  "id": "eastlake_1872_hints_household_taste",
+  "type": "book",
+  "citation": "Eastlake, Charles L. Hints on Household Taste in Furniture, Upholstery, and Other Details. Boston: James R. Osgood & Co., 1872.",
+  "author": "Charles Locke Eastlake",
+  "date": "1872",
+  "repository": "The Metropolitan Museum of Art",
+  "url": "https://www.metmuseum.org/art/collection/search/349091",
+  "locator": "The Met's collection record for the Boston printing: title, publisher James R. Osgood & Co., Boston, 1872.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1872 in the United States; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-07 (T-4057): the Met's record states the Boston publisher and the 1872 date. The book itself was not opened. Open Library lists London editions of 1868 and 1869 (Longmans, Green).",
+  "note": "The book that gave American 'Eastlake' furniture its name. Its first American printing is dated 1872 by this record, after the 8 October 1871 scene date.",
+  "what_it_supplies": [
+    "the date and place of the book's Boston printing, which bounds 'Eastlake' furniture in an American room"
+  ],
+  "what_it_does_not_supply": [
+    "a date for any particular piece of furniture, or a description of any Chicago room"
+  ]
+}

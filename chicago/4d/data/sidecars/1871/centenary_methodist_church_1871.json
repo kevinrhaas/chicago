@@ -847,5 +847,8 @@
   ],
   "research_note": "CENTENARY METHODIST EPISCOPAL CHURCH, built by T-3955 for the 1871 scene to the plate 'Centenary M. E. Church' in Jevne & Almini's Chicago Illustrated (1866-1867) and Sheahan's letterpress to it: 'situated on West Monroe street, between Morgan and Aberdeen streets, and fronts south', its front 'of Athens marble, rock faced', 'the triple arched entrance, the strong outlines, the octagonal turrets and buttresses, the gables and stone crosses', '76 feet front by 118 feet deep, exclusive of the buttresses', 'the lower story is above the level of the street'. The 1871 directory lists it on the north side of Monroe between Morgan and Aberdeen. The plate is drawn from Monroe Street to the south-west; across the street from it stood the Second Baptist Church (second_baptist_church_1871), whose pilastered north side the plate draws at its right edge. No massing block in data/landmarks/research.json stands for it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/centenary_methodist_church_1871__church_1867_1871.light.glb"
+  }
 }

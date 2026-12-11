@@ -29,6 +29,7 @@ export function createWeatherView({ scene, renderer, world, flags = null, settin
   let inputs = '';
   let current = null;
   let appliedKey = '';
+  let shownLine = '';
 
   function decide() {
     const s = {};
@@ -44,7 +45,13 @@ export function createWeatherView({ scene, renderer, world, flags = null, settin
       world.clouds?.setWeather?.({ cover: w.cloud, wind: { mps: w.windMps, from: w.windFrom } });
       setTownWind({ mps: w.windMps, fromDeg: w.windFrom });
       flags?.setWind?.({ mps: w.windMps, fromDeg: w.windFrom });
-      for (const fn of listeners) { try { fn(w); } catch { /* the listener's own */ } }
+    }
+    // Tell Settings whenever its line would read differently, a jaunt taking or giving back
+    // Auto's weather included (T-4103), even when what is drawn stays the same.
+    const line = `${current.key}|${current.basis}|${current.jaunt ? 1 : 0}`;
+    if (line !== shownLine) {
+      shownLine = line;
+      for (const fn of listeners) { try { fn(current); } catch { /* the listener's own */ } }
     }
     return current;
   }

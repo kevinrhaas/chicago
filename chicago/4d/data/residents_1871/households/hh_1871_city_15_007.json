@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_15_007",
  "scene": "1871",
- "name": "The Ford household at 177 Wright",
+ "name": "The Daley household at 102 Hastings",
  "head": "hh_1871_city_15_007_1",
  "division": "city_15",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0676_024_n_20",
+   "place_or_structure_id": "context1871_core_0478_000_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Ford at 177 Wright (p. 326); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Daley at 102 Hastings (p. 244); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 326",
-   "claim": "The head of the household as the alphabetical directory prints them: Ford Patrick, laborer, r. 177 Wright. The rest of the household is reconstructed."
+   "locator": "p. 244",
+   "claim": "The head of the household as the alphabetical directory prints them: Daley Michael, teamster, r. 102 Hastings. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_15_007_1",
-   "name": "Patrick Ford",
+   "name": "Michael Daley",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "teamster",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 326."
+    "note": "As Edwards' 1871 directory prints the calling, p. 244."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 326: printed 'Ford Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 244: printed 'Daley Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 326)",
+     "value": "As Edwards' 1871 directory prints it (p. 244)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "177 Wright",
+     "value": "102 Hastings",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Teamster",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A flour and feed store at 581 S. Halsted",
+     "value": "Works at 244 Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 326",
-     "claim": "Ford Patrick, laborer, r. 177 Wright"
+     "locator": "p. 244",
+     "claim": "Daley Michael, teamster, r. 102 Hastings"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Ford, laborer, living at 177 Wright (p. 326). He was born about 1818 in County Sligo, Ireland and came to Chicago about 1860. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a flour and feed store at 581 S. Halsted. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Daley, teamster, living at 102 Hastings (p. 244). He was born about 1818 in County Sligo, Ireland and came to Chicago about 1860. He works as a teamster, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at works at 244 Lake. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_15_007_2",
-   "name": "Bridget Ford",
+   "name": "Bridget Daley",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1824 in County Sligo, Ireland and came to Chicago about 1860. She keeps house for her husband Patrick and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is Holy Family."
+     "She was born about 1824 in County Sligo, Ireland and came to Chicago about 1860. She keeps house for her husband Michael and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_15_007_3",
-   "name": "Alice Ford",
+   "name": "Alice Daley",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_city_15_007_4",
-   "name": "Bernard Ford",
+   "name": "Bernard Daley",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -444,7 +444,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in County Galway, Ireland. He boards with the Ford household and works as a packing house hand."
+     "He was born about 1839 in County Galway, Ireland. He boards with the Daley household and works as a packing house hand."
     ]
    }
   }

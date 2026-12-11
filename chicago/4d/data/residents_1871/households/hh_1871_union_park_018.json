@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_018",
  "scene": "1871",
- "name": "William D. Bradshaw's lodging at 46 Warren av.",
+ "name": "Lewis Cass's lodging at 468 W. Washington",
  "head": "hh_1871_union_park_018_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0649_000_s_21",
+   "place_or_structure_id": "context1871_core_0673_013_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William D. Bradshaw at 46 Warren av. (p. 143); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Lewis Cass at 468 W. Washington (p. 188); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 143",
-   "claim": "The head of the household as the alphabetical directory prints them: Bradshaw William D., bookkeeper Am. insurance Co, r. 46 Warren av.. The rest of the household is reconstructed."
+   "locator": "p. 188",
+   "claim": "The head of the household as the alphabetical directory prints them: Cass Lewis, porter, r. 468 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_018_1",
-   "name": "William D. Bradshaw",
+   "name": "Lewis Cass",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "porter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 143."
+    "note": "As Edwards' 1871 directory prints the calling, p. 188."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 143: printed 'Bradshaw William D.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 188: printed 'Cass Lewis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 143)",
+     "value": "As Edwards' 1871 directory prints it (p. 188)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "46 Warren av.",
+     "value": "468 W. Washington",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Porter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 31 W. Lake",
+     "value": "A commission house's door on South Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 143",
-     "claim": "Bradshaw William D., bookkeeper Am. insurance Co, r. 46 Warren av."
+     "locator": "p. 188",
+     "claim": "Cass Lewis, porter, r. 468 W. Washington"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William D. Bradshaw, bookkeeper, living at 46 Warren av. (p. 143). He was born about 1840 in Scotland and came to Chicago about 1869. He works as a bookkeeper, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at an office at 31 W. Lake. The family's church is St. James's."
+     "Edwards' 1871 directory prints Lewis Cass, porter, living at 468 W. Washington (p. 188). He was born about 1840 in Scotland and came to Chicago about 1869. He works as a porter, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is St. James's."
     ]
    }
   }

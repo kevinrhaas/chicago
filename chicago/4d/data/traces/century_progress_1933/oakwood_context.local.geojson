@@ -1,0 +1,242 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_system": "local_enu_m",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "oakwood_39th_grid",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1706.33,
+            -7120.33
+          ],
+          [
+            2054.83,
+            -7120.71
+          ],
+          [
+            2347.4,
+            -7118.07
+          ],
+          [
+            2422.46,
+            -7116.16
+          ],
+          [
+            2499.0,
+            -7088.85
+          ],
+          [
+            2537.31,
+            -7071.38
+          ],
+          [
+            2629.22,
+            -7031.49
+          ],
+          [
+            2737.74,
+            -6982.84
+          ],
+          [
+            2836.08,
+            -6935.38
+          ],
+          [
+            2866.73,
+            -6920.39
+          ]
+        ]
+      },
+      "properties": {
+        "id": "oakwood_39th_grid",
+        "name": "Oakwood Boulevard (39th Street approach)",
+        "role": "street",
+        "district": "oakwood",
+        "describes": "1933-07",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ],
+        "note": "Centreline reads the July 1933 chart's street sides."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "oakwood_39th_cottage_grove",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2389.74,
+            -6621.62
+          ],
+          [
+            2430.73,
+            -6737.59
+          ],
+          [
+            2466.8,
+            -6834.45
+          ],
+          [
+            2499.16,
+            -6918.59
+          ],
+          [
+            2524.12,
+            -6975.97
+          ],
+          [
+            2531.43,
+            -7014.15
+          ],
+          [
+            2537.31,
+            -7071.38
+          ],
+          [
+            2568.68,
+            -7121.19
+          ],
+          [
+            2594.9,
+            -7179.86
+          ],
+          [
+            2626.11,
+            -7250.01
+          ]
+        ]
+      },
+      "properties": {
+        "id": "oakwood_39th_cottage_grove",
+        "name": "South Cottage Grove Avenue",
+        "role": "street",
+        "district": "oakwood",
+        "describes": "1933-07",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ],
+        "note": "Centreline reads the July 1933 chart's street sides."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "oakwood_39th_viaduct",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2866.73,
+            -6920.39
+          ],
+          [
+            2929.31,
+            -6890.42
+          ],
+          [
+            2980.36,
+            -6869.25
+          ]
+        ]
+      },
+      "properties": {
+        "id": "oakwood_39th_viaduct",
+        "name": "Oakwood Boulevard over the Illinois Central",
+        "role": "rail_overpass",
+        "district": "oakwood",
+        "describes": "1933-07",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ],
+        "note": "The July 1933 chart and the 1933 Rand McNally inset show the rail crossing. Use an elevated deck when its grade is established."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "oakwood_lakeside_approach",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2980.36,
+            -6869.25
+          ],
+          [
+            3015.94,
+            -6873.36
+          ],
+          [
+            3045.07,
+            -6888.85
+          ],
+          [
+            3078.09,
+            -6894.21
+          ],
+          [
+            3116.37,
+            -6879.28
+          ],
+          [
+            3153.42,
+            -6860.53
+          ],
+          [
+            3177.74,
+            -6841.67
+          ],
+          [
+            3188.1,
+            -6820.16
+          ],
+          [
+            3183.16,
+            -6802.33
+          ],
+          [
+            3168.0,
+            -6790.77
+          ],
+          [
+            3148.91,
+            -6791.88
+          ],
+          [
+            3128.47,
+            -6801.87
+          ]
+        ]
+      },
+      "properties": {
+        "id": "oakwood_lakeside_approach",
+        "name": "Oakwood Boulevard lakeside approach",
+        "role": "street",
+        "district": "oakwood",
+        "describes": "1933-07",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ],
+        "note": "Centrelines follow the southern branch of the lakeside turning road. The northern inlet bridges remain archive geometry."
+      }
+    }
+  ]
+}

@@ -1,0 +1,608 @@
+{
+  "_doc": "Earlier street geometry selected for the 1933 Prairie Avenue neighborhood. The route locations are inherited from Chicago 4D's measured 1904 work. The unrevised 1929 USGS edition independently shows the same roads in its 1926 survey.",
+  "id": "prairie_avenue_pre_fair_reuse",
+  "survey_source": "usgs_jackson_park_quadrangle_1929",
+  "survey_reading_window": {
+    "origin_px": [
+      57,
+      285
+    ],
+    "enlargement": 4
+  },
+  "routes": [
+    {
+      "id": "prairie_grid_indiana_16_18",
+      "name": "South Indiana Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "indiana_16_18",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          262,
+          283
+        ],
+        [
+          264,
+          368
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_indiana_18_20",
+      "name": "South Indiana Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "indiana_18_20",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          266,
+          531
+        ],
+        [
+          268,
+          643
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_indiana_20_22",
+      "name": "South Indiana Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "indiana_20_22",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          269,
+          771
+        ],
+        [
+          272,
+          948
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_prairie_16_18",
+      "name": "South Prairie Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "prairie_16_18",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          397,
+          280
+        ],
+        [
+          397,
+          378
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_prairie_18_20",
+      "name": "South Prairie Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "prairie_18_20",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          398,
+          530
+        ],
+        [
+          399,
+          642
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_prairie_20_22",
+      "name": "South Prairie Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "prairie_20_22",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          401,
+          780
+        ],
+        [
+          402,
+          949
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_calumet_18_20",
+      "name": "South Calumet Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "calumet_18_20",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          511,
+          524
+        ],
+        [
+          533,
+          590
+        ],
+        [
+          533,
+          654
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_calumet_20_22",
+      "name": "South Calumet Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "calumet_20_22",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          535,
+          772
+        ],
+        [
+          539,
+          949
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_e18th_indiana_prairie",
+      "name": "East 18th Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933"
+      ],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "e18th_indiana_prairie",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          308,
+          453
+        ],
+        [
+          369,
+          452
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_e18th_prairie_calumet",
+      "name": "East 18th Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933"
+      ],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "e18th_prairie_calumet",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          434,
+          450
+        ],
+        [
+          478,
+          447
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_e20th_indiana_calumet",
+      "name": "East 20th Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "e20th_indiana_calumet",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          314,
+          712
+        ],
+        [
+          465,
+          710
+        ]
+      ]
+    },
+    {
+      "id": "prairie_grid_e21st_indiana_calumet",
+      "name": "East 21st Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "e21st_indiana_calumet",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          309,
+          847
+        ],
+        [
+          464,
+          845
+        ]
+      ]
+    },
+    {
+      "id": "prairie_context_1904_row_35",
+      "name": "South Michigan Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933"
+      ],
+      "source_alignment": {
+        "file": "data/context/1904.json",
+        "row_index_zero_based": 35,
+        "stored_row": [
+          1199.3,
+          -6502.2,
+          1088.4,
+          -209.1,
+          26,
+          0
+        ],
+        "clip_n_m": [
+          -3500,
+          -2930
+        ]
+      },
+      "survey_picks_display_px": [
+        [
+          133,
+          423
+        ],
+        [
+          138,
+          660
+        ]
+      ]
+    },
+    {
+      "id": "prairie_context_1904_row_38",
+      "name": "South Prairie Avenue",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/context/1904.json",
+        "row_index_zero_based": 38,
+        "stored_row": [
+          1460.5,
+          -6497.5,
+          1412.4,
+          -3768.4,
+          28,
+          0
+        ],
+        "clip_n_m": [
+          -3920,
+          -3774
+        ]
+      },
+      "survey_picks_display_px": [
+        [
+          402,
+          1050
+        ],
+        [
+          404,
+          1136
+        ]
+      ]
+    },
+    {
+      "id": "prairie_context_1904_row_62",
+      "name": "East 21st Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/context/1904.json",
+        "row_index_zero_based": 62,
+        "stored_row": [
+          -1594.0,
+          -3660.0,
+          1259.8,
+          -3609.7,
+          67,
+          0
+        ],
+        "west_join_row_zero_based": 35
+      },
+      "survey_picks_display_px": [
+        [
+          166,
+          846
+        ],
+        [
+          219,
+          846
+        ]
+      ]
+    },
+    {
+      "id": "prairie_context_1904_row_63",
+      "name": "East 21st Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/context/1904.json",
+        "row_index_zero_based": 63,
+        "stored_row": [
+          1551.2,
+          -3604.6,
+          1628.4,
+          -3603.2,
+          67,
+          0
+        ]
+      },
+      "survey_picks_display_px": [
+        [
+          556,
+          844
+        ],
+        [
+          600,
+          844
+        ]
+      ]
+    },
+    {
+      "id": "prairie_context_1904_row_64",
+      "name": "East 20th Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/context/1904.json",
+        "row_index_zero_based": 64,
+        "stored_row": [
+          -1596.4,
+          -3524.9,
+          1258.3,
+          -3474.6,
+          68,
+          0
+        ],
+        "west_join_row_zero_based": 35
+      },
+      "survey_picks_display_px": [
+        [
+          170,
+          715
+        ],
+        [
+          220,
+          714
+        ]
+      ]
+    },
+    {
+      "id": "prairie_context_1904_row_65",
+      "name": "East 20th Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [],
+      "source_alignment": {
+        "file": "data/context/1904.json",
+        "row_index_zero_based": 65,
+        "stored_row": [
+          1550.2,
+          -3469.5,
+          1586.0,
+          -3468.8,
+          68,
+          0
+        ]
+      },
+      "survey_picks_display_px": [
+        [
+          553,
+          708
+        ],
+        [
+          569,
+          708
+        ]
+      ]
+    },
+    {
+      "id": "prairie_context_1904_row_66",
+      "name": "East 18th Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933"
+      ],
+      "source_alignment": {
+        "file": "data/context/1904.json",
+        "row_index_zero_based": 66,
+        "stored_row": [
+          -1601.1,
+          -3259.4,
+          1255.3,
+          -3209.1,
+          69,
+          0
+        ],
+        "west_join_row_zero_based": 35
+      },
+      "survey_picks_display_px": [
+        [
+          171,
+          455
+        ],
+        [
+          223,
+          455
+        ]
+      ]
+    }
+  ],
+  "holdouts": [
+    {
+      "id": "prairie_grid_e16th_indiana_prairie",
+      "name": "East 16th Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933"
+      ],
+      "source_alignment": {
+        "file": "data/street_grid/1904.json",
+        "row_id": "e16th_indiana_prairie",
+        "field": "carriageways[].quads_local_m"
+      },
+      "survey_picks_display_px": [
+        [
+          311,
+          204
+        ],
+        [
+          371,
+          202
+        ]
+      ],
+      "survey_max_offset_m": 14.72,
+      "why_held": "The 1926 USGS road mark lies about 15 m from the older axis at these reads. A closer-scale fair-period map could distinguish surveying generalization from a real shift."
+    },
+    {
+      "id": "prairie_context_1904_row_67",
+      "name": "East 16th Street",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "checked_in_1933": [
+        "rand_mcnally_century_progress_road_map_1933"
+      ],
+      "source_alignment": {
+        "file": "data/context/1904.json",
+        "row_index_zero_based": 67,
+        "stored_row": [
+          -1605.7,
+          -2997.2,
+          1252.1,
+          -2946.8,
+          70,
+          0
+        ],
+        "west_join_row_zero_based": 35
+      },
+      "survey_picks_display_px": [
+        [
+          171,
+          206
+        ],
+        [
+          221,
+          206
+        ]
+      ],
+      "survey_max_offset_m": 15.05,
+      "why_held": "The 1926 USGS road mark lies about 15 m from the older axis at these reads. A closer-scale fair-period map could distinguish surveying generalization from a real shift."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_001",
  "scene": "1871",
- "name": "The Cain household at Ewing",
+ "name": "The Lynch household at 243 W. Taylor",
  "head": "hh_1871_dekoven_001_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0072_002_n_05",
+   "place_or_structure_id": "context1871_core_0240_002_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Cain at Ewing (p. 176); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Lynch at 243 W. Taylor (p. 569); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 176",
-   "claim": "The head of the household as the alphabetical directory prints them: Cain Michael, stonecutter, Cummings & Hagen, r. Ewing. The rest of the household is reconstructed."
+   "locator": "p. 569",
+   "claim": "The head of the household as the alphabetical directory prints them: Lynch Michael, machinist, r. 243 W. Taylor. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_001_1",
-   "name": "Michael Cain",
+   "name": "Michael Lynch",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "stonecutter",
+    "value": "machinist",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 176."
+    "note": "As Edwards' 1871 directory prints the calling, p. 569."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 176: printed 'Cain Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 569: printed 'Lynch Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 176)",
+     "value": "As Edwards' 1871 directory prints it (p. 569)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Ewing",
+     "value": "243 W. Taylor",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Stonecutter",
+     "value": "Machinist",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 176",
-     "claim": "Cain Michael, stonecutter, Cummings & Hagen, r. Ewing"
+     "locator": "p. 569",
+     "claim": "Lynch Michael, machinist, r. 243 W. Taylor"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Cain, stonecutter, living at Ewing (p. 176). He was born about 1838 in County Clare, Ireland and came to Chicago about 1851. He works as a stonecutter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at works at 456 5th av.. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Lynch, machinist, living at 243 W. Taylor (p. 569). He was born about 1838 in County Clare, Ireland and came to Chicago about 1851. He works as a machinist, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at works at 456 5th av.. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_001_2",
-   "name": "Bridget Cain",
+   "name": "Bridget Lynch",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [

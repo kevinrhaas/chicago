@@ -108,7 +108,7 @@ jobs:
       # tools/check_gate_readers.py holds the list; C4D_GATE_REQUIRE_READERS makes a
       # missing one red instead of a warning, so this can never quietly regress.
       - name: Install validator dependencies
-        run: pip install --quiet jsonschema pyproj openpyxl pypdf numpy scipy Pillow
+        run: pip install --quiet jsonschema pyproj openpyxl pypdf numpy scipy Pillow shapely==2.2.0
 
       - name: How many cores this runner has
         id: jobs

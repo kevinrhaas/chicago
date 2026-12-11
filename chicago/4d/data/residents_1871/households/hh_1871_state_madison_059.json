@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_059",
  "scene": "1871",
- "name": "The Dwyer household at 113 Adams",
+ "name": "The Woodman household at Adams",
  "head": "hh_1871_state_madison_059_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_020_s_r07",
+   "place_or_structure_id": "context1871_core_0040_021_s_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James W. Dwyer at 113 Adams (p. 283); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Woodman at Adams (p. 966); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 283",
-   "claim": "The head of the household as the alphabetical directory prints them: Dwyer James W, bookkeeper Thos. Nelson, r. 113 Adams. The rest of the household is reconstructed."
+   "locator": "p. 966",
+   "claim": "The head of the household as the alphabetical directory prints them: Woodman William, stonectitier, r. Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_059_1",
-   "name": "James W. Dwyer",
+   "name": "William Woodman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,18 +58,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "bookkeeper",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 283."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 283: printed 'Dwyer James W', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 966: printed 'Woodman William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 283)",
+     "value": "As Edwards' 1871 directory prints it (p. 966)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "113 Adams",
+     "value": "Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Bookkeeper",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -118,18 +107,13 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "An office at 176 Ohio",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 283",
-     "claim": "Dwyer James W, bookkeeper Thos. Nelson, r. 113 Adams"
+     "locator": "p. 966",
+     "claim": "Woodman William, stonectitier, r. Adams"
     }
    ],
    "history": {
@@ -138,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James W. Dwyer, bookkeeper, living at 113 Adams (p. 283). He was born about 1840 in New Hampshire and came to Chicago about 1869. He works as a bookkeeper, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 176 Ohio. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Woodman living at Adams (p. 966). He was born about 1840 in New Hampshire and came to Chicago about 1869. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_059_2",
-   "name": "Elizabeth Dwyer",
+   "name": "Elizabeth Woodman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in New Hampshire and came to Chicago about 1869. She keeps house for her husband James and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1848 in New Hampshire and came to Chicago about 1869. She keeps house for her husband William and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_059_3",
-   "name": "John Dwyer",
+   "name": "John Woodman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +276,7 @@
   },
   {
    "id": "hh_1871_state_madison_059_4",
-   "name": "Joseph Dwyer",
+   "name": "Joseph Woodman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

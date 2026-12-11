@@ -1,0 +1,17 @@
+{
+  "id": "cpl_cpd_drawing_489_1893",
+  "type": "map",
+  "citation": "Map of the Buildings & Grounds of the World’s Columbian Exposition, 1893. Chicago Park District Records: Drawings, Drawing 489, Special Collections, Chicago Public Library.",
+  "author": "Department of Works, World’s Columbian Exposition",
+  "date": "1893",
+  "repository": "Chicago Public Library, Special Collections, Chicago Park District Drawing 489",
+  "url": "https://www.chipublib.org/blogs/post/happy-birthday-frederick-law-olmsted/",
+  "locator": "Drawing 489, lower right shore with Peristyle Water Gate and pier; northern steamer landing and North Inlet; Wooded Island at the center",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Printed United States exposition map issued in 1893. Credit Chicago Park District Records: Drawings, Drawing 489, Special Collections, Chicago Public Library. Linked scan only.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": ["Exposition Department of Works corroboration for the dry Midway, shore, basin, lagoon, canals, bridges and piers"],
+  "what_it_does_not_supply": ["An absolute geographic datum", "Spot elevations for the floodable terrain mesh"]
+}

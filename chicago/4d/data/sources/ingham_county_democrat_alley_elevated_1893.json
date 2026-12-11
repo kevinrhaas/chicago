@@ -1,0 +1,19 @@
+{
+  "id": "ingham_county_democrat_alley_elevated_1893",
+  "type": "newspaper",
+  "citation": "Ingham County Democrat, June 1, 1893, World’s Fair transit notice.",
+  "repository": "Capital Area District Libraries",
+  "url": "https://archive.cadl.org/ICD1893-06-01.pdf#page=2",
+  "locator": "Page 2, reporting Congress Street station just east of State Street",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Courtesy of the holding institution. The input uses a period recording or US government data.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "An independent contemporary account of the Chicago terminal and five-cent World’s Fair service"
+  ],
+  "what_it_does_not_supply": [
+    "The track alignment or platform elevations"
+  ]
+}

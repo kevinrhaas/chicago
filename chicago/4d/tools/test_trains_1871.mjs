@@ -56,19 +56,28 @@ assert.equal(T.daySpan(86000, 400), 800);
 
 // the stock
 const sizes = {};
-for (const [k, f] of Object.entries({ loco: T.locoGeometry, tender: T.tenderGeometry, coach: () => T.coachGeometry(), box: T.boxGeometry,
-  flat: () => T.flatGeometry('lumber'), driver: T.driverGeometry, far: T.locoFarGeometry })) {
+for (const [k, f] of Object.entries({ loco: () => T.locoGeometry({ fuel: 'wood' }), loco_coal: () => T.locoGeometry({ fuel: 'coal' }),
+  tender: () => T.tenderGeometry({ fuel: 'wood' }), coach: () => T.coachGeometry(), box: T.boxGeometry,
+  flat: () => T.flatGeometry('lumber'), driver: T.driverGeometry, far: T.locoFarGeometry,
+  coach_mid: () => T.coachMidGeometry(), box_mid: T.boxMidGeometry, flat_mid: () => T.flatMidGeometry('cordwood') })) {
   const g = f();
   const tris = g.getAttribute('position').count / 3;
   sizes[k] = tris;
   assert.ok(g.getAttribute('aLivery') && g.getAttribute('color') && g.getAttribute('_confidence'), `${k}: its attributes`);
   g.computeBoundingBox();
-  if (k === 'loco') assert.ok(g.boundingBox.max.y > 4.2 && g.boundingBox.max.y < 4.8, `the stack's top ${g.boundingBox.max.y}`);
+  if (k.startsWith('loco')) assert.ok(g.boundingBox.max.y > 4.2 && g.boundingBox.max.y < 4.8, `the stack's top ${g.boundingBox.max.y}`);
+  if (k.startsWith('loco')) assert.ok(Math.abs(g.boundingBox.max.z - doc.stock.loco.length_m / 2) < 0.1, `the pilot's tip at the engine's front (${g.boundingBox.max.z})`);
   if (k === 'coach') assert.ok(Math.abs(g.boundingBox.max.z - doc.stock.coach.length_m / 2) < 0.2, 'the coach is its length');
 }
 // the owner's 2026-12-04 spoked truck wheels (weathering.js spokedWheelGeometry) cost ~120 triangles a wheel over
-// the old solid discs; a car's eight are drawn only in the near tier (NEAR_M), as one instanced draw per kind
-assert.ok(sizes.loco < 4000 && sizes.coach < 2500 && sizes.box < 1800, `triangles ${JSON.stringify(sizes)}`);
+// the old solid discs; a car's eight are drawn only in the near tier (NEAR_M), as one instanced draw per kind.
+// T-4121 (Kevin 2026-12-10, the 4-4-0 from No. 119's photographs and the period cars in their detail): the engine
+// (moving trains only, a few near at once) may cost ~8,000; a standing car is in full only within MID_M and its
+// middle-distance shape (a few hundred) out to NEAR_M, so the yards cost about what they did
+assert.ok(sizes.loco < 8500 && sizes.loco_coal < 8500 && sizes.tender < 4200 && sizes.coach < 3200 && sizes.box < 2400,
+  `triangles ${JSON.stringify(sizes)}`);
+assert.ok(sizes.coach_mid < 400 && sizes.box_mid < 300 && sizes.flat_mid < 400, `middle-distance triangles ${JSON.stringify(sizes)}`);
+assert.ok(T.MID_M.full < T.NEAR_M.full && T.MID_M.light < T.NEAR_M.light, 'the middle distance lies inside the near');
 
 // T-3994: the wear (weathering.js): a tile that tiles and fills its range, a patch that chains under
 // the stock's own hook and keys its program by both, and spoked wheels whose faces face out
@@ -114,7 +123,24 @@ assert.ok(sizes.loco < 4000 && sizes.coach < 2500 && sizes.box < 1800, `triangle
     assert.equal(axles.length, k === 'loco' ? 2 : 4, `${k}: its wheelsets' places (${axles})`);
   }
   const ws = T.wheelsetGeometry(); ws.computeBoundingBox();
-  assert.ok(Math.abs(ws.boundingBox.max.y - 0.42) < 0.01 && ws.boundingBox.max.x > 0.7, 'a wheelset is two wheels on their axle, along x');
+  assert.ok(ws.boundingBox.max.y > 0.415 && ws.boundingBox.max.y < 0.46 && ws.boundingBox.max.x > 0.7, 'a wheelset is two wheels (0.42 m, their flanges 0.455) on their axle, along x');
+  // T-4121: the engine's own wheels: its truck's two axles (smaller wheels), the drivers turned by the motion
+  const lg = T.locoGeometry({ fuel: 'coal' });
+  assert.deepEqual(lg.userData.axleR.map(r => +r.toFixed(3)), [0.356, 0.356], 'the engine truck rolls on its 28 in wheels');
+  // the motion: the crank pins at the crank's throw, the right side leading a quarter, the crosshead between its guides
+  for (const roll of [0, 0.4, 1.3, 2.9, 7.7]) {
+    const mo = T.locoMotion(roll);
+    for (const o of mo.sides) {
+      const dy = o.pinY - T.DRIVER_R, dz = o.pinZR - T.DRIVERS_Z[1];
+      assert.ok(Math.abs(Math.hypot(dy, dz) - 0.305) < 1e-6, `the pin on its crank (${roll})`);
+      assert.ok(Math.abs(o.pinZF - o.pinZR - (T.DRIVERS_Z[0] - T.DRIVERS_Z[1])) < 1e-6, 'the side rod keeps its length');
+      const L = Math.hypot(o.zc - o.pinZR, T.LOCO.cylY - o.pinY);
+      assert.ok(Math.abs(L - T.LOCO.mainL) < 1e-6, `the main rod keeps its length (${L})`);
+    }
+    const [a, b] = mo.sides;
+    assert.ok(Math.abs(Math.abs(((a.a - b.a) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI / 2) - 0) < 1e-6
+      || Math.abs(((a.a - b.a) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - 3 * Math.PI / 2) < 1e-6, 'the two sides a quarter apart');
+  }
 }
 
 // a mounted layer, at 4 p.m., the eye over the Great Central Depot looking south
@@ -144,6 +170,24 @@ assert.ok(seen.every(x => !x.inView), `no train appears in view: ${JSON.stringif
 snap = layer.snapshot();
 const moving = snap.shown.filter(x => x.speed > 0.5);
 assert.ok(moving.length > 0, 'some are running');
+// T-4121: heard: each exhaust beat once (by id), harder as an engine works, from its stack; valves only on standing engines
+{
+  const kinds = {}, ids = new Set(), at = cam.position;
+  for (let i = 0; i < 1200; i++) {
+    layer.update(0.05, cam);
+    const h = layer.heard(at.x, at.y, at.z);
+    for (const s of h.sounds) {
+      if (ids.has(s.id)) continue;
+      ids.add(s.id); kinds[s.kind] = (kinds[s.kind] ?? 0) + 1;
+      assert.ok(s.work > 0 && s.work <= 1 && s.ageMs >= 0 && Number.isFinite(s.d) && s.y > 3, `a heard ${s.kind}: ${JSON.stringify(s)}`);
+    }
+    for (const v of h.valves) assert.ok(v.y > 3.5 && Number.isFinite(v.d), 'a valve on a dome');
+    assert.ok(h.sounds.length <= 48, 'a short ring of the last moments');
+  }
+  assert.ok(kinds.chuff > 20, `the engines near the depot are heard working: ${JSON.stringify(kinds)}`);
+  assert.deepEqual(layer.heard(NaN, 0, 0), { sounds: [], valves: [] });
+  console.log(`  heard in a minute by the depot: ${JSON.stringify(kinds)}`);
+}
 // solid: a standing car pushes the walker
 const car = doc.standing[0];
 assert.ok(layer.bodiesNear(car.e, car.n, 2.5, 3.2, 5).length > 0, 'a standing car is solid');

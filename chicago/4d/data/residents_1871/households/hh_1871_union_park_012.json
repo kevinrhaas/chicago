@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_012",
  "scene": "1871",
- "name": "The Taft household at W. Madison",
+ "name": "The Davis household at 484 W. Randolph",
  "head": "hh_1871_union_park_012_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0661_022_n_14",
+   "place_or_structure_id": "context1871_curve_5693_l_183",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry E. Taft at W. Madison (p. 875); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles B. Davis at 484 W. Randolph (p. 248); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 875",
-   "claim": "The head of the household as the alphabetical directory prints them: Taft Henry E., clerk Gage Bros. & Co, r. W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 248",
+   "claim": "The head of the household as the alphabetical directory prints them: Davis Charles B., trardeiier. r 130 Butterfield Davis rharles F. (CVage A Diiv, r. 484 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_012_1",
-   "name": "Henry E. Taft",
+   "name": "Charles B. Davis",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -53,18 +53,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "clerk",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 875."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -76,28 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 875: printed 'Taft Henry E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 248: printed 'Davis Charles B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 875)",
+     "value": "As Edwards' 1871 directory prints it (p. 248)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. Madison",
+     "value": "484 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Clerk",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -116,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "Gage Bros. & Co, 78 Lake",
-     "grade": "inferred"
+     "value": "An office at 46 N. Halsted",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 875",
-     "claim": "Taft Henry E., clerk Gage Bros. & Co, r. W. Madison"
+     "locator": "p. 248",
+     "claim": "Davis Charles B., trardeiier. r 130 Butterfield Davis rharles F. (CVage A Diiv, r. 484 W. Randolph"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry E. Taft, clerk, living at W. Madison (p. 875). He was born about 1839 in Indiana. He works as a clerk, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at Gage Bros. & Co, 78 Lake (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles B. Davis living at 484 W. Randolph (p. 248). He was born about 1839 in Indiana. On a working day he leaves home in the morning for work at an office at 46 N. Halsted. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_012_2",
-   "name": "Emily Taft",
+   "name": "Emily Davis",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Indiana. She keeps house for her husband Henry and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1846 in Indiana. She keeps house for her husband Charles and their family on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   }

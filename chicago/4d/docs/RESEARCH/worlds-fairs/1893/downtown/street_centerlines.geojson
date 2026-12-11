@@ -1,0 +1,684 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_system": "local_enu_m",
+  "datum": {
+    "horizontal": "EPSG:26916",
+    "origin_utm_e_n_m": [
+      447072.7,
+      4637395.8
+    ],
+    "vertical": "Summer 1835 Lake Michigan surface at project Z 0; 580 ft ASL is a working reference. No ground heights are adopted in this slice."
+  },
+  "note": "Period street centerlines and short Congress connections. Road surfaces and bridge decks remain to be built.",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "dearborn_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Dearborn",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            701.81,
+            -117.0
+          ],
+          [
+            704.95,
+            -256.86
+          ],
+          [
+            705.31,
+            -388.26
+          ],
+          [
+            709.81,
+            -522.56
+          ],
+          [
+            710.23,
+            -674.93
+          ],
+          [
+            710.61,
+            -811.93
+          ],
+          [
+            713.74,
+            -950.39
+          ],
+          [
+            715.5,
+            -1090.22
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "State",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            820.17,
+            -118.31
+          ],
+          [
+            820.55,
+            -255.31
+          ],
+          [
+            823.65,
+            -382.58
+          ],
+          [
+            825.42,
+            -525.2
+          ],
+          [
+            825.81,
+            -667.79
+          ],
+          [
+            828.96,
+            -811.84
+          ],
+          [
+            833.5,
+            -960.12
+          ],
+          [
+            833.84,
+            -1084.53
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Wabash",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            970.19,
+            -123.13
+          ],
+          [
+            970.57,
+            -258.73
+          ],
+          [
+            973.67,
+            -384.61
+          ],
+          [
+            975.43,
+            -524.44
+          ],
+          [
+            977.21,
+            -671.25
+          ],
+          [
+            978.97,
+            -811.08
+          ],
+          [
+            979.35,
+            -948.07
+          ],
+          [
+            981.1,
+            -1085.1
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "michigan_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Michigan",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1117.44,
+            -119.51
+          ],
+          [
+            1117.81,
+            -255.11
+          ],
+          [
+            1119.54,
+            -383.75
+          ],
+          [
+            1121.32,
+            -527.77
+          ],
+          [
+            1123.08,
+            -668.99
+          ],
+          [
+            1124.86,
+            -815.81
+          ],
+          [
+            1125.22,
+            -947.21
+          ],
+          [
+            1126.98,
+            -1085.64
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lake_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Lake",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            701.81,
+            -117.0
+          ],
+          [
+            820.17,
+            -118.31
+          ],
+          [
+            970.19,
+            -123.13
+          ],
+          [
+            1117.44,
+            -119.51
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "randolph_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Randolph",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            704.95,
+            -256.86
+          ],
+          [
+            820.55,
+            -255.31
+          ],
+          [
+            970.57,
+            -258.73
+          ],
+          [
+            1117.81,
+            -255.11
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "washington_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Washington",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            705.31,
+            -388.26
+          ],
+          [
+            823.65,
+            -382.58
+          ],
+          [
+            973.67,
+            -384.61
+          ],
+          [
+            1119.54,
+            -383.75
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "madison_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Madison",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            709.81,
+            -522.56
+          ],
+          [
+            825.42,
+            -525.2
+          ],
+          [
+            975.43,
+            -524.44
+          ],
+          [
+            1121.32,
+            -527.77
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "monroe_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Monroe",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            710.23,
+            -674.93
+          ],
+          [
+            825.81,
+            -667.79
+          ],
+          [
+            977.21,
+            -671.25
+          ],
+          [
+            1123.08,
+            -668.99
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "adams_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Adams",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            710.61,
+            -811.93
+          ],
+          [
+            828.96,
+            -811.84
+          ],
+          [
+            978.97,
+            -811.08
+          ],
+          [
+            1124.86,
+            -815.81
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jackson_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Jackson",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            713.74,
+            -950.39
+          ],
+          [
+            833.5,
+            -960.12
+          ],
+          [
+            979.35,
+            -948.07
+          ],
+          [
+            1125.22,
+            -947.21
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "van_buren_street",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period roadway centreline",
+        "street": "Van Buren",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            715.5,
+            -1090.22
+          ],
+          [
+            833.84,
+            -1084.53
+          ],
+          [
+            981.1,
+            -1085.1
+          ],
+          [
+            1126.98,
+            -1085.64
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "congress_east_segment",
+      "properties": {
+        "grade": "inferred",
+        "basis": "rand_mcnally_standard_1892_ne",
+        "represents": "period street cue from State east; modern road edges not copied",
+        "street": "Congress",
+        "describes": "1893-07-01"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            838.39,
+            -1234.21
+          ],
+          [
+            984.27,
+            -1237.54
+          ],
+          [
+            1128.77,
+            -1233.85
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_van_buren_congress_join",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "street": "State",
+        "represents": "Straight segment along the mapped street from Fifth to Sixth."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            833.84,
+            -1084.53
+          ],
+          [
+            838.39,
+            -1234.21
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_van_buren_congress_join",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "street": "Wabash",
+        "represents": "Straight segment along the mapped street from Fifth to Sixth."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            981.1,
+            -1085.1
+          ],
+          [
+            984.27,
+            -1237.54
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "michigan_van_buren_congress_join",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "street": "Michigan",
+        "represents": "Straight segment along the mapped street from Fifth to Sixth."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1126.98,
+            -1085.64
+          ],
+          [
+            1128.77,
+            -1233.85
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_water_street",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "independent_reading": "Atlas plates 34 and 5",
+        "street": "South Water",
+        "represents": "Period waterfront approach along the first dry street row."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            705.56,
+            22.7
+          ],
+          [
+            828.04,
+            21.3
+          ],
+          [
+            968.44,
+            13.9
+          ],
+          [
+            1110.2,
+            10.66
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dearborn_lake_south_water_join",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "street": "Dearborn",
+        "represents": "Street centerline terminates at South Water."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            701.81,
+            -117.0
+          ],
+          [
+            705.56,
+            22.7
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "state_lake_south_water_join",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "street": "State",
+        "represents": "Street centerline terminates at South Water."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            820.17,
+            -118.31
+          ],
+          [
+            828.04,
+            21.3
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wabash_lake_south_water_join",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "street": "Wabash",
+        "represents": "Street centerline terminates at South Water."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            970.19,
+            -123.13
+          ],
+          [
+            968.44,
+            13.9
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "michigan_lake_south_water_join",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "street": "Michigan",
+        "represents": "Street centerline terminates at South Water."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1117.44,
+            -119.51
+          ],
+          [
+            1110.2,
+            10.66
+          ]
+        ]
+      }
+    }
+  ]
+}

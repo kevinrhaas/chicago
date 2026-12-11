@@ -412,13 +412,49 @@ def terrain_inputs_doc(ep_dir: Path, epoch: str | None = None) -> dict:
     these.
     """
     ep_dir = Path(ep_dir)
+    spec = strip_prose(_load(ep_dir / "terrain_spec.json"))
+    if spec.get("generator") == "generators/downtown_1893_emit.py":
+        from inspect import getsource  # noqa: PLC0415
+        from city_1871_emit import Mesh  # noqa: PLC0415
+
+        return {
+            "scheme": SCHEME,
+            "epoch": ep_dir.name,
+            "spec": spec,
+            "vectors": {name: strip_prose(_load(ep_dir / name))
+                        for name in ("water_mask.geojson", "shore_breaklines.geojson", "grade_anchors.geojson")},
+            "datum": strip_prose(_load(ROOT / "data/datum.json")),
+            "code": _sha_file(ROOT / spec["generator"]),
+            "mesh_code": _sha_file(ROOT / "generators/fair_terrain_emit.py"),
+            "mesh_helpers": {fn.__name__: hashlib.sha256(getsource(fn).encode()).hexdigest()
+                             for fn in (Mesh.__init__, Mesh.face)},
+            "materials": {name: Mesh.PALETTE[name] for name in ("earth", "water")},
+        }
+    if spec.get("generator") == "generators/fair_terrain_emit.py":
+        from inspect import getsource  # noqa: PLC0415
+        from city_1871_emit import Mesh  # noqa: PLC0415
+
+        gen = ROOT / "generators"
+        return {
+            "scheme": SCHEME,
+            "epoch": ep_dir.name,
+            "spec": spec,
+            "water_mask": strip_prose(_load(ep_dir / "water_mask.geojson")),
+            "datum": strip_prose(_load(ROOT / "data/datum.json")),
+            "code": _sha_file(ROOT / spec["generator"]),
+            "vector_helpers": {name: _sha_function(gen / "terrain_gen.py", name)
+                               for name in ("seg_distance", "point_in_ring")},
+            "mesh_helpers": {fn.__name__: hashlib.sha256(getsource(fn).encode()).hexdigest()
+                             for fn in (Mesh.__init__, Mesh.face)},
+            "materials": {name: Mesh.PALETTE[name] for name in ("earth", "water")},
+        }
     overlay = OVERLAY_EPOCHS.get(epoch or ep_dir.name)
     if overlay:
         base_dir = ROOT / "data" / "terrain" / "epochs" / overlay["base"]
         return {
             "scheme": SCHEME,
             "epoch": epoch or ep_dir.name,
-            "spec": strip_prose(_load(ep_dir / "terrain_spec.json")),
+            "spec": spec,
             "vectors": {name: strip_prose(_load(ep_dir / name)) for name in overlay["vectors"]},
             "base": overlay["base"],
             "base_spec": strip_prose(_load(base_dir / "terrain_spec.json")),
@@ -436,7 +472,7 @@ def terrain_inputs_doc(ep_dir: Path, epoch: str | None = None) -> dict:
     doc = {
         "scheme": SCHEME,
         "epoch": ep_dir.name,
-        "spec": strip_prose(_load(ep_dir / "terrain_spec.json")),
+        "spec": spec,
         "vectors": {
             name: strip_prose(_load(ep_dir / name))
             for name in vectors

@@ -171,7 +171,7 @@ ok('carried (a seat, a saddle, a boat), every frame has a fresh shadow on every 
   }
 });
 
-ok('a weak computer draws moving frames at weakScale from the first, with a shadow every second one (T-3728)', () => {
+ok('a weak computer draws moving frames at weakScale from the first, with a shadow every weakMovingShadowEvery-th one (T-3728, T-4106)', () => {
   const g = createFrameGovernor({ tier: 'balanced', weak: true });
   // A device that holds 60: nothing would ever ask for a step, the weak rule does.
   const f = drive(g, { frames: 60, costMs: () => 9 });
@@ -179,8 +179,12 @@ ok('a weak computer draws moving frames at weakScale from the first, with a shad
   assert.equal(f[1].scale, GOVERNOR.weakScale, 'the frame after the first moving one is at weakScale');
   assert.ok(f.slice(1).every((x) => x.scale === GOVERNOR.weakScale && x.pace === 1));
   const shadows = f.slice(1).map((x) => x.shadow);
-  for (let i = 1; i < shadows.length; i++) assert.notEqual(shadows[i], shadows[i - 1], 'the shadow alternates');
-  assert.equal(g.state.shadowEvery, 2);
+  const every = GOVERNOR.weakMovingShadowEvery;
+  assert.ok(every >= 2);
+  const freshAt = shadows.flatMap((x, i) => (x ? [i] : []));
+  assert.ok(freshAt.length >= Math.floor(shadows.length / every) - 1, `fresh ${freshAt.length} of ${shadows.length}`);
+  for (let i = 1; i < freshAt.length; i++) assert.equal(freshAt[i] - freshAt[i - 1], every, 'a fresh shadow every weakMovingShadowEvery-th frame, evenly');
+  assert.equal(g.state.shadowEvery, every);
   // A slow weak device still steps no lower than the floor.
   const slow = createFrameGovernor({ weak: true });
   drive(slow, { frames: 300, costMs: (s) => 60 * s * s });
@@ -225,7 +229,7 @@ ok('Fast pacing (Settings, T-3736) switches the weak rule on and off live, from 
   assert.equal(g.state.fast, true);
   const f = drive(g, { frames: 30, costMs: () => 9 });
   assert.ok(f.slice(1).every((x) => x.scale === GOVERNOR.weakScale), 'moving at weakScale once Fast is on');
-  assert.equal(g.state.shadowEvery, 2);
+  assert.equal(g.state.shadowEvery, GOVERNOR.weakMovingShadowEvery);
   const still = drive(g, { frames: 30, costMs: () => 9, moving: () => false });
   assert.ok(still.slice(GOVERNOR.restFrames).every((x) => x.scale === GOVERNOR.weakStillScale));
   g.setFast(false);
@@ -366,6 +370,26 @@ ok("the owner's turn, modelled: Adaptive no worse than Fixed in sd, p95 or rate"
   assert.ok(adaptive.p95 <= fixed.p95 + 0.2, `p95 ${fixed.p95.toFixed(2)} -> ${adaptive.p95.toFixed(2)}`);
   assert.ok(adaptive.mean <= fixed.mean + 0.5, `mean ${fixed.mean.toFixed(2)} -> ${adaptive.mean.toFixed(2)}`);
   assert.ok(adaptive.resizes <= 1.5, `resizes ${adaptive.resizes}`);
+});
+
+// T-4130: tools/test_shadow_tier_browser.mjs rebuilds main.js's applyGovernor alone and hands
+// it every name it reads from main.js's closure. Each one must be in that hand-off, or the
+// browser test dies on a ReferenceError — which, because it runs only in the dispatched full
+// smoke, used to surface after the change had merged (run 48631594187, after T-4106).
+const { readFileSync } = await import('node:fs');
+const { governorSource, closureNames, GOVERNOR_CLOSURE } = await import(
+  pathToFileURL(path.join(root, 'tools/governor_source.mjs')).href);
+ok("applyGovernor, lifted out of main.js, reads nothing the shadow-tier browser test does not hand in", () => {
+  const source = governorSource(readFileSync(path.join(root, 'renderers/web/js/main.js'), 'utf8'));
+  assert.ok(source, 'main.js still defines applyGovernor() in the shape tools/governor_source.mjs cuts');
+  const missing = closureNames(source).filter((name) => !GOVERNOR_CLOSURE.includes(name));
+  assert.deepEqual(missing, [], `applyGovernor reads ${missing.join(', ')} from main.js; add each to GOVERNOR_CLOSURE `
+    + 'in tools/governor_source.mjs and a stand-in for it in tools/test_shadow_tier_browser.mjs');
+  // And the reader is not blind: the names T-2555 and T-4106 put there are found.
+  for (const name of ['applySharpness', 'renderer', 'governor', 'setHumanPixelScale']) {
+    assert.ok(closureNames(source).includes(name) || !source.includes(name), `the reader finds ${name}`);
+  }
+  assert.deepEqual(closureNames('function f() {\n    g(a?.b, { k: c }, "d"); // e\n  }'), ['a', 'c', 'g']);
 });
 
 console.log(`PASS — ${passed} frame-governor checks`);

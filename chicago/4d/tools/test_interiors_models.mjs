@@ -1,0 +1,243 @@
+#!/usr/bin/env node
+/**
+ * T-4116: models for the furniture and dressing pieces (interiors/lib/models.mjs, the model kit
+ * interiors/furniture/models.json), drawn instanced from the shared kit
+ * (interiors/lib/furniture-draw.mjs).
+ *
+ * The ticket's acceptance: every furniture and dressing piece kind T-4073 and T-4074 place has a
+ * model, made in the repo and dated to the scene years it serves; the pieces draw instanced from
+ * the shared kit inside T-4056's kit and draw allowances; each model checked against a period
+ * reference recorded with it.
+ *
+ *   1. Every kind the period and dressing kits place, in every year the room libraries place it
+ *      (1812, 1835, 1871, 1904), has a model whose years take that year; every kind of both kits
+ *      has an entry.
+ *   2. Every model builds from its family: low-poly (MAX_TRIANGLES), every vertex finite, every
+ *      part in a class of the material library or the stand-in, a wanted material listed with
+ *      its colour; a kind's entry re-tints a part, never moves it to another class, and tints a
+ *      class's roles alike; a dressing piece's model is of the material the dressing kit names.
+ *   3. Every model names a period reference, recorded in the kit; a reference that names a source
+ *      record names one data/sources holds.
+ *   4. The kit inside T-4056's phone allowance: every model on the CPU and the GPU, with the
+ *      material library's textures at their RGBA8 worst (14.0 MiB), under 40 MiB.
+ *   5. The slice building (context1871_core_0108_006_n_r03), prepared as the page prepares it
+ *      (door.mjs prepareEntry with the kits): nothing without a model; at every critic anchor the
+ *      rooms' draws and the furniture's together within 60 with no piece left out, the triangles
+ *      within 150,000; from every 0.15 m of its walk, the draws made within 60 (drawsInView
+ *      leaving the smallest-looking out first) and the triangles within 150,000.
+ *   6. The page's module, with the vendored three.js: one InstancedMesh a draw, the kit's
+ *      geometry shared by every building and kept when one is released, the instances of the
+ *      rooms in view packed and drawn, no more draws than allowed.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import * as M from '../interiors/lib/models.mjs';
+import { createModelKit, furnitureOf } from '../interiors/lib/furniture-draw.mjs';
+import { groupOf } from '../interiors/lib/furnish.mjs';
+import { familyOf } from '../interiors/lib/dress.mjs';
+import { prepareEntry } from '../interiors/lib/door.mjs';
+import { cellGraph, visibleRooms, drawnOf } from '../interiors/lib/cells.mjs';
+import { asPlaced } from '../interiors/lib/critic.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+const YEARS = [1812, 1835, 1871, 1904];
+const mk = read('interiors/furniture/models.json');
+const fk = read('interiors/furniture/period-kit.json');
+const dk = read('interiors/furniture/dressing-kit.json');
+const library = read('interiors/materials/library.json');
+const libraries = Object.fromEntries(YEARS.map((y) => [y, read(`interiors/library/rooms-${y}.json`)]));
+const sourceIds = new Set(fs.readdirSync(path.join(ROOT, 'data/sources')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
+const CLASSES = new Set([...library.materials.map((m) => m.id), M.STAND_IN]);
+const MiB = 1048576;
+
+// T-4056 (PR 2794, tools/memory_ceilings.json interiors.tiers.mobile): the phone's allowances
+const KIT_BYTES = 40 * MiB;
+const TEXTURE_BYTES = 14.0 * MiB;     // T-4063's materials and trim sheet as RGBA8, the worst a phone falls back to
+const TRIANGLES_INSIDE = 150000;
+const MAX_TRIANGLES = 1000;           // a model, for the phone: the street dress's barrel is 192
+const SLICE = 'context1871_core_0108_006_n_r03';
+const EYE_M = 1.68;                   // travel-settings.js WALK.eyeHeight
+
+const built = M.buildKit(mk);
+
+test('every kind the kits place has a model in every year it is placed', () => {
+  const placed = M.kindsPlaced({ periodKit: fk, dressingKit: dk, libraries, groupOf, familyOf });
+  const all = [...fk.pieces, ...dk.pieces].map((p) => p.id);
+  assert.deepEqual(all.filter((k) => !mk.kinds[k]), [], 'kinds with no entry in the model kit');
+  assert.deepEqual(Object.keys(mk.kinds).filter((k) => !all.includes(k)), [], 'entries for kinds the kits do not hold');
+  const undated = [];
+  for (const [kind, years] of placed) for (const y of years) if (!M.modelFor(mk, kind, y)) undated.push(`${kind} ${y}`);
+  assert.deepEqual(undated, [], 'placed in a year no model of theirs takes');
+  assert.ok(placed.size >= 200, `${placed.size} kinds placed`);
+  for (const [kind, entries] of Object.entries(mk.kinds)) {
+    const spans = entries.map((e) => e.years).sort((a, b) => a[0] - b[0]);
+    for (let k = 0; k < spans.length; k++) {
+      assert.ok(spans[k][0] <= spans[k][1], `${kind}: years ${spans[k]}`);
+      if (k) assert.ok(spans[k][0] > spans[k - 1][1], `${kind}: two models for one year`);
+    }
+    for (const e of entries) assert.ok(mk.models[e.model], `${kind} names model ${e.model}`);
+  }
+});
+
+test('every model builds low-poly, in the library\'s classes, its materials by name', () => {
+  for (const [id, spec] of Object.entries(mk.models)) {
+    const m = built.get(id);
+    assert.ok(m.triangles > 0 && m.triangles <= MAX_TRIANGLES, `${id}: ${m.triangles} triangles`);
+    assert.equal(spec.size.length, 3, `${id}: size`);
+    for (const p of m.parts) {
+      assert.ok(CLASSES.has(p.cls), `${id}: class ${p.cls}`);
+      for (const a of [p.position, p.normal, p.uv, p.color]) assert.ok(a.every(Number.isFinite), `${id} ${p.cls}: a vertex not finite`);
+      assert.ok(Math.max(...p.index) < p.position.length / 3, `${id} ${p.cls}: an index past its vertices`);
+    }
+    for (const [role, s] of Object.entries(spec.materials)) {
+      if (s.material) assert.ok(CLASSES.has(s.material), `${id}.${role}: ${s.material} is not in the material library`);
+      else assert.ok(mk.materials_wanted[s.wants]?.colour, `${id}.${role}: wanted ${s.wants} has no colour`);
+    }
+  }
+  assert.ok(Object.values(mk.models).length < 212, 'fewer models than kinds: the families are shared');
+});
+
+test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
+  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries) {
+    const classes = M.classesOf(mk, e.model);
+    for (const [cls, roles] of classes) {
+      const tints = new Set();
+      for (const role of roles) {
+        const own = M.partMaterial(mk, e.model, role), as = M.partMaterial(mk, e.model, role, e);
+        assert.equal(as.cls, own.cls, `${kind}: ${role} moved from ${own.cls} to ${as.cls}`);
+        if (e.materials?.[role]) tints.add(M.multiplierOf(mk, as).map((v, k) => (v / M.multiplierOf(mk, own)[k]).toFixed(4)).join());
+        else if (e.materials) tints.add('1.0000,1.0000,1.0000');
+      }
+      assert.ok(tints.size <= 1, `${kind}: the roles of ${cls} tinted unalike`);
+    }
+  }
+  for (const p of dk.pieces) for (const e of mk.kinds[p.id]) {
+    const roles = Object.keys(mk.models[e.model].materials);
+    const body = M.partMaterial(mk, e.model, roles.includes('body') ? 'body' : roles[0], e);
+    // T-4115 names the dressing's materials in the library (its dressing arrays), which the page does not
+    // bind yet: until it does, a piece drawn in the stand-in wants the very material its kit names.
+    if (p.material) assert.equal(body.cls === M.STAND_IN ? body.wants : body.cls, p.material, `${p.id}: the kit names ${p.material}`);
+    else assert.ok(p.wants.includes(body.wants), `${p.id}: the kit wants ${p.wants}, its model ${body.wants ?? body.cls}`);
+  }
+});
+
+test('every model is checked against a period reference recorded with it', () => {
+  for (const [id, spec] of Object.entries(mk.models)) {
+    const ref = mk.references[spec.reference];
+    assert.ok(ref, `${id}: reference ${spec.reference}`);
+    assert.ok(ref.title && ref.date && ref.kind && ref.what, `${id}: reference ${spec.reference} incomplete`);
+    if (ref.source) assert.ok(sourceIds.has(ref.source), `${spec.reference}: source ${ref.source} not in data/sources`);
+  }
+  const used = new Set(Object.values(mk.models).map((m) => m.reference));
+  assert.deepEqual(Object.keys(mk.references).filter((r) => !used.has(r)), [], 'references no model names');
+});
+
+test('the whole kit, with the materials\' textures, inside the phone\'s 40 MiB', () => {
+  let bytes = 0, triangles = 0;
+  for (const m of built.values()) { bytes += m.bytes; triangles += m.triangles; }
+  // the CPU's copy and the GPU's
+  const kit = 2 * bytes + TEXTURE_BYTES;
+  assert.ok(kit <= KIT_BYTES, `kit ${(kit / MiB).toFixed(1)} MiB`);
+  console.log(`  # ${built.size} models, ${triangles} triangles, ${(bytes / MiB).toFixed(2)} MiB a copy; with textures ${(kit / MiB).toFixed(1)} of ${KIT_BYTES / MiB} MiB`);
+});
+
+// --- the slice, as the page prepares it ----------------------------------------------------
+const kit1871 = read('data/context/1871/kit.json');
+const context = read('data/context/1871.json');
+// T-4075: the slice as the town places it (its street restyles it to a five-storey commercial_5:
+// critic.mjs asPlaced), as the page and the critic plan it.
+const buildings = (context.buildings ?? context).map((b) => (b.id === 'context1871_core_0108_006_n_r03'
+  ? asPlaced(b, read('data/context/1871/street_walls.json')) : b));
+const kits = { period: fk, dressing: dk, models: mk };
+let slice = null;
+function prepared() {
+  if (slice) return slice;
+  const b = buildings.find((x) => x.id === SLICE);
+  const res = prepareEntry({ building: b, template: kit1871.templates.find((t) => t.id === b.kit), library: libraries[1871], kits });
+  assert.ok(res.ok, `the slice: ${res.errors}`);
+  slice = { res, graph: cellGraph(res.plan) };
+  return slice;
+}
+function view(x, y, z) {
+  const { res, graph } = prepared();
+  const v = visibleRooms(graph, { x, y, z });
+  const rooms = drawnOf(res.mesh, v.rooms);
+  const pick = M.drawsInView(res.furniture, v.rooms, [x, y, z], M.DRAWS_INSIDE - rooms.entries);
+  const f = M.costOf(res.furniture, built, v.rooms, pick.show);
+  return { draws: rooms.entries + f.draws, triangles: rooms.triangles + f.triangles, dropped: pick.dropped.length, furniture: f, rooms: v.rooms };
+}
+
+test('the slice: every piece has a model, and its commercial rooms are drawn', () => {
+  const { res } = prepared();
+  assert.deepEqual(res.furniture.missing, [], 'pieces with no model');
+  const rooms = new Set(res.furniture.instances.room);
+  const bare = res.plan.rooms.map((r, i) => (rooms.has(i) ? null : r.id)).filter(Boolean);
+  assert.deepEqual(bare, [], 'rooms with nothing drawn');
+  assert.ok(res.furniture.instances.model.length >= 150, `${res.furniture.instances.model.length} pieces`);
+  const b = buildings.find((x) => x.id === SLICE);
+  assert.equal(prepareEntry({ building: b, template: kit1871.templates.find((t) => t.id === b.kit), library: libraries[1871] }).furniture, null, 'without kits, no furniture');
+});
+
+test('the slice at every critic anchor: rooms and furniture within 60 draws, nothing left out, and 150,000 triangles', () => {
+  const { res } = prepared();
+  const anchors = read('interiors/critic/anchors-1871.json').anchors;
+  for (const a of anchors) {
+    const v = view(a.at[0], res.plan.levels[a.level].floor_m + EYE_M, a.at[1]);
+    assert.ok(v.draws <= M.DRAWS_INSIDE, `${a.id}: ${v.draws} draws`);
+    assert.equal(v.dropped, 0, `${a.id}: ${v.dropped} furniture draws left out`);
+    assert.ok(v.triangles <= TRIANGLES_INSIDE, `${a.id}: ${v.triangles} triangles`);
+    assert.ok(v.furniture.instances > 0, `${a.id}: no furniture in view`);
+  }
+});
+
+test('the slice from every 0.15 m of its walk: within 60 draws and 150,000 triangles', () => {
+  const { res } = prepared();
+  const bake = res.bake, stride = 3;
+  let n = 0, dropped = 0, worst = 0, most = 0;
+  for (const L of bake.layers) for (let j = 0; j < bake.rows; j += stride) for (let i = 0; i < bake.columns; i += stride) {
+    const c = j * bake.columns + i;
+    if (L.kind[c] !== 1) continue;
+    const v = view(bake.x0 + (i + 0.5) * bake.cell, L.h[c] + EYE_M, bake.z0 + (j + 0.5) * bake.cell);
+    n++;
+    assert.ok(v.draws <= M.DRAWS_INSIDE, `${v.draws} draws`);
+    assert.ok(v.triangles <= TRIANGLES_INSIDE, `${v.triangles} triangles`);
+    if (v.dropped) dropped++;
+    worst = Math.max(worst, v.dropped); most = Math.max(most, v.triangles);
+  }
+  assert.ok(n > 1000, `${n} stands`);
+  // the far goods left out where a stair sees eleven rooms; most of the walk keeps every draw
+  assert.ok(dropped / n < 0.1, `${dropped} of ${n} stands leave draws out`);
+  console.log(`  # ${n} stands; ${dropped} leave furniture draws out (at most ${worst}); at most ${most} triangles`);
+});
+
+test('the page\'s module: an instanced draw a (model, class), the kit shared and kept, the view packed', async () => {
+  const THREE = await import(pathToFileURL(path.join(ROOT, 'renderers/web/vendor/three-0.185.1/three.module.js')).href);
+  const { res } = prepared();
+  const modelKit = createModelKit(THREE, mk);
+  const materials = new Map();
+  const materialFor = (id) => { if (!materials.has(id)) materials.set(id, new THREE.MeshStandardMaterial({ name: `interior_${id}` })); return materials.get(id); };
+  const a = furnitureOf(THREE, modelKit, res.furniture, materialFor);
+  const b = furnitureOf(THREE, modelKit, res.furniture, materialFor);
+  assert.equal(a.meshes.length, res.furniture.draws.length);
+  assert.ok(a.meshes.every((m) => m.isInstancedMesh && m.material.vertexColors && m.geometry.userData.sharedKit));
+  assert.ok(a.meshes.every((m, k) => m.geometry === b.meshes[k].geometry), 'two buildings share the kit\'s geometry');
+  assert.equal(modelKit.models, res.furniture.models.length);
+  // one room in view: its instances packed, every other draw hidden
+  const room = new Set([res.furniture.instances.room[0]]);
+  const made = a.show(room, [0, 1.7, 0]);
+  let count = 0;
+  for (const m of a.meshes) if (m.visible) count += m.count;
+  const want = res.furniture.draws.reduce((n, d) => n + [...d.instances].filter((i) => room.has(res.furniture.instances.room[i])).length, 0);
+  assert.equal(count, want, 'the room\'s pieces drawn');
+  assert.equal(a.meshes.filter((m) => m.visible).length, made);
+  assert.ok(a.show(new Set(res.plan.rooms.map((_, i) => i)), [0, 1.7, 0], 5) <= 5, 'within the allowance');
+  let disposed = 0;
+  for (const m of a.meshes) m.geometry.addEventListener('dispose', () => disposed++);
+  a.dispose();
+  assert.equal(disposed, 0, 'a building let go leaves the kit\'s geometry');
+  b.dispose(); modelKit.dispose();
+});

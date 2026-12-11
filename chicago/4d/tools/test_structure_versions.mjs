@@ -138,8 +138,21 @@ check('v4 full keeps its high asset and BOTH lower tiers select its declared der
     === lodRecord.sidecar.asset_lods.light));
 check('a default, v3, unrelated structure or missing LOD retains its ordinary asset', [
   { ...lodRecord, version: null }, { ...lodRecord, version: { label: 'v3' } },
-  { ...lodRecord, id: 'other_house' }, { ...lodRecord, sidecar: { asset: 'gltf/house.glb' } },
+  { ...lodRecord, id: 'other_house', sidecar: { ...lodRecord.sidecar, asset_lods: { light: 'gltf/elsewhere.glb' } } },
+  { ...lodRecord, sidecar: { asset: 'gltf/house.glb' } },
 ].every(record => loader.detailAssetPath(record, 'light') === record.sidecar.asset));
+// T-4009: a landmark's phone twin is its own master's name with `.light` before the
+// extension; it is loaded at Light only, and Balanced and Full keep the master.
+const twinRecord = { id: 'court_house_1871', version: null, sidecar: {
+  asset: 'gltf/court_house_1871__shell_1871.glb',
+  asset_lods: { light: 'gltf/court_house_1871__shell_1871.light.glb' },
+} };
+check('a phone twin loads at Light only, and from the web derivatives in the source layout',
+  loader.detailAssetPath(twinRecord, 'light') === twinRecord.sidecar.asset_lods.light
+  && ['balanced', 'full'].every(tier => loader.detailAssetPath(twinRecord, tier) === twinRecord.sidecar.asset)
+  && loader.detailAssetUrl(twinRecord, 'light', { assetBase: new URL('https://example.test/assets/'),
+    sourceAssetLayout: true }).href === 'https://example.test/assets/web/court_house_1871__shell_1871.light.glb'
+  && !loader.hasInspectionLod(twinRecord));
 const promotedRecord = { id: 'glessner_house', version: null, sidecar: {
   asset: 'gltf/glessner_house__as_built_1887.glb',
   asset_lods: { light: 'gltf/glessner_house__as_built_1887.light.glb' },

@@ -235,13 +235,16 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     if (id === 'face') turn = 0;
     void drawMain();
   }
+  // On Hair the person is drawn with the hat off, as are the cut and whisker pictures (Kevin,
+  // 2026-12-07: a cut under a cap looked like every other cut), and with it on everywhere else.
+  const bare = () => tab === 'hair';
   function drawMain() {
     if (!portrait || !shown) return Promise.resolve(false);
     if (draft) return drawDraft();
-    const key = choiceKey(person.choice, Y, C);
+    const key = `${choiceKey(person.choice, Y, C)}|${bare()}`;
     const rebuild = key !== mainKey;
     if (rebuild) busy.hidden = false;
-    const run = portrait.draw(view, { year: Y, turn, frame }).then((ok) => {
+    const run = portrait.draw(view, { year: Y, turn, frame, bare: bare() }).then((ok) => {
       if (ok) { mainKey = key; view.dataset.drawn = String(Date.now()); }
       return ok;
     }).catch((e) => { console.warn('[4D Chicago] person creator', e); return false; })
@@ -254,7 +257,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     win.clearTimeout(drawTimer); busy.hidden = !portrait;
     drawTimer = win.setTimeout(() => { drawTimer = 0; void drawMain(); }, 140);
   };
-  const turnNow = () => { if (portrait && shown) { if (draft) void drawDraft(); else void portrait.turnTo(view, { year: Y, turn, frame }); } };
+  const turnNow = () => { if (portrait && shown) { if (draft) void drawDraft(); else void portrait.turnTo(view, { year: Y, turn, frame, bare: bare() }); } };
   let spinning = 0;
   function spinTo(deg) {
     const from = turn, to = from + ((((deg - from) % 360) + 540) % 360) - 180, t0 = win.performance?.now?.() ?? Date.now();
@@ -294,7 +297,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
   const slots = new Map();
   const queue = [];
   let working = false;
-  function picture(slot, patch, { frame: f = 'whole', turn: t = 0, w = 96, h = 144 } = {}) {
+  function picture(slot, patch, { frame: f = 'whole', turn: t = 0, w = 96, h = 144, bare: b = false } = {}) {
     let canvas = slots.get(slot);
     if (!canvas) {
       canvas = el(doc, 'canvas', { class: 'pc-pic', width: w * 2, height: h * 2, 'aria-hidden': 'true' });
@@ -302,13 +305,13 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     }
     if (!portrait) return canvas;
     const choice = patchedChoice(person.choice, patch, Y, C);
-    const key = `${choiceKey(choice, Y, C)}|${f}|${t}|${choice.photo_template ? person.photoTier : ''}`;
+    const key = `${choiceKey(choice, Y, C)}|${f}|${t}|${b}|${choice.photo_template ? person.photoTier : ''}`;
     if (canvas.dataset.key !== key) {
       canvas.classList.toggle('is-stale', !!canvas.dataset.key);
       canvas.classList.toggle('is-empty', !canvas.dataset.key);
       const at = queue.findIndex((j) => j.slot === slot);
       if (at >= 0) queue.splice(at, 1);
-      queue.push({ slot, canvas, choice, key, frame: f, turn: t });
+      queue.push({ slot, canvas, choice, key, frame: f, turn: t, bare: b });
       void pump();
     }
     return canvas;
@@ -325,10 +328,10 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
         if (!job || !job.canvas.isConnected || job.canvas.dataset.key === job.key) continue;
         // The person as they are: their own figure, already built. Anyone else: a figure of its own.
         const own = choiceKey(job.choice, Y, C) === choiceKey(person.choice, Y, C);
-        const ok = await (own ? portrait.draw(job.canvas, { year: Y, frame: job.frame, turn: job.turn })
+        const ok = await (own ? portrait.draw(job.canvas, { year: Y, frame: job.frame, turn: job.turn, bare: job.bare })
           : portrait.preview(job.canvas, { catalog: C, record: (y) => personRecord(job.choice, y, C), asset: (y) => personAsset(job.choice, y, C),
             acquirePhotoTemplate: (tier, y) => person.acquirePhotoTemplate?.(tier, y, { choice: job.choice }) },
-            { year: Y, frame: job.frame, turn: job.turn })).catch(() => false);
+            { year: Y, frame: job.frame, turn: job.turn, bare: job.bare })).catch(() => false);
         if (ok) { job.canvas.dataset.key = job.key; job.canvas.classList.remove('is-stale', 'is-empty'); }
       }
     } finally { working = false; }
@@ -385,10 +388,10 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
           label: c.label, colour: hairSwatch(c.id), cls: 'pc-strand', pressed: c.id === choice.hair_colour, onPick: () => apply({ hair_colour: c.id }) })))]),
         section('Cut', [radios('Hair', 'pc-grid-face', wardrobe(C, 'cuts', yc.year, choice.sex).map((c) => tile({
           label: c.label, pressed: c.id === yc.cut?.id, onPick: () => apply({ cut: c.id }),
-          media: picture(`cut:${c.id}`, { cut: c.id }, { frame: 'face', turn: 40, w: 96, h: 96 }) })))]),
+          media: picture(`cut:${c.id}`, { cut: c.id }, { frame: 'face', turn: 40, w: 96, h: 96, bare: true }) })))]),
         facial.length > 1 ? section('Whiskers', [radios('Whiskers', 'pc-grid-face', facial.map((f) => tile({
           label: f.label, pressed: f.id === choice.facial, onPick: () => apply({ facial: f.id }),
-          media: picture(`facial:${f.id}`, { facial: f.id }, { frame: 'face', turn: 20, w: 96, h: 96 }) })))]) : null,
+          media: picture(`facial:${f.id}`, { facial: f.id }, { frame: 'face', turn: 20, w: 96, h: 96, bare: true }) })))]) : null,
       ].filter(Boolean);
     },
     clothes(choice) {
@@ -416,7 +419,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
   }
   function drawDraft() {
     if (!draft || !shown || !portrait) return Promise.resolve(false);
-    draftWanted = { who: draft, turn, frame };
+    draftWanted = { who: draft, turn, frame, bare: bare() };
     if (draftPainting) return draftPainting;
     busy.hidden = false;
     const run = (async () => {
@@ -424,7 +427,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
       while (draftWanted && shown) {
         const job = draftWanted; draftWanted = null;
         if (draft !== job.who) continue;
-        result = await portrait.preview(view, job.who.person, { year: Y, turn: job.turn, frame: job.frame,
+        result = await portrait.preview(view, job.who.person, { year: Y, turn: job.turn, frame: job.frame, bare: job.bare,
           isCurrent: () => shown && draft === job.who }).catch(() => false);
         if (result) view.dataset.drawn = String(Date.now());
       }
@@ -605,7 +608,9 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
 
   function showTab(id) {
     if (!panels[id]) return;
+    const wasBare = bare();
     tab = id;
+    if (bare() !== wasBare && shown) void drawMain();
     for (const [k, b] of tabBtns) b.setAttribute('aria-selected', String(k === id));
     panel.setAttribute('aria-labelledby', `pc-tab-${id}`);
     dialog.dataset.tab = id;

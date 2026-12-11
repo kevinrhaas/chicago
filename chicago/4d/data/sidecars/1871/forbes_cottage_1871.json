@@ -372,5 +372,8 @@
   ],
   "research_note": "THE FORBES HOUSE, built by T-3689 for the 1871 scene: the frame house two doors east of the O'Learys, in a front and a rear part, the Forbes family in front and the Lees and Connovans behind (Andreas vol. 2, p. 712). It burned in the fire's first half-hour.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/forbes_cottage_1871__cottage_1871.light.glb"
+  }
 }

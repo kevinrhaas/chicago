@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_059",
  "scene": "1871",
- "name": "The Louis household at 398 N. LaSalle",
+ "name": "The Brewer household at 251 Ohio",
  "head": "hh_1871_north_clark_059_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0141_017_n_12",
+   "place_or_structure_id": "context1871_core_0155_043_s_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William E. Louis at 398 N. LaSalle (p. 563); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John S. Brewer at 251 Ohio (p. 148); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 563",
-   "claim": "The head of the household as the alphabetical directory prints them: Louis William E., clerk Westerman & Shoeninger, r. 398 N. LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 148",
+   "claim": "The head of the household as the alphabetical directory prints them: Brewer John S., (Charles S. Munn & Co.), r. 251 Ohio. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_059_1",
-   "name": "William E. Louis",
+   "name": "John S. Brewer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 45,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "clerk",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 563."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 563: printed 'Louis William E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 148: printed 'Brewer John S.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 563)",
+     "value": "As Edwards' 1871 directory prints it (p. 148)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "398 N. LaSalle",
+     "value": "251 Ohio",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Clerk",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A boot and shoe store at 85 W. Randolph",
+     "value": "An office at 242 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 563",
-     "claim": "Louis William E., clerk Westerman & Shoeninger, r. 398 N. LaSalle"
+     "locator": "p. 148",
+     "claim": "Brewer John S., (Charles S. Munn & Co.), r. 251 Ohio"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William E. Louis, clerk, living at 398 N. LaSalle (p. 563). He was born about 1826 in Scotland and came to Chicago about 1850. He works as a clerk, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a boot and shoe store at 85 W. Randolph. The family's church is St. James's."
+     "Edwards' 1871 directory prints John S. Brewer living at 251 Ohio (p. 148). He was born about 1826 in Scotland and came to Chicago about 1850. On a working day he leaves home in the morning for work at an office at 242 Kinzie. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_059_2",
-   "name": "Mary Louis",
+   "name": "Mary Brewer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Scotland and came to Chicago about 1850. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Madison Street and along the street. The family's church is St. James's."
+     "She was born about 1831 in Scotland and came to Chicago about 1850. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Madison Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_059_3",
-   "name": "Elizabeth Louis",
+   "name": "Elizabeth Brewer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

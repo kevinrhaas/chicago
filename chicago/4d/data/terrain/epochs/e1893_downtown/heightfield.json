@@ -1,0 +1,155 @@
+{
+  "_doc": "Generated downtown field. Columns east and rows north in project metres.",
+  "epoch": "e1893_downtown",
+  "spec": "terrain_spec.json",
+  "bin": "heightfield.bin",
+  "encoding": "int16",
+  "scale": 0.01,
+  "offset": 0.192,
+  "cols": 390,
+  "rows": 412,
+  "cell_m": 4.0,
+  "origin_e": 650.0,
+  "origin_n": -1300.0,
+  "box_local_enu_m": {
+    "e": [
+      650.0,
+      2206.0
+    ],
+    "n": [
+      -1300.0,
+      344.0
+    ]
+  },
+  "min_m": -1.808,
+  "max_m": 4.322,
+  "water_surface_m": 0.192,
+  "water_fraction": 0.48292,
+  "preserve_relief": true,
+  "bounded_walk": true,
+  "mesh_max_interpolation_error_m": 0.025,
+  "inputs_sha256": "95155c491d1dab9942df90f9b70b519997f680a6fc304804e05b4d49afa31f04",
+  "controls": [
+    {
+      "id": "dearborn_south_bank_land",
+      "local_e": 710,
+      "local_n": 0,
+      "surface": "dry",
+      "ground_m": 4.292
+    },
+    {
+      "id": "main_stem_dearborn_water",
+      "local_e": 710,
+      "local_n": 86,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "main_stem_dearborn_north_bank",
+      "local_e": 710,
+      "local_n": 200,
+      "surface": "dry",
+      "ground_m": 4.282
+    },
+    {
+      "id": "slip_a_water",
+      "local_e": 1346,
+      "local_n": 95,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "slip_b_water",
+      "local_e": 1418,
+      "local_n": 93,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "slip_c_water",
+      "local_e": 1530,
+      "local_n": 0,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "pier_1_land",
+      "local_e": 1810,
+      "local_n": 75,
+      "surface": "dry",
+      "ground_m": 4.272
+    },
+    {
+      "id": "slip_1_water",
+      "local_e": 1810,
+      "local_n": 12,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "pier_2_land",
+      "local_e": 1810,
+      "local_n": -60,
+      "surface": "dry",
+      "ground_m": 4.272
+    },
+    {
+      "id": "slip_2_water",
+      "local_e": 1810,
+      "local_n": -138,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "pier_3_land",
+      "local_e": 1810,
+      "local_n": -229,
+      "surface": "dry",
+      "ground_m": 4.272
+    },
+    {
+      "id": "lake_park",
+      "local_e": 1200,
+      "local_n": -700,
+      "surface": "dry",
+      "ground_m": 4.292
+    },
+    {
+      "id": "off_lake_park",
+      "local_e": 1550,
+      "local_n": -700,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "off_dock_lake_michigan",
+      "local_e": 2060,
+      "local_n": -120,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "congress_alley_elevated_approach",
+      "local_e": 874.88,
+      "local_n": -1235.04,
+      "surface": "dry",
+      "ground_m": 4.0642
+    },
+    {
+      "id": "state_south_water",
+      "local_e": 830,
+      "local_n": 18,
+      "surface": "dry",
+      "ground_m": 4.302
+    }
+  ],
+  "skirt": {
+    "margin_m": 7369.75,
+    "position_rung_m": 0.25,
+    "terminations": {}
+  },
+  "glb": {
+    "ground": "gltf/terrain__e1893_downtown.glb",
+    "water": "gltf/water__e1893_downtown.glb"
+  }
+}

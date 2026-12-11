@@ -1,0 +1,190 @@
+{
+  "chart_source": "us_lake_survey_chicago_harbor_july_1933",
+  "chart_raster_sha256": "840769a3930400bd44d4323bc47d63550d2580a2af1a423b12723f3a5315d96a",
+  "chart_frame": "Polyconic on Clarke 1866 and assumed NAD27, then NOAA NADCON to NAD83 UTM 16N",
+  "project_frame": "EPSG:26916 minus the project origin",
+  "project_origin_en_m": [
+    447072.7,
+    4637395.8
+  ],
+  "pixel_affine_to_polyconic": [
+    [
+      1.2723297154537574,
+      -0.0015273879683909877
+    ],
+    [
+      -0.0016122675480331194,
+      -1.2710240344334973
+    ],
+    [
+      -8274.66377206699,
+      13676.38202936927
+    ]
+  ],
+  "graticule_fit_rms_m": 2.53,
+  "graticule_residual_m": [
+    2.06,
+    3.25,
+    2.75,
+    1.1,
+    0.8,
+    3.43,
+    2.54,
+    0.64,
+    2.7,
+    2.81,
+    3.21,
+    1.11,
+    2.82,
+    1.16,
+    2.06
+  ],
+  "graticule_holdout_max_m": 3.21,
+  "april_to_chart_same_n_held_out": [
+    {
+      "n_m": -6060,
+      "chart_minus_april_e_m": -4.58
+    },
+    {
+      "n_m": -6150,
+      "chart_minus_april_e_m": -3.9
+    },
+    {
+      "n_m": -6250,
+      "chart_minus_april_e_m": -25.66
+    },
+    {
+      "n_m": -6350,
+      "chart_minus_april_e_m": 24.92
+    },
+    {
+      "n_m": -6460,
+      "chart_minus_april_e_m": -12.01
+    },
+    {
+      "n_m": -6520,
+      "chart_minus_april_e_m": -23.36
+    }
+  ],
+  "sanborn_end_local_en_m": [
+    3006.72,
+    -6552.67
+  ],
+  "chart_at_join_e_m": 2979.84,
+  "chart_east_correction_at_join_m": 26.88,
+  "transition_length_n_m": 105,
+  "shore_at_south_crop_local_en_m": [
+    3329.24,
+    -7140.0
+  ],
+  "mask_preserves_old_coverage": true,
+  "new_probes": [
+    {
+      "id": "oakwood_west_of_illinois_central",
+      "local_e": 2839.96,
+      "local_n": -6927.79,
+      "surface": "dry",
+      "distance_from_bank_m": 216.44
+    },
+    {
+      "id": "oakwood_lakeside_approach_dry",
+      "local_e": 3152.17,
+      "local_n": -6857.98,
+      "surface": "dry",
+      "distance_from_bank_m": 78.85
+    },
+    {
+      "id": "oakwood_park_north_of_inlet_dry",
+      "local_e": 2938.29,
+      "local_n": -6579.2,
+      "surface": "dry",
+      "distance_from_bank_m": 71.59
+    },
+    {
+      "id": "oakwood_chart_inlet_wet",
+      "local_e": 3013.07,
+      "local_n": -6761.52,
+      "surface": "wet",
+      "distance_from_bank_m": 20.27
+    },
+    {
+      "id": "lake_michigan_off_oakwood",
+      "local_e": 3514.64,
+      "local_n": -6861.01,
+      "surface": "wet",
+      "distance_from_bank_m": 105.36
+    }
+  ],
+  "period_chart_markers_local_en_m": {
+    "oakwood_illinois_central_center": [
+      2929.31,
+      -6890.42
+    ],
+    "oakwood_south_cottage_grove_center": [
+      2537.31,
+      -7071.38
+    ],
+    "east_31st_cottage_grove_center": [
+      1961.53,
+      -5363.94
+    ],
+    "oakwood_lakeside_road_center": [
+      3145.7,
+      -6870.63
+    ]
+  },
+  "usgs_1926_road_crosschecks": [
+    {
+      "id": "cottage_grove_junction",
+      "earlier_en_m": [
+        2563.3,
+        -7077.8
+      ],
+      "chart_en_m": [
+        2537.31,
+        -7071.38
+      ],
+      "distance_m": 26.78,
+      "reading": "Cottage Grove's principal southern carriageway where it meets the diagonal Oakwood road. Both plates simplify the fork."
+    },
+    {
+      "id": "oakwood_before_turn",
+      "earlier_en_m": [
+        2423.3,
+        -7117.8
+      ],
+      "chart_en_m": [
+        2425.01,
+        -7114.91
+      ],
+      "distance_m": 3.36,
+      "reading": "West approach sampled before the direction change, along the USGS red road axis."
+    },
+    {
+      "id": "oakwood_rail_approach",
+      "earlier_en_m": [
+        2907.3,
+        -6901.8
+      ],
+      "chart_en_m": [
+        2903.78,
+        -6901.64
+      ],
+      "distance_m": 3.53,
+      "reading": "The USGS approach reaches the west side of the railway. It predates the charted connection east of the corridor."
+    },
+    {
+      "id": "east_31st_corridor",
+      "earlier_en_m": [
+        1963.3,
+        -5365.8
+      ],
+      "chart_en_m": [
+        1961.53,
+        -5363.94
+      ],
+      "distance_m": 2.57,
+      "reading": "Earlier survey street centre near Cottage Grove. Comparison uses the mapped inland centre, clear of the later bridge curvature."
+    }
+  ]
+}

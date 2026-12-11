@@ -35,6 +35,9 @@ export default register('arrival', {
   arrived: 'You have arrived in Chicago, {when}.',
   'welcome.title': 'You’re {where}, {when}.',
   'welcome.title.1871': '{place}: Chicago, {when}.',
+  // T-4046 (the owner, 2026-12-07): Free roam's starting place, chosen on Home.
+  'welcome.startAt': 'Starting at',
+  'welcome.startAtLabel': 'Free roam starts at',
   announce: 'Arrived: {place}, {dated}',
   stamp: 'Arrived · {date}',
   'eyebrow.1835': 'A town at the water’s edge',
@@ -79,6 +82,8 @@ export default register('arrival', {
   'device.software': 'software renderer',
   'device.chromebook': 'Chromebook',
   'device.shared': 'shared memory',
+  'device.bits32': '32-bit browser',
+  'device.roomShort': 'little browser memory',
   'device.memory': '{gb} GB',
   'device.cores': '{n} cores',
   'device.detail.full': 'Full detail',

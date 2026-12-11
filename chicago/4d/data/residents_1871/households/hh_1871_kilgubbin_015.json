@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_015",
  "scene": "1871",
- "name": "The Warner household at 39 Kinzie",
+ "name": "The Schumacher household at 34 N. Wells",
  "head": "hh_1871_kilgubbin_015_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0103_000_n_05",
+   "place_or_structure_id": "context1871_core_0149_002_n_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Warner at 39 Kinzie (p. 925); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Schumacher at 34 N. Wells (p. 803); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 925",
-   "claim": "The head of the household as the alphabetical directory prints them: Warner Henry, barber. Charles Clap, r. 39 Kinzie. The rest of the household is reconstructed."
+   "locator": "p. 803",
+   "claim": "The head of the household as the alphabetical directory prints them: Schumacher Henry, bartender, F. Hoerdt, r. 34 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_015_1",
-   "name": "Henry Warner",
+   "name": "Henry Schumacher",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "barber",
+    "value": "bartender",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 925."
+    "note": "As Edwards' 1871 directory prints the calling, p. 803."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warner Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 803: printed 'Schumacher Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 925)",
+     "value": "As Edwards' 1871 directory prints it (p. 803)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "39 Kinzie",
+     "value": "34 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Barber",
+     "value": "Bartender",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A barber's shop at 208 Madison",
+     "value": "A saloon at 55 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 925",
-     "claim": "Warner Henry, barber. Charles Clap, r. 39 Kinzie"
+     "locator": "p. 803",
+     "claim": "Schumacher Henry, bartender, F. Hoerdt, r. 34 N. Wells"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Warner, barber, living at 39 Kinzie (p. 925). He was born about 1842 in the Rhine Province of Prussia and came to Chicago about 1869. He works as a barber, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at a barber's shop at 208 Madison. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Henry Schumacher, bartender, living at 34 N. Wells (p. 803). He was born about 1842 in the Rhine Province of Prussia and came to Chicago about 1869. He works as a bartender, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at a saloon at 55 Kinzie. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_015_2",
-   "name": "Elisabeth Warner",
+   "name": "Elisabeth Schumacher",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [

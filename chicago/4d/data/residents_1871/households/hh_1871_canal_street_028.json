@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_028",
  "scene": "1871",
- "name": "Ellen Miles's lodging at 194 S. Jefferson",
+ "name": "Mrs. Amelia Fisk's lodging at Madison",
  "head": "hh_1871_canal_street_028_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_032_n_15",
+   "place_or_structure_id": "context1871_core_0116_014_s_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Ellen Miles at 194 S. Jefferson (p. 627); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Amelia Fisk at Madison (p. 317); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 627",
-   "claim": "The head of the household as the alphabetical directory prints them: Miles Ellen, Mi?R, r. 194 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 317",
+   "claim": "The head of the household as the alphabetical directory prints them: Fisk Amelia Mrs., 1st assistant Kenwood Seminary, r. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_028_1",
-   "name": "Ellen Miles",
+   "name": "Mrs. Amelia Fisk",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 627: printed 'Miles Ellen', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 317: printed 'Fisk Amelia Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 627)",
+     "value": "As Edwards' 1871 directory prints it (p. 317)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "194 S. Jefferson",
+     "value": "Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 627",
-     "claim": "Miles Ellen, Mi?R, r. 194 S. Jefferson"
+     "locator": "p. 317",
+     "claim": "Fisk Amelia Mrs., 1st assistant Kenwood Seminary, r. Madison"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Ellen Miles living at 194 S. Jefferson (p. 627). She was born about 1843 in Hesse-Darmstadt and came to Chicago about 1853. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Mrs. Amelia Fisk living at Madison (p. 317). She was born about 1843 in Hesse-Darmstadt and came to Chicago about 1853. The family's church is St. Michael's."
     ]
    }
   }

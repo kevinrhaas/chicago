@@ -283,7 +283,35 @@ pilotRef = pilot;
   for (let i = 0; i < 1500 && !pilot.blocked; i++) { pilot.update(0.1); v35.update(0.1, camera); }
   const p2 = craft.pose;
   ok(blockedAt(v35.nav, craft, p2.e, p2.n, p2.bearing, { ground: g35 }) === null, `the Hiram ran into something (${p2.e.toFixed(0)}, ${p2.n.toFixed(0)})`);
+  // T-4118: V steps the camera at the helm: the helm's eye, behind and above, overhead; never
+  // below the water or the bank; the helm's view again when she is left.
+  {
+    const DEG = Math.PI / 180;
+    const st = { e: 0, n: 0, eyeY: 0, groundY: 0, pitch: 0, yaw: 0, altitude: 0, stepEase: 0, bob: 0, flying: false };
+    const fake = { state: st, bearingDeg: craft.pose.bearing, apply() {}, teleport() {} };
+    const eyeAt = () => { pilot.hold(fake, { eyeHeight: 1.6 }); return { e: st.e, n: st.n, y: st.eyeY, pitch: st.pitch, above: st.altitude }; };
+    ok(pilot.view === 'helm', `the helm's view first (${pilot.view})`);
+    const helm = eyeAt();
+    ok(Math.hypot(helm.e - craft.pose.e, helm.n - craft.pose.n) < craft.length / 2 + 1 && helm.above === 0, 'the helm\'s eye is aboard her');
+    const settle = () => { const t0 = Date.now(); while (Date.now() - t0 < 520) { /* the change of view glides for 0.45 s */ } return eyeAt(); };
+    ok(pilot.cycleView() === 'chase', 'V: from behind');
+    eyeAt();
+    const chase = settle();
+    const b = craft.pose.bearing * DEG;
+    const along = (chase.e - craft.pose.e) * Math.sin(b) + (chase.n - craft.pose.n) * Math.cos(b);
+    ok(along < -8 && chase.y > (craft.pose.y ?? 0) + 3, `behind her and above (${along.toFixed(1)} m along, ${chase.y.toFixed(1)} m up)`);
+    ok(chase.pitch < 0 && chase.pitch > -45 * DEG, `looking down at her (${(chase.pitch / DEG).toFixed(0)}°)`);
+    ok(chase.y >= Math.max(0, g35(chase.e, chase.n)) + 1.4, 'not under the water or the bank');
+    ok(pilot.cycleView() === 'overhead', 'V again: from above');
+    eyeAt();
+    const top = settle();
+    ok(top.y > 30 && Math.hypot(top.e - craft.pose.e, top.n - craft.pose.n) < 10 && top.pitch < -80 * DEG,
+      `straight above her (${top.y.toFixed(0)} m, ${(top.pitch / DEG).toFixed(0)}°)`);
+    ok(top.above > 25, `the eye's height over the water is the near plane's altitude (${top.above.toFixed(0)} m)`);
+    ok(pilot.cycleView() === 'helm' && pilot.cycleView() === 'chase', 'and round to the helm again');
+  }
   const words = pilot.leave();
+  ok(pilot.view === 'helm' && pilot.cycleView() === null, 'left, the helm\'s view again and no view to step');
   ok(!pilot.active && /Ashore|rows you ashore/.test(String(words)), `going ashore said ${words}`);
   ok(hiram.state === 'left', `the Hiram is ${hiram.state} after you go ashore`);
   const land = localToEnu(hiram.pose, 0, 0);

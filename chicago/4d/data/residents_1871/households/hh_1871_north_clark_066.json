@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_066",
  "scene": "1871",
- "name": "The Johnson household at 282 N. Franklin",
+ "name": "The Berggren household at 230 N. Market",
  "head": "hh_1871_north_clark_066_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0037_000_n_12",
+   "place_or_structure_id": "context1871_core_0142_015_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Gustave Johnson at 282 N. Franklin (p. 475); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John A. Berggren at 230 N. Market (p. 117); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 475",
-   "claim": "The head of the household as the alphabetical directory prints them: Johnson Gustave, niarblecutter, r. 282 N. Franklin. The rest of the household is reconstructed."
+   "locator": "p. 117",
+   "claim": "The head of the household as the alphabetical directory prints them: Berggren John A., laborer, r. 230 N. Market. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_066_1",
-   "name": "Gustave Johnson",
+   "name": "John A. Berggren",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 54,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 117."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 475: printed 'Johnson Gustave', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 117: printed 'Berggren John A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 475)",
+     "value": "As Edwards' 1871 directory prints it (p. 117)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "282 N. Franklin",
+     "value": "230 N. Market",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 40 W. Indiana",
+     "value": "The yard of McCormick's Reaper Works",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 475",
-     "claim": "Johnson Gustave, niarblecutter, r. 282 N. Franklin"
+     "locator": "p. 117",
+     "claim": "Berggren John A., laborer, r. 230 N. Market"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Gustave Johnson living at 282 N. Franklin (p. 475). He was born about 1817 in Sweden and came to Chicago about 1852. On a working day he leaves home in the morning for work at a manufacturer's shop at 40 W. Indiana. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints John A. Berggren, laborer, living at 230 N. Market (p. 117). He was born about 1817 in Sweden and came to Chicago about 1852. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at the yard of McCormick's Reaper Works. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_066_2",
-   "name": "Sigrid Johnson",
+   "name": "Sigrid Berggren",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in Sweden and came to Chicago about 1852. She keeps house for her husband Gustave and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
+     "She was born about 1820 in Sweden and came to Chicago about 1852. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_066_3",
-   "name": "Lars Johnson",
+   "name": "Lars Berggren",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,6 +297,90 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer. On a working day he goes down town to a store on Lake Street."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_north_clark_066_10",
+   "name": "Jens Lund",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "28-28",
+    "low": 28,
+    "high": 28,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 28",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Norway",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Scandinavian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Laborer",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A brick building going up on the West Side near Union Park",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1843 in Norway. He boards with the Berggren household and works as a laborer. On a working day he leaves home in the morning for work at a brick building going up on the West Side near Union Park."
     ]
    }
   }

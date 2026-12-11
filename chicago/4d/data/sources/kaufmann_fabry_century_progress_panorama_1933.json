@@ -1,0 +1,24 @@
+{
+  "id": "kaufmann_fabry_century_progress_panorama_1933",
+  "type": "photograph",
+  "citation": "Kaufmann & Fabry Co. A Century of Progress Exposition, Chicago, Ill., 1933. Panoramic gelatin silver print. Library of Congress 2007663370, pan.6a27910.",
+  "author": "Kaufmann & Fabry Co.",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Library of Congress, Prints and Photographs Division",
+  "url": "https://www.loc.gov/pictures/item/2007663370/",
+  "archived_url": "https://www.loc.gov/resource/pan.6a27910/",
+  "locator": "pan.6a27910, LOC master 6a27910u.tif. Shedd and Adler at left; both lagoon reaches at centre; 23rd Street entrance and the Illinois Central corridor in the foreground.",
+  "tier": 1,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The LOC item reports no known restrictions on publication and no renewal found in the Copyright Office.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the 3,988 × 705 px master TIFF from LOC. SHA-256 7125de4299001a221304acb4690720310f4dcb9c035a5805252a99f9abc30545.",
+  "what_it_supplies": [
+    "1933-season photographic check of positions of the lagoon basins, the Hall of Science, the park and railroad boundary and the fair's southern approach."
+  ],
+  "what_it_does_not_supply": [
+    "An orthographic control surface or usable scale for fitting map pixels. The photograph compresses depth and hides part of the far shoreline."
+  ]
+}

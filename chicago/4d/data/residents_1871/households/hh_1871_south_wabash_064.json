@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_064",
  "scene": "1871",
- "name": "The Kiernan household at 355 4th av.",
+ "name": "The Hoffman household at 53 Congress",
  "head": "hh_1871_south_wabash_064_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0077_016_s_12",
+   "place_or_structure_id": "context1871_core_0053_001_s_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Kiernan at 355 4th av. (p. 504); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Louis Hoffman at 53 Congress (p. 437); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 504",
-   "claim": "The head of the household as the alphabetical directory prints them: Kiernan Peter, laborer, r. 355 4th av.. The rest of the household is reconstructed."
+   "locator": "p. 437",
+   "claim": "The head of the household as the alphabetical directory prints them: Hoffman Louis, laborer E. M. 11 rich, r. 53 Congress. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_064_1",
-   "name": "Peter Kiernan",
+   "name": "Louis Hoffman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 504."
+    "note": "As Edwards' 1871 directory prints the calling, p. 437."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 504: printed 'Kiernan Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 437: printed 'Hoffman Louis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 504)",
+     "value": "As Edwards' 1871 directory prints it (p. 437)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "355 4th av.",
+     "value": "53 Congress",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 504",
-     "claim": "Kiernan Peter, laborer, r. 355 4th av."
+     "locator": "p. 437",
+     "claim": "Hoffman Louis, laborer E. M. 11 rich, r. 53 Congress"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Kiernan, laborer, living at 355 4th av. (p. 504). He was born about 1845 in New Hampshire and came to Chicago about 1856. He works as a laborer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Louis Hoffman, laborer, living at 53 Congress (p. 437). He was born about 1845 in New Hampshire and came to Chicago about 1856. He works as a laborer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_064_2",
-   "name": "Caroline Kiernan",
+   "name": "Caroline Hoffman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in New Hampshire and came to Chicago about 1856. She keeps house for her husband Peter and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1847 in New Hampshire and came to Chicago about 1856. She keeps house for her husband Louis and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_064_3",
-   "name": "Francis Kiernan",
+   "name": "Francis Hoffman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_south_wabash_064_4",
-   "name": "Frederick Kiernan",
+   "name": "Frederick Hoffman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_south_wabash_064_5",
-   "name": "Emily Kiernan",
+   "name": "Emily Hoffman",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_019",
  "scene": "1871",
- "name": "The Wilmarth household at 222 Michigan av.",
+ "name": "The Donnell household at 4th av.",
  "head": "hh_1871_south_wabash_019_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_michigan_0125_055",
+   "place_or_structure_id": "context1871_core_0077_016_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry M. Wilmarth at 222 Michigan av. (p. 956); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints David Donnell at 4th av. (p. 681); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 956",
-   "claim": "The head of the household as the alphabetical directory prints them: Wilmarth Henry M., (H. M. Wilmarth & Bro.), r. 222 Michigan av.. The rest of the household is reconstructed."
+   "locator": "p. 681",
+   "claim": "The head of the household as the alphabetical directory prints them: Donnell David, laborer, r. 4th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_019_1",
-   "name": "Henry M. Wilmarth",
+   "name": "David Donnell",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 40,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 681."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 956: printed 'Wilmarth Henry M.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 681: printed 'Donnell David', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 956)",
+     "value": "As Edwards' 1871 directory prints it (p. 681)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "222 Michigan av.",
+     "value": "4th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 333 N. Wells",
+     "value": "A commission house at 2 N. LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 956",
-     "claim": "Wilmarth Henry M., (H. M. Wilmarth & Bro.), r. 222 Michigan av."
+     "locator": "p. 681",
+     "claim": "Donnell David, laborer, r. 4th av."
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry M. Wilmarth living at 222 Michigan av. (p. 956). He was born about 1831 in Vermont and came to Chicago about 1861. On a working day he leaves home in the morning for work at an office at 333 N. Wells. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints David Donnell, laborer, living at 4th av. (p. 681). He was born about 1831 in Vermont and came to Chicago about 1861. He works as a laborer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a commission house at 2 N. LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_019_2",
-   "name": "Lucy Wilmarth",
+   "name": "Lucy Donnell",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in Vermont and came to Chicago about 1861. She keeps house for her husband Henry and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a hardware store on Wabash Avenue and along the street. The family's church is Second Presbyterian."
+     "She was born about 1838 in Vermont and came to Chicago about 1861. She keeps house for her husband David and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a hardware store on Wabash Avenue and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_019_3",
-   "name": "Joseph Wilmarth",
+   "name": "Joseph Donnell",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +302,7 @@
   },
   {
    "id": "hh_1871_south_wabash_019_4",
-   "name": "Henry Wilmarth",
+   "name": "Henry Donnell",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -364,9 +375,9 @@
    }
   },
   {
-   "id": "hh_1871_south_wabash_019_9",
-   "name": "Hanna Swenson",
-   "relationship": "servant",
+   "id": "hh_1871_south_wabash_019_5",
+   "name": "Jane Donnell",
+   "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
@@ -375,16 +386,11 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "18-18",
-    "low": 18,
-    "high": 18,
+    "value": "10-10",
+    "low": 10,
+    "high": 10,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -402,7 +408,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -412,22 +418,22 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 18",
+     "value": "About 10",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Sweden",
+     "value": "Vermont",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Scandinavian",
+     "value": "American-born",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Servant",
+     "value": "At school",
      "grade": "reconstructed"
     }
    ],
@@ -438,7 +444,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1853 in Sweden. She is the hired girl of the Wilmarth household, living in, and has Sunday afternoons to herself."
+     "She was born about 1861 in Vermont and came to Chicago about 1861."
     ]
    }
   }

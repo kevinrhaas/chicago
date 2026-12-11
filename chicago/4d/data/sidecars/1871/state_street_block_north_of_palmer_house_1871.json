@@ -523,5 +523,8 @@
   ],
   "research_note": "BRICK BLOCK NORTH OF THE PALMER HOUSE, built by T-3924 for the 1871 scene: the next front north of the Palmer House on the west side of State Street between Quincy and Adams, a three-storey block under a pitched slate roof with shop fronts at the ground, drawn at the right edge of Andreas's engraving of the hotel (vol. 2, p. 509). Its name and occupants are not tied from the directory. Its colour (cream brick) is reconstructed.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/state_street_block_north_of_palmer_house_1871__block_1868_1871.light.glb"
+  }
 }

@@ -11,7 +11,9 @@
  * in), turn to the stop's stand, and greet the visitor when they arrive; when the visitor
  * walks on, they go back about their day.
  *
- *   sync(hosts, { stand, arrived })   hosts = [{ person, local_e, local_n }] wanted now;
+ *   sync(hosts, { stand, arrived, ahead })   hosts = [{ person, local_e, local_n }] wanted now;
+ *                                     `ahead` = [{ hosts, stand }] of the stops to come, whose
+ *                                     hosts go to their marks early (never waited for);
  *                                     `stand` ({ e, n }) is where the visitor will stand, so
  *                                     each turns to it; `arrived` greets them (once a stop)
  *   speak(voice)                      every frame: the voice reading the stop aloud now
@@ -33,6 +35,12 @@
  * greets, as anywhere.
  */
 
+/** The owner, 2026-12-07 ("i have to wait a long time ... so we dont have to wait a bunch of time
+ *  for this to start"): a stop never waits longer than this for its host. Hosts set out early
+ *  (`ahead`), so this is only the backstop: past it the stop begins, and a host still on the way
+ *  walks the rest of it to their mark and speaks once there. */
+export const HOST_WAIT_MAX_S = 3;
+
 const bearing = (de, dn) => ((Math.atan2(de, dn) * 180) / Math.PI + 360) % 360;
 const dist = (a, b) => Math.hypot(a.e - b.e, a.n - b.n);
 
@@ -50,8 +58,11 @@ export function createJauntHosts({ humans, days = null, router = null, visitor =
   const held = new Map();
   // Released dayless figures keep their original place until a safe return succeeds.
   const returning = new Map();
-  let wanted = new Map(), stand = null, readyCallback = null, skipped = new Set(), visitorArrived = false, clock = 0, retryAt = 0;
-  const waiting = () => [...wanted.keys()].filter((id) => !skipped.has(id) && !held.get(id)?.arrived);
+  // `wanted`: person -> their host row, with `stand` (the stand of the stop they tell) and
+  // `ahead` (true: a stop still to come, whose host is already on the way to their mark).
+  let wanted = new Map(), stand = null, readyCallback = null, skipped = new Set(), visitorArrived = false, clock = 0, retryAt = 0, arrivedAt = null;
+  // Only the stop the visitor is at (or walking to) is waited for; a host ahead is early, not late.
+  const waiting = () => [...wanted].filter(([id, w]) => !w.ahead && !skipped.has(id) && !held.get(id)?.arrived).map(([id]) => id);
   function notifyReady() { if (!waiting().length) { const done = readyCallback; readyCallback = null; done?.(); } }
 
 
@@ -176,8 +187,8 @@ export function createJauntHosts({ humans, days = null, router = null, visitor =
   function takeWanted(cut = false) {
     for (const [person, host] of wanted) {
       if (held.has(person) || skipped.has(person)) continue;
-      const h = take(host, stand, cut);
-      if (h) { h.wantGreet = visitorArrived; held.set(person, h); if (h.arrived && h.wantGreet) greet(h); }
+      const h = take(host, host.stand ?? stand, cut);
+      if (h) { h.wantGreet = visitorArrived && !host.ahead; held.set(person, h); if (h.arrived && h.wantGreet) greet(h); }
     }
     notifyReady();
   }
@@ -185,18 +196,30 @@ export function createJauntHosts({ humans, days = null, router = null, visitor =
   const api = {
     get active() { return [...held.keys()]; },
     get waiting() { return waiting(); },
+    /** The hosts already standing at their marks (the stop at hand's and those ahead). */
+    get ready() { return [...held].filter(([, h]) => h.arrived).map(([id]) => id); },
     get returning() { return [...returning.keys()]; },
-    sync(hosts = [], { stand: target = null, arrived = false, retain = [], cut = false, onReady = null } = {}) {
+    sync(hosts = [], { stand: target = null, arrived = false, retain = [], cut = false, onReady = null, ahead = [] } = {}) {
       const retained = new Set(retain);
-      wanted = new Map(); stand = target; skipped = new Set(); readyCallback = onReady; visitorArrived = arrived;
+      wanted = new Map(); stand = target; skipped = new Set(); readyCallback = onReady;
+      arrivedAt = arrived ? clock : null; visitorArrived = arrived;
       for (const host of Array.isArray(hosts) ? hosts : []) if (markOf(host)) wanted.set(host.person, host);
+      // The owner, 2026-12-07 ("none of the jaunts should make you wait for the person to show"):
+      // the hosts of the stops ahead (`ahead`: [{ hosts, stand }], nearest first) set out for
+      // their marks now, out of their houses by the door as any host does, so each is standing
+      // there, turned to their stand, when the visitor arrives. The stop at hand's own host wins.
+      for (const next of Array.isArray(ahead) ? ahead : []) {
+        for (const host of Array.isArray(next?.hosts) ? next.hosts : []) {
+          if (markOf(host) && !wanted.has(host.person)) wanted.set(host.person, { ...host, stand: next.stand ?? null, ahead: true });
+        }
+      }
       for (const [person, h] of [...held]) {
         const w = wanted.get(person);
         if ((!w && !retained.has(person)) || (w && (dist(markOf(w), h.mark) > 0.05 || (cut && !h.arrived)))) give(person, h);
       }
       takeWanted(cut);
       for (const [person, h] of held) {
-        h.wantGreet = arrived && wanted.has(person);
+        h.wantGreet = arrived && wanted.has(person) && !wanted.get(person).ahead;
         if (h.wantGreet && h.arrived) greet(h);
       }
       notifyReady();
@@ -205,6 +228,10 @@ export function createJauntHosts({ humans, days = null, router = null, visitor =
     update(dt) {
       if (!(dt > 0) || !Number.isFinite(dt)) return;
       clock += dt;
+      // The backstop: the visitor has stood here HOST_WAIT_MAX_S and the host is not there yet.
+      if (readyCallback && visitorArrived && arrivedAt !== null && clock - arrivedAt >= HOST_WAIT_MAX_S) {
+        const done = readyCallback; readyCallback = null; done();
+      }
       if (clock < retryAt) return;
       retryAt = clock + 0.5;
       for (const [person, h] of returning) returnHome(person, h);
@@ -230,7 +257,7 @@ export function createJauntHosts({ humans, days = null, router = null, visitor =
       }
     },
     release() {
-      wanted.clear(); skipped.clear(); readyCallback = null;
+      wanted.clear(); skipped.clear(); readyCallback = null; visitorArrived = false; arrivedAt = null;
       for (const [person, h] of [...held]) give(person, h);
     },
   };

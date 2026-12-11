@@ -433,5 +433,8 @@
   ],
   "research_note": "BATEHAM'S YARD, built by T-3831 for the 1871 scene: on the night of the fire Bateham and his watchman 'flooded everything in the yard, in which were a thousand cords of fire-kindling wood, in piles twenty-five feet high, and also six hundred thousand feet of furniture lumber ... Near by were seven hundred and fifty thousand shingles. The grounds occupied by these mills comprised one and a half acres' (Andreas vol. 2, p. 717). Foreman Swenie of No. 14 'placed one line of hose in the yard' (p. 713). Where in the grounds the piles stood is not recorded.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/batehams_yard_1871__yard_1871.light.glb"
+  }
 }

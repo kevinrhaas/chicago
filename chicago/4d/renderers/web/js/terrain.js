@@ -47,11 +47,13 @@
  */
 
 import { fetchPublishedAssetBytes, registerPublishedTextureBuffers } from './published-assets.js';
+import { unpackHeightfield } from './heightfield-storage.js';
 import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { registerGhostGround } from './ghost-ground.js';
 import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
+import { splitLongEdges } from './split-long-edges.js';
 import { adaptiveGroundGrid } from './terrain-base.js';
 import { contextSample, replaceApron } from './coast-extension.js';
 import { apronGeometry, apronCut } from './terrain-apron.js';
@@ -307,12 +309,13 @@ export class Heightfield {
 
   /**
    * @param {object} meta  { cols, rows, cell_m, origin_e, origin_n, encoding?, scale?, offset? }
-   * @param {ArrayBuffer} buffer  raw samples, row-major from the south-west corner
+   * @param {ArrayBuffer} buffer  sample bytes, packed only when named by bin_storage
    */
   adopt(meta, buffer) {
     const cols = meta.cols | 0;
     const rows = meta.rows | 0;
     if (!(cols > 1 && rows > 1)) throw new Error('heightfield: cols/rows must be > 1');
+    if (meta.bin_storage !== undefined) buffer = unpackHeightfield(meta, buffer);
 
     const encoding = meta.encoding || 'float32';
     let data;
@@ -452,6 +455,11 @@ export async function createTerrain({
     }
   }
 
+  const waterY = meta?.water_surface_m ?? WATER_Y;
+  const shoreY = waterY + SHORE_Y;
+  const waterBarrierY = waterY + WATER_BARRIER_Y;
+  const boundedWalk = meta?.bounded_walk === true;
+
   // ---- the ground -------------------------------------------------------- //
 
   // `substrateBase` is null for a scene that plants none of the 1835 zones (T-1739):
@@ -510,6 +518,12 @@ export async function createTerrain({
     groundFit = { ...replay.index.conform };
   } else if (ground) {
     confidence?.ensureAttribute(ground.geometry, `terrain ${epochId} ground`);
+    // Kevin 2026-12-10: no kilometre-long ground triangle near the town, or what
+    // is laid over it flashes through as you walk (splitGroundForDepth). Before
+    // conforming, so the new corners are read off the field like the old ones.
+    const unsplit = ground.geometry;
+    ground.geometry = splitGroundForDepth(unsplit, heightfield, waterY);
+    if (ground.geometry !== unsplit) unsplit.dispose();
     // BEFORE tiling, which splits this geometry into the meshes that are drawn.
     // See conformGroundToField: the published GLB's heights are quantised onto a
     // 306 mm lattice and the town is anchored to the heightfield, so the ground a
@@ -711,6 +725,7 @@ export async function createTerrain({
   confidence?.patch(waterMat);
 
   let water = null;
+  let waterFollow = null;
   const waterPath = meta?.glb?.water;
   if (waterPath && assetBase) {
     // NOT swallowed. The fallback below is a flat square the size of the town,
@@ -724,18 +739,28 @@ export async function createTerrain({
     });
   }
   if (!water) {
-    const g = new THREE.PlaneGeometry(2400, 2400, 1, 1);
+    const apron = meta?.skirt?.margin_m ?? 0;
+    const width = boundedWalk ? Math.max(2400, heightfield.widthM + 2 * apron) : 2400;
+    const depth = boundedWalk ? Math.max(2400, heightfield.depthM + 2 * apron) : 2400;
+    const g = new THREE.PlaneGeometry(width, depth, 1, 1);
     g.rotateX(-Math.PI / 2);
     // The confidence channel is part of the contract even for a fallback mesh:
     // the water surface at the datum is the one DOCUMENTED thing in this layer.
     g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(4), 1));
     water = new THREE.Mesh(g);
     water.name = `water__${epochId ?? 'flat'}`;
+    water.position.y = waterY;
+    if (boundedWalk) {
+      water.position.x = heightfield.originE + heightfield.widthM / 2;
+      water.position.z = -(heightfield.originN + heightfield.depthM / 2);
+    }
   } else {
     confidence?.ensureAttribute(water.geometry, `terrain ${epochId} water`);
   }
+  // Kevin 2026-12-10: the sheet is cut into short triangles round the eye, or the
+  // waterline saws along every bank and hull as the visitor walks (followEyeWater).
+  waterFollow = followEyeWater(water);
   water.material = waterMat;
-  water.position.y = WATER_Y;
   water.receiveShadow = false;
   water.castShadow = false;
   water.frustumCulled = false;
@@ -815,6 +840,8 @@ export async function createTerrain({
      *  flora.js with its own map; false if the spec is unusable. */
     setFarSward(spec) { return farSward.set(spec); },
     waterMaterial: waterMat,
+    /** The water sheet that follows the eye (null when the source was not a flat rectangle). */
+    get waterFollow() { return waterFollow?.state ?? null; },
     /** Keep the far base below emitted crossing decks without moving timber.
      * One replacement per frontage load; the current geometry has exactly one
      * disposal entry even if a caller rebuilds the protection later. */
@@ -1001,13 +1028,18 @@ export async function createTerrain({
     surfaceHeight(e, n) { return heightfield.sample(e, n); },
     get contextCoast() { return heightfield.contextCoast ?? null; },
 
+    /** Keep steps inside a bounded field. Visitors returning from the apron may still step onto it. */
+    walkSegment: boundedWalk ? (fromE, fromN, toE, toN) =>
+      !heightfield.contains(fromE, fromN) || heightfield.contains(toE, toN) : undefined,
+
     /**
      * The WALKABLE surface: the rendered terrain on land, with the documented
      * navigation barrier over open water. See the note at the top of this file.
      */
     walkHeight(e, n) {
+      if (boundedWalk && !heightfield.contains(e, n)) return waterBarrierY;
       const h = heightfield.sample(e, n);
-      if (h < SHORE_Y) return WATER_BARRIER_Y;
+      if (h < shoreY) return waterBarrierY;
       const sunk = passageGround.length ? passageDepth(passageGround, e, n) : null;
       if (sunk !== null) return h + sunk;
       return walkOffset ? h + walkOffset(e, n) : h;
@@ -1056,16 +1088,17 @@ export async function createTerrain({
 
     /** Backward-compatible names for older harnesses and external consumers. */
     height(e, n) {
+      if (boundedWalk && !heightfield.contains(e, n)) return waterBarrierY;
       const h = heightfield.sample(e, n);
-      return h < SHORE_Y ? WATER_BARRIER_Y : h;
+      return h < shoreY ? waterBarrierY : h;
     },
     groundHeight(e, n) { return heightfield.sample(e, n); },
 
     /** True where the terrain is below the water surface. */
-    isWater(e, n) { return heightfield.sample(e, n) < SHORE_Y; },
+    isWater(e, n) { return heightfield.sample(e, n) < shoreY; },
     /** The height below which `isWater` answers true (T-2695: flora's worker
      *  ground asks the same question of the same grid). */
-    shoreY: SHORE_Y,
+    shoreY,
 
     /** True where (e, n) is on the measured grid — where `surfaceHeight()` is
      * a sample rather than the out-of-bounds fallback (T-0110). */
@@ -1613,6 +1646,169 @@ function skirtTerminations(hf) {
     out[edge] = { extent, baseY };
   }
   return Object.keys(out).length ? out : null;
+}
+
+/**
+ * The longest ground edge allowed inside the heightfield's box, in metres
+ * (Kevin 2026-12-10, flashing ground as he walked the IC yard). A GPU works a
+ * triangle's depth out from its corners, and from corners far enough off it
+ * wanders between frames, so a surface laid a few millimetres over that
+ * triangle flashes through it. Measured 2026-12-10, no published ground has an
+ * in-box edge over this today (1871's longest is 113 m; its kilometre-long ones
+ * are all on the apron), so it costs nothing now and bounds any ground baked
+ * later; the yard laid over 1871's (street-surfaces-1871.js) was the kilometre-
+ * long surface, and is cut there. split-long-edges.js says how, crack-free.
+ */
+export const GROUND_EDGE_MAX_M = 128;
+
+/**
+ * AND THE WATERLINE IS DRAWN AT THE FIELD'S OWN GRAIN (Kevin 2026-12-10, of the
+ * 1812 overhead: "the shoreline in that shot is very angular and does not look
+ * realistic"). The decimated ground crosses the water plane on edges tens of
+ * metres long, so the drawn shore was a run of straight chords between the few
+ * vertices the decimator kept on it. An edge that runs from more than
+ * SHORE_BAND_M under the water to more than that over it is cut, down to two
+ * field cells (its pieces keep the test, so only those still crossing go on
+ * being cut), and the
+ * conform that follows lays each new corner on the field, so the shore follows
+ * the traced waterline as finely as the heightfield holds it.
+ */
+export const SHORE_BAND_M = 0.05;
+
+/** The ground with every edge inside the box cut to GROUND_EDGE_MAX_M or less,
+ *  and every edge that crosses the waterline to two field cells, or the same
+ *  geometry when none is longer. Called before conformGroundToField (page and
+ *  prebuild alike), which then reads every new corner off the field. */
+export function splitGroundForDepth(geometry, hf, waterY = WATER_Y) {
+  if (!hf?.loaded) return geometry;
+  const e0 = hf.originE, e1 = hf.originE + hf.widthM, n0 = hf.originN, n1 = hf.originN + hf.depthM;
+  const shoreM = 2 * hf.cellM;
+  return splitLongEdges(geometry, (x, y, z, yLow, yHigh) => {
+    if (!(x >= e0 && x <= e1 && -z >= n0 && -z <= n1)) return Infinity;
+    return yLow < waterY - SHORE_BAND_M && yHigh > waterY + SHORE_BAND_M ? shoreM : GROUND_EDGE_MAX_M;
+  }).geometry;
+}
+
+/**
+ * THE WATER FOLLOWS THE EYE (Kevin 2026-12-10: "the water line is jumpy ... the
+ * edge is crisp and noticeable so its very flashy"). Every epoch's water GLB is
+ * one flat rectangle, two triangles some 50 km across, and from corners that far
+ * off a GPU cannot hold the depth of the water near the visitor: the waterline
+ * against every bank, pier and hull sawed from frame to frame as they walked.
+ * Cutting the whole sheet to short triangles would cost most of a million; so
+ * the same rectangle is drawn instead as a grid whose cells are 4 m under the
+ * eye and widen by a tenth per ring outward (about 43k triangles), re-centred
+ * on the eye in 32 m steps before each frame and clamped to the rectangle, so it
+ * covers exactly the water it covered before. The surface is flat and its
+ * texture coordinates are read off the world, so a re-centring moves nothing a
+ * visitor can see. A source that is not a flat rectangle is cut in place
+ * instead (splitLongEdges), short in the box and longer far off.
+ *
+ * Returns { state } for probes, or null when the mesh was left as it was.
+ */
+export const WATER_CELL_M = 4;
+export const WATER_CELL_GROWTH = 1.1;
+export const WATER_STEP_M = 32;
+export function followEyeWater(mesh) {
+  const src = mesh.geometry;
+  const pos = src.attributes.position;
+  if (!pos || pos.count !== 4) return null;
+  const P = [0, 1, 2, 3].map((i) => [pos.getX(i), pos.getY(i), pos.getZ(i)]);
+  const y = P[0][1];
+  if (P.some((p) => Math.abs(p[1] - y) > 1e-6)) return null;
+  const xs = P.map((p) => p[0]), zs = P.map((p) => p[2]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  // A rectangle on the axes: every corner on two of its sides.
+  if (!P.every((p) => (p[0] === x0 || p[0] === x1) && (p[2] === z0 || p[2] === z1)) || !(x1 > x0) || !(z1 > z0)) return null;
+  // The source's texture coordinates as a function of x and z, read off three of its corners.
+  const uvA = src.attributes.uv;
+  let uvAt = null;
+  if (uvA) {
+    const pick = [0, 1, 2, 3].map((i) => ({ x: P[i][0], z: P[i][2], u: uvA.getX(i), v: uvA.getY(i) }));
+    const a = pick[0];
+    const b = pick.find((q) => q.x !== a.x && q.z === a.z);
+    const c = pick.find((q) => q.x === a.x && q.z !== a.z);
+    if (!b || !c) return null;
+    const dux = (b.u - a.u) / (b.x - a.x), dvx = (b.v - a.v) / (b.x - a.x);
+    const duz = (c.u - a.u) / (c.z - a.z), dvz = (c.v - a.v) / (c.z - a.z);
+    uvAt = (x, z) => [a.u + dux * (x - a.x) + duz * (z - a.z), a.v + dvx * (x - a.x) + dvz * (z - a.z)];
+  }
+  // The rings: 0, then cells of WATER_CELL_M growing by WATER_CELL_GROWTH, out
+  // past the far side of the rectangle from wherever in it the eye stands.
+  const reach = Math.hypot(x1 - x0, z1 - z0);
+  const ring = [0];
+  for (let step = WATER_CELL_M; ring[ring.length - 1] < reach; step *= WATER_CELL_GROWTH) {
+    ring.push(ring[ring.length - 1] + step);
+  }
+  const line = [...ring.slice(1).reverse().map((r) => -r), ...ring];
+  const n = line.length;
+  const count = n * n;
+  const G = src.constructor;
+  const A = pos.constructor;
+  const g = new G();
+  g.name = src.name;
+  // Rewritten whenever the eye crosses a step, so DYNAMIC: a phone's upload
+  // release (upload-release.js) keeps a dynamic geometry's arrays.
+  const position = new A(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('position', position);
+  const normal = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) normal[i * 3 + 1] = 1;
+  g.setAttribute('normal', new A(normal, 3));
+  const uv = uvAt ? new A(new Float32Array(count * 2), 2).setUsage(THREE.DynamicDrawUsage) : null;
+  if (uv) g.setAttribute('uv', uv);
+  // Anything else the source carries (the confidence channel) is one value for
+  // the whole sheet, its first corner's.
+  for (const [name, a] of Object.entries(src.attributes)) {
+    if (g.attributes[name]) continue;
+    const arr = new a.array.constructor(count * a.itemSize);
+    for (let i = 0; i < count; i += 1) for (let k = 0; k < a.itemSize; k += 1) arr[i * a.itemSize + k] = a.array[k];
+    g.setAttribute(name, new A(arr, a.itemSize, a.normalized));
+  }
+  const index = new (count > 65535 ? Uint32Array : Uint16Array)((n - 1) * (n - 1) * 6);
+  let t = 0;
+  for (let j = 0; j < n - 1; j += 1) {
+    for (let i = 0; i < n - 1; i += 1) {
+      const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+      // Wound to face up (+Y), as the source's are.
+      index[t++] = a; index[t++] = c; index[t++] = b;
+      index[t++] = b; index[t++] = c; index[t++] = d;
+    }
+  }
+  g.setIndex(new A(index, 1));
+  const state = { cx: NaN, cz: NaN, moves: 0, triangles: index.length / 3, cellM: WATER_CELL_M,
+    rect: [x0, z0, x1, z1] };
+  const place = (cx, cz) => {
+    const p = position.array;
+    let k = 0;
+    for (let j = 0; j < n; j += 1) {
+      const z = Math.min(z1, Math.max(z0, cz + line[j]));
+      for (let i = 0; i < n; i += 1, k += 1) {
+        const x = Math.min(x1, Math.max(x0, cx + line[i]));
+        p[k * 3] = x; p[k * 3 + 1] = y; p[k * 3 + 2] = z;
+        if (uv) { const [u, v] = uvAt(x, z); uv.array[k * 2] = u; uv.array[k * 2 + 1] = v; }
+      }
+    }
+    position.needsUpdate = true;
+    if (uv) uv.needsUpdate = true;
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    state.cx = cx; state.cz = cz; state.moves += 1;
+  };
+  place(Math.min(x1, Math.max(x0, (x0 + x1) / 2)), Math.min(z1, Math.max(z0, (z0 + z1) / 2)));
+  mesh.geometry = g;
+  src.dispose();
+  const prior = mesh.onBeforeRender;
+  mesh.onBeforeRender = function (renderer, scene, camera, ...rest) {
+    if (camera?.isPerspectiveCamera) {
+      // The eye in the mesh's own frame (it is only ever translated).
+      const m = this.matrixWorld.elements;
+      const ex = camera.matrixWorld.elements[12] - m[12], ez = camera.matrixWorld.elements[14] - m[14];
+      const cx = Math.round(ex / WATER_STEP_M) * WATER_STEP_M, cz = Math.round(ez / WATER_STEP_M) * WATER_STEP_M;
+      if (cx !== state.cx || cz !== state.cz) place(cx, cz);
+    }
+    if (typeof prior === 'function') prior.call(this, renderer, scene, camera, ...rest);
+  };
+  return { state };
 }
 
 /**
@@ -2796,14 +2992,23 @@ ${WATER_CLOUD_GLSL}
     vec3 chiV = normalize(cameraPosition - vChiWorld);
     float chiF = pow(1.0 - clamp(dot(chiV, vec3(0.0, 1.0, 0.0)), 0.0, 1.0), 4.0);
     float chiRip = sin(vChiWorld.x * 0.42 + vChiWorld.z * 0.31) * 0.5 + 0.5;
+    // Calmed the same way as the waves below, where a pixel spans a third of it.
+    float chiRipPx = length(fwidth(vChiWorld.xz));
+    chiRip = mix(chiRip, 0.5, smoothstep(1.3, 4.0, chiRipPx));
     vec3 chiSky = uSky * (0.90 + 0.14 * chiRip);
     // T-3921: the clouds over the far bank, mirrored along a gently waved surface, so a
     // cloud breaks up as it does on moving water. The fine ripple map only tilts it near
     // the eye, and the waves calm with distance: per-pixel tilt far off sparkles into
     // noise. Their light is the sky's own, at 0.6: the haze it lies on is the sky as shown.
     float chiDist = length(cameraPosition - vChiWorld);
-    vec2 chiWv = 0.020 * vec2(sin(vChiWorld.x * 0.13 + vChiWorld.z * 0.07), sin(vChiWorld.z * 0.17 - vChiWorld.x * 0.05))
-      + (0.010 * (1.0 - smoothstep(150.0, 600.0, chiDist))) * vec2(sin(vChiWorld.x * 0.41 - vChiWorld.z * 0.23), sin(vChiWorld.z * 0.37 + vChiWorld.x * 0.29));
+    // Kevin 2026-12-10 ("the trains also have flickery water"): each wave is
+    // calmed where one pixel spans more than about a tenth of its length, by the
+    // pixel's own footprint on the water. Seen low and far along the lake, a
+    // pixel covers tens of metres, and a 40 m wave sampled that coarsely swam
+    // into a different pattern every frame (a 13 m one long before it).
+    float chiPx = length(fwidth(vChiWorld.xz));
+    vec2 chiWv = (0.020 * (1.0 - smoothstep(4.0, 12.0, chiPx))) * vec2(sin(vChiWorld.x * 0.13 + vChiWorld.z * 0.07), sin(vChiWorld.z * 0.17 - vChiWorld.x * 0.05))
+      + (0.010 * (1.0 - smoothstep(150.0, 600.0, chiDist)) * (1.0 - smoothstep(1.3, 4.0, chiPx))) * vec2(sin(vChiWorld.x * 0.41 - vChiWorld.z * 0.23), sin(vChiWorld.z * 0.37 + vChiWorld.x * 0.29));
     chiWv *= 1.0 - 0.7 * smoothstep(600.0, 2500.0, chiDist);
     chiWv += (0.10 * (1.0 - smoothstep(20.0, 120.0, chiDist))) * inverseTransformDirection(normal, viewMatrix).xz;
     vec3 chiNw = normalize(vec3(chiWv.x, 1.0, chiWv.y));

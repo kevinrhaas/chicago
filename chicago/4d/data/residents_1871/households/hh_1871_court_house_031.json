@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_031",
  "scene": "1871",
- "name": "The Cleaver household at 156 Lake av.",
+ "name": "The Weller household at 38 5th av.",
  "head": "hh_1871_court_house_031_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_009_n_r03",
+   "place_or_structure_id": "context1871_core_0074_038_n_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Cleaver at 156 Lake av. (p. 205); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Otto Weller at 38 5th av. (p. 935); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 205",
-   "claim": "The head of the household as the alphabetical directory prints them: Cleaver Frank, clerk, r. 156 Lake av.. The rest of the household is reconstructed."
+   "locator": "p. 935",
+   "claim": "The head of the household as the alphabetical directory prints them: Weller Otto, clerk Frederick Bnrcky, r. 38 5th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_031_1",
-   "name": "Frank Cleaver",
+   "name": "Otto Weller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 205."
+    "note": "As Edwards' 1871 directory prints the calling, p. 935."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 205: printed 'Cleaver Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 935: printed 'Weller Otto', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 205)",
+     "value": "As Edwards' 1871 directory prints it (p. 935)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "156 Lake av.",
+     "value": "38 5th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house at 251 Lake",
+     "value": "A commission house at 74 Market",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 205",
-     "claim": "Cleaver Frank, clerk, r. 156 Lake av."
+     "locator": "p. 935",
+     "claim": "Weller Otto, clerk Frederick Bnrcky, r. 38 5th av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Cleaver, clerk, living at 156 Lake av. (p. 205). He was born about 1840 in Hanover and came to Chicago about 1866. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a commission house at 251 Lake. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Otto Weller, clerk, living at 38 5th av. (p. 935). He was born about 1840 in Hanover and came to Chicago about 1866. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a commission house at 74 Market. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_031_2",
-   "name": "Johanna Cleaver",
+   "name": "Johanna Weller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Hanover and came to Chicago about 1866. She keeps house for her husband Frank and their family near the Court House square. The family's church is St. Michael's."
+     "She was born about 1843 in Hanover and came to Chicago about 1866. She keeps house for her husband Otto and their family near the Court House square. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_031_3",
-   "name": "Friedrich Cleaver",
+   "name": "Friedrich Weller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_court_house_031_4",
-   "name": "Christian Cleaver",
+   "name": "Christian Weller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

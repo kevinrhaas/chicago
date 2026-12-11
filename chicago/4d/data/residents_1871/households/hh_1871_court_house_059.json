@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_059",
  "scene": "1871",
- "name": "The Clark household at 161 Washington",
+ "name": "The Franklin household at 56 Clark",
  "head": "hh_1871_court_house_059_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0210_007_n_r02",
+   "place_or_structure_id": "context1871_core_0052_040_s_r04",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas F. Clark at 161 Washington (p. 203); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Abraham B. Franklin at 56 Clark (p. 332); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 203",
-   "claim": "The head of the household as the alphabetical directory prints them: Clark Thomas F., (Galiup, Clark & Co.), r. 161 Washington. The rest of the household is reconstructed."
+   "locator": "p. 332",
+   "claim": "The head of the household as the alphabetical directory prints them: Franklin Abraham B., clerk Owen Donghorty, r. 56 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_059_1",
-   "name": "Thomas F. Clark",
+   "name": "Abraham B. Franklin",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 42,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 332."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 203: printed 'Clark Thomas F.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 332: printed 'Franklin Abraham B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 203)",
+     "value": "As Edwards' 1871 directory prints it (p. 332)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "161 Washington",
+     "value": "56 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 242 Kinzie",
+     "value": "A hardware and stove store at 647 S. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 203",
-     "claim": "Clark Thomas F., (Galiup, Clark & Co.), r. 161 Washington"
+     "locator": "p. 332",
+     "claim": "Franklin Abraham B., clerk Owen Donghorty, r. 56 Clark"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas F. Clark living at 161 Washington (p. 203). He was born about 1829 in County Tipperary, Ireland and came to Chicago about 1848. On a working day he leaves home in the morning for work at an office at 242 Kinzie. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Abraham B. Franklin, clerk, living at 56 Clark (p. 332). He was born about 1829 in County Tipperary, Ireland and came to Chicago about 1848. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a hardware and stove store at 647 S. Canal. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_059_2",
-   "name": "Ann Clark",
+   "name": "Ann Franklin",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in County Tipperary, Ireland and came to Chicago about 1848. She keeps house for her husband Thomas and their family near the Court House square. The family's church is Holy Family."
+     "She was born about 1833 in County Tipperary, Ireland and came to Chicago about 1848. She keeps house for her husband Abraham and their family near the Court House square. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_059_3",
-   "name": "Hugh Clark",
+   "name": "Hugh Franklin",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +297,7 @@
   },
   {
    "id": "hh_1871_court_house_059_4",
-   "name": "Julia Clark",
+   "name": "Julia Franklin",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -350,85 +361,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1856 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_court_house_059_9",
-   "name": "Bridget Ryan",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "25-25",
-    "low": 25,
-    "high": 25,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 25",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Cork, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1846 in County Cork, Ireland. She is the hired girl of the Clark household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

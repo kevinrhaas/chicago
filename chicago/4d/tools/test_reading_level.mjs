@@ -185,8 +185,12 @@ function makeDoc() {
   forgetAge(card);
   choice.set(['18+']);
   readingTabs(card, { after: head, choice });
-  assert.equal(card.dataset.readingAge, '16-17', 'chosen 18+, not written: the oldest age the card has');
+  assert.equal(card.dataset.readingAge, '14-15', 'T-4051: chosen Adult (18+), not written: the card in its own words, not its oldest');
   assert.equal(openingAge(['8-10', '14-15'], choice), '14-15');
+  choice.set(['8-10', '18+']);
+  assert.equal(openingAge(['8-10', '14-15', '16-17'], choice), '8-10', 'Adult and 8–10, no Adult words: the next chosen age');
+  choice.set(['18+']);
+  assert.equal(openingAge(['8-10', '11-13', '16-17', '18+'], choice), '18+', 'Adult words written: Adult');
 
   // A card retold only for younger readers: its own words are every older reader's too ("11+").
   const drop2 = addTable([{ text: 'A line nobody rewrote.', own: '11-13', levels: { '8-10': 'A plain line.' } }]);

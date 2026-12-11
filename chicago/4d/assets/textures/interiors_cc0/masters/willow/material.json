@@ -1,0 +1,44 @@
+{
+  "id": "willow",
+  "library": "interiors_cc0",
+  "ticket": "T-4115",
+  "role": "a peeled willow basket: rods woven over and under stakes",
+  "tile_m": [
+    0.3,
+    0.3
+  ],
+  "group": "dressing",
+  "source": {
+    "site": "procedural",
+    "generator": "tools/interior_procedural.py",
+    "recipe": "willow",
+    "seed": 4115017,
+    "bump": 8,
+    "license": "Project-permissive, CC0-equivalent (original procedural output)",
+    "generator_version": 1
+  },
+  "derived": {
+    "basecolor": "painted, 512 px sRGB",
+    "normal_gl": "from the painted height, 256 px linear",
+    "roughness": "painted, 256 px linear"
+  },
+  "maps": {
+    "basecolor": {
+      "file": "willow_basecolor.jpg",
+      "bytes": 49464,
+      "sha256": "1a5e64b996cbe7b26536882934bf46267ea5be9161a95a0c9c60e8bcc2056354"
+    },
+    "normal_gl": {
+      "file": "willow_normal_gl.jpg",
+      "bytes": 10426,
+      "sha256": "c5d6fcb6557115c7b595994c74c1ea587414ffd1275628d8e403e32b240ebad0"
+    },
+    "roughness": {
+      "file": "willow_roughness.jpg",
+      "bytes": 4141,
+      "sha256": "49892d99feb9f9e7370d381d6d5df3cce8f534d6656c71728798d67cca741bc4"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "Original procedural output: no photograph or image is embedded, sampled or traced. Its look is ours, not evidence of 1871."
+}

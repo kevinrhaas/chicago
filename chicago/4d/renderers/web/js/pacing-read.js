@@ -186,6 +186,18 @@ export const SCENE_POSES = Object.freeze({
     turn: { at: [900, -532.4], yaw_deg: 0 }, // downtown
     flight: { from: [-400, 200], yaw_deg: 100, altitude_m: 350, pitch_deg: -22 }, // river_from_above
   },
+  1893: {
+    // Follow the dry Midway east from Woodlawn and turn on the Grand Basin bank.
+    walk: { from: [3363.46, -11109.76], legs: [[90, 120]] },
+    turn: { at: [4800, -11901.89], yaw_deg: 90 },
+    flight: { from: [4130, -11750], yaw_deg: 78, altitude_m: 250, pitch_deg: -35 },
+  },
+  '1893_downtown': {
+    // From the Congress terminal approach, follow the mapped street toward Wabash.
+    walk: { from: [874.88, -1235.04], legs: [[91.3076625781, 100]] },
+    turn: { at: [874.88, -1235.04], yaw_deg: 90 },
+    flight: { from: [950, -1155], yaw_deg: 26, altitude_m: 180, pitch_deg: -30 },
+  },
   1904: {
     // Prairie Avenue's east walk, south from 18th Street along the middle of the
     // walk band (data/street_grid/1904.json, face prairie__prairie_calumet_18_20),
@@ -194,6 +206,12 @@ export const SCENE_POSES = Object.freeze({
     walk: { from: [1410.67, -3218.2], legs: [[179.42, 240]] },
     turn: { at: [1410.12, -3218.01], yaw_deg: 264.94 }, // the spawn, glessner_house
     flight: { from: [1330, -3330], yaw_deg: 0, altitude_m: 120, pitch_deg: -30 },
+  },
+  1933: {
+    // Cross dry mainland park ground from the lagoon bank arrival.
+    walk: { from: [2054.85, -2366.1], legs: [[200, 120]] },
+    turn: { at: [2054.85, -2366.1], yaw_deg: 90 },
+    flight: { from: [1900, -2640], yaw_deg: 105, altitude_m: 175, pitch_deg: -33 },
   },
 });
 

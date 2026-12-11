@@ -928,5 +928,8 @@
   ],
   "research_note": "COL. WOOD'S MUSEUM, built by T-3955 for the 1871 scene to the plate 'Col. Wood's Museum' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the north front of the Court House across Clark Street, and Sheahan's letterpress to it: the north side of Randolph Street from Clark Street, the museum 'the central point in the view', 'a front of about seventy-five feet', H. M. Higgins's piano and music store and Ideson & Co.'s rubber goods store below, the museum and its theatre-like Lecture Room filling the building above and behind. Its place is the plate's and the 1871 directory numbering's: the painted west wall reads 115-117 (Higgins) and 111 (rubber goods), which on the 1871 numbering of Randolph Street's north side between Dearborn and Clark (91 to 125) falls 23.6 to 46.5 m east of Clark Street's building line, the numbers spaced evenly between the Clark and Dearborn building lines. The lot's depth and the hall behind are reconstructed. It replaces the generated fronts that stood for it.",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/woods_museum_1871__museum_1864_1871.light.glb"
+  }
 }

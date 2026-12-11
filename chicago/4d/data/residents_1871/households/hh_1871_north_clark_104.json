@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_104",
  "scene": "1871",
- "name": "The King household at 340 N. Wells",
+ "name": "The Kennedy household at 130 N. Franklin",
  "head": "hh_1871_north_clark_104_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0149_017_s_r04",
+   "place_or_structure_id": "context1871_core_0137_003_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick King at 340 N. Wells (p. 507); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Kennedy at 130 N. Franklin (p. 499); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 507",
-   "claim": "The head of the household as the alphabetical directory prints them: King Patrick, pedlar. Sands' Ale Brewing Co, r. 340 N. Wells. The rest of the household is reconstructed."
+   "locator": "p. 499",
+   "claim": "The head of the household as the alphabetical directory prints them: Kennedy Thomas, bootmkr. M. D. Wells & Co, r. 130 N. Franklin. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_104_1",
-   "name": "Patrick King",
+   "name": "Thomas Kennedy",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "pedlar",
+    "value": "bootmkr",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 507."
+    "note": "As Edwards' 1871 directory prints the calling, p. 499."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 507: printed 'King Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 499: printed 'Kennedy Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 507)",
+     "value": "As Edwards' 1871 directory prints it (p. 499)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "340 N. Wells",
+     "value": "130 N. Franklin",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Pedlar",
+     "value": "Bootmkr",
      "grade": "attested"
     },
     {
@@ -118,13 +118,18 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "M. D. Wells & Co, 114 Wabash av.",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 507",
-     "claim": "King Patrick, pedlar. Sands' Ale Brewing Co, r. 340 N. Wells"
+     "locator": "p. 499",
+     "claim": "Kennedy Thomas, bootmkr. M. D. Wells & Co, r. 130 N. Franklin"
     }
    ],
    "history": {
@@ -133,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick King, pedlar, living at 340 N. Wells (p. 507). He was born about 1834 in County Roscommon, Ireland and came to Chicago about 1861. He works as a pedlar, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes round the streets near home with his basket. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Thomas Kennedy, bootmkr, living at 130 N. Franklin (p. 499). He was born about 1834 in County Roscommon, Ireland and came to Chicago about 1861. He works as a bootmkr, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at M. D. Wells & Co, 114 Wabash av. (the directory prints it). The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_104_2",
-   "name": "Hannah King",
+   "name": "Hannah Kennedy",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in County Roscommon, Ireland and came to Chicago about 1861. She keeps house for her husband Patrick and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
+     "She was born about 1842 in County Roscommon, Ireland and came to Chicago about 1861. She keeps house for her husband Thomas and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_104_3",
-   "name": "Sarah King",
+   "name": "Sarah Kennedy",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_104_4",
-   "name": "Rose King",
+   "name": "Rose Kennedy",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

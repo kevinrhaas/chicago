@@ -609,6 +609,56 @@ def period_brick_of(value, construction: str, chimneys: int) -> dict | None:
     return out
 
 
+# T-4099. NOTHING TOO LOW TO STAND IN. The owner answered on 2026-12-08: "nothing too
+# low to stand in should be possible all buildings should be able to be walked into".
+# A storey a visitor walks is at least 2.5 m floor to floor (2.2 m clear under a 0.3 m
+# floor, the interior contract's figure in docs/INTERIORS.md), so a record whose eave
+# cannot carry its storeys at that is drawn with the eave that can. Stated values stay
+# in the record; this is the drawing's floor under them, applied before validation.
+STANDING_STOREY_M = 2.5
+
+
+def _standing(p: "FortStructureParams") -> None:
+    """A garrison building of more than one storey stands 2.5 m a storey. A blockhouse,
+    a magazine and a one-storey range are left as drawn: the interior reads them."""
+    if p.stories >= 2 and p.kind in ("quarters", "barracks", "store", "guard", "sutler"):
+        p.wall_height_m = max(p.wall_height_m, STANDING_STOREY_M * int(p.stories))
+    # T-4108: a root house's bank stands over a room a visitor stands in (2.2 m clear
+    # under 0.3 m of plank and earth)
+    if p.kind == "root_house":
+        p.wall_height_m = max(p.wall_height_m, STANDING_STOREY_M)
+
+
+# T-4108. THE LIGHTHOUSE AND THE ROOT HOUSES, WALKED INTO. Every building should be able
+# to be walked into (owner, 2026-12-08). A root house is a cellar banked over with earth
+# and entered by a plank door in its end: the end is drawn as a stood-up face of planks
+# and earth holding the door, 1.90 m clear, and the bank over a room inside its slopes.
+# The 1832 lighthouse is a stone tower a keeper climbed every night: it is drawn with a
+# door at its foot, 0.62 m by 1.92 m clear, on the facet nearest the record's front, and
+# its room is the square inside its wall. The wall's thickness and the door's facet and
+# size are reconstructions; no source reached gives either building's door or inside.
+WALKED_DOOR_HEAD_M = 2.0
+TOWER_WALL_M = 0.45
+TOWER_DOOR_FACET = 2
+TOWER_DOOR_HALF_M = 0.31
+
+
+def walked_entrance(p: "FortStructureParams"):
+    """The room a visitor stands in and the door it is entered by, of a root house or the
+    walked tower: ((x0, y0, x1, y1), (u0, u1, z0, z1)), the door on the room's front face
+    y = y1, in the record's frame. None for any other building."""
+    if p.kind == "root_house":
+        inset = min(p.width_m, p.depth_m) * 0.22
+        xm = p.width_m / 2.0
+        return (inset, 0.0, p.width_m - inset, p.depth_m), (xm - 0.42, xm + 0.42, 0.02, 1.92)
+    if p.kind == "tower" and p.tower_openings is not None and p.tower_masonry is not None:
+        r0 = (p.tower_diameter_m if p.tower_diameter_m is not None else p.width_m) / 2.0
+        cx, cy = p.footprint_min_u_m + p.width_m / 2.0, p.footprint_min_v_m + p.width_m / 2.0
+        half = round((r0 * math.cos(math.pi / 12) - TOWER_WALL_M) / math.sqrt(2), 3)
+        return ((cx - half, cy - half, cx + half, cy + half),
+                (cx - TOWER_DOOR_HALF_M, cx + TOWER_DOOR_HALF_M, 0.08, WALKED_DOOR_HEAD_M))
+    return None
+
 def from_phase(phase: dict, record: dict | None = None) -> FortStructureParams:
     """Resolve one structure phase into generator parameters.
 
@@ -688,6 +738,7 @@ def from_phase(phase: dict, record: dict | None = None) -> FortStructureParams:
                                      int(val("chimneys", 0))),
         confidence=confidences,
     )
+    _standing(p)
     p.validate()
     return p
 
@@ -721,7 +772,13 @@ def tower_opening_layout(p: FortStructureParams) -> list[dict] | None:
     if p.tower_openings is None:
         return None
     shaft = p.tower_shaft_height_m
-    return [{"facet": o["facet"], "azimuth_deg": 15+30*o["facet"],
+    out = [{"facet": o["facet"], "azimuth_deg": 15+30*o["facet"],
              "u0": o.get("offset_m",0)-o["width_m"]/2, "u1": o.get("offset_m",0)+o["width_m"]/2,
              "z0": shaft*o["z0_fraction"], "z1": shaft*o["z1_fraction"],
              "kind": "window"} for o in p.tower_openings]
+    if walked_entrance(p) is not None:
+        # T-4108: the keeper's door at the tower's foot
+        out.append({"facet": TOWER_DOOR_FACET, "azimuth_deg": 15+30*TOWER_DOOR_FACET,
+                    "u0": -TOWER_DOOR_HALF_M, "u1": TOWER_DOOR_HALF_M, "z0": 0.08,
+                    "z1": WALKED_DOOR_HEAD_M, "kind": "door"})
+    return out

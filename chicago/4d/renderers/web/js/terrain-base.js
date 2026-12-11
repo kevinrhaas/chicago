@@ -8,9 +8,9 @@
 export function adaptiveGroundGrid(hf, stride = 6, tolerance = 0.025, footprints = []) {
   stride = Math.max(1, Math.floor(stride));
   const { cols, rows, cellM, originE, originN, data } = hf;
-  // The city field uses 10 m samples: a six-sample coarse face can erase an
-  // entire river channel. Refine its non-planar cells even without a boardwalk.
-  const preserveRelief = hf.meta?.epoch === 'e1871_prefire';
+  // A coarse face can erase a channel. Refine fields with recorded narrow
+  // water features even where there is no crossing deck above them.
+  const preserveRelief = hf.meta?.epoch === 'e1871_prefire' || hf.meta?.preserve_relief === true;
   const xs = [], ys = [];
   for (let c = 0; c < cols - 1; c += stride) xs.push(c);
   for (let r = 0; r < rows - 1; r += stride) ys.push(r);

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_035",
  "scene": "1871",
- "name": "The Lynch household at 43 Michigan",
+ "name": "The Grimes household at 75 Indiana",
  "head": "hh_1871_kilgubbin_035_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0126_008_n_11",
+   "place_or_structure_id": "context1871_core_0098_007_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Morris Lynch at 43 Michigan (p. 569); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Grimes at 75 Indiana (p. 377); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 569",
-   "claim": "The head of the household as the alphabetical directory prints them: Lynch Morris, laborer, r. 43 Michigan. The rest of the household is reconstructed."
+   "locator": "p. 377",
+   "claim": "The head of the household as the alphabetical directory prints them: Grimes Patrick, laborer, r. 75 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_035_1",
-   "name": "Morris Lynch",
+   "name": "Patrick Grimes",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 569."
+    "note": "As Edwards' 1871 directory prints the calling, p. 377."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 569: printed 'Lynch Morris', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 377: printed 'Grimes Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 569)",
+     "value": "As Edwards' 1871 directory prints it (p. 377)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "43 Michigan",
+     "value": "75 Indiana",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 569",
-     "claim": "Lynch Morris, laborer, r. 43 Michigan"
+     "locator": "p. 377",
+     "claim": "Grimes Patrick, laborer, r. 75 Indiana"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Morris Lynch, laborer, living at 43 Michigan (p. 569). He was born about 1836 in County Clare, Ireland and came to Chicago about 1856. He works as a laborer, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at Northwestern Elevator (Munn & Scott). The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Grimes, laborer, living at 75 Indiana (p. 377). He was born about 1836 in County Clare, Ireland and came to Chicago about 1856. He works as a laborer, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at Northwestern Elevator (Munn & Scott). The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_035_2",
-   "name": "Winifred Lynch",
+   "name": "Winifred Grimes",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in County Clare, Ireland and came to Chicago about 1856. She keeps house for her husband Morris and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "She was born about 1840 in County Clare, Ireland and came to Chicago about 1856. She keeps house for her husband Patrick and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_035_3",
-   "name": "Hugh Lynch",
+   "name": "Hugh Grimes",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_035_4",
-   "name": "Dennis Lynch",
+   "name": "Dennis Grimes",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -439,7 +439,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in County Tipperary, Ireland. He boards with the Lynch household and works as a stableman."
+     "He was born about 1843 in County Tipperary, Ireland. He boards with the Grimes household and works as a stableman."
     ]
    }
   }

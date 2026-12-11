@@ -21,6 +21,7 @@
 import { bearingToYaw } from './angles.js';
 import { giveRoomStand } from './transport-clearance.js';
 import { DRIVE_SPEED_CAP_M_S } from './team-drive.js';
+import { createDriveView } from './drive-view.js';
 
 const retired = new WeakSet();
 const smooth = t => t * t * (3 - 2 * t);
@@ -90,6 +91,14 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
   let gear = 0, urging = false, urgedAt = 0;
   const URGE_S = 1, GEAR_WORDS = ['Walk', 'Trot', 'Canter', 'Gallop'];
   let from = null, lastHeading = null, still = 0, lastAt = null;
+  // T-4118: on the seat, the camera from the box (or the cab), from behind and above, or from
+  // overhead (drive-view.js); V steps through them, with the reins or without (Kevin, 2026-12-09:
+  // "anything you can get on and ride"). Back on the seat when the reins change hands (a new
+  // stint, as driver or as passenger) and when the visitor gets down. `camRole` is whose stint.
+  const driveCam = createDriveView({ reducedMotion: () => !!reducedMotion(), land: true });
+  let camRole = null;
+  /** The length a driven team and its vehicle take up, for how far back the eye stands (m). */
+  const TEAM_LENGTH_M = 7;
   const seatOf = (a, kind = seatKind) => {
     try {
       const s = a?.seat?.(kind);
@@ -119,13 +128,15 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
       const door = seatKind === 'cab' && outside ? a?.toWorld?.([outside[0], 0, outside[1]]) : null;
       const s = phase === 'alighting' && from?.stand ? from.stand
         : door && Number.isFinite(door.e) ? { e: door.e, n: door.n } : standOf(a);
-      landing = s ?? null;
+      // Down from the view behind or overhead, the visitor looks level again (T-4118).
+      landing = s ? { ...s, level: driveCam.view !== 'helm' } : null;
     }
     // The visitor's hands leave the reins with them: the driver takes his team home.
     if (a && (a.mode === 'reins' || a.mode === 'returning') && !a.disposed) { try { a.handBack(); } catch { /* the actor stays authoritative */ } }
     undraw();
     actor = null; phase = null; eye = null; pulling = false; lastHeading = null; from = null;
     seatKind = 'box'; via = null; outside = null;
+    driveCam.reset(); camRole = null;
     onBoard(a, false, why);
     return true;
   };
@@ -148,6 +159,10 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
     get phase() { return phase; },
     get aboard() { return phase === 'seated' ? actor : null; },
     get driving() { return phase === 'seated' && actor?.mode === 'reins'; },
+    /** T-4118: the camera on the seat: 'helm' (the box, or the cab), 'chase' or 'overhead'. */
+    get view() { return driveCam.view; },
+    /** T-4118: the next view (V, the bar's view key); null unless the visitor is on the seat. */
+    cycleView() { return phase === 'seated' && actor ? driveCam.cycle() : null; },
     get pullingUp() { return pulling; },
     /** T-3557: 'cab' while the visitor rides inside a closed carriage, else 'box'. */
     get seatKind() { return seatKind; },
@@ -354,13 +369,13 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
       if (!s) return false;
       if (landing && !actor) {
         const l = landing; landing = null;
-        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: s.pitch * 180 / Math.PI });
+        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: l.level ? 0 : s.pitch * 180 / Math.PI });
         return false;
       }
       if (!actor) return false;
       if (s.flying) { end('fly', false); return false; }
       if (actor.disposed || actor.visible === false) { end('gone', true); return ride.hold(walker, WALK); }
-      let at = eye, bearing = eye?.bearing ?? null;
+      let at = eye, bearing = eye?.bearing ?? null, above = 0;
       if (phase === 'seated') {
         const seat = seatOf(actor);
         if (!seat) { end('no-seat', true); return ride.hold(walker, WALK); }
@@ -369,11 +384,27 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
         const heading = headingOf(actor);
         if (heading !== null && lastHeading !== null) bearing = (walker.bearingDeg + turn(lastHeading, heading) + 360) % 360;
         lastHeading = heading;
+        // T-4118: the view picked, with the reins or without; never under the street. The reins
+        // changing hands start a new stint on the seat.
+        const role = actor.mode === 'reins' ? 'reins' : 'seat';
+        if (camRole !== null && role !== camRole && driveCam.view !== 'helm') { driveCam.reset(); s.pitch = 0; }
+        camRole = role;
+        if (heading !== null) {
+          const floor = (e, n) => groundAt(e, n);
+          const g = groundAt(seat.e, seat.n);
+          const pose = { e: seat.e, n: seat.n, y: Number.isFinite(g) ? g : seat.y - walkEye(), bearing: heading, length: TEAM_LENGTH_M };
+          const placed = driveCam.place(seat, pose, { floor, pitch: s.pitch });
+          at = { e: placed.e, n: placed.n, y: placed.y };
+          above = placed.above;
+          if (placed.pitch !== null) s.pitch = placed.pitch;
+        }
       }
+      // Climbing down: the eye is on the seat again, looking level.
+      if (driveCam.view !== 'helm' && phase !== 'seated') { driveCam.reset(); s.pitch = 0; }
       if (!at) return false;
       s.e = at.e; s.n = at.n; s.eyeY = at.y;
       s.groundY = at.y - (WALK?.eyeHeight ?? 1.6);
-      s.altitude = 0; s.stepEase = 0; s.bob = 0;
+      s.altitude = above; s.stepEase = 0; s.bob = 0;
       if (bearing !== null && bearing !== undefined) s.yaw = bearingToYaw(bearing);
       // T-3560: watching the figure climb, the eye looks down or up at him.
       if (phase !== 'seated' && Number.isFinite(at.pitch)) s.pitch = at.pitch;

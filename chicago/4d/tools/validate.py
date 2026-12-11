@@ -325,7 +325,23 @@ WIDE_RANGE_YEARS = 12
 # under it the local part-1 gate read 742.5. Since T-3611 (SITE-BUDGET §20) production's other
 # content is about 138.5 MiB, so 746 + 138.5 = 884.5 MiB, 69 MiB under the deploy's 953.674 MiB
 # limit. docs/SITE-BUDGET.md §21.
-SITE_BUDGET_MB = 746
+# T-4051, 2026-12-07, 746 -> 748 MiB: dev's own growth (T-4049's 1904 time-stream events, the
+# character creator's whiskers and haircuts, T-4052) took dev to about 746.03 MiB with no PR on
+# it, so every open PR failed this line. 748 + 138.5 = 886.5 MiB, 67 MiB under the deploy's
+# 953.674 MiB limit. docs/SITE-BUDGET.md §22.
+# T-4117, 2026-12-10, 748 -> 750 MiB: today's street centre lines under the whole 1871 city
+# (the owner's "no street here today" at State and Thirtieth) and the redrawn 1871 streets,
+# lots and households add about 0.85 MiB; the merged tree read 748.12. 750 + 138.5 = 888.5 MiB,
+# 65 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §23.
+# T-4124, 2026-12-10, 750 -> 757 MiB: the owner's yes ("Raise it") to ship the walkable 1871
+# interiors on the site: interiors/ (lib, library, light, furniture) about 0.92 MiB and the CC0
+# room textures about 3.72 MiB. 757 + 138.5 = 895.5 MiB, 58 MiB under the deploy's
+# 953.674 MiB limit. docs/SITE-BUDGET.md §24.
+# T-4009, 2026-12-10, 757 -> 782 MiB: the owner's yes ("Raise it") to ship a lighter phone twin
+# of each of the 256 1871 landmarks (their web derivatives; the texture sheets they share with
+# the full models ship once). The PR's published tree read 781.18. 782 + 138.5 = 920.5 MiB,
+# 33 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §25.
+SITE_BUDGET_MB = 782
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).
@@ -6613,15 +6629,20 @@ def main() -> int:
 
     validate_schemas(sources, structures, scenes, rep)
 
-    # epoch intervals must not overlap
+    # Each geographic area has its own non-overlapping chronology.
     spans = []
     for e in epochs.values():
+        area = e.get("area", "chicago")
+        if not isinstance(area, str) or not SLUG.fullmatch(area):
+            rep.error("epochs", f"'{e['id']}' has an invalid area slug")
+            continue
         frm, to = parse_date(e.get("from", "")), parse_date(e.get("to", ""))
         if frm and to:
-            spans.append((frm, to, e["id"]))
-    for i, (f1, t1, id1) in enumerate(sorted(spans)):
-        for f2, t2, id2 in sorted(spans)[i + 1:]:
-            if f2 <= t1 and f1 <= t2:
+            spans.append((frm, to, e["id"], area))
+    ordered = sorted(spans)
+    for i, (f1, t1, id1, area1) in enumerate(ordered):
+        for f2, t2, id2, area2 in ordered[i + 1:]:
+            if area1 == area2 and f2 <= t1 and f1 <= t2:
                 rep.error("epochs", f"'{id1}' ({f1}..{t1}) overlaps '{id2}' ({f2}..{t2})")
 
     active = [e["id"] for e in epochs.values() if e.get("status") == "active"]

@@ -357,3 +357,21 @@ ul.plain li:last-child{border-bottom:0}
 .visitor-sources select { max-width: 100%; }
 .visitor-sources details { margin-block: .5rem; }
 .visitor-sources summary { cursor: pointer; }
+
+/* Archive and unarchive (owner, 2026-12-11; js/console-archived.js). The Open / Archived switch
+   sits at the end of a list's toolbar; an archived row is quieter and its button says Unarchive. */
+.inbox-tools{justify-content:flex-start}
+.inbox-tools .sp{flex:1 1 auto}
+.arch-switch{flex:0 0 auto}
+.arch-switch .ps-seg-btn b{font-weight:700;margin-left:4px;opacity:.75}
+.card-head .arch-switch{margin-right:4px}
+.inbox-item.is-archived{opacity:.78;border-style:dashed}
+.inbox-item .arch-btn{margin-left:auto}
+.btn.arch-btn.icon{width:32px;height:32px;padding:0;display:inline-grid;place-items:center;color:var(--text-2)}
+.btn.arch-btn.icon:hover,.btn.arch-btn.icon:focus-visible{color:var(--brand)}
+.btn.arch-btn.is-archived{color:var(--brand)}
+.grid-table td.acts .arch-btn{margin-left:6px}
+@media (max-width:640px){
+  .inbox-tools .sp{display:none}
+  .inbox-tools .arch-switch{order:-1}
+}

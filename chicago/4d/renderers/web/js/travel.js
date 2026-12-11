@@ -778,6 +778,27 @@ export function createTravel({
     setFly?.(false);
     teleport?.({ local_e: to.e, local_n: to.n, yaw_deg: yawToBearing(to.yaw), pitch_deg: to.pitch / DEG });
   }
+  /** How far (0..1) a glide is along its way: its clock, carried on from where a stretch
+   *  (`stretchGlide`) found it, so a lengthened flight slows and never jumps. */
+  function glideProgress(g) {
+    const k0 = g.k0 ?? 0, at0 = g.at0 ?? 0;
+    return clamp(k0 + (g.elapsed - at0) / Math.max(1e-3, g.seconds - at0) * (1 - k0), 0, 1);
+  }
+  /**
+   * The owner, 2026-12-07: "even if you are close make sure you fly up and around for at the
+   * beginning and during the narration". A glide under way is given `seconds` in all (never
+   * fewer than it has): the rest of the way is flown over the longer time from where it is now,
+   * so a voice that started late, or runs longer than was known at take-off, is still heard in
+   * the air. Returns the glide's seconds now, or null with no glide flying.
+   */
+  function stretchGlide(seconds) {
+    const g = phase === 'gliding' ? ride?.glide : null;
+    if (!g) return null;
+    if (Number.isFinite(seconds) && seconds > g.seconds + 0.05 && g.elapsed < g.seconds) {
+      g.k0 = glideProgress(g); g.at0 = g.elapsed; g.seconds = seconds;
+    }
+    return g.seconds;
+  }
   /** Where a glide is at `t`: on its one leg, or (with a `via`) on the first leg and then the
    *  second, each taking its share of the clock (by length, neither under a quarter). */
   function glideAt(g, t) {
@@ -853,7 +874,7 @@ export function createTravel({
       const g = ride.glide;
       g.elapsed = Math.max(g.elapsed + dt, (now() - g.t0) / 1000);
       if (g.elapsed >= g.seconds) { landGlide(ride); complete(); return; }
-      poseGlide(glideAt(g, g.elapsed / g.seconds));
+      poseGlide(glideAt(g, glideProgress(g)));
     }
     if (ride.done) { complete(); return; }
     ride.bannerT += dt;
@@ -892,7 +913,7 @@ export function createTravel({
     applyPace,
     setHeadBob(on) { headBob = !!on; if (!headBob) walker.state.bob = 0; return headBob; },
     go,
-    glide,
+    glide, stretchGlide,
     stop,
     update,
     afterWalk,

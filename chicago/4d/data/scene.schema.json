@@ -22,6 +22,12 @@
       },
       "description": "Optional explicit membership for named structure records. Omission preserves date-only resolution for existing scenes. An empty array selects no named structures; generic scene context may still render. Every named id must exist and have exactly one phase covering target_date. A broad phase date range alone does not authorize importing another scene's reconstruction."
     },
+    "structure_versions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+      "additionalProperties": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 24 },
+      "description": "Optional default version labels for individual IDs listed in structure_ids. Each must refer to an existing non-fixture version with a phase covering target_date. Other scenes keep their own default models."
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9_]+$"
@@ -130,6 +136,34 @@
             "minimum": -85,
             "maximum": 85,
             "description": "Look angle, negative is downward. An aerial viewpoint looks down from altitude_m; a standing one looks level unless it names a tilt (T-3436: a church spire is looked up at)."
+          }
+        }
+      }
+    },
+    "roam_starts": {
+      "type": "object",
+      "description": "T-4046 (the owner, 2026-12-07): Free roam's starting places, chosen on Home under Free roam (renderers/web/js/roam-starts.js). Each id names one of this scene's anchors; `default` is where Free roam lands until the visitor picks another, `phone_default` where a phone (or Light detail) lands, a lighter view.",
+      "required": [
+        "default",
+        "ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "phone_default": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "ids": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
           }
         }
       }

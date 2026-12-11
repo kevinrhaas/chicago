@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_043",
  "scene": "1871",
- "name": "The Hart household at 194 S. Jefferson",
+ "name": "The Austin household at 290 W. Washington",
  "head": "hh_1871_west_madison_043_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_032_s_15",
+   "place_or_structure_id": "context1871_core_0673_005_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John P. Hart at 194 S. Jefferson (p. 405); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Austin at 290 W. Washington (p. 88); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 405",
-   "claim": "The head of the household as the alphabetical directory prints them: Hart John P., gen. ticket agent 60 5lh av, r. 194 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 88",
+   "claim": "The head of the household as the alphabetical directory prints them: Austin Frank, clerk, r. 290 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_043_1",
-   "name": "John P. Hart",
+   "name": "Frank Austin",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 50,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 88."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 405: printed 'Hart John P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 88: printed 'Austin Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 405)",
+     "value": "As Edwards' 1871 directory prints it (p. 88)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "194 S. Jefferson",
+     "value": "290 W. Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A clothing store at 61 Franklin",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 405",
-     "claim": "Hart John P., gen. ticket agent 60 5lh av, r. 194 S. Jefferson"
+     "locator": "p. 88",
+     "claim": "Austin Frank, clerk, r. 290 W. Washington"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John P. Hart living at 194 S. Jefferson (p. 405). He was born about 1821 in England and came to Chicago about 1863. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. James's."
+     "Edwards' 1871 directory prints Frank Austin, clerk, living at 290 W. Washington (p. 88). He was born about 1821 in England and came to Chicago about 1863. He works as a clerk, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 61 Franklin. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_043_2",
-   "name": "Isabella Hart",
+   "name": "Isabella Austin",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1821 in England and came to Chicago about 1863. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Clark Street and along the street. The family's church is St. James's."
+     "She was born about 1821 in England and came to Chicago about 1863. She keeps house for her husband Frank and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Clark Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_043_3",
-   "name": "Agnes Hart",
+   "name": "Agnes Austin",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

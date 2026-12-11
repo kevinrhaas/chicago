@@ -1,0 +1,25 @@
+{
+  "id": "beecher_stowe_1869_american_womans_home",
+  "type": "book",
+  "citation": "Beecher, Catharine E., and Harriet Beecher Stowe. The American Woman's Home: or, Principles of Domestic Science; Being a Guide to the Formation and Maintenance of Economical, Healthful, Beautiful, and Christian Homes. New York: J. B. Ford and Company, 1869.",
+  "author": "Catharine Esther Beecher and Harriet Beecher Stowe",
+  "date": "1869",
+  "describes_date": "the American household of the late 1860s",
+  "repository": "Library of Congress, Rare Book and Special Collections Division (Katherine Golden Bitting Collection on Gastronomy), digitized",
+  "url": "https://www.loc.gov/item/07035680/",
+  "locator": "The whole book; its chapters on the plan, furnishing, heating, ventilating and lighting of a house are the interiors' interest. No page has been cited yet.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1869 in the United States; public domain. LOC: 'not aware of any U.S. copyright or any other restrictions' in the collection.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-08 (T-4058): the Library of Congress catalogue record (title, authors, imprint 'New York : J.B. Ford and company; Boston : H.A. Brown & co.; [etc., etc.] 1869', digitized). HathiTrust record 001046185 holds four full-view copies. The scan was not downloaded.",
+  "note": "A prescriptive book: it says how a household ought to be arranged and furnished, not how any Chicago house was.",
+  "what_it_supplies": [
+    "how a middle-class American house of 1869 was advised to be planned, furnished, heated, lit and kept"
+  ],
+  "what_it_does_not_supply": [
+    "any particular Chicago house or room",
+    "what households actually had, as against what was recommended"
+  ]
+}

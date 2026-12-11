@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 877.506,
-    "local_n": -5347.11,
-    "rotation_deg": 268.96,
+    "local_e": 863.577,
+    "local_n": -5368.33,
+    "rotation_deg": 270.27,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "Andreas: organised in December 1867 'and located on the corner of State and Thirty-first streets'; the 1871 directory gives 'corner Thirty-first and Burnside street', a street the scene does not draw. Set at the State Street corner Andreas names; the corner of the four is reconstructed. Its middle stands at local E 877.5 N -5347.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "Andreas: organised in December 1867 'and located on the corner of State and Thirty-first streets'; the 1871 directory gives 'corner Thirty-first and Burnside street', a street the scene does not draw. Set at the State Street corner Andreas names; the corner of the four is reconstructed. Its middle stands at local E 863.6 N -5368.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Thirty-first Street at State Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,
@@ -344,5 +344,8 @@
   ],
   "research_note": "WINNEBAGO ENGINE HOUSE, THIRTY-FIRST STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Winnebago steam fire engine No. 16 (John Dreher, foreman). Corner of Thirty-first and Burnside Streets (the directory); corner of State and Thirty-first Streets (Andreas, at its organisation). Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
   "research_doc": "",
-  "review_required": false
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/winnebago_engine_house_1871__engine_house_1871.light.glb"
+  }
 }

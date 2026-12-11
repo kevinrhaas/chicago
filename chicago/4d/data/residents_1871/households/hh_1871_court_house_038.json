@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_038",
  "scene": "1871",
- "name": "Mrs. Mary Cragin's lodging at 103 5th av.",
+ "name": "Ann Hecht's lodging at 12 LaSalle",
  "head": "hh_1871_court_house_038_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_034_s_r03",
+   "place_or_structure_id": "context1871_core_0107_012_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Mary Cragin at 103 5th av. (p. 231); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Ann Hecht at 12 LaSalle (p. 415); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 231",
-   "claim": "The head of the household as the alphabetical directory prints them: Cragin Mary Mrs, no calling printed, r. 103 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 415",
+   "claim": "The head of the household as the alphabetical directory prints them: Hecht Ann, Mrs, r. 12 LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_038_1",
-   "name": "Mrs. Mary Cragin",
+   "name": "Ann Hecht",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 231: printed 'Cragin Mary Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 415: printed 'Hecht Ann', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 231)",
+     "value": "As Edwards' 1871 directory prints it (p. 415)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "103 5th av.",
+     "value": "12 LaSalle",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 231",
-     "claim": "Cragin Mary Mrs, no calling printed, r. 103 5th av."
+     "locator": "p. 415",
+     "claim": "Hecht Ann, Mrs, r. 12 LaSalle"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Mary Cragin living at 103 5th av. (p. 231). She was born about 1838 in County Kilkenny, Ireland and came to Chicago about 1847. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Ann Hecht living at 12 LaSalle (p. 415). She was born about 1838 in County Kilkenny, Ireland and came to Chicago about 1847. The family's church is Holy Family."
     ]
    }
   }

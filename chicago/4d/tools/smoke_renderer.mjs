@@ -8634,8 +8634,14 @@ for (const [label, viewport, touch] of [
           const first = a.stats();
           a.step();
           const settled = a.stats();
+          // T-4128: the triangles are held too. This pose read 4,652,989 against the
+          // 3,870,000 X-RAY ceiling while every DoubleSide ghost was drawn twice (back,
+          // then front); drawn once it reads about 3.70 M
+          // (docs/measurements/T-4128-xray-ghost-single-pass.json).
           return { e: a.walker.state.e, n: a.walker.state.n, first: first.drawCalls,
             settled: settled.drawCalls, budget: settled.budget.drawCalls,
+            firstTriangles: first.triangles,
+            triangles: settled.triangles, triangleBudget: settled.budget.triangles,
             ghosting: a.confidence.ghosting, ghostCalls: a.confidence.ghostStats.lastCalls };
         } finally {
           a.confidence.resetGrades();
@@ -8648,6 +8654,10 @@ for (const [label, viewport, touch] of [
       check(`${label}: the Hiram shore landing stays within its first and settled X-RAY draw budget (T-4020)`,
         Math.hypot(landing.e - 785.211213, landing.n - 59.873238) < 0.5 && landing.ghosting &&
           landing.ghostCalls > 0 && landing.first <= landing.budget && landing.settled <= landing.budget,
+        JSON.stringify(landing));
+      check(`${label}: the Hiram shore landing stays within its first and settled X-RAY triangle budget (T-4128)`,
+        landing.ghosting && landing.triangleBudget > 0
+          && landing.firstTriangles <= landing.triangleBudget && landing.triangles <= landing.triangleBudget,
         JSON.stringify(landing));
     }
 
@@ -10673,14 +10683,16 @@ for (const [label, viewport, touch] of [
     });
     // T-2942: by default the tag is docked under the address, in the card's own case with an
     // AHEAD label; under the crosshair (Settings › Show) it is T-2627's mono caps.
-    check(`${label}: resting the reticle on a building shows its name and distance, with an Inspect key (T-2627; docked under the address by default, T-2942)`,
+    check(`${label}: resting the reticle on a building shows its name and distance (T-2627; docked under the address by default, T-2942; no Inspect key since 2026-12-07)`,
       tagShown.shown && tagShown.current === 'sauganash_hotel' && /^[^_]+ · \d+ (ft|yd|m)$/.test(tagShown.text)
       && (tagShown.place === 'right'
         ? tagShown.docked === 'instrument-below' && tagShown.upper === 'none' && /Ahead/.test(tagShown.label)
         : tagShown.upper === 'uppercase')
       // Visible keys only: the column also holds keys that stay hidden until needed, like
       // T-3404's Stop following.
-      && tagShown.visible.length <= 2 && tagShown.visible.includes('btn-inspect') && tagShown.fly,
+      // Kevin 2026-12-07: no on-screen Inspect key any more (E, the A button, a tap on the tag
+      // and Examine in the Interact menu all inspect), so the column never shows one.
+      && tagShown.visible.length <= 2 && !tagShown.visible.includes('btn-inspect') && tagShown.fly,
       JSON.stringify(tagShown));
     if (tagShown.shown) {
       // T-2736: the tag holds 3 s, then fades and stays gone for that building. On a runner
@@ -10806,14 +10818,15 @@ for (const [label, viewport, touch] of [
           api.targetTag.setEnabled(false); api.targetTag.setEnabled(true); api.target.invalidate();
           await wait(1500);
           out[place] = { drawn: drawn(), current: api.targetTag.current?.id ?? null,
-            inspect: !document.getElementById('btn-inspect').hidden };
+            // Kevin 2026-12-07: the Inspect key is gone; E and Examine inspect, nothing to keep.
+            inspect: !document.getElementById('btn-inspect') };
         }
         box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
         pick('s-look-tag-place', 'right');
         return out;
       });
       const offEverywhere = ['right', 'centre', 'bottom'].every((p) => hidesTag[p] && !hidesTag[p].drawn && (!hidesTag[p].current || hidesTag[p].inspect));
-      check(`${label}: the docked look-at tag is gone once it fades, and Settings › Show › Name of what you look at, off, hides it in every place with the Inspect key kept (T-2975)`,
+      check(`${label}: the docked look-at tag is gone once it fades, and Settings › Show › Name of what you look at, off, hides it in every place (T-2975)`,
         hidesTag.shownDrawn && !hidesTag.fadedDrawn && hidesTag.saved === false && offEverywhere
         && ['right', 'centre', 'bottom'].some((p) => hidesTag[p].current), JSON.stringify(hidesTag));
       // <<< T-2975
@@ -15672,7 +15685,7 @@ for (const [label, viewport, touch] of [
     // G, from the walk, with the panel shut.
     await closePanel();
     await page.keyboard.press('g');
-    await page.waitForFunction(() => window.__chicago4d.jauntsApp?.current === 'goto' && window.__chicago4d.navigator.app === 'jaunts',
+    await page.waitForFunction(() => window.__chicago4d.jauntsApp?.current === 'goto' && window.__chicago4d.navigator.app === 'goto',
       null, { timeout: 15_000, polling: 100 }).catch(() => {});
     const viaKey = await page.evaluate(() => ({
       app: window.__chicago4d.navigator.app,
@@ -15680,10 +15693,10 @@ for (const [label, viewport, touch] of [
       sectionShut: document.getElementById('panel').hasAttribute('hidden'),
       focused: document.activeElement?.id,
     }));
-    // T-2620: the drawer's Go to list retired with the drawer; Go to is the Jaunts app's
-    // own segment (T-2630), and G opens it.
-    check(`${label}: G opens Go to (the Jaunts app's Go to)`,
-      viaKey.app === 'jaunts' && viaKey.segment === 'goto' && viaKey.sectionShut
+    // T-2620: the drawer's Go to list retired with the drawer; Go to was the Jaunts app's
+    // segment (T-2630), its own app since T-4118, and G opens it.
+    check(`${label}: G opens Go to (its own app on the rail)`,
+      viaKey.app === 'goto' && viaKey.segment === 'goto' && viaKey.sectionShut
       // The search takes focus for a visitor who arrived by keyboard, and must
       // not on a phone: focusing it there raises the on-screen keyboard over
       // the list the tap was for.
@@ -18045,7 +18058,7 @@ for (const [label, viewport, touch] of [
         }
         return false;
       };
-      const reach = { start: await inside('jaunts', '#nav-seg-jaunts'), confidence: await inside('confidence', '.nav-preset'),
+      const reach = { start: await inside('jaunts', '#nav-app-jaunts'), confidence: await inside('confidence', '.nav-preset'),
         pace: await inside('move', '#s-move'), theme: await inside('settings', '#s-theme') };  // #s-theme: T-2656
       await n.select('home'); n.dock();
       return { gone, reach };
@@ -18338,7 +18351,7 @@ for (const [label, viewport, touch] of [
       for (let i = 0; i < 40 && !/:/.test(document.getElementById('nav-where-detail')?.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 100));
       const s = api.navigator.snapshot();
       const out = { ...s, focus: document.activeElement?.id ?? null, overflow: document.documentElement.scrollWidth > innerWidth };
-      // T-2618: the rail is the registry's — ten icons at most, Home and Jaunts first, Guide and
+      // T-2618: the rail is the registry's — twelve icons at most, Home and Jaunts first, Guide and
       // Settings at the foot — and a lazy app (Jump) opens in its own screen and back.
       out.rail = api.navigator.apps;
       await api.navigator.select('jump');
@@ -18356,8 +18369,9 @@ for (const [label, viewport, touch] of [
       // T-2622: focus moves onto Home's screen (it shows its ring; the heading is hidden).
       && navHome.focus === 'nav-home' && !navHome.overflow && ['dock', 'rail'].includes(navHome.after),
       JSON.stringify(navHome));
-    check(`${label}: the Navigator's rail holds ten apps at most, Home first and Settings last, and Jump opens and closes (T-2618)`,
-      navHome.rail.length <= 10 && navHome.rail[0] === 'home' && navHome.rail[1] === 'jaunts' && navHome.rail.at(-1) === 'settings'
+    // T-4118: twelve at most (Expert mode's rail), Jaunts, Go to and Roam under Home.
+    check(`${label}: the Navigator's rail holds twelve apps at most, Home first and Settings last, and Jump opens and closes (T-2618)`,
+      navHome.rail.length <= 12 && navHome.rail.slice(0, 4).join() === 'home,jaunts,goto,roam' && navHome.rail.at(-1) === 'settings'
       && navHome.rail.at(-2) === 'guide' && /^SCR 08 · JUMP$/.test(navHome.jumpCode) && navHome.jumpRecall && /^SCR 01 · HOME$/.test(navHome.homeCode),
       JSON.stringify({ rail: navHome.rail, jumpCode: navHome.jumpCode, jumpRecall: navHome.jumpRecall, homeCode: navHome.homeCode }));
     // T-2619: one tap on the closed device opens the LAST app it showed, at HALF on a phone.
@@ -18511,7 +18525,8 @@ for (const [label, viewport, touch] of [
         await new Promise((res) => setTimeout(res, 40));
       }
       api.navigator.dock();
-      return { seen, overlaps: seen.filter((row) => row.some((b, i) => i > 0 && row[i - 1][1] > b[0] + 1)).length };
+      // T-4118: Home's choices wrap two to a row; a choice is compared with the one beside it.
+      return { seen, overlaps: seen.filter((row) => row.some((b, i) => i > 0 && b[0] > row[i - 1][0] && row[i - 1][1] > b[0] + 1)).length };
     });
     check(`${label}: Home's three choices never draw over one another while the Navigator opens`,
       choicesWhileOpening.overlaps === 0 && choicesWhileOpening.seen.length === 12,
@@ -18520,16 +18535,17 @@ for (const [label, viewport, touch] of [
     await page.evaluate(() => { window.__chicago4d.hud.setPanel(false); window.__chicago4d.navigator.open(1); window.__chicago4d.navigator.select('home'); });
     await page.waitForTimeout(400);
     await clickChrome('#nav-home [data-segment="goto"]');
-    await page.waitForFunction(() => window.__chicago4d.jauntsApp?.current === 'goto', null, { timeout: 15_000, polling: 100 }).catch(() => {});
+    await page.waitForFunction(() => window.__chicago4d.navigator.app === 'goto', null, { timeout: 15_000, polling: 100 }).catch(() => {});
     const segGoto = await page.evaluate(() => {
-      const app = document.getElementById('nav-app-jaunts');
+      const app = document.getElementById('nav-app-goto');
       const picker = document.getElementById('welcome-picker');
-      return { app: window.__chicago4d.navigator.app, choices: [...document.querySelectorAll('#nav-home [data-segment]')].map((b) => b.dataset.segment),
-        tabs: [...(app?.querySelectorAll('[role="tablist"] [role="tab"]') ?? [])].map((t) => `${t.textContent}:${t.getAttribute('aria-selected')}`),
+      return { app: window.__chicago4d.navigator.app, choices: [...document.querySelectorAll('#nav-home .nav-choices [data-segment]')].filter((b) => !b.hidden).map((b) => b.dataset.segment),
+        rail: window.__chicago4d.navigator.apps.slice(0, 4),
         pickerInApp: !!app?.contains(picker), pickerShown: !!picker?.checkVisibility?.(),
-        rows: document.querySelectorAll('#nav-app-jaunts .welcome-destination').length };
+        rows: document.querySelectorAll('#nav-app-goto .welcome-destination').length };
     });
-    await page.evaluate(() => document.querySelector('#nav-app-jaunts [data-segment="jaunts"]')?.click());
+    await page.evaluate(() => window.__chicago4d.navigator.select('home'));
+    await clickChrome('#nav-home [data-segment="jaunts"]');
     await page.waitForTimeout(600);
     const segJaunts = await page.evaluate(() => ({ current: window.__chicago4d.jauntsApp?.current,
       listInApp: !!document.getElementById('nav-app-jaunts')?.contains(document.getElementById('welcome-jaunts-content')) }));
@@ -18537,16 +18553,19 @@ for (const [label, viewport, touch] of [
     await clickChrome('#nav-rail [data-app="jaunts"]');
     await page.waitForTimeout(400);
     const viaRail = await page.evaluate(() => window.__chicago4d.navigator.app);
-    await page.evaluate(() => document.querySelector('#nav-app-jaunts [data-segment="roam"]')?.click());
-    await page.evaluate(() => document.querySelector('#nav-app-jaunts .nav-roam')?.click());
+    await clickChrome('#nav-rail [data-app="roam"]');
+    await page.waitForTimeout(400);
+    await page.evaluate(() => document.querySelector('#nav-app-roam .nav-roam')?.click());
     await page.waitForTimeout(400);
     const roamed = await page.evaluate(() => window.__chicago4d.navigator.level);
     await page.evaluate(() => window.__chicago4d.jauntsApp?.restore());
     const restored = await page.evaluate(() => ({ list: document.getElementById('welcome-jaunts-content')?.parentElement?.id ?? null,
       picker: document.getElementById('welcome-picker')?.parentElement?.id ?? null, pickerHidden: document.getElementById('welcome-picker')?.hidden }));
-    check(`${label}: Navigator Home's three choices open the Jaunts app on their segment; the rail opens it; Free roam docks it; the Welcome card gets its list and search back (T-2630)`,
-      segGoto.choices.join() === 'goto,roam' && segGoto.app === 'jaunts' /* T-3629: Take a Jaunt is the labelled rail tab now */
-      && segGoto.tabs.join() === 'Jaunts:false,Go to:true,Free roam:false' && segGoto.pickerInApp && segGoto.pickerShown && segGoto.rows > 0
+    // T-4118 (Kevin, 2026-12-09): Jaunts, Go to and Roam are rail apps of their own, and Home
+    // carries the arrival card's choices again: Take a Jaunt, Go to…, Free roam, Other years.
+    check(`${label}: Home's choices (Take a Jaunt, Go to, Free roam) open the Jaunts, Go to and Roam apps; each has its rail key; Free roam docks; the Welcome card gets its list and search back (T-2630, T-4118)`,
+      segGoto.choices.join() === 'jaunts,goto,roam' && segGoto.app === 'goto' && segGoto.rail.join() === 'home,jaunts,goto,roam'
+      && segGoto.pickerInApp && segGoto.pickerShown && segGoto.rows > 0
       && segJaunts.current === 'jaunts' && segJaunts.listInApp && viaRail === 'jaunts' && roamed === 0
       && restored.list === 'welcome-jaunts-region' && restored.picker === 'welcome' && restored.pickerHidden === true,
       JSON.stringify({ segGoto, segJaunts, viaRail, roamed, restored }));
@@ -18676,9 +18695,13 @@ for (const [label, viewport, touch] of [
     // 08 on Home's Go to (T-3897), 09 on Settings, 10 on Finish.
     await page.evaluate(() => { window.__chicago4d.popup.close(); window.__chicago4d.tour.start(); });
     await clickChrome('#tour-next');
-    await page.evaluate(() => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e, local_n: w.state.n, yaw_deg: 200 }); });
+    // Turned BY 120 degrees from wherever the first pass left the visitor facing, not TO a fixed
+    // bearing: a fixed 200 is no turn at all when the steps before left them facing near it, and
+    // Look around (60 degrees, tour.js YAW_DEG) then waited for ever with Next hidden.
+    await tourWait(1);
+    const replayYaw = await page.evaluate(() => { const w = window.__chicago4d.walker; const yaw = (w.bearingDeg + 120) % 360; w.teleport({ local_e: w.state.e, local_n: w.state.n, yaw_deg: yaw }); return yaw; });
     await tourWait(2);
-    await page.evaluate(() => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e - 6, local_n: w.state.n, yaw_deg: 200 }); });
+    await page.evaluate((yaw) => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e - 6, local_n: w.state.n, yaw_deg: yaw }); }, replayYaw);
     await tourWait(3);
     await page.evaluate(() => window.__chicago4d.pick('sauganash_hotel'));
     await page.waitForFunction(() => window.__chicago4d.tour.held, null, { timeout: 60_000, polling: 100 }).catch(() => {});
@@ -18889,7 +18912,6 @@ for (const [label, viewport, touch] of [
       const api = window.__chicago4d;
       api.hud.setPanel(false); api.navigator.open(1);
       await api.navigator.select('jaunts');
-      api.jauntsApp?.segment('jaunts');
     });
     await page.waitForFunction(() => !!document.querySelector('#nav-app-jaunts [data-action="daybook"]'), null, { timeout: 90_000, polling: 200 }).catch(() => {});
     const licenseChip = await page.evaluate(() => document.querySelector('#nav-app-jaunts [data-action="daybook"]')?.textContent.trim() ?? null);
@@ -18924,14 +18946,13 @@ for (const [label, viewport, touch] of [
       && /Navigator License/.test(licenseShelf.text) && /Issued /.test(licenseShelf.text) && licenseShelf.visible && licenseShelf.wide,
       JSON.stringify({ licenseFirst: { ...licenseFirst, tourWas: undefined }, licenseClick, licenseAwarded, licenseAgainClick, licenseAgain, licenseChip, licenseChipClick, licenseShelf }));
     // <<< T-2665
-    // ---- T-2632: Go to's filters are All · Places · People · Shops & work · Viewpoints, a
+    // ---- T-2632: Go to's filters are All · Places · People · Businesses · Viewpoints, a
     // kind with nothing in it gets no chip, long names wrap to two lines, and every placed
     // row says how far and which way from where you stand.
     const gotoClean = await page.evaluate(async () => {
       const api = window.__chicago4d;
       api.navigator.open(1);
-      await api.navigator.select('jaunts');
-      api.jauntsApp?.segment('goto');
+      await api.navigator.select('goto');
       await new Promise((r) => setTimeout(r, 200));
       const kinds = [...document.querySelectorAll('#welcome-kinds button')];
       const shown = kinds.filter((b) => !b.hidden && b.getClientRects().length);
@@ -18950,8 +18971,9 @@ for (const [label, viewport, touch] of [
       return out;
     });
     // T-3436: Viewpoints reads "Views", and Photos follows once the pictures file is read.
-    check(`${label}: Go to offers All · Places · People · Shops & work · Views · Photos, no empty chip, two-line names, and each row's distance and bearing (T-2632, T-3436)`,
-      gotoClean.labels.join() === 'All,Places,People,Shops & work,Views,Photos' && gotoClean.shown[0] === 'All'
+    // T-4118: Stops (transit, offered where a year has any) and Businesses (was Shops & work).
+    check(`${label}: Go to offers All · Places · Stops · People · Businesses · Views · Photos, no empty chip, two-line names, and each row's distance and bearing (T-2632, T-3436)`,
+      gotoClean.labels.join() === 'All,Places,Stops,People,Businesses,Views,Photos' && gotoClean.shown[0] === 'All'
       && gotoClean.counts.every(([, n]) => n > 0) && gotoClean.rows > 0 && gotoClean.withDistance === gotoClean.rows
       && String(gotoClean.clamp) === '2' && gotoClean.overflow,
       JSON.stringify(gotoClean));
@@ -18962,8 +18984,7 @@ for (const [label, viewport, touch] of [
     const gotoSort = await page.evaluate(async () => {
       const api = window.__chicago4d;
       api.navigator.open(1);
-      await api.navigator.select('jaunts');
-      api.jauntsApp?.segment('goto');
+      await api.navigator.select('goto');
       await new Promise((r) => setTimeout(r, 200));
       const select = document.getElementById('welcome-sort');
       const options = [...(select?.options ?? [])].map((o) => o.value);
@@ -19010,8 +19031,7 @@ for (const [label, viewport, touch] of [
       const target = api.destinations.targets.find((t) => t.kind === 'structure' && t.presence === 'reconstructed');
       if (!target) return { target: null };
       api.navigator.open(1);
-      await api.navigator.select('jaunts');
-      api.jauntsApp?.segment('goto');
+      await api.navigator.select('goto');
       const search = document.getElementById('welcome-search');
       const read = () => {
         const row = [...document.querySelectorAll('#welcome-results .welcome-destination')].find((r) => r.dataset.id === target.id);
@@ -19043,9 +19063,8 @@ for (const [label, viewport, touch] of [
       const pause = (ms) => new Promise((r) => setTimeout(r, ms));
       const roam = async () => {
         api.navigator.open(1);
-        await api.navigator.select('jaunts');
-        document.querySelector('#nav-app-jaunts [data-segment="roam"]')?.click();
-        document.querySelector('#nav-app-jaunts .nav-roam')?.click();
+        await api.navigator.select('roam');
+        document.querySelector('#nav-app-roam .nav-roam')?.click();
         await pause(100);
         const tip = document.getElementById('roam-tip');
         return { level: api.navigator.level, showing: !!tip && !tip.hidden, text: tip?.textContent ?? '',
@@ -20891,8 +20910,10 @@ for (const [label, viewport, touch] of [
     // keystroke typed rather than fired.
     // T-3022: Go to takes the Navigator from Inspect, so what must not happen is E opening
     // or toggling anything: Go to stays the open app, and nothing is inspected.
+    // T-4134: since T-4118 (#2802) Go to is its own app on the rail, so the open app is
+    // 'goto', not 'jaunts' (the G-key check above already waits for 'goto').
     const typedE = await page.evaluate(() => ({
-      cardOpen: window.__chicago4d.navigator.app === 'jaunts' && !window.__chicago4d.inspecting,
+      cardOpen: window.__chicago4d.navigator.app === 'goto' && !window.__chicago4d.inspecting,
       typed: document.getElementById('welcome-search')?.value ?? '',
     }));
     await page.keyboard.press('Escape');
@@ -22375,15 +22396,16 @@ for (const [label, viewport, touch] of [
 
     // T-2611: the time-stream captions. Each shows only as the ticker passes its year
     // (the ticker at or below it), never twice, never clipped and inside the screen; at
-    // most 8 on any load and at most 3 on a fast one (landed inside 8 s); and the deck
+    // most 8 on any load (a pooled deck's draw: its slowCap, Kevin 2026-12-07) and at most
+    // 3 on a fast one (landed inside 8 s); and the deck
     // reached the page at all, so a mirror that dropped data/timestream/ fails by name.
     const stream = await p14.evaluate(() => ({ shown: window.__timeStream,
       state: window.__chicago4d.timeStream?.state ?? null }));
     // A trip is fast while it is under 8 s (time-stream.js SLOW_AFTER_MS): no more than
     // three captions may have come up inside that, however long this trip then ran.
     const inFast = (stream.state?.shown ?? []).filter((c) => c.at < 8000).length;
-    check(`${label}: time-stream captions show only as the ticker passes their year, once each, unclipped, 3 fast and 8 slow (T-2611)`,
-      !!stream.state && stream.state.deck >= 8 && stream.shown.length <= 8
+    check(`${label}: time-stream captions show only as the ticker passes their year, once each, unclipped, 3 fast and the deck's slow cap (T-2611)`,
+      !!stream.state && stream.state.deck >= 8 && stream.shown.length <= (stream.state.slowCap ?? 8)
       && inFast <= 3
       && new Set(stream.shown.map((c) => c.year)).size === stream.shown.length
       && stream.shown.every((c) => c.ticker != null && Number(c.ticker) <= Number(c.year)

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_007",
  "scene": "1871",
- "name": "The Harris household at 105 W. Madison",
+ "name": "The Harvey household at 151 W. Lake",
  "head": "hh_1871_west_madison_007_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0229_007_s_r09",
+   "place_or_structure_id": "context1871_core_0228_013_s_r00",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Ada Harris at 105 W. Madison (p. 403); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Maria Harvey at 151 W. Lake (p. 407); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 403",
-   "claim": "The head of the household as the alphabetical directory prints them: Harris Ada Mrs, no calling printed, r. 105 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 407",
+   "claim": "The head of the household as the alphabetical directory prints them: Harvey Maria Mrs, no calling printed, r. 151 W. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_007_1",
-   "name": "Mrs. Ada Harris",
+   "name": "Mrs. Maria Harvey",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,23 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 403: printed 'Harris Ada Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 407: printed 'Harvey Maria Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 403)",
+     "value": "As Edwards' 1871 directory prints it (p. 407)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "105 W. Madison",
+     "value": "151 W. Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Work",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 403",
-     "claim": "Harris Ada Mrs, no calling printed, r. 105 W. Madison"
+     "locator": "p. 407",
+     "claim": "Harvey Maria Mrs, no calling printed, r. 151 W. Lake"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Ada Harris living at 105 W. Madison (p. 403). She was born about 1814 in Illinois. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Maria Harvey living at 151 W. Lake (p. 407). She was born about 1814 in Illinois. The family's church is Second Presbyterian."
     ]
    }
   }

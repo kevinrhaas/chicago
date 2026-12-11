@@ -12,6 +12,42 @@ export function insideDeck(e, n, pts) {
   return hit;
 }
 
+/**
+ * T-4107 (the low-end PC, 2026-12-11): placing 1871's townspeople asked the ground under
+ * each of them of every deck in the town in turn (thousands: the city's walks and wharves,
+ * the frontage's, the stairs), one 6 s task on that PC. The decks a point can be inside are
+ * the ones whose box holds it, so each list of decks gets a grid of DECK_CELL_M cells over
+ * their boxes, built once and extended as decks are appended (the lists only grow). A deck
+ * whose box would take more than WIDE_CELLS cells is asked everywhere, as before. Answers are
+ * the same: only decks that could not contain the point are skipped.
+ */
+const DECK_CELL_M = 32;
+const WIDE_CELLS = 4096;
+const deckGrids = new WeakMap();
+const NONE = Object.freeze([]);
+function decksNear(decks, e, n) {
+  if (!Array.isArray(decks) || decks.length < 32) return decks;
+  let grid = deckGrids.get(decks);
+  if (!grid) deckGrids.set(decks, grid = { count: 0, cells: new Map(), wide: [] });
+  for (; grid.count < decks.length; grid.count++) {
+    const d = decks[grid.count];
+    const pts = d?.pts;
+    if (!Array.isArray(pts) || !pts.length) { grid.wide.push(d); continue; }
+    let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+    for (const [x, y] of pts) { if (x < e0) e0 = x; if (x > e1) e1 = x; if (y < n0) n0 = y; if (y > n1) n1 = y; }
+    const i0 = Math.floor(e0 / DECK_CELL_M), i1 = Math.floor(e1 / DECK_CELL_M);
+    const j0 = Math.floor(n0 / DECK_CELL_M), j1 = Math.floor(n1 / DECK_CELL_M);
+    if (!((i1 - i0 + 1) * (j1 - j0 + 1) <= WIDE_CELLS)) { grid.wide.push(d); continue; }
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const key = i * 1048576 + j;
+      const cell = grid.cells.get(key);
+      if (cell) cell.push(d); else grid.cells.set(key, [d]);
+    }
+  }
+  const cell = grid.cells.get(Math.floor(e / DECK_CELL_M) * 1048576 + Math.floor(n / DECK_CELL_M)) ?? NONE;
+  return grid.wide.length ? cell.concat(grid.wide) : cell;
+}
+
 /** Version1 is a bounded closed rise, not arbitrary terrain or an operating leaf. */
 export function validateSpanProfile(profile, base, poly = null) {
   const fail = () => { throw new Error('Invalid declared walk-surface span profile'); };
@@ -89,15 +125,16 @@ export function deckHeightAt(deck, e, n) {
 
 /** A merged stair polygon can enclose water between its real treads. */
 export function hasLandingDeck(decks, e, n) {
-  return decks.some(deck => !deck.wall && insideDeck(e, n, deck.pts)
+  return decksNear(decks, e, n).some(deck => !deck.wall && insideDeck(e, n, deck.pts)
     && Number.isFinite(deckHeightAt(deck, e, n)));
 }
 
 /** Existing human root sampler; unrelated ground and all scalar decks unchanged. */
 export function profiledGroundHeight(terrain, decks, e, n) {
-  if (!decks.some(d => d.profile && insideDeck(e, n, d.pts))) return terrain.surfaceHeight(e, n);
+  const near = decksNear(decks, e, n);
+  if (!near.some(d => d.profile && insideDeck(e, n, d.pts))) return terrain.surfaceHeight(e, n);
   let height = null;
-  for (const d of decks) {
+  for (const d of near) {
     if (d.wall || !insideDeck(e, n, d.pts)) continue;
     const y = deckHeightAt(d, e, n);
     if (typeof y === 'number' && (height === null || y > height)) height = y;
@@ -116,7 +153,7 @@ export function profiledGroundHeight(terrain, decks, e, n) {
  */
 export function deckGroundHeight(terrain, decks, e, n, visibleBase = null) {
   let height = null;
-  for (const d of decks) {
+  for (const d of decksNear(decks, e, n)) {
     // A house floor's walls (house-floors.js) turn the visitor back; nobody is stood on one.
     if (d.wall || !insideDeck(e, n, d.pts)) continue;
     const y = deckHeightAt(d, e, n);

@@ -10,7 +10,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
 import { echoOf } from '../renderers/web/js/asks.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice, said, respeaks, pronounce, SAY } from './narrate_jaunts.mjs';
+import { speakNumbers, misreadNumbers, paired, ordinal } from './speak_numbers.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jaunts/glessner-household-tour.json'), 'utf8'));
@@ -162,7 +163,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(calls.length, 3);
   assert.match(calls[0].url, /\/v1\/text-to-speech\/AAAAAAAAAAAAAAAAAAAA\?output_format=mp3_44100_64$/);
   assert.equal(calls[0].body.text, scripts[0].spoken, 'the performance is sent'); assert.equal(calls[0].body.model_id, config.model_id);
-  assert.ok(scripts[0].directed && scripts[0].spoken !== scripts[0].text && sameWords(scripts[0].spoken, scripts[0].text), 'performed from its direction, with the same words');
+  assert.ok(scripts[0].directed && scripts[0].spoken !== scripts[0].text && sameWords(scripts[0].spoken, speakNumbers(scripts[0].text)), 'performed from its direction, with the same words (its figures written as said)');
   assert.equal(calls[0].key, 'test-key');
   assert.ok(index.clips.keep, 'the index only gains clips: an older build still finds its own');
   for (const file of made) assert.ok(fs.existsSync(path.join(out, file)));
@@ -677,9 +678,23 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   const config = { ...loadConfig(), street: ['1904'], street_variants: [] };
   const street = (await scriptsFor(config, { only: 'street-1904' }));
   const doc = JSON.parse(fs.readFileSync(B.outPath('1904'), 'utf8'));
-  assert.equal(street.length, doc.lines.length);
-  assert.ok(street.every(s => s.part === 'street' && s.speaker.startsWith('street:') && s.key.endsWith(`@${s.speaker}`)));
+  // Kevin 2026-12-07 (Greet on Charles Nelson said nothing): the Glessner household, who speak in
+  // voices of their own, say their kind's greetings in them too (street `own_greet`), and nothing else.
+  const owns = street.filter(s => !s.speaker.startsWith('street:'));
+  assert.equal(street.length - owns.length, doc.lines.length);
+  assert.ok(street.every(s => s.part === 'street' && s.key.endsWith(`@${s.speaker}`)));
   assert.equal(new Set(street.map(s => s.key)).size, street.length, 'every line its own clip');
+  assert.ok(doc.own.includes('pa1904_glessner_john_j_c1900_charles_nelson') && doc.own_greet.pa1904_glessner_john_j_c1900_charles_nelson === 'manservant/swedish');
+  assert.deepEqual(Object.keys(doc.own_greet).sort(), [...doc.own].sort(), 'everyone with a voice of their own greets in it');
+  assert.ok(owns.length > 0 && owns.every(s => doc.own.includes(s.speaker) && doc.lines.find(l => `${l.id}@${s.speaker}` === s.id)?.kind === 'greet'));
+  {
+    const charles = owns.filter(s => s.speaker === 'pa1904_glessner_john_j_c1900_charles_nelson');
+    const want = doc.lines.filter(l => l.kind === 'greet' && l.voice === 'manservant' && (!l.origin || l.origin === 'swedish'));
+    assert.equal(charles.length, want.length); assert.ok(charles.length > 0);
+    assert.equal(charles[0].key, ST.sayKey(await textKey(charles[0].text), 'pa1904_glessner_john_j_c1900_charles_nelson'));
+    assert.deepEqual(ST.ownGreeter(doc, 'pa1904_glessner_john_j_c1900_charles_nelson'), { voice: 'manservant', origin: 'swedish', own: 'pa1904_glessner_john_j_c1900_charles_nelson' });
+    assert.equal(ST.personVoice(doc, 'pa1904_glessner_john_j_c1900_charles_nelson'), null, 'never cast in a stock voice: no conversations');
+  }
   // T-3553 (1904 accents): each line of a voice with variants is voiced again in each, keyed by
   // the variant; who speaks in which follows their birthplace, else a second voice by id.
   {
@@ -687,7 +702,8 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     const all = await scriptsFor(cv, { only: 'street-1904' });
     const doc = JSON.parse(fs.readFileSync(B.outPath('1904'), 'utf8'));
     const extra = doc.lines.reduce((n, l) => n + streetVariants(cv, l.voice).length, 0);
-    assert.ok(extra > 0); assert.equal(all.length, doc.lines.length + extra);
+    const ownGreets = all.filter(s => !s.speaker.startsWith('street:')).length;
+    assert.ok(extra > 0); assert.equal(all.length, doc.lines.length + extra + ownGreets);
     assert.deepEqual(streetVariants(cv, 'manservant'), ['british', 'german', 'irish', 'swedish']);
     const ir = all.find(s => s.speaker === 'street:maid@irish');
     assert.equal(ir.spoken, `[Irish accent] ${ir.text}`); assert.equal(ir.key, ST.streetKey(await textKey(ir.text), 'maid@irish'));
@@ -1037,6 +1053,31 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     audible = false; assert.equal(t.greet('m'), false, 'with Narration off nobody answers aloud'); audible = true;
     assert.equal(t.greet('m'), true, 'a greeting is answered');
     assert.equal(el1.src, 'https://media.test/narration/g.mp3');
+    // Kevin 2026-12-07 (Greet on Charles Nelson said nothing): someone with a voice of their own
+    // greets in it, with their kind's greetings, even where the actor their day registered is not
+    // the figure greeted (a coachman drawn by his team); a greeting the visitor asked for is asked
+    // of busy() as 'greet' (main.js answers it beside an open card).
+    {
+      const own = { ...lib3, own: ['o'], own_greet: { o: 'maid' } };
+      const ownClips = { ...clips, [ST.sayKey(kg, 'o')]: { text_sha256: kg, file: 'narration/g-o.mp3' } };
+      const files2 = { 'https://data.test/street/1904.json': own, 'https://media.test/narration/index.json': { version: 1, clips: ownClips } };
+      const fetch2 = async (u) => new Response(JSON.stringify(files2[String(u)] ?? null), { status: files2[String(u)] ? 200 : 404 });
+      const hidden = { ...mk('o', 2), root: { visible: false } }, drawn = { ...mk('anon', 2), root: { visible: true } };
+      hidden.actions.owner = hidden; drawn.actions.owner = drawn;
+      const asked = []; let el4 = null;
+      const t4 = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher: fetch2, location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+        humans: { actors: [hidden], get: (id) => (id === 'o' ? hidden : null) }, visitor: () => at, hour: () => 8,
+        speech: () => ({ ctx, bus: 'bus', audible: true }), busy: (kind) => { asked.push(kind); return kind !== 'greet'; },
+        media: () => (el4 = new FakeAudio()), random: () => 0 });
+      await t4.load();
+      assert.equal(t4.greet('o'), false, 'the hidden actor of their day does not answer');
+      assert.equal(t4.greet('o', drawn), true, 'the figure greeted answers, beside a card (busy for anything but a greeting)');
+      assert.equal(el4.src, 'https://media.test/narration/g-o.mp3', 'in their own voice, not the maid\'s');
+      assert.ok(asked.includes('greet'));
+      t4.update(0.1); assert.notEqual(t4.state.speaking, null, 'and is not hushed by the card while saying it');
+      chats = []; t4.update(5); assert.equal(t4.state.talk, null);
+      t4.dispose();
+    }
   }
 }
 
@@ -1094,6 +1135,79 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(clipFor(next, sha(newWords), NARRATOR, 'essayist'), clip, 'the app finds the cut clip by the new words');
   assert.deepEqual(plan([script], config, next, null, map).trim, [], 'once made, it is current');
   fs.rmSync(out, { recursive: true, force: true });
+}
+
+// ---- the owner, 2026-12-07: figures said as an American of the time said them ---------------
+{
+  const cases = [
+    ['This is 1800 Prairie, the house.', 'This is eighteen hundred Prairie, the house.'],
+    ['since 1 December 1887.', 'since December first, eighteen eighty-seven.'],
+    ['On December 16, 1904, she', 'On December sixteenth, nineteen oh four, she'],
+    ['in the 1880s', 'in the eighteen eighties'],
+    ['[short pause] 16 August, morning,', '[short pause] August sixteenth, morning,'],
+    ['225 East Eighteenth Street', 'two twenty-five East Eighteenth Street'],
+    ['at No. 137 stands', 'at number one thirty-seven stands'],
+    ['2115 Prairie and 1801 Prairie', 'twenty-one fifteen Prairie and eighteen oh one Prairie'],
+    ['the 19th of May', 'the nineteenth of May'],
+    ['In 1900 Martha', 'In nineteen hundred Martha'],
+    // Counts, money, clock times and tags are left as written.
+    ['about 1500 men came', 'about 1500 men came'],
+    ['$10,000 a month and 17,450 buildings', '$10,000 a month and 17,450 buildings'],
+    ['11:20 at night', '11:20 at night'],
+    ['[measured] 130 feet high', '[measured] 130 feet high'],
+  ];
+  for (const [text, want] of cases) assert.equal(speakNumbers(text), want, text);
+  assert.equal(paired(1904), 'nineteen oh four'); assert.equal(paired(2007), 'two thousand seven'); assert.equal(ordinal(22), 'twenty-second');
+  assert.ok(misreadNumbers('at 1800 Prairie') && misreadNumbers('on 1 December') && !misreadNumbers('in 1833 and December 16, 1904'));
+  assert.ok(sameWords(speakNumbers('[warmly] At 1800 Prairie'), '[warmly] At 1800 Prairie') === false, 'the voice is sent words, not figures');
+  // A clip voiced from the figures stays current until voices.json asks for it again.
+  const config = { ...loadConfig(), narrators: { essayist: { voice: 'AAAAAAAAAAAAAAAAAAAA', label: 'Cultivated Essayist' }, storyteller: { voice: null, label: 'Midwestern Storyteller' } } };
+  const text = 'Welcome to 1800 Prairie, since 1 December 1887.', k = sha(text);
+  const s = { part: 'opening', id: 'opening', speaker: NARRATOR, narrator: 'essayist', jaunt: 'j', text, text_sha256: k, key: clipKey(k, NARRATOR, 'essayist'), ...said(text) };
+  assert.equal(s.spoken, 'Welcome to eighteen hundred Prairie, since December first, eighteen eighty-seven.');
+  const v = voiceFor(config, NARRATOR, null, 'essayist');
+  const index = { version: 1, clips: { [s.key]: { text_sha256: k, settings_sha256: v.settings_sha256, spoken_sha256: s.spoken_plain_sha256 } } };
+  assert.deepEqual(plan([s], config, index).todo, [], 'a clip voiced from the figures is not re-voiced unasked');
+  assert.equal(plan([s], { ...config, respeak_numbers: true }, index).todo.length, 1, 'respeak_numbers: true voices it again');
+  assert.equal(plan([s], { ...config, respeak_numbers: 'misread' }, index).todo.length, 1, 'and "misread" takes this one');
+  assert.equal(plan([s], { ...config, respeak_numbers: ['other'] }, index).todo.length, 0, 'a list names the jaunts');
+  assert.ok(respeaks({ misread: true, jaunts: ['j'] }, s) && !respeaks({ misread: true, jaunts: ['x'] }, s));
+  const fresh = plan([s], config, { version: 1, clips: {} }).todo[0];
+  assert.equal(fresh.spoken, s.spoken, 'a new clip is voiced with its figures written as said');
+  const re = { ...index, clips: { [s.key]: { ...index.clips[s.key], spoken_sha256: s.spoken_sha256 } } };
+  assert.deepEqual(plan([s], { ...config, respeak_numbers: true }, re).todo, [], 'once said right, it is current');
+}
+{
+  // The owner, 2026-12-07: Ouilmette is said the French way. say.json respells it for the voice
+  // only, and a line it changes is voiced again without asking (its plain performance changed).
+  assert.equal(SAY.Ouilmette, 'Wilmette');
+  assert.equal(pronounce("[warmly] Antoine Ouilmette's cabin; the Ouilmettes came in 1790."), "[warmly] Antoine Wilmette's cabin; the Wilmettes came in 1790.");
+  assert.equal(pronounce('Ouilmettesque'), 'Ouilmettesque', 'whole words only');
+  const config = { ...loadConfig(), narrators: { essayist: { voice: 'AAAAAAAAAAAAAAAAAAAA', label: 'Cultivated Essayist' } } };
+  const text = 'Antoine Ouilmette kept the house north of the river.', k = sha(text);
+  const s = { part: 'opening', id: 'opening', speaker: NARRATOR, narrator: 'essayist', jaunt: 'j', text, text_sha256: k, key: clipKey(k, NARRATOR, 'essayist'), ...said(text) };
+  const v = voiceFor(config, NARRATOR, null, 'essayist');
+  const old = { version: 1, clips: { [s.key]: { text_sha256: k, settings_sha256: v.settings_sha256, spoken_sha256: sha(text) } } };
+  assert.equal(plan([s], config, old).todo.length, 1, 'a clip that said oily-met is voiced again');
+  assert.ok(Object.keys(SAY).every(name => /^[A-Z][\w' -]+$/.test(name)), 'say.json keys are names');
+}
+
+{
+  // The narration workflow checks out only what the voicer needs (sparse). Everything
+  // narrate_jaunts.mjs imports, however deep, must be in that list, or every run on dev fails
+  // at its first import (2026-12-07: street-talk.js began importing sound-walls.js, T-4037).
+  const flow = fs.readFileSync(path.join(ROOT, '../../.github/workflows/chicago-4d-narration.yml'), 'utf8');
+  const sparse = new Set([...flow.matchAll(/^\s+\/chicago\/4d\/(\S+)$/gm)].map(m => m[1]));
+  const seen = new Set();
+  const walk = file => {
+    if (seen.has(file)) return; seen.add(file);
+    const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    for (const m of src.matchAll(/^\s*(?:import|export)[^'"]*?from\s*['"](\.{1,2}\/[^'"]+)['"]|^\s*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm)) walk(path.posix.normalize(path.posix.join(path.posix.dirname(file), m[1] ?? m[2])));
+  };
+  walk('tools/narrate_jaunts.mjs');
+  const covered = f => sparse.has(f) || [...sparse].some(d => d.endsWith('/') && f.startsWith(d));
+  const missing = [...seen].filter(f => !covered(f));
+  assert.deepEqual(missing, [], `chicago-4d-narration.yml sparse-checkout lacks ${missing.join(', ')}`);
 }
 
 console.log('NARRATION PASS — one script for app and voicer, keyed by its words; only changed words or voices are voiced; the index only grows; the player follows, queues, ducks and stops on mute, and says who is speaking and how loud');

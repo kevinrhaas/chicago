@@ -25,7 +25,7 @@
  * until P has answered them all. Kept per scene in localStorage (`chicago4d.asks.<scene>`).
  */
 
-import { readTeller, suits, personaOf, leaning } from './tales.js';
+import { readTeller, suits, personaOf, leaning, tellerRowOf } from './tales.js';
 
 export const ASKED_KEY = 'chicago4d.asks';
 export const ASK_COUNT = 5;
@@ -87,8 +87,8 @@ export function echoOf(q) {
 }
 
 /** The roles and sex of `personId` as the library knows them (or the fallback). */
-export function whoAsked(lib, personId, sex = null) {
-  const row = lib?.tellers?.[personId];
+export function whoAsked(lib, personId, sex = null, date = null) {
+  const row = tellerRowOf(lib, personId, date);
   if (row) {
     const t = readTeller(row);
     return t;
@@ -103,7 +103,7 @@ export function whoAsked(lib, personId, sex = null) {
  * @param {object} state  { n, asked: { askId: n }, by: { personId: { set: [askId], done: { askId: n } } } }
  * @returns {{ asks: object[], done: Set<string> }}
  */
-export function pickAsks(lib, personId, state, { sex = null, random = Math.random, count = ASK_COUNT } = {}) {
+export function pickAsks(lib, personId, state, { sex = null, random = Math.random, count = ASK_COUNT, date = null } = {}) {
   if (!lib) return { asks: [], done: new Set() };
   const byId = new Map([...(lib.asks ?? []), ...(lib.personal_asks?.[personId] ?? [])].map((a) => [a.id, a]));
   const mine = (state.by ??= {})[personId] ??= { set: [], done: {} };
@@ -111,7 +111,7 @@ export function pickAsks(lib, personId, state, { sex = null, random = Math.rando
   if (kept.length && kept.some((a) => !(a.id in mine.done))) {
     return { asks: kept, done: new Set(kept.filter((a) => a.id in mine.done).map((a) => a.id)) };
   }
-  const who = whoAsked(lib, personId, sex);
+  const who = whoAsked(lib, personId, sex, date);
   const persona = personaOf(lib, personId, sex);
   const asked = state.asked ?? {};
   // A question is answered only by someone it fits: their sex, their age, where they are from.
@@ -169,7 +169,7 @@ export function noteAsked(state, personId, askId) {
  * @param {Storage|null} [o.storage]
  * @param {() => number} [o.random]
  */
-export function createAsks({ scene, load, storage = local(), random = Math.random } = {}) {
+export function createAsks({ scene, load, storage = local(), random = Math.random, date = () => null } = {}) {
   const key = `${ASKED_KEY}.${scene}`;
   let state = { n: 0, asked: {}, by: {} };
   try { const saved = JSON.parse(storage?.getItem(key) || 'null'); if (saved && typeof saved === 'object') state = { n: 0, asked: {}, by: {}, ...saved }; } catch { /* a fresh memory */ }
@@ -179,7 +179,7 @@ export function createAsks({ scene, load, storage = local(), random = Math.rando
     /** `personId`'s questions now, with their persona: { lib, asks, done, persona }. */
     async offer(personId, { sex = null } = {}) {
       const lib = await load();
-      const got = pickAsks(lib, personId, state, { sex, random });
+      const got = pickAsks(lib, personId, state, { sex, random, date: date() });
       save();
       return { lib, ...got, persona: personaOf(lib, personId, sex) };
     },

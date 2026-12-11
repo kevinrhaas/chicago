@@ -461,9 +461,16 @@ def build():
             key = b["id"]
             storeys = pick(prof["storeys"], key + ":storeys") if b["kit"] != "commercial_6" or 6 not in prof["storeys"] else 6
             kit, eave = KIT[storeys]
+            if "sanborn" in b:
+                # T-4113: a building the 1868-9 Sanborn sheet reads keeps the sheet's storeys and
+                # its form (generators/city_1871_emit.py lay_sanborn); a half storey's gable is
+                # left as the kit draws it, under no restyled front.
+                if b["sheet_storeys"] != int(b["sheet_storeys"]):
+                    continue
+                kit, eave = b["kit"], b["eave_m"]
             facade = pick(prof["facade"], key + ":facade")
             tone = prof.get("tone", b.get("tone", 0))
-            if "tone" in prof:  # one front, one height and one stone (the marble block)
+            if "tone" in prof or "sanborn" in b:  # one front, one height and one stone (the marble block); or the sheet's height
                 out_rows[key] = [kit, eave, facade, tone, style_of(prof, key), pid]
                 continue
             out_rows[key] = [kit, round(eave * (0.97 + 0.06 * ((fnv(key + ':h') % 100) / 100)), 2), facade, tone, style_of(prof, key), pid]
@@ -672,6 +679,12 @@ def check(doc):
     for rid in doc["rows"]:
         if rid not in ids:
             problems.append(f"row {rid} is not in data/context/1871.json")
+    # T-4113: a restyled row the 1868-9 Sanborn sheet reads keeps the sheet's form and height
+    sheet = {b["id"]: b for b in ctx["buildings"] if "sanborn" in b}
+    for rid, row in doc["rows"].items():
+        b = sheet.get(rid)
+        if b and (row[0] != b["kit"] or row[1] != b["eave_m"] or b["sheet_storeys"] != int(b["sheet_storeys"])):
+            problems.append(f"row {rid} restyles the form the 1868-9 Sanborn sheet gives it")
     seen = set()
     for x in doc["fill"]:
         if x[0] in seen or x[0] in ids:

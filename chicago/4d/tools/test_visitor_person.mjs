@@ -251,6 +251,14 @@ ok(V.libraryFace(based, { key: 'someone', assetId: asset, sex: 'female', age: 30
   ok([pale, deep].every((id) => byId(id).sex === 'male' && byId(id).age >= 35 && byId(id).age < 55), 'Auto: a face of the body\'s own faces and the person\'s age group');
   me.set({ age: 'older' });
   ok(byId(me.record('1835').looks.face_pick).age >= 55, 'an older person, an older face');
+  // Auto never gives a face photographed with whiskers of its own (Kevin 2026-12-07: a Clean-shaven
+  // choice still wore the photograph's moustache): every age and complexion, the catalog's list.
+  const whiskered = Object.keys(catalog.whiskered_faces ?? {}).filter((k) => !k.startsWith('_'));
+  ok(whiskered.length >= 8 && whiskered.every((id) => byId(id)?.sex === 'male'), `the whiskered faces are library men's faces (${whiskered.length})`);
+  const autos = [];
+  for (const age of catalog.ages.map((a) => a.id)) for (const cx of catalog.complexions.map((c) => c.id)) { me.set({ age, complexion: cx }); autos.push(me.record('1904').looks.face_pick); }
+  ok(autos.every((id) => id && !whiskered.includes(id)), `Auto gives no whiskered face (${autos.filter((id) => whiskered.includes(id)).join(', ') || 'none'})`);
+  me.set({ age: 'middle', complexion: 'light' });
   // Nobody of the town draws differently: no pick, no faceOf, the same face as before.
   const town = V.photoFaceFor(photoKit, { key: 'someone:1904', sex: 'male', age: 40, complexion: 'light' });
   ok(town && V.photoFaceFor(photoKit, { key: 'someone:1904', sex: 'male', age: 40, complexion: 'light', faceOf: null, pick: null })?.id === town.id, 'everyone else\'s photographed face is drawn as before');

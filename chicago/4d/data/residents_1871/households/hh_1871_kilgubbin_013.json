@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_013",
  "scene": "1871",
- "name": "The Miller household at 93 Kinzie",
+ "name": "The Sommer household at Michigan",
  "head": "hh_1871_kilgubbin_013_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0104_020_n_04",
+   "place_or_structure_id": "context1871_core_0126_007_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Miller at 93 Kinzie (p. 629); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Peter Sommer at Michigan (p. 842); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 629",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Frederick, barber, G. H. Ernest, r. 93 Kinzie. The rest of the household is reconstructed."
+   "locator": "p. 842",
+   "claim": "The head of the household as the alphabetical directory prints them: Sommer Peter, butcher, R. Wehrli, r. Michigan. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_013_1",
-   "name": "Frederick Miller",
+   "name": "Peter Sommer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "barber",
+    "value": "butcher",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 629."
+    "note": "As Edwards' 1871 directory prints the calling, p. 842."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 629: printed 'Miller Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 842: printed 'Sommer Peter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 629)",
+     "value": "As Edwards' 1871 directory prints it (p. 842)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "93 Kinzie",
+     "value": "Michigan",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Barber",
+     "value": "Butcher",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "G. H. Ernest, 93 Kinzie",
+     "value": "R. Wehrli, 52 Washington",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 629",
-     "claim": "Miller Frederick, barber, G. H. Ernest, r. 93 Kinzie"
+     "locator": "p. 842",
+     "claim": "Sommer Peter, butcher, R. Wehrli, r. Michigan"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Miller, barber, living at 93 Kinzie (p. 629). He was born about 1834 in Prussia and came to Chicago about 1854. He works as a barber, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at G. H. Ernest, 93 Kinzie (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Peter Sommer, butcher, living at Michigan (p. 842). He was born about 1834 in Prussia and came to Chicago about 1854. He works as a butcher, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at R. Wehrli, 52 Washington (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_013_2",
-   "name": "Maria Miller",
+   "name": "Maria Sommer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Prussia and came to Chicago about 1854. She keeps house for her husband Frederick and their family by the North Branch near Kinzie Street. The family's church is St. Michael's."
+     "She was born about 1834 in Prussia and came to Chicago about 1854. She keeps house for her husband Peter and their family by the North Branch near Kinzie Street. The family's church is St. Michael's."
     ]
    }
   }

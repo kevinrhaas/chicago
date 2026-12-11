@@ -182,6 +182,10 @@ def caption_strings(root):
         for i, c in enumerate(deck.get("captions") or []):
             if isinstance(c, dict) and isinstance(c.get("text"), str):
                 yield p, "caption", f"captions[{i}].text", c["text"]
+        # Kevin 2026-12-07: the pool's events are shown exactly like captions.
+        for i, c in enumerate(deck.get("pool") or []):
+            if isinstance(c, dict) and isinstance(c.get("text"), str):
+                yield p, "caption", f"pool[{i}].text", c["text"]
 
 
 def bubble_strings(root):

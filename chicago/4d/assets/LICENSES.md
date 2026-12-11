@@ -16,6 +16,17 @@ derivative (ROADMAP K39). A third, `manifest.versions.json`, records both links 
 the structure VERSIONS under `gltf/versions/` and `web/versions/` (T-1727) — generated
 output of the same kind, from alternate records under `data/structures/versions/`.
 
+`gltf/terrain__e1893_jackson_park.glb`, `gltf/water__e1893_jackson_park.glb`,
+`web/terrain__e1893_jackson_park.glb` and `web/water__e1893_jackson_park.glb`
+are original generated project geometry. The inputs cite public-domain maps,
+engineering descriptions and gage records in the epoch's terrain spec and mask.
+The model uses the coordinate readings and reconstructed grades.
+
+`gltf/terrain__e1893_downtown.glb`, `gltf/water__e1893_downtown.glb`,
+`web/terrain__e1893_downtown.glb` and `web/water__e1893_downtown.glb` are
+original generated project geometry from dated map readings and US government
+records. Source scans remain with the holding libraries.
+
 ## Rights gating
 
 A source whose `rights_status` is `check_required` or `restricted` in `data/sources/`
@@ -2903,6 +2914,10 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/675899_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675899/ | CC0-1.0 |
 | `audio/originals/intake/675900_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675900/ | CC0-1.0 |
 | `audio/originals/intake/244926_3983630-hq.mp3` | hnhnh — https://freesound.org/people/hnhnh/sounds/244926/ | CC0-1.0 |
+| `audio/originals/intake/623817_12923717-hq.mp3` | birdOfTheNorth — https://freesound.org/people/birdOfTheNorth/sounds/623817/ | CC0-1.0 |
+| `audio/originals/intake/71778_706955-hq.mp3` | Bidone — https://freesound.org/people/Bidone/sounds/71778/ | CC0-1.0 |
+| `audio/originals/intake/438640_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/438640/ | CC0-1.0 |
+| `audio/originals/intake/493558_10345385-hq.mp3` | Engineer_815 — https://freesound.org/people/Engineer_815/sounds/493558/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2916,6 +2931,10 @@ audio/evidence/wall-fall-1871.json
 audio/evidence/chimney-fall-1871.json
 audio/evidence/frame-fall-1871.json
 audio/evidence/roof-whoosh-1871.json
+audio/evidence/engine-chuff-1871.json
+audio/evidence/engine-whistle-1871.json
+audio/evidence/engine-cock-1871.json
+audio/evidence/engine-valve-1871.json
 ```
 
 
@@ -3861,3 +3880,168 @@ textures/photo_1871_cc0/tar_gravel/tar_gravel_basecolor.jpg
 textures/photo_1871_cc0/tar_gravel/tar_gravel_normal_gl.jpg
 textures/photo_1871_cc0/tar_gravel/tar_gravel_roughness.jpg
 ```
+
+## Interior material library — `textures/interiors_cc0/` (T-4063)
+
+KTX2 array textures and a trim sheet for interior surfaces, written by
+`tools/interior_materials.py` from the library `interiors/materials/library.json`, which
+names each material, the CC0 photo-scan or painted recipe behind it and its calibrated albedo
+range; `--check` is the albedo gate. Six materials are photo-scans. Two are read from maps already in this
+register under `textures/photo_1871_cc0/` and not copied: **brick** from Poly Haven
+[red_brick](https://polyhaven.com/a/red_brick) (`brick_common`) and **cast iron** from
+ambientCG [PaintedMetal012](https://ambientcg.com/view?id=PaintedMetal012)
+(`cast_iron_paint`). Four are masters derived here (`--derive`) from Poly Haven's 1K JPG
+sets, downloaded from dl.polyhaven.org outside the repository, each original's SHA-256 in
+the library and in the master's `material.json`: **pine boards** from
+[wood_floor_worn](https://polyhaven.com/a/wood_floor_worn) (Dimitrios Savva), **lime
+plaster** from [white_stucco](https://polyhaven.com/a/white_stucco) (Amal Kumar),
+**wallpaper ground** from [beige_wall_001](https://polyhaven.com/a/beige_wall_001)
+(Dimitrios Savva, Rico Cilliers) and **grained wood** from
+[dark_wood](https://polyhaven.com/a/dark_wood) (Dario Barresi, Dimitrios Savva, Rico
+Cilliers). Each asset page was read on 2026-12-08: its License field reads CC0 and links
+polyhaven.com/license, which states every asset is licensed CC0 (the CC0 1.0 Universal
+deed). **T-4115** paints the rest in the repository (`--generate`, with
+`tools/interior_procedural.py`: deterministic numpy recipes, seeded per material, no
+photograph or image embedded, sampled or traced), under the terms of
+`textures/camp_1812_pbr/` (original procedural output, project-permissive and
+CC0-equivalent): **window glass** (once pending a photo-scan, now a painted layer), **linen**
+(the room's blinds and curtains), and the dressing kit's twenty-one materials in their own
+`interiors_dressing_*_array.ktx2` (wool ingrain, blanket and broadcloth, cotton rag and
+muslin, coir, rush, painted canvas, hemp sacking, printed paper, brass, earthenware,
+porcelain, leather, tinplate, willow, straw, slate, a mirror's glass, bottle glass and
+foliage). Each painted master's `material.json` names its recipe, seed and generator version,
+and is graded reconstructed. **Not published**: `tools/publish.sh` does not read this
+directory.
+
+| item | licence | cleared for | NOT cleared for |
+|---|---|---|---|
+| `textures/interiors_cc0/**` — Poly Haven [red_brick](https://polyhaven.com/a/red_brick), [wood_floor_worn](https://polyhaven.com/a/wood_floor_worn), [white_stucco](https://polyhaven.com/a/white_stucco), [beige_wall_001](https://polyhaven.com/a/beige_wall_001), [dark_wood](https://polyhaven.com/a/dark_wood); ambientCG [PaintedMetal012](https://ambientcg.com/view?id=PaintedMetal012); flat placeholder bands, `manifest.json` and each master's `material.json` are original project output | **CC0 1.0** (public domain dedication; no attribution required, credited here anyway) | Use, modification and redistribution, including the re-encoded, re-sized and banded KTX2 maps written from them | **Being described as evidence.** They are modern photographs of modern surfaces, a finish; no confidence tier rises because of them (as `textures/photo_1871_cc0/`, L-1871-photo-surfaces-3951). |
+| `textures/interiors_cc0/masters/` painted by `tools/interior_procedural.py` (T-4115): glass, linen and the dressing kit's twenty-one materials, and the `interiors_dressing_*_array.ktx2` written from them | **Project-permissive, CC0-equivalent**, the terms of `textures/camp_1812_pbr/` (original procedural output). No third-party photograph or image is embedded, sampled or traced | Use, modification and redistribution with the project, including regenerated and re-encoded maps | **Stripping the confidence labels.** Each `material.json` says its appearance is reconstructed |
+
+```
+textures/interiors_cc0/interiors_basecolor_array.ktx2
+textures/interiors_cc0/interiors_dressing_basecolor_array.ktx2
+textures/interiors_cc0/interiors_dressing_normal_array.ktx2
+textures/interiors_cc0/interiors_dressing_roughness_array.ktx2
+textures/interiors_cc0/interiors_normal_array.ktx2
+textures/interiors_cc0/interiors_roughness_array.ktx2
+textures/interiors_cc0/interiors_trim_basecolor.ktx2
+textures/interiors_cc0/interiors_trim_normal.ktx2
+textures/interiors_cc0/interiors_trim_roughness.ktx2
+textures/interiors_cc0/manifest.json
+textures/interiors_cc0/masters/bottle_glass/bottle_glass_basecolor.jpg
+textures/interiors_cc0/masters/bottle_glass/bottle_glass_normal_gl.jpg
+textures/interiors_cc0/masters/bottle_glass/bottle_glass_roughness.jpg
+textures/interiors_cc0/masters/bottle_glass/material.json
+textures/interiors_cc0/masters/brass/brass_basecolor.jpg
+textures/interiors_cc0/masters/brass/brass_normal_gl.jpg
+textures/interiors_cc0/masters/brass/brass_roughness.jpg
+textures/interiors_cc0/masters/brass/material.json
+textures/interiors_cc0/masters/coir/coir_basecolor.jpg
+textures/interiors_cc0/masters/coir/coir_normal_gl.jpg
+textures/interiors_cc0/masters/coir/coir_roughness.jpg
+textures/interiors_cc0/masters/coir/material.json
+textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_basecolor.jpg
+textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_normal_gl.jpg
+textures/interiors_cc0/masters/cotton_muslin/cotton_muslin_roughness.jpg
+textures/interiors_cc0/masters/cotton_muslin/material.json
+textures/interiors_cc0/masters/cotton_rag/cotton_rag_basecolor.jpg
+textures/interiors_cc0/masters/cotton_rag/cotton_rag_normal_gl.jpg
+textures/interiors_cc0/masters/cotton_rag/cotton_rag_roughness.jpg
+textures/interiors_cc0/masters/cotton_rag/material.json
+textures/interiors_cc0/masters/earthenware/earthenware_basecolor.jpg
+textures/interiors_cc0/masters/earthenware/earthenware_normal_gl.jpg
+textures/interiors_cc0/masters/earthenware/earthenware_roughness.jpg
+textures/interiors_cc0/masters/earthenware/material.json
+textures/interiors_cc0/masters/foliage/foliage_basecolor.jpg
+textures/interiors_cc0/masters/foliage/foliage_normal_gl.jpg
+textures/interiors_cc0/masters/foliage/foliage_roughness.jpg
+textures/interiors_cc0/masters/foliage/material.json
+textures/interiors_cc0/masters/glass/glass_basecolor.jpg
+textures/interiors_cc0/masters/glass/glass_normal_gl.jpg
+textures/interiors_cc0/masters/glass/glass_roughness.jpg
+textures/interiors_cc0/masters/glass/material.json
+textures/interiors_cc0/masters/grained_wood/grained_wood_basecolor.jpg
+textures/interiors_cc0/masters/grained_wood/grained_wood_normal_gl.jpg
+textures/interiors_cc0/masters/grained_wood/grained_wood_roughness.jpg
+textures/interiors_cc0/masters/grained_wood/material.json
+textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_basecolor.jpg
+textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_normal_gl.jpg
+textures/interiors_cc0/masters/hemp_sacking/hemp_sacking_roughness.jpg
+textures/interiors_cc0/masters/hemp_sacking/material.json
+textures/interiors_cc0/masters/leather/leather_basecolor.jpg
+textures/interiors_cc0/masters/leather/leather_normal_gl.jpg
+textures/interiors_cc0/masters/leather/leather_roughness.jpg
+textures/interiors_cc0/masters/leather/material.json
+textures/interiors_cc0/masters/lime_plaster/lime_plaster_basecolor.jpg
+textures/interiors_cc0/masters/lime_plaster/lime_plaster_normal_gl.jpg
+textures/interiors_cc0/masters/lime_plaster/lime_plaster_roughness.jpg
+textures/interiors_cc0/masters/lime_plaster/material.json
+textures/interiors_cc0/masters/linen/linen_basecolor.jpg
+textures/interiors_cc0/masters/linen/linen_normal_gl.jpg
+textures/interiors_cc0/masters/linen/linen_roughness.jpg
+textures/interiors_cc0/masters/linen/material.json
+textures/interiors_cc0/masters/mirror_glass/material.json
+textures/interiors_cc0/masters/mirror_glass/mirror_glass_basecolor.jpg
+textures/interiors_cc0/masters/mirror_glass/mirror_glass_normal_gl.jpg
+textures/interiors_cc0/masters/mirror_glass/mirror_glass_roughness.jpg
+textures/interiors_cc0/masters/painted_canvas/material.json
+textures/interiors_cc0/masters/painted_canvas/painted_canvas_basecolor.jpg
+textures/interiors_cc0/masters/painted_canvas/painted_canvas_normal_gl.jpg
+textures/interiors_cc0/masters/painted_canvas/painted_canvas_roughness.jpg
+textures/interiors_cc0/masters/paper_print/material.json
+textures/interiors_cc0/masters/paper_print/paper_print_basecolor.jpg
+textures/interiors_cc0/masters/paper_print/paper_print_normal_gl.jpg
+textures/interiors_cc0/masters/paper_print/paper_print_roughness.jpg
+textures/interiors_cc0/masters/pine_boards/material.json
+textures/interiors_cc0/masters/pine_boards/pine_boards_basecolor.jpg
+textures/interiors_cc0/masters/pine_boards/pine_boards_normal_gl.jpg
+textures/interiors_cc0/masters/pine_boards/pine_boards_roughness.jpg
+textures/interiors_cc0/masters/porcelain/material.json
+textures/interiors_cc0/masters/porcelain/porcelain_basecolor.jpg
+textures/interiors_cc0/masters/porcelain/porcelain_normal_gl.jpg
+textures/interiors_cc0/masters/porcelain/porcelain_roughness.jpg
+textures/interiors_cc0/masters/rush/material.json
+textures/interiors_cc0/masters/rush/rush_basecolor.jpg
+textures/interiors_cc0/masters/rush/rush_normal_gl.jpg
+textures/interiors_cc0/masters/rush/rush_roughness.jpg
+textures/interiors_cc0/masters/slate/material.json
+textures/interiors_cc0/masters/slate/slate_basecolor.jpg
+textures/interiors_cc0/masters/slate/slate_normal_gl.jpg
+textures/interiors_cc0/masters/slate/slate_roughness.jpg
+textures/interiors_cc0/masters/straw/material.json
+textures/interiors_cc0/masters/straw/straw_basecolor.jpg
+textures/interiors_cc0/masters/straw/straw_normal_gl.jpg
+textures/interiors_cc0/masters/straw/straw_roughness.jpg
+textures/interiors_cc0/masters/tinplate/material.json
+textures/interiors_cc0/masters/tinplate/tinplate_basecolor.jpg
+textures/interiors_cc0/masters/tinplate/tinplate_normal_gl.jpg
+textures/interiors_cc0/masters/tinplate/tinplate_roughness.jpg
+textures/interiors_cc0/masters/wallpaper_ground/material.json
+textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_basecolor.jpg
+textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_normal_gl.jpg
+textures/interiors_cc0/masters/wallpaper_ground/wallpaper_ground_roughness.jpg
+textures/interiors_cc0/masters/willow/material.json
+textures/interiors_cc0/masters/willow/willow_basecolor.jpg
+textures/interiors_cc0/masters/willow/willow_normal_gl.jpg
+textures/interiors_cc0/masters/willow/willow_roughness.jpg
+textures/interiors_cc0/masters/wool_blanket/material.json
+textures/interiors_cc0/masters/wool_blanket/wool_blanket_basecolor.jpg
+textures/interiors_cc0/masters/wool_blanket/wool_blanket_normal_gl.jpg
+textures/interiors_cc0/masters/wool_blanket/wool_blanket_roughness.jpg
+textures/interiors_cc0/masters/wool_broadcloth/material.json
+textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_basecolor.jpg
+textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_normal_gl.jpg
+textures/interiors_cc0/masters/wool_broadcloth/wool_broadcloth_roughness.jpg
+textures/interiors_cc0/masters/wool_ingrain/material.json
+textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_basecolor.jpg
+textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_normal_gl.jpg
+textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_roughness.jpg
+```
+
+
+`gltf/terrain__e1933_burnham_park.glb`, `gltf/water__e1933_burnham_park.glb`,
+`web/terrain__e1933_burnham_park.glb` and `web/water__e1933_burnham_park.glb`
+are original generated project geometry. The terrain spec credits the Sanborn
+plan, U.S. Lake Survey chart, topographic readings and lake gage. The panorama
+is cited for comparison.

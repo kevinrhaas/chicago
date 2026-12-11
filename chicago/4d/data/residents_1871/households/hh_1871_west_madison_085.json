@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_085",
  "scene": "1871",
- "name": "The Murray household at 128 W. Randolph",
+ "name": "The Triggs household at 225 S. Peoria",
  "head": "hh_1871_west_madison_085_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0236_004_s_r12",
+   "place_or_structure_id": "context1871_core_0621_003_n_12",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Walter Murray at 128 W. Randolph (p. 656); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Albert Triggs at 225 S. Peoria (p. 896); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 656",
-   "claim": "The head of the household as the alphabetical directory prints them: Murray Walter, saloon, r. 128 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 896",
+   "claim": "The head of the household as the alphabetical directory prints them: Triggs Albert, butcher, r. 225 S. Peoria. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_085_1",
-   "name": "Walter Murray",
+   "name": "Albert Triggs",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "saloon",
+    "value": "butcher",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 656."
+    "note": "As Edwards' 1871 directory prints the calling, p. 896."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 656: printed 'Murray Walter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 896: printed 'Triggs Albert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 656)",
+     "value": "As Edwards' 1871 directory prints it (p. 896)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "128 W. Randolph",
+     "value": "225 S. Peoria",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Saloon",
+     "value": "Butcher",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A saloon at 346 5th av.",
+     "value": "A meat market at 70 Monroe",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 656",
-     "claim": "Murray Walter, saloon, r. 128 W. Randolph"
+     "locator": "p. 896",
+     "claim": "Triggs Albert, butcher, r. 225 S. Peoria"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Walter Murray, saloon, living at 128 W. Randolph (p. 656). He was born about 1822 in Sweden and came to Chicago about 1856. He works as a saloon, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a saloon at 346 5th av.. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Albert Triggs, butcher, living at 225 S. Peoria (p. 896). He was born about 1822 in Sweden and came to Chicago about 1856. He works as a butcher, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a meat market at 70 Monroe. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_085_2",
-   "name": "Karen Murray",
+   "name": "Karen Triggs",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Sweden and came to Chicago about 1856. She keeps house for her husband Walter and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
+     "She was born about 1827 in Sweden and came to Chicago about 1856. She keeps house for her husband Albert and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_085_3",
-   "name": "Anna Murray",
+   "name": "Anna Triggs",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_west_madison_085_4",
-   "name": "Bertha Murray",
+   "name": "Bertha Triggs",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_west_madison_085_5",
-   "name": "Jens Murray",
+   "name": "Jens Triggs",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_130",
  "scene": "1871",
- "name": "The Fowler household at 170 Madison",
+ "name": "The Schaaf household at 157 Adams",
  "head": "hh_1871_state_madison_130_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_008_s_r05",
+   "place_or_structure_id": "context1871_core_0040_022_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Theodore H. Fowler at 170 Madison (p. 330); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Gustav Schaaf at 157 Adams (p. 787); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 330",
-   "claim": "The head of the household as the alphabetical directory prints them: Fowler Theodore H., clerk, r. 170 Madison. The rest of the household is reconstructed."
+   "locator": "p. 787",
+   "claim": "The head of the household as the alphabetical directory prints them: Schaaf Gustav, clerk S.Schaaf, r. 157 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_130_1",
-   "name": "Theodore H. Fowler",
+   "name": "Gustav Schaaf",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 330."
+    "note": "As Edwards' 1871 directory prints the calling, p. 787."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 330: printed 'Fowler Theodore H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 787: printed 'Schaaf Gustav', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 330)",
+     "value": "As Edwards' 1871 directory prints it (p. 787)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "170 Madison",
+     "value": "157 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 224 5th av.",
+     "value": "A clothing store at 212 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 330",
-     "claim": "Fowler Theodore H., clerk, r. 170 Madison"
+     "locator": "p. 787",
+     "claim": "Schaaf Gustav, clerk S.Schaaf, r. 157 Adams"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Theodore H. Fowler, clerk, living at 170 Madison (p. 330). He was born about 1825 in Prussia and came to Chicago about 1861. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 224 5th av.. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Gustav Schaaf, clerk, living at 157 Adams (p. 787). He was born about 1825 in Prussia and came to Chicago about 1861. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 212 5th av.. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_130_2",
-   "name": "Christina Fowler",
+   "name": "Christina Schaaf",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Prussia and came to Chicago about 1861. She keeps house for her husband Theodore and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "She was born about 1832 in Prussia and came to Chicago about 1861. She keeps house for her husband Gustav and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_130_3",
-   "name": "Magdalena Fowler",
+   "name": "Magdalena Schaaf",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_state_madison_130_4",
-   "name": "Johanna Fowler",
+   "name": "Johanna Schaaf",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_state_madison_130_5",
-   "name": "Caroline Fowler",
+   "name": "Caroline Schaaf",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
