@@ -428,3 +428,37 @@ test('a packed town row keeps its row, so an attached building is planned attach
   assert.equal(page.attached, true);
   assert.equal(JSON.stringify(page.portals), JSON.stringify(sheet.portals), 'the page plans the slice as the critic sheet does');
 });
+
+// T-4075 (the sign-off run, CI 2026-12-11): a job that lands after the visitor has gone on is let
+// go, and the building they now stand at is asked for at once, even on a page whose clock is held
+// (dt 0: the smoke steps it by hand), where no quarter-second rescan would come.
+test('a job the visitor has walked away from is dropped and the building now near is prepared next', async () => {
+  const a = buildings.find((q) => q.id === MANSARD), b = buildings.find((q) => q.id === SLICE);
+  const frontAt = (x) => D.toWorld(D.contextFrame(x), 0, -x.depth_m / 2 - 6);
+  const [ae, an] = frontAt(a), [be, bn] = frontAt(b);
+  assert.ok(Math.hypot(ae - be, an - bn) > D.RELEASE_M + 10, 'the two are far apart');
+  const city = contextOf([a, b]);
+  const state = { e: ae, n: an, groundY: D.contextFrame(a).y, eyeY: D.contextFrame(a).y + 1.6, flying: false };
+  const walker = { state, setSubsurface() {}, setContextFootprints() {} };
+  let open;
+  const gate = new Promise((res) => { open = res; });
+  const asked = [];
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, contextCity: city,
+    libs: { door: D, job, batched, kit, library },
+    prepare: (p) => { asked.push(p.building.id); return asked.length === 1 ? gate.then(() => D.prepareEntry(p)) : D.prepareEntry(p); } });
+  entry.update(DT);
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(asked, [a.id], 'the first building is asked for where the visitor stands');
+  Object.assign(state, { e: be, n: bn, groundY: D.contextFrame(b).y });
+  entry.update(0);
+  assert.equal(asked.length, 1, 'one job at a time');
+  open();
+  await entry.pending;
+  await new Promise((r) => setImmediate(r));
+  assert.equal(entry.entries.has(a.id), false, 'the first is not built: the visitor is far from it');
+  assert.equal(entry.census.dropped, 1, 'and is counted as let go');
+  for (let i = 0; i < 3; i++) { entry.update(0); await entry.pending; await new Promise((r) => setImmediate(r)); }
+  assert.deepEqual(asked, [a.id, b.id], 'the building the visitor now stands at is asked for, the clock held');
+  assert.ok(entry.entries.has(b.id), 'and built');
+  entry.dispose();
+});

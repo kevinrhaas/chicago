@@ -167,7 +167,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   let sinceScan = Infinity, scanAt = null;
   const crossing = D.createCrossing();
   let lastMix = 0;
-  const census = { jobs: 0, installed: 0, released: 0, failed: 0, jobMs: [], installMs: [], scans: 0,
+  const census = { jobs: 0, installed: 0, released: 0, failed: 0, dropped: 0, jobMs: [], installMs: [], scans: 0,
     jobsInReach: 0, installsInReach: 0,
     // T-4069: the most entries (one per room and class; a GL without multi-draw issues one draw each) drawn in a frame
     drawnMax: 0, cullMsMax: 0,
@@ -266,9 +266,12 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     promise.then((res) => {
       if (pending?.id === r.id) pending = null;
       census.jobMs.push(now() - t0);
+      // T-4075: whatever came of it, the next frame looks round again (on a page whose clock is held,
+      // dt 0, no quarter-second rescan would come, and a visitor who walked on would wait for ever)
+      sinceScan = SCAN_S;
       if (!res?.ok) { failed.add(r.id); census.failed++; problems.push(`interior ${r.id}: ${(res?.errors ?? []).join('; ')}`); return; }
       const s = visitor(), [fe, fn] = frontOf(r);
-      if (Math.hypot(fe - s.e, fn - s.n) > D.RELEASE_M) return;
+      if (Math.hypot(fe - s.e, fn - s.n) > D.RELEASE_M) { census.dropped++; return; }
       // never built while the visitor is crossing a door: it waits for them to step off
       if (busy()) ready = { r, res };
       else install(r, res);
