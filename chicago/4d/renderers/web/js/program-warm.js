@@ -52,6 +52,75 @@ export function installDisposalSafeCompilation(renderer) {
 }
 
 /**
+ * T-4107 (the low-end PC, i5-10400 / UHD 630, Edge on D3D11, traced 2026-12-11): the last
+ * minute of 1871's load was the GPU process compiling pixel shaders, ten and more at once,
+ * because `compileAsync` on a layer starts every new program in it together. On that machine
+ * a shader compiled alongside eight others cost up to fifteen times the CPU it costs alone:
+ * the whole year's 156 programs compiled one after another in 37 s, and together took about
+ * 465 CPU-seconds and 75 s of the clock. Programs submitted together also miss the driver's
+ * cache for an identical one (26 of 136 links built a program already being built).
+ *
+ * `compileInTurn` builds a layer's programs `width` at a time: it hands three's `compile` a
+ * few of the layer's objects at a time, so that at most `width` never-built materials start
+ * at once, and waits for the links in flight to fall below `width` before it starts more. The
+ * same objects meet the same `compile` with the same lights, so the same programs are built.
+ * Without parallel links (or `width` 0) it is `compileAsync` on the layer, as before. A link
+ * that never reports ready is waited on for GIVE_UP_LINK_MS at most, then left to the frame.
+ */
+const GIVE_UP_LINK_MS = 30000;
+export async function compileInTurn(renderer, layer, camera, scene, { width = 2, pause = null } = {}) {
+  if (!(width > 0) || !renderer.extensions.has('KHR_parallel_shader_compile')) {
+    await renderer.compileAsync(layer, camera, scene);
+    return;
+  }
+  const properties = renderer.properties;
+  const drawables = [];
+  layer.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) drawables.push(o); });
+  const pending = new Set();
+  const settle = () => {
+    for (const m of pending) {
+      const program = properties.get(m).currentProgram;
+      if (!program || program.isReady()) pending.delete(m);
+    }
+  };
+  const below = async (n) => {
+    const since = performance.now();
+    settle();
+    while (pending.size > n && performance.now() - since < GIVE_UP_LINK_MS) {
+      await new Promise((r) => setTimeout(r, 10));
+      settle();
+    }
+    if (pending.size > n) pending.clear();
+  };
+  const never = (m) => properties.get(m).programs === undefined;
+  let i = 0;
+  while (i < drawables.length) {
+    await below(width - 1);
+    const room = width - pending.size;
+    const chunk = [], fresh = new Set();
+    while (i < drawables.length && chunk.length < 4096) {
+      const o = drawables[i];
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      let add = 0;
+      for (const m of mats) if (m && never(m) && !fresh.has(m)) add++;
+      if (chunk.length && fresh.size + add > room) break;
+      for (const m of mats) if (m && never(m)) fresh.add(m);
+      chunk.push(o);
+      i++;
+    }
+    const piece = { traverse(cb) { for (const o of chunk) cb(o); }, traverseVisible() {} };
+    let materials;
+    try { materials = renderer.compile(piece, camera, scene); } catch { continue; /* the frame builds what is missing */ }
+    for (const m of materials) {
+      const program = properties.get(m).currentProgram;
+      if (program && !program.isReady()) pending.add(m);
+    }
+    const p = pause?.(); if (p) await p;
+  }
+  await below(0);
+}
+
+/**
  * @param {THREE.WebGLRenderer} renderer
  * @param {{ scene: THREE.Scene, camera: THREE.Camera, enabled?: boolean }} options
  * @returns {{ active: boolean, counters: object, rekey(changes: Map): Promise<void>, dispose(): void }}

@@ -4067,7 +4067,7 @@
     },
     {
       "id": "robbins_house_2126_prairie_coach_house",
-      "name": "2126 S. Prairie Avenue — the alley building of the house at 2126"
+      "name": "2126 Prairie Avenue: the brick stable whose alley wall steps out to the alley at its south end"
     },
     {
       "id": "robert_kinzie_store",
@@ -36922,18 +36922,6 @@
           "structure": "robbins_house_2126_prairie",
           "phase": "draft_1904",
           "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
-          "structure": "robbins_house_2126_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "robbins_house_2126_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
         }
       ],
       "recorded": "2026-10-11",
@@ -36941,7 +36929,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`"
+          "text": "`house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -37010,6 +36998,10 @@
         {
           "label": "Retired in part",
           "text": "2036's alley stable at the 21st Street corner, by earlier work, which refined it in place on the K12 coach-house kit under `“The brick stable on the alley behind 2036 Prairie at the 21st Street corner, refined from the district draft onto the K12 coach-house kit on the plan the 1911 sheet draws”`, under the same id 2036 Prairie Avenue: the brick stable on the alley at 21st Street (222 East 21st Street), as one two-storey brick rectangle on the alley line from the lot's north line to 21st Street, under the hipped roof and deck the sheet draws, on the outline and window mark the sheet draws; its draft attributes are gone."
+        },
+        {
+          "label": "Retired in part",
+          "text": "2126's alley stable, by earlier work, which refined it in place on the K12 coach-house kit under `“The brick stable on the alley behind 2126 Prairie, refined from the district draft onto the K12 coach-house kit with the step in its alley wall the 1911 sheet draws”`, under the same id 2126 Prairie Avenue: the brick stable whose alley wall steps out to the alley at its south end, as one two-storey brick building between two party walls whose alley wall steps out to the alley line over its south end, on the outline and window mark the sheet draws; its draft attributes are gone."
         },
         {
           "label": "Review",
@@ -89587,6 +89579,67 @@
         {
           "label": "Covers",
           "text": "`buckingham_house_2036_prairie_coach_house.as_standing_1904.form.coach_house`, `buckingham_house_2036_prairie_coach_house.as_standing_1904.form.stories`, `buckingham_house_2036_prairie_coach_house.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-10 (T-1937)."
+        }
+      ],
+      "work_refs": [
+        "T-1937",
+        "T-1842"
+      ]
+    },
+    {
+      "id": "L-k12-2126-stable-1937",
+      "title": "The brick stable on the alley behind 2126 Prairie, refined from the district draft onto the K12 coach-house kit with the step in its alley wall the 1911 sheet draws",
+      "section": "per_subject",
+      "subjects": [
+        "robbins_house_2126_prairie",
+        "robbins_house_2126_prairie_coach_house"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "robbins_house_2126_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "robbins_house_2126_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "robbins_house_2126_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-12-10",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work refines the district draft's alley building behind 2126 Prairie in place, under its existing id 2126 Prairie Avenue: the brick stable whose alley wall steps out to the alley at its south end, onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”), facing the alley on its west, under the kit's gable with a party wall at both ends (east end: party), as 2120's and 2130's are. Sheet 35 of the 1911 Sanborn and the census carry one two-storey brick stable into the 1904 scene. Read off the committed raster by darkness centroids through the sheet's fitted similarity: ONE building, crossed corner to corner (the key's stable), '2' storeys, pink, 16.29 m between its north and south wall lines (rows 1373.00 and 1460.64) and 8.34 m from its set-back alley wall to its yard wall (columns 481.02 and 525.89); its alley wall stands 1.15 m back from the alley line over its north 11.18 m and steps out to the line (column 474.84) over its south 5.11 m, the step drawn across at row 1433.15; one of the key's window marks crosses the stepped-out face about row 1445; the key's fire-wall sign at the alley end of both lot lines. The kit gains an option for the step (alley bay, additive: every other K12 GLB rebuilds byte-identical): a bay of the building's own two storeys against the east party wall. The draft's fitted 7.75 x 13.0 m gabled rectangle stood inside the outline, short of the step and both end walls, and is gone."
+        },
+        {
+          "label": "What is invented",
+          "text": "no picture, permit or 1904 description gives the elevation, and this work's image gate names no picture of it. The kit supplies the storey heights (a 3.6 m carriage room and a 2.7 m loft to the eave), the 40-degree gable and its ridge along the alley, the party walls' parapets and returns, the brick and slate colours, and every door, sash, the carriage bay, the loft hatch and hoist on the set-back alley wall and the yard wall; only the window mark places an opening, the bay's stable sash. The bay's roof is the kit's: a lean roof at the gable's pitch running on down its line in under the eave, so the bay's eave stands at 4.96 m against the body's 6.3 m and its loft sash is lower and shorter than the kit's; the south party wall is carried out over the bay on the same rake. The sheet draws no roof line on the building, so whether the bay was roofed so, or under the main roof's own eave, or flat behind a parapet, is not known. The bay is read as the building's full height because the sheet letters no other storey count on it and the stable's diagonals run corner to corner of the whole outline."
+        },
+        {
+          "label": "What is not invented",
+          "text": "the sheet supplies the outline's position and dimensions, the step and its place, brick construction, two storeys, the stable's crossing, the party walls' signs and the window mark's place. Those readings and the raster measurement method remain in the structure record."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph, elevation, building permit or contemporary description of the stable can replace the kit's elevations, heights, openings and the bay's roof; a sharper copy of sheet 35 can letter the figures beside the storey count (the key's wall thicknesses)."
+        },
+        {
+          "label": "Covers",
+          "text": "`robbins_house_2126_prairie_coach_house.as_standing_1904.form.coach_house`, `robbins_house_2126_prairie_coach_house.as_standing_1904.form.stories`, `robbins_house_2126_prairie_coach_house.as_standing_1904.form.construction`"
         },
         {
           "label": "Recorded",

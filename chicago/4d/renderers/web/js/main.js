@@ -182,7 +182,7 @@ import { roomAdvice, readBitness } from './browser-room.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
-import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage }
+import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage, isSeasonPatched }
   from './season.js';
 import { inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
 import { createViewOcclusion } from './view-occlusion.js';
@@ -241,7 +241,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
@@ -2726,6 +2726,9 @@ async function boot() {
    * `?settlecompile=0` uploads as before, for comparison.
    */
   const settleCompiles = params.get('settlecompile') !== '0';
+  // T-4107: how many programs the boot links at once (program-warm.js compileInTurn); 0 is
+  // every program of a layer at once, as before. Two on the low-end PC's evidence.
+  const linkWidth = params.has('linkwidth') ? Math.max(0, Number(params.get('linkwidth')) || 0) : 2;
   /**
    * T-3728 (Bill's PC, 2026-11-23, second profile): with the programs built ahead, the
    * longest boot task left was one layer's upload itself, 2.55 s: its bounds, then every
@@ -2736,10 +2739,32 @@ async function boot() {
    */
   const settleSlices = params.get('settleslice') !== '0';
   const settlePause = createCheckpoint({ budgetMs: 40 });
+  const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
+  /**
+   * T-4107 (the low-end PC, 2026-12-11): a memory-saving boot links each settled layer's
+   * programs as it uploads it (below), and 1871 boots in October: the buildings' and the
+   * railway's programs were linked for summer at the settle, then linked again for the fall
+   * when the boot's applySeason patched them, twelve links of ~150 thrown away, each one
+   * waited on. So where the boot's season is not summer, those layers take the season's patch
+   * before they settle, exactly as applySeason gives it (same kinds, same first-object-wins
+   * order), and applySeason leaves a material it finds already patched alone.
+   */
+  const bootSeasoned = lowMem && seasonPref.season !== 'summer' && params.get('preseason') !== '0';
+  const preSeason = (group, kindOf) => {
+    if (!bootSeasoned || !group) return;
+    group.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material)) {
+        const kind = m ? kindOf(o, m) : undefined;
+        if (kind === 'vine') patchFoliage(m, FOLIAGE.vine);
+        else if (kind !== undefined) patchSeason(m, kind);
+      }
+    });
+  };
   const settleOnGpu = async (layer) => {
     if (!lowMem) return;
     if (settleCompiles && RELEASE_KEEP[layer?.name] && layer.visible) {
-      try { await renderer.compileAsync(layer, camera, scene3d); } catch { /* the upload links what is missing */ }
+      try { await compileInTurn(renderer, layer, camera, scene3d, { width: linkWidth }); } catch { /* the upload links what is missing */ }
     }
     if (!settleSlices) { settleNow(layer); return; }
     await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause });
@@ -2816,6 +2841,7 @@ async function boot() {
     const at = anchorFor(loaded.scene, params.get('anchor')) ?? loaded.scene.spawn ?? {};
     attachResidency(buildings.group, enuToWorld(at.local_e ?? 0, at.local_n ?? 0), { flat: true });
   }
+  preSeason(buildings.group, (o, m) => (m.name !== 'merged' ? undefined : isWallVine(m) ? 'vine' : 1));
   await settleOnGpu(buildings.group);
   // T-2548: once the batch holds its copy and the GPU its maps, a phone lets go
   // of the source geometry and the decoded images (upload-release.js).
@@ -2936,7 +2962,6 @@ async function boot() {
   // built with trees.js's own tree and drawn as one instanced batch. Only a scene
   // listing `street_trees` is handed a data base. The Season and Street trees
   // settings (T-2481) are read here so the first frame already shows the visitor's pick.
-  const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
   // T-2477 — the context city: faded stand-ins on every part of the 1904 map not yet
   // built (data/context/<scene>.json, read off the Sanborn sheets where they reach and
   // projected past them), so Prairie Avenue reads in full colour against a sketch of the
@@ -3015,6 +3040,7 @@ async function boot() {
       };
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
+        fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null });
     } catch (error) { problems.push(`interiors: ${error.message}`); }
   }
@@ -3116,6 +3142,7 @@ async function boot() {
   // T-2775: on a phone the yard goes to the GPU now and lets go of its page arrays,
   // with the zones near the spawn already deciding which rails they draw.
   railway.update(camera);
+  preSeason(railway.group, (o, m) => (/crowns/.test(o.name) || m.transparent ? undefined : /street/.test(o.name) ? 0.3 : 1));
   await settleOnGpu(railway.group);
 
   let glessnerOcclusion=null;
@@ -3391,6 +3418,7 @@ async function boot() {
       // the materials once they are ready (at once where the GPU cannot link in parallel).
       const changes = new Map();
       const change = (o, m, apply) => {
+        if (isSeasonPatched(m)) return;   // T-4107: patched before its layer settled (preSeason)
         let c = changes.get(m);
         if (!c) changes.set(m, c = { change: apply, objects: [] });
         c.objects.push(o);
@@ -3610,9 +3638,11 @@ async function boot() {
   // T-2600: the distant base's cells are cut on the job pool. T-2709: unless it
   // came prebuilt, when it is already the batch and this resolves false at once.
   performance.mark('distant-base:start');
-  await terrain.batchDistantGround();
-  // Read by tools/measure_boot_phases.mjs, beside the frontage measure above.
-  performance.measure('distant-base', 'distant-base:start');
+  // T-4107 (the low-end PC, 2026-12-11): 1871's base is cut here, not prebuilt, and the cut
+  // is one job of 16 s on one worker, which the boot stood waiting for with the page, the
+  // other worker and the GPU all idle. The base it read draws until the batch replaces it,
+  // so the boot goes on building the town meanwhile and joins the cut before its compile.
+  const distantBase = terrain.batchDistantGround().catch(() => false);
   /**
    * A walk that RIDES a committed deck registers its planks as a surface the
    * walker stands on (T-0119): the river walk's crossing footway lies over the
@@ -11517,7 +11547,15 @@ async function boot() {
   }
   // T-2158: before anything is uploaded, a phone marks the layers that may let
   // go of their page arrays once the GPU has them (upload-release.js).
+  await distantBase;
+  // Read by tools/measure_boot_phases.mjs, beside the frontage measure above.
+  performance.measure('distant-base', 'distant-base:start');
   if (lowMem) releaseAfterUpload(scene3d);
+  // T-4107: 1871's swing bridges cut the drawn bridges' (and the city's shared plank, timber
+  // and iron) programs the first time the fleet asks for them, which was in the first frames
+  // after this compile: three programs built here and thrown away, built again in a frame.
+  // Asked here, the cut is in before anything is compiled.
+  void api.vessels?.helm?.bridges?.rows;
   roughSurfaceLighting.prepareScene(scene3d);
   // Compile programs while the gate can still repaint, before the first draw.
   // The horizon creates its initial geometry on update, so include that too.
@@ -11525,7 +11563,7 @@ async function boot() {
   await yieldToPaint();
   for (const layer of scene3d.children) {
     if (layer.isLight) continue; // targetScene already supplies the lights
-    await renderer.compileAsync(layer, camera, scene3d);
+    await compileInTurn(renderer, layer, camera, scene3d, { width: linkWidth, pause: bootCheckpoint });
     const pause = bootCheckpoint(); if (pause) await pause;
   }
   // T-3728 (Bill's PC, 2026-11-23): a weak computer's first frame stood for a second
