@@ -37,7 +37,7 @@ export const TRIM_MATS = new Set(['sash', 'trim_stone', 'trim_grey', 'trim_white
 /** T-4147: materials the openings wear that the builder's palette (data/landmarks/<scene>.json
  *  `materials`) does not carry: a church's leaded glass, seen from outside by day (grey-green,
  *  not the black of an unlit sash), and its lead and saddle bars. landmarks.js reads these after
- *  the record's own palette. Reconstructed (L-landmark-openings). */
+ *  the record's own palette. Reconstructed (L-church-lights-4147). */
 export const OPENING_PALETTE = Object.freeze({ glass_church: '#4a5855', lead: '#34373a' });
 
 /** A face the gate holds to: this wide and this tall at least. */
@@ -179,7 +179,7 @@ function opening(out, f, a, y, w, h, style, trim, light) {
  * two lights whose own pointed heads meet under a small third light in the head (Y-tracery), each
  * light glazed in leaded panes held by iron saddle bars. The tracery is the surround's material,
  * laid flat behind the glass: what shows between the lights IS the stonework. The common pattern of
- * the period's churches, not a reading of this one (L-landmark-openings).
+ * the period's churches, not a reading of this one (L-church-lights-4147).
  */
 function lancet(out, f, a, y, w, h, trim, light) {
   const keep = (m) => !light || !TRIM_MATS.has(m);
