@@ -337,7 +337,11 @@ WIDE_RANGE_YEARS = 12
 # interiors on the site: interiors/ (lib, library, light, furniture) about 0.92 MiB and the CC0
 # room textures about 3.72 MiB. 757 + 138.5 = 895.5 MiB, 58 MiB under the deploy's
 # 953.674 MiB limit. docs/SITE-BUDGET.md §24.
-SITE_BUDGET_MB = 757
+# T-4009, 2026-12-11, 757 -> 759 MiB: dev at the line after T-4132 (Bill's 1904 load fix) read
+# about 757.00 by itself; T-4009's phone memory and outline fixes add about 11 KB of script and
+# read 757.01. The owner's yes on 2026-12-11. 759 + 138.5 = 897.5 MiB, 56 MiB under the
+# deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §25.
+SITE_BUDGET_MB = 759
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).

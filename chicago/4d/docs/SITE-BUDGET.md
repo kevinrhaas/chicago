@@ -1812,3 +1812,14 @@ the published tree, so the 1871 doors open on the site. Before T-4117's raise, i
 The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves to
 **757 MiB**: 757 + 138.5 = 895.5 MiB, 58 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 25. Dev at the line after T-4132, 757 -> 759 MiB (T-4009, 2026-12-11)
+
+T-4132 (Bill's 1904 load on a weak PC, #2826) took dev to about 757.00 MiB by itself. T-4009's
+PR (#2829: 1871 phones read the city's spare shape copies back from the GPU, a smaller phone map
+picture, street-tree room sized to reach, and the Interact outline following a changed face)
+adds about 11 KB of script and read 757.01 MiB against 757.
+
+The owner said yes to 759 on 2026-12-11, leaving room for the Bill-PC follow-up. The allowance
+moves to **759 MiB**: 759 + 138.5 = 897.5 MiB, 56 MiB under the deploy's 1,000,000,000-byte
+limit (953.674 MiB). Storage only; every other gate is unchanged.
