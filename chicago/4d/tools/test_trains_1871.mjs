@@ -79,6 +79,39 @@ assert.ok(sizes.loco < 8500 && sizes.loco_coal < 8500 && sizes.tender < 4200 && 
 assert.ok(sizes.coach_mid < 400 && sizes.box_mid < 300 && sizes.flat_mid < 400, `middle-distance triangles ${JSON.stringify(sizes)}`);
 assert.ok(T.MID_M.full < T.NEAR_M.full && T.MID_M.light < T.NEAR_M.light, 'the middle distance lies inside the near');
 
+// T-4152 (Kevin 2026-12-11, riding behind a train: "small flickering of the border edge of the train"): the tender's
+// tank top lay over its side walls' tops in one plane, two finishes fighting along each rim. No car seen from above
+// (a chase view) has two faces of different finish up in one plane, overlapping
+{
+  const upFaces = (g) => {
+    const p = g.getAttribute('position'), c = g.getAttribute('color'), f = g.getAttribute('aFinish'), out = [];
+    for (let i = 0; i < p.count; i += 3) {
+      const v = [0, 1, 2].map(k => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)]);
+      const ux = v[1][0] - v[0][0], uz = v[1][2] - v[0][2], wx = v[2][0] - v[0][0], wz = v[2][2] - v[0][2];
+      const ny = uz * wx - ux * wz, len = Math.hypot(...[(v[1][1] - v[0][1]) * (v[2][2] - v[0][2]) - (v[1][2] - v[0][2]) * (v[2][1] - v[0][1]), (v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0]), ny]);
+      if (len < 1e-9 || ny / len < 0.999) continue;
+      out.push({ y: v[0][1], key: [c.getX(i), c.getY(i), c.getZ(i), f.getX(i)].map(x => x.toFixed(3)).join(), t: v.map(q => [q[0], q[2]]) });
+    }
+    return out;
+  };
+  const side = (a, b, q) => (a[0] - q[0]) * (b[1] - q[1]) - (b[0] - q[0]) * (a[1] - q[1]);
+  const inside = (q, [a, b, c]) => { const d = [side(a, b, q), side(b, c, q), side(c, a, q)]; return d.every(x => x >= -1e-9) || d.every(x => x <= 1e-9); };
+  for (const [k, g] of Object.entries({ tender: T.tenderGeometry({ fuel: 'wood' }), tender_coal: T.tenderGeometry({ fuel: 'coal' }),
+    coach: T.coachGeometry(), baggage: T.coachGeometry({ baggage: true }), box: T.boxGeometry() })) {
+    const faces = upFaces(g);
+    for (let i = 0; i < faces.length; i++) for (let j = i + 1; j < faces.length; j++) {
+      const A = faces[i], B = faces[j];
+      if (A.key === B.key || Math.abs(A.y - B.y) > 0.003) continue;
+      const lo = (t, d) => Math.min(...t.map(q => q[d])), hi = (t, d) => Math.max(...t.map(q => q[d]));
+      const x0 = Math.max(lo(A.t, 0), lo(B.t, 0)), x1 = Math.min(hi(A.t, 0), hi(B.t, 0)), z0 = Math.max(lo(A.t, 1), lo(B.t, 1)), z1 = Math.min(hi(A.t, 1), hi(B.t, 1));
+      if (x1 - x0 < 0.004 || z1 - z0 < 0.004) continue;
+      for (let a = 1; a < 6; a++) for (let b = 1; b < 6; b++) {
+        const q = [x0 + (x1 - x0) * a / 6, z0 + (z1 - z0) * b / 6];
+        assert.ok(!(inside(q, A.t) && inside(q, B.t)), `${k}: two finishes up in one plane at y ${A.y.toFixed(3)} near x ${q[0].toFixed(2)}, z ${q[1].toFixed(2)}`);
+      }
+    }
+  }
+}
 // T-3994: the wear (weathering.js): a tile that tiles and fills its range, a patch that chains under
 // the stock's own hook and keys its program by both, and spoked wheels whose faces face out
 {
@@ -170,6 +203,15 @@ assert.ok(seen.every(x => !x.inView), `no train appears in view: ${JSON.stringif
 snap = layer.snapshot();
 const moving = snap.shown.filter(x => x.speed > 0.5);
 assert.ok(moving.length > 0, 'some are running');
+// T-4141 (the owner's walkthrough, 2026-12-11: "the moving freight car passes through him"): where a
+// moving car's body is, for the people to keep off (humans.js keepOff, crowd.js solid)
+{
+  layer.update(0.016, cam);
+  const runs = layer.snapshot().shown.filter(x => x.speed > 0.5);
+  assert.ok(runs.length > 0 && runs.every(x => layer.trainAt(x.at[0], x.at[1], 0.6)), 'a running train\'s body is where it is');
+  assert.ok(runs.every(x => !layer.trainAt(x.at[0] + 40, x.at[1] + 40, 0.6) || layer.trackNear(x.at[0] + 40, x.at[1] + 40, 6)), 'and nowhere off its line');
+  assert.ok(T.CAR_HALF_W >= 1.3 && T.CAR_HALF_W <= 1.6, 'half a car\'s width');
+}
 // T-4121: heard: each exhaust beat once (by id), harder as an engine works, from its stack; valves only on standing engines
 {
   const kinds = {}, ids = new Set(), at = cam.position;

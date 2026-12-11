@@ -471,6 +471,74 @@ OMNIBUS_BASIS = ("Edwards' 1871 directory: 'Parmelee's line of omnibusses run fr
                  "(L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).")
 
 
+# ---- T-4141: the hacks and the private carriages ----------------------------------------------
+# The owner's walkthrough, 2026-12-11: downtown on the Sunday afternoon is "nearly empty of people, horses
+# and carriages". The Sherman House stereograph (Carbutt No. 52, LOC 1s12371) shows a rank of closed hacks
+# standing for hire in Clark Street by the Court House square (drawn standing, data/transport/parked/
+# placements.json hack_stand_clark_court_house_*). Here hacks ply round the blocks about it, and private
+# carriages go out on the Sunday drive by Michigan Avenue: closed carriages, each its driver on the box over
+# a pair. The rounds, their numbers and stands, the form and paint and the pace are reconstructed
+# (L-1871-hacks-4141).
+LIBERTY_4141 = "L-1871-hacks-4141"
+HACK_SOURCE = {"id": "loc_stereo_1s12371_sherman_house", "locator": "the rank of hacks on Clark Street by the Court House square's fence"}
+HACK_PROPRIETORS = {
+    "hack": {"name": "a hackman", "short": "HACK", "map_colour": "#c9b27a",
+             "livery": {"body": "#1d1c1a", "panel": "#3a2a24", "trim": "#121110", "letter": "#c9b27a"}},
+    "carriage": {"name": "a private carriage", "short": "CARRIAGE", "map_colour": "#b7a1c9",
+                 "livery": {"body": "#1e2430", "panel": "#4a2630", "trim": "#121315", "letter": "#b7a1c9"}},
+}
+HACKS = {
+    "kind": "closed_carriage",
+    # a coupe or clarence: a closed body on four wheels (smaller before), a door and drop light in each
+    # side between quarter lights, a coach box over a boot before it, the driver on the box, a pair
+    "body_m": 1.85, "body_z_m": -0.42, "width_m": 1.4, "floor_m": 0.62, "eaves_m": 1.78, "roof_m": 1.9,
+    "box_m": 1.62, "box_z_m": 0.74, "dash_z_m": 1.42, "length_m": 3.3,
+    "wheel_d_m": [0.86, 1.18], "wheelbase_m": 2.15, "track_m": 1.5, "windows": 3,
+    "speed_m_s": 2.4, "dwell_s": 40, "horses": 2, "horse_ahead_m": 3.95, "horse_half_spacing_m": 0.36,
+    "lane_m": 4.2, "corner_r_m": 11.0,
+    "basis": ("A closed carriage of the 1860s, as the hacks stood for hire and the families of the city drove out: a coupe or "
+              "clarence body on four wheels, smaller before, a door with a drop light in each side between quarter lights, "
+              "the coach box over a boot before it with the driver on it, drawn by a pair. The Sherman House stereograph "
+              "shows closed hacks standing in Clark Street; their form here, the size, the pair, the pace (a jog trot, about "
+              "five miles an hour), the paint and where they go are reconstructed (L-1871-hacks-4141)."),
+    "sources": [HACK_SOURCE],
+}
+# Each round: legs as the omnibus runs' (driven on the right), `stands` two points beside it, each the
+# nearest point of the round with that point on its right, where a hack sets down or takes up a fare (and a
+# carriage calls), and how many work it.
+HACK_RUNS = [
+    {"id": "hacks_court_house", "operator": "hack", "cars": 6,
+     "name": "Hacks round the Court House square, Lake and State Streets",
+     "legs": [(["Clark Street"], "Madison Street", "Lake Street"),
+              (["Lake Street"], "Clark Street", "State Street"),
+              (["State Street"], "Lake Street", "Madison Street"),
+              (["Madison Street"], "State Street", "Clark Street")],
+     # across Clark Street from the rank, and at the Tremont House's door on Lake Street
+     "stands": [[598.0, -300.0], "tremont_house_1871"],
+     "way": "North on Clark Street past the hacks' rank, east along Lake Street, south on State Street and back west by Madison."},
+    {"id": "hacks_randolph_dearborn", "operator": "hack", "cars": 6,
+     "name": "Hacks by Randolph, Dearborn, Monroe and Wabash",
+     "legs": [(["Wabash Avenue"], "Monroe Street", "Randolph Street"),
+              (["Randolph Street"], "Wabash Avenue", "Dearborn Street"),
+              (["Dearborn Street"], "Randolph Street", "Monroe Street"),
+              (["Monroe Street"], "Dearborn Street", "Wabash Avenue")],
+     "stands": [[760.0, -238.0], [690.0, -470.0]],
+     "way": "North on Wabash Avenue, west along Randolph Street, south on Dearborn Street and back east by Monroe."},
+    {"id": "carriages_michigan_avenue", "operator": "carriage", "cars": 6,
+     "name": "Private carriages out on the Sunday drive by Michigan Avenue",
+     "legs": [(["Washington Street"], "LaSalle Street", "Michigan Avenue"),
+              (["Michigan Avenue"], "Washington Street", "Adams Street"),
+              (["Adams Street"], "Michigan Avenue", "LaSalle Street"),
+              (["LaSalle Street"], "Adams Street", "Washington Street")],
+     "stands": [[1104.0, -600.0], [640.0, -412.0]],
+     "way": "East along Washington Street, south down Michigan Avenue by the lake, west along Adams Street and north up LaSalle."},
+]
+HACK_BASIS = ("The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House "
+              "square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan "
+              "Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed "
+              "(L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.")
+
+
 def r2(v):
     return round(v, 2)
 
@@ -1204,6 +1272,40 @@ def omnibus_runs(plan):
     return runs
 
 
+def hack_runs(plan):
+    """T-4141: the hacks' and carriages' rounds: as omnibus_runs, between two stands beside the round."""
+    runs = []
+    v, dwell = HACKS["speed_m_s"], HACKS["dwell_s"]
+    for run in HACK_RUNS:
+        ring = circuit(plan, run["legs"], HACKS["lane_m"], HACKS["corner_r_m"])
+        c = cum(ring)
+        P = c[-1]
+        doors = [building_centre(d) if isinstance(d, str) else tuple(d) for d in run["stands"]]
+        sh, dh = stand_at(ring, c, doors[0])
+        sd, dd = stand_at(ring, c, doors[1])
+        loop = [at(ring, c, sh)] + [ring[i] for i in range(len(ring) - 1) if c[i] > sh + 0.05] \
+            + [ring[i] for i in range(len(ring) - 1) if c[i] < sh - 0.05]
+        loop = simplify(loop, 0.02)
+        cl = cum(loop)
+        length = cl[-1] + math.hypot(loop[-1][0] - loop[0][0], loop[-1][1] - loop[0][1])
+        cusp_s = None
+        for i in range(1, len(loop)):
+            q, d = seg_closest(at(ring, c, sd), loop[i - 1], loop[i])
+            if d < 0.05:
+                cusp_s = cl[i - 1] + math.hypot(q[0] - loop[i - 1][0], q[1] - loop[i - 1][1])
+                break
+        if cusp_s is None:
+            cusp_s = (sd - sh) % P
+        t_round = run_time(cusp_s, v) + run_time(length - cusp_s, v) + 2 * dwell
+        headway = math.ceil(t_round / run["cars"] / 10.0) * 10
+        runs.append({"id": run["id"], "operator": run["operator"], "vehicle": "hack", "name": run["name"],
+                     "board": run["name"], "stand_from_door_m": [round(dh, 1), round(dd, 1)], "way": run["way"],
+                     "headway_s": headway, "cars": run["cars"], "grade": "reconstructed", "liberty": LIBERTY_4141,
+                     "basis": HACK_BASIS, "loop": rnd(loop), "cusp_m": [0.0, round(cusp_s, 2)], "length_m": round(length, 2),
+                     "sources": [HACK_SOURCE]})
+    return runs
+
+
 def build():
     plan = load_plan()
     rails, sections, services = [], [], []
@@ -1304,6 +1406,9 @@ def build():
         "omnibus": {**OMNIBUS, "operator": "parmelee", "proprietor": PARMELEE, "livery_grade": "reconstructed",
                     "livery_basis": PARMELEE_LIVERY_BASIS, "liberty": LIBERTY_3898, "basis_runs": OMNIBUS_BASIS,
                     "runs": omnibus_runs(plan)},
+        # T-4141
+        "hacks": {**HACKS, "proprietors": HACK_PROPRIETORS, "livery_grade": "reconstructed", "liberty": LIBERTY_4141,
+                  "basis_runs": HACK_BASIS, "runs": hack_runs(plan)},
     }
 
 

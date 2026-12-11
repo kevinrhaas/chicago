@@ -911,10 +911,14 @@ step "People, horses and driven vehicles catch the lamps', the lit windows' and 
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
   node tools/test_fire_crowd.mjs
+step "1871's Sunday street crowd: at four on the Sunday every block face of State, Clark, Randolph, Lake and Dearborn by the owner's cameras carries several people on every detail, each on the walk on their right on a one-way stretch in and out at the building line (nobody pops), and no stretch lies in a railway's clearance (T-4141)" \
+  node tools/test_town_crowd_1871.mjs
 step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
   node tools/test_fire_clock.mjs
 step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \
   node tools/test_fire_scenes.mjs
+step "The Great Fire roam's people go from the fire: a stop's people where the fire is on them watch a moment and go along the street away from it, in at a front; the Sands, the beach and Lincoln Park fill with refugees from three on Monday, off the water, never put in or taken away beside the visitor; a broken shell's stone lies at its walls (T-4149)" \
+  node tools/test_fire_refuges.mjs
 step "The burnt district after the Great Fire in free roam: a day clock from Tuesday to Friday, the places in English and Spanish, a mile of coal heaps alight in the burnt South Division, Kerfoot's shanty in Washington Street, the ruins cold and weathered, the burnt streets walked both ways by sightseers and the salvaging, men meeting, gazers, the shanty's gathering, fewer on a phone (T-3863)" \
   node tools/test_after_fire.mjs
 step "Free roam's starting place: 1871 opens at a showpiece view chosen on Home under Free roam (Starting at), every start an anchor on the ground with a short name, a phone's lighter default, the pick kept per year, and only Free roam's own way in taking it (T-4046)" \

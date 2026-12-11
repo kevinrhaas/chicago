@@ -1,4 +1,22 @@
 export const CHANGELOG = [ // newest first
+  { v: 3726, ts: '2026-12-11T22:29:27.999Z', date: 'Dec 11, 2026, 4:29 PM CT', title: 'Great Fire: people flee, refugees fill the Sands, fronts break', kind: 'fix',
+    items: [
+      'In the fire roam people hurry from burning buildings, refugees fill the Sands, beach and Lincoln Park from 3 a.m., and burnt fronts stand broken.',
+    ] },
+  { v: 3725, ts: '2026-12-11T22:29:27.999Z', date: 'Dec 11, 2026, 4:29 PM CT', title: '1871 dirt streets and rail yards look like earth', kind: 'fix',
+    items: [
+      'Dearborn, LaSalle and Van Buren are dusty packed earth with hoof marks and narrow wagon ruts; rail yards are black cinders, coal and ties.',
+      'Go to a pier, slip or lumber canal now sets you on the quay beside the water.',
+    ] },
+  { v: 3724, ts: '2026-12-11T20:02:56.583Z', date: 'Dec 11, 2026, 2:02 PM CT', title: '1871 downtown streets fill with Sunday strollers and hacks', kind: 'feature',
+    items: [
+      'Sunday afternoon walks on State, Clark, Randolph, Lake and Dearborn carry strollers, with hacks and carriages driving by; walkers now keep clear of moving trains.',
+    ] },
+  { v: 3723, ts: '2026-12-11T18:04:12.554Z', date: 'Dec 11, 2026, 12:04 PM CT', title: '1871 downtown shopfronts look lived-in and different', kind: 'improvement',
+    items: [
+      'Neighbouring shopfronts no longer repeat one design; walls carry soot, rain streaks and worn paint, and shop windows show goods, blinds or lace.',
+      'Awnings sag, some are rolled up, and boards stand on the walk and on awning frames.',
+    ] },
   { v: 3722, ts: '2026-12-11T16:44:45.375Z', date: 'Dec 11, 2026, 10:44 AM CT', title: '2140 Prairie\'s round tower gets its colonnettes', kind: 'improvement',
     items: [
       'In 1904, the round corner tower at 2140 Prairie Avenue carries the stone colonnettes and string course its photographs show under the cornice.',

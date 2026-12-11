@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// T-4141 (the owner's walkthrough, 2026-12-11: 1871 downtown "nearly empty of people, horses and
+// carriages on Sunday afternoon", and "the walker keeps walking in the track clearance and the moving
+// car overlaps him"): the town's street crowd (renderers/web/js/town-crowd-1871.js), on the real 1871
+// streets, the real townspeople and the real railways. Checks:
+//  - the day's shape: a Sunday at four is out walking (more than the morning's church hours' lull),
+//    a quieter night; a weekday busier at noon than a Sunday;
+//  - downtown at four on the Sunday, every block face of State, Clark, Randolph, Lake and Dearborn
+//    between the owner's cameras carries several people, on every detail (the lighter fewer, never
+//    none), each on the walk on their right, never in the roadway;
+//  - nobody pops: every walker is on a one-way stretch (crowd.js `path`) whose ends lie inside the
+//    building line (`ends_m`), read at a stable quarter hour (`minute`), so they come out of a door
+//    and go in at one;
+//  - no stretch lies in a railway's clearance (within RAIL_CLEAR_M of a running track's centre line);
+//  - deterministic, and read within its budget.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const tc = await import(new URL('../renderers/web/js/town-crowd-1871.js', import.meta.url).href);
+const { createTownCrowd, densityAt, isSunday, districtShare, TIER_SHARE } = tc;
+let checks = 0;
+const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
+
+// ── the day's shape ─────────────────────────────────────────────────────────────────────────
+ok(isSunday('1871-10-08') && !isSunday('1871-10-09'), 'the 8th of October 1871 was a Sunday');
+ok(densityAt(16, true) > densityAt(10.9, true), 'the Sunday afternoon is out more than the hour of church');
+ok(densityAt(16, true) > 3 * densityAt(2, true), 'the night is quiet');
+ok(densityAt(12.5, false) > densityAt(12.5, true), 'a weekday noon is busier than a Sunday\'s');
+ok(districtShare(835, -440) === 1 && districtShare(-2000, -3000) < 0.5, 'downtown the crowd is thickest');
+ok(TIER_SHARE.light > 0 && TIER_SHARE.light < TIER_SHARE.full, 'the lighter details fewer, never none');
+
+// ── the real streets, people and railways ──────────────────────────────────────────────────
+const ctx = JSON.parse(fs.readFileSync(new URL('../data/context/1871.json', import.meta.url), 'utf8'));
+const inside = JSON.parse(fs.readFileSync(new URL('../data/humans/inside_1871.json', import.meta.url), 'utf8'));
+const trains = JSON.parse(fs.readFileSync(new URL('../data/transport/trains_1871.json', import.meta.url), 'utf8'));
+const streets = ctx.streets.filter((r) => !Array.isArray(r) && r.width_m > 0);
+// the running tracks (trains-1871.js trackNear: every route's way and the locals), and its distance
+const lines = [];
+for (const r of Object.values(trains.routes)) for (const d of ['out', 'in']) {
+  const pts = r[d]?.pts ?? trains.ways?.[r[d]?.way]?.pts;
+  if (pts?.length > 1) lines.push(pts);
+}
+for (const l of trains.locals ?? []) lines.push(l.pts);
+const segs = lines.flatMap((pts) => pts.slice(1).map((b, i) => [pts[i], b]));
+// by 16 m cell, as trackNear keeps them
+const CELL = 16, cells = new Map();
+for (const sg of segs) {
+  const [a, b] = sg;
+  for (let i = Math.floor(Math.min(a[0], b[0]) / CELL); i <= Math.floor(Math.max(a[0], b[0]) / CELL); i++)
+    for (let j = Math.floor(Math.min(a[1], b[1]) / CELL); j <= Math.floor(Math.max(a[1], b[1]) / CELL); j++) {
+      const k = `${i},${j}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(sg);
+    }
+}
+/** How far (e, n) is from a running track's centre line, out to 16 m (Infinity past it). */
+const toTrack = (e, n) => {
+  let best = Infinity;
+  for (let i = Math.floor(e / CELL) - 1; i <= Math.floor(e / CELL) + 1; i++) for (let j = Math.floor(n / CELL) - 1; j <= Math.floor(n / CELL) + 1; j++) {
+    for (const [a, b] of cells.get(`${i},${j}`) ?? []) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+      const t = L2 ? Math.max(0, Math.min(1, ((e - a[0]) * dx + (n - a[1]) * dy) / L2)) : 0;
+      best = Math.min(best, Math.hypot(e - a[0] - t * dx, n - a[1] - t * dy));
+    }
+  }
+  return best;
+};
+const RAIL_CLEAR_M = 2.6;   // main.js: no day's place or walk within this of a running track
+ok(segs.length > 100, `the railways' tracks (${segs.length} pieces)`);
+let hour = 16, date = '1871-10-08';
+const made = (tier) => createTownCrowd({ streets, hour: () => hour, date: () => date, people: inside.people, tier: () => tier,
+  rail: (e, n, pad = 0) => toTrack(e, n) < RAIL_CLEAR_M + pad });
+
+// the owner's cameras downtown, and the block faces each looks along
+const CAMERAS = [
+  { id: 'state', e: 835, n: -440, along: 'n', street: 'State Street' },
+  { id: 'dearborn', e: 700, n: -560, along: 'n', street: 'Dearborn Street' },
+  { id: 'randolph', e: 700, n: -255, along: 'e', street: 'Randolph Street' },
+  { id: 'clark', e: 590, n: -470, along: 'n', street: 'Clark Street' },
+  { id: 'lake', e: 760, n: -118, along: 'e', street: 'Lake Street' },
+];
+const report = [];
+for (const tier of ['full', 'balanced', 'light']) {
+  const crowd = made(tier);
+  for (const cam of CAMERAS) {
+    const t0 = performance.now();
+    const out = crowd.outdoors({ e: cam.e, n: cam.n }, 600, 1560);
+    const ms = performance.now() - t0;
+    // on this street, within a block (60 m) of the camera, either walk
+    const here = out.filter((o) => o.lane.some(([e, n]) => Math.hypot(e - cam.e, n - cam.n) < 60
+      && (cam.along === 'n' ? Math.abs(e - cam.e) < 20 : Math.abs(n - cam.n) < 20)));
+    const sides = [0, 0];
+    for (const o of here) {
+      const [e, n] = o.lane[0];
+      const across = cam.along === 'n' ? e - cam.e : n - cam.n;
+      sides[across < 0 ? 0 : 1]++;
+    }
+    report.push(`${tier} ${cam.id}: ${out.length} out within 600 m, ${here.length} on its block (${sides.join(' / ')}), ${ms.toFixed(1)} ms`);
+    const least = tier === 'light' ? 3 : 4;
+    ok(sides[0] >= least && sides[1] >= least, `${tier} ${cam.id}: several people on each block face (${sides.join(' / ')})`);
+    ok(ms < 400, `${tier} ${cam.id}: read in ${ms.toFixed(0)} ms`);
+  }
+}
+
+// ── each walker: one way, on a walk, in and out at the building line, never on a railway ──────
+{
+  const crowd = made('full');
+  const out = crowd.outdoors({ e: 835, n: -440 }, 600, 1560);
+  ok(out.length > 600, `downtown at four on the Sunday, ${out.length} people out`);
+  ok(out.every((o) => o.far === true && Number.isFinite(o.minute) && o.minute % 15 === 0), 'read at a stable quarter hour, so they are not cut');
+  ok(out.every((o) => o.ends_m > 0 && o.path.length >= o.lane.length && o.path.length >= 2), 'each stretch goes in at the building line at both ends');
+  ok(out.every((o) => o.pace > 0.5 && o.pace < 1.7), 'at a walk');
+  ok(new Set(out.map((o) => o.person)).size === out.length, 'nobody twice');
+  // never in the roadway: each walks its own street's walk, out past its carriageway's half width
+  const byId = new Map(crowd.chains.map((c) => [String(c.id), c]));
+  const offStreet = (c, e, n) => {
+    let best = Infinity;
+    for (let i = 1; i < c.pts.length; i++) {
+      const [ae, an] = c.pts[i - 1], [be, bn] = c.pts[i], dx = be - ae, dy = bn - an, L2 = dx * dx + dy * dy;
+      const t = L2 ? Math.max(0, Math.min(1, ((e - ae) * dx + (n - an) * dy) / L2)) : 0;
+      best = Math.min(best, Math.hypot(e - ae - t * dx, n - an - t * dy));
+    }
+    return best;
+  };
+  const roadway = out.filter((o) => {
+    const c = byId.get(o.person.split(':')[1]);
+    return !c || o.lane.some(([e, n]) => offStreet(c, e, n) < c.width / 2 + 0.25);
+  });
+  ok(roadway.length === 0, `everyone on a walk, nobody in the roadway (${roadway.length} of ${out.length})`);
+  const again = made('full').outdoors({ e: 835, n: -440 }, 600, 1560);
+  ok(again.length === out.length && again.every((o, i) => o.person === out[i].person && o.lane.length === out[i].lane.length), 'deterministic');
+}
+{
+  // the railway lands: the Fort Wayne freight house on Canal Street (the owner's walker), the
+  // depots and the river yards, wherever a street meets a running track
+  let near = 0, total = 0;
+  for (const v of [{ e: -79, n: -788 }, { e: -110, n: -700 }, { e: 470, n: -1060 }, { e: 1270, n: -100 }, { e: -400, n: 240 }, { e: 560, n: -2900 }]) {
+    const out = made('full').outdoors(v, 600, 1560);
+    total += out.length;
+    for (const o of out) {
+      const bad = o.lane.find(([e, n]) => toTrack(e, n) < RAIL_CLEAR_M);
+      if (bad) near++;
+    }
+  }
+  ok(total > 200 && near === 0, `no walker's stretch lies in a railway's clearance (${near} of ${total})`);
+  // without the railway read, some would (the check bites)
+  const blind = createTownCrowd({ streets, hour: () => hour, date: () => date, people: inside.people, tier: () => 'full' })
+    .outdoors({ e: -110, n: -700 }, 600, 1560).filter((o) => o.lane.some(([e, n]) => toTrack(e, n) < RAIL_CLEAR_M)).length;
+  report.push(`railway lands: ${total} people, ${near} in clearance (${blind} would be without the railway read)`);
+}
+{
+  hour = 2;
+  const out = made('full').outdoors({ e: 835, n: -440 }, 600, 1560);
+  hour = 16;
+  const four = made('full').outdoors({ e: 835, n: -440 }, 600, 1560);
+  ok(out.length < four.length / 3, `the night is quiet (${out.length} at two, ${four.length} at four)`);
+  const after = createTownCrowd({ streets, hour: () => 16, date: () => date, people: inside.people, off: () => true }).outdoors({ e: 835, n: -440 }, 600, 1560);
+  ok(after.length === 0, 'none while the street is another layer\'s (the fire, the days after it)');
+}
+
+// ── a walker never walks into a train going by: about to, he waits for it (humans.js keepOff) ───
+{
+  const { register } = await import('node:module');
+  const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+  register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
+    if (s === 'three') return { url: '${vendor}three.module.js', shortCircuit: true };
+    if (s.startsWith('three/addons/')) return { url: '${vendor}addons/' + s.slice(13), shortCircuit: true };
+    return next(s, c);
+  }`)}`, import.meta.url);
+  const { HumanActor, setHumanKeepOff, KEEP_OFF_AHEAD_M } = await import('../renderers/web/js/humans.js');
+  const instance = { id: 'hi_test', person_id: 'test', appearance: { asset_id: 'none' },
+    placement: { local_e: 0, local_n: 0, heading_deg: 90 }, behaviour: { state: 'standing' }, animation: { clip: 'idle' } };
+  const actor = new HumanActor({ instance, assets: {}, heightAt: () => 0 });
+  actor.walkSpeed = 1.3;
+  // a car 3 m wide going by across his way at e = 10, from t = 3 s to t = 9 s
+  let t = 0;
+  const car = (e, n) => t >= 3 && t < 9 && Math.abs(e - 10) < 1.45 + 0.6;
+  setHumanKeepOff(car);
+  ok(actor.walkPath([{ e: 0, n: 0 }, { e: 20, n: 0 }]), 'he sets off across the line');
+  let inside = 0, waited = 0, maxE = 0;
+  for (let i = 0; i < 60 * 25 && actor.path; i++) {
+    const was = actor.e;
+    actor.walk(1 / 60); t += 1 / 60;
+    if (car(actor.e, actor.n)) inside++;
+    if (t > 3 && t < 9 && Math.abs(actor.e - was) < 1e-9) waited++;
+    maxE = Math.max(maxE, actor.e);
+  }
+  ok(inside === 0, `never inside the car going by (${inside} frames)`);
+  ok(waited > 60 * 3, `he waits for it (${(waited / 60).toFixed(1)} s)`);
+  ok(!actor.path && Math.abs(actor.e - 20) < 0.05, 'and walks on over once it has gone by');
+  ok(KEEP_OFF_AHEAD_M > 0 && KEEP_OFF_AHEAD_M < 1.5, 'he looks a step ahead');
+  // one already in its way walks on out of it, never held there
+  t = 0; setHumanKeepOff((e) => Math.abs(e - 10) < 2);
+  const b = new HumanActor({ instance: { ...instance, id: 'hi_test2', placement: { local_e: 9, local_n: 0, heading_deg: 90 } }, assets: {}, heightAt: () => 0 });
+  b.walkSpeed = 1.3;
+  b.walkPath([{ e: 9, n: 0 }, { e: 20, n: 0 }]);
+  for (let i = 0; i < 60 * 3; i++) b.walk(1 / 60);
+  ok(b.e > 12, `one caught in its way walks on out of it (${b.e.toFixed(1)})`);
+  setHumanKeepOff(null);
+}
+
+for (const line of report) console.log(`  ${line}`);
+console.log(`test_town_crowd_1871: ${checks} checks ok`);

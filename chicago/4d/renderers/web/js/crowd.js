@@ -152,6 +152,8 @@ export const KERB_SNAP_M = 2;
  * a jump of the source's clock (`minute`) of more than ROUTE_CUT_MIN, is everyone simply placed.
  */
 export const ROUTE_CUT_MIN = 5;
+/** T-4141: how far ahead of a far walker (m) a step is looked at for a train going by (setSolid). */
+export const SOLID_AHEAD_M = 0.6;
 /**
  * T-3816: what a far person carries, drawn as one instanced piece a kind (one draw each, for
  * everyone carrying it), placed on them from their place and heading: a bundle on the right
@@ -892,6 +894,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // along it, begun again at its start: a one-way loop), `pace` (m/s), `far` (drawn only past
   // the near edge, never handed over: nobody's whole figure) and `load` (LOADS).
   const sources = new Set();
+  let solid = null;                 // T-4141: (e, n) => whether a train going by is there (setSolid)
   let readAt = 0, readFrom = null, clock = 0, handedBack = 0, readWhen = null, routeMinute = null;
 
   // T-3643: COMPILED OFF THE FRAME. The crowd's three programs (the middle body, the card,
@@ -1233,6 +1236,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           heading, y: null, phase: hash01(`p:${o.person}`), walk: 0 }; });
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
+        // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
+        // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
+        p.farOnly = o.far === true;
+        p.load = LOADS[o.load] ? o.load : null;
         // T-3553: listed again while dissolving out (held, then let back): back in where they are.
         if (p.fading) { p.fading = false; p.gone = false; }
         if (p.going) {
@@ -1407,9 +1414,21 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       return;
     }
     const k = x / go;
+    const pe = p.e, pn = p.n, pt = p.tSolid;
     p.e = a.e + (b.e - a.e) * k; p.n = a.n + (b.n - a.n) * k;
     p.heading = ((Math.atan2(b.e - a.e, b.n - a.n) * 180) / Math.PI + 360) % 360;
     p.walk = 1;
+    p.tSolid = t;
+    // T-4141: about to walk into a train going by, they wait where they were (their clock held back).
+    if (solid && Number.isFinite(pt) && t > pt && Number.isFinite(pe) && intoSolid(p, pe, pn, b.e - a.e, b.n - a.n)) {
+      p.shift = (p.shift ?? 0) - (t - pt); p.e = pe; p.n = pn; p.walk = 0;
+    }
+  }
+  /** T-4141: whether a step on from (pe, pn) along (de, dn) goes into what the people keep off (and they are not in it). */
+  function intoSolid(p, pe, pn, de, dn) {
+    const L = Math.hypot(de, dn);
+    if (!(L > 0)) return false;
+    try { return !!solid(p.e + (de / L) * SOLID_AHEAD_M, p.n + (dn / L) * SOLID_AHEAD_M) && !solid(pe, pn); } catch { return false; }
   }
 
   /** T-3816: a path to walk one way, again and again: its points and the ground covered to each. */
@@ -1431,6 +1450,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (!(len > 1)) { p.walk = 0; p.loopFade = 1; return; }
     const step = p.sAt == null ? 0 : Math.max(0, t - p.sAt);
     p.sAt = t;
+    const was = solid && step > 0 && Number.isFinite(p.e) ? { s: p.s, e: p.e, n: p.n, leg: p.leg } : null;
     p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace;
     if (p.s >= len) {
       if (p.ending) { p.s = len; p.gone = true; }
@@ -1454,7 +1474,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     p.yPath = a.length > 2 && b.length > 2 ? a[2] + (b[2] - a[2]) * k : null;
     if (i !== p.leg) { p.leg = i; p.heading = ((Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI + 360) % 360; }
     p.walk = p.gone ? 0 : 1;
-    const edge = Math.min(s, len - s);
+    // T-4141: a step into a train going by is not taken: they wait for it where they stand.
+    if (was && !p.gone && was.s < s && intoSolid(p, was.e, was.n, b[0] - a[0], b[1] - a[1])) {
+      p.s = was.s; p.e = was.e; p.n = was.n; p.leg = was.leg; p.walk = 0;
+    }
+    const edge = Math.min(p.s, len - p.s);
     p.loopFade = Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
   }
 
@@ -1569,6 +1593,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       return true;
     },
     /** T-3816: another source of people out (`{ outdoors(v, within, limit) }`); returns its remover. */
+    /** T-4141: what the people keep off, `(e, n) => boolean` (a train going by), or null. */
+    setSolid(fn) { solid = typeof fn === 'function' ? fn : null; },
     addSource(src) {
       if (!src) return () => {};
       sources.add(src); readAt = -Infinity;
