@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3706, ts: '2026-12-11T03:50:45.527Z', date: 'Dec 10, 2026, 9:50 PM CT', title: '217 East Twentieth gets its steep front gable', kind: 'feature',
+    items: [
+      'Over 217 East Twentieth Street\'s copper corner oriel, its steep red-brick front gable now rises, with copper rakes and a copper finial.',
+      'The gable has two small round-arched windows and a sunk panel, matched to photographs of the surviving house.',
+    ] },
+  { v: 3705, ts: '2026-12-11T03:50:45.527Z', date: 'Dec 10, 2026, 9:50 PM CT', title: 'Go to search box and Try again stand out clearly', kind: 'fix',
+    items: [
+      'The Go to search box now has a clear outline in every appearance, light and dark.',
+      'Try again on the arrival screen reads clearly in the light appearances.',
+    ] },
   { v: 3704, ts: '2026-12-11T03:47:32.595Z', date: 'Dec 10, 2026, 9:47 PM CT', title: '1904 loads on computers with less browser memory', kind: 'fix',
     items: [
       'The Prairie Avenue houses let go of their source models while they are built, so loading needs less memory at its peak.',
