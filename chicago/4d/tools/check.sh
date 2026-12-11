@@ -306,6 +306,8 @@ step "The management console merges people, counts, exports and checks health as
   node tools/test_console.mjs
 step "Console Control: a block is refused at the gate and the starter (failing open), only the owner deletes a person's data or blocks an admin, and every change is logged (console phase 2)" \
   node tools/test_console_control.mjs
+step "Console archive: a marker sends exactly its rule's fields under an id that holds no address, hides its row and its count, Undo puts it back, and a refused write changes nothing (owner, 2026-12-11)" \
+  node tools/test_console_archived.mjs
 step "Cloud save merges two browsers without dropping an entry, stays offline-safe, writes only what its rule allows, and a lesson stays inside the free tier (T-3777)" \
   node tools/test_cloud_save.mjs
 step "Classes: join codes read clearly, every write is its rule's fields, a class runs make to close without leaking a classmate's work, and no grade appears (T-3778)" \
