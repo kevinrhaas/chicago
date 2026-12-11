@@ -30,6 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { generatePlan } from '../interiors/lib/generate.mjs';
 import { standsFor, judgeRun, withFrames } from '../interiors/lib/signoff.mjs';
@@ -104,7 +105,13 @@ async function run(o) {
   const published = fs.existsSync(path.join(o.root, 'interiors/lib/door.mjs'));
   const ceilings = readRepo('tools/memory_ceilings.json').ceilings?.['1871'] ?? {};
 
-  const { chromium } = createRequire(import.meta.url)('playwright');
+  // playwright from this checkout, else the global install CI makes (npm install -g), as
+  // smoke_renderer.mjs and measure_interior_memory.mjs resolve it
+  let chromium;
+  try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch {
+    const root = (process.env.NODE_PATH || execSync('npm root -g', { encoding: 'utf8' })).trim().split(path.delimiter)[0];
+    ({ chromium } = createRequire(import.meta.url)(path.join(root, 'playwright')));
+  }
   fs.mkdirSync(o.out, { recursive: true });
   // T-4115: the materials library's textures, from this checkout where the mirror lacks them
   const server = await serve(o.root, published ? null : path.join(ROOT, 'interiors'), path.join(ROOT, 'assets/textures'));
