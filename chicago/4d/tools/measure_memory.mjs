@@ -405,11 +405,16 @@ function installGlMeter() {
       const [target, level, internal, w, h, d, , , type] = args;
       setLevel(bound2d(gl, target), `${target}:${level}`, w * h * d * bpp(internal, type));
     });
+    // A 2D array (0x8C1A) keeps every layer at each level; a 3D texture halves its depth.
+    // Compressed layers count whole 4x4 blocks as texStorage2D does: the T-4115 interior
+    // surfaces are KTX2 arrays, and read as RGBA8 they counted at about four times their size.
     wrap('texStorage3D', (gl, [target, levels, internal, w, h, d]) => {
       const tex = bound2d(gl, target);
       for (let l = 0; l < Math.trunc(levels); l += 1) {
-        setLevel(tex, `${target}:${l}`, Math.max(1, w >> l) * Math.max(1, h >> l)
-          * (target === 0x8C1A ? d : Math.max(1, d >> l)) * bpp(internal));
+        const lw = Math.max(1, w >> l); const lh = Math.max(1, h >> l);
+        const ld = target === 0x8C1A ? d : Math.max(1, d >> l);
+        setLevel(tex, `${target}:${l}`, ld * (BLOCK[internal]
+          ? blocks(lw) * blocks(lh) * BLOCK[internal] : lw * lh * bpp(internal)));
       }
     });
     wrap('generateMipmap', (gl, [target]) => { const t = bound2d(gl, target); if (t) mipped.add(t); });
