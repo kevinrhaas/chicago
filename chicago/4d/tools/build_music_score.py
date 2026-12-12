@@ -127,24 +127,23 @@ for era, use, colour in [
   ("1812", "the fort, before 1820", "a fast Metis fiddle and harp over the orchestra, the cedar flute high above, wonder and wide open water, never a battle")]:
     cue(f"portal-{era or 'now'}", "portal", "statement", ["portage"], f"The arrival's time portal: {use}", portal(era, colour), None, era)
 # T-4176 (owner, 2026-12-12: "recut the trailer as an award winning video game movie trailer ...
-# fast cuts and lots of action"): the trailer's score up to its title card, 74 s laid on the cut's
-# beats (plan doc "4D Chicago trailer: The Burnt Records"). The fixed Portage recording is spliced
-# on at the title; this cue ends in a cut to silence so the fanfare enters clean. Two takes.
-TRAILER = "an epic action-mystery video game trailer score, cinematic and relentless, huge orchestral percussion and low brass hits"
-TRAILERN = ["soft", "ambient", "sleepy", "cheerful", "victory fanfare", "jazz", "comedy"]
+# fast cuts and lots of action"; then "do not focus on burnt records ... this is for the overall 4d
+# chicago ... show the scope of 4D Chicago"): the trailer's score up to its title card, 78 s laid on
+# the cut's beats, each era in its own band (plan doc "4D Chicago trailer"). The fixed Portage
+# recording is spliced on at the title; this cue cuts to silence so the fanfare enters clean.
+TRAILER = "an epic action-adventure video game trailer score, cinematic and relentless, huge orchestral percussion and low brass hits"
+TRAILERN = ["soft", "ambient", "sleepy", "cheerful", "victory fanfare", "jazz", "comedy", "stereotyped tom-tom beat", "war whoops"]
 def trailer(colour):
-    g = G + ERA["1871"] + [TRAILER, colour]
-    n = N + TRAILERN
-    return {"positive_global_styles": g, "negative_global_styles": n, "sections": [
-      sec("Cold open", 7, "near silence at night: one low sustained piano note, a high string harmonic, a distant church bell tolls twice"),
-      sec("The records", 8, "a curious mystery motif in celesta and low clarinet that bends through a tritone, over a soft ticking pizzicato pulse like a clock, tension rising"),
-      sec("The city", 15, "a driving string ostinato at about 124 beats per minute builds bar by bar, low brass swells, snare and cornet hints, a proud wooden city racing toward disaster"),
-      sec("The spark", 3, "everything drops out to a single held high violin note and one deep heartbeat drum"),
-      sec("The fire", 22, "full force: thundering orchestral drums and timpani, massive low brass hits, racing strings, the city on fire on a gale, urgent and enormous, building higher every few bars"),
-      sec("Echoes", 11, "half-time and heroic-tragic: horns play " + HOOK + " in D minor over pounding drums, the city that burned before and rose"),
-      sec("Morning after", 8, "it falls away to a solo cello and slow soft piano like rain, the mystery motif returns unresolved, then a fast rising swell that cuts off to silence")]}
-cue("trailer-burnt-records-a", "trailer", "statement", ["mystery", "portage"], "The 4D Chicago trailer, up to its title (the fixed Portage recording follows)", trailer("dark and driving, modern blockbuster trailer energy"), None, "1871")
-cue("trailer-burnt-records-b", "trailer", "statement", ["mystery", "portage"], "The 4D Chicago trailer, up to its title: second take, heavier percussion", trailer("darker and heavier, relentless percussion, epic and cinematic"), None, "1871")
+    return {"positive_global_styles": G + [TRAILER, colour], "negative_global_styles": N + TRAILERN, "sections": [
+      sec("Cold open", 7, "near silence at night by a great lake: one low sustained note, a high string harmonic, wind, a single distant bell"),
+      sec("1812", 15, "a lone Woodlands cedar flute over a soft hand drum like a heartbeat, then a crisp fife and rope snare garrison call, tension rising fast with low strings and timpani, ending on a hard hit"),
+      sec("1835", 12, "a fast fiddle and fife race over a driving string ostinato at about 124 beats per minute, a boom town on a river, bright and urgent"),
+      sec("1904", 12, "romantic salon strings and a ragtime piano figure turn suddenly dark: a celesta mystery motif bending through a tritone, rolling timpani like thunder"),
+      sec("1871", 10, "a saxhorn band and cornet over a rising ostinato and a ticking pizzicato like a clock, then everything drops to a single held high violin note and one deep heartbeat drum"),
+      sec("The fire", 18, "full force: thundering orchestral drums, massive low brass hits, racing strings, horns state " + HOOK + " in D minor, a whole city on fire, enormous and tragic"),
+      sec("Ashes", 4, "it falls away to a solo cello, then a fast rising swell that cuts off to silence")]}
+cue("trailer-4d-chicago-a", "trailer", "statement", ["portage", "mystery", "fort"], "The 4D Chicago trailer, up to its title (the fixed Portage recording follows)", trailer("dark and driving, modern blockbuster trailer energy"), None, None)
+cue("trailer-4d-chicago-b", "trailer", "statement", ["portage", "mystery", "fort"], "The 4D Chicago trailer, up to its title: second take, heavier percussion", trailer("darker and heavier, relentless percussion, epic and cinematic"), None, None)
 out = {"version": 1,
  "about": "T-3710 (owner, 2026-11-20): the generated part of the Chicago 4D score, as ElevenLabs Music composition plans through fal (the owner picked ElevenLabs over MiniMax v2.5 and Stable Audio). The main theme is a FIXED recording the owner chose (THEME-FINAL-portage-main-title.mp3); the title, ident, stings and overtures are cut from or built around it, never regenerated. Themes and rules: the Chicago 4D Score doc (https://claude.ai/artifact/ACXQqZ3pvHqLpofx2ZuqUP). Nothing here is played by the app yet. Built by a script; re-run it rather than hand-editing.",
  "models": {"elevenlabs": {"endpoint": "fal-ai/elevenlabs/music", "price": {"usd": 0.6, "per": "minute", "rounded_up": True}, "duration_param": "music_length_ms", "duration_scale": 1000, "duration_range": [3, 600], "output": "audio", "plans": True, "extra": {"force_instrumental": True}}},
