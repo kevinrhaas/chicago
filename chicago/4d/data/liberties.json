@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1444,
+  "count": 1446,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94374,6 +94374,44 @@
       ]
     },
     {
+      "id": "L-1871-heaps-4136",
+      "title": "The 1871 coal, lumber and cord wood heaps drawn as piles of their goods, and the after-fire coal heaps smouldering in themselves",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11 (his 1871 walkthrough: \"Like for example the coal piles\"). The heaps on the docks and in the yards were primitives: the coal a black faceted dome, the cord wood and lumber smooth boxes with a band and a lid, the lumber district's piles dark box walls, and after the fire the South Branch's twelve coal heaps faceted mounds with flame cards on top. the walkthrough's heap surfaces 1871 code now gives each heap its goods' shape and surface. Coal: a smooth mound on its patch's outline with a ridge along a long heap and a skirt of spilt coal that frays out round it; its surface lumps at three sizes, each its own shade and tilt, dark between, a few glinting, the relief bending the light (not on Light). Lumber, on the docks (the walkthrough's dock heaps 1871 code) and in the yards (lumber pile in the landmarks generator, drawn by the walkthrough's landmarks code): a pile in lifts of boards, each a little in or out of the one under it, upper lifts narrower, a dark gap with the stickers between lifts, the sides the boards' edges and butt joints, the ends their sawn ends; one pile in three under its pitch of boards, the rest open. Cord wood: ricks of split wood in a few cords of slightly different height, the faces log ends (round, half and quarter split, with bark on the rounds), a stake at each end. After the fire (the walkthrough's fire ruins code): each coal heap a low ragged mound with its spill, grey with ash, glowing red in its crevices in drifting patches that breathe, and its smoke; no flame stands on it (the walkthrough's city fire code draws a thing's smoke with no flame)."
+        },
+        {
+          "label": "Not invented",
+          "text": "the coal, cord wood and lumber on the docks and their places (as “The 1871 river front: the photographed bowstring swing bridges, the river lots' warehouses, the docks' cribs, gear and goods, the freight houses”); lumber in square piles on bunks, capped with boards, on the docks of the main stem (Copelin & Melander, \"71. Chicago River, North from Randolph St.\", Library of Congress LC-DIG-stereo-1s12616; John Carbutt, \"188. Chicago River from Rush Street Bridge\", Art Institute of Chicago 198675); the coal heaps along the river burning on for nearly a week after the fire (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration, pp. 282-283, 324)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every heap's height, slope, ridge and spill; the lumps' sizes and shading; the lifts' heights, steps and sticker gaps, and which piles are covered; the cords, the split share and the stakes; the after-fire heaps' ash, the embers' pattern and colour, their breathing and their height (four-fifths of the stacked height); that the heaps glow in daylight on the Wednesday."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of a Chicago coal yard or lumber yard before 1871 close enough to show a heap's spill or a pile's lifts; a photograph of the South Branch's coal heaps smouldering after the fire."
+        },
+        {
+          "label": "Review",
+          "text": "walk the north bank docks at E 968 N 92 and E 20 N 40, Chapin & Foss at E -46 N -1094 and the lumber district at E -1566 N -4106 (Sunday 8 October 1871, 16:00); after the fire, E 100 N -960 on Wednesday 11 October, 10:00. Triangles of the dock heaps (`census.triangles`): Full 21,204 to 46,518, Light 13,344 to 21,048; the after-fire coal mound is one instanced shape of 476 triangles (Light 126)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4136)."
+        }
+      ],
+      "work_refs": [
+        "T-4136"
+      ]
+    },
+    {
       "id": "L-1871-fire-look-4148",
       "title": "The Great Fire's flames in layers, its smoke in leaning columns, and the burning district one front from the air",
       "section": "per_subject",
@@ -94767,6 +94805,46 @@
       "work_refs": [
         "T-4149"
       ]
+    },
+    {
+      "id": "L-1871-fire-streets",
+      "title": "The burnt district's walks, roads, poles and wires once the Great Fire has passed",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11, in the Great Fire roam at 2:34 on the Monday afternoon: *\"after the fire, the plank wood sidewalks and posts and electrical lines and carriage posts and sidewalks and even the dirt road look fine, they would at least be soot covered and dirty or melted or gone for most of that\"*; and *\"i zoomed in and then the buildings were unburnt for a period of time until i got closer\"*. the walkthrough's fire ground code lays a texture of the fire map's catch minute over the burnt district (16 m cells, `buildGroundMap`) and teaches the 1871 walks, crossings, kerbs, flags, setts, wood block, roadways, gutters, yards and river decks to burn by it (`patchFireGround`), at every row, in every roam and jaunt where the fire clock runs. the walkthrough's street furniture code `setFire` takes the poles, wires, lamps and wooden goods on the walks through the same clock. This supersedes the After the fire roam's wires (“The burnt district in the days after the Great Fire: ruins weathered, cellars and coal heaps still burning, rubble and safes, Kerfoot's shanty, the people in the burnt streets”): wires come down only where the fire went through, and the unburnt West and North Sides keep theirs. The far twins of the named buildings (the walkthrough's far colour code, the walkthrough's far roof relief code) wear their piece's whole batch colour, its soot flag included, so a burnt building no longer draws lighter at the distances its twin stands in; and the named buildings' soot (the matte black of the After the fire roam's shells, the walkthrough's city fire code `teachNamed`) now compiles into their shader at all: it was behind a define three sets for the vertex shader only, so a burnt named building had kept the sky's sheen and read grey at every distance. A burnt bird's-eye landmark keeps the fire's black past the structure weathering (which had read a black wall as iron and dirt and lifted it to browns), matte (the walkthrough's fire ground code `ruin`); one the fire spared keeps its paint."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the street after the fire in five Library of Congress pictures (the research notes on fire streets 2026 12 11): Fry's Washington and LaSalle (LC-DIG-stereo-1s53970), Greene's Booksellers' Row (LC-USZ62-137824), Lovejoy & Foster's Fifth National Bank (LC-USZ62-137823), Copelin & Hine's LaSalle from Randolph and Lovejoy & Foster's Dearborn and Michigan: no plank walk left, the roadway and walk line one run of pale dust strewn with brick and stone, a bare pole standing, poles leaning, wires slack; Colbert and Chamberlin 1871 p. 389 (streets strewn with fallen bricks and stones, tin roofing and telegraph wires)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the minutes (a plank walk black about 12 minutes after the front, burned through by about 45, its cinders drying to ash over ten hours); the ash's grey, kept darker than the prints' pale dust (the owner's \"soot covered and dirty\"); the charred board ends left among the litter; the litter's density, sizes, colours and patches (thicker where a wall came down); the stone kerbs and flags smoked to between a third and half their light and dusted with ash; the roads' soot blotches; the Nicholson wood block and the river decks charred, not gone; three burnt poles in ten left standing as bare charred sticks between half and all of the pole's height, two in five of them leaning 4 to 18 degrees, the rest gone; the iron and stone furniture standing smoked, a lamp's panes gone; the wooden cases, crates, barrels, sacks, cellar doors and barber poles on the walks gone."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the wires, street-railway rails and tin roofing lying twisted in the street; the bridges that burned; the named buildings and the bird's-eye landmarks on the fire night still keep their roofs' outline and their windows, only blackened."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of a plank-walked street in the burnt district in the days after, or of a Nicholson pavement there, would set what was left of each and its colour."
+        },
+        {
+          "label": "Review",
+          "text": "node the fire ground test; in the Great Fire roam at 14:30 on 9 October 1871, stand at Washington and LaSalle (e 470, n -395) and fly up from Wabash and Madison to 500 m and back down."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (Kevin's report in the Great Fire roam; no ticket filed)."
+        }
+      ],
+      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",

@@ -42,6 +42,7 @@ import { createSmokeColumns, createBurntGround, frontBudget } from './fire-front
 import { onDaylight } from './time-of-day.js';
 import { createFireMap, burnState, blownState, minutesOf, isoOf, hash01 } from './fire-map.js';
 import { createFireGoods } from './fire-goods.js';
+import { buildGroundMap, setFireGround, patchFireGround, KIND as GROUND_KIND } from './fire-ground.js';
 import { createShellRubble } from './fire-shell-rubble.js';
 import { createCollapse, collapsePlan, progressOf, classifyKit, sectionsAlong, sectionOrder, stumpOf, seedOf, STEPS, SECTION_M, MODE } from './fire-collapse.js';
 
@@ -133,17 +134,10 @@ float fireRag(float along, float seed) { return 0.45 * fract(sin(floor(along / 0
 /** T-3863: the named buildings' batch materials learn soot: a piece flagged by its colour's alpha
  *  (SOOT_ALPHA) loses the sky's sheen too, as the near kit's shells do. T-4150: and a piece flagged
  *  a shell (shellAlpha) is cut to its walls, broken off ragged, with nothing over them. */
-const patchedNamed = new WeakSet();
-function teachNamed(material) {
-  if (!material || patchedNamed.has(material) || material.isShaderMaterial) return;
-  patchedNamed.add(material);
-  const prior = material.onBeforeCompile;
-  material.onBeforeCompile = function cityFireNamed(shader, renderer) {
-    if (typeof prior === 'function') prior.call(this, shader, renderer);
-    const vary = 'varying float vFireShell;\nvarying float vFireShellBase;\nvarying float vFireShellEave;\nvarying vec3 vFireShellW;\nvarying vec3 vFireShellN;';
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${vary}`)
-      .replace('#include <color_vertex>', `#include <color_vertex>
+/** T-4150: the shell's GLSL (teachNamed): its varyings, the batch colour's alpha read as a shell
+ *  (shellAlpha) after the colour, its world place and normal, and the cut to its broken walls. */
+const SHELL_VARY = 'varying float vFireShell;\nvarying float vFireShellBase;\nvarying float vFireShellEave;\nvarying vec3 vFireShellW;\nvarying vec3 vFireShellN;';
+const SHELL_COLOR_VERTEX = `#include <color_vertex>
         vFireShell = 0.0; vFireShellBase = 0.0; vFireShellEave = 0.0;
         #ifdef USE_BATCHING_COLOR
         {
@@ -154,8 +148,8 @@ function teachNamed(material) {
             vColor.a = ${SOOT_ALPHA.toFixed(4)};
           }
         }
-        #endif`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
+        #endif`;
+const SHELL_PROJECT_VERTEX = `#include <project_vertex>
         {
           #ifdef USE_BATCHING
             mat4 fsM = modelMatrix * batchingMatrix;
@@ -164,10 +158,8 @@ function teachNamed(material) {
           #endif
           vFireShellW = (fsM * vec4(transformed, 1.0)).xyz;
           vFireShellN = normalize(mat3(fsM) * normal);
-        }`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${vary}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        }`;
+const SHELL_CUT_FRAGMENT = `#include <clipping_planes_fragment>
         if (vFireShell > 0.5) {
           float fsH = vFireShellW.y - vFireShellBase;
           // The roof and all over the eave (cupolas, towers, domes) gone; no floor or ledge left lying.
@@ -182,8 +174,26 @@ function teachNamed(material) {
           float fsTop = vFireShellEave * mix(min(fsHere, fsNb), fsHere, smoothstep(0.0, 0.45, min(fsU, 1.0 - fsU)));
           if (min(fsHere, fsNb) < 0.999) fsTop -= 0.45 * fract(sin(floor((vFireShellW.x + vFireShellW.z) / 0.4) * 91.37 + vFireShellBase * 17.0) * 43758.5453);
           if (fsH > fsTop) discard;
-        }`)
-      .replace('#include <opaque_fragment>', `#ifdef USE_BATCHING_COLOR
+        }`;
+const patchedNamed = new WeakSet();
+function teachNamed(material) {
+  if (!material || patchedNamed.has(material) || material.isShaderMaterial) return;
+  patchedNamed.add(material);
+  const prior = material.onBeforeCompile;
+  material.onBeforeCompile = function cityFireNamed(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <color_vertex>', SHELL_COLOR_VERTEX)
+      .replace('#include <project_vertex>', SHELL_PROJECT_VERTEX);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <clipping_planes_fragment>', SHELL_CUT_FRAGMENT)
+      // three defines USE_BATCHING_COLOR in the vertex shader only; the fragment shader of a batch
+      // with colours knows them by USE_COLOR_ALPHA (WebGLProgram's prefixFragment). Behind the
+      // first, this line never compiled in, and a burnt named building kept the sky's sheen at every
+      // distance (the owner, 2026-12-11: "the buildings were unburnt for a period of time").
+      .replace('#include <opaque_fragment>', `#ifdef USE_COLOR_ALPHA
         if (vColor.a < ${(1 + SOOT_ALPHA) / 2}) { outgoingLight *= ${SOOT_LIGHT[1]}; diffuseColor.a = 1.0; }
         // T-4150: inside a shell, its walls' own soot and shadow.
         if (vFireShell > 0.5 && !gl_FrontFacing) outgoingLight *= ${SHELL_INSIDE};
@@ -191,7 +201,7 @@ function teachNamed(material) {
       #include <opaque_fragment>`);
   };
   const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
-  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-v3`;
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-v4`;
   material.needsUpdate = true;
 }
 
@@ -598,6 +608,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       } else if (tierName === 'far' && o.isMesh && Array.isArray(o.userData.ranges)) {
         const index = o.geometry.index?.array, pos = o.geometry.getAttribute('position'), col = o.geometry.getAttribute('color');
         if (!index || !pos || !col) return;
+        // Kevin 2026-12-11: a burnt landmark keeps the fire's black past its weathering (fire-ground.js `ruin`)
+        if (/^landmark(s|-openings):/.test(o.name)) patchFireGround(o.material, GROUND_KIND.ruin);
         for (const range of o.userData.ranges) {
           const rec = recordOf(range.row, byRow);
           if (!rec) continue;
@@ -1262,8 +1274,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     for (const fn of alight) {
       let it = null;
       try { it = fn(); } catch { it = null; }
-      if (!it?.flames?.length) continue;
-      for (const f of it.flames) {
+      // T-4136: a thing may smoulder and smoke with no flame (a coal heap after the fire)
+      if (!it || (!it.flames?.length && !it.smoke)) continue;
+      for (const f of it.flames ?? []) {
         if (flames >= F * 0.1) break;
         fx.flame(f.x, f.y, f.z, f.w, f.h * flick(f.seed), f.heat ?? 0.8, f.seed);
         flames++;
@@ -1523,6 +1536,13 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   }
 
   const listeners = new Set();
+  // The burnt district's streets (fire-ground.js): the minute the fire reached each 16 m of the
+  // district, read by the street materials, built once on the first fire time.
+  let groundMap;
+  const groundOf = () => {
+    if (groundMap === undefined) { try { groundMap = buildGroundMap(map); } catch (err) { console.warn('[fire] ground', err); groundMap = null; } }
+    return groundMap;
+  };
   const api = {
     /** T-3816: the burning district's light near the eye, 0..1 (strongest by night, near it). */
     get glow() { return minute === null ? 0 : glowNear; },
@@ -1552,6 +1572,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (m === null || m === undefined || !Number.isFinite(m)) {
         if (minute !== null) {
           minute = null;
+          setFireGround(null, null);
           restoreCity();
           fx?.clear(); columns?.clear(); ground?.clear(); lotsAt = null;
           for (const l of lights) l.intensity = 0;
@@ -1573,6 +1594,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (tier() !== budgetTier) api.retier();
       bindCity(); bindNamed(); if (after) sideAll();
       minute = m; stateClock = Infinity;
+      setFireGround(groundOf(), minute);
       stateAll(); lastMinute = minute;
       for (const fn of listeners) { try { fn(api.iso); } catch { /* the listener's own */ } }
       return api;
@@ -1693,6 +1715,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     catchTime(e, n) { const m = map.catchAt(e, n); return m === null ? null : isoOf(m); },
     /** T-3816: the minute (fire-map.js's clock) the fire reaches a place, or null where it never burned. */
     catchMinute(e, n) { return map.catchAt(e, n); },
+    /** The burnt district's ground (fire-ground.js buildGroundMap): its texture and box, or null. */
+    ground() { return groundOf(); },
     /** What the fire is doing at a place now: { phase, heat, ... } ('none' outside the district). */
     stateAt(e, n) {
       const tc = map.catchAt(e, n);
@@ -1800,6 +1824,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       visual += step;
       FIRE_UNIFORMS.uFireTime.value = visual % 600;
       if (advance && rate > 0) minute += step * rate / 60;
+      setFireGround(groundOf(), minute);
       if (context() !== city || buildings() !== namedLayer) { bindCity(); bindNamed(); if (after) sideAll(); lastMinute = null; }
       stateClock += step;
       if (lastMinute === null || (minute !== lastMinute && stateClock > 0.25)) {
