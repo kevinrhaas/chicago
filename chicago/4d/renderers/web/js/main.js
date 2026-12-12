@@ -8051,6 +8051,8 @@ async function boot() {
       const engine = fireState.engine;
       if (!engine) return false;
       engine.setCellars?.(doc.cellars ?? null);
+      // T-4150: the ruins as the photographs of the days after show them (roofless broken shells, more walls down).
+      engine.setAfter?.(doc.ruins ?? {});
       afterRoam.ruins ??= createFireRuins({ parent: scene3d, engine, doc, rows: () => (typeof contextCity?.streetRows === 'function' ? contextCity.streetRows() : []),
         groundAt: (e, n) => terrain.surfaceHeight(e, n), tier: () => api.humans?.tier ?? 'full' });
       afterRoam.ruins.setOn(true);
@@ -8083,6 +8085,7 @@ async function boot() {
     afterRoam.scenes?.release();
     afterRoam.ruins?.setOn(false);
     fireState.engine?.setCellars?.(null);
+    fireState.engine?.setAfter?.(null);
     if (!jauntRuntime?.state.jaunt) api.humans?.releaseCrowd?.();
     if (!fireRoam.opening && !afterRoam.opening) { void api.fire.set(null); giveBackSeason(); }
   }
