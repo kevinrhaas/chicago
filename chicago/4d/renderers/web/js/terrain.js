@@ -3113,7 +3113,10 @@ ${WATER_CLOUD_GLSL}
     vec4 chiCl = chiCloudRefl(normalize(chiRd));
     // Half as strong as the sky's own (the owner, 2026-12-01: the reflection "should
     // diffuse more"): a ruffled surface scatters much of a cloud's light away from the eye.
-    chiSky = mix(chiSky, chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6), 0.5);
+    // T-4162: Settings › Weather › Clouds in the water scales that half (uCloudReflK, 1 as shipped).
+    chiSky = mix(chiSky, chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6), clamp(0.5 * uCloudReflK, 0.0, 1.0));
+    // T-4162: the Moon in the water, behind whatever cloud the water also mirrors.
+    chiSky += chiMoonRefl(chiRd) * chiCl.a;
     outgoingLight = mix(outgoingLight, chiSky, clamp(chiF, 0.0, 0.70));
   }
 #include <opaque_fragment>
