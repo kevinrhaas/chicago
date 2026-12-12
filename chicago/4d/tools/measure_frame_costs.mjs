@@ -6,6 +6,7 @@
  *        [--seconds 5] [--min-ms 0.25] [--toggles a,b] [--headless] [--json f]
  *        [--detail full|balanced|light|auto] [--quality 2|1.5|1|auto] [--pacing fixed|fast|adaptive]
  *        [--desktop-size 1280x800@2] [--weather rain|snow]
+ *        (T-4161: rain also soaks the ground and thickens the haze; switches `splash`, `wet`)
  *
  * The view-occlusion filter was kept on for months from triangle counts and was about 40 % of
  * every frame (T-3855, 2026-11-29). This asks the same question of everything else the frame
@@ -243,11 +244,17 @@ async function setSwitch({ name, on }) {
     // `precip` off is the same frame with nothing falling: what the falling box costs.
     case 'precip': if (!a.weather?.precipitation || !window.__fcWeather) return false;
       a.weather.precipitation.set({ kind: on ? window.__fcWeather : 'none', intensity: 1, windMps: 6, windFromDeg: 225 }); return true;
+    // T-4161: in rain, `splash` off is the frame without the splashes round the eye, and `wet` off
+    // the frame with the ground dry (the wet patch's look-ups skipped at zero): what each costs.
+    case 'splash': if (!a.weather?.precipitation || window.__fcWeather !== 'rain') return false;
+      a.weather.precipitation.splashes = on; return true;
+    case 'wet': if (!a.weather?.wetness || window.__fcWeather !== 'rain') return false;
+      a.weather.wetness.set(on ? { wet: 1, puddles: 1, rain: 1, snap: true } : { snap: true }); return true;
     default: return false;
   }
 }
 const RENDER_SWITCHES = ['shadowsEveryOther', 'shadowsEveryThird', 'shadowsFrozen', 'shadowsOff', 'viewOcclusion', 'planarCovers',
-  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull', 'clouds', 'cloudMarch', 'cloudShade', 'precip'];
+  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull', 'clouds', 'cloudMarch', 'cloudShade', 'precip', 'splash', 'wet'];
 
 const out = { when: new Date().toISOString(), seconds: SECONDS, runs: [] };
 const save = () => { if (JSON_OUT) fs.writeFileSync(JSON_OUT, `${JSON.stringify(out, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v), 2)}\n`); };
@@ -304,7 +311,11 @@ for (const year of YEARS) for (const vp of VIEWPORTS) {
   await page.waitForTimeout(stand.fire ? 15_000 : 10_000);
   await page.evaluate(install);
   if (WEATHER) await page.evaluate((kind) => { window.__fcWeather = kind;
-    window.__chicago4d.weather?.precipitation.set({ kind, intensity: 1, windMps: 6, windFromDeg: 225 }); }, WEATHER);
+    const a = window.__chicago4d;
+    a.weather?.precipitation.set({ kind, intensity: 1, windMps: 6, windFromDeg: 225 });
+    // T-4161: and the town soaked through, with rain's haze, as a downpour leaves it.
+    if (kind === 'rain') { a.weather?.wetness?.set({ wet: 1, puddles: 1, rain: 1, snap: true }); a.world?.setWeatherHaze?.({ density: 2.4, grey: 0.6 }); }
+    if (kind === 'snow') a.world?.setWeatherHaze?.({ density: 3.6, grey: 0.55 }); }, WEATHER);
   const run = { year, viewport: vp.id, bootS: Math.round((Date.now() - t0) / 1000), ...boot, readings: {} };
   out.runs.push(run);
   console.log(`\n== ${year} ${vp.id} (${vp.width}x${vp.height} @${vp.scale}) — detail ${boot.detail}, ${boot.gpu}, booted in ${run.bootS} s`);

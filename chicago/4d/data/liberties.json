@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1459,
+  "count": 1460,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -19359,14 +19359,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 173
+        "count": 175
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 173 structures (159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 175 structures (173 until later work's Adams House and the Great Central Depot's passenger house in the 1871 scene, 2026-12-12, both on the lake-front ground east of Michigan Avenue; 159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -19394,6 +19394,7 @@
         }
       ],
       "work_refs": [
+        "T-4166",
         "T-3955",
         "T-4005",
         "T-3918",
@@ -95397,6 +95398,40 @@
       ],
       "work_refs": [
         "T-4160"
+      ]
+    },
+    {
+      "id": "L-weather-rain-4161",
+      "title": "The rain on the town: wet ground and puddles, splashes, lightning, a thicker haze, and the rain and thunder heard",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12 (item S1 of the leftovers list: PR 2711 left \"wet ground, puddles, splashes, lightning, thicker haze in rain or snow, rain sound\" undone). Where the weather in force (`“The weather: Auto's rain, snow, wind and cloud, from the record or the climate”`, the walkthrough's weather code) has rain falling, the town gets wet: every lit surface outdoors darkens and turns glossier, faces turned up most (the walkthrough's rain wet code, one patch in three's standard materials); the streets, the roads' paving and the yards' earth hold standing water on level ground, near-mirrors with the rain's rings on them; drops land in small splashes round the visitor (the walkthrough's precipitation code); the haze thickens and greys in falling rain or snow (the walkthrough's world code setWeatherHaze); in a thunderstorm lightning lights the town from the sky and its thunder follows at the speed of sound (the walkthrough's lightning code); and the rain is heard falling, louder as it falls harder and muffled through walls (the walkthrough's recorded audio code). Water and the rooms indoors stay as they are, and the rain is not drawn inside a room."
+        },
+        {
+          "label": "Recorded, not invented",
+          "text": "the rain and thunder heard are field recordings, CC0 (the intake model: `rain-weather`, Anthousai's rainstorm near Salem, Oregon; `thunder-strike`, BlueDelta's unprocessed summer strike; `thunder-clap`, Dave Welsh's clap in Owensboro, Kentucky), none of them Chicago's."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "all of it is a likely look and sound, not a record of a day: how much darker and glossier a wet face goes (to about a third darker for earth, brick and boards, a tenth for glossy faces) and how much the puddles cover (a slow noise in the ground's own place, more as the ground soaks); how fast the town wets (about half a minute) and dries (a minute or two by the clock on screen once the rain stops, and in Auto's climate days up to four hours of the day's clock after a spell, six for the puddles); that a storm is rain at least 0.85 hard on a day of 50 °F or more (or set that hard by hand), and how often it strikes (eight to thirty-four seconds apart), how far (0.9 to 12 km, most far) and how bright; the haze's thickening (to 2.4 times in a downpour, 3.6 in a heavy snow) and greying; the splashes' size, count and reach; the rain's and thunder's levels, and how a far clap loses its crack. Lightning never flashes more than twice a strike, strikes at least eight seconds apart (WCAG 2.3.1), and a third as bright with reduced motion asked for. Rain under a porch, an awning or a tree still wets the ground there: nothing yet knows what is sheltered."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a period photograph of a wet street in each year's paving (dirt, planks, Nicholson blocks, cedar blocks, asphalt) sets how dark and how glossy each goes; a weather register for a scene's own day (see `“The weather: Auto's rain, snow, wind and cloud, from the record or the climate”`) dates its rain and storms."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4161)."
+        }
+      ],
+      "work_refs": [
+        "T-4161"
       ]
     },
     {
