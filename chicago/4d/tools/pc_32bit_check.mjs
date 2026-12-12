@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+/**
+ * T-4151 — THE RELEASE CHECK'S 32-BIT PASS, ON A REAL 32-BIT CHROME (the owner's test PC).
+ *
+ *   node tools/pc_32bit_check.mjs [--base https://dev.chicago.polecat.live/4d/dev/]
+ *        [--runs 1904x3,1871x2] [--chrome <chrome.exe>] [--port 9223] [--out <dir>]
+ *
+ * Windows only. The cloud check (tools/measure_browser_room.mjs) emulates Bill Tyre's
+ * browser on every PR; this is the browser itself, the last word before a promotion
+ * (docs/RELEASE-CHECK.md). It is what the T-4132 release check did by hand on 2026-12-11:
+ * the 32-bit edition of Chrome installed per user beside the 64-bit browsers, a cold load of
+ * each year from the dev preview, the renderer's VIRTUAL size sampled (the 32-bit tab's
+ * whole address space is what runs out: tabs died at 3.42-3.61 GB, dev passed at 3.31-3.44).
+ *
+ * Each run: cache and storage cleared, the year opened plain (no `?device`), ready waited
+ * for (10 minutes), the town entered at spawn, 30 s settled. A run FAILS on a crashed or
+ * unresponsive tab, no ready, a page error, or a page that did not read a 32-bit browser;
+ * it is marked THIN when the renderer's virtual peak passes 3,450 MB (the lowest reading
+ * any crashed tab gave on a 2 s sample was 3,417). Writes <out>/pc-32bit-<stamp>.json and
+ * prints one line per run. Exit 1 if any run failed.
+ *
+ * It starts the 32-bit Chrome itself when nothing answers on --port: the per-user install at
+ * %LOCALAPPDATA%\Google\Chrome\Application\chrome.exe (Google's installer with
+ * ap=stable-arch_x86), its own profile under %LOCALAPPDATA%\chicago-32bit-profile, and it
+ * refuses a chrome.exe whose PE header is not i386.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { spawn, execSync } from 'node:child_process';
+
+const argAt = (name, dflt) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : dflt; };
+const BASE = argAt('--base', 'https://dev.chicago.polecat.live/4d/dev/').replace(/\/?$/, '/');
+const PORT = Number(argAt('--port', '9223'));
+const LOCAL = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+const CHROME = argAt('--chrome', path.join(LOCAL, 'Google', 'Chrome', 'Application', 'chrome.exe'));
+const PROFILE = path.join(LOCAL, 'chicago-32bit-profile');
+const OUT = argAt('--out', path.join(os.homedir(), 'Documents', `release-check-${new Date().toISOString().slice(0, 10)}`));
+const RUNS = argAt('--runs', '1904x3,1871x2').split(',').flatMap((s) => {
+  const [y, n = '1'] = s.trim().split('x');
+  return Array.from({ length: Number(n) }, () => y);
+});
+const THIN_MB = 3450;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+if (process.platform !== 'win32') { console.error('pc_32bit_check.mjs runs on Windows, against the 32-bit edition of Chrome'); process.exit(2); }
+
+/** i386 (0x14c) or not, from the PE header of an .exe. */
+function peMachine(file) {
+  const b = fs.readFileSync(file);
+  const pe = b.readUInt32LE(0x3c);
+  return b.readUInt16LE(pe + 4);
+}
+
+async function loadPlaywright() {
+  let ns;
+  try { ns = await import('playwright'); } catch {
+    const r = (process.env.NODE_PATH || execSync('npm root -g', { encoding: 'utf8' })).trim().split(path.delimiter)[0];
+    ns = await import(`file:///${path.join(r, 'playwright', 'index.js').replace(/\\/g, '/')}`);
+  }
+  return ns.chromium ? ns : ns.default;
+}
+
+async function answering() {
+  try { const r = await fetch(`http://127.0.0.1:${PORT}/json/version`); return r.ok ? await r.json() : null; } catch { return null; }
+}
+
+/** The renderers of the browser on PORT, sampled every 2 s by one long PowerShell. */
+function startSampler(profileMatch) {
+  const ps = `
+$map=@{}; $last=[datetime]::MinValue
+while ($true) {
+  if (((Get-Date)-$last).TotalSeconds -ge 6) {
+    $map=@{}
+    Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains('${profileMatch.replace(/'/g, "''")}') -and $_.CommandLine -match '--type=renderer' } | ForEach-Object { $map[[int]$_.ProcessId]=1 }
+    $last=Get-Date
+  }
+  $best=$null
+  foreach ($id in @($map.Keys)) { $p=Get-Process -Id $id -ErrorAction SilentlyContinue; if ($p -and (-not $best -or $p.VirtualMemorySize64 -gt $best.VirtualMemorySize64)) { $best=$p } }
+  if ($best) { Write-Output ('{"vm":' + [math]::Round($best.VirtualMemorySize64/1MB) + ',"priv":' + [math]::Round($best.PrivateMemorySize64/1MB) + ',"pid":' + $best.Id + '}') }
+  Start-Sleep -Milliseconds 2000
+}`;
+  const child = spawn('powershell.exe', ['-NoProfile', '-Command', ps], { stdio: ['ignore', 'pipe', 'ignore'] });
+  const samples = [];
+  let buf = '';
+  child.stdout.on('data', (d) => {
+    buf += d;
+    for (let i = buf.indexOf('\n'); i >= 0; i = buf.indexOf('\n')) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      try { samples.push({ at: Date.now(), ...JSON.parse(line) }); } catch { /* not a sample */ }
+    }
+  });
+  return { samples, stop: () => child.kill() };
+}
+
+async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
+  if (!fs.existsSync(CHROME)) { console.error(`no Chrome at ${CHROME}; install the 32-bit edition (docs/RELEASE-CHECK.md)`); process.exit(2); }
+  const machine = peMachine(CHROME);
+  if (machine !== 0x14c) { console.error(`${CHROME} is not the 32-bit edition (PE machine 0x${machine.toString(16)})`); process.exit(2); }
+  if (!await answering()) {
+    spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run',
+      '--no-default-browser-check', '--window-size=1600,900', 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
+    for (let i = 0; i < 30 && !await answering(); i += 1) await sleep(1000);
+  }
+  const version = await answering();
+  if (!version) { console.error(`nothing answers on port ${PORT}`); process.exit(2); }
+  const { chromium } = await loadPlaywright();
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
+  const ctx = browser.contexts()[0];
+  const sampler = startSampler(`--remote-debugging-port=${PORT}`);
+  const results = [];
+  try {
+    for (const [k, year] of RUNS.entries()) {
+      const page = await ctx.newPage();
+      for (const p of ctx.pages()) if (p !== page) await p.close().catch(() => {});
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.clearBrowserCache');
+      await cdp.send('Storage.clearDataForOrigin', { origin: new URL(BASE).origin, storageTypes: 'all' });
+      const errors = [];
+      let crashed = false;
+      page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
+      page.on('crash', () => { crashed = true; });
+      const t0 = Date.now();
+      const r = { run: k + 1, year, ready: false, readyS: null, crashed: false, errors };
+      await page.goto(`${BASE}${year}/`, { waitUntil: 'domcontentloaded', timeout: 120_000 }).catch((e) => errors.push(`goto: ${e}`));
+      let stuck = 0;
+      while (!crashed && Date.now() - t0 < 600_000) {
+        await sleep(2000);
+        const s = await Promise.race([page.evaluate(() => ({ ready: !!window.__chicago4d?.ready })).catch(() => null), sleep(20_000).then(() => 'timeout')]);
+        if (s === 'timeout') { if (++stuck >= 2) { crashed = true; r.unresponsive = true; } continue; }
+        stuck = 0;
+        if (s?.ready) { r.ready = true; r.readyS = Math.round((Date.now() - t0) / 1000); break; }
+      }
+      if (r.ready && !crashed) {
+        await page.evaluate(async () => {
+          const w = window.__chicago4d.welcome;
+          const end = Date.now() + 120_000;
+          while (w && w.state !== 'world' && Date.now() < end) { if (w.state === 'welcome') w.enter('spawn'); await new Promise((q) => setTimeout(q, 200)); }
+        }).catch(() => {});
+        await sleep(30_000);
+        r.app = await page.evaluate(() => {
+          const a = window.__chicago4d;
+          return { cls: a.device?.cls, why: a.device?.why, bitness: a.device?.signals?.bitness, heapLimitMB: a.device?.signals?.heapLimitMB,
+            transcoderThreads: a.ktx2?.workers, transcoderHeapMaxMB: a.ktx2?.transcoderHeapMaxMB ?? null };
+        }).catch(() => null);
+      }
+      r.crashed = crashed;
+      const mine = sampler.samples.filter((s) => s.at >= t0);
+      r.vmPeakMB = mine.reduce((m, s) => Math.max(m, s.vm), 0) || null;
+      r.privPeakMB = mine.reduce((m, s) => Math.max(m, s.priv), 0) || null;
+      const fails = [];
+      if (crashed) fails.push(r.unresponsive ? 'tab unresponsive' : 'tab crashed');
+      if (!r.ready && !crashed) fails.push('not ready in 10 min');
+      if (errors.length) fails.push(`${errors.length} page error(s)`);
+      if (r.app && r.app.bitness !== '32') fails.push(`page read bitness ${r.app.bitness}, not 32`);
+      r.verdict = fails.length ? `FAIL: ${fails.join('; ')}` : (r.vmPeakMB > THIN_MB ? `PASS, THIN (virtual ${r.vmPeakMB} MB > ${THIN_MB})` : 'PASS');
+      results.push(r);
+      console.log(`${year} run ${k + 1}: ${r.verdict} · ready ${r.readyS ?? '-'} s · renderer virtual peak ${r.vmPeakMB} MB, private ${r.privPeakMB} MB`
+        + (r.app ? ` · ${r.app.cls} (${r.app.why}) · transcoder threads ${r.app.transcoderThreads}` : ''));
+      await page.close().catch(() => {});
+    }
+  } finally {
+    sampler.stop();
+    await browser.close().catch(() => {});
+  }
+  const file = path.join(OUT, `pc-32bit-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+  fs.writeFileSync(file, `${JSON.stringify({ ticket: 'T-4151', base: BASE, chrome: version.Browser, machine: os.hostname(), results }, null, 1)}\n`);
+  const failed = results.filter((r) => r.verdict.startsWith('FAIL')).length;
+  console.log(`\n${version.Browser} (32-bit): ${results.length - failed}/${results.length} passed · ${file}`);
+  process.exit(failed ? 1 : 0);
+}
+
+await main();

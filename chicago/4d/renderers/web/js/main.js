@@ -3022,6 +3022,23 @@ async function boot() {
       }
     } catch (error) { problems.push(`tunnels: ${error.message}`); }
   }
+  // T-4147: the Lake Park lagoon's own water (lagoon-1871.js): murk, a wind ripple and a shore
+  // that wanders, chained onto the town's water sheet inside the plan's lagoon. Not awaited: the
+  // plan is read after the town is up, and the sheet recompiles once when it arrives.
+  api.lagoon1871 = null;
+  if (String(YEAR) === '1871' && terrain.water) {
+    void (async () => {
+      try {
+        const plan = await (await fetch(new URL('context/1871/plan.json', bases.dataBase))).json();
+        const lagoon = (plan.water_polygons ?? []).find((w) => w.id === 'lake_park_lagoon');
+        if (!lagoon) return;
+        const { createLagoon1871 } = await import('./lagoon-1871.js');
+        api.lagoon1871 = createLagoon1871({ water: terrain.water, ring: lagoon.polygon, three: THREE,
+          heightAt: (e, n) => terrain.surfaceHeight(e, n), waterY: lagoon.water_level_m ?? 0,
+          filledNorthOf: lagoon.filled_north_of_n_m ?? null });
+      } catch (error) { problems.push(`lagoon: ${error.message}`); }
+    })();
+  }
   // T-4068: the door transition from street to room, on the 1871 town by default since Kevin's
   // "Yes turn interiors on by default" (2026-12-11; `?interiors=0` turns it off): a door within 40 m is prepared on a worker, its stoop is
   // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
@@ -11448,6 +11465,8 @@ async function boot() {
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
+    // T-4147: the lagoon's ripple moves.
+    api.lagoon1871?.update(visualDt);
     // T-4068: the doors round the visitor prepared, and the crossing's ease (1871; off with ?interiors=0).
     api.interiorEntry?.update(visualDt);
     if (api.pilot?.hold(walker, WALK)) visitorCarried = true;

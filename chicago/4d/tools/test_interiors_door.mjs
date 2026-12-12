@@ -322,14 +322,18 @@ for (const id of [SLICE, MANSARD]) {
     assert.ok(nrm.x * d.normal[0] + nrm.z * d.normal[1] > 0, 'the mask faces out of the building');
     assert.ok(mask.material.colorWrite === false && mask.renderOrder === MASK_ORDER && leaf.pivot.children[0].renderOrder === ROOM_ORDER);
     assert.ok(scene.children.length === 1, 'one building in the scene');
-    // Kevin 2026-12-11, a glow on the doors you can open: the mask hides the leaf from the street, so
-    // the line is drawn on a hidden mark the opening's size just in front of the mask (use-outline.js)
+    // Kevin 2026-12-11, a glow on the doors you can open: the leaf is not drawn from the street while
+    // shut (T-4156), so the line is drawn on a hidden mark the opening's size just in front of the mask (use-outline.js)
     const mark = leaf.thing.outline(), box = new THREE.Box3().setFromBufferAttribute(mark.geometry.attributes.position);
     assert.ok(mark.isMesh && mark.visible === false && mark.userData.outlineOnly, 'the door outlines its own hidden doorway mark');
     const mc = [0, 1, 2, 3, 4, 5].reduce((c, i) => c.add(v(i)), new THREE.Vector3()).multiplyScalar(1 / 6);
     const ahead = (mark.position.x - mc.x) * d.normal[0] + (mark.position.z - mc.z) * d.normal[1];
     assert.ok(ahead > 0.005 && ahead < 0.05, `the mark stands ${ahead.toFixed(3)} m in front of the mask`);
     assert.ok(Math.abs((box.max.y - box.min.y) - (leaf.leaf.head - leaf.leaf.foot)) < 1e-6 && Math.abs(mark.position.y - (leaf.leaf.head + leaf.leaf.foot) / 2) < 1e-6, 'and is the opening\'s height');
+    assert.ok(leaf.pivot.visible && leaf.mask.visible, 'open, the leaf drawn and the opening cut');
+    leaf.setSwing(0);
+    entry.update(0);
+    assert.ok(leaf.pivot.visible && !leaf.mask.visible, 'shut behind the visitor in the room, the leaf drawn and no opening cut');
     // the ease: street to room in about a second, never backwards on the way in
     assert.ok(log.full - log.enteredAt <= D.EASE_S + 2 * DT && log.full - log.enteredAt >= D.EASE_S - 2 * DT, `eased in ${(log.full - log.enteredAt).toFixed(2)} s`);
     for (let k = 1; k < indoor.length; k++) assert.ok(indoor[k] >= indoor[k - 1], 'the ease only rises on the way in');
@@ -602,4 +606,62 @@ test('a shopfront draws its door where the building\'s own door is hung, behind 
     checked++;
   }
   assert.ok(byKit.size >= 4 && checked >= 100, `shops of ${byKit.size} kits, ${checked} fronts checked`);
+});
+
+// Kevin, 2026-12-11, riding the N. Clark St horse car past Kinzie on dev with ?interiors=1: "the door
+// fronts ... flashed on and off as we passed". Two buildings by the visitor traded places every
+// frame or two: the third nearest was prepared, the farthest held one let go for it though it was
+// nearer, and the next scan wanted that one back. Each install cut its shut doors' openings, so the
+// painted shop door and the flat leaf behind it took turns on the street.
+test('standing on N. Clark St at Kinzie, the buildings prepared stay prepared, and a shut door is never cut', async () => {
+  const STAND = [573, 229.6];
+  const row = buildings.filter((q) => Math.hypot(q.e - STAND[0], q.n - STAND[1]) < 90);
+  assert.ok(row.length >= 6, `the block's buildings (${row.length})`);
+  const city = contextOf(row);
+  const y = D.contextFrame(row[0]).y;
+  const state = { e: STAND[0], n: STAND[1], groundY: y, eyeY: y + 1.6, flying: false };
+  const walker = { state, setSubsurface() {}, setContextFootprints() {} };
+  const interactions = createInteractions();
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, contextCity: city, interactions,
+    libs: { door: D, job, batched, kit, library }, prepare: (p) => D.prepareEntry(p) });
+  const settle = async (frames) => {
+    for (let i = 0; i < frames; i++) { entry.update(DT); await entry.pending; await new Promise((r) => setImmediate(r)); }
+  };
+  await settle(120);
+  const settled = { installed: entry.census.installed, released: entry.census.released, jobs: entry.census.jobs };
+  const held = [...entry.entries.keys()].sort();
+  assert.equal(held.length, 2, 'two buildings held by the visitor');
+  await settle(240);
+  assert.deepEqual([...entry.entries.keys()].sort(), held, 'the same two, four seconds on');
+  assert.deepEqual({ installed: entry.census.installed, released: entry.census.released, jobs: entry.census.jobs }, settled,
+    'nothing prepared, built or let go while the visitor stands still');
+  // shut, no door's opening is cut: the street's painted door stands
+  const doors = [...entry.entries.values()].flatMap((x) => [...x.doors.values()]);
+  assert.ok(doors.length >= 2);
+  for (const d of doors) assert.equal(d.mask.visible, false, `${d.thing.id}: shut, its opening is not cut`);
+  // nor is its leaf drawn from the street: it hangs inside the wall's face, in front of a shop's
+  // doorway set back in the front, and stood there as a flat slab while the building was held
+  for (const d of doors) assert.equal(d.pivot.visible, false, `${d.thing.id}: shut, its leaf is not drawn from the street`);
+  // opened, the opening is cut; shut again, it is not
+  const d = doors[0];
+  d.setSwing(0.5);
+  assert.equal(d.mask.visible, true, 'off its frame, the opening is cut');
+  assert.equal(d.pivot.visible, true, 'and the leaf drawn');
+  d.setSwing(0);
+  assert.equal(d.mask.visible, false, 'back on its frame, it is not');
+  assert.equal(d.pivot.visible, false, 'nor the leaf, from the street');
+  d.within(true);
+  assert.equal(d.pivot.visible, true, 'from within the building the shut leaf is drawn');
+  d.within(false);
+  // walking on along the street, a building is swapped in only for one farther off, and never back
+  const swaps = [];
+  let last = [...entry.entries.keys()].sort().join();
+  for (let k = 0; k < 40; k++) {
+    state.n -= 1;
+    await settle(15);
+    const now = [...entry.entries.keys()].sort().join();
+    if (now !== last) { swaps.push(now); last = now; }
+  }
+  assert.equal(new Set(swaps).size, swaps.length, `no pair held twice walking one way: ${swaps.join(' / ')}`);
+  entry.dispose();
 });

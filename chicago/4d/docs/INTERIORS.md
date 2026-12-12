@@ -747,6 +747,9 @@ off, and then nothing loads and the page is what it was.
   prepared on a worker (`interiors/lib/entry-job.mjs`, `entry-worker.mjs`, falling back to the
   main thread as `assemble-job.mjs` does): its plan, walk, mesh and stoop in one job
   (`door.mjs prepareEntry`). At most two are held; one the visitor is not in is let go past 60 m.
+  A third is prepared only to take the place of a held one at least `SWAP_M` (2 m) farther off:
+  before, a new nearest let go the held one it had just replaced, and from a car on N. Clark St
+  three shop fronts traded places every frame or two (T-4156).
   No job starts and nothing is built while the visitor is at a prepared door, on its stoop or
   inside, so the crossing's frames carry only the walk.
 - **The stoop.** `door.mjs stoopOf` ports `entrance()` in `generators/city_context_emit.py`,
@@ -756,10 +759,13 @@ off, and then nothing loads and the page is what it was.
   Interact swings it inward through 90 degrees in 1.6 s; it will not close on a visitor in its
   sweep, and shut it is a wall held 0.2 m off from either side. The town paints its doors on the
   front, so a mask the door's size, 10 cm proud of the wall, is drawn into the depth buffer only,
-  after the rooms and the leaf and before the town: from the street the painted door gives way to
-  the leaf and the open leaf to the room. From inside it faces away and is not drawn. 10 cm clears
-  the detailed shopfront's door, drawn 6 cm out (`city-fronts.js`), and stays behind its piers,
-  cornice and boards. That shopfront keeps its stand-in's bays, so its door is drawn in the bay
+  after the rooms and the leaf and before the town: the open leaf gives way to the room. From
+  inside it faces away and is not drawn. 10 cm clears the detailed shopfront's door, drawn 6 cm
+  out (`city-fronts.js`), and stays behind its piers, cornice and boards. Shut, neither mask nor
+  leaf is drawn from the street, so the painted door stands and preparing a building, or letting
+  it go, never changes how its front looks (Kevin, 2026-12-11, T-4156: the leaf stood flat across
+  a shop's recessed doorway and blinked as buildings were prepared); the leaf shows once it
+  moves, or from inside. That shopfront keeps its stand-in's bays, so its door is drawn in the bay
   the building's own door is hung in, as wide as it (T-4075: Kevin found an open door drawn shut,
   and Open door at a front whose drawn door was a bay away from the real one). The
   building's own footprint leaves the walker's push-out while it is prepared; its walls hold.
