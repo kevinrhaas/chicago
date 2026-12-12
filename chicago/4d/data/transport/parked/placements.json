@@ -800,6 +800,108 @@
         "note": "C. R. Clark's pre-fire photograph of the Union Depot shows wagons standing in the street before its long front: a canvas-topped van, open wagons and a dray. This is the project's photographic farm-box wagon standing in for one of them, at a stand chosen here at the Canal Street kerb. Its form is the 1835 type's, a stand-in; maker, owner, load and team are not identified, and it is reconstructed."
       },
       {
+        "id": "rail_yard_wagon_1871_01",
+        "model": "farm_box_w01",
+        "name": "A dray at the North-Western's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "the North-Western's depot grounds, at the freight house's team platform",
+        "at_local_enu_m": [
+          200.0,
+          143.6
+        ],
+        "bearing_deg": 0.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_02",
+        "model": "farm_box_w01",
+        "name": "A dray at the North-Western's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "the North-Western's depot grounds, at the freight house's team platform",
+        "at_local_enu_m": [
+          237.0,
+          143.6
+        ],
+        "bearing_deg": 2.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_03",
+        "model": "farm_box_w01",
+        "name": "A dray at the North-Western's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "the North-Western's depot grounds, at the freight house's team platform",
+        "at_local_enu_m": [
+          271.0,
+          143.8
+        ],
+        "bearing_deg": 358.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_04",
+        "model": "farm_box_w01",
+        "name": "A dray at the Michigan Southern's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "Sherman Street, backed up to the Polk Street freight house's team platform",
+        "at_local_enu_m": [
+          428.6,
+          -1446.0
+        ],
+        "bearing_deg": 90.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_05",
+        "model": "farm_box_w01",
+        "name": "A dray at the Michigan Southern's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "Sherman Street, backed up to the Polk Street freight house's team platform",
+        "at_local_enu_m": [
+          428.6,
+          -1528.0
+        ],
+        "bearing_deg": 90.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_06",
+        "model": "farm_box_w01",
+        "name": "A wagon at the Michigan Southern's team track (stand-in)",
+        "belongs_to": null,
+        "location": "the freight yard west of the tracks, Harrison Street to Polk",
+        "at_local_enu_m": [
+          381.0,
+          -1500.0
+        ],
+        "bearing_deg": 180.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
         "model": "farm_box_w01",
         "belongs_to": null,
         "id": "dray_stand_1871_01",

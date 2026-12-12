@@ -62,8 +62,10 @@ const streetDoc=read('data/street_trees/1871.json');
 // trees off the new carriageways: 3380.
 // T-4158: Wabash Avenue's west walk planted before its churches and open frontage from the 1860s
 // photographs (eight trees), and the two before the Drake Block's front taken off: 9524.
+// T-4139: no street tree stands inside a rail yard's ground; the one on Harrison's south walk in
+// the Michigan Southern yard goes: 9523.
 assert.equal(doc.trees.length,3380,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,9524,'the current street planting is preserved');
+assert.equal(streetDoc.trees.length,9523,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.
