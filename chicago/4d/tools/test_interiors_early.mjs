@@ -343,8 +343,11 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // long enough, and half of what is left where it is not (a garret flight first tries
     // places with a landing at both ends), so the shops', houses' and works' stairs (and the
     // wells and halls around them) moved; 1835 and 1812 are as they were.
-    '1871 shops': [9526, 'cc09a730890afa9fc75d3461780f007229f57fdf932b9d89834fb02d27ce0f92'],
-    '1871 houses': [4942, '92f9735b9803541e35094b82e99e4623b400c19fc8c64964b80551d3880e5762'],
-    '1871 works': [9945, '67161cdff6cd88c7f0b29000003fca2f08070a9e10d639e7300d81554f38f187'],
+    // T-4169: Mitchell's five missing streets, three parks, the lumber slips' docks and their
+    // yards take the generic buildings that stood on them (6 shops, 5 houses, 32 works fewer);
+    // the rest are planned as they were.
+    '1871 shops': [9520, '64e798417b559951c0575809b783983550fd41563c7df9690ce06be44da1a302'],
+    '1871 houses': [4937, '3090547e703a4ce987ee144872b30f41dc716295b1d934ab8a2adb78df4957ea'],
+    '1871 works': [9913, '18a0540b5798997576d3a585ccdaf6b5b1ad7c84117f7a000f9afa0f62670c76'],
   });
 });

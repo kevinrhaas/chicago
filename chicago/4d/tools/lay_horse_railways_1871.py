@@ -295,15 +295,17 @@ FIRE_WARP = {
 # T-4113 redrew downtown to the 1868-9 Sanborn sheets and the households moved again, so six more
 # name the nearest neighbour whose dress is still cut for the same body. T-4117 re-drew the streets and
 # the directory's households moved once more, so three conductors take the next card on their street.
+# T-4169 drew five more streets, three parks and the lumber docks, and the households moved again, so one
+# driver and two conductors take the next card on their street that is still cut for the same body.
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
                "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_018_1", "hh_1871_city_13_003_1",
                             "hh_1871_north_clark_013_1", "hh_1871_state_madison_033_1", "hh_1871_west_madison_006_1",
                             "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
-                            "hh_1871_water_works_008_1"]},
+                            "hh_1871_water_works_012_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
-                  "dress_of": ["hh_1871_city_05_009_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_038_1",
-                               "hh_1871_union_park_009_1", "hh_1871_union_park_003_1", "hh_1871_state_madison_107_1",
+                  "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_038_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_004_1", "hh_1871_state_madison_107_1",
                                "hh_1871_west_madison_049_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_092_1",
                                "hh_1871_north_clark_002_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,

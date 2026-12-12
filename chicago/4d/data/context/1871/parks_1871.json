@@ -311,6 +311,405 @@
    ]
   },
   {
+   "id": "groveland_park",
+   "name": "Groveland Park",
+   "polygon": [
+    [
+     2502.0,
+     -5910.0
+    ],
+    [
+     2500.9,
+     -5905.6
+    ],
+    [
+     2497.6,
+     -5901.3
+    ],
+    [
+     2492.3,
+     -5897.3
+    ],
+    [
+     2485.0,
+     -5893.5
+    ],
+    [
+     2475.9,
+     -5890.2
+    ],
+    [
+     2465.3,
+     -5887.3
+    ],
+    [
+     2453.4,
+     -5885.1
+    ],
+    [
+     2440.5,
+     -5883.4
+    ],
+    [
+     2426.9,
+     -5882.3
+    ],
+    [
+     2413.0,
+     -5882.0
+    ],
+    [
+     2399.1,
+     -5882.3
+    ],
+    [
+     2385.5,
+     -5883.4
+    ],
+    [
+     2372.6,
+     -5885.1
+    ],
+    [
+     2360.7,
+     -5887.3
+    ],
+    [
+     2350.1,
+     -5890.2
+    ],
+    [
+     2341.0,
+     -5893.5
+    ],
+    [
+     2333.7,
+     -5897.3
+    ],
+    [
+     2328.4,
+     -5901.3
+    ],
+    [
+     2325.1,
+     -5905.6
+    ],
+    [
+     2324.0,
+     -5910.0
+    ],
+    [
+     2325.1,
+     -5914.4
+    ],
+    [
+     2328.4,
+     -5918.7
+    ],
+    [
+     2333.7,
+     -5922.7
+    ],
+    [
+     2341.0,
+     -5926.5
+    ],
+    [
+     2350.1,
+     -5929.8
+    ],
+    [
+     2360.7,
+     -5932.7
+    ],
+    [
+     2372.6,
+     -5934.9
+    ],
+    [
+     2385.5,
+     -5936.6
+    ],
+    [
+     2399.1,
+     -5937.7
+    ],
+    [
+     2413.0,
+     -5938.0
+    ],
+    [
+     2426.9,
+     -5937.7
+    ],
+    [
+     2440.5,
+     -5936.6
+    ],
+    [
+     2453.4,
+     -5934.9
+    ],
+    [
+     2465.3,
+     -5932.7
+    ],
+    [
+     2475.9,
+     -5929.8
+    ],
+    [
+     2485.0,
+     -5926.5
+    ],
+    [
+     2492.3,
+     -5922.7
+    ],
+    [
+     2497.6,
+     -5918.7
+    ],
+    [
+     2500.9,
+     -5914.4
+    ]
+   ],
+   "placed_by": "across the scene's street from the University's grounds, as the real green lay across Cottage Grove Avenue from the University, its size and its north-south place those of today's loop (East Groveland Park)",
+   "state": "a private green inside a gravelled carriage loop, its houses round it, an oak grove kept on it",
+   "sources": [
+    {
+     "id": "encyclopedia_of_chicago_douglas",
+     "locator": "after the Civil War 'wealthy citizens ... lived in Groveland Park and Woodland Park'"
+    },
+    {
+     "id": "osm_streets_2026",
+     "locator": "the loops of East Groveland Park and East Woodland Park round their greens today"
+    }
+   ],
+   "says": "One of the two private residential parks Stephen A. Douglas's 1855 plat laid out on his Oakenwald land across Cottage Grove Avenue from the University: an oval green in a carriage loop, the houses facing it; after the war 'wealthy citizens ... lived in Groveland Park and Woodland Park'.",
+   "ticket": "T-4169",
+   "liberty": "L-1871-outskirts-4169"
+  },
+  {
+   "id": "woodland_park",
+   "name": "Woodland Park",
+   "polygon": [
+    [
+     2465.0,
+     -6058.0
+    ],
+    [
+     2464.1,
+     -6054.2
+    ],
+    [
+     2461.6,
+     -6050.6
+    ],
+    [
+     2457.4,
+     -6047.1
+    ],
+    [
+     2451.6,
+     -6043.9
+    ],
+    [
+     2444.5,
+     -6041.0
+    ],
+    [
+     2436.1,
+     -6038.6
+    ],
+    [
+     2426.8,
+     -6036.6
+    ],
+    [
+     2416.6,
+     -6035.2
+    ],
+    [
+     2406.0,
+     -6034.3
+    ],
+    [
+     2395.0,
+     -6034.0
+    ],
+    [
+     2384.0,
+     -6034.3
+    ],
+    [
+     2373.4,
+     -6035.2
+    ],
+    [
+     2363.2,
+     -6036.6
+    ],
+    [
+     2353.9,
+     -6038.6
+    ],
+    [
+     2345.5,
+     -6041.0
+    ],
+    [
+     2338.4,
+     -6043.9
+    ],
+    [
+     2332.6,
+     -6047.1
+    ],
+    [
+     2328.4,
+     -6050.6
+    ],
+    [
+     2325.9,
+     -6054.2
+    ],
+    [
+     2325.0,
+     -6058.0
+    ],
+    [
+     2325.9,
+     -6061.8
+    ],
+    [
+     2328.4,
+     -6065.4
+    ],
+    [
+     2332.6,
+     -6068.9
+    ],
+    [
+     2338.4,
+     -6072.1
+    ],
+    [
+     2345.5,
+     -6075.0
+    ],
+    [
+     2353.9,
+     -6077.4
+    ],
+    [
+     2363.2,
+     -6079.4
+    ],
+    [
+     2373.4,
+     -6080.8
+    ],
+    [
+     2384.0,
+     -6081.7
+    ],
+    [
+     2395.0,
+     -6082.0
+    ],
+    [
+     2406.0,
+     -6081.7
+    ],
+    [
+     2416.6,
+     -6080.8
+    ],
+    [
+     2426.8,
+     -6079.4
+    ],
+    [
+     2436.1,
+     -6077.4
+    ],
+    [
+     2444.5,
+     -6075.0
+    ],
+    [
+     2451.6,
+     -6072.1
+    ],
+    [
+     2457.4,
+     -6068.9
+    ],
+    [
+     2461.6,
+     -6065.4
+    ],
+    [
+     2464.1,
+     -6061.8
+    ]
+   ],
+   "placed_by": "across the scene's street from the University's grounds, north of the Douglas tomb as Andreas bounds it, its size and its north-south place those of today's loop (East Woodland Park)",
+   "state": "a private green inside a gravelled carriage loop, its houses round it, an oak grove kept on it",
+   "sources": [
+    {
+     "id": "encyclopedia_of_chicago_douglas",
+     "locator": "after the Civil War 'wealthy citizens ... lived in Groveland Park and Woodland Park'"
+    },
+    {
+     "id": "osm_streets_2026",
+     "locator": "the loops of East Groveland Park and East Woodland Park round their greens today"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "pp. 105-106: the tomb's grounds bounded 'On the north, two hundred and sixty feet, Woodland Park'"
+    }
+   ],
+   "says": "The second of Douglas's two residential parks, south of Groveland Park: an oval green in a carriage loop. Andreas bounds the Douglas tomb's grounds 'On the north, two hundred and sixty feet, Woodland Park'.",
+   "ticket": "T-4169",
+   "liberty": "L-1871-outskirts-4169"
+  },
+  {
+   "id": "ellis_park",
+   "name": "Ellis Park",
+   "polygon": [
+    [
+     2305.5,
+     -6418.0
+    ],
+    [
+     2306.5,
+     -6534.0
+    ],
+    [
+     2178.0,
+     -6534.0
+    ]
+   ],
+   "placed_by": "on the west side of the scene's grid street where it runs on Cottage Grove Avenue's line, its base on the grid's street at Thirty-seventh Street and its point to the north; the wedge's bounds in 1871 are this project's",
+   "state": "a wedge of public ground given in 1855, unimproved",
+   "sources": [
+    {
+     "id": "chicago_park_district_ellis_park_history",
+     "locator": "'History': Samuel Ellis's 1855 gift of a wedge-shaped parcel, about three acres, improved only in 1906"
+    },
+    {
+     "id": "osm_streets_2026",
+     "locator": "the loops of East Groveland Park and East Woodland Park round their greens today"
+    }
+   ],
+   "says": "In 1855 Samuel Ellis, subdividing his land between Thirty-first and Thirty-ninth Streets, gave the city a wedge-shaped parcel of about three acres for a park. Nothing was done to it until the Special Park Commission reclaimed it in 1906.",
+   "ticket": "T-4169",
+   "liberty": "L-1871-outskirts-4169"
+  },
+  {
    "id": "lincoln_park",
    "name": "Lincoln Park",
    "polygon": [
