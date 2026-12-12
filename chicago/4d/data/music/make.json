@@ -1,7 +1,7 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
   "request": "T-4176: the trailer's score to its title card, cross-cutting the four years, two takes of 76 s (2026-12-12)",
-  "cues": "trailer-4d-chicago-a,trailer-4d-chicago-b",
-  "max_usd": 2.4,
+  "cues": "",
+  "max_usd": 0,
   "host": []
 }
