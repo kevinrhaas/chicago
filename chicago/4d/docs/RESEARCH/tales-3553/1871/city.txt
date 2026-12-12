@@ -347,7 +347,6 @@ The whole city smells of smoke today from last night's fire. My aunt says it is 
 roles: youth
 sex: m
 age: 9-17
-voice: later
 title: Calling the papers
 
 I am at the newspaper office door before it is light, with all the other boys, and when the presses stop they count the papers out to us and we run. The first boy to his corner sells the most. I have my own corner, and nobody else calls there, because I was there first and I mean to keep it.
