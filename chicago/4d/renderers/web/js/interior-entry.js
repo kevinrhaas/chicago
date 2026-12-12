@@ -208,6 +208,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         ? new THREE.MeshStandardMaterial({ color: 0xcfe2dc, roughness: 0.1, transparent: true, opacity: 0.22, depthWrite: false })
         : new THREE.MeshStandardMaterial({ color: FINISH[id] ?? 0xb0aaa0, roughness: 0.85 });
       m.name = `interior_${id}`;
+      m.defines = { ...(m.defines ?? {}), CHI_DRY: '' };   // T-4161: the rain never wets a room (rain-wet.js keepDry)
       surfaces?.apply(m, id);
       materials.set(id, m);
     }
