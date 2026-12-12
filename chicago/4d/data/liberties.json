@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1443,
+  "count": 1444,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94374,6 +94374,82 @@
       ]
     },
     {
+      "id": "L-1871-heaps-4136",
+      "title": "The 1871 coal, lumber and cord wood heaps drawn as piles of their goods, and the after-fire coal heaps smouldering in themselves",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11 (his 1871 walkthrough: \"Like for example the coal piles\"). The heaps on the docks and in the yards were primitives: the coal a black faceted dome, the cord wood and lumber smooth boxes with a band and a lid, the lumber district's piles dark box walls, and after the fire the South Branch's twelve coal heaps faceted mounds with flame cards on top. the walkthrough's heap surfaces 1871 code now gives each heap its goods' shape and surface. Coal: a smooth mound on its patch's outline with a ridge along a long heap and a skirt of spilt coal that frays out round it; its surface lumps at three sizes, each its own shade and tilt, dark between, a few glinting, the relief bending the light (not on Light). Lumber, on the docks (the walkthrough's dock heaps 1871 code) and in the yards (lumber pile in the landmarks generator, drawn by the walkthrough's landmarks code): a pile in lifts of boards, each a little in or out of the one under it, upper lifts narrower, a dark gap with the stickers between lifts, the sides the boards' edges and butt joints, the ends their sawn ends; one pile in three under its pitch of boards, the rest open. Cord wood: ricks of split wood in a few cords of slightly different height, the faces log ends (round, half and quarter split, with bark on the rounds), a stake at each end. After the fire (the walkthrough's fire ruins code): each coal heap a low ragged mound with its spill, grey with ash, glowing red in its crevices in drifting patches that breathe, and its smoke; no flame stands on it (the walkthrough's city fire code draws a thing's smoke with no flame)."
+        },
+        {
+          "label": "Not invented",
+          "text": "the coal, cord wood and lumber on the docks and their places (as “The 1871 river front: the photographed bowstring swing bridges, the river lots' warehouses, the docks' cribs, gear and goods, the freight houses”); lumber in square piles on bunks, capped with boards, on the docks of the main stem (Copelin & Melander, \"71. Chicago River, North from Randolph St.\", Library of Congress LC-DIG-stereo-1s12616; John Carbutt, \"188. Chicago River from Rush Street Bridge\", Art Institute of Chicago 198675); the coal heaps along the river burning on for nearly a week after the fire (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration, pp. 282-283, 324)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every heap's height, slope, ridge and spill; the lumps' sizes and shading; the lifts' heights, steps and sticker gaps, and which piles are covered; the cords, the split share and the stakes; the after-fire heaps' ash, the embers' pattern and colour, their breathing and their height (four-fifths of the stacked height); that the heaps glow in daylight on the Wednesday."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of a Chicago coal yard or lumber yard before 1871 close enough to show a heap's spill or a pile's lifts; a photograph of the South Branch's coal heaps smouldering after the fire."
+        },
+        {
+          "label": "Review",
+          "text": "walk the north bank docks at E 968 N 92 and E 20 N 40, Chapin & Foss at E -46 N -1094 and the lumber district at E -1566 N -4106 (Sunday 8 October 1871, 16:00); after the fire, E 100 N -960 on Wednesday 11 October, 10:00. Triangles of the dock heaps (`census.triangles`): Full 21,204 to 46,518, Light 13,344 to 21,048; the after-fire coal mound is one instanced shape of 476 triangles (Light 126)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4136)."
+        }
+      ],
+      "work_refs": [
+        "T-4136"
+      ]
+    },
+    {
+      "id": "L-1871-fire-look-4148",
+      "title": "The Great Fire's flames in layers, its smoke in leaning columns, and the burning district one front from the air",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the 1871 walkthrough of 2026-12-11 found the fire's flames flat cards on walls and roofs, its smoke round soft discs, and the South Side from 120 m over the Court House at 02:30 a scatter of small fires. The acceptance: flames layered so no flat card edge shows from any side, rising from windows, roofs and the gaps between buildings and lighting what is round them; smoke a continuous dense column leaning with the south-west wind; from the air at 01:30-03:00 one fire front with burnt ground behind it. the walkthrough's fort fire code draws each 1871 flame as two or three crossed, offset sheets turned to the eye (one on a phone's Light detail is two), each its own fire, their feet rounded and their tops and sides fading before the card's edge, with an orange wash on the wall behind it near the eye (Balanced and Full); the 1812 fort's fire is unchanged. the walkthrough's city fire code adds flames at two corners of each frame building alight, in the gaps between them; from above, the near windows give their share of the flames to the blocks alight beyond, which are drawn by their biggest buildings rather than one flame a cell. the walkthrough's fire front code draws one column of smoke over each fire, a ribbon turned to the eye with billows rising through it, dark off the flames and lit orange from below, leaning down the wind (columns over a whole district a few hundred metres high), and the burnt ground: a ragged soot-black lot under each burnt or burning building, its embers glowing while they last, and under a building still burning a bed of fire seen from the air, faded out as the eye comes within about 420 m (gone inside 150 m). The round puffs stay only over fires within about 45-165 m of the eye, as the column's first billows off the roof."
+        },
+        {
+          "label": "Not invented",
+          "text": "the gale \"from a southwesterly direction\" (Andreas vol. 2 p. 727; the 1871 fire data wind), which every column leans down; where and when each building burns, chars and falls (the fire map, the walkthrough's fire map code, unchanged)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every flame's shape, layering and colour; the gap flames' places; how high, wide, dark and far down the wind each column goes; the burnt ground's black, ash and embers, and the bed of fire's brightness and reach past a lot's edge."
+        },
+        {
+          "label": "How to resolve",
+          "text": "nothing in the sources gives a column's height or a flame's shape; a photograph or drawing made during the fire would set the columns' look."
+        },
+        {
+          "label": "Review",
+          "text": "the fire roam at the Tribune (e 683, n -498, 04:30), 120 m over the Court House (e 580, n -408, bearing 317, pitch -15, 01:30, 02:30 and 03:00), Parmelee's stables (00:30), the O'Leary barn (21:45) and the water works (03:30), each at Full and at Light on a 390x780 phone; node the qa city fire 1871 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4148)."
+        }
+      ],
+      "work_refs": [
+        "T-4148"
+      ]
+    },
+    {
       "id": "L-1871-street-dirt-4138",
       "title": "The 1871 dirt streets as dry packed earth with hoof marks and iron-tyre ruts; the rail yards as cinders with ballast, coal and ties",
       "section": "per_subject",
@@ -94527,47 +94603,6 @@
         "T-4144",
         "T-4009",
         "T-4010"
-      ]
-    },
-    {
-      "id": "L-1871-rail-yards-4139",
-      "title": "The 1871 rail yards given their own buildings and gear: engine houses, water tanks, tool houses, switch stands, freight house doors and goods and drays, and wooden cars",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-11",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner, 2026-12-11: the 1871 rail yards and freight grounds were \"empty plains with a stray shop and plain boxes\"; the North-Western, Michigan Southern / Rock Island, Fort Wayne and Great Central yards should show the yard's own furniture, freight houses with proper doors and platforms, roofs with roofing, and wooden 1871 cars."
-        },
-        {
-          "label": "Not invented",
-          "text": "what a terminus held in the period, from Vose's *Handbook of Railroad Construction* (1857), ch. XV: freight houses with platforms, engine houses with their stalls, water tanks with their pumps, wood sheds, scales, switch houses and switchmen; that a box car was a wooden house on the car's floor, trussed with rods (§§380-383). The yards' grounds, freight houses and tracks as earlier work placed them."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "every engine house (North-Western four stalls, Michigan Southern and Fort Wayne three), water tank and tool house, their places, sizes and materials (no picture or plan of any of them was read); the switch stand at every switch, its upright, lever and red target; the freight houses' sliding plank doors, end platforms and the goods set out on their platforms; the six drays standing at the freight houses; the Michigan Southern yard's ground carried out to Fifth Avenue between Harrison and Polk, and the city's generic stand-ins taken off it and off the North-Western's ground south of the Kinzie Street houses, with no street tree in either; the cars' bodies drawn as painted upright boards."
-        },
-        {
-          "label": "How to resolve",
-          "text": "an insurance or Sanborn-type plan of any of the four yards before October 1871; a photograph of the North-Western's Wells Street grounds, the Michigan Southern's freight yard or the Fort Wayne's yard; the roads' own reports listing their Chicago engine houses and tanks."
-        },
-        {
-          "label": "Review",
-          "text": "walk the North-Western's grounds from e 145 n 148, the Michigan Southern's yard from e 386 n -1426 and the Fort Wayne's from e -76 n -673; python3 the landmarks generator --check."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-11 (T-4139)."
-        }
-      ],
-      "work_refs": [
-        "T-4139",
-        "T-3871",
-        "T-3944",
-        "T-3947"
       ]
     },
     {
