@@ -2878,21 +2878,10 @@
   },
   {
    "modern": "N Michigan Ave",
-   "name": null,
-   "basis": "later",
-   "note": "T-4167: the 1870 map ends Pine Street at North Water Street; the bank below it, east of Rush Street, was McCormick's reaper works (Colbert and Chamberlin p. 342), and Pine Street's run on to the river came with the Michigan Avenue bridge (1920).",
-   "where": {
-    "n": [
-     240,
-     312
-    ]
-   }
-  },
-  {
-   "modern": "N Michigan Ave",
    "name": "Pine Street",
    "basis": "edwards_1871",
-   "note": "Edwards 1871 hydrant 'Chicago avenue and Pine street'; lettered 'Pine' on the 1870 map.",
+   "note": "Edwards 1871 hydrant 'Chicago avenue and Pine street'; lettered 'Pine' on the 1870 map. T-4167: the 1870 map ends Pine Street at North Water Street; the bank below it, east of Rush Street, was McCormick's reaper works (Colbert and Chamberlin p. 342), and Pine Street's run on to the river came with the Michigan Avenue bridge (1920).",
+   "clip_n": [313.2, 9999],
    "where": {
     "n": [
      240,
