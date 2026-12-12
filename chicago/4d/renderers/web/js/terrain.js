@@ -55,6 +55,7 @@ import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
 import { splitLongEdges } from './split-long-edges.js';
 import { adaptiveGroundGrid } from './terrain-base.js';
+import { keepDry } from './rain-wet.js';
 import { contextSample, replaceApron } from './coast-extension.js';
 import { apronGeometry, apronCut } from './terrain-apron.js';
 import { floraInScene } from './flora.js';
@@ -3041,6 +3042,8 @@ function waterMaterial() {
   mat.normalMap.wrapS = mat.normalMap.wrapT = THREE.RepeatWrapping;
   mat.normalMap.repeat.set(700, 700);
   mat.normalMap.anisotropy = 8;
+  // T-4161: water is wet already; the rain's wet (rain-wet.js) leaves it as it is.
+  keepDry(mat);
 
   const prior = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, renderer) => {
