@@ -1,8 +1,0 @@
-{
-  "title": "Wooden shop doors and glass gas globes indoors",
-  "kind": "fix",
-  "items": [
-    "Door leaves inside 1871 shops are wood lit by the room, not pale slabs.",
-    "Unlit gas globes are shaded round instead of flat grey discs."
-  ]
-}
