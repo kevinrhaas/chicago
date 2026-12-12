@@ -1,0 +1,25 @@
+{
+  "id": "vose_1857_handbook_railroad_construction",
+  "type": "book",
+  "citation": "George L. Vose, Handbook of Railroad Construction; for the Use of American Engineers. Boston and Cambridge: James Munroe and Company, 1857.",
+  "author": "George L. Vose",
+  "date": "1857",
+  "describes_date": "1850s",
+  "repository": "Project Gutenberg (eBook #56688)",
+  "url": "https://www.gutenberg.org/ebooks/56688",
+  "locator": "Ch. XV, Stations, §§386-391, pp. 403-407: the buildings at a terminus (passenger and freight houses, engine houses, repair shops, wood sheds, water tanks; 'scales for the weighing of cars and freight; turntables, transfer tables, switch and gate houses'); 'wood sheds, tanks, turntables, etc., are generally at the engine houses; weigh scales, etc., at the freight buildings' (§386, p. 403); the terminal freight house with platforms inclining from the car to the door (§388, p. 405); the engine house and its stalls (§389, fig. 155); the tank house with its pump (§391, fig. 157). Switches, §§291-293, p. 294 ff. Cars, §§380-383, pp. 400-401: the box car 'a simple rectangular house, about six feet high and nine feet wide, built upon the floor', its frame trussed with rods, its brakes worked by brakemen on top of the train.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "United States publication of 1857, public domain by age.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read in the Project Gutenberg plain-text edition; the page numbers are the book's own as its contents table gives them.",
+  "what_it_supplies": [
+    "What an American railway's terminal yard held in the period: freight houses with their platforms, engine houses with their stalls, water tanks with their pumps, wood sheds, scales, turntables, switch houses and switchmen.",
+    "That a box car of the period was a wooden house on the car's floor, its frame trussed with iron rods."
+  ],
+  "what_it_does_not_supply": [
+    "Any Chicago yard's own buildings, their places or sizes; any 1871 picture; the switch stands' form."
+  ],
+  "note": "Used by T-4139 for the 1871 rail yards' engine houses, tanks, tool houses and switch stands, and the wooden cars (L-1871-rail-yards-4139). Fifteen years before the scene: the practice it describes was still the common one in 1871, but nothing in it is of a Chicago yard."
+}

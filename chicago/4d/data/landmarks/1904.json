@@ -139,6 +139,22 @@
   "coal": {
    "hex": "#2e2c2a",
    "burns_as": "frame"
+  },
+  "timber_door": {
+   "hex": "#6a4b36",
+   "burns_as": "frame"
+  },
+  "timber_slide": {
+   "hex": "#6a4b36",
+   "burns_as": "frame"
+  },
+  "stock_goods": {
+   "hex": "#c7a874",
+   "burns_as": "frame"
+  },
+  "iron_slide_track": {
+   "hex": "#3c4045",
+   "burns_as": "masonry"
   }
  },
  "ground_kinds": {
