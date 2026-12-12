@@ -9788,6 +9788,11 @@ step "Every 1871 shop block gets a plan that is reachable, stair-safe and answer
 step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
   node --test tools/test_interiors_house.mjs
 
+# T-4078: the rooms of a house, each sourced and rendered standalone (planned, furnished,
+# dressed, modelled, assembled), and the kitchen ell with a servant's room or water closet over it.
+step "Every room of an 1871 house is sourced and renders standalone; the kitchen ell is placed (T-4078)" \
+  node --test tools/test_interiors_house_rooms.mjs
+
 # T-4100: the 1904 Prairie Avenue houses are planned from shells the K01 generator still
 # draws as committed.
 step "The 1904 interiors' shells are what the K01 generator draws today (T-4100)" \

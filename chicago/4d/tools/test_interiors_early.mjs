@@ -344,7 +344,9 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // places with a landing at both ends), so the shops', houses' and works' stairs (and the
     // wells and halls around them) moved; 1835 and 1812 are as they were.
     '1871 shops': [9526, 'cc09a730890afa9fc75d3461780f007229f57fdf932b9d89834fb02d27ce0f92'],
-    '1871 houses': [4942, '92f9735b9803541e35094b82e99e4623b400c19fc8c64964b80551d3880e5762'],
+    // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
+    // a servant's room or a water closet; a house without an ell is planned byte for byte as before
+    '1871 houses': [4942, 'bcd0f8fe0fcac4d6be126b033bf107d82c99cfefe037a27a1ca1d900f34e99ec'],
     '1871 works': [9945, '67161cdff6cd88c7f0b29000003fca2f08070a9e10d639e7300d81554f38f187'],
   });
 });
