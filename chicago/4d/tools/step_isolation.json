@@ -2832,6 +2832,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_browser_room.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_chimney_kit.py": {
       "wrote": [],
       "wrote_ignored": []

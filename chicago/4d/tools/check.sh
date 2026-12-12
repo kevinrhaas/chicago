@@ -258,6 +258,9 @@ step "The device profile chooses per device, and a stored choice still wins (T-2
 step "A classroom Chromebook boots as a computer on the memory diet, people and teams kept, and is offered Prepare for class (T-3675)" \
   node tools/check_chromebook.mjs
 
+step "The 32-bit browser room: no WebAssembly heap asks for room uncapped, priced as the test PC measured, run on every PR and before every promotion (T-4151)" \
+  node tools/check_browser_room.mjs
+
 step "A VR headset walks the town through WebXR: hidden without one, booted as a phone, every headset frame drawn (T-3575)" \
   node tools/check_xr_mode.mjs
 
