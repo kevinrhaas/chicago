@@ -1,0 +1,9 @@
+{
+  "title": "1871 on a computer uses about 300 MB less memory",
+  "kind": "improvement",
+  "items": [
+    "The town's shapes are kept once, on the graphics card, instead of twice.",
+    "The sun's shadow map no longer keeps a colour copy nothing reads.",
+    "Every building, person, horse and carriage still draws as before."
+  ]
+}

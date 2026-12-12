@@ -114,6 +114,10 @@ export function frameSignature(renderer, scene, camera, scratch = new Set()) {
     if (Array.isArray(mat)) for (const m of mat) h = mixMaterial(h, m, scratch);
     else h = mixMaterial(h, mat, scratch);
   });
+  // T-4163: the set only dedupes this one signature's materials. Kept filled, the last gated
+  // frame's materials (and through their onBeforeCompile chains, the layer that patched them)
+  // stayed alive after a detail switch threw that layer away: the whole Full-built 1871 city.
+  scratch.clear();
   return h >>> 0;
 }
 

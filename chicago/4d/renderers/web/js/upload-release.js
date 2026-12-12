@@ -306,19 +306,22 @@ function readConfidenceRange(geo, keep) {
   if (conf.count && Number.isFinite(lo) && Number.isFinite(hi)) geo.userData.confidenceRange = [lo, hi];
 }
 
+/** T-4163: every attribute of the geometry is kept, read back off the GPU when asked (a desktop). */
+const KEEP_ALL = Object.freeze({ includes: () => true, filter: () => KEEP_ALL });
+
 function markObject(o, layerKeep, lazyKeep = false) {
   if (!releasable(o)) return;
   const geo = o.geometry;
   // T-4001: a geometry can keep less than its layer (the 1871 landmark grounds keep only
   // what their pick reads, though the fire needs the rest of the city's colours).
-  const own = geo.userData.releaseKeep;
+  const own = layerKeep === KEEP_ALL ? null : geo.userData.releaseKeep;
   const keep = own ? layerKeep.filter((a) => own.includes(a)) : layerKeep;
   geo.userData.uploadReleased = true;
   if (!geo.boundingSphere) geo.computeBoundingSphere();
   if (!geo.boundingBox) geo.computeBoundingBox();
   if (o.isBatchedMesh) batchBounds(o);
   census.geometries += 1;
-  if (!geo.userData.confidenceRange) readConfidenceRange(geo, keep);
+  if (!geo.userData.confidenceRange) readConfidenceRange(geo, keep === KEEP_ALL ? [] : keep);
   const later = lazyKeep;
   for (const [attrName, attr] of Object.entries(geo.attributes)) {
     if (!keep.includes(attrName)) release(attr);
@@ -407,6 +410,30 @@ function pickWithoutReleased(o) {
       if (unread.length) dropReadBacks(unread);
     }
   };
+}
+
+/**
+ * T-4163 (the 1871 desktop memory row, 2026-12-12: 1,923 MB on dev against its 1,675 MB
+ * ceiling). A DESKTOP READS BACK THE 1871 TOWN TOO, AND DROPS NOTHING. The desktop never let
+ * go of a page array (only a memory-saving device does, above): at Full the 1871 context city,
+ * the buildings' batches, the street trees and the ground held about 230 MB of them at spawn
+ * that the GPU already had, read again only by a tap, the fire and a season change. A phone
+ * lets all four go outright (RELEASE_KEEP), so nothing a desktop draws needs them every frame. Here every attribute and index of the listed layers goes to the read-back path
+ * (`readBackLater`): its page copy is let go once uploaded and the first read copies the GPU's
+ * buffer back, whole and exact, so whatever reads it (the fire, a pick, the season) gets the
+ * same numbers as before. Nothing is released outright, so a desktop's frame is unchanged; a
+ * geometry not yet drawn keeps its arrays until it is. Needs `setReadBackContext(gl)` first
+ * (WebGL2); without it nothing is marked. `?readback=0` turns it off.
+ */
+export const DESKTOP_READ_BACK = ['context:1871', 'structures', 'street-trees', 'terrain'];
+
+export function readBackAfterUpload(scene, names = DESKTOP_READ_BACK) {
+  if (!readBackGl || KEEP_ARRAYS) return { ...census };
+  for (const name of names) {
+    const layer = scene.getObjectByName(name);
+    if (layer) layer.traverse((o) => markObject(o, KEEP_ALL, true));
+  }
+  return { ...census };
 }
 
 /**
