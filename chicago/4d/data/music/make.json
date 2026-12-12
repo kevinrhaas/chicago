@@ -1,11 +1,7 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "T-4121: the 1871 engines' four recordings are hosted (2026-12-10, run 48497262962); nothing requested now",
+  "request": "T-4161: rain and thunder's three recordings are hosted (2026-12-12, run 48997650088); nothing requested now",
   "cues": "",
   "max_usd": 0,
-  "host": [
-    "candidates/rain-weather.mp3",
-    "candidates/thunder-strike.mp3",
-    "candidates/thunder-clap.mp3"
-  ]
+  "host": []
 }

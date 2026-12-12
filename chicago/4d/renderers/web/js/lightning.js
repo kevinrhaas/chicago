@@ -38,7 +38,7 @@ export function createLightning({ flash, random = Math.random, reducedMotion = (
     const peak = Math.min(1, 1.6 / Math.sqrt(distance / 1000)) * (reducedMotion() ? 0.35 : 1);
     pulses.push({ at: clock, peak });
     if (random() < 0.45) pulses.push({ at: clock + 0.12 + 0.1 * random(), peak: peak * (0.45 + 0.3 * random()) });
-    heard.push({ distance_m: Math.round(distance), delay_s: distance / SOUND_MPS, variant: strikes % 2, at: clock });
+    heard.push({ distance_m: Math.round(distance), delay_s: distance / SOUND_MPS, variant: distance < 2500 ? 0 : 1, at: clock });
     if (heard.length > 4) heard = heard.slice(-4);
     strikes++; stats.strikes = strikes; stats.lastDistance = Math.round(distance);
   }
