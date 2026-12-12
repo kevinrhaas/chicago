@@ -49,7 +49,7 @@ export const CRANK_R = 0.305;             // half the 24-inch stroke
 export const LOCO = Object.freeze({
   length: 9.9, zR: -3.69, zF: -1.25, zT: 2.35, truckHalf: 0.93,
   yB: 1.92, rB: 0.58, cylY: 0.8, cylX: 0.965, mainX: 0.965, sideX: 0.885, mainL: 3.68,
-  stackZ: 2.3, stackTop: { coal: 4.55, wood: 4.46 }, cylZ: 2.35, domeZ: -2.45, cab: [-4.74, -3.08], floorY: 1.62,
+  stackZ: 2.3, stackTop: { coal: 4.55, wood: 4.46, straight: 4.55, balloon: 4.46, diamond: 4.5 }, cylZ: 2.35, domeZ: -2.45, cab: [-4.74, -3.08], floorY: 1.62,
 });
 export const DRIVERS_Z = Object.freeze([LOCO.zF, LOCO.zR]);
 /** Where the crosshead stands at mid-stroke (z), from the main rod's length. */
@@ -72,6 +72,11 @@ const P = Object.freeze({
   lumberEdge: F('#7d6240', 0.85, 0.01), plush: F('#6e1f1c', 0.95, 0.0),
 });
 export const PALETTE = P;
+/** T-4157: the stack an engine burning `fuel` carries unless its road names another: No. 119's straight stack on coal, Jupiter's balloon on wood. */
+export const stackOfFuel = (fuel) => (fuel === 'coal' ? 'straight' : 'balloon');
+/** T-4157: the stacks and the coach roofs a road may name (trains_1871_spec.json `stack`, `coach`). */
+export const STACKS = Object.freeze(['straight', 'balloon', 'diamond']);
+export const ROOFS = Object.freeze(['clerestory', 'arched']);
 
 // ---- the builder ---------------------------------------------------------------------------
 
@@ -277,7 +282,7 @@ function drawhead(B, s, ze, y = 0.98, link = true) {
  * point (+4.9). The driving wheels, rods and crossheads are drawn on their own (driverGeometry,
  * sideRodGeometry, mainRodGeometry, crossheadGeometry) where locoMotion puts them.
  */
-export function locoGeometry({ fuel = 'wood' } = {}) {
+export function locoGeometry({ fuel = 'wood', stack = stackOfFuel(fuel) } = {}) {
   const B = builder();
   const { zR, zF, zT, truckHalf, yB, rB } = LOCO, L2 = LOCO.length / 2;
   const zSmokeF = 3.45, zSmokeB = 1.95, zFireF = -1.95, zCabF = LOCO.cab[1], zCabB = LOCO.cab[0], yF = LOCO.floorY;
@@ -346,12 +351,18 @@ export function locoGeometry({ fuel = 'wood' } = {}) {
 
   // -- the stack, for the fuel
   const zS = LOCO.stackZ, yTop = yB + rS - 0.04;
-  if (fuel === 'coal') {
+  if (stack === 'straight') {
     // No. 119's: a straight iron stack on its base, a flared cap
     B.lathe('y', 0, zS, yTop, [[0.4, 0], [0.38, 0.05], [0.3, 0.14], [0.25, 0.3], [0.245, 0.34]], P.black, 18);
     B.cyl('y', 0, zS, yTop + 0.34, LOCO.stackTop.coal - 0.2, 0.245, 0.245, P.black, 18);
     B.lathe('y', 0, zS, LOCO.stackTop.coal - 0.2, [[0.245, 0], [0.27, 0.08], [0.33, 0.16], [0.345, 0.2], [0.33, 0.2], [0.22, 0.12]], P.black, 18);
     B.cyl('y', 0, zS, LOCO.stackTop.coal - 0.24, LOCO.stackTop.coal - 0.2, 0.258, 0.258, P.brass, 18);   // the band under the cap
+  } else if (stack === 'diamond') {
+    // T-4157: the diamond stack of the western roads' engines, its spark netting in the diamond
+    B.lathe('y', 0, zS, yTop, [[0.38, 0], [0.3, 0.1], [0.22, 0.25], [0.21, 0.32]], P.black, 18);
+    B.cyl('y', 0, zS, yTop + 0.32, 3.55, 0.21, 0.21, P.black, 18);
+    B.lathe('y', 0, zS, 3.55, [[0.21, 0], [0.3, 0.08], [0.62, 0.42], [0.64, 0.46], [0.62, 0.5], [0.36, 0.86], [0.35, 0.95], [0.3, 0.95], [0.02, 0.95]], P.black, 20);
+    B.cyl('y', 0, zS, 3.55 + 0.41, 3.55 + 0.47, 0.645, 0.645, P.brassDull, 20);
   } else {
     // Jupiter's: the balloon stack, its cone of spark netting under the cap
     B.lathe('y', 0, zS, yTop, [[0.38, 0], [0.32, 0.08], [0.25, 0.2], [0.24, 0.3]], P.black, 18);
@@ -706,8 +717,25 @@ function underframe(B, zb, y = 1.02) {
   B.pair(0.35, y - 0.22, -zb * 0.6, 0.45, y, zb * 0.6, P.dark);                           // the centre sills
 }
 
-/** A wooden clerestory coach (or a baggage car), z ±length/2 over its platforms. */
-export function coachGeometry({ length = 16.4, baggage = false } = {}) {
+/**
+ * T-4157: a car's arched roof, one curve from eave to eave without a clerestory (the older and
+ * plainer cars), seen from both sides: its rise over the eaves `rise`, from z0 to z1, its ends closed.
+ */
+function archRoof(B, half, y0, rise, z0, z1, f, seg = 10) {
+  const R = (half * half + rise * rise) / (2 * rise), yc = y0 + rise - R, a = Math.asin(half / R);
+  const at = (i) => { const t = -a + (2 * a * i) / seg; return [R * Math.sin(t), yc + R * Math.cos(t)]; };
+  for (let i = 0; i < seg; i++) {
+    const [xa, ya] = at(i), [xb, yb] = at(i + 1);
+    B.quad([xa, ya, z0], [xb, yb, z0 + 0], [xb, yb, z1], [xa, ya, z1], f);
+  }
+  for (const z of [z0, z1]) for (let i = 0; i < seg; i++) {
+    const [xa, ya] = at(i), [xb, yb] = at(i + 1);
+    B.quad([xa, ya, z], [xb, yb, z], [xb, y0, z], [xa, y0, z], f);
+  }
+}
+
+/** A wooden coach (or a baggage car), its roof a clerestory or (T-4157) `arched`, z ±length/2 over its platforms. */
+export function coachGeometry({ length = 16.4, baggage = false, roof = 'clerestory' } = {}) {
   const B = builder();
   const zb = length / 2 - 0.75, zp = length / 2 - 0.05, ys = 1.02, yw = 1.28, ye = 3.36;
   B.box(-1.45, ys, -zb, 1.45, yw, zb, P.dark);                                              // the sills
@@ -738,9 +766,17 @@ export function coachGeometry({ length = 16.4, baggage = false } = {}) {
     B.pair(1.455, 3.04, -zb, 1.47, 3.32, zb, P.liveryShade);
   }
   // the roof: the lower deck over the platforms, the clerestory with its deck lights, its roof, the bonnets
-  B.box(-1.58, ye, -zp, 1.58, ye + 0.16, zp, P.roof);
+  B.box(-1.58, ye, -zp, 1.58, ye + (roof === 'arched' ? 0.06 : 0.16), zp, P.roof);
   B.pair(1.5, ye - 0.04, -zp, 1.6, ye, zp, P.woodVarnish);                                 // the eaves' moulding
-  if (!baggage) {
+  if (roof === 'arched') {
+    // T-4157: one arch over the whole car, its ends rounded down over the platforms, the stove's pipe through it
+    archRoof(B, 1.58, ye + 0.06, baggage ? 0.4 : 0.52, -zp, zp, P.roof);
+    if (!baggage) {
+      for (const s of [-1, 1]) B.pair(0.5, ye + 0.3, s * zb - 0.4, 0.7, ye + 0.42, s * zb + 0.4, P.liveryShade);   // the ventilators
+      B.cyl('y', 0.4, zb - 0.9, ye + 0.45, 4.3, 0.07, 0.07, P.black, 8);
+      B.cyl('y', 0.4, zb - 0.9, 4.3, 4.38, 0.12, 0.1, P.black, 8);
+    }
+  } else if (!baggage) {
     B.box(-0.78, ye + 0.16, -zb + 0.2, 0.78, 3.96, zb - 0.2, P.livery);
     const nl = Math.round((2 * zb - 1.0) / 0.9);
     for (let i = 0; i < nl; i++) { const z = -zb + 0.5 + (i + 0.5) * (2 * zb - 1.0) / nl; B.skin(0.79, 3.62, z - 0.3, 3.86, z + 0.3, P.glass); }
@@ -854,8 +890,8 @@ function midTrucks(B, zt, wb) {
   }
 }
 
-/** The coach (or baggage car) in the middle distance. */
-export function coachMidGeometry({ length = 16.4, baggage = false } = {}) {
+/** The coach (or baggage car) in the middle distance, its roof a clerestory or (T-4157) `arched`. */
+export function coachMidGeometry({ length = 16.4, baggage = false, roof = 'clerestory' } = {}) {
   const B = builder();
   const zb = length / 2 - 0.75, zp = length / 2 - 0.05, ys = 1.02, yw = 1.28, ye = 3.36;
   B.box(-1.45, ys, -zb, 1.45, yw, zb, P.dark);
@@ -866,8 +902,9 @@ export function coachMidGeometry({ length = 16.4, baggage = false } = {}) {
     B.skinMid(1.457, 2.0, -zb, 2.06, zb, P.gilt);
   } else for (const z of [-2.2, 2.2]) B.skinMid(1.456, 1.4, z - 0.85, 3.1, z + 0.85, P.liveryShade);
   B.skinMid(1.457, 3.04, -zb, 3.32, zb, P.liveryShade);
-  B.box(-1.58, ye, -zp, 1.58, ye + 0.16, zp, P.roof);
-  if (!baggage) {
+  B.box(-1.58, ye, -zp, 1.58, ye + (roof === 'arched' ? 0.06 : 0.16), zp, P.roof);
+  if (roof === 'arched') archRoof(B, 1.58, ye + 0.06, baggage ? 0.4 : 0.52, -zp, zp, P.roof, 4);
+  else if (!baggage) {
     B.box(-0.78, ye + 0.16, -zb + 0.2, 0.78, 3.96, zb - 0.2, P.livery);
     B.box(-0.9, 3.96, -zb, 0.9, 4.08, zb, P.roof);
   } else B.box(-1.2, ye + 0.16, -zb, 1.2, ye + 0.3, zb, P.roof);
@@ -899,13 +936,16 @@ export function flatMidGeometry(load = null) {
   return B.done();
 }
 
-/** The far engine: boiler, stack (by fuel), dome, cab and pilot, a few dozen triangles. */
-export function locoFarGeometry({ fuel = 'wood' } = {}) {
+/** The far engine: boiler, stack (by its kind), dome, cab and pilot, a few dozen triangles. */
+export function locoFarGeometry({ fuel = 'wood', stack = stackOfFuel(fuel) } = {}) {
   const B = builder();
   B.box(-0.8, 0.45, -4.6, 0.8, 1.5, 3.7, P.dark);
   B.cyl('z', 0, LOCO.yB, -3.3, 3.45, 0.64, 0.64, P.jacket, 6);
-  if (fuel === 'coal') B.cyl('y', 0, LOCO.stackZ, 2.4, LOCO.stackTop.coal, 0.27, 0.32, P.black, 6);
-  else B.cyl('y', 0, LOCO.stackZ, 2.4, LOCO.stackTop.wood, 0.25, 0.76, P.black, 6);
+  if (stack === 'straight') B.cyl('y', 0, LOCO.stackZ, 2.4, LOCO.stackTop.straight, 0.27, 0.32, P.black, 6);
+  else if (stack === 'diamond') {
+    B.cyl('y', 0, LOCO.stackZ, 2.4, 3.97, 0.23, 0.64, P.black, 6);
+    B.cyl('y', 0, LOCO.stackZ, 3.97, LOCO.stackTop.diamond, 0.64, 0.33, P.black, 6);
+  } else B.cyl('y', 0, LOCO.stackZ, 2.4, LOCO.stackTop.balloon, 0.25, 0.76, P.black, 6);
   B.cyl('y', 0, LOCO.domeZ, 2.4, 3.4, 0.43, 0.4, P.brass, 6);
   B.box(-1.24, LOCO.floorY, LOCO.cab[0], 1.24, 3.5, LOCO.cab[1], P.livery);
   B.box(-1.4, 3.5, LOCO.cab[0] - 0.9, 1.4, 3.6, LOCO.cab[1] + 0.15, P.roof);
