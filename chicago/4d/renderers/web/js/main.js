@@ -1986,6 +1986,8 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       sunElevation: api.world?.sun?.elevationDeg,
       // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
+      // T-4161: the rain falling and each strike's thunder (weather-view.js heard).
+      weather: api.weather?.heard ?? null,
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; },
       // T-4172 (L16): the room the visitor stands in, heard by its kind (room-tone.js).
       get room() { return api.interiorEntry?.room ?? null; } }),
@@ -5924,7 +5926,9 @@ async function boot() {
   // and the wind in the plants, the flags and the wind you hear. A jaunt (or the fire roam)
   // that holds the hour or the season holds the weather to its words (weather.js).
   api.weather = createWeatherView({ scene: scene3d, renderer, world, flags, settings: hud.settings,
-    held: () => !!timeState.transient || !!seasonState.held, tier: detailLevel });
+    held: () => !!timeState.transient || !!seasonState.held, tier: detailLevel,
+    // T-4161: the splashes land on the ground under the visitor; lightning is dimmed for reduced motion.
+    ground: () => (walker.state.flying ? null : walker.state.groundY), reducedMotion: () => reducedMotion() });
   hud.weatherStatus?.(api.weather);
 
   // Carry an arrival choice even when browser storage is unavailable.

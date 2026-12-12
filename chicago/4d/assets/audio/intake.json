@@ -3080,6 +3080,142 @@
       }
     },
     {
+      "id": "rain-weather",
+      "kind": "candidate",
+      "category": "weather",
+      "title": "Steady rain outdoors, the heavy part of a passing rainstorm",
+      "creator": "Anthousai",
+      "source_url": "https://freesound.org/people/Anthousai/sounds/405630/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/405630_5923045-hq.mp3",
+      "evidence": "assets/audio/evidence/rain-weather.json",
+      "source_duration_s": 227.28,
+      "excerpt_start_s": 18.0,
+      "excerpt_duration_s": 22.0,
+      "loop_seam_s": 2.0,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-weather",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1812",
+        "1835",
+        "1871",
+        "1904"
+      ],
+      "approved_eras": [
+        "1812",
+        "1835",
+        "1871",
+        "1904"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "The end of a rainstorm around Salem, Oregon, recorded outdoors (Tascam DR-40, per creator): its heavy opening minute. T-4161: the rain heard wherever it is falling, in any year, louder as it falls harder and muffled through walls indoors; what a Chicago street's rain sounded like is reconstructed (L-weather-auto-4035).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "weather-rain",
+        "scene": "any",
+        "note": "Played only while the weather in force (weather.js) has rain falling, or a thunderstorm; levels are reconstructed listening choices (L-weather-auto-4035)."
+      }
+    },
+    {
+      "id": "thunder-strike",
+      "kind": "candidate",
+      "category": "weather",
+      "title": "A sudden, heavy thunderstrike and its roll",
+      "creator": "BlueDelta",
+      "source_url": "https://freesound.org/people/BlueDelta/sounds/446753/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/446753_1790434-hq.mp3",
+      "evidence": "assets/audio/evidence/thunder-strike.json",
+      "source_duration_s": 62.04,
+      "excerpt_start_s": 0.8,
+      "excerpt_duration_s": 16.0,
+      "fade_out_s": 5.0,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-weather",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1812",
+        "1835",
+        "1871",
+        "1904"
+      ],
+      "approved_eras": [
+        "1812",
+        "1835",
+        "1871",
+        "1904"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A sudden heavy thunderstrike on a hot summer afternoon, recorded unprocessed on a Zoom F8 (per creator). T-4161: one of the two claps of a thunderstorm; a far strike is heard later, quieter and with its crack taken off (low-passed by distance); reconstructed (L-weather-auto-4035).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "weather-thunder",
+        "scene": "any",
+        "note": "Played only while the weather in force (weather.js) has rain falling, or a thunderstorm; levels are reconstructed listening choices (L-weather-auto-4035)."
+      }
+    },
+    {
+      "id": "thunder-clap",
+      "kind": "candidate",
+      "category": "weather",
+      "title": "A thunder clap and its low rumble",
+      "creator": "Dave Welsh",
+      "source_url": "https://freesound.org/people/Dave%20Welsh/sounds/194364/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/194364_1985044-hq.mp3",
+      "evidence": "assets/audio/evidence/thunder-clap.json",
+      "source_duration_s": 76.121,
+      "excerpt_start_s": 12.5,
+      "excerpt_duration_s": 16.0,
+      "fade_out_s": 4.5,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-weather",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1812",
+        "1835",
+        "1871",
+        "1904"
+      ],
+      "approved_eras": [
+        "1812",
+        "1835",
+        "1871",
+        "1904"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A thunder clap at night, Owensboro, Kentucky, 26 June 2013 (Sony PCM-D50, per creator). T-4161: the other clap of a thunderstorm, heard by turns with thunder-strike; reconstructed (L-weather-auto-4035).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "weather-thunder",
+        "scene": "any",
+        "note": "Played only while the weather in force (weather.js) has rain falling, or a thunderstorm; levels are reconstructed listening choices (L-weather-auto-4035)."
+      }
+    },
+    {
       "kind": "candidate",
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",

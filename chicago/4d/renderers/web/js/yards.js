@@ -72,6 +72,7 @@ import { DIRT_TONES, linearTone, roadGrit } from './streets.js';
 import { swardTexture, swardUniforms } from './terrain.js';
 import { ditherHash } from './lakeshore.js';
 import { spatialBatchAsync, batchPieces } from './spatial-batch.js';
+import { puddleGround } from './rain-wet.js';
 
 /** attested · inferred · reconstructed, as the confidence view reads them. */
 const LEVEL = { attested: 0, inferred: 0.5, reconstructed: 1 };
@@ -1902,6 +1903,8 @@ function surfaceMaterial(surface, tiles, confidence, dwell = null, dated = null)
   });
   mat.name = `yard-${surface}`;
   yardGround(mat, surface, tiles, dwell, dated);
+  // T-4161: bare yard earth holds standing water in the rain (rain-wet.js); green does not.
+  if (surface !== 'dooryard_green') puddleGround(mat);
   confidence?.patch(mat);
   // This layer's own program, for the reason enclosures.js records at length:
   // `customProgramCacheKey` defaults to the SOURCE TEXT of `onBeforeCompile`,

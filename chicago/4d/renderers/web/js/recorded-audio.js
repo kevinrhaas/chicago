@@ -101,6 +101,22 @@ export function playlistOrder(n, shuffle, random = Math.random, avoid = -1) {
   return order;
 }
 
+/** T-4161: the rain's bed and the thunder's two claps (assets/audio/intake.json, weather modes). */
+export const RAIN_ID = 'rain-weather';
+export const THUNDER_IDS = Object.freeze(['thunder-strike', 'thunder-clap']);
+/** How loud the rain is heard falling at `k` (weather.js intensity, 0..1): a listening choice
+ *  (L-weather-auto-4035), a drizzle a hush under the town and a downpour over most of it. */
+export function rainGain(k) {
+  const x = Math.min(1, Math.max(0, Number(k) || 0));
+  return x > 0 ? 0.12 + 0.5 * x : 0;
+}
+/** A thunderclap `distance_m` away: its level (1 at 1 km) and the top its crack keeps (air takes
+ *  the highs off a far strike, so it rolls rather than cracks). */
+export function thunderHeard(distance_m) {
+  const d = Math.max(300, Number(distance_m) || 3000);
+  return { gain: Math.min(1, Math.max(0.08, (1000 / d) ** 0.7)), hz: Math.round(Math.min(12000, Math.max(260, 12000 * Math.exp(-d / 1900)))) };
+}
+
 /** Listening mix, not simulated weather: town leaf rustle stays subdued, with
  * a bounded increase beside the scene's classified lake shore. */
 export function windGain(year, season, water, distance = Infinity) {
@@ -201,6 +217,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   // STATEMENT.xfade_s, and fades out as a closing swells in. Only one at a time; it is freed when
   // it ends. A statement that cannot be had (too big, undecodable) plays on the element instead.
   let statement = null, opusOk = null;
+  // T-4161: the thunder's decoded claps (loaded at the first storm, freed with the year).
+  const claps = new Map(), clapLoads = new Set();
   const unbuffered = new Set();
   const habitat = createHabitatAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
@@ -212,7 +230,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   const city = createCityAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
-  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes,
+  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes
+      + [...claps.values()].reduce((n, b) => n + b.length * 4, 0), claps: [...claps.keys()],
     track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state, walls: wallsOf()?.state ?? null,
     // T-4037: the beds' levels and tops as they stand now (the walls ease them).
     beds: Object.fromEntries([...voices].map(([k, v]) => [k, { gain: +(v.gain.gain.value ?? 0).toFixed(3), hz: v.filter ? Math.round(v.filter.frequency.value) : null }])) }; }
@@ -298,7 +317,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   function reset() {
     habitat.reset(); transport.reset(); work.reset(); city.reset();
     generation++; controller?.abort(); controller = null; pending = null;
-    loads.clear(); targets.clear(); failed.clear(); buffers.clear();
+    loads.clear(); targets.clear(); failed.clear(); buffers.clear(); claps.clear(); clapLoads.clear();
     decoder = null;
     for (const id of [...voices.keys()]) stopVoice(id);
     stopStatement(disposed ? .3 : MUSIC_FADE.out_s); unbuffered.clear();
@@ -343,6 +362,42 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     if (heard) v.filter.frequency.setTargetAtTime(heard.hz, ctx.currentTime, 0.3);
     if (v.pan) {
       for (const axis of ['x', 'y', 'z']) v.pan[`position${axis.toUpperCase()}`].setTargetAtTime(t[axis], ctx.currentTime, 0.15);
+    }
+  }
+  /** T-4161: one thunderclap: its recording (by `variant`), heard `delay_s` after the flash, its
+   *  level and top by distance, then through the walls between. Loads the claps at the first one. */
+  function playThunder({ distance_m = 3000, delay_s = 0, variant = 0 } = {}) {
+    if (disposed || !enabled || !catalog) return;
+    const id = THUNDER_IDS[Math.abs(variant | 0) % THUNDER_IDS.length];
+    const buffer = claps.get(id);
+    if (!buffer) { void loadClaps(); return; }   // the first strike of a storm is seen, not heard
+    const heard = thunderHeard(distance_m), walled = walls ? wallsHeard(walls, null) : null;
+    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    source.buffer = buffer;
+    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2;
+    filter.frequency.value = Math.min(heard.hz, walled?.hz ?? 20000);
+    gain.gain.value = 0.55 * heard.gain * duck * (walled?.gain ?? 1);
+    source.connect(filter); filter.connect(gain); gain.connect(ambience);
+    source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+    source.start(ctx.currentTime + Math.max(0, Math.min(40, Number(delay_s) || 0)));
+  }
+  async function loadClaps() {
+    const own = generation; controller ??= new AbortController();
+    for (const id of THUNDER_IDS) {
+      if (claps.has(id) || clapLoads.has(id) || failed.has(id)) continue;
+      const asset = catalog?.assets.find(a => a.id === id); if (!asset || asset.runtime_enabled === false) continue;
+      clapLoads.add(id);
+      try {
+        const r = await fetcher(new URL(asset.url, base), { signal: controller.signal });
+        if (!r.ok) throw Error(`HTTP ${r.status}`);
+        const buffer = await decode(await r.arrayBuffer());
+        if (own !== generation || disposed) return;
+        // Two mono claps of at most 16 s: about 6 MB decoded, held only once a storm has begun.
+        if (buffer.duration > 17 || buffer.numberOfChannels !== 1) throw Error('thunder exceeds its audio memory budget');
+        claps.set(id, buffer);
+      } catch (e) {
+        if (own === generation && e.name !== 'AbortError') { failed.add(id); report(`${id}: ${e.message}`); }
+      } finally { clapLoads.delete(id); }
     }
   }
   function decode(bytes) {
@@ -524,6 +579,11 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       // same gust that bends the crowns and grass round them; never above its old level.
       const wind = windGain(year, env.season, kind, wet?.distance) * windGustGain(gustAtScene(eye.x, eye.z));
       if (wind > 0) targets.set('wind', { gain: wind });
+      // T-4161: the rain, wherever weather.js has it falling (muffled through walls like any bed).
+      const rain = rainGain(env.weather?.rain);
+      if (rain > 0 && catalog.assets.find(a => a.id === RAIN_ID)?.runtime_enabled !== false) targets.set(RAIN_ID, { gain: rain });
+      // And each lightning strike's thunder, struck when its sound reaches the listener.
+      for (const strike of env.weather?.takeThunder?.() ?? []) playThunder(strike);
       // A recording rejected in listening review remains auditionable in the
       // library, but cannot imply water movement absent from the scene.
       if ((kind === 'river' || kind === 'lake') && catalog.assets.find(a => a.id === kind)?.runtime_enabled !== false)

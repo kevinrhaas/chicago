@@ -2937,6 +2937,22 @@ audio/evidence/engine-cock-1871.json
 audio/evidence/engine-valve-1871.json
 ```
 
+Rain and thunder, every year (T-4161):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/405630_5923045-hq.mp3` | Anthousai — https://freesound.org/people/Anthousai/sounds/405630/ | CC0-1.0 |
+| `audio/originals/intake/446753_1790434-hq.mp3` | BlueDelta — https://freesound.org/people/BlueDelta/sounds/446753/ | CC0-1.0 |
+| `audio/originals/intake/194364_1985044-hq.mp3` | Dave Welsh — https://freesound.org/people/Dave%20Welsh/sounds/194364/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/rain-weather.json
+audio/evidence/thunder-strike.json
+audio/evidence/thunder-clap.json
+```
+
 1871 room tone recordings (T-4172):
 
 | File | Creator and source | Rights |
