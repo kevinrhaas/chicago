@@ -202,11 +202,11 @@ async function getJSON(url) {
  * @param {Document} [o.document]
  */
 export async function createReadables({ dataBase = null, sceneId = '', buildings = null, groundAt = null, read = () => {},
-  lowSpec = false, problems = [], doc = null, document: dom = globalThis.document } = {}) {
+  lowSpec = false, problems = [], doc = null, document: dom = globalThis.document, gone = () => {} } = {}) {
   const group = new THREE.Group();
   group.name = 'readables';
   const census = { readables: 0, draws: 0, triangles: 0, atlas: 0 };
-  const out = { group, census, doc: null, things: [], list: [], pickAt: () => null, byId: new Map(), dispose: () => {} };
+  const out = { group, census, doc: null, things: [], list: [], pickAt: () => null, byId: new Map(), burn: () => 0, dispose: () => {} };
   if (!dataBase && !doc) return out;
   try {
     doc = doc ?? await getJSON(new URL(`readables/${encodeURIComponent(sceneId)}.json`, dataBase));
@@ -231,10 +231,12 @@ export async function createReadables({ dataBase = null, sceneId = '', buildings
   const paper = { positions: [], uvs: [] };
   const wood = [];
   const frames = [];
+  const woodOf = [];   // each sheet's board and post: [first, end) floats in `wood`
   list.forEach((r, i) => {
     const f = sheetFrame(r, buildings, groundAt);
     frames.push(f);
     quad(f.centre, f.right, f.up, f.w, f.h, cells[i].uv, paper);
+    woodOf.push([wood.length, wood.length]);
     if (f.kind === 'board') {
       // A plain board on a post, a hand wider than the sheet; the post set behind it.
       const back = f.face.clone().multiplyScalar(-1);
@@ -243,15 +245,17 @@ export async function createReadables({ dataBase = null, sceneId = '', buildings
       const postC = new THREE.Vector3(f.board.x, f.ground + postH / 2, f.board.z).addScaledVector(back, 0.06);
       box(postC, f.right, f.up, f.face, 0.09, postH, 0.09, wood);
     }
+    woodOf[i][1] = wood.length;
   });
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(paper.positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(paper.uvs, 2));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(paper.positions.length).fill(1), 3));
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   const texture = canvas && ctx ? new THREE.CanvasTexture(canvas) : null;
   if (texture) { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4; }
-  const material = new THREE.MeshStandardMaterial({ map: texture, color: texture ? 0xffffff : 0xe6dcc3,
+  const material = new THREE.MeshStandardMaterial({ map: texture, color: texture ? 0xffffff : 0xe6dcc3, vertexColors: true,
     roughness: 0.92, metalness: 0, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   material.name = 'readable_paper';
@@ -267,9 +271,10 @@ export async function createReadables({ dataBase = null, sceneId = '', buildings
   if (wood.length) {
     const wg = new THREE.BufferGeometry();
     wg.setAttribute('position', new THREE.Float32BufferAttribute(wood, 3));
+    wg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(wood.length).fill(1), 3));
     wg.computeVertexNormals();
     wg.computeBoundingSphere();
-    woodMesh = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: WOOD, roughness: 0.95, metalness: 0 }));
+    woodMesh = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: WOOD, vertexColors: true, roughness: 0.95, metalness: 0 }));
     woodMesh.name = 'readable-boards';
     woodMesh.castShadow = true;
     woodMesh.receiveShadow = true;
@@ -296,6 +301,57 @@ export async function createReadables({ dataBase = null, sceneId = '', buildings
     out.byId.set(r.id, r);
   });
 
+  // T-4172 (L14, left by T-4033): a sheet on a building the 1871 fire burns goes with it. The
+  // paper browns and blackens as the building catches and is gone within its first minutes; a
+  // board and its post char with the building and are gone once it has burnt out. A gone sheet
+  // is no longer read (`gone(thing, true)` takes it out of Interact; the fire put back, `false`
+  // returns it). `burn(stateAt)` is handed city-fire's stateAt (main.js api.fire) whenever the
+  // fire time moves; outside the burnt district, or before the fire, nothing changes.
+  const paperPos = geometry.getAttribute('position'), paperCol = geometry.getAttribute('color');
+  const paperAt = Float32Array.from(paperPos.array);
+  const woodPos = woodMesh?.geometry.getAttribute('position') ?? null, woodCol = woodMesh?.geometry.getAttribute('color') ?? null;
+  const woodAt = woodPos ? Float32Array.from(woodPos.array) : null;
+  const burnt = new Array(list.length).fill(0);
+  census.burnt = 0;
+  /** Lay floats [a, b) of `pos` back from `at`, or fold them onto their first corner (gone); tint `col`. */
+  const paint = (pos, col, at, a, b, isGone, k) => {
+    for (let j = a; j < b; j += 3) {
+      pos.array[j] = isGone ? at[a] : at[j]; pos.array[j + 1] = isGone ? at[a + 1] : at[j + 1]; pos.array[j + 2] = isGone ? at[a + 2] : at[j + 2];
+      col.array[j] = k[0]; col.array[j + 1] = k[1]; col.array[j + 2] = k[2];
+    }
+  };
+  out.burn = (stateAt) => {
+    if (typeof stateAt !== 'function') return 0;
+    let changed = false, n = 0;
+    frames.forEach((f, i) => {
+      let st = null;
+      try { st = stateAt(f.centre.x, -f.centre.z); } catch { st = null; }
+      const phase = st?.phase ?? 'none';
+      const ch = phase === 'burnt' ? 1 : phase === 'burning' ? Math.max(0, Math.min(1, Number(st.char) || Number(st.heat) || 0)) : 0;
+      // paper: 0 whole, (0, 1) browning, 1 gone; the board: char 0..1, 2 gone
+      const paperState = phase === 'burnt' || ch >= 0.3 ? 1 : ch > 0 ? 0.5 : 0;
+      const key = phase === 'burnt' ? 3 : Math.round(ch * 20) / 20 + paperState;
+      if (burnt[i] === key) { if (paperState === 1) n++; return; }
+      burnt[i] = key;
+      changed = true;
+      const pk = Math.max(0.05, 1 - ch / 0.3 * 0.9);
+      paint(paperPos, paperCol, paperAt, i * 18, i * 18 + 18, paperState === 1, [pk, pk * 0.92, pk * 0.8]);
+      if (woodPos) {
+        const [a, b] = woodOf[i];
+        const wk = 1 - 0.88 * ch;
+        if (b > a) paint(woodPos, woodCol, woodAt, a, b, phase === 'burnt', [wk, wk, wk]);
+      }
+      if (paperState === 1) n++;
+      try { gone(out.things[i], paperState === 1); } catch { /* the caller's */ }
+    });
+    if (changed) {
+      paperPos.needsUpdate = true; paperCol.needsUpdate = true;
+      if (woodPos) { woodPos.needsUpdate = true; woodCol.needsUpdate = true; }
+    }
+    census.burnt = n;
+    return n;
+  };
+
   const ray = new THREE.Raycaster();
   ray.far = PICK_M;
   out.pickAt = (ndc, camera) => {
@@ -304,8 +360,8 @@ export async function createReadables({ dataBase = null, sceneId = '', buildings
     const hits = ray.intersectObject(mesh, false);
     const h = hits[0];
     if (!h) return null;
-    const r = list[Math.floor(h.faceIndex / 2)];
-    if (!r) return null;
+    const i = Math.floor(h.faceIndex / 2), r = list[i];
+    if (!r || burnt[i] === 3 || burnt[i] >= 1) return null;
     return { id: `readable:${r.id}`, readable: r, distance: h.distance, label: r.title };
   };
   out.dispose = () => {

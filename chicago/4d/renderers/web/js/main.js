@@ -103,7 +103,7 @@ import { grownGroupName } from './tree-instances.js';
 import { createPopup } from './popup.js';
 import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
-import { showHumanRoleCard } from './human-role-card.js';
+import { showHumanRoleCard, closeWalkUpRoleCard } from './human-role-card.js';
 import { createWelcome } from './welcome.js';
 import { roamStarts, startChoice } from './roam-starts.js';
 import { startRow, addStartPick, splitPlaceLine } from './roam-start-pick.js';
@@ -4977,9 +4977,15 @@ async function boot() {
   });
   api.humans.on('role_open', ({ roleCard, approach, instanceId }) => {
     if (approach && (hud.settings.walkUpCards !== true || walkUpBlocked())) return;
+    // T-4172 (L20, left by PR 2571): walking up to an unnamed figure (the crib's keeper) opens
+    // their card beside the walk, as a walked-into person card does: no menu raised, the
+    // pointer kept, and gone again on walking away (the `leave` below). A click still reads
+    // it as a page of the Nearby menu.
+    if (approach) { showHumanRoleCard(roleCard, { approach: true, owner: instanceId }); return; }
     if (nearbyMenu) nearbyMenu.role(roleCard, api.humans.actors?.find?.((a) => a.id === instanceId) ?? null);
     else showHumanRoleCard(roleCard);
   });
+  api.humans.on('leave', ({ instanceId }) => { if (instanceId) closeWalkUpRoleCard(instanceId); });
   // T-3887: the Man at the Crib (Colbert and Chamberlin p. 351) on the crib's deck, an
   // anonymous figure (data/humans/role_profiles/anonymous_adult_1871.json).
   if (api.tunnels1871?.walk?.keeperInstance) try {
@@ -4988,6 +4994,15 @@ async function boot() {
       const res = await fetch(new URL(`humans/role_profiles/${keeper.anonymous_profile_id}.json`, bases.dataBase));
       if (!res.ok) throw Error(`${res.status} ${keeper.anonymous_profile_id}`);
       api.humans.add(keeper, { profile: await res.json() });
+      // T-4172 (L15): on the fire night, while brands come down on the crib, the keeper sweeps
+      // them off the deck into the lake (C&C p. 351: he put them out with the lake's water);
+      // otherwise he stands by his door as on any night.
+      api.fire?.onFire?.(() => {
+        const a = api.humans.get(keeper.id), work = !!api.tunnels1871?.keeperAtWork?.();
+        if (!a) return;
+        if (work && a.task !== 'sweep') { a.setState?.('working'); a.setTask?.('sweep'); }
+        else if (!work && a.task) { a.setTask?.(null); a.setState?.('standing'); }
+      });
     }
   } catch (error) { problems.push(`tunnels: no keeper at the crib — ${error.message}`); }
   // Kevin 2026-12-07: a click picks the person for the Interact key, whichever thing is theirs
@@ -7249,7 +7264,7 @@ async function boot() {
    * walked into, and a building held open in Inspect. The drawer, a building's floating
    * card and an open dialog count on both. */
   function walkUpBlocked() {
-    if (hud.panelOpen?.() || popup.openId || document.querySelector('dialog[open]')) return true;
+    if (hud.panelOpen?.() || popup.openId || document.querySelector('dialog[open]:not(.walk-up)')) return true;
     if (!navigatorUi || navigatorUi.level === 0) return false;
     if (inspectingByHand()) return true;
     if (handInspect?.approach && navigatorUi.app === 'inspect') return false;
@@ -10345,11 +10360,15 @@ async function boot() {
     dataBase: bases.dataBase, sceneId: String(loaded.scene.id ?? YEAR), buildings,
     groundAt: (e, n) => terrain.surfaceHeight(e, n), lowSpec: lowMem,
     read: (r) => { void openReadable(r); }, problems,
+    // T-4172 (L14): a sheet the fire takes is no longer read; the fire put back returns it.
+    gone: (thing, isGone) => { if (!thing) return; if (isGone) interactions.remove(thing.id); else if (!interactions.get(thing.id)) interactions.add(thing); },
   })).then((layer) => {
     if (!layer.list.length) return;
     scene3d.add(layer.group);
     for (const thing of layer.things) interactions.add(thing);
-    api.readables = { census: layer.census, list: layer.list, things: layer.things, group: layer.group,
+    // T-4172 (L14): sheets on a building the 1871 fire burns burn with it, minute by minute.
+    if (api.fire?.onFire) api.fire.onFire(() => { try { layer.burn(api.fire.stateAt); } catch { /* the fire's own */ } });
+    api.readables = { census: layer.census, list: layer.list, things: layer.things, group: layer.group, burn: layer.burn,
       pickAt: layer.pickAt, open: openReadable, close: () => readableNow?.close(), get card() { return readableNow; } };
     void readCard().then((card) => card.addLevels(layer.list));
   }).catch((err) => { problems.push(`readables: ${err.message}`); });
