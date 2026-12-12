@@ -205,6 +205,48 @@ function teachNamed(material) {
   material.needsUpdate = true;
 }
 
+/** T-4171 (PR 2855's leftover: "burnt shells still cast a whole building's shadow"): the named
+ *  batches' shadow pass (buildings.js depthFor) reads the same shell flag from the batch colour's
+ *  alpha and makes the same cut, so a roofless shell throws only its broken walls' shadow. The
+ *  depth shader has no colour chunk, so the flag is read where the place is. */
+const SHELL_DEPTH_VERTEX = `#include <project_vertex>
+        vFireShell = 0.0; vFireShellBase = 0.0; vFireShellEave = 0.0;
+        #ifdef USE_BATCHING_COLOR
+        {
+          float fsA = getBatchingColor( getIndirectIndex( gl_DrawID ) ).a;
+          if (fsA < 0.5) {
+            float fsCode = floor(fsA * 4000000.0 + 0.5);
+            vFireShell = 1.0; vFireShellBase = mod(fsCode, 2000.0) / 10.0 - 50.0; vFireShellEave = floor(fsCode / 2000.0) / 10.0;
+          }
+        }
+        #endif
+        {
+          #ifdef USE_BATCHING
+            mat4 fsM = modelMatrix * batchingMatrix;
+          #else
+            mat4 fsM = modelMatrix;
+          #endif
+          vFireShellW = (fsM * vec4(transformed, 1.0)).xyz;
+          vFireShellN = normalize(mat3(fsM) * normal);
+        }`;
+function teachNamedDepth(material) {
+  if (!material || patchedNamed.has(material)) return;
+  patchedNamed.add(material);
+  const prior = material.onBeforeCompile;
+  material.onBeforeCompile = function cityFireNamedDepth(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <project_vertex>', SHELL_DEPTH_VERTEX);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <clipping_planes_fragment>', SHELL_CUT_FRAGMENT);
+  };
+  const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-depth-v1`;
+  material.needsUpdate = true;
+}
+
 /** How much each detail tier draws. A phone keeps the whole fire, in fewer, larger pieces. */
 export function cityFireBudget(tier = 'full') {
   return tier === 'light'
@@ -709,6 +751,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const idx = batch.userData?.batchIndex;
       if (!idx) continue;
       for (const m of [].concat(batch.material)) if (!m?.transparent) { teachNamed(m); namedMats.add(m); }
+      teachNamedDepth(batch.customDepthMaterial);
       for (let i = 0; i < idx.length; i++) {
         const id = idx[i];
         if (!id || map.fateOf(id) === 'survives') continue;
@@ -1447,8 +1490,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     // T-4148: the burnt lots, black behind the front and glowing with their embers, laid again when
     // the eye has walked a stretch or the clock has moved. In the days after, fire-ruins.js's own.
     if (cellars) { if (ground.count) ground.clear(); lotsAt = null; }
-    else if (lotsAt === null || (lotsAt.x - cam.x) ** 2 + (lotsAt.z - cam.z) ** 2 > 900 || lotsAt.m !== Math.round(minute * 2)) {
-      lotsAt = { x: cam.x, z: cam.z, m: Math.round(minute * 2) };
+    else if (lotsAt === null || (lotsAt.x - cam.x) ** 2 + (lotsAt.z - cam.z) ** 2 > 900 || lotsAt.m !== Math.round(minute * 2) || lotsAt.lift !== Math.round(lift * 4)) {
+      lotsAt = { x: cam.x, z: cam.z, m: Math.round(minute * 2), lift: Math.round(lift * 4) };
       const R2 = front.lotR ** 2, list = [];
       for (const rec of recs) {
         if (rec.kind === 'tree' || !rec.st || rec.m < 0 || !(rec.st.char > 0.05 || rec.st.heat > 0.08)) continue;
@@ -1464,13 +1507,14 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           const de = pts[1][0] - pts[0][0], dn = pts[1][1] - pts[0][1];
           yaw = Math.atan2(dn, de); sx = Math.hypot(de, dn); sz = Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]);
         }
+        // T-4171: from over the roofs the bed reaches across the streets to the next block's.
         const bed = smooth((st.heat - 0.08) / 0.6);
-        const grow = 1.22, pad = 2 + 6 * bed;
+        const grow = 1.22, pad = 2 + bed * lerp(6, 20, lift);
         if (!ground.lot(rec.x, rec.base, rec.z, sx * grow + pad, sz * grow + pad, yaw, st.char, Math.max(st.embers, st.heat * 0.6), st.ash ?? 0, hash01(rec.key) * 50, bed)) break;
       }
       ground.commit();
     }
-    ground.update(step);
+    ground.update(step); ground.setEye(alt);
     fx.update(dt, camera); columns.update(dt, camera);
     // The light: the strongest fires near the eye light the walls, the street and faces.
     lightPick.sort((a, b) => b.st.heat * Math.sqrt(b.area) / (b.dist + 25) ** 2 - a.st.heat * Math.sqrt(a.area) / (a.dist + 25) ** 2);

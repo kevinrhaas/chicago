@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// T-4171 — the Great Fire's leftovers, looked at through the real app (source tree, or SMOKE_ROOT's
+// site): the idle engines at the Harrison Street stop (L11), the mattress bearers' hands and the
+// express wagon's load at the State Street stop (L13), Smith & Nixon's Hall and the shells'
+// shadows after the fire (L21), and the fire front from the air (L22). One page load a view, so
+// no view inherits another's roam. A page screenshot and the engine's reading for each.
+//   QA_OUT=/tmp/t4171 QA_VIEWS=harrison,mattress node tools/qa_fire_leftovers_t4171.mjs
+//   QA_DESKTOP=1 for 1280x800 (default 390x780); QA_TAG=before names the files.
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const root = process.cwd(), require = createRequire(path.join(root, 'tools/qa.mjs'));
+const { chromium } = require('playwright');
+const site = process.env.SMOKE_ROOT ? path.resolve(root, process.env.SMOKE_ROOT) : root;
+const out = process.env.QA_OUT || path.join(os.tmpdir(), 'fire-leftovers-4171');
+fs.mkdirSync(out, { recursive: true });
+const desktop = !!process.env.QA_DESKTOP;
+const tag = `${desktop ? 'desktop' : 'phone'}${process.env.QA_TAG ? `-${process.env.QA_TAG}` : ''}`;
+
+/** The views: how each is opened, where the eye is ([e, n, metres over the ground] or a function of the stage), and what it looks at. */
+export const VIEWS = {
+  // L11: the stop's stand at 10:00 Monday, the stage played to just before the blast, and from up Harrison Street.
+  harrison: { roam: { at: '1871-10-09T10:00', place: 'fire_harrison_wabash' }, stop: 'harrison-street', until: 18,
+    shots: [{ id: 'stand', eye: [885, -1384.5, 1.7], target: [905, -1352, 4] }, { id: 'street', eye: [858, -1392, 6.5], target: [915, -1372, 1] }] },
+  // L13: the sick woman in her mattress at St. Paul's, from beside her bearers.
+  mattress: { roam: { at: '1871-10-08T22:30', place: 'fire_st_pauls' }, stop: 'st-pauls', until: 9,
+    shots: [{ id: 'bearers', near: ['fire_st_pauls_mattress_lead', 'fire_st_pauls_mattress_tail'], side: 3.6, up: 1.5, look: 0.85 }] },
+  // L13: the express wagon at Field & Leiter's at eight, loaded with the store's goods.
+  wagon: { roam: { at: '1871-10-09T08:00', place: 'fire_field_leiter' }, stop: 'state-street', until: 20,
+    shots: [{ id: 'load', eye: [845.5, -375.5, 2.4], target: [839.4, -371.2, 1.2] }, { id: 'load-low', eye: [844.6, -368.0, 1.6], target: [839.4, -371.0, 1.3] }] },
+  // L21: Smith & Nixon's Hall (SW corner of Washington and Clark) on the Wednesday, and the shells' shadows from above.
+  snixon: { after: { at: '1871-10-11T10:00', place: 'court-house' },
+    shots: [{ id: 'hall', eye: [582, -396, 1.7], target: [556, -423, 9] }, { id: 'shadows', eye: [612, -500, 55], target: [560, -400, 0] }] },
+  // L22: the fire from the air, 120 m over the Court House at 2:30 Monday, looking south and south-west.
+  front: { fire: '1871-10-09T02:30',
+    shots: [{ id: 'air-south', eye: [516, -330, 120], target: [620, -900, 0] }, { id: 'air-southwest', eye: [516, -330, 120], target: [150, -900, 0] }] },
+};
+const want = (process.env.QA_VIEWS || Object.keys(VIEWS).join(',')).split(',').filter((v) => VIEWS[v]);
+
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.ktx2': 'image/ktx2',
+  '.bin': 'application/octet-stream', '.mp3': 'audio/mpeg', '.webp': 'image/webp' };
+const server = http.createServer((req, res) => {
+  let p = path.join(site, decodeURIComponent(req.url.split('?')[0]));
+  try {
+    if (fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+    res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' });
+    fs.createReadStream(p).pipe(res);
+  } catch { res.writeHead(404); res.end('missing'); }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined,
+  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const viewport = desktop ? { width: 1280, height: 800 } : { width: 390, height: 780 };
+const report = { tag, views: {}, fail: [], errors: [] };
+
+for (const id of want) {
+  const spec = VIEWS[id];
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: !desktop, hasTouch: !desktop, reducedMotion: 'reduce' });
+  const page = await context.newPage(); page.setDefaultTimeout(1800000);
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+  const frames = (n) => page.evaluate((n) => { const a = window.__chicago4d; for (let i = 0; i < n; i++) a.step(); }, n);
+  const settle = (ms) => page.evaluate((ms) => new Promise((r) => setTimeout(r, ms)), ms);
+  const row = report.views[id] = { shots: [] };
+  try {
+    await page.goto(`http://127.0.0.1:${server.address().port}/renderers/web/index.html?year=1871&seed=4171`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 1800000, polling: 1000 });
+    await page.waitForFunction(() => window.__chicago4d?.welcome?.state === 'welcome', null, { timeout: 120000, polling: 500 }).catch(() => {});
+    await page.evaluate(() => {
+      const a = window.__chicago4d;
+      if (a.welcome.state === 'welcome') a.welcome.enter('spawn');
+      document.exitPointerLock?.(); document.getElementById('control-help-gotit')?.click();
+    });
+    await page.addStyleTag({ content: '#look-tag,.time-nav{display:none!important}' });
+    await frames(4);
+    if (spec.roam) {
+      await page.evaluate((o) => window.__chicago4d.fireRoam.open({ ...o, rate: 0 }), spec.roam);
+      // Hold the fire clock at the stop's hour; the stage runs on its own clock.
+      await page.evaluate((at) => window.__chicago4d.fire.set(at, { rate: 0, light: true }), spec.roam.at);
+      let r = null;
+      for (let i = 0; i < 160; i++) {
+        await frames(4); await settle(200);
+        r = await page.evaluate(() => { const s = window.__chicago4d.fireRoam?.scenes?.stop; return s ? { id: s.id, clock: s.clock, drawn: s.cast.filter((c) => c.drawn).length, n: s.cast.length } : null; });
+        if (r?.id === spec.stop && r.drawn >= Math.min(3, r.n) && r.clock >= spec.until) break;
+      }
+      row.stop = r;
+      if (r?.id !== spec.stop) report.fail.push(`${id}: the stop scene is ${r?.id}, not ${spec.stop}`);
+    } else if (spec.after) {
+      await page.evaluate((o) => window.__chicago4d.postFire.open(o), spec.after);
+      for (let i = 0; i < 30; i++) { await frames(3); await settle(300); }
+    } else if (spec.fire) {
+      await page.evaluate(async (at) => { const a = window.__chicago4d; await a.fire.set(at); a.fire.warm(8); }, spec.fire);
+    }
+    await page.evaluate(() => { const a = window.__chicago4d; a.renderer.setAnimationLoop(null); a.setAnimationHold(true); });
+    for (const s of spec.shots) {
+      const cam = await page.evaluate(({ s, stage }) => {
+        const a = window.__chicago4d;
+        let eye = s.eye, target = s.target;
+        if (s.near) {
+          const cast = (stage ? a.fireRoam?.scenes?.stop?.cast : []) ?? [];
+          const pts = s.near.map((x) => cast.find((c) => c.extra === x)).filter(Boolean);
+          if (pts.length === 2) {
+            const [p, q] = pts, me = (p.e + q.e) / 2, mn = (p.n + q.n) / 2, de = q.e - p.e, dn = q.n - p.n, L = Math.hypot(de, dn) || 1;
+            eye = [me + (dn / L) * s.side, mn - (de / L) * s.side, s.up]; target = [me, mn, s.look];
+          }
+        }
+        if (!eye) return null;
+        // The walker's altitude is over the ground under the eye; the target's height is read over the same ground.
+        a.setFly(true);
+        a.walker.teleport({ local_e: eye[0], local_n: eye[1], altitude_m: eye[2],
+          yaw_deg: Math.atan2(target[0] - eye[0], target[1] - eye[1]) * 180 / Math.PI,
+          pitch_deg: Math.atan2(target[2] - eye[2], Math.hypot(target[0] - eye[0], target[1] - eye[1])) * 180 / Math.PI });
+        return { eye, target };
+      }, { s, stage: !!spec.roam });
+      // Let what streams in stand, and the fire draw a few frames on its clock.
+      for (let i = 0; i < 8; i++) { await page.evaluate(() => { const a = window.__chicago4d; a.fire?.update?.(1 / 30, a.camera); a.step(); }); await settle(250); }
+      const file = path.join(out, `${tag}-${id}-${s.id}.jpg`);
+      await page.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 600000 });
+      const reading = await page.evaluate(() => { const a = window.__chicago4d; const st = a.fireRoam?.scenes?.stop;
+        return { fire: a.fire?.time?.() ?? null, stop: st ? { id: st.id, clock: st.clock, teams: st.teams ?? null } : null }; });
+      row.shots.push({ id: s.id, file, cam, reading });
+      console.log(`${id}/${s.id}: wrote ${file}`, JSON.stringify(reading).slice(0, 300));
+    }
+  } catch (e) { errors.push(String(e)); }
+  row.errors = errors;
+  report.errors.push(...errors.map((e) => `${id}: ${e}`));
+  await context.close();
+}
+await browser.close(); server.close();
+fs.writeFileSync(path.join(out, `${tag}-report.json`), JSON.stringify(report, null, 2));
+const bad = [...report.fail, ...report.errors];
+console.log(bad.length ? `FAIL ${tag}\n  ${bad.slice(0, 8).join('\n  ')}` : `PASS ${tag}`);
+process.exit(bad.length ? 1 : 0);

@@ -289,12 +289,14 @@ def north_up_state(cast):
 
 def mattress(aid, at_a, at_b, t, pace='brisk', seed=0):
     """A sick man or woman "half concealed in a mattress doubled up and borne by two men" (Andreas
-    p. 734): two bearers 1.95 m apart come down the line from the landmark past the stand, the one
-    they carry lying between them. Starts `at_a` m out toward the landmark, `at_b` to the right."""
+    p. 734): two bearers 2.45 m apart come down the line from the landmark past the stand, the one
+    they carry lying between them. Starts `at_a` m out toward the landmark, `at_b` to the right.
+    T-4171: 2.45 m, so each holds the 1.95 m mattress by its edges a hand's reach off his body
+    (jaunt-stage.js HANDS bier_front / bier_rear), not with its ends in his back and chest."""
     _, target, _, _, L = frame(aid)
     a0 = in_the_open(aid, min(at_a, L - 6), at_b)
-    lead, tail = mark(aid, a0 - 1.0, at_b), mark(aid, a0 + 1.0, at_b)
-    end_lead, end_tail = mark(aid, -5.0, at_b * 0.6), mark(aid, -3.05, at_b * 0.6)
+    lead, tail = mark(aid, a0 - 1.225, at_b), mark(aid, a0 + 1.225, at_b)
+    end_lead, end_tail = mark(aid, -5.0, at_b * 0.6), mark(aid, -2.55, at_b * 0.6)
     away = hd(tail, lead)
     sick = WOMEN[seed % len(WOMEN)]
     return [
@@ -499,10 +501,14 @@ JUMP = 10.5                                 # Musham and Campion jump down (s)
 # the passage east of the cottage ("through the O'Leary lot, or the one adjoining it", Campion),
 # then north along the backs of the lots: Campion's to the barn's east side, Musham's on round into
 # the alley behind it. Open ground (drawn_clearance) all the way.
-LINE_1 = [[-358.6, -1966.9], [-356.8, -1960.6], [-316.2, -1959.7], [-311.6, -1957.2], [-311.3, -1947.2],
-          [-308.4, -1946.0], [-308.3, -1933.0], [-308.0, -1923.0], [-311.6, -1921.3]]
-LINE_2 = [[-358.4, -1970.0], [-361.3, -1970.2], [-361.3, -1962.4], [-318.0, -1961.6], [-309.6, -1958.6],
-          [-309.5, -1947.6], [-307.7, -1945.6], [-307.6, -1934.0], [-307.8, -1931.2], [-311.0, -1931.1]]
+# T-4171: since T-4117 (#2809) the 1871 town draws a house (context1871_core_0058_000_n_07) in the old
+# passage east of the cottage, so both lines now go up the passage west of it, through the O'Leary
+# lot ("through the O'Leary lot, or the one adjoining it", Campion): Campion's into the yard between
+# the cottages to the barn's south side, Musham's on north into the alley behind the barn.
+LINE_1 = [[-358.6, -1966.9], [-356.8, -1960.6], [-325.6, -1959.9], [-324.0, -1957.0], [-324.0, -1946.0],
+          [-324.0, -1923.2], [-322.0, -1921.2], [-311.6, -1921.3]]
+LINE_2 = [[-358.4, -1970.0], [-361.3, -1970.2], [-361.3, -1962.4], [-326.6, -1961.4], [-323.3, -1958.0],
+          [-323.3, -1946.0], [-323.3, -1937.2], [-321.2, -1935.6], [-319.6, -1933.4]]
 AIM_1 = {'e': -318.6, 'n': -1925.5, 'y': 3.2}
 AIM_2 = {'e': -317.2, 'n': -1927.4, 'y': 2.8}
 FIREMAN = 'anonymous_working_driver_1904'
@@ -1095,7 +1101,7 @@ STOPS = [
               "beside it \"met the same fate\". Now the small frame house by the Wabash Avenue Methodist Church is alight, and "
               "the kegs are set against it. On Michigan Avenue, Horace White heard the \"loud detonations\": they \"gave us all "
               "heart again.\" This is \"the real turning-point of the disaster\".",
-         caption="Two men stoop at the kegs against the burning frame house and run back; the powder wagon is driven off, the crowd steps back, and the house goes up. The church beyond it stands.",
+         caption="Two men stoop at the kegs against the burning frame house and run back; the powder wagon is driven off, the crowd steps back, and the house goes up. The church beyond it stands. Two engines stand idle, without water.",
          cast=lambda: F17.harrison_cast(_ME()), teams=lambda: F17.harrison_teams(_ME()), props=lambda: F17.harrison_props(_ME()),
          blasts=lambda: F17.harrison_blasts(_ME())),
     dict(id='ogden-house', anchor='fire_ogden_house', date='1871-10-09', hour='12:00', hour_evidence=['ogden-hour'], since='Two hours later',

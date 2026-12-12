@@ -2005,11 +2005,14 @@ function cityHeard1871() {
   const e = eye.x, n = -eye.z, R = 40;
   const fire = api.fire?.heard?.(e, n) ?? null;
   let people = 0, runners = 0;
+  const diggers = [];
   try {
     for (const a of api.humans?.actors ?? []) {
       if (!a?.root?.visible || a.indoors) continue;
       const d = Math.hypot(a.e - e, a.n - n);
       if (d < R) people += 1 - d / R;
+      // T-4171: a figure at work with a shovel is heard at it (city-audio.js salvage-shovel).
+      if (d < R && /^shovel/.test(a.task ?? '') && a.atTask) diggers.push({ x: a.e, y: (api.terrain?.surfaceHeight?.(a.e, a.n) ?? 0) + 0.3, z: -a.n, d });
     }
     const far = api.crowd?.heard?.(R);
     if (far) { people += far.people; runners += far.runners; }
@@ -2027,7 +2030,10 @@ function cityHeard1871() {
   // T-4121: and the engines' beats, whistles and lifting valves (trains-1871.js heard).
   let engines = null;
   try { engines = api.trains1871?.heard?.(eye.x, eye.y, eye.z) ?? null; } catch { /* a layer being replaced is heard on the next read */ }
-  return { fire, heaps, ruins: !!after, engines,
+  // T-4171: the fire department's steamers, their pumps at work and their whistles.
+  let steamers = [];
+  try { steamers = api.fireEnginesHeard?.(eye) ?? []; } catch { /* a stage being rebuilt is heard on the next read */ }
+  return { fire, heaps, ruins: !!after, engines, steamers, diggers: diggers.sort((p, q) => p.d - q.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
@@ -7912,6 +7918,8 @@ async function boot() {
     stream: () => fireEngines.want()?.stream() ?? null,
     pipe: () => fireEngines.want()?.pipe() ?? null,
   };
+  // T-4171: the steamers drawn, heard (city-audio.js): none until a stage has dressed one.
+  api.fireEnginesHeard = (eye) => fireKit?.heard?.(eye) ?? [];
   function stageTown() {
     return {
       engines: fireEngines,

@@ -41,14 +41,17 @@
  * reconstructed listening choices, not measurements.
  */
 import { wallsHeard } from './sound-walls.js';
-export const CITY_AUDIO_LIMITS = Object.freeze({ sampleRate: 48000, sourceSeconds: 24, decodedBytes: 16 * 1024 * 1024,
-  loops: 5, bellVoices: 3, fallVoices: 4, fallLateMs: 1500, engineVoices: 8, engineLateMs: 600, engineDelayS: 0.3 });
+export const CITY_AUDIO_LIMITS = Object.freeze({ sampleRate: 48000, sourceSeconds: 24, decodedBytes: 20 * 1024 * 1024,
+  loops: 8, bellVoices: 3, fallVoices: 4, fallLateMs: 1500, engineVoices: 8, engineLateMs: 600, engineDelayS: 0.3, whistleVoices: 2 });
 /** T-3891: what each kind of fall (fire-collapse.js) is heard as. */
 export const FALL_MODES = Object.freeze({ whoosh: 'collapse-whoosh', frame: 'collapse-frame', masonry: 'collapse-masonry', chimney: 'collapse-chimney' });
 /** T-4121: what each engine sound (trains-1871.js `heard().sounds`) is heard as; the valves are a loop. */
 export const ENGINE_MODES = Object.freeze({ chuff: 'engine-chuff', cock: 'engine-cock', whistle: 'engine-whistle' });
+/** T-4171: the big fire under the roar, the fire department's steamers (their pumps at work and
+ *  their whistles), and the shovels of the men at work in the ruins. */
+export const T4171_MODES = Object.freeze(['fire-timber', 'steamer-pump', 'steamer-whistle', 'salvage-shovel']);
 export const CITY_MODES = Object.freeze(['fire-roar', 'fire-crackle', 'crowd-talk', 'fire-crowd', 'struck-bell', 'open-wind', ...Object.values(FALL_MODES),
-  ...Object.values(ENGINE_MODES), 'engine-valve']);
+  ...Object.values(ENGINE_MODES), 'engine-valve', ...T4171_MODES]);
 const finite = Number.isFinite;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -93,6 +96,57 @@ export function fireRoar(p, fire) {
   const d = wd / w, top = p.lowpass_hz ?? [9000, 450];
   return { gain, at: { x: wx / w, y: wy / w, z: wz / w }, distance: d,
     lowpassHz: Math.round(top[0] * (top[1] / top[0]) ** smooth(d / (p.lowpass_far_m ?? 600))) };
+}
+
+/** T-4171 (T-3865's "a licensed recording nearer the sounds (a large timber fire)"): a big fire's
+ *  roar under the roar of the houses: only the large buildings and blocks alight (area over
+ *  `size_m2`, up to three times), falling off past `falloff_m`, and a share of the district beyond;
+ *  heard from their weighted middle, its top dulled with their distance as the roar's is. */
+export function timberRoar(p, fire) {
+  if (!p || !fire || !Array.isArray(fire.sources) || !fire.sources.length) return null;
+  const near = p.falloff_m ?? 60, big = p.size_m2 ?? 1500, reach = p.max_distance_m ?? 1500;
+  let loud = 0, wx = 0, wy = 0, wz = 0, w = 0, wd = 0;
+  for (const s of fire.sources) {
+    if (!point(s) || !finite(s.d) || s.d > reach || !(s.heat > 0)) continue;
+    const k = s.heat * clamp(((s.area ?? 0) / big) - 0.25, 0, 3) / (1 + (s.d / near) ** 2);
+    if (!(k > 0)) continue;
+    loud += k; wx += s.x * k; wy += s.y * k; wz += s.z * k; wd += s.d * k; w += k;
+  }
+  const far = finite(fire.far) && fire.far > 0 ? fire.far * (p.far_share ?? 0.2) : 0;
+  if (!(w > 0) && !(far > 0)) return null;
+  // Under `floor` a few houses and a district far off are the houses' roar alone.
+  loud = Math.max(0, loud + far - (p.floor ?? 0.15));
+  const gain = p.gain * (1 - Math.exp(-loud / (p.saturate ?? 1.2)));
+  if (gain < .002) return null;
+  // With no big building near, the district's mass beyond is heard from the nearest source.
+  const s0 = fire.sources.find((s) => point(s) && finite(s.d));
+  const at = w > 0 ? { x: wx / w, y: wy / w, z: wz / w } : s0 ? { x: s0.x, y: s0.y, z: s0.z } : null;
+  const d = w > 0 ? wd / w : Math.max(s0?.d ?? 300, 300), top = p.lowpass_hz ?? [6000, 350];
+  return { gain, at, distance: d, lowpassHz: Math.round(top[0] * (top[1] / top[0]) ** smooth(d / (p.lowpass_far_m ?? 600))) };
+}
+
+/** T-4171: the pumps of the nearest steamer at work (`steamers`: fire-engines.js heard, { x, y, z,
+ *  working, d }), within `max_distance_m`: the engine's beat and the water through its hose. */
+export function steamerPump(p, steamers) {
+  const s = (steamers ?? []).filter((x) => point(x) && finite(x.d) && x.working).sort((a, b) => a.d - b.d)[0];
+  const heard = s && fallHeard(p, s.d, 1);
+  return heard ? { gain: heard.gain, at: { x: s.x, y: s.y, z: s.z }, distance: s.d, lowpassHz: heard.lowpassHz } : null;
+}
+
+/** T-4171: seconds from one whistle of a steamer at work to its next (its `n`th), `every_s` [least,
+ *  most], seeded by the engine (`key`), so two engines do not whistle together. */
+export function whistleGap(p, key, n) {
+  const [a, b] = p?.every_s ?? [45, 120];
+  let h = 2166136261;
+  for (const c of `${key}:${n}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return a + (b - a) * (h / 4294967296);
+}
+
+/** T-4171: the shovel of the nearest figure at work with one (`diggers`: { x, y, z, d }), within reach. */
+export function shovelHeard(p, diggers) {
+  const s = (diggers ?? []).filter((x) => point(x) && finite(x.d)).sort((a, b) => a.d - b.d)[0];
+  if (!p || !s || s.d >= (p.max_distance_m ?? 30)) return null;
+  return { gain: p.gain * (1 - s.d / (p.max_distance_m ?? 30)) ** 1.5, at: { x: s.x, y: s.y, z: s.z }, distance: s.d };
 }
 
 /** The crackle of the nearest building alight, within `max_distance_m`. */
@@ -199,7 +253,8 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
   let disposed = false, active = false, year = '', generation = 0, duck = 1, controller = null;
   let bellAt = null, bellRoundStart = null, bellPattern = '', lastStrike = -1;
   const buffers = new Map(), loads = new Set(), failed = new Set(), voices = new Map(), strikes = new Set(), errors = new Set();
-  const fallVoices = new Set(), engineVoices = new Set();
+  const fallVoices = new Set(), engineVoices = new Set(), whistleVoices = new Set(), whistleNext = new Map();
+  let whistleId = 0;
   let fallSeen = 0, engineSeen = 0;
   const bytes = () => [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0);
   const report = (m) => { errors.add(m); onError(m); };
@@ -216,8 +271,8 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     generation++; active = false; controller?.abort(); controller = null;
     for (const key of [...voices.keys()]) stop(key, true);
     for (const s of strikes) { try { s.source.stop(); } catch { /* ended */ } }
-    for (const s of [...fallVoices, ...engineVoices]) { try { s.source.stop(); } catch { /* ended */ } }
-    strikes.clear(); fallVoices.clear(); engineVoices.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
+    for (const s of [...fallVoices, ...engineVoices, ...whistleVoices]) { try { s.source.stop(); } catch { /* ended */ } }
+    strikes.clear(); fallVoices.clear(); engineVoices.clear(); whistleVoices.clear(); whistleNext.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
   }
   async function load(asset, cut = null) {
     if (buffers.has(asset.id) || loads.has(asset.id) || failed.has(asset.id) || !fetcher || !decodeAudio) return;
@@ -336,6 +391,29 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
         ctx.currentTime + Math.max(.02, CITY_AUDIO_LIMITS.engineDelayS - s.ageMs / 1000));
     }
   }
+  /** T-4171: the steamers at work: the nearest one's pumps as a loop, and each whistling now and
+   *  then (whistleGap), heard where it stands. */
+  function steamersHeard(placements, steamers) {
+    const pump = placements['steamer-pump'];
+    if (pump) loop('steamer-pump', pump, steamerPump(pump, steamers));
+    const wp = placements['steamer-whistle'];
+    if (!wp) return;
+    const now = ctx.currentTime, seen = new Set();
+    for (const s of steamers ?? []) {
+      if (!s?.working || !point(s) || !finite(s.d)) continue;
+      if (!buffers.has(wp.asset.id)) void load(wp.asset);
+      const key = `${Math.round(s.x / 4)}:${Math.round(s.z / 4)}`;
+      seen.add(key);
+      let w = whistleNext.get(key);
+      if (!w) { w = { n: 0, at: now + 6 + whistleGap(wp, key, 0) * 0.4 }; whistleNext.set(key, w); }
+      if (now < w.at) continue;
+      w.n++; w.at = now + whistleGap(wp, key, w.n);
+      const heard = fallHeard(wp, s.d, 1);
+      if (!heard) continue;
+      fallOne(wp, { ...s, id: ++whistleId }, heard, whistleVoices, CITY_AUDIO_LIMITS.whistleVoices);
+    }
+    for (const key of [...whistleNext.keys()]) if (!seen.has(key)) whistleNext.delete(key);
+  }
   function fallsHeard(placements, falls) {
     const modes = Object.values(FALL_MODES).filter((m) => placements[m]);
     if (!modes.length) return;
@@ -394,6 +472,7 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
       if (!point(eye)) return;
       const city = env.city1871 ?? {};
       loop('fire-roar', placements['fire-roar'], placements['fire-roar'] && fireRoar(placements['fire-roar'], city.fire));
+      if (placements['fire-timber']) loop('fire-timber', placements['fire-timber'], timberRoar(placements['fire-timber'], city.fire));
       const crackle = placements['fire-crackle'];
       loop('fire-crackle', crackle, crackle && fireCrackle(crackle, city.fire));
       // The ruins and coal heaps share the crackle's recording, as a second, duller voice.
@@ -407,11 +486,13 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
       if (placements['struck-bell']) bell(placements['struck-bell'], { ...city, groundAt: env.groundAt }, eye);
       if (city.fire && Number.isFinite(city.fire.minute)) fallsHeard(placements, city.fire.falls);
       enginesHeard(placements, city.engines);
+      steamersHeard(placements, city.steamers);
+      if (placements['salvage-shovel']) loop('salvage-shovel', placements['salvage-shovel'], shovelHeard(placements['salvage-shovel'], city.diggers));
     },
     setDuck(next) { duck = next; },
     reset,
     get state() {
-      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : []), ...(fallVoices.size ? ['falls'] : []), ...(engineVoices.size ? ['engines'] : [])], decodedBytes: bytes(), loading: loads.size,
+      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : []), ...(fallVoices.size ? ['falls'] : []), ...(engineVoices.size ? ['engines'] : []), ...(whistleVoices.size ? ['steamer-whistle'] : [])], decodedBytes: bytes(), loading: loads.size,
         errors: [...errors], gains: Object.fromEntries([...voices].map(([k, v]) => [k, +v.gain.gain.value.toFixed(3)])),
         tops: Object.fromEntries([...voices].map(([k, v]) => [k, Math.round(v.filter.frequency.value)])) };
     },
