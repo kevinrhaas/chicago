@@ -493,6 +493,12 @@
       "asset": "gltf/farwell_hall_1871__hall_1869_1871.glb"
     },
     {
+      "id": "fassetts_art_gallery_1871",
+      "name": "Fassett's Art and Photograph Gallery, 281 Wabash Avenue",
+      "sidecar": "sidecars/1871/fassetts_art_gallery_1871.json",
+      "asset": "gltf/fassetts_art_gallery_1871__gallery_by_1871.glb"
+    },
+    {
       "id": "field_leiter_1871",
       "name": "Field, Leiter & Co., State and Washington Streets",
       "sidecar": "sidecars/1871/field_leiter_1871.json",
@@ -689,6 +695,12 @@
       "name": "Hose Elevator House, Franklin and Washington Streets",
       "sidecar": "sidecars/1871/hose_elevator_house_1871.json",
       "asset": "gltf/hose_elevator_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "house_beside_first_presbyterian_1871",
+      "name": "House beside First Presbyterian Church, Wabash Avenue",
+      "sidecar": "sidecars/1871/house_beside_first_presbyterian_1871.json",
+      "asset": "gltf/house_beside_first_presbyterian_1871__house_by_1871.glb"
     },
     {
       "id": "howes_stable_1871",

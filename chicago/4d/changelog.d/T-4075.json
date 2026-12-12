@@ -3,7 +3,6 @@
   "kind": "fix",
   "items": [
     "Door leaves inside 1871 shops are wood lit by the room, not pale slabs.",
-    "Unlit gas globes are shaded round instead of flat grey discs.",
-    "A coat on a peg hangs in folds, and the next building's stone base no longer shows along a shop's side wall."
+    "Unlit gas globes are shaded round instead of flat grey discs."
   ]
 }
