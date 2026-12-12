@@ -64,7 +64,15 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
   const own = new Map();
   const materialOf = (cls) => {
     if (!own.has(cls)) {
-      const m = materialFor(cls).clone();
+      const base = materialFor(cls), m = base.clone();
+      // T-4075: clone() keeps neither the library's patch nor its program key (surfaces.mjs apply
+      // sets the class's colour white and draws its albedo in that patch): without them a surfaced
+      // class's furniture drew white, and lit.mjs, which chains `interiorSurface`, saw none
+      if (base.interiorSurface) {
+        m.interiorSurface = base.interiorSurface;
+        m.onBeforeCompile = base.onBeforeCompile;
+        m.customProgramCacheKey = base.customProgramCacheKey;
+      }
       m.vertexColors = true;
       m.name = `${m.name || cls}_furniture`;
       own.set(cls, m);

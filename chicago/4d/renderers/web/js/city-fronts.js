@@ -175,11 +175,34 @@ function shopDims(r) {
   // so the stand-in's storefront cornice stays inside this one's.
   const bands = storeys === 1 ? [1] : storeys === 2 ? [1.32, 1] : [1.32, 1.12, ...Array(storeys - 3).fill(1), .94];
   const gf = r.t.shop ? r.h * bands[0] / bands.reduce((a, b) => a + b, 0) : Math.min(4.6, Math.max(3.6, r.h / storeys * 1.2));
-  const bays = Math.max(2, Math.round(r.w / 2.9));
+  // T-4075 (Kevin 2026-12-11: an open door drawn shut, and Open door that let no one in): a shop's
+  // storefront keeps its stand-in's bays, so its door stands in the bay the stand-in paints it in,
+  // where the building's own door is hung and walked through (interiors/lib/exterior.mjs: a shop's
+  // door is the middle bay of its template's front bays, between the pilasters)
+  const kitBays = r.t.shop && r.t.front_bays > 0 ? r.t.front_bays : 0;
+  const bays = kitBays || Math.max(2, Math.round(r.w / 2.9));
   const sh = storeys > 1 ? (r.h - gf - .62) / (storeys - 1) : 0;
   const h0 = hash(String(r.id));
+  // the door's half-width: the building's own door, its bay less the pilasters at the stand-in's scale
+  const doorHalf = kitBays && r.t.width_m > 0 ? Math.max(.6, r.t.width_m / kitBays - .34) * (r.w / r.t.width_m) / 2 : .76;
   // Kevin 2026-12-07 (Dearborn Street north from Madison, c. 1871): nearly every shop has one let down.
-  return { storeys, gf, bays, bw: r.w / bays, sh, h0, awning: h0 % 10 < 9 };
+  return { storeys, gf, bays, bw: r.w / bays, sh, h0, awning: h0 % 10 < 9, doorHalf };
+}
+
+/** T-4075: the bay a shop's door is drawn in, counted from the front's a = 0 (local x = +w/2). */
+function doorBayOf(r, bays) {
+  return r.t.shop && r.t.front_bays > 0 ? bays - 1 - Math.floor(bays / 2) : bays >= 3 ? Math.floor(bays / 2) : 0;
+}
+/** T-4075: the drawn door's half-width, the building's own between the bay's iron piers. */
+const doorWidthOf = (doorHalf, bw) => Math.min(doorHalf, bw / 2 - .17);
+/**
+ * T-4075: where a shop's storefront draws its door, in the building's own frame: `x` the centre
+ * across the width (as interiors/lib/exterior.mjs measures it, from -w/2 to +w/2), `half` its
+ * half-width. The interiors hang the building's door there (tools/test_interiors_door.mjs).
+ */
+export function shopDoorOf(r) {
+  const { bays, bw, doorHalf } = shopDims(r), bay = doorBayOf(r, bays);
+  return { bay, x: r.w / 2 - (bay + .5) * bw, half: doorWidthOf(doorHalf, bw) };
 }
 
 /**
@@ -748,7 +771,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     };
     if (shop) {
       census.shops++;
-      const { storeys, gf, bays, bw, h0 } = shopDims(r);
+      const { storeys, gf, bays, bw, h0, doorHalf } = shopDims(r);
       // T-3804: the front's street style (street_walls.json): window heads, paired windows, a
       // round-headed top storey or an arcaded attic, the ground storey (iron piers, an iron
       // arcade, a colonnade, or a house front over an areaway), the cornice, a mansard, an
@@ -820,7 +843,10 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           both([P(a, yTop, oIn), P(a, yLow, oFar), P(a, yLow - vd, oFar)], [[u0, v0 + (v1 - v0) * .02], [u1, v0 + (v1 - v0) * .02], [u1, v0 + (v1 - v0) * .03]], nrm);
         }
       };
-      const doorBay = bays >= 3 ? Math.floor(bays / 2) : 0;
+      // T-4075: a shop on its stand-in's bays has its door in the bay the building's own door is in
+      // (exterior.mjs bayKind: the middle of the template's bays counted from local x = -w/2; this
+      // front's bays count from x = +w/2, so the same bay is the mirror of that index)
+      const doorBay = doorBayOf(r, bays);
       // T-3947-fronts: a commission house's hoist column stands on the bay beside its door.
       const hoistBay = ground === 'commission' && storeys > 1 ? (bays >= 2 ? (doorBay + 1) % bays : 0) : -1;
       // An arch from x0 to x1 springing at ys with its crown at yc: the fill above the
@@ -864,11 +890,12 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         for (let k = 0; k < bays; k++) {
           const a0 = k * bw + .17, a1 = (k + 1) * bw - .17;
           if (k === doorBay) {
-            const cx = (k + .5) * bw;
-            part('shop_door', cx - .76, cx + .76, 0, Math.min(3.05, gf - .8), .06);
-            part('dark', cx - .76, cx + .76, Math.min(3.05, gf - .8), glassTop, .06);
-            if (cx - .76 - a0 > .3) part('shop_glass', a0, cx - .76, 0, glassTop, .06);
-            if (a1 - cx - .76 > .3) part('shop_glass', cx + .76, a1, 0, glassTop, .06);
+            // the door the building is entered by, as wide as its own (shopDims doorHalf), between the piers
+            const cx = (k + .5) * bw, dh = doorWidthOf(doorHalf, bw);
+            part('shop_door', cx - dh, cx + dh, 0, Math.min(3.05, gf - .8), .06);
+            part('dark', cx - dh, cx + dh, Math.min(3.05, gf - .8), glassTop, .06);
+            if (cx - dh - a0 > .3) part('shop_glass', a0, cx - dh, 0, glassTop, .06);
+            if (a1 - cx - dh > .3) part('shop_glass', cx + dh, a1, 0, glassTop, .06);
           } else if (ground === 'commission' && (k - doorBay) % 2 !== 0) {
             // T-3947-fronts: a commission house's wide loading doors at the walk, a light over them.
             plankDoor(a0, a1, 0, Math.min(3.2, glassTop - .5), .06);

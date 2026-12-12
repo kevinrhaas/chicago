@@ -31,8 +31,9 @@
 
 import { bakeWalk, reach, CLEAR_M } from './walk.mjs';
 import { PORTALS } from './plan.mjs';
+import { wallFaceInset } from './assemble.mjs';
 import { signedArea, onSegment, strictlyInside, interiorPoint } from './geometry.mjs';
-import { holdFurniture, slotCells } from './furnish.mjs';
+import { holdFurniture, slotCells, doorKeep } from './furnish.mjs';
 import { hashSeed, rng } from './generate.mjs';
 
 export const DRESS = 'dress/1';
@@ -40,6 +41,8 @@ export const LAYERS = ['textile', 'wall', 'small', 'wear'];
 export const PLACES = ['under', 'front', 'cover', 'on', 'beside', 'wall_floor', 'wall', 'over', 'window', 'door', 'path', 'free'];
 const WALK = 1, BLOCK = 2;
 const STEP = 0.2;
+/** T-4075: the heights a shelving host is stocked at, in the order they fill (eye height first). */
+export const SHELF_ROWS_M = [1.25, 0.8, 1.7, 0.35];
 const SHELF_TAGS = new Set(['shelving', 'rack', 'bins', 'cupboard', 'dresser', 'bookcase', 'pigeonholes', 'whatnot', 'shelf']);
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const deg = (n) => r3(((Math.atan2(n[1], n[0]) * 180 / Math.PI) + 360) % 360);
@@ -58,6 +61,20 @@ export function familyOf(kit, year, kind) {
  * dressed, bare: [room ids], layers: { textile: n rooms, ... }, full: rooms with all four
  * layers, dropped: [fitting ids], unmapped: [room kinds the kit has no family for] }.
  */
+/**
+ * Whether the window itself (window.mjs, the room kind's `windows` in the room library) already
+ * draws this window piece: its blind for a shade, its curtains for curtains. T-4075 (Kevin,
+ * 2026-12-11, "Flashy surface ... the arch over the windows"): both were drawn, the kit's shade a
+ * hand's breadth over the window's own blind, and the two fought where they met.
+ */
+export function drawnAtWindow(windows, piece) {
+  if (!windows || !piece) return false;
+  const tags = piece.tags ?? [];
+  if (Array.isArray(windows.blind) && (tags.includes('window_shade') || tags.includes('blind'))) return true;
+  if (windows.curtains && tags.includes('curtain')) return true;
+  return false;
+}
+
 export function dressPlan(plan, opts) {
   const { kit } = opts;
   if (!kit?.pieces || !kit?.families) throw new Error('dressPlan needs the dressing kit');
@@ -110,8 +127,9 @@ export function dressPlan(plan, opts) {
     for (const id of p.rooms) {
       const r = byId.get(id);
       if (!r) continue;
-      const e = edgeOf(r, p.edge) ?? [a, b], n = inward(r, ...e), D = p.kind === 'hoist_door' ? 1.5 : 1.0;
-      mark(keep[layerIx.get(keyOf(r))], rect([mid[0] + n[0] * D / 2, mid[1] + n[1] * D / 2], n, len + 0.3, D));
+      const e = edgeOf(r, p.edge) ?? [a, b], n = inward(r, ...e);
+      const { depth: D, width: W } = doorKeep(p, len, {}, p.kind === 'hoist_door' ? 1.5 : 1.0);
+      mark(keep[layerIx.get(keyOf(r))], rect([mid[0] + n[0] * D / 2, mid[1] + n[1] * D / 2], n, W, D));
     }
   }
   // a flight's foot and head (1.0 m beyond each end) and its sides (0.3 m), as furnish.mjs keeps them
@@ -154,7 +172,9 @@ export function dressPlan(plan, opts) {
         const lo = Math.min(s0, s1) - gap, hi = Math.max(s0, s1) + gap;
         free = free.flatMap(([f0, f1]) => [[f0, Math.min(f1, lo)], [Math.max(f0, hi), f1]]).filter(([f0, f1]) => f1 - f0 > 0.1);
       }
-      for (const [s0, s1] of free) runs.push({ edge: i, a, u, n: inward(r, a, b), s0, s1 });
+      // T-4075: a party wall's face is drawn inset; what hangs on it measures from that face
+      const face = wallFaceInset(plan, r, i);
+      for (const [s0, s1] of free) runs.push({ edge: i, a, u, n: inward(r, a, b), s0, s1, face });
     }
     return runs;
   }
@@ -270,17 +290,26 @@ export function dressPlan(plan, opts) {
         const { n, u } = frame(s), W = s.footprint[0], D = s.footprint[1];
         const w = Math.min(w0, W * 0.9), d = Math.min(d0, D * 0.9);
         if (w < w0 * 0.5) continue;
-        const taken = [...(usedOn.get(s.id) ?? []), ...lampsOn(r, s)];
+        const shelf = s.tags.some((x) => SHELF_TAGS.has(x)) && s.height_m > 1.4;
+        // T-4075: shelving is stocked at every height, a piece to the emptiest shelf (eye height
+        // first, then the shelves under and over it) (models.mjs instancesOf sets each row on the host's own shelf board)
+        const keyOf = (row) => (row === null ? s.id : `${s.id}@${row}`);
+        const rows = (shelf ? SHELF_ROWS_M.filter((y, k) => k === 0 || y + piece.height <= s.height_m - 0.1) : [null])
+          .map((row, k) => ({ row, k, used: usedOn.get(keyOf(row))?.length ?? 0 }))
+          .sort((a, b) => a.used - b.used || a.k - b.k).map((x) => x.row);   // the emptiest shelf first
         const ts = [];
         for (let t = -(W - w) / 2; t <= (W - w) / 2 + 1e-9; t += 0.1) ts.push(t);
         ts.sort((a, b) => Math.abs(a) - Math.abs(b));
-        const t = ts.find((t) => !taken.some(([a, b]) => t - w / 2 < b && t + w / 2 > a));
-        if (t === undefined) continue;
-        const shelf = s.tags.some((x) => SHELF_TAGS.has(x)) && s.height_m > 1.4;
-        const back = shelf ? 0 : -Math.max(0, (D - d) / 2) * 0.5;
-        (usedOn.get(s.id) ?? usedOn.set(s.id, []).get(s.id)).push([t - w / 2 - 0.03, t + w / 2 + 0.03]);
-        return { at: [s.at[0] + u[0] * t + n[0] * back, s.at[1] + u[1] * t + n[1] * back], n, w, d,
-          base: shelf ? Math.min(s.height_m - 0.45, 1.25) : s.height_m, on: s.id };
+        for (const row of rows) {
+          const key = keyOf(row);
+          const taken = [...(usedOn.get(key) ?? []), ...lampsOn(r, s)];
+          const t = ts.find((t) => !taken.some(([a, b]) => t - w / 2 < b && t + w / 2 > a));
+          if (t === undefined) continue;
+          const back = shelf ? 0 : -Math.max(0, (D - d) / 2) * 0.5;
+          (usedOn.get(key) ?? usedOn.set(key, []).get(key)).push([t - w / 2 - 0.03, t + w / 2 + 0.03]);
+          return { at: [s.at[0] + u[0] * t + n[0] * back, s.at[1] + u[1] * t + n[1] * back], n, w, d,
+            base: shelf ? Math.min(s.height_m - 0.45, row) : s.height_m, on: s.id };
+        }
       }
       return null;
     }
@@ -343,7 +372,7 @@ export function dressPlan(plan, opts) {
       for (const run of runs) {
         for (const s of [run.s0 + w0 / 2 + 0.05, run.s1 - w0 / 2 - 0.05]) {
           if (s < run.s0 || s > run.s1) continue;
-          const at = [run.a[0] + run.u[0] * s + run.n[0] * (d0 / 2 + 0.02), run.a[1] + run.u[1] * s + run.n[1] * (d0 / 2 + 0.02)];
+          const off = run.face + d0 / 2 + 0.02, at = [run.a[0] + run.u[0] * s + run.n[0] * off, run.a[1] + run.u[1] * s + run.n[1] * off];
           if (!wallFree(r, run.edge, s - w0 / 2, s + w0 / 2, 0, piece.height)) continue;
           const cells = standFits(r, li, at, run.n, w0, d0);
           if (cells) return { at, n: run.n, w: w0, d: d0, base: 0, cells, blocks: true, wall: { edge: run.edge, s0: s - w0 / 2, s1: s + w0 / 2, y0: 0, y1: piece.height } };
@@ -368,7 +397,7 @@ export function dressPlan(plan, opts) {
         const a = r.polygon[wl.edge], e = r.polygon[(wl.edge + 1) % r.polygon.length];
         const eu = [(e[0] - a[0]) / Math.hypot(e[0] - a[0], e[1] - a[1]), (e[1] - a[1]) / Math.hypot(e[0] - a[0], e[1] - a[1])];
         const nn = inward(r, a, e);
-        const at = [a[0] + eu[0] * mid + nn[0] * 0.02, a[1] + eu[1] * mid + nn[1] * 0.02];
+        const off = wallFaceInset(plan, r, wl.edge) + Math.max(0.02, d0 / 2 + 0.01), at = [a[0] + eu[0] * mid + nn[0] * off, a[1] + eu[1] * mid + nn[1] * off];
         return { at, n: nn, w, d: d0, base: y0, on: s.id, wall: { edge: wl.edge, s0: mid - w / 2, s1: mid + w / 2, y0, y1 } };
       }
       // a glass with no piece to hang over hangs on a wall; soot with no stove under it is none
@@ -449,7 +478,7 @@ export function dressPlan(plan, opts) {
       for (let t = run.s0 + w / 2; t <= run.s1 - w / 2 + 1e-9; t += STEP) ts.push(t);
       for (const t of shuffle(ts)) {
         if (!wallFree(r, run.edge, t - w / 2, t + w / 2, y0, y1)) continue;
-        const at = [run.a[0] + run.u[0] * t + run.n[0] * (d / 2 + 0.01), run.a[1] + run.u[1] * t + run.n[1] * (d / 2 + 0.01)];
+        const off = run.face + d / 2 + 0.01, at = [run.a[0] + run.u[0] * t + run.n[0] * off, run.a[1] + run.u[1] * t + run.n[1] * off];
         if (!seenWall(r, li, at, run.n, w)) continue;
         return { at, n: run.n, w, d, base: y0, wall: { edge: run.edge, s0: t - w / 2, s1: t + w / 2, y0, y1 } };
       }
@@ -487,6 +516,7 @@ export function dressPlan(plan, opts) {
     if (e.years && (yr < e.years[0] || yr > e.years[1])) return false;
     const floor = finishOf(r);
     if (e.floor_not && e.floor_not.some((x) => floor.includes(x))) return false;
+    if (piece.place === 'window' && drawnAtWindow(library?.kinds?.[r.kind]?.windows, piece)) return false;
     return true;
   };
   const report = { rooms: rooms.length, dressed: 0, bare: [], layers: Object.fromEntries(LAYERS.map((l) => [l, 0])), full: 0, dropped: [], unmapped: [] };
