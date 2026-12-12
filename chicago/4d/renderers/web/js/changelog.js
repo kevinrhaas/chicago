@@ -1,4 +1,29 @@
 export const CHANGELOG = [ // newest first
+  { v: 3757, ts: '2026-12-12T20:13:35.067Z', date: 'Dec 12, 2026, 2:13 PM CT', title: 'Coats hang in folds; no stray stone along shop walls', kind: 'fix',
+    items: [
+      'A coat on a peg in an 1871 back store hangs in folds, not as a dark panel.',
+      'The next building\'s stone base no longer shows along a shop\'s side wall.',
+    ] },
+  { v: 3756, ts: '2026-12-12T17:51:30.387Z', date: 'Dec 12, 2026, 11:51 AM CT', title: 'Rain you can see and hear: puddles, splashes, thunder', kind: 'feature',
+    items: [
+      'Rain wets the ground and fills puddles in dirt streets and yards; they dry over hours after it stops.',
+      'Raindrops splash at your feet, rain and snow thicken the grey haze, and storms bring lightning.',
+      'Rain patters and thunder rolls in after each flash, from recorded sound.',
+    ] },
+  { v: 3755, ts: '2026-12-12T17:12:54.059Z', date: 'Dec 12, 2026, 11:12 AM CT', title: '1871 newsboys tell their story aloud', kind: 'improvement',
+    items: [
+      'A newsboy\'s story of calling the papers is now spoken in his voice.',
+    ] },
+  { v: 3754, ts: '2026-12-12T16:10:15.448Z', date: 'Dec 12, 2026, 10:10 AM CT', title: 'Wooden shop doors and glass gas globes indoors', kind: 'fix',
+    items: [
+      'Door leaves inside 1871 shops are wood lit by the room, not pale slabs.',
+      'Unlit gas globes are shaded round instead of flat grey discs.',
+    ] },
+  { v: 3753, ts: '2026-12-12T14:41:38.916Z', date: 'Dec 12, 2026, 8:41 AM CT', title: '1871: Fassett\'s photograph gallery and its rooftop sign, as photographed', kind: 'feature',
+    items: [
+      'Fassett\'s Art and Photograph Gallery stands at Wabash and Van Buren, opposite St. Paul\'s, its roof sign lettered as in the 1860s photograph.',
+      'The brick house with the porch beside First Presbyterian Church on Wabash is built from its photograph.',
+    ] },
   { v: 3752, ts: '2026-12-12T12:37:43.096Z', date: 'Dec 12, 2026, 6:37 AM CT', title: '1871: fine hanging wires, smoking engines, a clearer State Street', kind: 'fix',
     items: [
       'Telegraph wires over the streets are thin and sag between poles, fading with distance instead of drawing as black beams.',

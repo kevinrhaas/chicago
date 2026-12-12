@@ -2937,6 +2937,22 @@ audio/evidence/engine-cock-1871.json
 audio/evidence/engine-valve-1871.json
 ```
 
+Rain and thunder, every year (T-4161):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/405630_5923045-hq.mp3` | Anthousai — https://freesound.org/people/Anthousai/sounds/405630/ | CC0-1.0 |
+| `audio/originals/intake/446753_1790434-hq.mp3` | BlueDelta — https://freesound.org/people/BlueDelta/sounds/446753/ | CC0-1.0 |
+| `audio/originals/intake/194364_1985044-hq.mp3` | Dave Welsh — https://freesound.org/people/Dave%20Welsh/sounds/194364/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/rain-weather.json
+audio/evidence/thunder-strike.json
+audio/evidence/thunder-clap.json
+```
+
 
 ## Prairie Avenue portraits and child body sources (T-3546–T-3548)
 
@@ -3763,6 +3779,8 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 `textures/landmark_1871_sheets/marine_bank_building_1871.jpg` / `textures/landmark_1871_sheets/marine_bank_building_1871.json`, `textures/landmark_1871_sheets/centenary_methodist_church_1871.jpg` / `textures/landmark_1871_sheets/centenary_methodist_church_1871.json`, `textures/landmark_1871_sheets/plymouth_congregational_church_1871.jpg` / `textures/landmark_1871_sheets/plymouth_congregational_church_1871.json`, `textures/landmark_1871_sheets/soldiers_home_1871.jpg` / `textures/landmark_1871_sheets/soldiers_home_1871.json` (T-3955): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from the specs of the same names in `data/landmarks/sheets/` (the Marine Bank's and the Chicago Marine & Fire Insurance Co.'s name bands; Centenary's and Plymouth Church's lettered names; the Soldiers' Home's name board). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from the plates of the same buildings in Jevne & Almini's Chicago Illustrated (1866-67); faces and colours are reconstructed (L-1871-pictured-buildings-3955).
 
 `textures/landmark_1871_sheets/methodist_church_block_1871.jpg` / `textures/landmark_1871_sheets/methodist_church_block_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/methodist_church_block_1871.json` (the First Methodist Episcopal Church's sign on the Methodist Church Block). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving (vol. 2, p. 423); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
+
+`textures/landmark_1871_sheets/fassetts_art_gallery_1871.jpg` / `textures/landmark_1871_sheets/fassetts_art_gallery_1871.json` (T-4160): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/fassetts_art_gallery_1871.json` (the sign on the roof studio of Fassett's Art and Photograph Gallery, its scalloped crest and its painted side panel). Lettering in the project's period sign fonts, flat paint and drawn scrolls; no third-party image pixels are embedded or sampled. The words and layout are read from C. R. Clark's photograph of St. Paul's Church (Newberry NBY 1421); faces and colours are reconstructed (L-1871-fassetts-gallery-4160).
 
 `textures/landmark_1871_sheets/briggs_house_1871.jpg` / `textures/landmark_1871_sheets/briggs_house_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/briggs_house_1871.json` (the Briggs House's name on its two fronts). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Kurz's lithograph (Chicago Illustrated, July 1866); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
 
