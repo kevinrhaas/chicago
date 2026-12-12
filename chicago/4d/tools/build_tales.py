@@ -452,6 +452,9 @@ SELF_M = re.compile(r"\bI was (?:a |only a )?(?:little |young |small )?(?:boy|la
 # A grown person's life: never told by a child.
 WED = re.compile(r"\bmy (?:late )?(?:husband|wife)\b|\bthe wife\b|\bmy youngest\b|\bmy (?:eldest|own) (?:boy|girl|son|daughter)\b", re.I)
 KID_ROLES = {'child', 'toddler', 'potawatomi_child', 'fire_child', 'after_child'}
+# The youngest who tells of a husband or a wife of their own (fit): a bride of the period could be
+# sixteen; a boy of fourteen has no wife.
+WED_AGE = 16
 
 # Where a teller comes from, as a code: 1835 by community, 1871 by community and birthplace,
 # 1904 by birthplace.
@@ -568,6 +571,11 @@ def fit(item: dict, body: str, at: str, role_sex: dict, problems: list) -> None:
         problems.append(f'{at}: {item["id"]} speaks as a man ({m.group(0)!r}) but a woman may tell it; give it sex: m or reword it')
     if roles & KID_ROLES and (w := WED.search(body)) and not (item.get('age') and (item['age'][0] or 0) >= 16):
         problems.append(f'{at}: {item["id"]} speaks of {w.group(0)!r} but a child may tell it')
+    # Kevin 2026-12-11 (Nils Ward, a newsboy of 14, told "My wife makes him leave his boots on the
+    # step"): a grown life (a husband or wife, one's own eldest) is never told by anyone younger than
+    # WED_AGE, whatever their roles, so an item that speaks of one and names no older age gets it.
+    if WED.search(body) and not (item.get('age') and (item['age'][0] or 0) >= WED_AGE):
+        item['age'] = [WED_AGE, (item.get('age') or [None, None])[1]]
 
 
 # ---- who tells which tales ----------------------------------------------------------- #
@@ -681,21 +689,34 @@ COMMUNITY_1871 = {'Irish': 'irish', 'German': 'german', 'Scandinavian': 'scandin
                   'Black Chicagoan': 'black_resident'}
 
 
-def roles_1871(person, sex, child, routine):
+def roles_1871(person, sex, child, routine, age=None):
     if child:
         return ['child']
+    # T-3553 (Kevin 2026-12-11, Nils Ward, a newsboy of 14, telling of the yards and his wife): a
+    # newsboy is a youth, and so is anyone under YOUTH_AGE whatever their routine: no grown trade's
+    # or household's stories. One who goes down town on a working day (`<role>_town`) is of the
+    # same role.
+    base = str(routine or '').removesuffix('_town')
+    head = 'lad' if base == 'lad_newsboy' else base
     out = {'gentleman': ['gentleman'], 'lady': ['lady'], 'tradesman': ['tradesman'], 'workman': ['workman'],
            'woman': ['woman'], 'woman_trade': ['needlewoman', 'woman'], 'servant': ['servant'],
            'lad': ['youth'], 'girl': ['youth'], 'driver': ['driver', 'workman']}.get(
-        # T-3553: one who goes down town on a working day (`<role>_town`) is of the same role.
-        str(routine or '').removesuffix('_town'), ['woman'] if sex == 'f' else ['tradesman'])
+        head, ['woman'] if sex == 'f' else ['tradesman'])
+    if age is not None and age < YOUTH_AGE:
+        out = ['youth']
     facts = {f.get('label'): f.get('value') for f in person.get('card_facts') or [] if isinstance(f, dict)}
     com = COMMUNITY_1871.get(facts.get('Community'))
-    if com:
+    # A youth takes no role of their people: those are their elders' stories (the lumber shover's,
+    # the yards'), and through WIDER they would widen into a grown trade's.
+    if com and 'youth' not in out:
         out.append(com)
     if sex == 'f':
         out = [r for r in out if r not in ('gentleman', 'tradesman', 'workman', 'driver')] or ['woman']
     return list(dict.fromkeys(out))
+
+
+# Under this age a carded 1871 person who is not a child is a youth (roles_1871).
+YOUTH_AGE = 17
 
 
 # A servant's own place in the house (2026-11-26): a butler does not say "I am a footman", nor a
@@ -761,7 +782,7 @@ def tellers(scene: str) -> dict:
         elif scene == '1835':
             roles = roles_1835(row, person, sex, age, child, inside.get(pid, {}).get('routine'))
         elif scene == '1871':
-            roles = roles_1871(person, sex, child, inside.get(pid, {}).get('routine'))
+            roles = roles_1871(person, sex, child, inside.get(pid, {}).get('routine'), age)
         else:
             roles = roles_1904(row, person, sex, age, child)
         if age is not None and age < 4:
