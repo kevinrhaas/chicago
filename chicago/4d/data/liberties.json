@@ -87388,7 +87388,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "its profile (a crest 5.6 m over the street, its underside 0.4 m over the top of a locomotive's stack on the track below; climbing about 1 in 12 from the bridge and coming down about 1 in 9; until 2026-12-11 it crested at 4.5 m and the North Water Street engine's stack came up through its planks), its width (15 m, State Street's roadway), its bents (six squared posts on a sill under a cap every 4.6 m, braced where over 2.2 m tall), its railings and plank deck; one standard-gauge track on ties, drawn straight across the State Street frontage only; and the two generic fronts that stood across the track's line, which give way to it. No picture of the viaduct is known."
+          "text": "its profile (a crest 4.5 m over the street, climbing about 1 in 13 from the bridge and coming down about 1 in 11), its width (15 m, State Street's roadway), its bents (six squared posts on a sill under a cap every 4.6 m, braced where over 2.2 m tall), its railings and plank deck; one standard-gauge track on ties, drawn straight across the State Street frontage only; and the two generic fronts that stood across the track's line, which give way to it. No picture of the viaduct is known."
         },
         {
           "label": "How to resolve",
@@ -94572,41 +94572,49 @@
       ]
     },
     {
-      "id": "L-1871-downtown-greenery-4158",
-      "title": "Wabash Avenue's church fronts and Trinity Church's yard planted from the pictures; the business core left bare as photographed",
+      "id": "L-1871-booksellers-row-signs",
+      "title": "This work — Booksellers' Row's painted south wall and shop boards, and the lettered board east of Field, Leiter & Co.",
       "section": "per_subject",
-      "subjects": [],
+      "subjects": [
+        "booksellers_row_1871",
+        "field_leiter_1871",
+        "washington_street_block_east_of_field_leiter_1871"
+      ],
       "covers": [],
       "recorded": "2026-12-11",
       "revised": null,
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-11, over Michigan Avenue and Monroe Street: \"in general there is very little greenery trees downtown, is that correct?... if there are some trees and bushes and other foliange, please add, like i would think around churches and other nicer downtown locations maybe but please do research and improve that if it makes sense source wise\". The pictures answer that the business core was bare (Davis 1871; Clark's views from the Court House dome east and south-east, NBY 1554 and 1451; the Lake, State, Clark and Washington Street photographs), so it is left so. the lay 1871 street furniture tool (attested faces, bare fronts, church grounds) plants Wabash Avenue's west walk from Washington to Congress Street and both walks before Second Presbyterian by the house streets' rule wherever no shop front stands behind the walk (before St. Mary's, St. Paul's and First Presbyterian, and the open frontage), takes the two trees off the Drake Block's front, and sets eight trees in Trinity Church's yard on Jackson Street."
+          "text": "the owner, 2026-12-11, on Booksellers' Row's card, which says the Western News Company's name was painted on the row's bare south wall: \"i dont see the name painted. if you have descriptions like that in the description of the building you should incorporate those facts\". The row's painted wall and the four boards its engraving letters were added, and the 1871 cards were swept for other visible features they state that the model lacked; the only other one was the block east of Field, Leiter & Co., whose card calls its front lettered while its board stood plain."
         },
         {
           "label": "What is attested",
-          "text": "Wabash Avenue tree-lined in the 1860s (Frederick Francis Cook, Bygone Days in Chicago: Recollections of the 'Garden…); young trees in boxes before its churches on both walks (C. R. Clark, photograph, 'Chicago pre-fire: Wabash Ave. North from Harrison…, Unknown photographer (the Newberry's record names the Drama League of Chicago)…, C. R. Clark, photograph, 'Chicago pre-fire: St. Paul's Church' (1860s), C. R. Clark, photograph, 'Chicago pre-fire: Second Presbyterian Church' (1860s)); the Drake Block's front without a tree (C. R. Clark, photograph, 'Chicago pre-fire: Drake Block' (1860s)); grown trees about Trinity Church, on its side of Jackson Street behind a board fence and on either hand of it ('Trinity Church before the Fire', photograph, ca. 1870, C. R. Clark, photograph, 'Chicago pre-fire: Trinity Episcopal Church' (1860s), the plate Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan…), standing dead beside its walls after the fire (Jex Bardwell, 'View of Trinity Church after Fire of 1871', photograph, 1871)."
+          "text": "the words and places Andreas's engraving of the row draws (vol. 2, p. 484; Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T.…): '121 & 123 STATE STREET.', 'THE WEST…' in great letters and 'BOOKSELLERS S…' under them, painted on the south wall under its head from the front corner back; '121 THE WESTERN NEWS COMPANY 123' over the south shop fronts; '121 S. S. WHITE DENTAL DEPOT 123' across the south front over the second storey; 'BOOKSELLERS & STATIONERS 119' over the middle fronts. That the block east of Field, Leiter & Co. carried a lettered board under its top storey (Andreas vol. 2, p. 563)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the wall's lines past the engraving's frame, completed as 'THE WESTERN NEWS COMPANY' and 'BOOKSELLERS & STATIONERS' from the firm's own front board and its trade in the 1871 directory; the north board's last word, read as 'BINDERS' from its ending."
         },
         {
           "label": "What is reconstructed",
-          "text": "each tree's spot, the faces' spans, the share of places left empty, which trees are young and the kind they are drawn as (the street trees' elm); that no tree stands before a shop row's front, since the scene draws most of the avenue's west side as the jobbing houses Cook records moving there and their awnings let down over the walk; the yard trees' number and spots. The pictures date from the 1860s and about 1870; Bardwell's shows Trinity's trees stood in October 1871."
+          "text": "the letters' faces, sizes and colours; the whitewashed ground the wall's name is painted on, its brick courses showing through (the engraving draws dark letters on the brick); the wall sign's length along the wall (46 m), which the engraving's frame cuts; the boards' black grounds and cream letters. The two added fronts on Madison Street that back onto the row's south wall nearest State Street are built three storeys, the kit's lowest, where the engraving draws the building south of the row at about two and the face's profile had built four and five, which hid the painted name. The words of the board east of Field, Leiter & Co., which the engraving does not let us read: 'A. R. WING REAL ESTATE 35', the one firm the 1871 directory lists at the number this front stands at on the directory's numbering of the block (the directory fronts data)."
         },
         {
           "label": "How to resolve",
-          "text": "a photograph of Wabash Avenue between Washington and Van Buren Streets of 1870-71, or the Board of Public Works' tree permits, would set the faces planted and their spacing; a plan of Trinity's lot would place its trees."
+          "text": "a photograph of State Street between Washington and Madison from 1869-71, or of Washington Street east of State, would set the signs' colours and the board's words."
         },
         {
           "label": "Review",
-          "text": "python3 the lay 1871 street furniture tool (attested faces, grounds.trinity churchyard in the 1871 street trees data); at noon on 1871-10-08 stand on Wabash Avenue at Madison Street and look south, and on Jackson Street east of Wabash Avenue."
+          "text": "node the photo match tool on the andreas p484 data and Brick block east of Field, Leiter & Co., Washington Street/the andreas p563 data."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4158)."
+          "text": "2026-12-11 (T-4159)."
         }
       ],
       "work_refs": [
-        "T-4158"
+        "T-4159"
       ]
     },
     {

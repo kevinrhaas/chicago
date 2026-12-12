@@ -1,0 +1,40 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/booksellers_row_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "booksellers_row_1871.jpg",
+ "px": [
+  2048,
+  512
+ ],
+ "boards": {
+  "dental_depot": [
+   0.48999,
+   0.657227,
+   0.973389,
+   0.709961
+  ],
+  "griggs_fascia": [
+   0.002197,
+   0.56543,
+   0.490967,
+   0.639648
+  ],
+  "keen_cooke_fascia": [
+   0.495361,
+   0.56543,
+   0.97876,
+   0.639648
+  ],
+  "south_wall": [
+   0.002197,
+   0.008789,
+   0.98999,
+   0.547852
+  ],
+  "western_news_fascia": [
+   0.002197,
+   0.657227,
+   0.485596,
+   0.731445
+  ]
+ }
+}
