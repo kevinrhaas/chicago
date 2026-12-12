@@ -1,0 +1,21 @@
+{
+  "source_url": "https://freesound.org/people/BlueDelta/sounds/446753/",
+  "creator": "BlueDelta",
+  "description": "Heavy Thunder Strike - no Rain - QUADRO.wav",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "a1488ca95e6b8419897df5759320a7f8ba2b05c7f6789d38ef7839c5f5837100",
+  "download_url": "https://cdn.freesound.org/previews/446/446753_1790434-hq.mp3",
+  "file_sha256": "343c8e7a6d24b7f71fd65117cb0120bb01460127cbfdf00668c42a0b69ad9c00",
+  "file_bytes": 1435584,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0,
+    "side_data_list": [
+      {}
+    ]
+  }
+}

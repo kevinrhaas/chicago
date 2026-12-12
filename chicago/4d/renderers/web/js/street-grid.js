@@ -59,6 +59,7 @@ import {
   SEASON_HEAD, SEASON_VERTEX_DECL, SEASON_VERTEX_ASSIGN, SEASON_FRAGMENT_DECL, SEASON_FRAGMENT_APPLY,
   seasonShaderUniforms,
 } from './season.js';
+import { puddleGround } from './rain-wet.js';
 
 /** Longest triangle edge after draping, metres. The heightfield's cell is 2.5 m,
  *  so a triangle no longer than that cannot bridge a cell and float or sink. */
@@ -1467,6 +1468,7 @@ export async function createStreetGrid({
       polygonOffset: true, polygonOffsetFactor: 0,
       polygonOffsetUnits: seam ? -(MAX_PRIORITY + 2) : buf.cls === 'carriageway' ? -1 - buf.priority : -1,
     });
+    puddleGround(mat);   // T-4161: paving holds standing water in the rain (rain-wet.js)
     if (buf.seam) {
       // T-2475: the seam overlay fades out across its margin, raggedly, as a worn
       // edge of one paving over the next. Blended, so it writes no depth.

@@ -3,5 +3,9 @@
   "request": "T-4121: the 1871 engines' four recordings are hosted (2026-12-10, run 48497262962); nothing requested now",
   "cues": "",
   "max_usd": 0,
-  "host": []
+  "host": [
+    "candidates/rain-weather.mp3",
+    "candidates/thunder-strike.mp3",
+    "candidates/thunder-clap.mp3"
+  ]
 }
