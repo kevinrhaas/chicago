@@ -32,7 +32,7 @@
  *
  * WHAT DOES NOT CHANGE. Placement, picking (gpu-pick.js draws its own pass outside the cull), the
  * card and the confidence view. On the street (`all`) nothing is hidden and everything let go
- * comes back. Behind `?interiors=1` with the rest of the interiors (T-4075).
+ * comes back. On with the rest of the interiors (1871 by default; `?interiors=0` turns them off).
  *
  * No three.js import: the namespace is handed in where one is needed, so this runs in node.
  */

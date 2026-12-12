@@ -73,6 +73,10 @@
    "hex": "#c7a874",
    "burns_as": "frame"
   },
+  "lumber_pile": {
+   "hex": "#b49c76",
+   "burns_as": "frame"
+  },
   "slate": {
    "hex": "#4e5358",
    "burns_as": "masonry"
@@ -42773,6 +42777,7 @@
    "hex": "#5f7040",
    "jitter": 0.13,
    "draw": false,
+   "watered": true,
    "what": "a park's grass: the terrain's own sward, so nothing is laid over it"
   },
   "park_path": {
@@ -42863,8 +42868,16 @@
      126
     ],
     [
-     1132,
+     1116,
      150
+    ],
+    [
+     1116,
+     -128
+    ],
+    [
+     1132,
+     -140
     ]
    ],
    "where": "east of Michigan Avenue from Randolph Street to the river, on the made land at the river's mouth",
@@ -42901,7 +42914,7 @@
     }
    ],
    "tracks": [],
-   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's. South of the yard every track leaves in a curve, through switches, and the curves gather onto the double main line on the breakwater south of the ball grounds, the station's tracks passing east of the grounds' fence (T-3888; the owner, 2026-11-29: the tracks must not just end at the ballpark). The curves and switches are this project's. T-4005: its ground is the made land's sand and earth (it was drawn as dark cinders the colour of the tracks' own beds, so the tracks did not show from the air); Davis, Flint and Ruger all draw it pale with the tracks dark. T-4005: the fill runs on east over the made ground to the enclosure's wall the Corps of Engineers' 1869 chart draws (plan.json made_ground), with the railway's three slips cut into it (plan.json slips; L-1871-river-mouth-slips-4005).",
+   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's. South of the yard every track leaves in a curve, through switches, and the curves gather onto the double main line on the breakwater south of the ball grounds, the station's tracks passing east of the grounds' fence (T-3888; the owner, 2026-11-29: the tracks must not just end at the ballpark). The curves and switches are this project's. T-4005: its ground is the made land's sand and earth (it was drawn as dark cinders the colour of the tracks' own beds, so the tracks did not show from the air); Davis, Flint and Ruger all draw it pale with the tracks dark. T-4005: the fill runs on east over the made ground to the enclosure's wall the Corps of Engineers' 1869 chart draws (plan.json made_ground), with the railway's three slips cut into it (plan.json slips; L-1871-river-mouth-slips-4005). T-4140: north of where Michigan Avenue's own line begins, the fill runs west to the avenue's walk (the owner's 1871 walk, 2026-12-11: a strip of grass in front of the depot), as the yard did not stop short of the street.",
    "feather_m": 15,
    "lanes": true,
    "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
@@ -46147,6 +46160,59 @@
    "alleys_m": 5
   },
   {
+   "id": "works_yards_1871",
+   "name": "A works' or lumber yard's ground",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "derive": {
+    "from": "works_yards",
+    "kinds": {
+     "works": {
+      "ground": "cinders",
+      "margin_m": 24,
+      "ragged_m": 6,
+      "feather_m": 12
+     },
+     "gasworks": {
+      "ground": "cinders",
+      "margin_m": 20,
+      "ragged_m": 6,
+      "feather_m": 12
+     },
+     "yard": {
+      "ground": "lumber",
+      "margin_m": 18,
+      "ragged_m": 5,
+      "feather_m": 10
+     }
+    }
+   },
+   "lanes": true,
+   "where": "round each works, gas works and lumber yard the 1871 landmarks place outside a yard the sources draw (the lumber district's is its own)",
+   "surface": "a works' yard of cinders, ash and slag; a lumber yard's bark, sawdust and trodden earth between its piles and its street",
+   "says": "The ground a works or a lumber yard stood in was worked: carted, piled and trodden. Along the river and its branches were lumber yards, docks, coal and cord wood, and to the north distilleries, slaughter-houses and ship-yards.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "reconstructed",
+   "placed_by": "each landmark's own footprint (data/landmarks/1871.json) grown by its kind's margin, 18 to 24 m, its edge made ragged; skipped where the landmark already stands in an authored ground",
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... to the northward, distilleries, slaughter-houses, and ship-yards'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Manufactures, p. 166: the Chicago Rolling-Mill on the North Branch, 1857"
+    }
+   ],
+   "feather_m": 12,
+   "note": "T-4140 (the owner's 1871 walk, 2026-12-11: a lush lawn round the rolling mill and Chapin & Foss's lumber yard). The sources name the works and the yards and the working river; how far each one's worked ground reached is this project's, L-1871-dry-grass-4140.",
+   "ticket": "T-4140",
+   "liberty": "L-1871-dry-grass-4140"
+  },
+  {
    "id": "river_docks_1871",
    "name": "The river's docks",
    "years": [
@@ -48176,8 +48242,29 @@
      "locator": "the square drawn round the 1853 house before the wings: walks through the lawn to the doors, trees in clumps, the fence round it"
     }
    ],
-   "note": "The pictures show the gates, the walks to the steps and the lawn; the walks' widths, the front walks' ends and their stone are reconstructed.",
+   "note": "The pictures show the gates, the walks to the steps and the lawn; the walks' widths, the front walks' ends and their stone are reconstructed. T-4140: the lawn inside the four walks (street-surfaces-1871.js YARD_KEEP) is marked as the square's watered grass, which draws nothing and keeps greener through the drought.",
    "polys": [
+    {
+     "kind": "park_grass",
+     "pts": [
+      [
+       467,
+       -384
+      ],
+      [
+       567,
+       -384
+      ],
+      [
+       567,
+       -265
+      ],
+      [
+       467,
+       -265
+      ]
+     ]
+    },
     {
      "kind": "flag_walk",
      "pts": [

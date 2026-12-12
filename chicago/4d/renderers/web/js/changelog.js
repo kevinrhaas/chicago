@@ -1,4 +1,33 @@
 export const CHANGELOG = [ // newest first
+  { v: 3735, ts: '2026-12-12T04:06:47.253Z', date: 'Dec 11, 2026, 10:06 PM CT', title: '1871 shops open by default, with truer rooms inside', kind: 'improvement',
+    items: [
+      'Walk up to a 1871 door and Open door takes you in; doors you can open glow faintly.',
+      'Shops have board floors, cased doorways, stocked shelves, lamps, and stairs with landings and rails.',
+      'Light falls off from the windows into darker corners, and surfaces no longer flicker.',
+    ] },
+  { v: 3734, ts: '2026-12-12T03:06:32.740Z', date: 'Dec 11, 2026, 9:06 PM CT', title: '1871\'s grass is dry after the summer\'s drought', kind: 'fix',
+    items: [
+      'Open ground is bleached straw and dust in October 1871; parks and Court House Square stay greener.',
+      'The rolling mill, the lumber yards and the depot\'s front stand on cinders and worked ground, not lawn.',
+      'The North Side place now opens on a street of houses.',
+    ] },
+  { v: 3733, ts: '2026-12-12T02:55:40.155Z', date: 'Dec 11, 2026, 8:55 PM CT', title: '1871 coal, lumber and cordwood heaps look like real piles', kind: 'improvement',
+    items: [
+      'Coal heaps are lumpy mounds with spilt coal fraying round them, not black domes.',
+      'Lumber piles show their boards, gaps and stickers; cordwood ricks show split log ends.',
+      'After the fire the river\'s coal heaps smoulder grey and glowing, smoking, with no flames on top.',
+    ] },
+  { v: 3732, ts: '2026-12-12T02:55:40.155Z', date: 'Dec 11, 2026, 8:55 PM CT', title: 'Burnt streets and buildings stay burnt at every distance', kind: 'fix',
+    items: [
+      'Where the Great Fire has passed, plank walks char and go to ash, roads and kerbs are sooted and strewn with brick.',
+      'Most telegraph poles burn down, a few stand charred and leaning, and the wires come down.',
+      'Burnt buildings no longer look whole again at middle distance.',
+    ] },
+  { v: 3731, ts: '2026-12-12T01:21:35.150Z', date: 'Dec 11, 2026, 7:21 PM CT', title: 'Nothing you can see: every change tested as 32-bit Chrome', kind: 'chore',
+    items: [
+      'Each change loads 1904 and 1871 as older 32-bit Chrome does, so a town too big for it is caught before release.',
+      'Every release first loads all six years that way.',
+    ] },
   { v: 3730, ts: '2026-12-12T00:36:04.303Z', date: 'Dec 11, 2026, 6:36 PM CT', title: 'The Great Fire burns in layered flames under leaning smoke', kind: 'improvement',
     items: [
       'Flames rise in layers from windows, roofs and the gaps between buildings, lighting the walls behind them.',

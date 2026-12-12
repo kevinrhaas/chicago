@@ -195,6 +195,51 @@ assert.equal(group.children.length, 0);
 outline.dispose();
 assert.equal(group.parent, null);
 
+// ---- Kevin 2026-12-11: a gentle glow on the doors near you that open
+{
+  const { glowDoors, createDoorGlow, GLOW_M, GLOW_MAX, GLOW_PEAK, shownFor } = await import('../renderers/web/js/use-outline.js');
+  const mk = (id, at, extra = {}) => ({ id, kind: 'door', state: 'closed', at, outline: () => [pivot], ...extra });
+  const near = mk('d:near', [2, 0]), far = mk('d:far', [GLOW_M + 1, 0]), mid = mk('d:mid', [10, 0]);
+  const open = mk('d:open', [1, 0], { state: 'open' }), moving = mk('d:moving', [1, 1], { running: true });
+  const gate = { ...mk('g', [3, 0]), kind: 'gate' }, person2 = { id: 'p', kind: 'person', at: [0.5, 0], actor: { root: actorRoot } };
+  const bare = { id: 'd:bare', kind: 'door', state: 'closed', at: [1, 0] };
+  const got = glowDoors([far, mid, open, moving, gate, person2, bare, near], 0, 0);
+  assert.deepEqual(got.map((t) => t.id), ['d:near', 'g', 'd:mid'], 'shut, idle, outlinable doors and gates within reach of the eye, nearest first');
+  assert.deepEqual(glowDoors([near, mid], 0, 0, { exclude: near }).map((t) => t.id), ['d:mid'], 'the one the key names has its own line');
+  assert.equal(glowDoors(Array.from({ length: 20 }, (_, i) => mk(`d${i}`, [i, 0])), 0, 0).length, GLOW_MAX);
+  // An interior's doorway mark: hidden itself, outlined while its building is drawn.
+  const house = new THREE.Group(); scene.add(house);
+  const mark = new THREE.Mesh(new THREE.BoxGeometry(1, 2.2, 0.02), mat()); mark.visible = false; mark.userData.outlineOnly = true; house.add(mark);
+  scene.updateMatrixWorld(true);
+  assert.equal(shownFor(mark), true);
+  assert.deepEqual(outlineMeshes([mark]).map((x) => x.mesh), [mark], 'an outline-only mark is outlined though hidden');
+  let list = [near, { ...mk('d:mark', [4, 0]), outline: () => mark }];
+  let glowOn = true;
+  const glow = createDoorGlow({ scene, doors: () => list, enabled: () => glowOn });
+  for (let k = 0; k < 30; k++) glow.update(0.05);
+  let st = glow.state();
+  assert.deepEqual(st.doors, ['d:near', 'd:mark']);
+  assert.equal(st.draws, 2, 'one draw for the leaf, one for the doorway mark');
+  const strengths = scene.children.filter((o) => o.name === 'use-outline').flatMap((g) => g.children.map((c) => c.material.uniforms.strength.value));
+  assert.ok(strengths.length === 2 && strengths.every((x) => Math.abs(x - GLOW_PEAK) < 1e-9), `gentle: ${strengths}`);
+  house.visible = false;
+  for (let k = 0; k < 10; k++) glow.update(0.05);
+  assert.equal(glow.state().draws, 1, 'a building not drawn shows no glow at its door');
+  house.visible = true;
+  list = [near];
+  glow.update(0.05);
+  assert.deepEqual(glow.state().doors, ['d:near']);
+  const groups = scene.children.filter((o) => o.name === 'use-outline').length;
+  list = [near, mid];
+  glow.update(0.05);
+  assert.equal(scene.children.filter((o) => o.name === 'use-outline').length, groups, 'a door met later reuses a spare line');
+  glowOn = false;
+  glow.update(0.05);
+  assert.equal(glow.state().draws, 0, 'the switch off: nothing');
+  glow.dispose();
+  scene.remove(house);
+}
+
 // ---- the hooks and the switch
 const WEB = new URL('../renderers/web/', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, WEB), 'utf8');
@@ -220,6 +265,12 @@ for (const [file, re] of [
   ['js/main.js', /api\.useOutline\?\.update\(elapsed\)/],
   ['js/hud.js', /useOutline: true,/],
   ['js/hud.js', /wireToggle\('s-use-outline', 'useOutline'\)/],
+  // Kevin 2026-12-11: the doors near you that open glow, a switch beside Outline what you can use.
+  ['js/hud.js', /doorGlow: true,/],
+  ['js/hud.js', /wireToggle\('s-door-glow', 'doorGlow'\)/],
+  ['js/main.js', /api\.doorGlow\?\.update\(elapsed\)/],
+  ['js/main.js', /enabled: \(\) => hud\.settings\.doorGlow !== false/],
+  ['js/interior-entry.js', /outline: \(\) => mark,/],
 ]) assert.match(read(file), re, `${file}: ${re}`);
 const html = read('index.html');
 // Kevin 2026-12-07: for everyone, not only Expert: Settings › Display › Nearby people.
@@ -227,6 +278,7 @@ const nearbyPeople = html.slice(html.indexOf('<h4>Nearby people</h4>'), html.ind
 assert.match(html.slice(html.lastIndexOf('data-set-pane=', html.indexOf('<h4>Nearby people</h4>')), html.indexOf('<h4>Nearby people</h4>')), /"display"/);
 assert.match(nearbyPeople, /<input type="checkbox" id="s-use-outline">/, 'Settings › Display › Nearby people carries the switch');
 assert.equal((html.match(/id="s-use-outline"/g) ?? []).length, 1);
+assert.match(nearbyPeople, /<input type="checkbox" id="s-door-glow">/, 'Glow on doors you can open sits with it');
 // Kevin 2026-12-09 (1871: name cards and Outline what you can use both off, Show who you picked
 // "Their name card", and a picked man still drawn with the rim): a person is outlined only where
 // the pick mark says outline, or a card mark falls back to it while Outline what you can use is on.
@@ -242,4 +294,4 @@ assert.match(read('js/main.js'), /const outlinePerson = \(\) => personOutlined\(
 // The Dark Mod is credited for the technique.
 assert.match(read('js/use-outline.js'), /FrobOutlineStage\.cpp/);
 
-console.log('use-outline: nothing untargeted, door frame, person silhouette, cap, pooling, switch and hooks OK (T-4034)');
+console.log('use-outline: nothing untargeted, door frame, person silhouette, cap, pooling, door glow, switch and hooks OK (T-4034)');

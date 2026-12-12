@@ -57,6 +57,7 @@ import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes on
 import { inertStreetFurniture } from './inert-layers.js';
 import { onDaylight } from './time-of-day.js';
 import { glowTexture, windowGlowFor } from './night-lights.js';
+import { patchFireGround, KIND as GROUND_KIND, CHAR_MIN as FIRE_CHAR_MIN, GONE_MIN as FIRE_GONE_MIN } from './fire-ground.js';
 
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
 const CONF = { attested: 0, inferred: 0.5, reconstructed: 1 };
@@ -78,6 +79,17 @@ const KINDS = ['gas_lamp', 'fire_hydrant', 'utility_pole', 'hitching_post',
 const POLE_CLASSES = ['street', 'alley', 'trolley', 'telegraph', 'telegraph_trunk'];
 // T-3951: the most a pole is drawn off the plumb, whatever its record says.
 const POLE_LEAN_MAX_DEG = 3;
+/**
+ * The Great Fire (Kevin 2026-12-11; fire-ground.js): of the wooden poles the fire went through, the
+ * share left standing as bare charred sticks, their arms and insulators burned off (W. D. Fry's
+ * Washington and La Salle, LOC stereo 1s53970; P. B. Greene's Booksellers' Row, LOC 3c37824, a
+ * stick leaning; Lovejoy & Foster's Fifth National Bank, LOC 3c37823, another), each its own
+ * height and lean; the rest are gone. The wooden goods on the walks (cases, crates, barrels,
+ * sacks, cellar doors, barber poles) burned with them; iron and stone stand, smoked.
+ */
+export const FIRE_POLE_STANDS = 0.3;
+const FIRE_WOOD_DRESS = new Set(['packing_case', 'crate', 'barrel', 'sack', 'cellar_door', 'barber_pole']);
+const fireHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i += 1) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h >>> 0) % 10007) / 10007; };
 // A hitching post is a little over a metre: past this it is a speck (the 1871 shop walks).
 const HITCH_FAR_M = { full: 120, balanced: 95, light: 60 };
 // T-3906: the street names on the lantern glass are letters about 5 cm high; past this they are a
@@ -336,6 +348,20 @@ function hitchGeometry(m) {
  * crossarm lies along local z. `m` is one class of the data file's `model_m`. Returns
  * { near: { wood, glass }, far: { wood, glass: null } }; glass is null on a pole with no arm.
  */
+/** A burnt pole left standing: a charred stick, its top burned to a point, a metre tall and 0.28 m at
+ *  the butt (scaled to each pole's own height and girth where it is placed). */
+export function poleStumpGeometry() {
+  const g = new THREE.CylinderGeometry(0.035, 0.13, 1, 6, 3);
+  const pos = g.getAttribute('position');
+  // char-bitten: the upper rings pinched in and out a little, so it does not read as a turned post
+  for (let i = 0; i < pos.count; i += 1) {
+    const y = pos.getY(i) + 0.5, k = 1 + 0.25 * Math.sin(i * 2.7) * y;
+    pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * k);
+  }
+  g.translate(0, 0.5, 0); g.computeVertexNormals();
+  return g;
+}
+
 export function poleGeometry(m) {
   const H = m.height_m ?? 9.5;
   const rb = (m.butt_d_m ?? 0.28) / 2;
@@ -804,8 +830,12 @@ export async function createStreetFurniture({
     insulator: new THREE.MeshStandardMaterial({ color: 0x7fa596, roughness: 0.2, metalness: 0.05 }),
     // T-3805: the dress is painted per vertex (and a crate or barrel tinted per instance).
     dress: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.02 }),
+    // a pole the fire went through, burnt to the char
+    charred: new THREE.MeshStandardMaterial({ color: 0x121010, roughness: 1, metalness: 0 }),
   };
   for (const [k, m] of Object.entries(mats)) { m.name = `street-furniture-${k}`; confidence?.patch(m); }
+  // the iron, stone and paint that stood through the fire are smoked where it passed (fire-ground.js)
+  for (const k of ['iron', 'tin', 'stone', 'hydrant', 'dress', 'wood']) patchFireGround(mats[k], GROUND_KIND.soot);
   const parts = [
     { name: 'lamp-iron', geo: lamp, key: 'iron', mat: mats.iron, lift: (it) => (it.footing ? footH : 0), on: isLamp },
     { name: 'lamp-tin', geo: lamp, key: 'tin', mat: mats.tin, lift: (it) => (it.footing ? footH : 0), on: isLamp },
@@ -819,6 +849,9 @@ export async function createStreetFurniture({
       return { name: `dress-${k}`, geo: { near: g, far: null }, key: null, mat: mats.dress, lift: (it) => it.lift_m ?? 0,
         on: (it) => it.kind === k, nearM: FLUSH_DRESS.has(k) ? FLUSH_NEAR_M : DRESS_NEAR_M, tint: TINTED.has(k), dress: true };
     }),
+    // the burnt poles left standing: one charred stick each (scaled to its own height and girth)
+    ...(items.some(isPole) ? [{ name: 'pole-burnt', geo: { near: poleStumpGeometry(), far: poleStumpGeometry() }, key: null, mat: mats.charred, lift: () => 0,
+      on: isPole, burnt: true }] : []),
     ...Object.values(poles).flatMap(({ classes, geo }) => [
       { name: `pole-${classes.join('-')}-wood`, geo, key: 'wood', mat: mats.wood, lift: () => 0, on: (it) => isPole(it) && classes.includes(it.class) },
       { name: `pole-${classes.join('-')}-glass`, geo, key: 'glass', mat: mats.insulator, lift: () => 0, on: (it) => isPole(it) && classes.includes(it.class) },
@@ -843,8 +876,29 @@ export async function createStreetFurniture({
       const axis = new THREE.Vector3(-Math.cos(b), 0, -Math.sin(b));   // up x (sin b, 0, -cos b)
       q.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, lean * Math.PI / 180));
     }
-    return { it, y, q, x: it.e, z: -it.n, conf: CONF[it.grade] ?? 1 };
+    const p = { it, y, q, x: it.e, z: -it.n, conf: CONF[it.grade] ?? 1 };
+    if (isPole(it)) {
+      // T-3863/Kevin 2026-12-11: how this pole would stand once burnt, if it stands at all
+      const m = poleModels[it.class] ?? {}, h = fireHash(`${it.id}:fire`);
+      if (h < FIRE_POLE_STANDS) {
+        const H = (m.height_m ?? 9.5) * (0.45 + 0.5 * fireHash(`${it.id}:stub`)), r = (m.butt_d_m ?? 0.28) / 0.28;
+        const lean = fireHash(`${it.id}:lean`) < 0.4 ? 4 + 14 * fireHash(`${it.id}:lean2`) : fireHash(`${it.id}:lean2`) * 3;
+        const b = fireHash(`${it.id}:to`) * 2 * Math.PI;
+        const sq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-Math.cos(b), 0, -Math.sin(b)), lean * Math.PI / 180);
+        p.stump = new THREE.Matrix4().compose(new THREE.Vector3(p.x, y, p.z), sq, new THREE.Vector3(r * 0.9, H, r * 0.9));
+      }
+    }
+    return p;
   });
+  // the fire's minute at each item (set by setFire), its catch minute read once
+  let fire = null;
+  const fireAge = (p) => {
+    if (!fire) return null;
+    if (p.tc === undefined) { const t = fire.catchMinute(p.it.e, p.it.n); p.tc = Number.isFinite(t) ? t : null; }
+    return p.tc === null || !Number.isFinite(fire.minute) ? null : fire.minute - p.tc;
+  };
+  /** What the fire has done to an item: 0 untouched, 1 burning, 2 burnt through. */
+  const fireStage = (p) => { const a = fireAge(p); return a === null || a < 0 ? 0 : a < FIRE_GONE_MIN ? 1 : 2; };
 
   /* ---- one InstancedMesh per part per level ----------------------------- */
   const meshes = [];
@@ -869,7 +923,7 @@ export async function createStreetFurniture({
   }
   for (const g of [lamp.near.iron, lamp.near.tin, lamp.near.glass, lamp.far.iron, lamp.far.tin, lamp.far.glass, footing.near, footing.far,
     hydrant.near, hydrant.far, hitch.near, hitch.far]) g.dispose();
-  for (const part of parts) if (part.dress) part.geo.near.dispose();
+  for (const part of parts) if (part.dress || part.burnt) { part.geo.near.dispose(); part.geo.far?.dispose(); }
   for (const { geo: g } of Object.values(poles)) for (const l of [g.near, g.far]) for (const x of [l.wood, l.glass]) x?.dispose();
 
   /* ---- the street names on the corner lanterns (T-3906): one instanced draw -- */
@@ -1033,6 +1087,7 @@ export async function createStreetFurniture({
       );
     };
     mats.wire.customProgramCacheKey = () => 'street-furniture-wire|cull';
+    patchFireGround(mats.wire, GROUND_KIND.wire);
     wires = new THREE.LineSegments(g, mats.wire);
     wires.name = 'street-furniture-wires';
     wires.castShadow = false; wires.receiveShadow = false;
@@ -1047,7 +1102,7 @@ export async function createStreetFurniture({
   const m4 = new THREE.Matrix4(); const pos = new THREE.Vector3(); const one = new THREE.Vector3(1, 1, 1); const tint = new THREE.Color();
   const deal = (eye) => {
     const ring = RINGS[tier];
-    let triangles = 0; let calls = 0; let nearN = 0; let farN = 0; let hydN = 0; let poleN = 0; let hitchN = 0; let dressN = 0;
+    let triangles = 0; let calls = 0; let nearN = 0; let farN = 0; let hydN = 0; let poleN = 0; let hitchN = 0; let dressN = 0; let burntN = 0;
     // Only what stands within the far ring can be dealt: the 1871 city lists thousands.
     const reach = ring.far;
     const within = placed.filter((p) => Math.abs(p.x - eye.x) <= reach && Math.abs(p.z - eye.z) <= reach);
@@ -1057,15 +1112,19 @@ export async function createStreetFurniture({
       let k = 0;
       for (const p of within) {
         if (!part.on(p.it)) continue;
-        // T-3863: the wooden poles the fire went through are gone (setBurnt).
-        if (burnt && part.name.startsWith('pole-') && burnt(p.x, -p.z)) continue;
+        // T-3863: the wooden poles the fire went through are gone (setBurnt), or stand as charred
+        // sticks (setFire); the wooden goods on the walks are gone; a lamp's panes broke in the heat.
+        const gone = (burnt && burnt(p.x, -p.z)) || fireStage(p) === 2;
+        if (part.burnt) { if (!gone || !p.stump) continue; }
+        else if (gone && (part.name.startsWith('pole-') || (part.dress && FIRE_WOOD_DRESS.has(p.it.kind)))) continue;
+        if (part.name === 'lamp-glass' && fireStage(p) > 0 && fireAge(p) > FIRE_CHAR_MIN) continue;
         const d = Math.hypot(p.x - eye.x, p.z - eye.z);
         const farM = part.far ? Math.min(ring.far, part.far[tier] ?? ring.far) : ring.far;
         const nearM = part.nearM ? part.nearM[tier] ?? ring.near : ring.near;
         const lvl = d <= nearM ? 'near' : (d <= farM && !part.nearM ? 'far' : null);
         if (lvl !== level) continue;
         pos.set(p.x, p.y + part.lift(p.it), p.z);
-        mesh.setMatrixAt(k, m4.compose(pos, p.q, one));
+        mesh.setMatrixAt(k, part.burnt ? p.stump : m4.compose(pos, p.q, one));
         if (part.tint) mesh.setColorAt(k, tintOf(p.it.id, tint));
         conf.array[k] = p.conf;
         k += 1;
@@ -1085,6 +1144,7 @@ export async function createStreetFurniture({
         if (part.name === 'hitching-post') hitchN += k;
         if (part.dress) dressN += k;
         if (part.name.startsWith('pole-') && part.name.endsWith('-wood')) poleN += k;
+        if (part.burnt) burntN += k;
       }
     }
     if (signMesh) {
@@ -1113,10 +1173,11 @@ export async function createStreetFurniture({
       wireCull.value.set(eye.x, eye.z, ring.far, ring.near);
       // The wires are a thread a pixel wide: they cost a draw, so the phone tier leaves them off.
       // T-3863: after the Great Fire the burnt district's lines are down (setBurnt): none are strung.
-      wires.visible = tier !== 'light' && !burnt;
+      // Kevin 2026-12-11: where the fire went through, their spans are gone (fire-ground.js discards them).
+      wires.visible = tier !== 'light' && !(burnt && !fire);
       if (wires.visible) { calls += 1; }
     }
-    stats.near = nearN; stats.far = farN; stats.hydrantsDrawn = hydN; stats.polesDrawn = poleN; stats.hitchingPostsDrawn = hitchN;
+    stats.near = nearN; stats.far = farN; stats.hydrantsDrawn = hydN; stats.polesDrawn = poleN; stats.polesStandingBurnt = burntN; stats.hitchingPostsDrawn = hitchN;
     stats.dressDrawn = dressN;
     stats.wiresShown = !!wires?.visible; stats.triangles = triangles; stats.drawCalls = calls; stats.detail = tier;
     last.copy(eye);
@@ -1136,6 +1197,24 @@ export async function createStreetFurniture({
   out.setBurnt = (fn) => {
     burnt = typeof fn === 'function' ? fn : null;
     if (Number.isFinite(last.x)) deal(last.clone());
+  };
+  /**
+   * Kevin 2026-12-11: the Great Fire, at its own minute: `f` { minute, catchMinute(e, n) } (city-fire.js),
+   * or null for the city before it. The wooden poles it has burned through stand as charred sticks
+   * or are gone, the wooden goods on the walks are gone, the lamps' panes broken; re-dealt only when
+   * something within the deal's reach changes stage.
+   */
+  out.setFire = (f) => {
+    const next = f && Number.isFinite(f.minute) && typeof f.catchMinute === 'function' ? f : null;
+    if (!next && !fire) return;
+    if (next && fire && fire.catchMinute !== next.catchMinute) for (const p of placed) p.tc = undefined;
+    const eye = Number.isFinite(last.x) ? last : null;
+    const reach = RINGS[tier].far;
+    const near = eye ? placed.filter((p) => Math.abs(p.x - eye.x) <= reach && Math.abs(p.z - eye.z) <= reach) : [];
+    const before = near.map((p) => fireStage(p) * 2 + (fireAge(p) > FIRE_CHAR_MIN ? 1 : 0));
+    fire = next ? { minute: next.minute, catchMinute: next.catchMinute } : null;
+    const changed = !next || near.some((p, i) => fireStage(p) * 2 + (fireAge(p) > FIRE_CHAR_MIN ? 1 : 0) !== before[i]);
+    if (eye && changed) deal(last.clone());
   };
   /** Deal now, from this eye (a still frame for a reading or a shot). */
   out.settle = (camera) => { if (camera) deal(camera.position.clone()); };
