@@ -251,6 +251,8 @@ export function useAuto(settings) {
   settings.quality = '';
   settings.pacing = '';
   settings.antialias = '';
+  // T-4174: Auto never draws Ultra.
+  settings.ultra = false;
   delete settings.governor;
   return settings;
 }
@@ -579,6 +581,7 @@ export function wireSettingsApp({
     const selects = { 's-detail': auto.detail, 's-quality': String(auto.quality), 's-governor': auto.pacing,
       's-antialias': auto.antialias };
     for (const [id, value] of Object.entries(selects)) { const el = $(id); if (el) el.value = value; }
+    onSetting?.('ultra', false);
     onSetting?.('detail', auto.detail);
     onSetting?.('quality', auto.quality);
     onSetting?.('pacing', '');
