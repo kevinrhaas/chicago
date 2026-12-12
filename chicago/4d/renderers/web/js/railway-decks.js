@@ -402,10 +402,24 @@ export function buildCribs({ edge, maps, confidence = null }) {
  * with the timber bridge across it and its rails. The forms are reconstructed
  * (L-1871-railways-3944). Two instanced meshes and one merged.
  */
-export function buildEnds({ tracks, paths, turntables = [], maps, confidence = null, gauge = 1.435 }) {
+export function buildEnds({ tracks, paths, turntables = [], switches = [], maps, confidence = null, gauge = 1.435 }) {
   const group = new THREE.Group();
   group.name = 'railway-ends';
   const posts = []; const heads = []; const struts = [];
+  // T-4139 (the owner: the yards "empty plains"): every switch its stand, a switchman's upright
+  // lever beside the points on the side away from the turnout, its target board on top, painted.
+  // The period's stand is reconstructed (L-1871-rail-yards-4139): Vose (1857) gives the switch,
+  // two rails moved about their heels, and the switchmen who threw them, not the stand's form.
+  const stands = [];
+  const ids = new Map(tracks.map((t, i) => [t.id, i]));
+  for (const sw of switches) {
+    const i = ids.get(sw.through);
+    const p = i == null ? null : paths[i];
+    if (!p || !Number.isFinite(sw.through_s)) continue;
+    const a = p.at(Math.min(Math.max(sw.through_s, 0), p.length));
+    const o = (sw.hand === 'left' ? 1 : -1) * (gauge / 2 + 1.75);   // + is the right of travel
+    stands.push({ e: a.e + a.tn * o, n: a.n - a.te * o, y: a.y + 0.05, yaw: Math.atan2(a.tn, a.te) });
+  }
   tracks.forEach((t, i) => {
     const p = paths[i];
     (t.ends ?? []).forEach((end, k) => {
@@ -437,6 +451,10 @@ export function buildEnds({ tracks, paths, turntables = [], maps, confidence = n
   const e3 = new THREE.Euler();
   const parts = [
     ...posts.map((p) => ({ ...p, sx: 0.3, sy: 1.25, sz: 0.3, cy: p.y + 0.62, tilt: 0 })),
+    // a switch stand: its timber foot across two ties, the upright and its lever
+    ...stands.map((p) => ({ ...p, sx: 0.5, sy: 0.25, sz: 1.3, cy: p.y + 0.12, tilt: 0 })),
+    ...stands.map((p) => ({ ...p, sx: 0.12, sy: 1.75, sz: 0.12, cy: p.y + 1.1, tilt: 0 })),
+    ...stands.map((p) => ({ ...p, sx: 0.06, sy: 0.06, sz: 0.9, cy: p.y + 0.75, tilt: 0 })),
     ...heads.map((h) => ({ ...h, sx: 0.36, sy: 0.38, sz: 2.7, cy: h.y, tilt: 0 })),
     ...struts.map((st) => ({ ...st, sx: Math.hypot(2.1, 0.95), sy: 0.2, sz: 0.2, cy: st.y })),
   ];
@@ -452,6 +470,21 @@ export function buildEnds({ tracks, paths, turntables = [], maps, confidence = n
       mesh.setMatrixAt(k, m4);
     });
     mesh.computeBoundingSphere(); mesh.name = 'railway-bumpers';
+    mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.railwayStaticMatrix = true;
+    group.add(mesh); meshes.push(mesh);
+  }
+  if (stands.length) {
+    // the target: a board across the top of the upright, painted red, turned square to the track
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
+    const m = mat('railway-switch-targets', null, 0x8c2b1b); m.roughness = 0.6;
+    const mesh = new THREE.InstancedMesh(geo, m, stands.length * 2);
+    stands.forEach((p, k) => {
+      q.setFromEuler(e3.set(0, p.yaw, 0, 'YXZ'));
+      m4.compose(v3.set(p.e, p.y + 2.05, -p.n), q, s3.set(0.62, 0.42, 0.05)); mesh.setMatrixAt(2 * k, m4);
+      m4.compose(v3.set(p.e, p.y + 2.05, -p.n), q, s3.set(0.05, 0.42, 0.62)); mesh.setMatrixAt(2 * k + 1, m4);
+    });
+    mesh.computeBoundingSphere(); mesh.name = 'railway-switch-targets';
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.railwayStaticMatrix = true;
     group.add(mesh); meshes.push(mesh);
   }
@@ -492,7 +525,7 @@ export function buildEnds({ tracks, paths, turntables = [], maps, confidence = n
     group.add(bridge);
   }
   return {
-    group, census: { bumpers: heads.length, turntables: turntables.length },
+    group, census: { bumpers: heads.length, turntables: turntables.length, switch_stands: stands.length },
     dispose() { for (const m of meshes) m.geometry.dispose(); for (const m of mats) m.dispose(); },
   };
 }

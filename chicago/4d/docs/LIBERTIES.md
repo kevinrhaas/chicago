@@ -50000,6 +50000,16 @@ What is the book's, and what is ours:
 **Review:** `python3 tools/lay_trains_1871.py --check`; `python3 generators/landmark_1871_emit.py --check`; `node tools/test_trains_1871.mjs`; `node tools/test_town_crowd_1871.mjs`; at 4 p.m. walk into the Great Central's shed through its middle arch and look north along a platform; open the Map and choose Whole field.
 **Recorded:** 2026-12-11 (T-4157).
 
+### L-1871-rail-yards-4139 — The 1871 rail yards given their own buildings and gear: engine houses, water tanks, tool houses, switch stands, freight house doors and goods and drays, and wooden cars
+
+**Decision:** the owner, 2026-12-11 (T-4139): the 1871 rail yards and freight grounds were "empty plains with a stray shop and plain boxes"; the North-Western, Michigan Southern / Rock Island, Fort Wayne and Great Central yards should show the yard's own furniture, freight houses with proper doors and platforms, roofs with roofing, and wooden 1871 cars.
+**Not invented:** what a terminus held in the period, from Vose's *Handbook of Railroad Construction* (1857), ch. XV: freight houses with platforms, engine houses with their stalls, water tanks with their pumps, wood sheds, scales, switch houses and switchmen; that a box car was a wooden house on the car's floor, trussed with rods (§§380-383). The yards' grounds, freight houses and tracks as T-3871, T-3944 and T-3947 placed them.
+**What is reconstructed:** every engine house (North-Western four stalls, Michigan Southern and Fort Wayne three), water tank and tool house, their places, sizes and materials (no picture or plan of any of them was read); the switch stand at every switch, its upright, lever and red target; the freight houses' sliding plank doors, end platforms and the goods set out on their platforms; the six drays standing at the freight houses; the Michigan Southern yard's ground carried out to Fifth Avenue between Harrison and Polk, and the city's generic stand-ins taken off it and off the North-Western's ground south of the Kinzie Street houses, with no street tree in either; the cars' bodies drawn as painted upright boards.
+**How to resolve:** an insurance or Sanborn-type plan of any of the four yards before October 1871; a photograph of the North-Western's Wells Street grounds, the Michigan Southern's freight yard or the Fort Wayne's yard; the roads' own reports listing their Chicago engine houses and tanks.
+**Ticket:** T-4139.
+**Review:** walk the North-Western's grounds from e 145 n 148, the Michigan Southern's yard from e 386 n -1426 and the Fort Wayne's from e -76 n -673; `python3 tools/build_landmarks.py --check`.
+**Recorded:** 2026-12-11 (T-4139).
+
 ### L-1871-after-fire-ruins-4150 — The burnt district after the Great Fire drawn as the photographs of the days after show it: roofless broken shells, more walls down, charred timber, no pale drifts
 
 **Decision:** the after-fire roam (L-1871-after-fire-3863) drew the named buildings whole, roofed and glazed, the ordinary stone and brick ruins standing to their eaves as flat cut-outs, and the burnt ground with pale ash drifts metres across. T-4150 asks for the field the photographs show. Only the after-fire roam changes (city-fire.js `setAfter`, called by main.js when that roam opens and cleared when it closes); the fire night and its jaunt stops keep L-1871-collapse-3891's shares and cuts.
