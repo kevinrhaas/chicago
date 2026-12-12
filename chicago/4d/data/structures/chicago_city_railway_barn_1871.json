@@ -32,15 +32,15 @@
     "note": "Standing by 1864 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 447988.5,
-    "utm_n": 4633938.5,
+    "utm_e": 447988.498,
+    "utm_n": 4633938.728,
     "rotation_deg": 90.0,
     "symbolic_location": "State Street at Twentieth Street, beside the State Street line.",
     "confidence": "inferred",
     "sources": [
      "andreas_1885_v2"
     ],
-    "note": "Andreas, Marshall Field & Co.: after the fire the firm 'resumed business in the old horse-railway barn, at the corner of State and Twentieth streets'; the State Street line was the Chicago City Railway's. Which corner is not said: set on the north-east, fronting State Street, its place on the block reconstructed. Outside the burnt district, it stood. Its middle stands at local E 915.8 N -3457.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "Andreas, Marshall Field & Co.: after the fire the firm 'resumed business in the old horse-railway barn, at the corner of State and Twentieth streets'; the State Street line was the Chicago City Railway's. Which corner is not said: set on the north-east, fronting State Street, its place on the block reconstructed. Outside the burnt district, it stood. Its middle stands at local E 915.8 N -3457.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 0.2 m (-0.0 E, +0.2 N), unturned, to stand on the building line of Twentieth Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

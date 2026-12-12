@@ -69,7 +69,7 @@ const STANDS = [
   {name: 'alarm-box-8', eye: [703.2, -402.1, 1.8], target: [710.1, -410.95, 1.2]},
   // W24: the horse-railway car barns, from the street before them.
   { name: 'city-railway-barn', eye: [873, -3500, 4], target: [905, -3457, 5] },
-  { name: 'west-division-barn', eye: [-3860, -563, 4], target: [-3905, -535, 5] },
+  { name: 'west-division-barn', eye: [-3840, -620, 45], target: [-3905, -540, 4] },
   // W23 (already done on dev by T-3870): the Water Works' ground.
   { name: 'water-works-ground', eye: [1215, 1070, 25], target: [1200, 1150, 0] },
 ];

@@ -343,8 +343,11 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // long enough, and half of what is left where it is not (a garret flight first tries
     // places with a landing at both ends), so the shops', houses' and works' stairs (and the
     // wells and halls around them) moved; 1835 and 1812 are as they were.
-    '1871 shops': [9526, 'cc09a730890afa9fc75d3461780f007229f57fdf932b9d89834fb02d27ce0f92'],
-    '1871 houses': [4942, '92f9735b9803541e35094b82e99e4623b400c19fc8c64964b80551d3880e5762'],
-    '1871 works': [9945, '67161cdff6cd88c7f0b29000003fca2f08070a9e10d639e7300d81554f38f187'],
+    // T-4167 (2026-12-12): Pine Street ends at North Water Street instead of running through
+    // the McCormick works, so the town's fillers are laid again there (shops 9526 -> 9539,
+    // every eighth house 4942 -> 4945, works 9945 -> 9939); no planner code changed.
+    '1871 shops': [9539, '3884389e354dca84d74f9a8610da6032ac60dca3876774534f83ace49ccc3554'],
+    '1871 houses': [4945, 'ad15d3d334c490ded3a4b37a654f8a59a08c836ea434b235b68d3176add4cfa8'],
+    '1871 works': [9939, '204f5f14607997f3f1352a497488efb16b02b38385dd01cea8f1a88cdb4b5f7f'],
   });
 });
