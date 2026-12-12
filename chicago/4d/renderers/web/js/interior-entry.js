@@ -7,8 +7,9 @@
  * limit during the crossing on the phone profile. The owner, 2026-12-08: every building can be
  * walked into, and nothing lower than a person stands is walkable.
  *
- * Behind `?interiors=1` on the 1871 town until the interiors are signed off (T-4075): without it
- * nothing here is loaded and the page is what it was.
+ * On by default on the 1871 town (Kevin 2026-12-11: "Yes turn interiors on by default"; it was
+ * behind `?interiors=1` until then). `?interiors=0` turns it off, and then nothing here is loaded
+ * and the page is what it was.
  *
  * HOW IT GOES, a frame at a time (update):
  *   - PREFETCH. Four times a second the context town's buildings round the visitor are read
@@ -28,7 +29,7 @@
  *     town draws (door.mjs stoopOf, a port of the generator's entrance()), walked as treads.
  *   - THE DOOR. The town paints its doors on the front. At each street door of a prepared
  *     building a leaf is hung on one jamb, and the opening is cut through the paint for the eye:
- *     a mask the door's size, a couple of centimetres proud of the wall, drawn before everything
+ *     a mask the door's size, 10 cm proud of the wall (past a shopfront's door), drawn before everything
  *     else that is opaque and only into the depth buffer, after the rooms and the leaf; so from
  *     the street the painted door gives way to the leaf, and the open leaf to the room behind
  *     it. The opening is cut only while the leaf is off its frame: shut, the painted door stands,
@@ -58,9 +59,12 @@
  * job and every mesh build to before the visitor is within reach of the door.
  */
 
-/** The page's switch: `?interiors=1`. */
+/** The doorway mark's thickness (m), for the outline only: a box this deep in front of the mask. */
+export const DOOR_MARK_M = 0.02;
+
+/** The page's switch: on unless `?interiors=0` (Kevin 2026-12-11: on by default). */
 export function interiorsWanted(search = globalThis.location?.search ?? '') {
-  try { return new URLSearchParams(search).get('interiors') === '1'; } catch { return false; }
+  try { return new URLSearchParams(search).get('interiors') !== '0'; } catch { return true; }
 }
 
 /**
@@ -81,6 +85,8 @@ export const SCAN_S = 0.25;
 export const SCAN_M = 2;
 /** At most this many buildings prepared at once: the one being walked and the next. */
 export const HELD = 2;
+/** T-4075: how far inside a held building's walls the field is cut out under its ground floor. */
+export const GROUND_CUT_INSET_M = 0.05;
 /** A building takes a held one's place only if it is this much nearer the visitor (m). */
 export const SWAP_M = 2;
 
@@ -99,8 +105,9 @@ const LEAF_COLOUR = 0x4b3626;
 /** The rooms and the leaves are drawn first, then the door masks, then the town (see the header). */
 export const ROOM_ORDER = -20;
 export const MASK_ORDER = -19;
-/** The mask stands this far proud of the wall's face. */
-const MASK_PROUD_M = 0.02;
+/** The mask stands this far proud of the wall's face: past the detailed shopfront's door, drawn
+ *  6 cm out (city-fronts.js), short of its piers, cornice and boards (16 cm and more). */
+const MASK_PROUD_M = 0.1;
 
 /**
  * Load the interiors' code and data (dev tree: chicago/4d/interiors/ beside data/).
@@ -119,6 +126,8 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   const [light, lit, daylight, lamps] = await Promise.all([
     import(at('lib/light.mjs')), import(at('lib/lit.mjs')), import(at('lib/daylight.mjs')), json(at('light/lamps.json')),
   ]);
+  // T-4075: the lamps drawn where they burn (optional: without it the rooms have the lamps' light and no lamp)
+  const lampDraw = await import(at('lib/lamp-draw.mjs')).catch(() => null);
   // T-4070: the street through openings (optional: without it the street is drawn whole)
   const outlook = await import(at('lib/outlook.mjs')).catch(() => null);
   // T-4115: the rooms' surfaces from the materials library, loaded before a door is prepared (the
@@ -140,7 +149,7 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   // T-4096: what a visitor can inspect inside, and the records its cards cite (optional: without them nothing inside answers a pick)
   const inspecting = await Promise.all([import(at('lib/inspect.mjs')), json(at('furniture/sources.json'))]).catch(() => null);
   const inspect = inspecting ? { lib: inspecting[0], sources: inspecting[1]?.sources ?? {} } : null;
-  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, outlook, surfaces, furniture, kits, inspect };
+  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, lampDraw, outlook, surfaces, furniture, kits, inspect };
 }
 
 /**
@@ -155,6 +164,9 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  * @param {object} [o.prior]      the subsurface already there (the tunnels'), asked after the rooms
  * @param {object} o.libs         loadInteriorLibs()'s answer (the tests hand theirs in)
  * @param {(e,n,refY)=>number|null} [o.ground]  the town's own floor (a raised plank walk)
+ * @param {(cuts)=>void} [o.groundCut]  T-4075: the field cut out under the held buildings' ground
+ *                                floors, each { id, pts: four [e, n] corners, floor_y }, [] for none
+ *                                (main.js hands it to terrain.setPassageGround with its own pieces)
  * @param {string[]} [o.problems]
  * @param {(payload)=>Promise} [o.prepare]  the job runner (default: entry-job.mjs prepareOffThread)
  * @param {object} [o.street]     T-4070: { cull, release, sphere, residency } (street-through.js
@@ -164,7 +176,7 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  *                                or a getter for it; without it no fire reaches a room
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
-  libs, ground = null, problems = [], prepare = null, street = null, fire = null }) {
+  libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -204,6 +216,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   };
   const leafMaterial = new THREE.MeshStandardMaterial({ color: LEAF_COLOUR, roughness: 0.6, name: 'interior_door_leaf' });
   const maskMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, name: 'interior_door_mask' });
+  // Kevin 2026-12-11 (a glow on the doors you can open, use-outline.js createDoorGlow): the doorway's
+  // mark for the line. The mask hides the leaf from the street, and the line drawn on the leaf with
+  // it, so the line is drawn on a thin box the opening's size just in front of the mask instead;
+  // the box itself is never drawn (`outlineOnly`, hidden).
+  const markMaterial = new THREE.MeshBasicMaterial({ name: 'interior_door_mark' });
 
   const visitor = () => walker.state;
   const recordOf = (r) => recordOfRow(r, city()?.rowValue);
@@ -351,6 +368,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     scene.add(group);
     lightUp(entry);   // T-4072: its light baked from here on, a slice a frame
     entries.set(r.id, entry);
+    cutGround();
     census.installed++;
     census.installMs.push(now() - t0);
     return entry;
@@ -382,6 +400,14 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     mask.name = `interior_door_mask:${entry.id}:${d.portal}`;
     mask.castShadow = false; mask.receiveShadow = false;
     entry.group.add(mask);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), out = p + DOOR_MARK_M / 2 + 0.005;
+    const mark = new THREE.Mesh(new THREE.BoxGeometry(len, h, DOOR_MARK_M), markMaterial);
+    mark.position.set((a[0] + b[0]) / 2 + n[0] * out, (leaf.foot + leaf.head) / 2, (a[1] + b[1]) / 2 + n[1] * out);
+    mark.rotation.y = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+    mark.visible = false;
+    mark.userData.outlineOnly = true;
+    mark.name = `interior_door_mark:${entry.id}:${d.portal}`;
+    entry.group.add(mark);
     const portal = entry.res.plan.portals.find((q) => q.id === d.portal);
     const side = portal?.exterior?.side;
     const [me, mn] = D.toWorld(entry.frame, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
@@ -389,6 +415,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // T-4097: the building's own door, so the walls (sound-walls.js) hear the street through it as it opens
       id: `interior:${entry.id}:${d.portal}`, structureId: entry.id, kind: 'door', name: side === 0 ? 'Front door' : side === 1 ? 'Back door' : 'Door',
       states: ['closed', 'open'], state: 'closed', at: [me, mn], reach: D.REACH_M, swing: 0,
+      outline: () => mark,   // the doorway, in front of the mask (use-outline.js); Kevin 2026-12-11
       actions: {
         closed: [{ id: 'open', label: 'Open door', to: 'open',
           steps: [{ label: 'Opening', seconds: D.SWING_S, run: (t) => setSwing(t) }] }],
@@ -454,12 +481,31 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     return best;
   }
+  /**
+   * T-4075: the town's field lies level with a ground floor laid at the base, and drew over the
+   * boards (the slice's sales floor read as paving). Each held building's footprint, a few
+   * centimetres inside its walls, is cut out of the field while its rooms are held.
+   */
+  function cutGround() {
+    if (!groundCut) return;
+    const cuts = [];
+    for (const x of entries.values()) {
+      const fp = x.res?.plan?.footprint, lv = x.res?.plan?.levels?.[0];
+      if (!fp?.width_m || !fp?.depth_m || !lv) continue;
+      const hw = fp.width_m / 2 - GROUND_CUT_INSET_M, hd = fp.depth_m / 2 - GROUND_CUT_INSET_M;
+      cuts.push({ id: x.id, floor_y: x.frame.y + lv.floor_m,
+        pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([px, pz]) => D.toWorld(x.frame, px, pz)) });
+    }
+    try { groundCut(cuts); } catch (error) { problems.push(`interiors: ground cut: ${error.message}`); }
+  }
   function release(x) {
     entries.delete(x.id);
+    cutGround();
     scene.remove(x.group);
     // T-4116: the shared model kit's geometry is no building's to dispose
     x.group.traverse((o) => { if (o.geometry && !o.geometry.userData?.sharedKit) o.geometry.dispose?.(); if (o.isBatchedMesh) o.dispose?.(); });
     x.furniture?.dispose();
+    x.lampFix?.dispose();   // T-4075
     for (const id of x.things) interactions?.remove(id);
     if (lampThing?.x === x) { interactions?.remove(lampThing.thing.id); lampThing = null; }   // T-4096
     x.light?.dispose();   // T-4072
@@ -479,6 +525,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (!C) return;
     const t0 = now(), eye = eyeOf();
     let drawn = 0;
+    const inView = [];
     for (const x of live()) {
       if (!x.graph) continue;
       const [px, pz] = D.toPlan(x.frame, eye.e, eye.n);
@@ -487,13 +534,26 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       x.view = C.visibleRooms(x.graph, { x: px, y: eye.y - x.frame.y, z: pz }, { shut });
       const rooms = B.showRooms(x.batches, x.view.rooms);
       drawn += rooms;
-      // T-4116: the furniture of the rooms in view, within what the rooms leave of the interior's draws
-      if (x.furniture) {
-        const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], FD.DRAWS_INSIDE - rooms);
-        drawn += made;
-        census.furnitureMax = Math.max(census.furnitureMax, made);
-        census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
-      }
+      // T-4075: the lamps of the rooms in view (two draws at most)
+      const lamps = x.lampFix ? x.lampFix.show(x.view.rooms) : 0;
+      drawn += lamps;
+      // T-4075: the sun's patches on the levels in view, and each street door's leaf and mask while
+      // its rooms are in view, are draws of the interior's too (the phone's ceiling counts them)
+      const levels = new Set();
+      for (const i of x.view.rooms) { const r = x.res.plan.rooms[i]; if (r) levels.add(r.level); }
+      x.sunLevels = levels;
+      const sun = x.light?.draw?.lit ? x.light.draw.showSun(x.view.rooms.size > 0, levels) : 0;
+      const doors = x.view.rooms.size > 0 ? 2 * (x.doors?.size ?? 0) : 0;
+      drawn += sun + doors;
+      if (x.furniture) inView.push([x, px, pz]);
+    }
+    // T-4116: the furniture of the rooms in view, within what the rooms, lamps, sun and doors of
+    // every building leave of the interior's draws (the ceiling is the frame's, not a building's)
+    for (const [x, px, pz] of inView) {
+      const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], Math.max(0, FD.DRAWS_INSIDE - drawn));
+      drawn += made;
+      census.furnitureMax = Math.max(census.furnitureMax, made);
+      census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
     }
     census.drawnMax = Math.max(census.drawnMax, drawn);
     census.cullMsMax = Math.max(census.cullMsMax, now() - t0);
@@ -535,7 +595,16 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (!lightOn) return;
     const plan = entry.res.plan, panes = entry.res.mesh.daylight?.panes ?? [];
     const bake = LI.createLightBake({ plan, panes, kit: libs.lamps, finishes: lightFinishes });
-    const draw = LT.createEntryLight({ THREE, group: entry.group, batches: [...entry.batches, ...(entry.furniture?.meshes ?? [])], glassT: LI.GLASS_T });
+    // T-4075: the lamps seen, their fittings lit by the rooms as the furniture is
+    if (libs.lampDraw && bake.lamps.length) {
+      try {
+        entry.lampFix = libs.lampDraw.lampFixturesOf(THREE, bake.lamps, plan, libs.lamps, materialFor('cast_iron'), ROOM_ORDER);
+        for (const m of entry.lampFix.meshes) entry.group.add(m);
+        if (entry.graph) entry.lampFix.show(new Set());
+      } catch (error) { problems.push(`interiors: lamps drawn: ${error.message}`); entry.lampFix = null; }
+    }
+    const draw = LT.createEntryLight({ THREE, group: entry.group,
+      batches: [...entry.batches, ...(entry.furniture?.meshes ?? []), ...(entry.lampFix?.meshes ?? [])], glassT: LI.GLASS_T });
     entry.light = { bake, draw, job: null, sig: null, value: null, panes, dispose() { draw.dispose(); } };
     census.light.bakes++;
     census.light.probes = Math.max(census.light.probes, bake.layout.count);
@@ -572,6 +641,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const L = x.light;
     L.value = { ...value, sh: null };   // the coefficients are packed: the meter is all the page keeps
     L.draw.apply(value, L.bake.layout);
+    x.lampFix?.glow(value, LI.asDaylight(d).lampScale);   // T-4075: the globes burn with the rooms' lamps
     const levels = sun && patches.length ? [...new Set(patches.map((p) => p.level))] : [];
     for (const level of levels) {
       yield;
@@ -608,7 +678,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         census.light.relights++;
         census.light.gpuBytes = Math.max(census.light.gpuBytes, L.draw.bytes);
       }
-      if (L.draw.lit) L.draw.showSun(!!x.view && (x.view.rooms?.size ?? 0) > 0);
+      if (L.draw.lit) L.draw.showSun(!!x.view && (x.view.rooms?.size ?? 0) > 0, x.sunLevels ?? null);
     }
     const t1 = now();
     census.light.sliceMsMax = Math.max(census.light.sliceMsMax, t1 - t0);

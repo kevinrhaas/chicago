@@ -36,6 +36,7 @@ export const NO_FLIGHT = 'no room below holds a flight up to the roof';
 const FLIGHT_W = 0.75;          // the narrowest flight the contract takes
 const FLIGHT_WIDTHS = [0.8, 0.75];
 const EDGE_GAP_M = 0.15;
+const FOOT_LANDING_M = 0.75;   // the floor kept straight on from a garret flight's foot where it can be (T-4075)
 const round = (v) => Math.round(v * 1000) / 1000;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -212,10 +213,12 @@ export function layoutRoof(ctx) {
   const shapesOf = ({ fl, fw, across }) => {
     const out = [];
     if (!across) for (const x of steps(z2.x[0], z2.x[1], fw, dx)) for (const z of steps(z2.z[0] + EDGE_GAP_M, z2.z[1] - EDGE_GAP_M, fl.run_m, 0.25)) {
-      out.push({ poly: rect(x, z, round(x + fw), round(z + fl.run_m)), c: [x + fw / 2, z + fl.run_m / 2], ends: [[x + fw / 2, z - 0.2], [x + fw / 2, z + fl.run_m + 0.2]] });
+      out.push({ poly: rect(x, z, round(x + fw), round(z + fl.run_m)), c: [x + fw / 2, z + fl.run_m / 2], ends: [[x + fw / 2, z - 0.2], [x + fw / 2, z + fl.run_m + 0.2]],
+        lands: [rect(x, round(z - FOOT_LANDING_M), round(x + fw), z), rect(x, round(z + fl.run_m), round(x + fw), round(z + fl.run_m + FOOT_LANDING_M))] });
     }
     else for (const z of steps(z2.z[0], z2.z[1], fw, 0.25)) for (const x of steps(z2.x[0] + EDGE_GAP_M, z2.x[1] - EDGE_GAP_M, fl.run_m, dx)) {
-      out.push({ poly: rect(x, z, round(x + fl.run_m), round(z + fw)), c: [x + fl.run_m / 2, z + fw / 2], ends: [[x - 0.2, z + fw / 2], [x + fl.run_m + 0.2, z + fw / 2]] });
+      out.push({ poly: rect(x, z, round(x + fl.run_m), round(z + fw)), c: [x + fl.run_m / 2, z + fw / 2], ends: [[x - 0.2, z + fw / 2], [x + fl.run_m + 0.2, z + fw / 2]],
+        lands: [rect(round(x - FOOT_LANDING_M), z, x, round(z + fw)), rect(round(x + fl.run_m), z, round(x + fl.run_m + FOOT_LANDING_M), round(z + fw))] });
     }
     return out;
   };
@@ -269,8 +272,10 @@ export function layoutRoof(ctx) {
     }
     return out;
   };
-  const tryAt = (c) => {
-    // either end may be the flight's foot
+  const tryAt = (c, landing) => {
+    // either end may be the flight's foot (assemble.mjs flightDirection turns it toward the
+    // garret's floor), so the first pass keeps a landing straight on at both (T-4075)
+    if (landing && c.lands.some((l) => !contains(c.host.polygon, l) || below.some((g) => overlap(l, g)))) return null;
     for (const foot of c.ends) {
       if (!insideOrOn(foot, c.host.polygon, 1e-6)) continue;
       const got = reachedFrom(c.host.polygon, c.poly, foot, c.doors, c.margin);
@@ -292,7 +297,8 @@ export function layoutRoof(ctx) {
   };
 
   let chosen = null;
-  for (const combo of combos) {
+  for (const landing of [true, false]) for (const combo of combos) {
+    if (chosen) break;
     const cands = [];
     for (const sh of shapesOf(combo)) {
       const xs = sh.poly.map((q) => q[0]), zs = sh.poly.map((q) => q[1]);
@@ -313,8 +319,7 @@ export function layoutRoof(ctx) {
       const l = byHost.get(c.host.id) ?? byHost.set(c.host.id, []).get(c.host.id);
       if (l.length < 8 && l.every((o) => Math.hypot(o.c[0] - c.c[0], o.c[1] - c.c[1]) > 0.35)) l.push(c);
     }
-    for (let i = 0; i < 8 && !chosen; i++) for (const l of byHost.values()) if (l[i] && (chosen = tryAt(l[i]))) break;
-    if (chosen) break;
+    for (let i = 0; i < 8 && !chosen; i++) for (const l of byHost.values()) if (l[i] && (chosen = tryAt(l[i], landing))) break;
   }
   if (chosen) {
     const zs = chosen.poly.map((p) => p[1]);

@@ -59,6 +59,7 @@ import { onesAttribute } from './shared-ones.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
 import { splitLongEdges } from './split-long-edges.js';
+import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -656,6 +657,34 @@ function addYardPatches(material, lots = null) {
     ? material.customProgramCacheKey() : String(prior ?? '');
   material.onBeforeCompile = function yardPatches(shader, renderer) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
+    // T-4075: the yard laid over the town's ground runs under the business blocks too, 12 mm up and
+    // pulled to the eye, so it drew over a held shop's ground-floor boards (the cream floor). While a
+    // building is held (city-weather-1871.js setHoldCut), the yard inside its walls is dropped.
+    shader.uniforms.uYdHold = holdCutState.quads; shader.uniforms.uYdHoldY = holdCutState.floors; shader.uniforms.uYdHoldN = holdCutState.count;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vYdW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvYdW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', [
+        '#include <common>',
+        `uniform vec4 uYdHold[${HOLD_CUT_MAX * 2}]; uniform float uYdHoldY[${HOLD_CUT_MAX}]; uniform float uYdHoldN;`,
+        'varying vec3 vYdW;',
+      ].join('\n'))
+      .replace('#include <clipping_planes_fragment>', [
+        '#include <clipping_planes_fragment>',
+        'if ( uYdHoldN > 0.5 ) {',
+        `  for ( int i = 0; i < ${HOLD_CUT_MAX}; i ++ ) {`,
+        '    if ( float( i ) >= uYdHoldN ) break;',
+        '    if ( abs( vYdW.y - uYdHoldY[ i ] ) > 1.0 ) continue;',
+        '    vec4 a = uYdHold[ 2 * i ]; vec4 b = uYdHold[ 2 * i + 1 ]; vec2 q = vYdW.xz;',
+        '    float k1 = ( a.z - a.x ) * ( q.y - a.y ) - ( a.w - a.y ) * ( q.x - a.x );',
+        '    float k2 = ( b.x - a.z ) * ( q.y - a.w ) - ( b.y - a.w ) * ( q.x - a.z );',
+        '    float k3 = ( b.z - b.x ) * ( q.y - b.y ) - ( b.w - b.y ) * ( q.x - b.x );',
+        '    float k4 = ( a.x - b.z ) * ( q.y - b.w ) - ( a.y - b.w ) * ( q.x - b.z );',
+        '    if ( ( k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0 ) || ( k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0 ) ) discard;',
+        '  }',
+        '}',
+      ].join('\n'));
     if (lots) {
       Object.assign(shader.uniforms, lots);
       shader.vertexShader = shader.vertexShader
@@ -717,7 +746,7 @@ function addYardPatches(material, lots = null) {
       '#endif',
     ].join('\n'));
   };
-  material.customProgramCacheKey = () => `yard-3870:${lots ? 'lots' : 'plain'}|${priorKey}`;
+  material.customProgramCacheKey = () => `yard-3870-hold:${lots ? 'lots' : 'plain'}|${priorKey}`;
   material.needsUpdate = true;
 }
 

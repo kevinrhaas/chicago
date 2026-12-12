@@ -79,7 +79,7 @@ const STANDS = [
   { name: 'state-madison', local_e: 900, local_n: -532.4, yaw_deg: 0, pitch_deg: -3 },
   { name: 'court-house-square', local_e: 592, local_n: -330, yaw_deg: 270, pitch_deg: 2 },
   { name: 'dekoven-street', local_e: -318, local_n: -1966, yaw_deg: 355, pitch_deg: -3 },
-  { name: 'north-residential', local_e: -772, local_n: 1062, yaw_deg: 90, pitch_deg: -3 },
+  { name: 'north-residential', local_e: 630, local_n: 987, yaw_deg: 90, pitch_deg: -3 },
   { name: 'west-working', local_e: -2435, local_n: -558, yaw_deg: 90, pitch_deg: -3 },
   { name: 'mid-state-street', local_e: 862, local_n: -640, yaw_deg: 0, pitch_deg: -14, altitude_m: 30 },
   { name: 'mid-west-side', local_e: -420, local_n: -2040, yaw_deg: 20, pitch_deg: -16, altitude_m: 35 },

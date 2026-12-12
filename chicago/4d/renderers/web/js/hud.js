@@ -85,6 +85,9 @@ const DEFAULT_SETTINGS = {
   // can turn on or off"): a fine light line round the door, gate, person or team Interact would
   // work now (use-outline.js); on by default, Settings › Show › On screen turns it off.
   useOutline: true,
+  // Kevin 2026-12-11: a gentle glow round the doors near you that open (use-outline.js
+  // createDoorGlow), so a visitor need not try every painted door; on by default.
+  doorGlow: true,
   // Kevin 2026-12-07: how the person picked by a click or a tap is shown — 'card' (their name
   // card marked, the default), 'person' (an outline round them), 'both' or 'none'.
   pickMark: 'card',
@@ -812,6 +815,7 @@ export function createHud({
   wireToggle('s-today-view', 'todayView');
   wireToggle('s-look-tag', 'lookTag');
   wireToggle('s-use-outline', 'useOutline');
+  wireToggle('s-door-glow', 'doorGlow');
   wireToggle('s-name-cards', 'nameCards');
   // T-3939: Display › Map ring, the ring of keys round the map (js/instrument-ring.js): which keys,
   // in what order, and whether a key that only shows in some places dims there. Under Appearance,

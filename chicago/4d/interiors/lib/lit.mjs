@@ -23,8 +23,8 @@
 // surface lit, tone-mapped once, not a second layer added after the tone mapper.
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4072-probe-grid-1';
-const SUN_KEY = 't4072-probe-grid-sun-1';
+export const LIT_KEY = 't4072-probe-grid-3';
+const SUN_KEY = 't4072-probe-grid-sun-3';
 
 const PARS = /* glsl */ `
 #undef RE_Direct
@@ -38,16 +38,21 @@ uniform float uIPFace;
 uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
+#define IP_REFL_MAX 1.5
+#define IP_CORNER_K 0.38
+#define IP_CORNER_M 0.55
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
 #endif
 // three's getLightProbeGridIrradiance (0.185), on our grid, in the plan's frame; and the room
-// of the probe nearest the sample (light.mjs packs it in the slot three leaves spare)
-vec3 ipIrradiance( vec3 p, vec3 n, out float room ) {
+// of the probe nearest the sample (light.mjs packs it in the slot three leaves spare). The probe
+// is found from the surface's own normal (ng), not the relief's: a normal map moved the lookup
+// across a probe's edge grain by grain and drew the room's edge torn (T-4075).
+vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 	vec3 rm1 = uIPRes - 1.0;
 	vec3 range = uIPMax - uIPMin;
-	vec3 q = p + n * ( range / rm1 ) * 0.5;
+	vec3 q = p + ng * ( range / rm1 ) * 0.5;
 	vec3 uvw = clamp( ( q - uIPMin ) / range, 0.0, 1.0 );
 	float pz = uIPRes.z + 2.0;
 	ivec3 ni = ivec3( floor( uvw * rm1 + 0.5 ) );
@@ -69,6 +74,20 @@ vec3 ipIrradiance( vec3 p, vec3 n, out float room ) {
 		+ c4 * 0.858086 * x * y + c5 * 0.858086 * y * z + c6 * ( 0.743125 * z * z - 0.247708 )
 		+ c7 * 0.858086 * x * z + c8 * 0.429043 * ( x * x - y * y );
 	return max( e, vec3( 0.0 ) );
+}
+// T-4075: the dark in a room's corners and along its edges, which the probe grid (a probe a metre)
+// cannot hold: the two nearest of the room box's faces, each counting within IP_CORNER_M of it, so
+// a wall darkens toward the ceiling, the floor and the next wall, and a floor toward its walls
+float ipCorner( vec3 p, float room ) {
+	if ( room < -0.5 ) return 1.0;
+	float F = uIPFace;
+	float row = floor( room + 0.5 ) * F;
+	vec3 bmin = texelFetch( uIPRefl, ivec2( int( 6.0 * F ), int( row ) ), 0 ).xyz;
+	vec3 bmax = texelFetch( uIPRefl, ivec2( int( 6.0 * F ) + 1, int( row ) ), 0 ).xyz;
+	vec3 d = max( min( p - bmin, bmax - p ), vec3( 0.0 ) );
+	float a = min( d.x, min( d.y, d.z ) ), c = max( d.x, max( d.y, d.z ) ), b = d.x + d.y + d.z - a - c;
+	float near = ( 1.0 - smoothstep( 0.0, IP_CORNER_M, a ) ) * ( 1.0 - smoothstep( 0.0, IP_CORNER_M, b ) );
+	return 1.0 - IP_CORNER_K * near * ( 0.75 + 0.25 * ( 1.0 - smoothstep( 0.0, IP_CORNER_M, c ) ) );
 }
 // the room's reflection probe: the reflected ray carried to the room's box, read off its face
 vec3 ipReflect( vec3 p, vec3 r, float room, vec3 fallback ) {
@@ -97,8 +116,10 @@ const MAPS = /* glsl */ `
 	vec3 ipW = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;
 	vec3 ipP = ( uIPWorldToPlan * vec4( ipW, 1.0 ) ).xyz;
 	vec3 ipN = normalize( mat3( uIPWorldToPlan ) * ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
+	vec3 ipNg = normalize( mat3( uIPWorldToPlan ) * ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	float ipRoom;
-	irradiance = ipIrradiance( ipP, ipN, ipRoom ) + uIPFire;
+	irradiance = ipIrradiance( ipP, ipN, ipNg, ipRoom ) + uIPFire;
+	irradiance *= ipCorner( ipP, ipRoom );
 	material.diffuseColor *= 1.0 - 0.88 * uIPChar;
 	#ifdef IP_SUN
 		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
@@ -108,7 +129,10 @@ const MAPS = /* glsl */ `
 		vec3 ipE = ( uIPWorldToPlan * vec4( cameraPosition, 1.0 ) ).xyz;
 		vec3 ipR = reflect( normalize( ipP - ipE ), ipN );
 		vec3 ipDiffuse = irradiance * RECIPROCAL_PI;
-		radiance = mix( ipReflect( ipP, ipR, ipRoom, ipDiffuse ), ipDiffuse, smoothstep( 0.25, 1.0, material.roughness ) );
+		// the reflection held to IP_REFL_MAX times the room's mean light: the probe's face holds the
+		// street through the glass, stops over the room, and laid a milky sheen on matt boards (T-4075)
+		vec3 ipSeen = min( ipReflect( ipP, ipR, ipRoom, ipDiffuse ), ipDiffuse * IP_REFL_MAX );
+		radiance = mix( ipSeen, ipDiffuse, smoothstep( 0.25, 1.0, material.roughness ) );
 	#endif
 }
 `;
@@ -145,7 +169,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   };
   const own = new Map();          // batch -> { street (its material before), lit }
   const sunMeshes = [], staged = [];
-  let grid = null, refl = null, lit = false, sunShown = true;
+  let grid = null, refl = null, lit = false, sunShown = true, sunLevels = null;
 
   function litMaterial(base, sun) {
     const m = base.clone();
@@ -248,15 +272,21 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     commitSun() {
       for (const m of sunMeshes) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
       sunMeshes.length = 0;
-      for (const m of staged) { m.visible = sunShown; sunMeshes.push(m); }
+      for (const m of staged) { m.visible = sunShown && (!sunLevels || sunLevels.has(m.userData.interiorSun.level)); sunMeshes.push(m); }
       staged.length = 0;
       return sunMeshes.length;
     },
     /** T-4097: the fire in the building: its light in the rooms (rgb irradiance) and how charred they are (0..1). */
     setFire(rgb, char) { uniforms.uIPFire.value.fromArray(rgb); uniforms.uIPChar.value = Math.max(0, Math.min(1, char)); },
     get fire() { return { rgb: uniforms.uIPFire.value.toArray(), char: uniforms.uIPChar.value }; },
-    /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut). */
-    showSun(visible) { sunShown = visible; for (const m of sunMeshes) m.visible = visible; },
+    /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut),
+     * only on `levels` where given (T-4075: a patch is a draw). Answers how many are shown. */
+    showSun(visible, levels = null) {
+      sunShown = visible; sunLevels = levels;
+      let n = 0;
+      for (const m of sunMeshes) { m.visible = visible && (!levels || levels.has(m.userData.interiorSun.level)); if (m.visible) n++; }
+      return n;
+    },
     dispose() {
       for (const m of [...sunMeshes, ...staged]) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
       sunMeshes.length = 0; staged.length = 0;

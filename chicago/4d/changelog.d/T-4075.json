@@ -1,0 +1,9 @@
+{
+ "title": "1871 shops open by default, with truer rooms inside",
+ "kind": "improvement",
+ "items": [
+  "Walk up to a 1871 door and Open door takes you in; doors you can open glow faintly.",
+  "Shops have board floors, cased doorways, stocked shelves, lamps, and stairs with landings and rails.",
+  "Light falls off from the windows into darker corners, and surfaces no longer flicker."
+ ]
+}
