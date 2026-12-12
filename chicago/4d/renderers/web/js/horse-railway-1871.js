@@ -403,6 +403,31 @@ export function horsePathGeometries(doc, height, pieces) {
 }
 
 /**
+ * T-4168: the roadbed where a track runs off the drawn streets (the section's `roadbed` runs, from
+ * tools/lay_horse_railways_1871.py): a band of packed earth under it, lighter down the middle where
+ * the wheels and hoofs keep it bare, laid in short pieces so it follows the ground. One geometry.
+ */
+export function roadbedGeometry(doc, height) {
+  const bed = doc.roadbed, runs = (doc.sections ?? []).flatMap(s => s.roadbed ?? []);
+  if (!bed || !runs.length) return null;
+  const w = bed.width_m ?? 7, tone = new THREE.Color().setRGB(...(bed.tone ?? [0.70, 0.56, 0.40]), THREE.SRGBColorSpace);
+  const edge = tone.clone().multiplyScalar(0.86), crown = tone.clone().multiplyScalar(1.06);
+  const out = { pos: [], col: [], conf: [] };
+  for (const run of runs) {
+    for (let i = 1; i < run.length; i++) {
+      const a = run[i - 1], b = run[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 4));
+      for (let k = 0; k < n; k++) {
+        const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n];
+        const q = [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n];
+        for (const side of [-1, 1]) ribbonInto(out, p, q, side * w * 0.36, w * 0.28, 0.03, height, edge, 1);
+        ribbonInto(out, p, q, 0, w * 0.44, 0.032, height, crown, 1);
+      }
+    }
+  }
+  return bufferOf(out.pos, out.col, out.conf);
+}
+
+/**
  * T-3844: one piece's rails as the fire left them (Andreas vol. 2 p. 753: "forced up, by longitudinal
  * expansion, to the height of two feet above the ground, and the formerly straight rails bent into
  * every manner of curve"; Colbert p. 389, "like huge pot-bails"; Sheahan and Upton p. 100, "perfect
@@ -1071,6 +1096,14 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     group.add(mesh);
     return mesh;
   };
+  // T-4168: packed earth under the track where no street lies under it
+  const bedGeometry = roadbedGeometry(doc, ground);
+  if (bedGeometry) {
+    const bedMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_roadbed', vertexColors: true, roughness: .97, metalness: 0,
+      polygonOffset: true, polygonOffsetFactor: DECAL_OFFSET.factor, polygonOffsetUnits: DECAL_OFFSET.units });
+    confidence?.patch?.(bedMat);
+    meshOf(bedGeometry, bedMat, 'horse-railway:roadbed', TRACK_ORDER - .04);
+  }
   let pieces = trackPieces(doc, { gradeOf });
   // T-3844: on the light tier the horse path and the rails are one multiplied draw a cell (merged)
   const merged = coarse || detail() === 'light';

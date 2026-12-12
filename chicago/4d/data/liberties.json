@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1458,
+  "count": 1462,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94412,8 +94412,8 @@
           "text": "how the drought looked: the straw, hay and dust colours, the bare patches' size and share, how fast the grass browned (fully by 29 September) and that it stayed brown to the month's end; that the parks and Court House Square were watered and how much greener that kept them; the leaves' quarter turn; how far each works' and lumber yard's worked ground reached (18 to 24 m) and its ragged edge; the depot fill's west edge."
         },
         {
-          "label": "Not done",
-          "text": "the North Chicago company's single track still crosses the west side of the old City Cemetery's graves on the line the 1871 city draws for North Clark Street there (35 to 50 m east of Mitchell's 1870 line, which the graves are laid beside). Taking the graves off that line means rebuilding the cemetery's model, which needs the content build's texture step."
+          "label": "Since done",
+          "text": "the North Chicago company's single track crossed the west side of the old City Cemetery's graves on the straight join the horse railways drew across the plan's break in North Clark Street; later work lays it along the cemetery's west front on a packed-earth roadbed instead, the cemetery's model unchanged (“North Clark Street's horse railway laid along the old City Cemetery's front, on a roadbed of packed earth where no street is drawn”)."
         },
         {
           "label": "How to resolve",
@@ -94429,7 +94429,8 @@
         }
       ],
       "work_refs": [
-        "T-4140"
+        "T-4140",
+        "T-4168"
       ]
     },
     {
@@ -95369,6 +95370,163 @@
       ],
       "work_refs": [
         "T-4160"
+      ]
+    },
+    {
+      "id": "L-1871-landmark-photo-finish-4168",
+      "title": "The Court House's walls and the Fort Wayne freight depots' walls and slate roofs wear the photographed stone and slate",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, having the leftovers of earlier work filed and worked, among them that the Court House reads flat grey close up because the landmark materials have no photo maps (PRs 2710, 2615), and in the owner's words, \"the grass cemetery and the Fort Wayne roof need a texture rebuild\". A landmark record whose composition says `\"finish\": \"photo\"` (the landmark 1871 generator photo finish) wears the CC0 photographed finishes the context city already wears (the photo 1871 cc0 model) in place of the K02 walling and the K04 slate: the Court House and the two Fort Wayne freight depots opt in. The records' fabric names, and so their cards' words, are unchanged."
+        },
+        {
+          "label": "What is attested",
+          "text": "nothing new. The Court House's stone and the depots' slate roofs are their records' own (unchanged)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the finishes themselves, modern photo-scans that are evidence of nothing in 1871 Chicago: the dressed ashlar (Poly Haven sandstone blocks 08, here re-toned paler and greyer as limestone ashlar pale, to the buff of the Bedford ashlar the Court House wore before), the soot-streaked ashlar for the old wing's weathered stone, and a dark slate in courses (ambientCG `RoofingTiles003`) for the depots' roofs, which the K04 Vermont slate's green-grey speckle made read as grass from above. Their course scale and tone."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a colour description of the Court House's stone in 1870-71, or a sharp photograph of its walls close to, would set the stone's tone and coursing; a view of the Fort Wayne depots' roofs would set their covering."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --check; at noon on 1871-10-08 stand at Clark and Randolph and look south-west at the Court House, and fly 30 m over the Fort Wayne freight depots by the South Branch."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4168)."
+        }
+      ],
+      "work_refs": [
+        "T-4168",
+        "T-3951"
+      ]
+    },
+    {
+      "id": "L-1871-north-clark-cemetery-front-4168",
+      "title": "North Clark Street's horse railway laid along the old City Cemetery's front, on a roadbed of packed earth where no street is drawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, having the leftovers of earlier work filed and worked, among them the horse-car track across the old City Cemetery's graves (PR 2854). The plan the city is drawn on breaks North Clark Street from North Avenue to past Menomonee Street along the cemetery's front, and the join across the break ran the single track straight over the graves. the lay horse railways 1871 tool now lays it along the cemetery parcel's west front (the plan data city cemetery remnants, which the plan's own reading note keeps \"east of the actual North Clark alignment\"), 4.5 m out from it, and every run of track no drawn street lies under (there and at three short joins on State Street, Randolph Street and Archer Road) gets a roadbed of packed earth 7 m wide (`roadbed`)."
+        },
+        {
+          "label": "What is attested",
+          "text": "the single track up North Clark Street from Division Street to Fullerton Avenue (Andreas vol. 2, p. 121), unchanged; North Clark Street along the cemetery's west side (the 1870 map)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the track's line past the cemetery (the parcel's front moved 4.5 m out, since the street's own line is not drawn there); the roadbed's width and tone, and that the earth roadway stands for the street the plan leaves undrawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a survey of North Clark Street's line past the cemetery in 1870, or the plan's street re-traced there from Mitchell's 1870 sheet, would set the track on the street's own centreline; the roadbed would then give way to the street's own surface."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay horse railways 1871 tool --check (`sections[].roadbed`); at noon on 1871-10-08 stand among the cemetery's graves north of North Avenue and look south and west."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4168)."
+        }
+      ],
+      "work_refs": [
+        "T-4168"
+      ]
+    },
+    {
+      "id": "L-1871-lumber-wear-4168",
+      "title": "Lumber piles weathered pile by pile, the cars' lumber loaded in packs, and every car's wear its own",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12: \"Lumber up close is still a pattern\" (PRs 2843, 2664), filed with the other leftovers of earlier work. A lumber pile's faces were shaded in a grid of rectangles the same on every pile, and every car of a kind wore one made pattern of grime because the wear was tapped in the car's own frame. the walkthrough's heap surfaces 1871 code now shades the boards each their own grain along the run, the courses in long soft streaks, and each pile fresh and yellow or a season in the yard and silver-grey by where it stands, with rain streaks down the weathered faces; the walkthrough's train stock 1871 code loads a platform car's lumber as five courses of board packs two abreast, each its own length and shade, the stickers between; the walkthrough's weathering code moves each car's wear by a seed of its own (`seeded`, `aWxSeed`, set by the walkthrough's trains 1871 code), so no two cars in a yard wear the same marks."
+        },
+        {
+          "label": "What is attested",
+          "text": "nothing new: the piles' and the loads' places and sizes are as before."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the tones, the share of weathered piles, the streaks, the packs' number, sizes and shades, and the wear's placing on each car."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of a lumber yard or a loaded lumber car of 1865-71 seen close would set the piles' and packs' look."
+        },
+        {
+          "label": "Review",
+          "text": "at noon on 1871-10-08 stand on the South Branch's lumber docks south of Twenty-second Street, and beside the Michigan Southern's freight tracks south of Van Buren Street where lumber cars stand."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4168)."
+        }
+      ],
+      "work_refs": [
+        "T-4168"
+      ]
+    },
+    {
+      "id": "L-1871-real-estate-journal-band-4168",
+      "title": "CHICAGO REAL ESTATE JOURNAL lettered on the corner block at Dearborn and Madison, as photographed",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-07, sending the photograph of Dearborn Street north from Madison as \"how we want 1871 to look\", and 2026-12-12, having the leftovers of earlier work filed and worked, among them the photograph's corner-block band lettered CHICAGO REAL ESTATE JOURNAL (PR 2718). the 1871 block names generator adds the band to its photographed names, and the walkthrough's city signs 1871 code letters it as it letters SPEED'S BLOCK."
+        },
+        {
+          "label": "What is attested",
+          "text": "the words CHICAGO REAL ESTATE JOURNAL on a raised band between the upper storeys of the corner block in the photograph's right foreground, the east side of Dearborn Street at Madison ('Dearborn street looking north from Madison - before fire - storefronts and…). Edwards 1871 lists the Real Estate & Building Journal (T. A. Hungerford & Co.) at 160 Washington Street, its office."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the corner front is the first north of Madison Street on that face (its place on the face, along 0.95)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the lettering's face, size and colour, and its band's form (“The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street”)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a sharper copy of the photograph, or a directory line placing the journal at Dearborn and Madison, would fix the band's words and place."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the 1871 block names generator --check; at noon on 1871-10-08 stand on Dearborn Street at Madison and look north."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4168)."
+        }
+      ],
+      "work_refs": [
+        "T-4168"
       ]
     },
     {
