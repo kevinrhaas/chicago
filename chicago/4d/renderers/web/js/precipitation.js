@@ -208,6 +208,7 @@ export function createPrecipitation({ parent, renderer, tier = 'full' } = {}) {
   const made = { rain: null, snow: null };
   let splash = null;
   let splashClock = 0;
+  let splashOn = true;     // measure_frame_costs' `splash` switch: off draws none
   const state = { kind: 'none', intensity: 0, wind: new THREE.Vector3(), clock: 0 };
   const offsets = { rain: new THREE.Vector3(), snow: new THREE.Vector3() };
   const stats = { drawn: 0, kind: 'none', count: 0 };
@@ -308,6 +309,8 @@ export function createPrecipitation({ parent, renderer, tier = 'full' } = {}) {
 
   return {
     stats,
+    get splashes() { return splashOn; },
+    set splashes(v) { splashOn = !!v; },
     get kind() { return state.kind; },
     /** What falls ('none' | 'rain' | 'snow'), how hard (0..1), and the wind it drifts in. */
     set({ kind = 'none', intensity = 0, windMps = 0, windFromDeg = 225 } = {}) {
@@ -359,7 +362,7 @@ export function createPrecipitation({ parent, renderer, tier = 'full' } = {}) {
         if (splash?.obj && splash.obj.geometry.instanceCount > 0) {
           const su = splash.uniforms;
           const g = Number.isFinite(ground) ? ground : null;
-          const show = g != null && u.uCam.value.y - g < SPLASH_UP_M && out > 0.05;
+          const show = splashOn && g != null && u.uCam.value.y - g < SPLASH_UP_M && out > 0.05;
           splash.obj.visible = show;
           if (show) {
             splashClock = (splashClock + step) % 600;
