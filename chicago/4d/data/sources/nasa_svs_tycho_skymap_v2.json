@@ -1,0 +1,24 @@
+{
+ "id": "nasa_svs_tycho_skymap_v2",
+ "type": "dataset",
+ "citation": "NASA/Goddard Space Flight Center Scientific Visualization Studio. The Tycho Catalog Skymap - Version 2.0. Released January 26, 2009 (T. Bridgman and E. Wright), built from the Tycho and Hipparcos star catalogues served by the ESO/ECF generic catalog server.",
+ "author": "NASA/Goddard Space Flight Center Scientific Visualization Studio (Tom Bridgman, Ernie Wright)",
+ "date": "2009",
+ "repository": "NASA Scientific Visualization Studio, item 3572",
+ "url": "https://svs.gsfc.nasa.gov/3572",
+ "archived_url": "http://web.archive.org/web/20261108034753/https://svs.gsfc.nasa.gov/3572",
+ "locator": "The 4096 x 2048 plate carree map TychoSkymapII.t5_04096x02048.jpg (sha256 874dbe5a59a0cafc79bc0c6017fa56d4931b87980a52451d6e9fe7308277afbd), celestial coordinates, right ascension 0 at the centre increasing to the left.",
+ "tier": 4,
+ "rights_status": "no_known_restrictions",
+ "rights_note": "A NASA visualization; the page asks only for the credit line \"NASA/Goddard Space Flight Center Scientific Visualization Studio\" and points to NASA's reproduction guidelines. Only the diffuse glow is kept: tools/build_milky_way.py blurs the map to 512 x 256, takes the bright stars out and stores the band's brightness alone, so no star field of the map is reproduced.",
+ "asset_use": "texture",
+ "verified": true,
+ "access_notes": "Downloaded 2026-12-12 from http://svs.gsfc.nasa.gov/vis/a000000/a003500/a003572/TychoSkymapII.t5_04096x02048.jpg; page read the same day.",
+ "note": "The Milky Way over every scene's dark night (T-4162): tools/build_milky_way.py makes data/sky/milky_way.png from the map; renderers/web/js/night-sky.js precesses it to the scene's date and fades it in after astronomical twilight and as the Moon brightens the sky.",
+ "what_it_supplies": [
+  "where the Milky Way's band, star clouds and dark rifts lie on the sky, and how bright each part is against the others"
+ ],
+ "what_it_does_not_supply": [
+  "how bright the band looked over Chicago on any night, or how clear that night was"
+ ]
+}

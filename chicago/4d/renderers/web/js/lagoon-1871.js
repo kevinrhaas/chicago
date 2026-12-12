@@ -129,7 +129,8 @@ const BLOCK = /* glsl */`
       chiLagRd.y = max(chiLagRd.y, 0.004);
       vec4 chiLagCl = chiCloudRefl(normalize(chiLagRd));
       vec3 chiLagSky = uSky * (0.86 + 0.18 * chiLagNoise(chiLagP * 0.6 + chiLagW * 40.0));
-      chiLagSky = mix(chiLagSky, chiLagSky * chiLagCl.a + chiLagCl.rgb * (uCloudGain * 0.6), 0.45);
+      chiLagSky = mix(chiLagSky, chiLagSky * chiLagCl.a + chiLagCl.rgb * (uCloudGain * 0.6), clamp(0.45 * uCloudReflK, 0.0, 1.0));
+      chiLagSky += chiMoonRefl(chiLagRd) * chiLagCl.a;
       // a murky basin gives back less of the sky than the lake, and its shallows less still
       float chiLagF = pow(1.0 - clamp(dot(chiLagV, chiLagN), 0.0, 1.0), 4.0);
       chiLagCol = mix(chiLagCol, chiLagSky, clamp(chiLagF, 0.0, 0.42) * (1.0 - 0.55 * chiLagShelf));

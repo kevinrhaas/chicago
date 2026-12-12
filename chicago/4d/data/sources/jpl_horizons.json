@@ -1,0 +1,23 @@
+{
+ "id": "jpl_horizons",
+ "type": "website",
+ "citation": "NASA Jet Propulsion Laboratory, Solar System Dynamics Group. Horizons System (DE441 ephemeris), queried through its API, ssd.jpl.nasa.gov/horizons/.",
+ "author": "Jet Propulsion Laboratory, California Institute of Technology",
+ "repository": "ssd.jpl.nasa.gov",
+ "url": "https://ssd.jpl.nasa.gov/horizons/",
+ "archived_url": "http://web.archive.org/web/20261208151956/https://ssd.jpl.nasa.gov/horizons/",
+ "locator": "Observer tables from Chicago (geocentric for the planets) at six scene times, quantities 2 (apparent RA/Dec), 9 (visual magnitude) and 14/17 (the Moon's sub-observer point and north pole position angle); the request and every row are kept in data/sky/ephemeris_checks.json under jpl_horizons.",
+ "tier": 4,
+ "rights_status": "no_known_restrictions",
+ "rights_note": "Computed positions, recorded as test values only; nothing is drawn from them.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Queried 2026-12-12 through https://ssd.jpl.nasa.gov/api/horizons.api.",
+ "note": "The check on renderers/web/js/sky-ephemeris.js (T-4162): tools/test_sky_ephemeris.mjs holds the five naked-eye planets to 4 arc minutes and half a magnitude, and the Moon's libration and pole angle to a quarter degree, on six nights; the code agrees to 3 arc minutes and 0.05 degree.",
+ "what_it_supplies": [
+  "reference places and magnitudes of Mercury, Venus, Mars, Jupiter and Saturn, and the Moon's libration, for checking the scene's sky"
+ ],
+ "what_it_does_not_supply": [
+  "anything about a particular night's weather or who saw the sky"
+ ]
+}
