@@ -408,14 +408,17 @@ for (const scene of SCENES) {
 }
 
 // T-3553 (the owner 2026-12-09: nothing new is voiced before he approves a budget): an item marked
-// `voice: later` is never queued for recording.
+// `voice: later` is never queued for recording. (Kevin 2026-12-11, "Go for it!", released the 1871
+// crowd's stories and the life stories, so the mark is tried here on every queued 1871 item.)
 {
   const { talesToVoice } = await import('./narrate_jaunts.mjs');
   for (const scene of ['1871']) {
-    const lib = JSON.parse(fs.readFileSync(new URL(`../data/tales/${scene}.json`, import.meta.url)));
+    const lib0 = JSON.parse(fs.readFileSync(new URL(`../data/tales/${scene}.json`, import.meta.url)));
     const street = JSON.parse(fs.readFileSync(new URL(`../data/narration/street/${scene}.json`, import.meta.url)));
+    const before = new Set(talesToVoice(lib0, street).map((t) => t.item.split('.')[0]));
+    const lib = { ...lib0, tales: lib0.tales.map((x) => (before.has(x.id) ? { ...x, voice: 'later' } : x)), asks: lib0.asks.map((x) => (before.has(x.id) ? { ...x, voice: 'later' } : x)) };
     const held = new Set([...lib.tales, ...lib.asks].filter((x) => x.voice === 'later').map((x) => x.id));
-    ok(held.size >= 30, `${scene}: the crowd's new stories and questions wait to be voiced`);
+    ok(held.size >= 30, `${scene}: stories and questions to hold back`);
     const queued = talesToVoice(lib, street).filter((t) => held.has(t.item.split('.')[0]));
     ok(!queued.length, `${scene}: nothing marked voice: later is queued (${queued.slice(0, 3).map((t) => t.item).join(', ')})`);
   }

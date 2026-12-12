@@ -207,7 +207,9 @@ export function trainWords(c) {
   if (t.local) return t.name ? t.name.replace(/^The /, 'the ') : `the ${road} switching engine`;
   const kind = t.kind === 'freight' ? 'freight' : `${t.kind ?? ''} train`.trim();
   if (t.kind === 'freight') return t.dir === 'out' ? `the ${clockWords(t.t)} freight` : `the freight in at ${clockWords(t.t)}`;
-  return t.dir === 'out' ? `the ${clockWords(t.t)} ${road} ${kind}` : `the ${road} ${kind} in at ${clockWords(t.t)}`;
+  // T-4157: and where it runs ("for Detroit", "from Cairo")
+  return t.dir === 'out' ? `the ${clockWords(t.t)} ${road} ${kind}${t.bound ? ` for ${t.bound}` : ''}`
+    : `the ${road} ${kind}${t.bound ? ` from ${t.bound}` : ''} in at ${clockWords(t.t)}`;
 }
 
 /** The same train in a few words, for the travel bar on a phone: "the 4:15 p.m. express". */

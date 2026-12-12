@@ -254,7 +254,9 @@ async function talkScripts(config, out, { root, only }) {
     if (only && id !== only) continue;
     const lib = read(path.join(root, 'data/tales', `${scene}.json`));
     const street = read(path.join(root, 'data/narration/street', `${scene}.json`));
-    for (const t of talesToVoice(lib, street, config.life?.[scene] ?? [])) {
+    const saidFile = path.join(root, 'data/narration/life', `${scene}.json`);
+    const lifeSaid = fs.existsSync(saidFile) ? read(saidFile).people : null;
+    for (const t of talesToVoice(lib, street, config.life?.[scene] ?? [], lifeSaid)) {
       const text_sha256 = await textKey(t.text);
       const tag = t.speaker.startsWith(STREET_SPEAKER('')) ? streetTag(config, t.speaker.slice(STREET_SPEAKER('').length)) : null;
       const { spoken, spoken_sha256, spoken_plain_sha256 } = said(tag ? `${tag} ${t.text}` : t.text);
@@ -277,7 +279,7 @@ async function talkScripts(config, out, { root, only }) {
  * tells it, and the accents after.
  * @returns {{ item: string, paragraph: number, speaker: string, text: string, tellers: number }[]}
  */
-export function talesToVoice(lib, street, lifeVoices = []) {
+export function talesToVoice(lib, street, lifeVoices = [], lifeSaid = null) {
   const byKey = new Map();
   const add = (item, paragraphs, speaker) => paragraphs.forEach((text, i) => {
     const words = String(text ?? '').trim(); if (!words) return;
@@ -296,6 +298,7 @@ export function talesToVoice(lib, street, lifeVoices = []) {
     }
   };
   const fits = (item, roles) => item.roles?.some((r) => roles.includes(r));
+  const lifeById = new Map((lib.life ?? []).map((x) => [x.id, x]));
   for (const personId of [...new Set([...Object.keys(street?.people ?? {}), ...(street?.own ?? [])])].sort()) {
     const speakers = speakersOf(street, personId);
     if (!speakers.length) continue;
@@ -316,6 +319,18 @@ export function talesToVoice(lib, street, lifeVoices = []) {
     // Tell me your story (Kevin 2026-12-09): every segment that may fall to them in a slot, but
     // only in the voices voices.json `life` names for the scene (the pilot: the 1871 gentleman's,
     // Kevin 2026-12-10), so the library is recorded voice by voice as he approves each.
+    // Kevin 2026-12-11 ("Go for it!"): where the composer's picks are written down (lifeSaid,
+    // data/narration/life/<scene>.json, tools/build_life_said.mjs), every segment the person's own story uses, in their first voice (voices.json `life` "first"), or in
+    // the listed voices; every clip of one story is in one voice, as street-talk speak() needs.
+    if (lifeSaid) {
+      const lifeSpeakers = lifeVoices === 'first' ? speakers.slice(0, 1) : speakers.filter((sp) => lifeVoices.includes(sp));
+      for (const segId of lifeSaid[personId] ?? []) {
+        const seg = lifeById.get(segId);
+        if (!seg || seg.voice === 'later') continue;
+        for (const speaker of lifeSpeakers) add(seg.id, seg.text ?? [], speaker);
+      }
+      continue;
+    }
     const classes = String(lib.life_of?.[personId] ?? '').split(',');
     const lifeSpeakers = speakers.filter((sp) => lifeVoices.includes(sp));
     if (lifeSpeakers.length && classes.length === (lib.life_slots ?? []).length) {

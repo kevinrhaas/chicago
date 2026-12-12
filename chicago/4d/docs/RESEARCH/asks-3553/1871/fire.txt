@@ -4,7 +4,6 @@
 # it. Reconstruction, liberty L-tales-3553. The events are the ones the Great Fire jaunt tells.
 
 ## a71-fn-where
-voice: later
 roles: fire_night
 q: Where are you going?
 
@@ -17,7 +16,6 @@ Sand doesn't burn. That's what everyone keeps saying, so I'll believe it.
 It was gone before we reached the corner. I looked back once. I won't do it again.
 
 ## a71-fn-how
-voice: later
 roles: fire_night
 q: How did it get so big?
 
@@ -27,7 +25,6 @@ The wind. A summer with no rain, a city of pine, and a wind like a furnace blowi
 They tried. They've been fighting fires all week and they were worn out before it started. And now the Water Works is burning, so there's no water in the pipes.
 
 ## a71-fn-help
-voice: later
 roles: fire_night
 q: Can I help you carry that?
 
@@ -37,7 +34,6 @@ Bless you, no. You've got your own to carry, or you will soon. Keep moving and k
 Toward the lake, or north to the park. Not back the way you came. Whatever you do, don't go back.
 
 ## a71-fn-lost
-voice: later
 roles: fire_night
 q: Have you lost someone?
 
@@ -50,7 +46,6 @@ Somebody will have picked him up. People are good tonight, mostly. They're carry
 The churches on the West Side, in the morning. They'll be writing down names.
 
 ## a71-fn-kid-scared
-voice: later
 roles: fire_child
 q: Are you frightened?
 
@@ -60,7 +55,6 @@ A bit. Mother says we're safe now because we're near the water. The noise is the
 He went back for the cow. Mother told him not to. He'll come back. He always comes back.
 
 ## a71-fn-kid-carry
-voice: later
 roles: fire_child
 q: What are you carrying?
 
@@ -70,7 +64,6 @@ The birdcage. The bird is still in it. Her name is Polly and she hasn't sung onc
 My other boots. They're tied round my neck. Mother says boots are the most important thing because we will be walking for a long time.
 
 ## a71-af-lost
-voice: later
 roles: after_fire
 q: What did you lose?
 
@@ -83,7 +76,6 @@ Clear the lot and build again. What else is there? The ground is still mine and 
 With my wife's sister on the West Side, eleven of us in four rooms. We manage.
 
 ## a71-af-help
-voice: later
 roles: after_fire
 q: Where can people get help?
 
@@ -93,7 +85,6 @@ At the churches and the schools on the West Side. The Relief and Aid Society has
 More every day. Trains are coming in from every city in the country. There was a carload of bread from somewhere in Ohio this morning still warm from the ovens, or that's what they said.
 
 ## a71-af-start
-voice: later
 roles: after_fire
 q: How did it start?
 
@@ -103,7 +94,6 @@ In a barn on DeKoven Street, by the O'Learys' house. The papers say Mrs. O'Leary
 I think a spark in a dry barn in a high wind is enough, cow or no cow. The city was ready to burn. It only needed something to start it.
 
 ## a71-af-safe
-voice: later
 roles: after_fire
 q: Is it safe in the ruins?
 
@@ -113,7 +103,6 @@ Not after dark. There are soldiers on patrol now, and they're not friendly to an
 To keep order, the mayor says. General Sheridan has charge of the city for now. Some grumble. Most people sleep better for it.
 
 ## a71-af-kid-where
-voice: later
 roles: after_child
 q: Where do you live now?
 
@@ -123,7 +112,6 @@ In a church on the West Side. We sleep on the floor between the pews, and the la
 I miss my bed. And my cat. Father says we'll have a new house by spring. I asked if the cat will come back too, and he said maybe.
 
 ## a71-af-kid-saw
-voice: later
 roles: after_child
 q: What did you see?
 
@@ -133,7 +121,6 @@ The whole sky red, and people in the lake, and a man carrying a mirror that was 
 A horse standing in the water with us, with nobody holding it. It just stood there all night, like it knew.
 
 ## a71-ch-school
-voice: later
 roles: child
 q: Do you go to school?
 
@@ -143,7 +130,6 @@ Yes, to the ward school. Mostly we do sums and reading and copying letters on th
 Recess, and the geography book with the pictures of camels.
 
 ## a71-ch-chore
-voice: later
 roles: child
 q: What do you do to help at home?
 
@@ -153,7 +139,6 @@ I fetch the water from the hydrant on the corner, two buckets, and I bring in th
 A penny on Saturday if I'm good. I'm saving it for a knife.
 
 ## a71-ch-dog
-voice: later
 roles: child
 q: Is that your dog?
 
@@ -163,7 +148,6 @@ No, he's everybody's. He lives on our street and everyone feeds him a bit. We ca
 He can sit, if you have bread. If you don't have bread he can't do anything.
 
 ## a71-wo-day
-voice: later
 roles: woman, needlewoman, servant
 age: 16-
 q: What is your day like?
@@ -174,7 +158,6 @@ Up before the light to do the fire and the breakfast, then the beds, the floors,
 On Sunday afternoon, an hour, with my feet up and a newspaper. I read every word, even the advertisements.
 
 ## a71-wo-market
-voice: later
 roles: woman, servant
 age: 16-
 q: Where do you buy your food?

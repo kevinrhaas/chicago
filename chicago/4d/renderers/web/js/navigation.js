@@ -203,6 +203,10 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   // T-3898 (the owner, 2026-11-29: "where all the horse car lines are and what they were called and
   // colors"): the 1871 transit network, handed in when the horse railways have loaded (setTransit).
   let transit = null;
+  // T-4157: the parts of it, each handed in on its own (the horse railways, the steam roads), merged in order
+  const transitParts = new Map();
+  // T-4157: the things moving on the lines (the trains), read each paint: () => [{ e, n, heading, colour, label }]
+  let movers = null, moversAt = 0;
   // T-4031: Guide me's way ahead, [[e, n], …] from the visitor to the place, or null.
   let guide = null;
 
@@ -334,18 +338,23 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       dest.setLineDash([]);
       dest.strokeStyle = 'rgba(22, 16, 8, .7)';
       dest.lineWidth = base * line.weight + Math.max(1, base * .7);
-      if (!line.dash) dest.stroke();
+      if (line.edge ?? !line.dash) dest.stroke();
       dest.setLineDash(line.dash ? line.dash.map((d) => d * Math.max(1, base)) : []);
+      // T-4157: a way two roads share, each in its colour by turns
+      dest.lineDashOffset = (line.dashOffset ?? 0) * Math.max(1, base);
       dest.strokeStyle = line.colour;
       dest.lineWidth = base * line.weight;
       dest.stroke();
     }
     dest.setLineDash([]);
+    dest.lineDashOffset = 0;
     const r = Math.max(superK * 1.1, Math.min(5, 2.6 * k));
     for (const stop of transit.stops) {
       const [x, y] = toPx(stop.at[0], stop.at[1]);
       dest.beginPath();
-      dest.arc(x, y, r, 0, Math.PI * 2);
+      // T-4157: a railway depot is a square, a horse car's departure point a ring
+      if (stop.shape === 'square') dest.rect(x - r * 1.2, y - r * 1.2, r * 2.4, r * 2.4);
+      else dest.arc(x, y, r, 0, Math.PI * 2);
       dest.fillStyle = '#f4ebd0';
       dest.fill();
       dest.lineWidth = Math.max(1, r * .45);
@@ -360,7 +369,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     if (!transit) return;
     const k = w / (view.eMax - view.eMin);
     if (k < 0.35) return;
-    const segments = transit.lines.map((l) => ({ name: l.name, box: l.box, pts: l.pts.flat() }));
+    const segments = transit.lines.filter((l) => l.name).map((l) => ({ name: l.name, box: l.box, pts: l.pts.flat() }));
     labelSegments(dest, view, w, h, segments, null, 'rgba(22, 16, 8, .9)', new Map(transit.lines.map((l) => [l.name, l.colour])));
     if (k < 0.6) return;
     const toPx = (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k];
@@ -386,14 +395,21 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     dest.font = '600 10px ui-sans-serif, system-ui, sans-serif';
     dest.textBaseline = 'middle';
     const row = 14, pad = 7, sw = 18;
-    const width = Math.min(w - 16, pad * 2 + sw + 6 + Math.max(...transit.key.map((k) => dest.measureText(k.label).width)));
-    const height = pad * 2 + row * transit.key.length;
+    // T-4157: with the steam roads too the key runs to two columns where one would stand over half the map
+    const cols = pad * 2 + row * transit.key.length > h * 0.5 && w > 300 ? 2 : 1, per = Math.ceil(transit.key.length / cols);
+    const colW = Math.min((w - 16) / cols, pad * 2 + sw + 6 + Math.max(...transit.key.map((k) => dest.measureText(k.label).width)));
+    const width = colW * cols;
+    const height = pad * 2 + row * per;
     const x0 = 8, y0 = h - height - 8;
     dest.fillStyle = 'rgba(22, 18, 12, .82)';
     dest.fillRect(x0, y0, width, height);
     transit.key.forEach((k, i) => {
-      const y = y0 + pad + row * i + row / 2;
-      if (k.stop) {
+      const x0 = 8 + colW * Math.floor(i / per), width = colW;
+      const y = y0 + pad + row * (i % per) + row / 2;
+      if (k.stop && k.shape === 'square') {
+        dest.beginPath(); dest.rect(x0 + pad + sw / 2 - 3.6, y - 3.6, 7.2, 7.2);
+        dest.fillStyle = k.colour; dest.fill(); dest.lineWidth = 1.4; dest.strokeStyle = '#e6bb52'; dest.stroke();
+      } else if (k.stop) {
         dest.beginPath(); dest.arc(x0 + pad + sw / 2, y, 3.4, 0, Math.PI * 2);
         dest.fillStyle = k.colour; dest.fill(); dest.lineWidth = 1.4; dest.strokeStyle = '#e6bb52'; dest.stroke();
       } else {
@@ -408,14 +424,71 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     dest.restore();
   }
 
-  function setTransit(next) {
-    transit = next?.lines?.length ? {
-      lines: next.lines.filter((l) => l.pts?.length > 1).map((l) => ({ ...l, box: boxOf(l.pts) })),
-      stops: next.stops ?? [], key: next.key ?? [],
+  /**
+   * T-4157: the trains where they are now, each a short car in its road's colour along its heading
+   * with a light at its head; close up on the Map (`labels`) the nearest few named.
+   */
+  function drawMovers(dest, toPx, k, view = null, labels = false) {
+    if (!movers) return;
+    let list;
+    try { list = movers() ?? []; } catch { return; }
+    if (!list.length) return;
+    dest.save();
+    const len = Math.max(5, Math.min(14, 120 * k)), wid = Math.max(2.4, Math.min(5, 26 * k));
+    const named = [];
+    for (const m of list) {
+      if (view && (m.e < view.eMin - 50 || m.e > view.eMax + 50 || m.n < view.nMin - 50 || m.n > view.nMax + 50)) continue;
+      const [x, y] = toPx(m.e, m.n);
+      const a = ((m.heading ?? 0) * Math.PI) / 180, ux = Math.sin(a), uy = -Math.cos(a);
+      dest.lineCap = 'round';
+      dest.beginPath(); dest.moveTo(x - ux * len, y - uy * len); dest.lineTo(x, y);
+      dest.strokeStyle = 'rgba(22, 16, 8, .9)'; dest.lineWidth = wid + 2; dest.stroke();
+      dest.strokeStyle = m.colour ?? '#f4ebd0'; dest.lineWidth = wid; dest.stroke();
+      dest.beginPath(); dest.arc(x, y, wid * 0.55, 0, Math.PI * 2); dest.fillStyle = '#fff6d6'; dest.fill();
+      if (labels && m.label) named.push({ x, y, m });
+    }
+    if (named.length) {
+      dest.font = '600 10px ui-sans-serif, system-ui, sans-serif';
+      dest.textBaseline = 'middle'; dest.lineJoin = 'round';
+      const cx = view ? (view.eMin + view.eMax) / 2 : 0, cn = view ? (view.nMin + view.nMax) / 2 : 0;
+      named.sort((p, q) => Math.hypot(p.m.e - cx, p.m.n - cn) - Math.hypot(q.m.e - cx, q.m.n - cn));
+      for (const { x, y, m } of named.slice(0, 6)) {
+        dest.lineWidth = 3; dest.strokeStyle = 'rgba(22, 16, 8, .9)'; dest.strokeText(m.label, x + 8, y + 9);
+        dest.fillStyle = '#fff6d6'; dest.fillText(m.label, x + 8, y + 9);
+      }
+    }
+    dest.restore();
+  }
+
+  /** T-4157: hand in the things moving on the lines (or null); the small map repaints them each second. */
+  function setMovers(fn) {
+    movers = typeof fn === 'function' ? fn : null;
+    lastPaint = { e: Infinity, n: Infinity, bearingDeg: Infinity };
+    paintMap();
+    if (fullOpen) paintFull();
+  }
+
+  /**
+   * The transit lines, stops and key, as `part` (T-4157: 'main', the horse railways or the year's
+   * own; 'rail', the steam roads), merged with the other parts in the order they were first given.
+   */
+  function setTransit(next, part = 'main') {
+    // a part given again (or taken away) is already in the whole-field picture: paint that again, lazily
+    const had = transitParts.has(part);
+    if (next?.lines?.length) transitParts.set(part, next); else transitParts.delete(part);
+    const all = [...transitParts.values()];
+    transit = all.length ? {
+      lines: all.flatMap((t) => t.lines ?? []).filter((l) => l.pts?.length > 1).map((l) => ({ ...l, box: boxOf(l.pts) })),
+      stops: all.flatMap((t) => t.stops ?? []), key: all.flatMap((t) => t.key ?? []),
     } : null;
-    if (bgPainted && transit) {
+    if (bgPainted && had) bgPainted = false;
+    else if (bgPainted && transit && next?.lines?.length) {
+      // only the new part over what is painted
       const toBg = (e, n) => { const p = point(e, n); return [p.x, p.y]; };
+      const whole = transit;
+      transit = { lines: next.lines.filter((l) => l.pts?.length > 1).map((l) => ({ ...l, box: boxOf(l.pts) })), stops: next.stops ?? [], key: [] };
       drawTransit(bg, toBg, bgScale);
+      transit = whole;
     }
     lastPaint = { e: Infinity, n: Infinity, bearingDeg: Infinity };
     paintMap();
@@ -824,6 +897,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
 
   function paintMap() {
     if (!ctx || !canvas || !mapVisible || overview?.hasAttribute('hidden')) return;
+    if (!bgPainted && transitParts.size) paintBackground();   // T-4157: painted again for a part given again
     const dpr = canvas.width / insetW;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = OUTSIDE;
@@ -832,6 +906,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     blit(ctx, view, 0, 0, insetW, insetH);
     blitModern(ctx, view, 0, 0, insetW, insetH);
     strokeGuide(ctx, (e, n) => [(e - view.eMin) / metresPerPixel, (view.nMax - n) / metresPerPixel]);
+    drawMovers(ctx, (e, n) => [(e - view.eMin) / metresPerPixel, (view.nMax - n) / metresPerPixel], 1 / metresPerPixel, view);
+    moversAt = performance.now();
     marker(ctx,
       (player.e - view.eMin) / metresPerPixel,
       (view.nMax - player.n) / metresPerPixel);
@@ -882,6 +958,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     fullCtx.restore();
 
     strokeGuide(fullCtx, (e, n) => [(e - bounds.eMin) * kx, (bounds.nMax - n) * ky]);
+    drawMovers(fullCtx, (e, n) => [(e - bounds.eMin) * kx, (bounds.nMax - n) * ky], kx, bounds);
     marker(fullCtx, (player.e - bounds.eMin) * kx, (bounds.nMax - player.n) * ky);
     if (fullFoot) {
       fullFoot.textContent = `${formatDistance(fieldE, units)} east to west, `
@@ -929,7 +1006,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     }
 
     if (Math.hypot(e - lastPaint.e, n - lastPaint.n) > 0.08
-        || Math.abs(b - lastPaint.bearingDeg) > 0.35) {
+        || Math.abs(b - lastPaint.bearingDeg) > 0.35
+        || (movers && performance.now() - moversAt > 1000)) {
       paintMap();
       if (fullOpen) paintFull();
       lastPaint = { e, n, bearingDeg: b };
@@ -1076,7 +1154,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     /** Paint the window `view` ({ eMin, eMax, nMin, nMax }, metres) of the field into `dest`.
      *  T-2741: with the street names on, today's streets are stroked over it (crisp at any
      *  zoom, so not the inset's layer) and, close up, named. */
-    drawView(dest, view, w, h) {
+    drawView(dest, view, w, h, { key = true } = {}) {
       if (!bgPainted) paintBackground();
       dest.fillStyle = OUTSIDE;
       dest.fillRect(0, 0, w, h);
@@ -1106,7 +1184,10 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       // background they would be a fraction of a pixel wide on the whole field).
       drawTransit(dest, (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k], k, view);
       if (streetVisible) labelTransit(dest, view, w, h);
-      if (streetVisible) drawTransitKey(dest, w, h);
+      // T-4157: the trains where they are, named close up
+      drawMovers(dest, (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k], k, view, streetVisible && k >= 0.6);
+      // T-4157: the Map app lists the key under its map instead (`key: false`), clear of the lines
+      if (streetVisible && key) drawTransitKey(dest, w, h);
     },
     drawMarker(dest, x, y) { marker(dest, x, y); },
     setGuide,
@@ -1119,7 +1200,10 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     setModern,
     setWhere,
     setTransit,
+    setMovers,
     get transitLines() { return transit?.lines.length ?? 0; },
+    /** T-4157: the transit key's rows ({ label, colour, dash, stop, shape }), for a key drawn outside the map. */
+    get transitKey() { return transit?.key ?? []; },
     setFullVisible,
     setUnits,
     get compassVisible() { return compassVisible; },

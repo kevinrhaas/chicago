@@ -345,7 +345,7 @@
   "street": ["1904", "1871"],
   "street_variants": ["1904"],
   "tales": ["1904", "1812", "1871", "1835"],
-  "life": { "1871": ["street:gent"] },
+  "life": { "1871": "first" },
   "narrators": {
     "essayist": {
       "voice": "Narrator, Cultivated Essayist",
