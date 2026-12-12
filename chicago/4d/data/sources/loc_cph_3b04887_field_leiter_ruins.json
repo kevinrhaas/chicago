@@ -1,0 +1,26 @@
+{
+  "id": "loc_cph_3b04887_field_leiter_ruins",
+  "type": "photograph",
+  "citation": "P. B. Greene, '[Ruins after the great fire of Oct. 1871, Chicago: Field & Leiter's Store]', stereograph from Views in Chicago & Vicinity Before and After the Fire (Chicago: P. B. Greene, 815 West Jackson Street, 1871). Library of Congress Prints and Photographs Division, LC-USZ62-57056 (cph 3b04887).",
+  "author": "P. B. Greene, photographer and publisher (the card's mount)",
+  "date": "[October-November 1871] (after the fire)",
+  "describes_date": "1871, just after the fire of 8-9 October",
+  "repository": "Library of Congress, Prints and Photographs Division (LOT 12054). Not committed: read for the look of the ruins, not traced.",
+  "url": "https://www.loc.gov/item/2004682753/",
+  "locator": "Either half of the card: the store's site a field of rubble, broken stone and brick, fallen iron columns and twisted beams, slabs of cornice; beyond it, across the street, low broken walls with empty openings and a tall narrow wall fragment or chimney standing alone.",
+  "tier": 1,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library of Congress: 'No known restrictions on publication.' A photograph published in 1871.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-11 (T-4150) from the Library's 640 x 332 px reference JPEG of the whole card (tile.loc.gov service/pnp/cph/3b00000/3b04000/3b04800/3b04887r.jpg).",
+  "note": "Monochrome. A ruin whose walls came down: no shell, a heap over the whole lot, waist to head high, with the iron of the building in it.",
+  "what_it_supplies": [
+    "a block whose walls came down entirely, a rubble field over its lot",
+    "tall lone wall fragments and chimneys standing among low broken walls"
+  ],
+  "what_it_does_not_supply": [
+    "colour",
+    "the store's form before the fire"
+  ]
+}
