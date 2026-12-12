@@ -1,0 +1,78 @@
+{
+ "_doc": "T-4166. The Adams House's name across its two fronts and the ticket office's sign: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/adams_house_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "adams_house_1871",
+ "px_per_m": 40,
+ "sheet_px": [
+  1024,
+  256
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-missing-buildings-4166",
+ "note": "The hotel's name lettered on the wall of both fronts as Andreas's engraving draws it (History of Chicago, vol. 2, p. 504): one letter over each bay along Lake Street, 'ADAMS' over the corner section's bays and the first two of the longer front, a bay left empty, then 'HOUSE'; 'ADAMS HOUSE' in a line along Michigan Avenue; and 'GENERAL RAIL ROAD TICKET OFFICE', which the engraving letters on the corner shop's awning. The words and their places are read from the engraving; the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "boards": {
+  "adams_s": {
+   "w_m": 9.7,
+   "h_m": 1.0,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "A           D           A",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "house_s": {
+   "w_m": 23.2,
+   "h_m": 1.0,
+   "ground": "#7e4636",
+   "letter": "#efe4cc",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "M        S                  H        O        U        S        E",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "adams_house_w": {
+   "w_m": 14.0,
+   "h_m": 1.0,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "A D A M S    H O U S E",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "ticket_office": {
+   "w_m": 11.8,
+   "h_m": 0.7,
+   "ground": "#e9e3d2",
+   "letter": "#2a2622",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "GENERAL RAIL ROAD TICKET OFFICE",
+     "face": "roman",
+     "size": 0.9
+    }
+   ],
+   "border": true
+  }
+ }
+}

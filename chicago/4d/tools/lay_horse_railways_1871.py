@@ -386,23 +386,26 @@ OMNIBUS = {
 # Its stand at each end is the nearest point of the round to the building, with the building at its right.
 OMNIBUS_RUNS = [
     {"id": "omnibus_tremont_central", "hotel": "tremont_house_1871", "depot": "great_central_depot_1871",
-     "depot_door": [1283.0, -50.0],   # the train shed's west side, by its doors (the hacks' stand is south of it)
+     # T-4166: the passenger house's west front, where the omnibus sets down (it stands in the yard
+     # west of the shed, data/structures/great_central_depot_passenger_house_1871.json)
+     "depot_door": [1236.0, -92.5],
      "board": "TREMONT HOUSE — CENTRAL DEPOT", "cars": 2,
      "name": "The Tremont House to the Great Central Depot",
      "legs": [(["Lake Street"], "Clark Street", "end:e"),
               # the depot yard (data/landmarks/1871.json ic_depot_yard_ways_1871), as the omnibus drives it: in by the
-              # carriage way's right side, north-east past the north end of the hacks' stand to the lane along the train
-              # shed, then out through the Water Street gate. Start the bend north of the opening so the
-              # rounded driving line clears both gateposts before heading south down the back lane.
-              ("lane", [[1140.0, -117.9], [1176.0, -117.9], [1224.0, -109.5], [1252.0, -89.0], [1266.0, -74.0],
-                        [1271.5, -56.0], [1277.0, -37.0], [1250.0, -14.0], [1216.0, 6.0], [1186.0, 9.6],
+              # Lake Street gate, north along the passenger house's west front (T-4166: the house stands between the
+              # gate and the hacks' stand, so the omnibus sets down at its door rather than at the shed's side),
+              # round its north end and out through the Water Street gate. Start the bend north of the opening so
+              # the rounded driving line clears both gateposts before heading south down the back lane.
+              ("lane", [[1140.0, -117.9], [1176.0, -117.9], [1205.0, -112.0], [1220.0, -80.0], [1233.0, -45.0],
+                        [1238.0, -25.0], [1216.0, 6.0], [1186.0, 9.6],
                         [1173.6, -1.4], [1173.6, -103.0], [1163.0, -111.1], [1140.0, -111.1]]),
               (["Lake Street"], "end:e", "Dearborn Street"),
               (["Dearborn Street"], "Lake Street", "Randolph Street"),
               (["Randolph Street"], "Dearborn Street", "Clark Street"),
               (["Clark Street"], "Randolph Street", "Lake Street")],
-     "way": ("East along Lake Street from the Tremont House, through the Lake Street gate to the train "
-             "shed's side, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, "
+     "way": ("East along Lake Street from the Tremont House, through the Lake Street gate to the passenger "
+             "house's door, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, "
              "Randolph and Clark to the hotel's door again.")},
     {"id": "omnibus_sherman_wells", "hotel": "sherman_house_1871", "depot": "northwestern_wells_depot_1871",
      # the head house at the depot ground's north-east corner on Wells Street (the depot is a

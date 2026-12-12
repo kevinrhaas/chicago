@@ -7562,7 +7562,7 @@
   },
   {
    "id": "michigan_row_back_yards_1871",
-   "name": "The back yards of the Michigan Avenue row",
+   "name": "The back yards of the Michigan Avenue row, north of the Adams House",
    "kind": "massing",
    "kind_words": "Back yards",
    "years": [
@@ -7573,544 +7573,14 @@
    "at": {
     "local": [
      1160.17,
-     -63.39
+     24.59
     ],
     "bearing": 0.0,
     "basis": "this project's place for it in the Illinois Central's depot grounds, on the 1870 plan's lines"
    },
-   "where": "behind the row on the east side of Michigan Avenue, Randolph Street to Water Street",
+   "where": "behind the row on the east side of Michigan Avenue, from the Adams House north to Water Street",
    "form": {
     "parts": [
-     [
-      "box",
-      11.0,
-      -174.41,
-      0,
-      0.1,
-      1.9,
-      5.98,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -167.23,
-      0,
-      0.1,
-      1.9,
-      5.98,
-      "timber_grey"
-     ],
-     [
-      "box",
-      6.62,
-      -164.24,
-      0,
-      8.77,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      8.8,
-      -175.0,
-      0,
-      3.0,
-      2.3,
-      3.4,
-      "timber_grey"
-     ],
-     [
-      "gable",
-      8.8,
-      -175.0,
-      2.3,
-      3.0,
-      0.7,
-      3.4,
-      "roof_dark"
-     ],
-     [
-      "box",
-      11.0,
-      -161.23,
-      0,
-      0.1,
-      1.9,
-      5.98,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -154.05,
-      0,
-      0.1,
-      1.9,
-      5.98,
-      "timber_grey"
-     ],
-     [
-      "box",
-      8.22,
-      -151.06,
-      0,
-      5.56,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      10.0,
-      -163.02,
-      0,
-      1.2,
-      0.9,
-      1.6,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -148.96,
-      0,
-      0.1,
-      1.9,
-      4.3,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -143.46,
-      0,
-      0.1,
-      1.9,
-      4.3,
-      "timber_grey"
-     ],
-     [
-      "box",
-      4.74,
-      -141.31,
-      0,
-      12.52,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      10.0,
-      -149.91,
-      0,
-      1.2,
-      0.9,
-      1.6,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -138.56,
-      0,
-      0.1,
-      1.9,
-      5.47,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -131.9,
-      0,
-      0.1,
-      1.9,
-      5.47,
-      "timber_grey"
-     ],
-     [
-      "box",
-      6.77,
-      -129.16,
-      0,
-      8.46,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      8.8,
-      -138.89,
-      0,
-      3.0,
-      2.3,
-      3.4,
-      "timber_grey"
-     ],
-     [
-      "gable",
-      8.8,
-      -138.89,
-      2.3,
-      3.0,
-      0.7,
-      3.4,
-      "roof_dark"
-     ],
-     [
-      "box",
-      11.0,
-      -125.78,
-      0,
-      0.1,
-      1.9,
-      6.84,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -117.74,
-      0,
-      0.1,
-      1.9,
-      6.84,
-      "timber_grey"
-     ],
-     [
-      "box",
-      4.38,
-      -114.32,
-      0,
-      13.24,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      10.0,
-      -128.0,
-      0,
-      1.2,
-      0.9,
-      1.6,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -111.98,
-      0,
-      0.1,
-      1.9,
-      4.75,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -106.02,
-      0,
-      0.1,
-      1.9,
-      4.75,
-      "timber_grey"
-     ],
-     [
-      "box",
-      1.79,
-      -103.65,
-      0,
-      18.42,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      10.0,
-      -113.16,
-      0,
-      1.2,
-      0.9,
-      1.6,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -100.78,
-      0,
-      0.1,
-      1.9,
-      5.62,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -93.96,
-      0,
-      0.1,
-      1.9,
-      5.62,
-      "timber_grey"
-     ],
-     [
-      "box",
-      5.78,
-      -91.15,
-      0,
-      10.45,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      8.8,
-      -101.19,
-      0,
-      3.0,
-      2.3,
-      3.4,
-      "timber_grey"
-     ],
-     [
-      "gable",
-      8.8,
-      -101.19,
-      2.3,
-      3.0,
-      0.7,
-      3.4,
-      "roof_dark"
-     ],
-     [
-      "box",
-      11.0,
-      -88.38,
-      0,
-      0.1,
-      1.9,
-      5.62,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -81.56,
-      0,
-      0.1,
-      1.9,
-      5.62,
-      "timber_grey"
-     ],
-     [
-      "box",
-      3.37,
-      -78.75,
-      0,
-      15.26,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      10.0,
-      -89.99,
-      0,
-      1.2,
-      0.9,
-      1.6,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -75.74,
-      0,
-      0.1,
-      1.9,
-      6.06,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -68.48,
-      0,
-      0.1,
-      1.9,
-      6.06,
-      "timber_grey"
-     ],
-     [
-      "box",
-      2.04,
-      -65.45,
-      0,
-      17.91,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      10.0,
-      -77.58,
-      0,
-      1.2,
-      0.9,
-      1.6,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -63.56,
-      0,
-      0.1,
-      1.9,
-      3.73,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -58.63,
-      0,
-      0.1,
-      1.9,
-      3.73,
-      "timber_grey"
-     ],
-     [
-      "box",
-      3.39,
-      -56.76,
-      0,
-      15.22,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      8.8,
-      -63.02,
-      0,
-      3.0,
-      2.3,
-      3.4,
-      "timber_grey"
-     ],
-     [
-      "gable",
-      8.8,
-      -63.02,
-      2.3,
-      3.0,
-      0.7,
-      3.4,
-      "roof_dark"
-     ],
-     [
-      "box",
-      11.0,
-      -27.47,
-      0,
-      0.1,
-      1.9,
-      5.24,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -21.03,
-      0,
-      0.1,
-      1.9,
-      5.24,
-      "timber_grey"
-     ],
-     [
-      "box",
-      9.35,
-      -18.41,
-      0,
-      3.3,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      10.0,
-      -28.89,
-      0,
-      1.2,
-      0.9,
-      1.6,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -15.84,
-      0,
-      0.1,
-      1.9,
-      4.52,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -10.12,
-      0,
-      0.1,
-      1.9,
-      4.52,
-      "timber_grey"
-     ],
-     [
-      "box",
-      0.74,
-      -7.87,
-      0,
-      20.53,
-      1.9,
-      0.1,
-      "timber_grey"
-     ],
-     [
-      "box",
-      10.0,
-      -16.89,
-      0,
-      1.2,
-      0.9,
-      1.6,
-      "timber_grey"
-     ],
-     [
-      "box",
-      11.0,
-      -5.24,
-      0,
-      0.1,
-      1.9,
-      5.2,
-      "timber_grey"
-     ],
      [
       "box",
       11.0,
@@ -8130,26 +7600,6 @@
       1.9,
       0.1,
       "timber_grey"
-     ],
-     [
-      "box",
-      8.8,
-      -5.44,
-      0,
-      3.0,
-      2.3,
-      3.4,
-      "timber_grey"
-     ],
-     [
-      "gable",
-      8.8,
-      -5.44,
-      2.3,
-      3.0,
-      0.7,
-      3.4,
-      "roof_dark"
      ],
      [
       "box",
@@ -8853,7 +8303,484 @@
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
    "form_note": "Board fences at the lot lines and across the back with a gate in each, a coal and wood shed in about one yard in three and an ash bin in the rest.",
-   "note": "The row's rears open onto their own small yards, fenced at the lot lines, with a gate each into the lane between them and the railway's fence; nothing of these yards is recorded.",
+   "note": "The row's rears open onto their own small yards, fenced at the lot lines, with a gate each into the lane between them and the railway's fence; nothing of these yards is recorded. T-4166 split the row's yards at the Adams House, which stands on the corner of Lake Street and Michigan Avenue with its own back to the railway.",
+   "burned_1871": true,
+   "walk_parts": true
+  },
+  {
+   "id": "michigan_row_back_yards_south_1871",
+   "name": "The back yards of the Michigan Avenue row, south of Lake Street",
+   "kind": "massing",
+   "kind_words": "Back yards",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-3888",
+   "liberty": "L-1871-birdseye-edges-3888",
+   "at": {
+    "local": [
+     1161.81,
+     -187.05
+    ],
+    "bearing": 0.0,
+    "basis": "this project's place for it in the Illinois Central's depot grounds, on the 1870 plan's lines"
+   },
+   "where": "behind the row on the east side of Michigan Avenue, Randolph Street to Lake Street",
+   "form": {
+    "parts": [
+     [
+      "box",
+      11.0,
+      -174.41,
+      0,
+      0.1,
+      1.9,
+      5.98,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -167.23,
+      0,
+      0.1,
+      1.9,
+      5.98,
+      "timber_grey"
+     ],
+     [
+      "box",
+      6.62,
+      -164.24,
+      0,
+      8.77,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      8.8,
+      -175.0,
+      0,
+      3.0,
+      2.3,
+      3.4,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      8.8,
+      -175.0,
+      2.3,
+      3.0,
+      0.7,
+      3.4,
+      "roof_dark"
+     ],
+     [
+      "box",
+      11.0,
+      -161.23,
+      0,
+      0.1,
+      1.9,
+      5.98,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -154.05,
+      0,
+      0.1,
+      1.9,
+      5.98,
+      "timber_grey"
+     ],
+     [
+      "box",
+      8.22,
+      -151.06,
+      0,
+      5.56,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      10.0,
+      -163.02,
+      0,
+      1.2,
+      0.9,
+      1.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -148.96,
+      0,
+      0.1,
+      1.9,
+      4.3,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -143.46,
+      0,
+      0.1,
+      1.9,
+      4.3,
+      "timber_grey"
+     ],
+     [
+      "box",
+      4.74,
+      -141.31,
+      0,
+      12.52,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      10.0,
+      -149.91,
+      0,
+      1.2,
+      0.9,
+      1.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -138.56,
+      0,
+      0.1,
+      1.9,
+      5.47,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -131.9,
+      0,
+      0.1,
+      1.9,
+      5.47,
+      "timber_grey"
+     ],
+     [
+      "box",
+      6.77,
+      -129.16,
+      0,
+      8.46,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      8.8,
+      -138.89,
+      0,
+      3.0,
+      2.3,
+      3.4,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      8.8,
+      -138.89,
+      2.3,
+      3.0,
+      0.7,
+      3.4,
+      "roof_dark"
+     ],
+     [
+      "box",
+      11.0,
+      -125.78,
+      0,
+      0.1,
+      1.9,
+      6.84,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -117.74,
+      0,
+      0.1,
+      1.9,
+      6.84,
+      "timber_grey"
+     ],
+     [
+      "box",
+      4.38,
+      -114.32,
+      0,
+      13.24,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      10.0,
+      -128.0,
+      0,
+      1.2,
+      0.9,
+      1.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -111.98,
+      0,
+      0.1,
+      1.9,
+      4.75,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -106.02,
+      0,
+      0.1,
+      1.9,
+      4.75,
+      "timber_grey"
+     ],
+     [
+      "box",
+      1.79,
+      -103.65,
+      0,
+      18.42,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      10.0,
+      -113.16,
+      0,
+      1.2,
+      0.9,
+      1.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -100.78,
+      0,
+      0.1,
+      1.9,
+      5.62,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -93.96,
+      0,
+      0.1,
+      1.9,
+      5.62,
+      "timber_grey"
+     ],
+     [
+      "box",
+      5.78,
+      -91.15,
+      0,
+      10.45,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      8.8,
+      -101.19,
+      0,
+      3.0,
+      2.3,
+      3.4,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      8.8,
+      -101.19,
+      2.3,
+      3.0,
+      0.7,
+      3.4,
+      "roof_dark"
+     ],
+     [
+      "box",
+      11.0,
+      -88.38,
+      0,
+      0.1,
+      1.9,
+      5.62,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -81.56,
+      0,
+      0.1,
+      1.9,
+      5.62,
+      "timber_grey"
+     ],
+     [
+      "box",
+      3.37,
+      -78.75,
+      0,
+      15.26,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      10.0,
+      -89.99,
+      0,
+      1.2,
+      0.9,
+      1.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -75.74,
+      0,
+      0.1,
+      1.9,
+      6.06,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -68.48,
+      0,
+      0.1,
+      1.9,
+      6.06,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.04,
+      -65.45,
+      0,
+      17.91,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      10.0,
+      -77.58,
+      0,
+      1.2,
+      0.9,
+      1.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -63.56,
+      0,
+      0.1,
+      1.9,
+      3.73,
+      "timber_grey"
+     ],
+     [
+      "box",
+      11.0,
+      -58.63,
+      0,
+      0.1,
+      1.9,
+      3.73,
+      "timber_grey"
+     ],
+     [
+      "box",
+      3.39,
+      -56.76,
+      0,
+      15.22,
+      1.9,
+      0.1,
+      "timber_grey"
+     ],
+     [
+      "box",
+      8.8,
+      -63.02,
+      0,
+      3.0,
+      2.3,
+      3.4,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      8.8,
+      -63.02,
+      2.3,
+      3.0,
+      0.7,
+      3.4,
+      "roof_dark"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the plan's depot grounds east of Michigan Avenue from Randolph Street to the river"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "Board fences at the lot lines and across the back with a gate in each, a coal and wood shed in about one yard in three and an ash bin in the rest.",
+   "note": "The row's rears open onto their own small yards, fenced at the lot lines, with a gate each into the lane between them and the railway's fence; nothing of these yards is recorded. T-4166 split the row's yards at the Adams House, which stands on the corner of Lake Street and Michigan Avenue with its own back to the railway.",
    "burned_1871": true,
    "walk_parts": true
   },
@@ -12952,7 +12879,7 @@
     },
     {
      "id": "andreas_1884_v1",
-     "locator": "Early Manufactories, p. 569: in 1855 'the Illinois Central followed the example of the Galena road and established shops on the lake shore, south of Twelfth Street'; Scientific Description of Locality, pp. 587-588: the 'tall chimney of the Illinois Central Railroad Company's machine shops on the lake shore', 41\u00b0 51' 50.5\" north, among the city's surveyed points"
+     "locator": "Early Manufactories, p. 569: in 1855 'the Illinois Central followed the example of the Galena road and established shops on the lake shore, south of Twelfth Street'; Scientific Description of Locality, pp. 587-588: the 'tall chimney of the Illinois Central Railroad Company's machine shops on the lake shore', 41° 51' 50.5\" north, among the city's surveyed points"
     },
     {
      "id": "edwards_chicago_directory_1871",
@@ -13034,7 +12961,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "THEATRES (City and County Record, p. 53): 'DEARBORN THEATRE\u2014111 and 113 Dearborn' (Internet Archive OCR text, line 7084)"
+     "locator": "THEATRES (City and County Record, p. 53): 'DEARBORN THEATRE—111 and 113 Dearborn' (Internet Archive OCR text, line 7084)"
     },
     {
      "id": "andreas_1885_v2",
@@ -13103,11 +13030,11 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "THEATRES (City and County Record, p. 54): 'OLYMPIC THEATRE\u2014Clark, nw. cor. Monroe' (Internet Archive OCR text, line 7100)"
+     "locator": "THEATRES (City and County Record, p. 54): 'OLYMPIC THEATRE—Clark, nw. cor. Monroe' (Internet Archive OCR text, line 7100)"
     },
     {
      "id": "andreas_1885_v2",
-     "locator": "The Drama, p. 612: 'The First Olympic.\u2014The Vaudeville Theater ... was located at the corner of Clark and Monroe streets ... formerly a hall used by Arlington as a place of minstrelsy ... In 1871, this house was called the Olympic, and was running to \"variety\" at the time it was destroyed by the great fire'"
+     "locator": "The Drama, p. 612: 'The First Olympic.—The Vaudeville Theater ... was located at the corner of Clark and Monroe streets ... formerly a hall used by Arlington as a place of minstrelsy ... In 1871, this house was called the Olympic, and was running to \"variety\" at the time it was destroyed by the great fire'"
     }
    ],
    "grade": "documented",
@@ -13175,7 +13102,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "THEATRES (City and County Record, p. 54): 'GLOBE THEATRE\u2014East side Desplaines, bet. Washington and Madison' (Internet Archive OCR text, line 7093)"
+     "locator": "THEATRES (City and County Record, p. 54): 'GLOBE THEATRE—East side Desplaines, bet. Washington and Madison' (Internet Archive OCR text, line 7093)"
     },
     {
      "id": "andreas_1885_v2",
@@ -13566,7 +13493,7 @@
     },
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (p. 54): 'METROPOLITAN BLOCK\u2014Randolph, [n]w. cor.' and 'METROPOLITAN HALL\u2014Randolph, cor. LaSalle' (Internet Archive OCR text, line 7298-7300)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (p. 54): 'METROPOLITAN BLOCK—Randolph, [n]w. cor.' and 'METROPOLITAN HALL—Randolph, cor. LaSalle' (Internet Archive OCR text, line 7298-7300)"
     },
     {
      "id": "chm_hesler_1858_ichi_05725_cupola_northwest",
@@ -13625,11 +13552,11 @@
    "sources": [
     {
      "id": "andreas_1885_v2",
-     "locator": "The Drama, p. 611: 'Smith & Nixon's Hall.\u2014This edifice was located on the southwest corner of Washington and Clark streets. The style of architecture was Florentine ... the spacious corner store being occupied by the firm ... An entrance from Washington Street, twenty feet in width, led to the auditorium in the center of the building'; opened 12 December 1864"
+     "locator": "The Drama, p. 611: 'Smith & Nixon's Hall.—This edifice was located on the southwest corner of Washington and Clark streets. The style of architecture was Florentine ... the spacious corner store being occupied by the firm ... An entrance from Washington Street, twenty feet in width, led to the auditorium in the center of the building'; opened 12 December 1864"
     },
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS (p. 55): 'SMITH, NIXON AND DITSON'S HALL\u2014Washington, sw. cor. Clark' and 'SMITH & NIXON'S BLOCK' (Internet Archive OCR text, line 7387-7390)"
+     "locator": "PUBLIC HALLS (p. 55): 'SMITH, NIXON AND DITSON'S HALL—Washington, sw. cor. Clark' and 'SMITH & NIXON'S BLOCK' (Internet Archive OCR text, line 7387-7390)"
     }
    ],
    "grade": "documented",
@@ -13695,7 +13622,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'GERMAN TURNERS' HALL\u2014West side N. Clark, north of Chicago av.', 'NEW TURNERS' HALL\u2014N. Clark, bet. Chicago av. and Chesnut', 'NORTH SIDE TURNER HALL\u2014257 and 259 N. Clark' (Internet Archive OCR text, line 7223, 7311, 7320)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'GERMAN TURNERS' HALL—West side N. Clark, north of Chicago av.', 'NEW TURNERS' HALL—N. Clark, bet. Chicago av. and Chesnut', 'NORTH SIDE TURNER HALL—257 and 259 N. Clark' (Internet Archive OCR text, line 7223, 7311, 7320)"
     },
     {
      "id": "andreas_1885_v2",
@@ -13754,7 +13681,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'GERMANIA HALL\u2014Wells, cor. Indiana' (Internet Archive OCR text, line 7226)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'GERMANIA HALL—Wells, cor. Indiana' (Internet Archive OCR text, line 7226)"
     }
    ],
    "grade": "documented",
@@ -13813,7 +13740,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'ARBEITER HALL\u2014Sedgwick, near Blackhawk' (Internet Archive OCR text, line 7119)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'ARBEITER HALL—Sedgwick, near Blackhawk' (Internet Archive OCR text, line 7119)"
     }
    ],
    "grade": "documented",
@@ -13871,7 +13798,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'BERNAUER BUILDING\u2014W. Lake, cor. Clinton' and 'BERNAUER HALL\u2014North side W. Lake, bet. Clinton and Jefferson' (Internet Archive OCR text, line 7127-7128)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'BERNAUER BUILDING—W. Lake, cor. Clinton' and 'BERNAUER HALL—North side W. Lake, bet. Clinton and Jefferson' (Internet Archive OCR text, line 7127-7128)"
     }
    ],
    "grade": "documented",
@@ -13925,7 +13852,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'C. FOLTZ'S HALL\u2014Ne. cor. North av. and Larrabee' (Internet Archive OCR text, line 7146)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'C. FOLTZ'S HALL—Ne. cor. North av. and Larrabee' (Internet Archive OCR text, line 7146)"
     }
    ],
    "grade": "documented",
@@ -13980,7 +13907,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'SLOVANSKA LIPA HALL\u2014Clinton, ne. cor. W. VanBuren' (Internet Archive OCR text, line 7384)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'SLOVANSKA LIPA HALL—Clinton, ne. cor. W. VanBuren' (Internet Archive OCR text, line 7384)"
     }
    ],
    "grade": "documented",
@@ -14038,7 +13965,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'TURNER HALL\u2014Vorwaerts, 12th, bet. Halsted and Union' (Internet Archive OCR text, line 7411)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'TURNER HALL—Vorwaerts, 12th, bet. Halsted and Union' (Internet Archive OCR text, line 7411)"
     }
    ],
    "grade": "documented",
@@ -14093,7 +14020,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'TURNER HALL\u2014106 and 108 DeKoven' (Internet Archive OCR text, line 7410)"
+     "locator": "PUBLIC HALLS, BLOCKS AND BUILDINGS (City and County Record, pp. 54-55): 'TURNER HALL—106 and 108 DeKoven' (Internet Archive OCR text, line 7410)"
     }
    ],
    "grade": "documented",
@@ -14166,7 +14093,7 @@
     },
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Academies and Seminaries and PUBLIC HALLS lists: 'ACADEMY OF SCIENCES\u2014263 Wabash av.' (Internet Archive OCR text, line 5597, 7112)"
+     "locator": "Academies and Seminaries and PUBLIC HALLS lists: 'ACADEMY OF SCIENCES—263 Wabash av.' (Internet Archive OCR text, line 5597, 7112)"
     }
    ],
    "grade": "documented",
@@ -14245,7 +14172,7 @@
     },
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Medical Institutions: 'CHICAGO MEDICAL COLLEGE\u201454 and 56 26th' (Internet Archive OCR text, line 5670)"
+     "locator": "Medical Institutions: 'CHICAGO MEDICAL COLLEGE—54 and 56 26th' (Internet Archive OCR text, line 5670)"
     }
    ],
    "grade": "documented",
@@ -14324,7 +14251,7 @@
     },
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Medical Institutions: 'HAHNEMANN MEDICAL COLLEGE\u2014East side Cottage Grove av. nr. 29th' (Internet Archive OCR text, line 5672)"
+     "locator": "Medical Institutions: 'HAHNEMANN MEDICAL COLLEGE—East side Cottage Grove av. nr. 29th' (Internet Archive OCR text, line 5672)"
     }
    ],
    "grade": "documented",
@@ -14398,7 +14325,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Colleges and Seminaries and LIBRARIES: 'PRESBYTERIAN THEOLOGICAL SEMINARY OF THE NORTHWEST\u2014Halsted, cor. Fullerton' and '\u2014Halsted, cor. Fullerton av. city limits' (Internet Archive OCR text, line 5654-5656, 5795-5796)"
+     "locator": "Colleges and Seminaries and LIBRARIES: 'PRESBYTERIAN THEOLOGICAL SEMINARY OF THE NORTHWEST—Halsted, cor. Fullerton' and '—Halsted, cor. Fullerton av. city limits' (Internet Archive OCR text, line 5654-5656, 5795-5796)"
     }
    ],
    "grade": "documented",
@@ -33855,7 +33782,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Classified business directory, p. 1016, under 'Flour Mills': \"Star\u00abfc CrescrntMills. w. end Randolph st. bridge\" (djvu text line 268778)"
+     "locator": "Classified business directory, p. 1016, under 'Flour Mills': \"Star«fc CrescrntMills. w. end Randolph st. bridge\" (djvu text line 268778)"
     }
    ],
    "grade": "documented",
@@ -36118,7 +36045,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Classified business directory, p. 1005, under 'Coopers': \"Liudekugel J. O. & Son, Indiana, se. cor. Dc\u00ab- plaiues\" (djvu text line 266421)"
+     "locator": "Classified business directory, p. 1005, under 'Coopers': \"Liudekugel J. O. & Son, Indiana, se. cor. Dc«- plaiues\" (djvu text line 266421)"
     }
    ],
    "grade": "documented",
@@ -36820,7 +36747,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Classified business directory, p. 1098, under 'Stone Yards': \"Fur.\u00abt Ilini V, 455 ,5ih av.\" (djvu text line 286575)"
+     "locator": "Classified business directory, p. 1098, under 'Stone Yards': \"Fur.«t Ilini V, 455 ,5ih av.\" (djvu text line 286575)"
     }
    ],
    "grade": "documented",
@@ -38121,7 +38048,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Classified business directory, p. 999, under 'Wood and Coal': \"DEWEY & CO. \u202227 Khmsbury\" (djvu text line 264770)"
+     "locator": "Classified business directory, p. 999, under 'Wood and Coal': \"DEWEY & CO. •27 Khmsbury\" (djvu text line 264770)"
     }
    ],
    "grade": "documented",
@@ -39868,7 +39795,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Classified business directory, p. 1018, under 'Furniture Manufacturers': \"Drake Thomas B. :\u00ab5 and 3.37 S. Canal\" (djvu text line 269114)"
+     "locator": "Classified business directory, p. 1018, under 'Furniture Manufacturers': \"Drake Thomas B. :«5 and 3.37 S. Canal\" (djvu text line 269114)"
     }
    ],
    "grade": "documented",
@@ -39997,7 +39924,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Classified business directory, p. 1018, under 'Furniture Manufacturers': \"Mayer Frank A Co. :\u00ab1 and :\u00ab3 S. Canal\" (djvu text line 269132)"
+     "locator": "Classified business directory, p. 1018, under 'Furniture Manufacturers': \"Mayer Frank A Co. :«1 and :«3 S. Canal\" (djvu text line 269132)"
     }
    ],
    "grade": "documented",
@@ -40191,7 +40118,7 @@
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
-     "locator": "Classified business directory, p. 1018, under 'Furniture Manufacturers': \"Stotz & Woltz, 57 to (\u00ab Illinois\" (djvu text line 269153)"
+     "locator": "Classified business directory, p. 1018, under 'Furniture Manufacturers': \"Stotz & Woltz, 57 to (« Illinois\" (djvu text line 269153)"
     }
    ],
    "grade": "documented",
@@ -43042,7 +42969,7 @@
    "sources": [
     {
      "id": "vose_1857_handbook_railroad_construction",
-     "locator": "ch. XV, Stations, \u00a7\u00a7386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
+     "locator": "ch. XV, Stations, §§386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
     },
     {
      "id": "ruger_1868_chicago_panorama",
@@ -43442,7 +43369,7 @@
    "sources": [
     {
      "id": "vose_1857_handbook_railroad_construction",
-     "locator": "ch. XV, \u00a7\u00a7386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
+     "locator": "ch. XV, §§386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
     },
     {
      "id": "ruger_1868_chicago_panorama",
@@ -43532,7 +43459,7 @@
    "sources": [
     {
      "id": "vose_1857_handbook_railroad_construction",
-     "locator": "ch. XV, \u00a7386, p. 403: the buildings at a terminus, 'switch and gate houses' among them; the road's organization lists its switchmen"
+     "locator": "ch. XV, §386, p. 403: the buildings at a terminus, 'switch and gate houses' among them; the road's organization lists its switchmen"
     },
     {
      "id": "ruger_1868_chicago_panorama",
@@ -43862,7 +43789,7 @@
    "sources": [
     {
      "id": "vose_1857_handbook_railroad_construction",
-     "locator": "ch. XV, Stations, \u00a7\u00a7386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
+     "locator": "ch. XV, Stations, §§386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
     },
     {
      "id": "andreas_1885_v2",
@@ -44262,7 +44189,7 @@
    "sources": [
     {
      "id": "vose_1857_handbook_railroad_construction",
-     "locator": "ch. XV, \u00a7\u00a7386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
+     "locator": "ch. XV, §§386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
     },
     {
      "id": "andreas_1885_v2",
@@ -44352,7 +44279,7 @@
    "sources": [
     {
      "id": "vose_1857_handbook_railroad_construction",
-     "locator": "ch. XV, \u00a7386, p. 403: the buildings at a terminus, 'switch and gate houses' among them; the road's organization lists its switchmen"
+     "locator": "ch. XV, §386, p. 403: the buildings at a terminus, 'switch and gate houses' among them; the road's organization lists its switchmen"
     },
     {
      "id": "andreas_1885_v2",
@@ -44682,7 +44609,7 @@
    "sources": [
     {
      "id": "vose_1857_handbook_railroad_construction",
-     "locator": "ch. XV, Stations, \u00a7\u00a7386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
+     "locator": "ch. XV, Stations, §§386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
     },
     {
      "id": "andreas_1885_v2",
@@ -45082,7 +45009,7 @@
    "sources": [
     {
      "id": "vose_1857_handbook_railroad_construction",
-     "locator": "ch. XV, \u00a7\u00a7386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
+     "locator": "ch. XV, §§386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
     },
     {
      "id": "andreas_1885_v2",
@@ -53139,7 +53066,7 @@
     },
     {
      "id": "land_owner_1871_01_jefferson_park",
-     "locator": "'Jefferson Park, Chicago \u2014 as it is being transformed', the whole view"
+     "locator": "'Jefferson Park, Chicago — as it is being transformed', the whole view"
     },
     {
      "id": "edwards_chicago_directory_1871",
