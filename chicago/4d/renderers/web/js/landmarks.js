@@ -655,7 +655,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]))
       < WATER_Y + SHORE_STONE_Y * shoreStoneReach((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) curLayer = PHOTO_LAYER.riprap;
     for (const [e, n] of [a, b, c]) {
-      const y = hTop(e, n) + up;
+      const y = (hs ? h(e, n) : hTop(e, n)) + up;   // T-4155: a cut piece lies in its triangle's plane
       let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
       // T-3894: a riverbank's ground darkens down the bank's slope to the water, wet and dirty
       if (wetBank) k *= 1 - BANK_DARK * Math.max(0, Math.min(1, (BANK_TOP_Y - y) / (BANK_TOP_Y - SHORE_Y_M)));
@@ -805,7 +805,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
       if (!pieces.length) return;
     }
     if (pieces.length === 1 && pieces[0] === T) { emit(a, b, c, rgb, jit, up); return; }
-    const ha = h(a[0], a[1]); const hb = h(b[0], b[1]); const hc = h(c[0], c[1]);
+    const ha = hTop(a[0], a[1]); const hb = hTop(b[0], b[1]); const hc = hTop(c[0], c[1]);
     const det = triArea2(a, b, c);
     // a piece of a fraying triangle frays as it did, and is never taken for solid ground
     const fa = Math.round(fadeAt(a[0], a[1]) * 255); const fb = Math.round(fadeAt(b[0], b[1]) * 255); const fc = Math.round(fadeAt(c[0], c[1]) * 255);
