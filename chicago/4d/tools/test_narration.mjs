@@ -910,6 +910,20 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(find('sweep', 'h').length, 0, 'a cook is not told the maids\' stories');
     assert.ok(got.every((t, i) => !i || got[i - 1].tellers >= t.tellers), 'the most heard first');
     assert.deepEqual(talesToVoice(lib, street), got, 'stable');
+    // T-3553 (Kevin 2026-12-11, "Go for it!"): Tell me your story, voiced as the composer tells
+    // it: each segment of a person's own story in their first voice only, so every clip of one
+    // story is in one voice (street-talk speak plays a story only whole); `voice: later` is not.
+    {
+      const life = { ...lib, life: [{ id: 'l-roots', slot: 'roots', text: ['From Cork.'] },
+        { id: 'l-work', slot: 'work', text: ['I scrub.'] }, { id: 'l-held', slot: 'hopes', voice: 'later', text: ['Some day.'] }] };
+      const said = { a: ['l-roots', 'l-work', 'l-held'], c: ['l-roots'] };
+      const all = talesToVoice(life, street, 'first', said);
+      const of = (item) => all.filter((t) => t.item === item).map((t) => t.speaker).sort();
+      assert.deepEqual(of('l-roots'), ['street:gent@b', 'street:maid@irish'], "in each teller's first voice");
+      assert.deepEqual(of('l-work'), ['street:maid@irish']);
+      assert.deepEqual(of('l-held'), [], 'a held segment is not voiced');
+      assert.deepEqual(talesToVoice(life, street, ['street:gent'], said).filter((t) => t.item.startsWith('l-')).map((t) => t.speaker), ['street:gent'], 'or only in the listed voices');
+    }
     // The player tells it.
     const keys = {};
     for (const w of ['We sweep.', 'Every day.', 'I am new here.']) keys[w] = await textKey(w);

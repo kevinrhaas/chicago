@@ -1,0 +1,26 @@
+{
+  "structure_id": "house_beside_first_presbyterian_1871",
+  "scene": "1871",
+  "source_id": "newberry_first_presbyterian_prefire_photo",
+  "photo": "../../sources/assets/landmarks_1871_t4024/newberry_first_presbyterian_prefire.jpg",
+  "image_px": [
+    1000,
+    1008
+  ],
+  "principal_px": [
+    500.0,
+    708.75
+  ],
+  "focal_px": 1500.0,
+  "eye": [
+    93.35,
+    46.58,
+    1.7
+  ],
+  "yaw_deg": 236.13,
+  "sky": "overcast",
+  "solve": "The camera solved for First Presbyterian Church on the same photograph (data/reference_views/first_presbyterian_church_1871/newberry_95.json, T-4024), moved into this house's footprint frame (the house's origin is the church frame's u 18.0, v 21.81). Read through it on the avenue's building line, the house's front runs from the church's north side to its north eave corner about 30 m north of the church's south-east corner, its eaves stand about 7.3 m, its porch roof 4.8-5.0 m and its gable's apex about 13 m. The camera puts the apex about 2 m south of the front's middle (a symmetrical gable would then reach into the church), so the photograph and the church's plan disagree here by about the tenth already recorded for the church's heights; the house is built symmetrical on the street line and the gap is within the two fits' disagreement.",
+  "also_render": [
+    "first_presbyterian_church_1871"
+  ]
+}

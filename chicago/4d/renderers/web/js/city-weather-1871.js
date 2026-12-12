@@ -130,9 +130,17 @@ function vertexBody(atlas) {
  * the room's exposure. While a building is held (interior-entry.js groundCut), every flat face of
  * the town's buildings a hand's breadth to half a metre over its ground floor, inside its walls,
  * is dropped. Its walls and the street's step stay, as do sills higher up.
+ * A neighbour's stone plinth stands 4 cm proud of its own outline (generators/city_context_emit.py),
+ * so across a party line it stood a centimetre inside the room's party wall, drawn 3 cm in
+ * (interiors/lib/assemble.mjs PARTY_INSET_M), and read as a pale skirting along it. So the town's
+ * walls are dropped too where they stand more than HOLD_WALL.in_m inside a held building's outline,
+ * in HOLD_WALL.band_m over its ground floor: the cut's outline (inset GROUND_CUT_INSET_M, 5 cm)
+ * grown by HOLD_WALL.grow_m, and only a wall facing into the room from the side it is nearest. The
+ * building's own walls stand on its outline, and its reveals face along it: they stay.
  */
 export const HOLD_CUT_MAX = 4;
 export const HOLD_CUT_BAND_M = [0.05, 0.5];
+export const HOLD_WALL = { in_m: 0.02, grow_m: 0.03, band_m: [-0.1, 1.2] };
 const holdCut = {
   quads: { value: Array.from({ length: HOLD_CUT_MAX * 2 }, () => new THREE.Vector4()) },
   floors: { value: new Array(HOLD_CUT_MAX).fill(0) },
@@ -215,18 +223,33 @@ function fragmentBody(atlas, front) {
     vec3 cwN = normalize(vCwN);
     float cwUp = abs(cwN.y);
     float cwWall = 1.0 - smoothstep(0.45, 0.7, cwUp);
-    if (uCwHoldN > 0.5 && cwUp > 0.9) {
+    if (uCwHoldN > 0.5) {
+      bool cwFlat = cwUp > 0.9;
+      // a wall counts a few centimetres nearer the outline than a flat face (HOLD_WALL)
+      float cwGrow = cwFlat ? 0.0 : ${HOLD_WALL.grow_m.toFixed(3)};
       for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
         if (float(i) >= uCwHoldN) break;
         float cwHh = vCwP.y - uCwHoldY[i];
-        if (cwHh < ${HOLD_CUT_BAND_M[0].toFixed(2)} || cwHh > ${HOLD_CUT_BAND_M[1].toFixed(2)}) continue;
+        if (cwFlat && (cwHh < ${HOLD_CUT_BAND_M[0].toFixed(2)} || cwHh > ${HOLD_CUT_BAND_M[1].toFixed(2)})) continue;
+        if (!cwFlat && (cwHh < ${HOLD_WALL.band_m[0].toFixed(2)} || cwHh > ${HOLD_WALL.band_m[1].toFixed(2)})) continue;
         vec4 cwAB = uCwHoldCut[2 * i]; vec4 cwCD = uCwHoldCut[2 * i + 1];
         vec2 cwQ = vCwP.xz;
         float k1 = (cwAB.z - cwAB.x) * (cwQ.y - cwAB.y) - (cwAB.w - cwAB.y) * (cwQ.x - cwAB.x);
         float k2 = (cwCD.x - cwAB.z) * (cwQ.y - cwAB.w) - (cwCD.y - cwAB.w) * (cwQ.x - cwAB.z);
         float k3 = (cwCD.z - cwCD.x) * (cwQ.y - cwCD.y) - (cwCD.w - cwCD.y) * (cwQ.x - cwCD.x);
         float k4 = (cwAB.x - cwCD.z) * (cwQ.y - cwCD.w) - (cwAB.y - cwCD.w) * (cwQ.x - cwCD.z);
-        if ((k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0) || (k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0)) discard;
+        // each corner's turn gives the outline's sense; a point's distance in from each side, signed
+        float cwS = (cwAB.z - cwAB.x) * (cwCD.y - cwAB.w) - (cwAB.w - cwAB.y) * (cwCD.x - cwAB.z) >= 0.0 ? 1.0 : -1.0;
+        vec2 cwE1 = cwAB.zw - cwAB.xy, cwE2 = cwCD.xy - cwAB.zw, cwE3 = cwCD.zw - cwCD.xy, cwE4 = cwAB.xy - cwCD.zw;
+        vec4 cwD = cwS * vec4(k1 / max(length(cwE1), 1e-4), k2 / max(length(cwE2), 1e-4), k3 / max(length(cwE3), 1e-4), k4 / max(length(cwE4), 1e-4));
+        float cwIn = min(min(cwD.x, cwD.y), min(cwD.z, cwD.w));
+        if (cwIn < -cwGrow) continue;
+        if (cwFlat) discard;
+        // a wall only where it faces into the room from its nearest side: a neighbour's plinth across
+        // the party line, never the reveal of a doorway or a shop's recess, which face along it
+        vec2 cwE = cwIn == cwD.x ? cwE1 : cwIn == cwD.y ? cwE2 : cwIn == cwD.z ? cwE3 : cwE4;
+        vec2 cwInward = cwS * vec2(-cwE.y, cwE.x) / max(length(cwE), 1e-4);
+        if (dot(normalize(cwN.xz + 1e-5), cwInward) > 0.7) discard;
       }
     }
     // the face's own plane: along it and up it on a wall, the ground plane on a roof

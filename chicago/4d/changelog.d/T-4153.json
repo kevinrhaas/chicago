@@ -1,9 +1,0 @@
-{
-  "title": "Treks name each goal as a task and mark reaching it",
-  "kind": "improvement",
-  "items": [
-    "The trek card names the goal as a task, with pips; tap the count to list goals done.",
-    "Reaching a goal draws a check on the card with the place's story and a soft bell.",
-    "Walking LaSalle Street to the river no longer drops you into the tunnel."
-  ]
-}

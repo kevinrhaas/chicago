@@ -785,8 +785,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # downtown and shared fair emitters, with the city Mesh methods and palette.
 # 1389 -> 1645 on 2026-12-10 (T-4009): each of the 256 1871 landmarks gains its phone
 # twin, `<name>.light.glb`, from the same emitter and record; restaling on no shared row.
+# 1645 -> 1649 on 2026-12-12 (T-4160): Fassett's gallery and the house beside First
+# Presbyterian, two 1871 landmarks with their phone twins on the same archetype.
 STATED = {
-    "assets": 1645,
+    "assets": 1649,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

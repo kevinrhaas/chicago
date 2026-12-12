@@ -87,6 +87,10 @@ async function heap(cdp) {
   const h = await cdp.send('Runtime.getHeapUsage');
   return { js_heap_mib: mib(h.usedSize), arraybuffers_mib: mib(h.backingStorageSize ?? 0) };
 }
+// Points of a stand's frame (x, y from the top left, as fractions) whose drawing layer the
+// run reads, for a critic's question on what draws there: critic 3 (2026-12-12) asked about a
+// dark panel beside the back store's back door.
+const PROBES = { back_store: [[0.58, 0.53], [0.05, 0.715], [0.77, 0.657]] };
 const mib = (b) => Math.round((b / 1048576) * 10) / 10;
 
 /**
@@ -323,7 +327,7 @@ async function run(o) {
             const pose = { e: f.e + f.cos * x + f.sin * zz, n: f.n + f.sin * x - f.cos * zz,
               floor_y: f.y + stand.floor_m, yaw_deg: (((b.bearing_deg ?? 0) + stand.yaw_deg) % 360 + 360) % 360, pitch_deg: stand.pitch_deg };
             rec.pose = pose;
-            rec.reading = await page.evaluate(async ({ pose, id, room }) => {
+            rec.reading = await page.evaluate(async ({ pose, id, room, probes }) => {
               const a = window.__chicago4d, ie = a.interiorEntry, x = ie.entries.get(id);
               const D = await import(new URL('../interiors/lib/door.mjs', new URL('../data/', location.href)).href);
               a.walker.state.groundY = pose.floor_y;   // the floor the teleport lands on (refY)
@@ -385,14 +389,23 @@ async function run(o) {
                 // of a layer that changed it (a raycast cannot see a shader's discard nor read the
                 // batched ground, and the page sets each mesh's visibility again every frame, so a
                 // material is left out by its colour and depth writes)
-                floor_by: room && x.res?.plan?.rooms?.find((q) => q.id === room)?.level === 0 ? await (async () => {
+                floor_by: room && x.res?.plan?.rooms?.find((q) => q.id === room)?.level === 0 ? await byLayer([0.5, 0.92]) : null,
+                // the same, at points of the frame a critic asked about (PROBES, by stand)
+                points_by: probes.length ? await (async () => {
+                  const out = [];
+                  for (const at of probes) out.push({ at, ...(await byLayer(at)) });
+                  return out;
+                })() : null };
+              async function byLayer([fx, fy]) {
+                return await (async () => {
                   try {
                     let sc = x.group ?? null;
                     while (sc?.parent) sc = sc.parent;
                     if (!sc) return null;
                     const gl = a.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
                     const px = new Uint8Array(4);
-                    const look = () => { a.step(); gl.readPixels(Math.floor(w / 2), Math.floor(h * 0.08), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; };
+                    // (fx, fy) from the frame's top left; readPixels counts rows from the bottom
+                    const look = () => { a.step(); gl.readPixels(Math.floor(w * fx), Math.floor(h * (1 - fy)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; };
                     const off = (mats, fn) => {
                       const was = mats.map((m) => [m, m.colorWrite, m.depthWrite]);
                       for (const m of mats) { m.colorWrite = false; m.depthWrite = false; }
@@ -411,17 +424,21 @@ async function run(o) {
                       const c = off(mats, look);
                       if (!moved(c, base)) continue;
                       const each = [];
-                      if (mats.length <= 60) for (const m of mats) {
+                      if (mats.length <= (fx === 0.5 && fy === 0.92 ? 60 : 200)) for (const m of mats) {
                         const cm = off([m], look);
-                        if (moved(cm, base)) each.push({ material: m.name || m.type, to: cm });
+                        if (!moved(cm, base)) continue;
+                        const by = [];
+                        g.traverse((o) => { if (by.length < 3 && [].concat(o.material ?? []).includes(m)) by.push(o.name || o.type); });
+                        each.push({ material: m.name || m.type, to: cm, meshes: by });
                       }
                       layers.push({ layer: g.name || g.type, materials: mats.length, to: c, each });
                     }
                     a.step();
                     return { pixel: base, layers: sc.children.length, by: layers };
-                  } catch (error) { return `error: ${error.message}`; }
-                })() : null };
-            }, { pose, id: b.id, room: stand.room });
+                  } catch (error) { return { error: error.message }; }
+                })();
+              }
+            }, { pose, id: b.id, room: stand.room, probes: PROBES[stand.id] ?? [] });
             const shot = await (await page.evaluateHandle(() => window.__chicago4d.renderer.domElement)).asElement().screenshot({ type: 'png' });
             const png = path.join(frameDir, `${stand.id}.png`);
             fs.writeFileSync(png, shot);

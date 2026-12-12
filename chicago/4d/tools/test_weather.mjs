@@ -67,7 +67,7 @@ test('a jaunt that holds the hour stays dry and out of the overcast unless a rec
     settings: { weather: 'manual', weatherPrecip: 'rain', weatherIntensity: 1, weatherCloud: 'overcast' } });
   assert.equal(hand.precip, 'rain'); assert.equal(hand.intensity, 1); assert(hand.falling); assert.equal(hand.cloud, 'overcast');
   assert.equal(hand.basis, 'manual'); assert(!hand.jaunt); assert(hand.inJaunt);
-  assert.match(describeWeather(hand), /^Manual · heavy rain · .* · set by hand$/);
+  assert.match(describeWeather(hand), /^Manual · (thunderstorm, )?heavy rain · .* · set by hand$/);
   assert.equal(decideWeather({ date: '1871-10-08', hhmm: '21:00', jaunt: true, settings: { weather: 'manual', weatherPrecip: 'snow' } }).precip, 'snow',
     'by hand wins over a record too');
   assert.match(describeWeather(decideWeather({ date: '1835-07-01', hhmm: '12:00', jaunt: true })), /the jaunt sets the weather now \(choose Set by hand to change it\)$/);
@@ -165,7 +165,10 @@ test('rain and snow are one draw each, counted by detail, with no per-frame uplo
   assert.equal(snow.geometry.drawRange.count, Math.round(PRECIP_COUNTS.full.snow * 0.5));
   p.set({ kind: 'none' });
   assert(!rain.visible && !snow.visible);
-  assert.equal(parent.children.length, 2, 'one draw each');
+  // T-4161: and rain's splashes round the eye, one more draw, made with the rain, gone with it.
+  const splash = parent.getObjectByName('weather:splash');
+  assert(splash && !splash.visible);
+  assert.equal(parent.children.length, 3, 'one draw each');
   p.dispose();
   // The count moves by the draw range alone; no attribute is written after it is made.
   assert.doesNotMatch(src, /needsUpdate\s*=\s*true/);
@@ -178,4 +181,62 @@ test('rain and snow are one draw each, counted by detail, with no per-frame uplo
   const view = read('renderers/web/js/weather-view.js');
   for (const hook of ['setTownWind(', 'flags?.setWind?.(', 'world.clouds?.setWeather?.(']) assert(view.includes(hook), hook);
   assert.doesNotMatch(view, /setSeason|season\.set/, 'snow on the ground stays the Season\'s');
+});
+
+test('T-4161: rain wets the town and dries off; storms flash within safe limits; thunder by distance', async () => {
+  const { wetOf, DRY_HOURS, STORM } = await import('../renderers/web/js/weather.js');
+  const { createLightning, SOUND_MPS } = await import('../renderers/web/js/lightning.js');
+  const { rainGain, thunderHeard, RAIN_ID, THUNDER_IDS } = await import('../renderers/web/js/recorded-audio.js');
+  // Falling rain soaks the ground; harder rain stands deeper and thickens the grey haze.
+  const light = wetOf({ falling: true, precip: 'rain', intensity: 0.2, basis: 'climate', tempF: 70 });
+  const heavy = wetOf({ falling: true, precip: 'rain', intensity: 1, basis: 'climate', tempF: 70 });
+  assert(light.wet > 0.5 && heavy.wet > light.wet && heavy.puddles > light.puddles && heavy.haze > light.haze);
+  assert(heavy.storm && !light.storm, 'only heavy rain storms');
+  assert(!wetOf({ falling: true, precip: 'rain', intensity: 1, basis: 'climate', tempF: STORM.minTempF - 10 }).storm, 'no thunder on a cold day');
+  const snow = wetOf({ falling: true, precip: 'snow', intensity: 1, basis: 'climate' });
+  assert(snow.haze > heavy.haze && snow.wet === 0 && !snow.storm, 'snow thickens the haze more, wets nothing');
+  assert.equal(wetOf({ falling: true, precip: 'rain', intensity: 1 }, { weatherFalling: false }).wet, 0, 'the switch off leaves it all out');
+  // After the rain the streets dry: puddles last longer than the wet faces, then nothing.
+  const after = (h) => wetOf({ falling: false, precip: 'none', basis: 'climate', dried: { since: h, intensity: 1 } });
+  assert(after(1).wet > after(3).wet && after(3).puddles > 0);
+  assert.equal(after(DRY_HOURS.puddles + 0.1).puddles, 0); assert.equal(after(DRY_HOURS.puddles + 0.1).wet, 0);
+  assert.equal(wetOf({ falling: false, precip: 'none', basis: 'climate', jaunt: true, dried: { since: 1, intensity: 1 } }).wet, 0, 'a jaunt keeps the street dry');
+  // Auto's climate: the wet streets come and go with the spells, and a day says so.
+  let wetHours = 0;
+  for (let d = 1; d <= 28; d++) for (let h = 0; h < 24; h++) if (decideWeather({ date: `1871-06-${pad(d)}`, hhmm: `${pad(h)}:00` }).wet > 0.05) wetHours++;
+  assert(wetHours > 0 && wetHours < 28 * 24 / 2, `June has some wet hours (${wetHours})`);
+  // Lightning: never more than three flashes a second (WCAG 2.3.1), dimmer with reduced motion,
+  // nothing frozen lit while the town is held, and its thunder after distance / 343 m/s.
+  let k = 0, rises = 0, last = 0, seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const l = createLightning({ flash: (v) => { k = v; }, random });
+  l.set({ storm: true, intensity: 1 });
+  const flashes = [];
+  for (let i = 0; i < 60 * 600; i++) {
+    l.update(1 / 60);
+    if (k > 0.1 && last <= 0.1) { rises++; flashes.push(i / 60); }
+    last = k;
+  }
+  assert(rises > 20, `a storm flashes (${rises} in 10 minutes)`);
+  for (let i = 3; i < flashes.length; i++) assert(flashes[i] - flashes[i - 3] > 1, 'at most three flashes in any second');
+  l.strikeNow(3430);
+  const t = l.take();
+  assert.equal(t.length, 1); assert(Math.abs(t[0].delay_s - 3430 / SOUND_MPS) < 0.5); assert.equal(t[0].variant, 1, 'far thunder rolls');
+  l.strikeNow(1000); assert.equal(l.take()[0].variant, 0, 'near thunder cracks');
+  l.strikeNow(2000); l.update(0); assert.equal(k, 0, 'a held town never freezes on a flash');
+  let kr = 0;
+  const calm = createLightning({ flash: (v) => { kr = Math.max(kr, v); }, random: () => 0, reducedMotion: () => true });
+  calm.strikeNow(900); for (let i = 0; i < 6; i++) calm.update(1 / 60);
+  assert(kr > 0 && kr <= 0.35, 'reduced motion: a third as bright');
+  l.set({ storm: false }); l.update(1); assert.equal(k, 0);
+  // Sound: louder rain for harder rain; nearer thunder louder and brighter.
+  assert(rainGain(1) > rainGain(0.2));
+  assert(thunderHeard(1000).gain > thunderHeard(8000).gain && thunderHeard(1000).hz > thunderHeard(8000).hz);
+  const cat = read('renderers/web/audio/catalog.json');
+  for (const id of [RAIN_ID, ...THUNDER_IDS]) assert(cat.includes(`"${id}"`), `${id} is catalogued`);
+  // The wet patch rides the town's own lit materials; water and rooms stay dry.
+  const wet = read('renderers/web/js/rain-wet.js');
+  assert.match(wet, /#include <lights_physical_fragment>/);
+  assert.match(read('renderers/web/js/terrain.js'), /keepDry\(/);
+  assert.match(read('renderers/web/js/interior-entry.js'), /CHI_DRY/);
 });

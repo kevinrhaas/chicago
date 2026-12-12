@@ -838,6 +838,12 @@ html[data-jaunt-active] .navigator:not([data-detent="dock"]):not([data-detent="r
 .nav-map-swatch.is-attested i { background: var(--grade-attested, #d4ae38); }
 .nav-map-swatch.is-inferred i { background: var(--grade-inferred, #c9d0d8); }
 .nav-map-swatch.is-reconstructed i { background: var(--grade-reconstructed, #a86a3a); }
+/* T-4157: the lines' key under the Map: a short bar a line, dashed for the omnibus, a ring or a square a stop */
+.nav-map-lines { gap: 4px 12px; font-size: 12px; }
+.nav-map-line i { width: 16px; height: 4px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, .45); }
+.nav-map-line.is-dash i { -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 7px); mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 7px); }
+.nav-map-line.is-stop i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #e6bb52; }
+.nav-map-line.is-stop.is-square i { border-radius: 1px; }
 .nav-map-preview[hidden] { display: none; }
 .nav-map-foot { margin: 0; font-size: 13px; }
 

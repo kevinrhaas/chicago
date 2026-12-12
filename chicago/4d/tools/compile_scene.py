@@ -368,6 +368,18 @@ def walk_passages(structure: dict, phase: dict):
         detail = getattr(params, "detail", None) or {}
     except Exception:  # noqa: BLE001
         return None
+    # T-4157: a landmark composition (a train shed you walk into through its open track
+    # arches) declares its passages itself, in the footprint frame its blocks are laid in.
+    comp = getattr(params, "composition", None)
+    if isinstance(comp, dict) and comp.get("passages"):
+        return [{
+            "kind": p.get("kind", "passage"),
+            "polygon": [[round(float(x), 4), round(float(y), 4)] for x, y in p["polygon"]],
+            "open_edges": [[int(a), int(b)] for a, b in p["open_edges"]],
+            "floor_m": round(float(p.get("floor_m", 0.0)), 4),
+            "clear_m": round(float(p["clear_m"]), 4),
+            "note": p.get("note", ""),
+        } for p in comp["passages"]]
     under = detail.get("underpass") if isinstance(detail, dict) else None
     if not under or len(under.get("pts") or []) != 4:
         return None
