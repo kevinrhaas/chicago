@@ -218,11 +218,30 @@ def livery(w=15.0, d=30.0, storeys=2, frame=False):
     return w, d, {"blocks": [b]}, (0.0, 0.0)
 
 
+def car_barn(w=22.0, d=64.0, tracks=3):
+    """T-4167: a horse-railway car barn: a long brick shed, the cars run in through a tall
+    doorway for each track in its street end, the horses stalled down the sides and their
+    hay over them; low windows along the flanks. The period's type, reconstructed."""
+    st = [5.2, 3.4]
+    at = [round(w * (k + 0.5) / tracks, 2) for k in range(tracks)]
+    front = {"bays": {"at": at}, "storeys": [{"kind": "door_round", "w": 3.6, "h": 4.4, "sill": 0.0, "hood": "arch"},
+                                             SEG(0.9, 1.4, 1.0, "none")],
+             "pilasters": [{"s": 0.35, "w": 0.7, "proj": 0.12}, {"s": round(w - 0.35, 2), "w": 0.7, "proj": 0.12}]}
+    sides = {"bays": {"n": max(6, round(d / 4.0)), "margin": 2.5}, "storeys": [FLAT(0.8, 0.9, 1.9), SEG(0.7, 1.0, 1.0, "none")]}
+    b = {"name": "the car barn: the cars on their tracks and the horses' stalls below, the hay loft above", "box": box(w, d), "storeys": st,
+         "wall": "brick_red", "trim": "stone_trim", "water_table": 0.3,
+         "cornice": {"kind": "light", "proj": 0.35, "material": "wood_trim"},
+         "roof": {"kind": "gable", "h": round(w * 0.22, 2), "eave": 0.5, "covering": "shingle", "ridge": "y"},
+         "faces": {"S": front, "E": sides, "W": sides,
+                   "N": {"bays": {"at": at}, "storeys": [{"kind": "door_flat", "w": 3.4, "h": 4.0, "sill": 0.0, "hood": "none"}, None]}}}
+    return w, d, {"blocks": [b]}, (0.0, 0.0)
+
+
 def form(kind):
     """(width, depth, composition, centre offset): kind is a name, or (name, kwargs)."""
     name, kw = (kind, {}) if isinstance(kind, str) else kind
     w, d, c, off = {"school": school, "high_school": high_school, "frame_school": frame_school, "parochial": parochial,
-                    "asylum": asylum, "market_hall": market_hall, "livery": livery}[name](**kw)
+                    "asylum": asylum, "market_hall": market_hall, "livery": livery, "car_barn": car_barn}[name](**kw)
     for k, st in enumerate(c.get("steps") or []):
         if "s" in st:
             n = max(1, round(st["rise"] / 0.17))

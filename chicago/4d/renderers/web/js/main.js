@@ -4868,6 +4868,12 @@ async function boot() {
   })();
   const eraWhere = createWhere({ streets, grid: streetGrid?.grid ?? null, lines: contextStreetLines,
     junctions: contextCity?.junctions?.() ?? [], fronts: contextCity?.directoryFaces?.() ?? [] });
+  // T-4167: past the directory's faces, the 1871 streets' own old numbering for the THEN line.
+  if (String(loaded.scene.id) === '1871') {
+    fetch(new URL('context/1871/street_numbering.json', bases.dataBase))
+      .then((res) => (res.ok ? res.json() : null)).then((doc) => { if (doc) eraWhere.setNumbering?.(doc); })
+      .catch(() => {});
+  }
   const navigation = createNavigation({
     root: hudRoot, terrain, registry: loaded.registry, streets, year: loaded.scene.id ?? YEAR, where: eraWhere,
     // A year may carry its mapped streets and footprints in its context layer.

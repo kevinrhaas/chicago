@@ -693,6 +693,27 @@
       "phase_id": "frame_1835",
       "structure_id": "chicago_american_office"
     },
+    "chicago_city_railway_barn_1871__stable_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 576300,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "d09dc7cc7bbc361d97ac052b0354e59264ce20d552b5d2edc42a30a74ca8032f",
+      "kind": "generated",
+      "phase_id": "stable_1871",
+      "structure_id": "chicago_city_railway_barn_1871"
+    },
+    "chicago_city_railway_barn_1871__stable_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 508056,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "d09dc7cc7bbc361d97ac052b0354e59264ce20d552b5d2edc42a30a74ca8032f",
+      "kind": "generated",
+      "phase_id": "stable_1871",
+      "structure_id": "chicago_city_railway_barn_1871"
+    },
     "chicago_democrat_office__frame_1833.glb": {
       "archetype": "frame_storefront",
       "baked_ao": false,
@@ -15633,6 +15654,27 @@
       "kind": "generated",
       "phase_id": "camp_1835",
       "structure_id": "west_approach_wagon_camp"
+    },
+    "west_division_railway_barn_1871__stable_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 576304,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "16ba1b26dcfeea6eb1a8f03b89d62754443d0101e3f50d0fbd12f3bb8da1efa6",
+      "kind": "generated",
+      "phase_id": "stable_1871",
+      "structure_id": "west_division_railway_barn_1871"
+    },
+    "west_division_railway_barn_1871__stable_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 508056,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "16ba1b26dcfeea6eb1a8f03b89d62754443d0101e3f50d0fbd12f3bb8da1efa6",
+      "kind": "generated",
+      "phase_id": "stable_1871",
+      "structure_id": "west_division_railway_barn_1871"
     },
     "western_hotel__frame_1834.glb": {
       "archetype": "frame_tavern",

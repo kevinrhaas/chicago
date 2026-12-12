@@ -5303,6 +5303,18 @@ step "No 1871 filler building stands more than half a metre inside a landmark or
 selftest "The filler-overlap check refuses what it is for: a row reaching into a landmark is dropped, two fronts crossing in a plus are refused, a row touching a landmark's line is kept" \
   python3 -I tools/check_1871_filler_overlaps.py --self-test
 
+# T-4167 (Kevin's leftovers list, 2026-12-12). Named 1871 buildings stand off the walks and
+# roadways the 1871 plan draws (each refusal written in the tool), and the THEN line's old
+# house numbers reach every numbered street, not only the directory's faces round the stops.
+step "No named 1871 building stands on a walk or roadway the 1871 plan draws, save the refusals written in the tool (T-4167)" \
+  python3 -I tools/seat_1871_structures_off_streets.py --check
+selftest "The street-seating check refuses a building laid across a walk and moves it to its building line (T-4167)" \
+  python3 -I tools/seat_1871_structures_off_streets.py --self-test
+step "1871 street numbering is what the occupancy model gives (T-4167)" \
+  python3 -I tools/build_1871_street_numbering.py --check
+step "The THEN line reads an old house number along every numbered 1871 street, 'about' where only the pooled rate numbers it (T-4167)" \
+  node tools/test_1871_street_numbering.mjs
+
 step "1871 buildings, crossings and generated surfaces are spatially coherent" \
   python3 tools/check_city_1871.py
 

@@ -79,7 +79,7 @@ export function intersectionWords(a, b) {
 /** A cross street said short, as the directory does: "Washington", "Fifth Avenue". */
 const crossWords = (name) => name.replace(/ Street$/, '');
 
-export function createWhere({ streets = null, grid = null, lines = [], junctions = [], fronts = [], lineHalfWidth = 5.8, corner = 10, near = 60, lotReach = 25, junctionReach = 25, betweenReach = 600, nearJunction = 200 } = {}) {
+export function createWhere({ streets = null, grid = null, lines = [], junctions = [], fronts = [], numbering = null, lineHalfWidth = 5.8, corner = 10, near = 60, lotReach = 25, junctionReach = 25, betweenReach = 600, nearJunction = 200 } = {}) {
   const ways = (grid?.carriageways ?? [])
     .filter((c) => c?.street && c.polygon_local_m?.length >= 3)
     .map((c) => ({ street: c.street, name: grid.streets?.[c.street]?.name_1904 ?? null,
@@ -134,13 +134,66 @@ export function createWhere({ streets = null, grid = null, lines = [], junctions
       if ((e - (f.a[0] + f.ux * t)) * toward[0] + (n - (f.a[1] + f.uy * t)) * toward[1] < 0) continue;
       if (!best || Math.abs(across) < best.d) best = { d: Math.abs(across), f, t };
     }
-    if (!best) return null;
+    if (!best) return byNumbering(street, e, n);
     const { f, t } = best;
     const raw = f.numbers[0] + (t / f.L) * (f.numbers[1] - f.numbers[0]);
     const even = f.parity === 'even';
     let k = Math.round(raw);
     if ((k % 2 === 0) !== even) k += raw >= k ? 1 : -1;
-    return Math.max(1, k);
+    return { number: Math.max(1, k), about: false };
+  }
+
+  // T-4167 (Kevin's leftovers list, 2026-12-12: numbers only on the faces round the stops):
+  // past the directory's faces, every numbered street's own numbering
+  // (data/context/1871/street_numbering.json, tools/build_1871_street_numbering.py): the
+  // model the occupancy and residents builds place the directory's people and firms by.
+  // Anchored streets read as numbers (inferred); streets numbered by their division's pooled
+  // rate read "about" (reconstructed).
+  let numberedStreets = new Map();
+  function setNumbering(doc) {
+    numberedStreets = new Map();
+    for (const st of doc?.streets ?? []) {
+      if (!Array.isArray(st?.c) || !Array.isArray(st?.u) || !(st.rate > 0)) continue;
+      for (const name of st.names ?? []) if (!numberedStreets.has(name)) numberedStreets.set(name, st);
+    }
+  }
+  setNumbering(numbering);
+  function numberAlong(st, x) {
+    const an = [...(st.anchors ?? [])].sort((a, b) => a[0] - b[0]);
+    if (st.tier === 'anchors' && an.length >= 2) {
+      if (x <= an[0][0]) return an[0][1] + (x - an[0][0]) * st.rate;
+      const last = an[an.length - 1];
+      if (x >= last[0]) return last[1] + (x - last[0]) * st.rate;
+      for (let i = 1; i < an.length; i++) {
+        const [x0, n0] = an[i - 1], [x1, n1] = an[i];
+        if (x <= x1) return x1 === x0 ? n0 : n0 + ((x - x0) / (x1 - x0)) * (n1 - n0);
+      }
+    }
+    return x * st.rate;
+  }
+  function byNumbering(street, e, n) {
+    const st = numberedStreets.get(street);
+    if (!st) return null;
+    const t = (e - st.c[0]) * st.u[0] + (n - st.c[1]) * st.u[1];
+    if (t < st.t[0] - 20 || t > st.t[1] + 20) return null;
+    const x = st.dir * (t - st.origin_t);
+    if (x < 0) return null;
+    const raw = numberAlong(st, x);
+    if (!(raw >= 1)) return null;
+    let k = Math.round(raw);
+    if (st.odd) {
+      // Which side you stand: by the street's own drawn line beside you.
+      const line = nearestLine(e, n, street);
+      if (line) {
+        const across = (e - line.e0) * line.uy - (n - line.n0) * line.ux;   // > 0: right of the line's run
+        const right = st.ew ? (line.ux >= 0 ? 's' : 'n') : (line.uy >= 0 ? 'e' : 'w');
+        const left = { n: 's', s: 'n', e: 'w', w: 'e' }[right];
+        const side = across > 0 ? right : left;
+        const odd = side === st.odd;
+        if ((k % 2 === 1) !== odd) k += raw >= k ? 1 : -1;
+      }
+    }
+    return { number: Math.max(1, k), about: st.grade !== 'inferred' };
   }
 
   const meets = (junctions ?? []).filter((j) => Array.isArray(j) && j[2] && j[3] && Number.isFinite(j[0]) && Number.isFinite(j[1]));
@@ -160,7 +213,7 @@ export function createWhere({ streets = null, grid = null, lines = [], junctions
       const d = segmentDistance(e, n, l.e0, l.n0, l.e1, l.n1);
       if (!best || d < best.d) {
         const len = Math.hypot(l.e1 - l.e0, l.n1 - l.n0) || 1;
-        best = { name: l.name, d, ux: (l.e1 - l.e0) / len, uy: (l.n1 - l.n0) / len };
+        best = { name: l.name, d, ux: (l.e1 - l.e0) / len, uy: (l.n1 - l.n0) / len, e0: l.e0, n0: l.n0 };
       }
     }
     return best;
@@ -208,9 +261,10 @@ export function createWhere({ streets = null, grid = null, lines = [], junctions
       const forward = Math.abs(line.uy) >= Math.abs(line.ux) ? line.uy >= 0 : line.ux >= 0;
       const [x, y] = forward ? [behind, ahead] : [ahead, behind];
       const place = `${line.name}, between ${crossWords(x.name)} and ${crossWords(y.name)}`;
-      const number = number1871(line.name, e, n);
-      return number
-        ? { mode: 'on', place, address: `${number} ${line.name}`, number, street: line.name }
+      const read = number1871(line.name, e, n);
+      return read
+        ? { mode: 'on', place, address: `${read.about ? 'about ' : ''}${read.number} ${line.name}`, number: read.number,
+          ...(read.about ? { numberAbout: true } : {}), street: line.name }
         : { mode: 'on', place, street: line.name };
     }
     const one = ahead ?? behind;
@@ -282,6 +336,8 @@ export function createWhere({ streets = null, grid = null, lines = [], junctions
   }
 
   return {
+    /** T-4167: the 1871 streets' own numbering (data/context/1871/street_numbering.json). */
+    setNumbering,
     /** T-2741: the scene draws no streets at all (1812), so "none here" means "none yet". */
     get empty() { return !ways.length && !named.length && !unnamed.length && !(streets?.records?.length); },
     /** T-3684: the city lists where its named streets meet. */
