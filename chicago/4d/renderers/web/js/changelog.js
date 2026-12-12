@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3751, ts: '2026-12-12T12:06:20.053Z', date: 'Dec 12, 2026, 6:06 AM CT', title: 'Trains stand and run at every 1871 depot, passengers aboard', kind: 'feature',
+    items: [
+      'The Great Central Depot is an open train shed: its trains stand inside and passengers board and leave them.',
+      'Each railroad\'s engines and coaches look their own, and Kinzie Street\'s depot now has its trains.',
+      'The minimap and Map draw every railroad\'s main line in its colour, the depots and the trains moving on them, with a key.',
+    ] },
+  { v: 3750, ts: '2026-12-12T11:40:03.871Z', date: 'Dec 12, 2026, 5:40 AM CT', title: '1871 life stories and fire-crowd tales spoken aloud', kind: 'improvement',
+    items: [
+      'Tell me your story is spoken in each townsperson\'s own voice: men, women and children.',
+      'The Great Fire crowd speaks its stories and answers aloud too.',
+    ] },
   { v: 3749, ts: '2026-12-12T11:32:36.949Z', date: 'Dec 12, 2026, 5:32 AM CT', title: 'The 1871 rail yards get their engine houses and gear', kind: 'fix',
     items: [
       'Engine houses, water tanks, tool houses and switch stands stand in the North-Western, Michigan Southern and Fort Wayne yards.',

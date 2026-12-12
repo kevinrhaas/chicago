@@ -55,7 +55,7 @@ import { createFireMap, minutesOf } from './fire-map.js';
 import { weather } from './weathering.js';
 import { DRIVER_R, GAUGE_HALF, CRANK_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry,
   flatGeometry, locoFarGeometry, farBoxGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry,
-  locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry } from './train-stock-1871.js';
+  locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry, stackOfFuel, STACKS, ROOFS } from './train-stock-1871.js';
 
 /** How near the eye a car is drawn in full (else as its far box), its wheels turn, it smokes and is lettered. */
 export const NEAR_M = Object.freeze({ full: 340, balanced: 250, light: 160 });
@@ -81,6 +81,61 @@ export { DRIVER_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry
   locoFarGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry, locoMotion, coachMidGeometry, boxMidGeometry, flatMidGeometry };
 /** Which fuel a road's engines burn (the spec's `fuel`, a road's own or its parent's): the Illinois Central's and the Burlington's coal, the rest wood (L-1871-locomotive-4121). */
 export const fuelOfRoad = (road, roads = []) => road?.fuel ?? roads.find(r => r.id === road?.road)?.fuel ?? 'wood';
+/**
+ * T-4157 (the owner, 2026-12-11: the lines "would have slightly different cars on them engines etc"):
+ * a road's engines' stack and its coaches' roof (the spec's `stack`, `coach`, its own or its parent's),
+ * else the stack its fuel gives and the clerestory (L-1871-depot-trains-4157).
+ */
+export const stackOfRoad = (road, roads = []) => {
+  const st = road?.stack ?? roads.find(r => r.id === road?.road)?.stack;
+  return STACKS.includes(st) ? st : stackOfFuel(fuelOfRoad(road, roads));
+};
+export const roofOfRoad = (road, roads = []) => {
+  const rf = road?.coach ?? roads.find(r => r.id === road?.road)?.coach;
+  return ROOFS.includes(rf) ? rf : 'clerestory';
+};
+
+/** T-4157: the map's name for a road: its own name without "Railroad"/"Railway". */
+export const shortRoadName = (road) => String(road?.map_name ?? road?.name ?? road?.id ?? '').replace(/\s+(Railroad|Railway|Rail Road)\b/, '').trim();
+
+/**
+ * T-4157 (the owner, 2026-12-11: "we should add that to the map also the main lines"): the steam
+ * roads for the minimap and the Map (navigation.js setTransit): each road's line along the way its
+ * trains run out of its depot, in its colour (`map_colour`), a way two or three roads share in each
+ * of their colours by turns; the freight roads' lines thinner in their parent's; each depot a stop;
+ * and the key, a road a row. -> { lines, stops, key }.
+ */
+export function railMap(doc) {
+  const roads = doc?.roads ?? [], ways = doc?.ways ?? {}, routes = doc?.routes ?? {};
+  const byId = new Map(roads.map((r) => [r.id, r]));
+  const colourOf = (r) => r?.map_colour ?? byId.get(r?.road)?.map_colour ?? '#d8d0c0';
+  const groups = new Map();        // way id -> { pts, roads, freight }
+  for (const r of roads) {
+    const w = routes[r.id]?.out?.way, pts = ways[w]?.pts;
+    if (!w || !(pts?.length > 1)) continue;
+    let g = groups.get(w);
+    if (!g) groups.set(w, g = { pts, roads: [], freight: !r.station });
+    g.roads.push(r);
+    if (r.station) g.freight = false;
+  }
+  const lines = [];
+  for (const [w, g] of groups) {
+    const shown = g.freight ? g.roads.slice(0, 1) : g.roads.filter((r) => r.station);
+    const k = shown.length, dash = k > 1 ? [5, 5 * (k - 1)] : null;
+    const name = g.freight ? `${shortRoadName(byId.get(shown[0].road) ?? shown[0])} freight line`
+      : shown.map((r) => shortRoadName(r)).join(' · ');
+    shown.forEach((r, i) => lines.push({ id: `rail:${w}:${r.id}`, operator: r.id, name: i === 0 ? name : null, colour: colourOf(r),
+      weight: g.freight ? 0.9 : 1.5, dash, dashOffset: dash ? -5 * i : 0, edge: i === 0, pts: g.pts }));
+  }
+  const stops = (doc?.stations ?? []).filter((st) => Number.isFinite(st.e) && Number.isFinite(st.n)).map((st) => {
+    const first = roads.find((r) => r.station === st.id);
+    return { id: `depot:${st.id}`, name: st.name, at: [st.e, st.n], colour: colourOf(first), shape: 'square' };
+  });
+  const key = roads.filter((r) => r.station && groups.has(routes[r.id]?.out?.way))
+    .map((r) => ({ label: shortRoadName(r), colour: colourOf(r), dash: null }));
+  if (stops.length) key.push({ label: 'Railway passenger depot', colour: '#f4ebd0', stop: true, shape: 'square' });
+  return { lines, stops, key };
+}
 
 // ---- the run ---------------------------------------------------------------------------------
 
@@ -147,6 +202,13 @@ export function consistOf(kinds, stock) {
   return { cars, length: u };
 }
 
+/** T-4157: "4:30 p.m." from minutes past midnight. */
+export function clockWordsOf(min) {
+  if (!Number.isFinite(min)) return '';
+  const m = Math.round(min) % 1440, h = Math.floor(m / 60), mm = m % 60;
+  return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`;
+}
+
 /** Seconds from `a` to `b` on the day's clock, in [-DAY/2, DAY/2). */
 export const daySpan = (a, b) => ((((b - a) % DAY) + DAY + DAY / 2) % DAY) - DAY / 2;
 
@@ -209,11 +271,19 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   confidence?.patch?.(bodyMat);
   const shared = [bodyMat];
   const fuelOf = new Map(roadsList.map(r => [r.id, fuelOfRoad(r, roadsList)]));
-  /** The mesh a car of `kind` on road `roadId` is drawn by: the engine and its tender by the road's fuel. */
-  const meshKind = (kind, roadId) => (kind === 'loco' || kind === 'tender' ? `${kind}_${fuelOf.get(roadId) ?? 'wood'}` : kind);
+  const stackOf = new Map(roadsList.map(r => [r.id, stackOfRoad(r, roadsList)]));
+  const roofOf = new Map(roadsList.map(r => [r.id, roofOfRoad(r, roadsList)]));
+  /**
+   * The mesh a car of `kind` on road `roadId` is drawn by: the engine by its road's stack, the tender by
+   * its fuel, a coach or baggage car by its roof (T-4157).
+   */
+  const meshKind = (kind, roadId) => (kind === 'loco' ? `loco_${stackOf.get(roadId) ?? 'balloon'}`
+    : kind === 'tender' ? `tender_${fuelOf.get(roadId) ?? 'wood'}`
+      : (kind === 'coach' || kind === 'baggage') && roofOf.get(roadId) === 'arched' ? `${kind}_arched` : kind);
+  const stacksUsed = [...new Set(stackOf.values())], arched = [...roofOf.values()].includes('arched');
 
   // the meshes: each kind near (the engine and tender once per fuel), the far boxes, the far engines, the drivers, the motion
-  const kinds = { loco_coal: locoGeometry({ fuel: 'coal' }), loco_wood: locoGeometry({ fuel: 'wood' }),
+  const kinds = { ...Object.fromEntries(stacksUsed.map(st => [`loco_${st}`, locoGeometry({ stack: st })])),
     tender_coal: tenderGeometry({ fuel: 'coal' }), tender_wood: tenderGeometry({ fuel: 'wood' }),
     coach: coachGeometry({ length: stock.coach.length_m }),
     baggage: coachGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxGeometry(), flat: flatGeometry(),
@@ -221,7 +291,14 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const midKinds = { coach: coachMidGeometry({ length: stock.coach.length_m }),
     baggage: coachMidGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxMidGeometry(), flat: flatMidGeometry(),
     flat_lumber: flatMidGeometry('lumber'), flat_cordwood: flatMidGeometry('cordwood') };
-  const baseKind = (k) => k.replace(/_(coal|wood)$/, '');
+  if (arched) {
+    // T-4157: the arched-roof cars, for the roads that ran them
+    kinds.coach_arched = coachGeometry({ length: stock.coach.length_m, roof: 'arched' });
+    kinds.baggage_arched = coachGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched' });
+    midKinds.coach_arched = coachMidGeometry({ length: stock.coach.length_m, roof: 'arched' });
+    midKinds.baggage_arched = coachMidGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched' });
+  }
+  const baseKind = (k) => k.replace(/_(coal|wood|straight|balloon|diamond|arched)$/, '');
   const counts = {};
   for (const c of doc.standing) counts[c.kind] = (counts[c.kind] ?? 0) + 1;
   const MOVING_MAX = 40;
@@ -245,10 +322,12 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
   farCap += MOVING_MAX;   // the tenders
   const midMeshes = {};
-  for (const [k, g] of Object.entries(midKinds)) midMeshes[k] = instanced(g, counts[k] ?? 0, `trains:${k}-mid`);
+  // the standing cars by their mesh (a road's arched cars on their own), so each middle-distance mesh holds its own
+  const midCounts = {};
+  for (const c of doc.standing) { const mk = meshKind(c.kind, c.road); midCounts[mk] = (midCounts[mk] ?? 0) + 1; }
+  for (const [k, g] of Object.entries(midKinds)) midMeshes[k] = instanced(g, midCounts[k] ?? 0, `trains:${k}-mid`);
   const farBox = instanced(farBoxGeometry(), farCap, 'trains:far', false);
-  const locoFar = { coal: instanced(locoFarGeometry({ fuel: 'coal' }), MOVING_MAX, 'trains:loco-far_coal', false),
-    wood: instanced(locoFarGeometry({ fuel: 'wood' }), MOVING_MAX, 'trains:loco-far_wood', false) };
+  const locoFar = Object.fromEntries(stacksUsed.map(st => [st, instanced(locoFarGeometry({ stack: st }), MOVING_MAX, `trains:loco-far_${st}`, false)]));
   const drivers = instanced(driverGeometry(), MOVING_MAX * 4, 'trains:drivers');
   // the motion, each side of each engine near: the side rod on its pins, the main rod, the crosshead and piston rod
   const sideRods = instanced(sideRodGeometry(), MOVING_MAX * 2, 'trains:side-rods');
@@ -408,6 +487,33 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       lag: 0, rate: 1, vs: 0, motion: 0, flag: 0, stopAsked: false, boarding: false, driven: false, blend: null });
   }
   const tripById = new Map(trips.map(x => [x.id, x]));
+  // T-4157: the depots' platforms by the way their trains stand on
+  const platformOfWay = new Map();
+  for (const st of doc.stations ?? []) for (const pf of st.platforms ?? []) platformOfWay.set(pf.way, { station: st.id, platform: pf });
+  /** The point of platform `pf` beside s along its way (its points are evenly spread from s0 to s1), or null off its ends. */
+  function platformAt(pf, s) {
+    const pts = pf.pts, n = pts.length;
+    if (!(n > 1) || s < pf.s0 - 0.01 || s > pf.s1 + 0.01) return null;
+    const f = ((s - pf.s0) / Math.max(1e-6, pf.s1 - pf.s0)) * (n - 1), i = Math.min(n - 2, Math.max(0, Math.floor(f))), k = f - i;
+    return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+  }
+  /** T-4157: where a passenger trip runs to or from (its road's `bound`: a through train's far end, else the nearer town), or null. */
+  function boundOf(x) {
+    if (!x || x.local || x.kind === 'freight') return null;
+    const b = roadsList[roadIndex.get(x.road) ?? 0]?.bound ?? {};
+    return (x.kind === 'express' || x.kind === 'mail' ? b.through : b.near ?? b.through) ?? null;
+  }
+  /** T-4157: a trip in words: "the 4:30 p.m. Michigan Central express for Detroit", "the Rock Island mail in from Davenport at 6:10 a.m.". */
+  function serviceWords(x) {
+    const road = roadsList[roadIndex.get(x.road) ?? 0];
+    const name = roadName(road);
+    if (x.local) return x.local.name ?? `the ${name} switching engine`;
+    const hhmm = clockWordsOf(x.t);
+    if (x.kind === 'freight') return x.dir === 'out' ? `the ${hhmm} ${name} freight` : `the ${name} freight in at ${hhmm}`;
+    const far = boundOf(x);
+    const kind = x.kind === 'suburban' ? 'suburban train' : x.kind === 'accommodation' ? 'accommodation' : x.kind;
+    return x.dir === 'out' ? `the ${hhmm} ${name} ${kind}${far ? ` for ${far}` : ''}` : `the ${name} ${kind}${far ? ` from ${far}` : ''}, in at ${hhmm}`;
+  }
   /** A switching engine's head at clock c (seconds): stand, run out, stand, run back. */
   function localHead(x, c) {
     const l = x.local, T = x.table.T, dw = l.dwell_s;
@@ -784,7 +890,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         }
       }
     } else if (loco) {
-      put(locoFar[fuelOf.get(roadId) ?? 'wood'], m, color);
+      put(locoFar[stackOf.get(roadId) ?? 'balloon'], m, color);
     } else {
       const st = stock[kind];
       farS.makeScale(st.width_m, st.height_m - 0.55, st.length_m - 0.4).setPosition(0, 0.55, 0);
@@ -823,7 +929,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const dRoll = Math.abs(x.roll - R.lastRoll); R.lastRoll = x.roll;
     if (!(dt > 0)) return;
     const v = x.speed ?? 0, working = Math.min(1, 0.35 + v / 8);
-    pv.set(0, LOCO.stackTop[fuel] + 0.05, LOCO.stackZ).applyMatrix4(m);
+    pv.set(0, LOCO.stackTop[stackOf.get(x.road) ?? fuel] + 0.05, LOCO.stackZ).applyMatrix4(m);
     // T-4121: an engine that has stood a while whistles once as it starts away
     if (v >= 0.05) {
       if (R.still > 8) heardAt('whistle', new THREE.Vector3(0, LOCO.yB + 1.55, LOCO.domeZ + 0.55).applyMatrix4(m));
@@ -916,7 +1022,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     if (/freight/i.test(s)) return s.replace(/,.*$/, '').replace(/ freight$/i, '');
     return s.replace(/, [^,]*divisions?$/, '').replace(/ (Railroad|Railway)$/, '');
   };
-  const drawnMeshes = () => [...Object.values(meshes), ...Object.values(midMeshes), farBox, locoFar.coal, locoFar.wood, drivers, sideRods, mainRods, crossheads,
+  const drawnMeshes = () => [...Object.values(meshes), ...Object.values(midMeshes), farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads,
     wheelsets, smoke, letters].filter(Boolean);
   function update(dt, camera, { paused = false } = {}) {
     if (!Number.isFinite(dt) || dt < 0) dt = 0;
@@ -977,7 +1083,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       m.count = cursor[m.name] ?? 0;
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
-      m.castShadow = m !== smoke && m !== letters && m !== farBox && m !== locoFar.coal && m !== locoFar.wood && tier === 'full';
+      m.castShadow = m !== smoke && m !== letters && m !== farBox && !Object.values(locoFar).includes(m) && tier === 'full';
     }
     if (letterCell) letterCell.needsUpdate = true;
     puffAlpha.needsUpdate = true;
@@ -1036,7 +1142,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       speed: x.speed, vs: x.vs, motion: x.motion, rate: x.rate, driven: x.driven, waved: x.flag > 0, asked: x.stopAsked,
       // made up at its platform, not yet gone (an outgoing train before its time)
       madeUp: x.dir === 'out' && !x.local && relL !== null && relL < 0,
-      cars: x.cons.cars.map(c => c.kind), forward: x.dir === 'out' ? 1 : -1 };
+      cars: x.cons.cars.map(c => c.kind), forward: x.dir === 'out' ? 1 : -1, bound: boundOf(x) };
   }
 
   /** T-3945 ride: handed back, on its time-table from where its time-table has it at its head (eased in). */
@@ -1098,7 +1204,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
           const road = roadsList[roadIndex.get(x.road) ?? 0];
           const engine = car.kind === 'loco';
           out.push({ id: `train:${x.id}#${i}`, kind: 'train', word: engine ? 'engine' : 'train',
-            name: `${roadName(road)} ${engine ? (x.local ? 'switching engine' : 'freight engine') : 'train'}`,
+            name: `${roadName(road)} ${engine ? (x.local ? 'switching engine' : 'freight engine') : `train${boundOf(x) ? ` ${x.dir === 'out' ? 'for' : 'from'} ${boundOf(x)}` : ''}`}`,
             e: p.e, n: p.n, y: p.y, height: stock[car.kind]?.height_m ?? 4.3,
             yaw: p.yaw, length: car.length, width: stock[car.kind]?.width_m ?? 3, speed: x.speed ?? 0 });
         }
@@ -1135,6 +1241,58 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       if (!x.local && x.dir === 'out' && x.head > x.way.length - 25) out.end = true;
       return out;
     },
+    /**
+     * T-4157: the passenger trains standing at their depots' platforms now, for the people on the
+     * platforms (depot-crowd-1871.js): { id, road, dir, kind, station, madeUp, secs (to its leaving, an
+     * outgoing train's; else null), platform: { pts, door, side, s0, s1 }, steps: [[e, n], …] (the
+     * coaches' steps, on the platform beside each coach's ends) }. Nothing while the trains are hidden.
+     */
+    atPlatforms() {
+      const out = [];
+      if (hide || clock === null) return out;
+      for (const x of trips) {
+        if (x.state !== 'shown' || x.local || x.kind === 'freight' || x.head === null || x.driven) continue;
+        const pf = platformOfWay.get(x.station?.way);
+        if (!pf) continue;
+        const L = x.cons.length, stand = x.dir === 'out' ? x.way.stop + L : x.way.stop;
+        if (Math.abs(x.head - stand) > 2.5 || Math.abs(x.speed) > 0.05) continue;
+        const sgn = x.dir === 'out' ? 1 : -1, steps = [];
+        for (const c of x.cons.cars) {
+          if (c.kind !== 'coach') continue;
+          const front = x.head - sgn * c.u, rear = front - sgn * c.length;
+          for (const s of [front - sgn * 0.6, rear + sgn * 0.6]) { const q = platformAt(pf.platform, s); if (q) steps.push(q); }
+        }
+        const rel = daySpan(x.t0, clock) - x.lag;
+        out.push({ id: x.id, road: x.road, dir: x.dir, kind: x.kind, station: pf.station, madeUp: x.dir === 'out' && rel < 0,
+          secs: x.dir === 'out' ? Math.max(0, -rel) : null, platform: pf.platform, steps });
+      }
+      return out;
+    },
+    /** T-4157: the depots, as the maps draw them: { id, name, e, n, roads: [road id, …], platforms }. */
+    get stations() { return doc.stations ?? []; },
+    /** T-4157: the steam roads' lines, depots and key for the maps (railMap). */
+    railMap() { return railMap(doc); },
+    /**
+     * T-4157: the trains running or standing now, as the maps mark them: { id, road, dir, kind, e, n,
+     * heading (deg), speed, words ("4:30 p.m. Michigan Central express for Detroit") }.
+     */
+    onMap() {
+      const out = [];
+      if (hide) return out;
+      for (const x of trips) {
+        if (x.state !== 'shown' || x.head === null || x.local) continue;
+        const p = x.way.at(x.head, tmpB);
+        const sgn = x.dir === 'out' ? 1 : -1;
+        const r = roadsList[roadIndex.get(x.road) ?? 0];
+        out.push({ id: x.id, road: x.road, dir: x.dir, kind: x.kind ?? null, e: p.e, n: p.n,
+          colour: r?.map_colour ?? roadsList[roadIndex.get(r?.road) ?? 0]?.map_colour ?? null,
+          heading: ((Math.atan2(sgn * p.de, sgn * p.dn) * 180) / Math.PI + 360) % 360, speed: x.speed ?? 0, words: serviceWords(x) });
+      }
+      return out;
+    },
+    /** T-4157: what a trip is, in words ("the 4:30 p.m. Michigan Central express for Detroit"), or null. */
+    service(id) { const x = tripById.get(id); return x ? serviceWords(x) : null; },
+
     /** The nearest shown train to (e, n): { id, e, n, d }. */
     nearest(e, n) {
       let best = null;
@@ -1267,7 +1425,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {
       for (const g of [...Object.values(kinds), ...Object.values(midKinds)]) g.dispose();
-      for (const m of [farBox, locoFar.coal, locoFar.wood, drivers, sideRods, mainRods, crossheads, wheelsets, smoke, letters].filter(Boolean)) m.geometry.dispose();
+      for (const m of [farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads, wheelsets, smoke, letters].filter(Boolean)) m.geometry.dispose();
       countryMesh?.geometry.dispose();
       for (const m of shared) { m.map?.dispose?.(); m.dispose(); }
       group.removeFromParent();
