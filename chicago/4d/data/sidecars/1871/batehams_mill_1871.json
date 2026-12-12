@@ -25,15 +25,15 @@
   "change_note": "",
   "history": "William B. Bateham, alderman of the Ninth Ward, kept a shingle mill, box factory and furniture factory here, three storeys and an attic and 245 feet long. On the night of the fire Marshal Williams was fighting it at St. Paul's church when, he said, 'the next thing I knew the fire was in Bateham's planing mill.'",
   "placement": {
-    "local_e": -175.402,
-    "local_n": -1512.398,
+    "local_e": -175.399,
+    "local_n": -1512.799,
     "rotation_deg": 359.11,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2",
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "On the block bounded by Harrison, Mather, Canal and Clinton Streets, fronting Canal Street south of Harrison (Andreas vol. 2, pp. 712-717). Set 80 feet east of the west mill, whose south-west corner is put beside the church's north-east corner as Andreas has it, with the mills' south end eleven feet north of the Roelle building on Mather Street's line; the yard runs on to Canal Street. The 1871 plan's block is wider between Clinton and Canal than the accounts' (see L-1871-st-pauls-block-3831), so the yard between the mill and Canal Street is the room that leaves. The footprint's origin is local E -175.4 N -1512.4.",
+    "position_note": "On the block bounded by Harrison, Mather, Canal and Clinton Streets, fronting Canal Street south of Harrison (Andreas vol. 2, pp. 712-717). Set 80 feet east of the west mill, whose south-west corner is put beside the church's north-east corner as Andreas has it, with the mills' south end eleven feet north of the Roelle building on Mather Street's line; the yard runs on to Canal Street. The 1871 plan's block is wider between Clinton and Canal than the accounts' (see L-1871-st-pauls-block-3831), so the yard between the mill and Canal Street is the room that leaves. The footprint's origin is local E -175.4 N -1512.4. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of with huntoon_house_1871 as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Canal Street south of Harrison, on the West Side.",
     "uncertainty_m": 20,
     "placement_provisional": false,

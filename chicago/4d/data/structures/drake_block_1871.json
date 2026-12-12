@@ -37,8 +37,8 @@
     "note": "Standing again in 1871 (Sheahan and Upton; Colbert and Chamberlin); burned 9 October 1871."
    },
    "position": {
-    "utm_e": 448054.587,
-    "utm_n": 4636960.753,
+    "utm_e": 448054.586,
+    "utm_n": 4636960.557,
     "rotation_deg": 359.86,
     "symbolic_location": "South-east corner of Wabash Avenue and Washington Street.",
     "confidence": "attested",
@@ -47,7 +47,7 @@
      "edwards_chicago_directory_1871",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Its Wabash Avenue front on the east building line of Wabash Avenue and its Washington Street front on Washington Street's south building line, at the corner Andreas and the directory give it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 981.88 N -435.05.",
+    "note": "Its Wabash Avenue front on the east building line of Wabash Avenue and its Washington Street front on Washington Street's south building line, at the corner Andreas and the directory give it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 981.88 N -435.05. T-4167 (Kevin, 2026-12-12): moved 0.2 m (-0.0 E, -0.2 N), unturned, to stand on the building line of Washington Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

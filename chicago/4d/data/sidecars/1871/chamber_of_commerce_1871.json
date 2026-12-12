@@ -31,15 +31,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 474.89,
-    "local_n": -463.49,
+    "local_e": 474.934,
+    "local_n": -458.957,
     "rotation_deg": 359.53,
     "position_confidence": "inferred",
     "position_sources": [
       "jevne_almini_1866_chicago_illustrated",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "The footprint's south-west corner (local E 474.89, N -463.49). The building's north-west corner is set where the 1871 plan's LaSalle Street east line (centre E 464.44 + 10 m) meets Washington Street's south line (centre N -396.32 - 12 m), the corner Chicago Illustrated names; the front is squared to Washington Street's bearing on the plan (89.53 degrees). The plan's streets are traced from Mitchell's 1870 map, so the corner is good to that tracing (a few metres), not to a survey.",
+    "position_note": "The footprint's south-west corner (local E 474.89, N -463.49). The building's north-west corner is set where the 1871 plan's LaSalle Street east line (centre E 464.44 + 10 m) meets Washington Street's south line (centre N -396.32 - 12 m), the corner Chicago Illustrated names; the front is squared to Washington Street's bearing on the plan (89.53 degrees). The plan's streets are traced from Mitchell's 1870 map, so the corner is good to that tracing (a few metres), not to a survey. T-4167 (Kevin, 2026-12-12): moved 4.5 m (+0.0 E, +4.5 N), unturned, to stand on the building line of Calhoun Place as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-east corner of LaSalle and Washington Streets, facing the Court House square across Washington Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

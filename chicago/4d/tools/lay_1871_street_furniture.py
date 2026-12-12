@@ -748,6 +748,9 @@ def build() -> dict:
         if s.get("name"):
             names[s["street_id"]] = s["name"]
     walks = [Walk(s) for s in ctx["walk_surfaces"] if s["kind"] == "walk"]
+    # T-4167: every walk of the drawn city, for the directory's fire-alarm stations and listed
+    # hydrants out past the core (the West, South and North-west streets T-4015..T-4017 drew).
+    all_walks = sorted((w for w in walks if w.L > 2), key=lambda w: w.id)
     walks = [w for w in walks if w.L > 2 and inside(((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2), core)]
     walks.sort(key=lambda w: w.id)
     # The attached shop rows, by 50 m cell, for "does this walk front shops".
@@ -921,8 +924,8 @@ def build() -> dict:
 
     # 4b. T-3805: the street dress round the jaunt stops (fire-alarm boxes, hydrants, goods ...).
     posts = [(it["e"], it["n"], {"gas_lamp": 0.15, "utility_pole": 0.2, "hitching_post": 0.08}[it["kind"]]) for it in items]
-    dress, unplaced, radial, fronts, landmarks = build_dress(ctx, walks, names, street_half, posts, core, solids)
-    bad = check_dress(dress, ctx, walks, fronts, landmarks, posts)
+    dress, unplaced, radial, fronts, landmarks = build_dress(ctx, walks, names, street_half, posts, core, solids, all_walks)
+    bad = check_dress(dress, ctx, all_walks, fronts, landmarks, posts)
     LAST.update(dress=[dict(it) for it in dress], ctx=ctx, walks=walks, fronts=fronts, landmarks=landmarks, posts=posts)
     if bad:
         raise SystemExit("FURNITURE CHECK refuses the laying:\n  " + "\n  ".join(bad[:40]))
@@ -1797,7 +1800,7 @@ def check_trees(trees, walks, ways, ccell, solid):
 def junction_index(ctx, core):
     by = defaultdict(list)
     for j in ctx["junctions"]:
-        if inside((j[0], j[1]), core):
+        if core is None or inside((j[0], j[1]), core):
             by[frozenset((j[2], j[3]))].append(j)
     return by
 
@@ -1811,6 +1814,21 @@ NAME_ALT = {"Market Street": ("Market Street", "South Market Street"), "Halsted 
             "Indiana Street": ("Indiana Street", "North Indiana Street"), "Erie Street": ("Erie Street", "North Erie Street")}
 
 
+def short_name(name):
+    """A street's name without the division's prefix ("West Madison Street" -> "Madison Street")."""
+    if not name:
+        return name
+    for p in ("North ", "South ", "West ", "East "):
+        if name.startswith(p) and name != "North Avenue":
+            name = name[len(p):]
+    return SHORT_ALT.get(name, name)
+
+
+# T-4167: names the directory prints one way and the 1871 plan another.
+SHORT_ALT = {"Paulina Street": "Pauline Street", "Centre Avenue": "Centre Avenue", "Center Avenue": "Centre Avenue",
+             "Centre Street": "Center Street", "Canalport Avenue": "Canal Port Avenue"}
+
+
 def find_junction(jidx, streets, division):
     a, b = streets
     for x in NAME_ALT.get(a, (a,)):
@@ -1818,6 +1836,14 @@ def find_junction(jidx, streets, division):
             js = [j for j in jidx.get(frozenset((x, y)), []) if DIVISION_OK[division](j[0], j[1])]
             if js:
                 return js[0]
+    # T-4167: out past the core the plan prefixes a street with its division ("North Robey Street");
+    # match on the bare names, inside the station's division.
+    want = frozenset((short_name(a), short_name(b)))
+    if len(want) == 2:
+        js = sorted((j for k, v in jidx.items() if frozenset(short_name(x) for x in k) == want for j in v
+                     if DIVISION_OK[division](j[0], j[1])), key=lambda j: (j[0], j[1]))
+        if js:
+            return js[0]
     return None
 
 
@@ -1844,7 +1870,7 @@ def corner_walks(walks_by_cell, J, quad, names, street_half):
     return out
 
 
-def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
+def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, all_walks=None):
     rings = json.loads(RINGS.read_text())["rings"]
     rec = json.loads(RECORDS.read_text())
     landmarks = landmark_footprints()
@@ -1854,6 +1880,15 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
     for w in walks:
         for p in (w.a, w.b):
             walks_by_cell[(int(p[0] // 40), int(p[1] // 40))].append(w)
+    # T-4167: the directory's fire-alarm stations and the Board's listed hydrants are looked for
+    # over the whole drawn city (its junctions and walks), not only the core round the stops;
+    # everything else the dress lays stays round the stops.
+    all_walks = all_walks or walks
+    jidx_all = junction_index(ctx, None)
+    cells_all = defaultdict(list)
+    for w in all_walks:
+        for p in (w.a, w.b):
+            cells_all[(int(p[0] // 40), int(p[1] // 40))].append(w)
     items, unplaced = [], []
     pts = list(taken_pts)          # every placed post and item: [(e, n, r)]
     grid = defaultdict(list)
@@ -1888,10 +1923,19 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
     def near_landmark(p, reach=3.0):
         return any(poly_dist(p, lm["pts"]) < reach for lm in landmarks)
 
-    def at_corner(J, quad, prefer, inset, t_from, r, kind):
+    drawn = {short_name(n) for n in names.values()}
+
+    def no_corner_why(streets):
+        # T-4167: say which of the two the 1871 plan lacks, or that it draws both but not their corner.
+        gone = [n for n in streets if short_name(n) not in drawn]
+        if gone:
+            return "the 1871 plan does not draw " + " or ".join(gone)
+        return f"the 1871 plan draws {streets[0]} and {streets[1]} but not their corner"
+
+    def at_corner(J, quad, prefer, inset, t_from, r, kind, cells=None):
         """A kerb spot on a walk ending at J's `quad` corner, `t_from` back from the corner, clear."""
-        cands = corner_walks(walks_by_cell, J, quad, names, street_half)
-        cands.sort(key=lambda c: (c[3] != prefer, c[0]))
+        cands = corner_walks(cells or walks_by_cell, J, quad, names, street_half)
+        cands.sort(key=lambda c: (short_name(c[3]) != short_name(prefer), c[0]))
         for _, w, t_end, _name in cands:
             for step in range(8):
                 dt = t_from + 0.7 * step
@@ -1912,7 +1956,8 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
             got = None
             if lm:
                 c = (sum(q[0] for q in lm["pts"]) / len(lm["pts"]), sum(q[1] for q in lm["pts"]) / len(lm["pts"]))
-                cands = sorted((abs(walk_local(w, c)[1] - w.w / 2), w) for w in walks if names.get(w.run) == st["street"]
+                cands = sorted((abs(walk_local(w, c)[1] - w.w / 2), w) for w in all_walks
+                               if short_name(names.get(w.run)) == short_name(st["street"])
                                and 0 < walk_local(w, c)[0] < w.L and abs(walk_local(w, c)[1]) < 60)
                 for _, w in cands[:1]:
                     t0 = walk_local(w, c)[0]
@@ -1936,15 +1981,16 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
         if not st.get("streets"):
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the station is a building, not a corner"})
             continue
-        J = find_junction(jidx, st["streets"], st["division"])
+        J = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
         if not J:
-            unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the corner is not in the drawn city's named grid"})
+            unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": no_corner_why(st["streets"])})
             continue
         quads = ["NE", "SW", "NW", "SE"]
         q0 = quads.index(st["corner"]) if st.get("corner") else int(phase(f"box{st['box']}") * 4)
         got = None
         for qi in range(4):
-            got = at_corner(J, quads[(q0 + qi) % 4], st["streets"][0], 0.42, 3.4, DRESS_R["fire_alarm_box"], "fire_alarm_box")
+            got = at_corner(J, quads[(q0 + qi) % 4], st["streets"][0], 0.42, 3.4, DRESS_R["fire_alarm_box"], "fire_alarm_box",
+                            cells_all)
             if got:
                 break
         if not got:
@@ -1963,11 +2009,11 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
     hy = rec["hydrants"]
     listed_at = []
     for k, h in enumerate(hy["listed"]):
-        J = find_junction(jidx, h["streets"], h["division"])
+        J = find_junction(jidx, h["streets"], h["division"]) or find_junction(jidx_all, h["streets"], h["division"])
         if not J:
-            unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": "the corner is not in the drawn city's named grid"})
+            unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": no_corner_why(h["streets"])})
             continue
-        got = at_corner(J, h["corner"], h["streets"][0], 0.4, 2.3, DRESS_R["fire_hydrant"], "fire_hydrant")
+        got = at_corner(J, h["corner"], h["streets"][0], 0.4, 2.3, DRESS_R["fire_hydrant"], "fire_hydrant", cells_all)
         if not got:
             unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": "no clear kerb at the corner"})
             continue

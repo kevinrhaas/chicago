@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -621.395,
-    "local_n": -2551.184,
+    "local_e": -623.35,
+    "local_n": -2548.274,
     "rotation_deg": 269.46,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Second School - Adjoining Zion Church, Union, nw. cor. Mitchell' (the directory). Slid 2 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -621.4 N -2551.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Second School - Adjoining Zion Church, Union, nw. cor. Mitchell' (the directory). Slid 2 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -621.4 N -2551.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.5 m (-2.0 E, +2.9 N), unturned, to stand on the building line of Mitchell Street and South Union Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North-west corner of Union and Mitchell Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

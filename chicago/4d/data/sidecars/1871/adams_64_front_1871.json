@@ -27,8 +27,8 @@
   "change_note": "",
   "history": "A brick front against the Academy of Design's east side, drawn in Andreas's engraving of the Academy. In 1871 John James, an ornamental plasterer, kept No. 64.",
   "placement": {
-    "local_e": 811.779,
-    "local_n": -844.645,
+    "local_e": 811.787,
+    "local_n": -845.334,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
@@ -36,7 +36,7 @@
       "edwards_chicago_directory_1871",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its front on the Academy's building line on the south side of Adams Street, against the Academy's east wall, as the engraving draws it; its depth stops at the Academy's, clear of the Palmer House behind. Its number is inferred: the next even number east of the Academy's 66. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 811.78 N -844.64.",
+    "position_note": "Its front on the Academy's building line on the south side of Adams Street, against the Academy's east wall, as the engraving draws it; its depth stops at the Academy's, clear of the Palmer House behind. Its number is inferred: the next even number east of the Academy's 66. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 811.78 N -844.64. T-4167 (Kevin, 2026-12-12): moved 0.7 m (+0.0 E, -0.7 N), unturned, to stand on the building line of Adams Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of Adams Street between State and Dearborn Streets, No. 64, east of the Academy of Design.",
     "uncertainty_m": 20,
     "placement_provisional": false,

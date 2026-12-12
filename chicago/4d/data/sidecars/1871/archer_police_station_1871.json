@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 260.325,
-    "local_n": -3783.433,
+    "local_e": 262.434,
+    "local_n": -3784.538,
     "rotation_deg": 185.6,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Sub-station, First precinct, Twenty-second street, cor. Archer avenue' (the directory). Which corner is reconstructed. Slid 12 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 260.3 N -3783.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Sub-station, First precinct, Twenty-second street, cor. Archer avenue' (the directory). Which corner is reconstructed. Slid 12 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 260.3 N -3783.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 2.4 m (+2.1 E, -1.1 N), unturned, to stand on the building line of grid_ns_040_01389 and Twenty-second Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Twenty-second Street at Archer Avenue.",
     "uncertainty_m": 20,
     "placement_provisional": false,

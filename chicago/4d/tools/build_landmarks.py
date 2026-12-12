@@ -1161,6 +1161,52 @@ class Grid1904:
         return None
 
 
+def scene_structure_polys():
+    """The 1871 scene's own structures' footprints (data/sidecars/1871), ground-standing ones only:
+    the squares, grounds and yards drawn round other things are not judged."""
+    out = []
+    scene = load(ROOT / "data/scenes/1871.json")["structure_ids"]
+    for sid in scene:
+        f = ROOT / "data/sidecars/1871" / f"{sid}.json"
+        if not f.exists():
+            continue
+        sc = load(f)
+        pl, fp = sc.get("placement"), sc.get("footprint")
+        if not pl or not fp or sc.get("drawn_by") or pl.get("vertical_anchor") == "water":
+            continue
+        if any(k in f"_{sid}_" for k in ("_square_", "_grounds_", "_cemetery_", "_park_", "_yard_")):
+            continue
+        th = math.radians(pl.get("rotation_deg", 0))
+        c, s_ = math.cos(th), math.sin(th)
+        for poly in (fp.get("polygons") or [fp.get("polygon")]):
+            if poly:
+                out.append((sid, [(pl["local_e"] + u * c + v * s_, pl["local_n"] - u * s_ + v * c) for u, v in poly]))
+    return out
+
+
+def same_family(sid, lid):
+    """A scene structure and a generated landmark that are one place (the Great Central's house and
+    its shed, a square and its fences)."""
+    a, b = sid.replace("_1871", ""), lid.replace("_1871", "")
+    return a == b or b.startswith(a + "_")
+
+
+def poly_cross(P, Q):
+    """Do footprints P (any polygon) and Q overlap by more than half a metre (edge samples inside)?"""
+    def deep(A, B):
+        for x, y in edge_points(A, 1.0):
+            if in_poly(x, y, B) and min(seg_dist((x, y), B[i], B[(i + 1) % len(B)]) for i in range(len(B))) > 0.5:
+                return True
+        return False
+    e0, e1 = min(p[0] for p in P), max(p[0] for p in P)
+    if e1 < min(q[0] for q in Q) or e0 > max(q[0] for q in Q):
+        return False
+    n0, n1 = min(p[1] for p in P), max(p[1] for p in P)
+    if n1 < min(q[1] for q in Q) or n0 > max(q[1] for q in Q):
+        return False
+    return deep(P, Q) or deep(Q, P)
+
+
 def overlaps(a, b):
     """Do two convex footprints overlap (separating axes)?"""
     for poly in (a, b):
@@ -1839,6 +1885,9 @@ def build(check=False):
     # T-4117: where each 1871 landmark first falls, so one stepped off a walk never lands on
     # a landmark placed after it.
     later_pts = {}
+    # T-4167 (W7): a generated 1871 landmark never stands inside one of the scene's own
+    # structures (data/sidecars/1871: St Peter's school stood inside the church this file draws).
+    scene_polys = scene_structure_polys()
     for L0 in R["landmarks"]:
         if "1871" in L0["years"]:
             L = dict(L0)
@@ -1866,16 +1915,20 @@ def build(check=False):
             if year == "1871":
                 if "river" not in L["at"] and "local" not in L["at"]:
                     settle(p, plan.on_carriageway)
-                if "river" not in L["at"] and L["kind"] not in WALK_KEEP_KINDS and plan.on_walk(p["pts"]):
+                own = [q for sid, q in scene_polys if not same_family(sid, L["id"])]
+                if ("river" not in L["at"] and L["kind"] not in WALK_KEEP_KINDS
+                        and (plan.on_walk(p["pts"]) or any(poly_cross(q, p["pts"]) for q in own))):
                     later = later_pts if year == "1871" else {}
                     taken = [o["pts"] for o in rows] + [q for lid, q in later.items()
                                                         if lid != L["id"] and lid not in placed_ids]
-                    moved = nearest_clear(p, lambda pts: plan.on_walk(pts) or any(overlaps(o, pts) for o in taken),
-                                          WALK_SHIFT_M)
+                    on_walk = bool(plan.on_walk(p["pts"]))
+                    moved = nearest_clear(p, lambda pts: plan.on_walk(pts) or any(overlaps(o, pts) for o in taken)
+                                          or any(poly_cross(q, pts) for q in own), WALK_SHIFT_M)
                     if moved > 0:
-                        p["placed_by"] += f"; stepped {moved:.0f} m off the plank walk"
+                        p["placed_by"] += (f"; stepped {moved:.0f} m off the plank walk" if on_walk else
+                                           f"; stepped {moved:.0f} m clear of a building the scene draws in full")
                     else:
-                        print(f"NOTE {L['id']} (1871): stands on a walk at {p['e']:.0f},{p['n']:.0f}, "
+                        print(f"NOTE {L['id']} (1871): stands on a walk or in a scene building at {p['e']:.0f},{p['n']:.0f}, "
                               f"no clear ground within {WALK_SHIFT_M:.0f} m")
                 hit = plan.on_carriageway(p["pts"])
                 if hit and "river" in L["at"]:

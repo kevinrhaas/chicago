@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 1541.442,
-    "local_n": -4375.975,
+    "local_e": 1541.655,
+    "local_n": -4382.247,
     "rotation_deg": 240.88,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "The directory places No. 9 on Cottage Grove Avenue (its number is illegible in the OCR); the alarm list's box No. 47, 'F. C. Sherman Engine House, Cottage Grove avenue', follows No. 46, 'Prairie avenue and Twenty-fifth street'; Andreas gives the house as No. 2527 Cottage Grove Avenue. Set on the block between Twenty-fifth and Twenty-sixth Streets; the side is reconstructed. Its middle stands at local E 1541.4 N -4376.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "The directory places No. 9 on Cottage Grove Avenue (its number is illegible in the OCR); the alarm list's box No. 47, 'F. C. Sherman Engine House, Cottage Grove avenue', follows No. 46, 'Prairie avenue and Twenty-fifth street'; Andreas gives the house as No. 2527 Cottage Grove Avenue. Set on the block between Twenty-fifth and Twenty-sixth Streets; the side is reconstructed. Its middle stands at local E 1541.4 N -4376.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 6.3 m (+0.2 E, -6.3 N), unturned, to stand on the building line of Twenty-fifth Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Cottage Grove Avenue between Twenty-fifth and Twenty-sixth Streets, west side.",
     "uncertainty_m": 20,
     "placement_provisional": false,

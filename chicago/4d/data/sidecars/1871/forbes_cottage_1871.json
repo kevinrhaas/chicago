@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -307.05,
-    "local_n": -1954.947,
+    "local_e": -307.052,
+    "local_n": -1954.801,
     "rotation_deg": 359.11,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2"
     ],
-    "position_note": "On the 1871 plan's north building line, two lots east of the O'Learys; its lot's width is reconstructed as twenty-five feet. The footprint's origin is local E -307.05 N -1954.95.",
+    "position_note": "On the 1871 plan's north building line, two lots east of the O'Learys; its lot's width is reconstructed as twenty-five feet. The footprint's origin is local E -307.05 N -1954.95. T-4167 (Kevin, 2026-12-12): moved 0.1 m (-0.0 E, +0.1 N), unturned, to stand on the building line of DeKoven Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "133 DeKoven Street, north side, two doors east of the O'Learys.",
     "uncertainty_m": 20,
     "placement_provisional": false,

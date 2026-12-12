@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 546.994,
-    "local_n": 914.465,
+    "local_e": 543.189,
+    "local_n": 914.422,
     "rotation_deg": 359.43,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'St. Vincent House of Providence - 301 Huron' (the directory). Huron's old numbers counted east from the river at Chicago Avenue's spacing put No. 301 at about 66 W; odd numbers north. The Third Precinct station stands on that block's north side (the directory), so the house is set a few lots west of it. Inferred from the neighbouring street's table, so reconstructed in place. Slid 2 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 547.0 N 914.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'St. Vincent House of Providence - 301 Huron' (the directory). Huron's old numbers counted east from the river at Chicago Avenue's spacing put No. 301 at about 66 W; odd numbers north. The Third Precinct station stands on that block's north side (the directory), so the house is set a few lots west of it. Inferred from the neighbouring street's table, so reconstructed in place. Slid 2 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 547.0 N 914.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.8 m (-3.8 E, -0.0 N), unturned, to stand on the building line of North Clark Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Huron Street between Clark and Dearborn Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

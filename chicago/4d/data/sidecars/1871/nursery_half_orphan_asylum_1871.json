@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 208.596,
-    "local_n": 3292.836,
+    "local_e": 211.815,
+    "local_n": 3294.004,
     "rotation_deg": 179.04,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Nursery and Half Orphan Asylum - Wisconsin, cor. Franklin' (the directory). Which corner is reconstructed. Slid 26 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 208.6 N 3292.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Nursery and Half Orphan Asylum - Wisconsin, cor. Franklin' (the directory). Which corner is reconstructed. Slid 26 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 208.6 N 3292.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.4 m (+3.2 E, +1.2 N), unturned, to stand on the building line of Lincoln Avenue and Wisconsin Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Corner of Wisconsin and North Franklin Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

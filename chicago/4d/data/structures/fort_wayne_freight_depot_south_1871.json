@@ -35,7 +35,7 @@
    },
    "position": {
     "utm_e": 447021.75,
-    "utm_n": 4636588.16,
+    "utm_n": 4636588.046,
     "rotation_deg": 351.42,
     "symbolic_location": "On the South Branch's west bank from Monroe Street to Adams Street, its long front on the river.",
     "confidence": "inferred",
@@ -44,7 +44,7 @@
      "jevne_almini_1866_chicago_illustrated",
      "mitchell_1870_chicago_map"
     ],
-    "note": "The footprint's origin is the house's south-east corner, on the river side, local E -50.95 N -807.64: the corner of the research massing fort_wayne_freight_house_south_1871 (data/landmarks/research.json), which set the house 4.5 m back from the 1871 plan's west-bank quay line between the streets Andreas names, along the bank's bearing (171.42 degrees). Andreas and the letterpress give the bank and the streets; the plate the house's side on the river.",
+    "note": "The footprint's origin is the house's south-east corner, on the river side, local E -50.95 N -807.64: the corner of the research massing fort_wayne_freight_house_south_1871 (data/landmarks/research.json), which set the house 4.5 m back from the 1871 plan's west-bank quay line between the streets Andreas names, along the bank's bearing (171.42 degrees). Andreas and the letterpress give the bank and the streets; the plate the house's side on the river. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.0 E, -0.1 N), unturned, to stand on the building line of West Monroe Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's quay line between the streets the texts name; no traced footprint of the freight house is in data/traces."

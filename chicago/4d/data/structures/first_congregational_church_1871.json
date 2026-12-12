@@ -36,8 +36,8 @@
    "build_note": "Built T-4005 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype, read off the Andreas engraving (no camera solved; its size reconstructed).",
    "history": "Built of limestone at Washington and Ann Streets in 1870. The fire never reached it. On the morning after, the city government and the relief work moved in, and people came for help as soon as the doors opened.",
    "position": {
-    "utm_e": 445503.93,
-    "utm_n": 4636998.6,
+    "utm_e": 445526.283,
+    "utm_n": 4637005.008,
     "rotation_deg": 359.54,
     "symbolic_location": "North-east corner of West Washington and Ann Streets (reconstructed corner).",
     "confidence": "inferred",
@@ -46,7 +46,7 @@
      "andreas_1885_v2",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Edwards's directory and Andreas both give 'Washington and Ann streets' and neither names the corner: it is set on the north-east corner (reconstructed), the front on Washington Street's north building line and the long side on Ann Street's east one, as the engraving draws a front and a long side on two streets. The 1871 plan draws Ann Street as its 1200-west grid street (12 m with 2.3 m walks) and Washington Street 24 m with 3 m walks; the footprint stands 1 m inside each building line. The footprint's origin is local E -1568.77 N -397.20.",
+    "note": "Edwards's directory and Andreas both give 'Washington and Ann streets' and neither names the corner: it is set on the north-east corner (reconstructed), the front on Washington Street's north building line and the long side on Ann Street's east one, as the engraving draws a front and a long side on two streets. The 1871 plan draws Ann Street as its 1200-west grid street (12 m with 2.3 m walks) and Washington Street 24 m with 3 m walks; the footprint stands 1 m inside each building line. The footprint's origin is local E -1568.77 N -397.20. T-4167 (Kevin, 2026-12-12): moved 23.3 m (+22.4 E, +6.4 N), unturned, to stand on the building line of North Ann Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 scene's street lines at the corner the texts name; no traced footprint of the church is in data/traces."
