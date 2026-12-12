@@ -1,0 +1,530 @@
+{
+ "id": "house_beside_first_presbyterian_1871",
+ "name": "House beside First Presbyterian Church, Wabash Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "dwelling",
+  "confidence": "inferred",
+  "sources": [
+   "newberry_first_presbyterian_prefire_photo",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "A house in the photograph; the 1871 directory lists dwellings on this block face of Wabash Avenue between Van Buren and Congress streets (Nos. 283-297, among them R. Ludlam, physician, at 297). Which number this house bore is not read."
+ },
+ "built": {
+  "value": 1860,
+  "confidence": "reconstructed",
+  "sources": [
+   "newberry_first_presbyterian_prefire_photo"
+  ],
+  "note": "Standing in the photograph of the 1860s; its building date is not found."
+ },
+ "research_note": "HOUSE BESIDE FIRST PRESBYTERIAN CHURCH, built by T-4160 for the 1871 scene: the dark brick house with its gable end to Wabash Avenue and a porch across its front, standing next north of First Presbyterian Church, as the Newberry's photograph 'No. 95. 1st Pres. Church, Wabash Ave.' (NBY 1704) shows it.",
+ "phases": [
+  {
+   "id": "house_by_1871",
+   "documented_range": {
+    "from": "1860-01-01",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+     "newberry_first_presbyterian_prefire_photo"
+    ],
+    "note": "Standing in the photograph of the 1860s; burned on 9 October 1871 within the burnt district. The range's opening is reconstructed."
+   },
+   "position": {
+    "utm_e": 448024.28,
+    "utm_n": 4636194.8,
+    "rotation_deg": 0.0,
+    "symbolic_location": "West side of Wabash Avenue between Van Buren and Congress streets, next north of First Presbyterian Church.",
+    "confidence": "inferred",
+    "sources": [
+     "newberry_first_presbyterian_prefire_photo",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Its front on Wabash Avenue's west building line, beside the church's north side, as the photograph shows it. The footprint's origin is local E 951.58 N -1201.0.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street line beside the church, checked through the photograph's solved camera; no traced footprint of the house is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      15.0,
+      0
+     ],
+     [
+      15.0,
+      8.2
+     ],
+     [
+      0,
+      8.2
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "newberry_first_presbyterian_prefire_photo"
+    ],
+    "note": "The front's 8.2 m read through the church's solved camera from the church's north side to the house's north eave; the 15 m depth is reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "tint": {
+       "brick_cream": [
+        0.5,
+        0.44,
+        0.4
+       ]
+      },
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Within the burnt district, whose southern edge on Wabash Avenue was at Congress Street (Andreas vol. 2, p. 740); its brick walls left standing as the district's were."
+      },
+      "blocks": [
+       {
+        "name": "the house",
+        "box": [
+         0,
+         0,
+         15.0,
+         8.2
+        ],
+        "storeys": [
+         0.6,
+         3.9999999999999996,
+         3.3000000000000007
+        ],
+        "wall": "brick_cream",
+        "trim": "wood_white",
+        "water_table": 0.3,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.2,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 5.0,
+         "eave": 0.5,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.7,
+            4.1,
+            6.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "blank"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.2,
+            "sill": 0.5,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 0.95,
+            "h": 1.75,
+            "sill": 0.55,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_flat",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.0,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "attested",
+          "sources": [
+           "newberry_first_presbyterian_prefire_photo"
+          ],
+          "note": "The gable end to Wabash Avenue behind its porch: the photograph shows the steep front gable, the upper storey's three windows under it and the porch across the front; the door at the south hand and the ground storey's windows behind the porch are reconstructed."
+         },
+         "N": {
+          "bays": {
+           "at": [
+            2.4,
+            5.8,
+            9.2,
+            12.9
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "blank"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.2,
+            "sill": 0.5,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 0.95,
+            "h": 1.75,
+            "sill": 0.55,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.0,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "inferred",
+          "sources": [
+           "newberry_first_presbyterian_prefire_photo"
+          ],
+          "note": "The side to the next lot, seen running back from the front in the photograph with a doorway toward the rear; its windows are reconstructed."
+         },
+         "S": {
+          "bays": {
+           "at": [
+            3.0,
+            7.5,
+            12.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "blank"
+           },
+           {
+            "kind": "blank"
+           },
+           {
+            "kind": "flat",
+            "w": 0.95,
+            "h": 1.75,
+            "sill": 0.55,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed",
+          "note": "The side against the church is hidden by the church's tower; only upper windows are given it."
+         },
+         "W": {
+          "bays": {
+           "at": [
+            2.5,
+            5.7
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "blank"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.2,
+            "sill": 0.5,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 0.95,
+            "h": 1.75,
+            "sill": 0.55,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed",
+          "note": "The back is not pictured."
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ],
+        "note": "A two-storey brick house, its gable end to the avenue, its upper windows shuttered, as the photograph shows it beside the church's north tower; through the church's solved camera its eaves stand about 7.9 m and its gable's apex about 13 m."
+       }
+      ],
+      "porches": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 0.2,
+        "s1": 8.0,
+        "h": 3.9,
+        "depth": 2.1,
+        "z0": 0.6,
+        "columns": 5,
+        "column_r": 0.09,
+        "slab": 0.25,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ],
+        "note": "The porch across the house's front, its flat roof about 4.8 m up, as the photograph shows it."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 0.9,
+        "s1": 2.5,
+        "n": 3,
+        "rise": 0.2,
+        "tread": 0.3,
+        "landing": 2.1,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         9.5,
+         6.2
+        ],
+        "w": 0.6,
+        "d": 0.6,
+        "z0": 10.5,
+        "h": 2.6,
+        "material": "brick_cream",
+        "confidence": "reconstructed"
+       }
+      ],
+      "timbers": [
+       {
+        "box": [
+         15.03,
+         0.7,
+         15.08,
+         1.2
+        ],
+        "z": [
+         5.1499999999999995,
+         6.8999999999999995
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         15.03,
+         2.2,
+         15.08,
+         2.7
+        ],
+        "z": [
+         5.1499999999999995,
+         6.8999999999999995
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         15.03,
+         3.0999999999999996,
+         15.08,
+         3.5999999999999996
+        ],
+        "z": [
+         5.1499999999999995,
+         6.8999999999999995
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         15.03,
+         4.6,
+         15.08,
+         5.1
+        ],
+        "z": [
+         5.1499999999999995,
+         6.8999999999999995
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         15.03,
+         5.5,
+         15.08,
+         6.0
+        ],
+        "z": [
+         5.1499999999999995,
+         6.8999999999999995
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         15.03,
+         7.0,
+         15.08,
+         7.5
+        ],
+        "z": [
+         5.1499999999999995,
+         6.8999999999999995
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         14.98,
+         3.15,
+         15.06,
+         4.0
+        ],
+        "z": [
+         9.200000000000001,
+         10.2
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         14.98,
+         4.2,
+         15.06,
+         5.05
+        ],
+        "z": [
+         9.200000000000001,
+         10.2
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         15.06,
+         3.25,
+         15.09,
+         3.9
+        ],
+        "z": [
+         9.3,
+         10.100000000000001
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       },
+       {
+        "box": [
+         15.06,
+         4.3,
+         15.09,
+         4.95
+        ],
+        "z": [
+         9.3,
+         10.100000000000001
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_first_presbyterian_prefire_photo"
+        ]
+       }
+      ],
+      "note": "Built to the Newberry's photograph 'No. 95. 1st Pres. Church, Wabash Ave.' (NBY 1704), through the camera solved for the church: the gable end, the porch and the side running back are as photographed; the rest is reconstructed."
+     },
+     "confidence": "attested",
+     "sources": [
+      "newberry_first_presbyterian_prefire_photo"
+     ],
+     "note": "Read from the photograph (NBY 1704) through the camera solved on the church; the parts it does not show are reconstructed (each element's note)."
+    },
+    "wall_material": {
+     "value": "Brick",
+     "confidence": "inferred",
+     "sources": [
+      "newberry_first_presbyterian_prefire_photo"
+     ],
+     "note": "Brick, read from the coursed texture of the photograph's dark walls; the brick's colour is reconstructed (the print is monochrome).",
+     "geometry": "simplified"
+    }
+   },
+   "history": "A brick house with its gable end to Wabash Avenue and a porch across the front, next north of First Presbyterian Church.",
+   "build_note": "Built T-4160 (2026-12-12) on the landmark_1871 archetype to the Newberry's photograph of First Presbyterian Church (NBY 1704)."
+  }
+ ]
+}

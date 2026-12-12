@@ -1,0 +1,196 @@
+{
+ "_doc": "T-4160. Painted boards for fassetts_art_gallery_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/fassetts_art_gallery_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "fassetts_art_gallery_1871",
+ "px_per_m": 160,
+ "sheet_px": [
+  2048,
+  1024
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-fassetts-gallery-4160",
+ "note": "The studio's sign as C. R. Clark's photograph of St. Paul's Church (Newberry NBY 1421) shows it: light letters on a dark board. FASSETT'S in small roman capitals in a scalloped crest; ART in large spaced fat-face capitals between scrolls and rosettes; AND in small capitals; PHOTOGRAPH GALLERY in tall condensed capitals across the whole board; 'Entrance on Van Buren St.' in a roman of capitals and small letters (the word between Entrance and Van is two letters, read as 'on'). On the studio's south face a panel of scrollwork and a framed picture of a standing figure. The faces are the 1871 shop signs' own (Abril Fatface, Anton, Old Standard), chosen to match the photograph's letter shapes; the colours are reconstructed (the print is monochrome).",
+ "boards": {
+  "main": {
+   "kind": "composed",
+   "w_m": 6.4,
+   "h_m": 2.25,
+   "ground": "#2a2622",
+   "letter": "#e6dfcd",
+   "border": {
+    "color": "#e6dfcd",
+    "in_m": 0.06,
+    "w_m": 0.025
+   },
+   "items": [
+    {
+     "type": "text",
+     "text": "ART",
+     "face": "fat",
+     "cap_m": 0.5,
+     "x_m": 3.45,
+     "y_m": 0.52,
+     "track_m": 0.32,
+     "shade": "#0f0d0b",
+     "shade_m": 0.035
+    },
+    {
+     "type": "flourish",
+     "x_m": 2.0,
+     "y_m": 0.56,
+     "w_m": 0.9,
+     "h_m": 0.42,
+     "mirror": true
+    },
+    {
+     "type": "flourish",
+     "x_m": 4.95,
+     "y_m": 0.56,
+     "w_m": 0.9,
+     "h_m": 0.42
+    },
+    {
+     "type": "rosette",
+     "x_m": 0.55,
+     "y_m": 0.5,
+     "r_m": 0.34
+    },
+    {
+     "type": "rosette",
+     "x_m": 1.1,
+     "y_m": 0.5,
+     "r_m": 0.26
+    },
+    {
+     "type": "rosette",
+     "x_m": 5.92,
+     "y_m": 0.62,
+     "r_m": 0.5
+    },
+    {
+     "type": "text",
+     "text": "AND",
+     "face": "roman",
+     "cap_m": 0.13,
+     "x_m": 3.45,
+     "y_m": 0.98,
+     "track_m": 0.05
+    },
+    {
+     "type": "text",
+     "text": "PHOTOGRAPH GALLERY",
+     "face": "condensed",
+     "cap_m": 0.5,
+     "x_m": 3.2,
+     "y_m": 1.38,
+     "max_w_m": 6.1,
+     "track_m": 0.035,
+     "shade": "#0f0d0b",
+     "shade_m": 0.025
+    },
+    {
+     "type": "text",
+     "text": "Entrance on Van Buren St.",
+     "face": "roman_plain",
+     "cap_m": 0.2,
+     "x_m": 3.2,
+     "y_m": 1.9,
+     "max_w_m": 5.8,
+     "track_m": 0.03
+    }
+   ]
+  },
+  "crest": {
+   "kind": "composed",
+   "w_m": 3.9,
+   "h_m": 1.15,
+   "ground": "#2a2622",
+   "letter": "#e6dfcd",
+   "items": [
+    {
+     "type": "scallops",
+     "arch_rise_m": 0.8,
+     "n": 9,
+     "depth_m": 0.08,
+     "w_m": 0.035
+    },
+    {
+     "type": "text",
+     "text": "FASSETT'S",
+     "face": "roman",
+     "cap_m": 0.19,
+     "x_m": 1.95,
+     "y_m": 0.62,
+     "track_m": 0.05,
+     "max_w_m": 2.4
+    }
+   ]
+  },
+  "side": {
+   "kind": "composed",
+   "w_m": 4.4,
+   "h_m": 2.25,
+   "ground": "#2a2622",
+   "letter": "#e6dfcd",
+   "items": [
+    {
+     "type": "frame",
+     "x0_m": 0.2,
+     "y0_m": 0.18,
+     "x1_m": 1.95,
+     "y1_m": 2.07,
+     "w_m": 0.035
+    },
+    {
+     "type": "flourish",
+     "x_m": 1.07,
+     "y_m": 0.62,
+     "w_m": 1.15,
+     "h_m": 0.5
+    },
+    {
+     "type": "flourish",
+     "x_m": 1.07,
+     "y_m": 1.14,
+     "w_m": 1.15,
+     "h_m": 0.5,
+     "mirror": true
+    },
+    {
+     "type": "flourish",
+     "x_m": 1.07,
+     "y_m": 1.66,
+     "w_m": 1.15,
+     "h_m": 0.5
+    },
+    {
+     "type": "frame",
+     "x0_m": 2.15,
+     "y0_m": 0.12,
+     "x1_m": 4.2,
+     "y1_m": 2.12,
+     "fill": "#8b8578",
+     "color": "#8b8578",
+     "w_m": 0.03
+    },
+    {
+     "type": "frame",
+     "x0_m": 2.55,
+     "y0_m": 0.28,
+     "x1_m": 3.8,
+     "y1_m": 1.98,
+     "arch": true,
+     "fill": "#2c2925",
+     "color": "#d9d2c0",
+     "w_m": 0.05
+    },
+    {
+     "type": "figure",
+     "x_m": 3.17,
+     "y_m": 1.9,
+     "h_m": 1.4,
+     "color": "#e2dccb"
+    }
+   ]
+  }
+ }
+}

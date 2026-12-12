@@ -37,7 +37,8 @@ OUT = ROOT / "assets" / "textures" / "landmark_1871_sheets"
 FONTS = ROOT / "renderers" / "web" / "fonts"
 FACE = {"roman": "sign-old-standard-700.woff2", "fat": "sign-abril-fatface-400.woff2",
         "egyptian": "sign-alfa-slab-one-400.woff2", "tuscan": "sign-alfa-slab-one-400.woff2",
-        "condensed": "sign-anton-400.woff2", "italic": "sign-old-standard-400-italic.woff2"}
+        "condensed": "sign-anton-400.woff2", "italic": "sign-old-standard-400-italic.woff2",
+        "roman_plain": "sign-old-standard-400.woff2"}
 PAD = 4   # px of bleed round each board, so a mip never samples its neighbour
 
 
@@ -305,8 +306,137 @@ def _roundel(b, ppm, rng):
     return im
 
 
+def _composed(b, ppm, rng):
+    """T-4160: a sign board laid out piece by piece, as a photograph shows it, rather than as
+    centred lines: each of `items` is set where the picture puts it, in metres from the
+    board's left edge (`x_m`, a centre) and top edge (`y_m`, a centre):
+
+      text      `text` in `face`, capitals `cap_m` high, squeezed to `max_w_m`; `track_m`
+                spaces the letters; `shade` (and `shade_m`) a drop shadow; `edge` (and
+                `edge_m`) an outline round each letter
+      flourish  a pen scroll `w_m` by `h_m` (a curl at its end, a tail; `mirror` turns it)
+      rosette   a ring of petals `r_m` across
+      rule      a line from `x0_m` to `x1_m` at `y_m`, `w_m` thick
+      frame     an arched or square picture frame `x0_m`..`x1_m`, `y0_m`..`y1_m`
+      figure    a standing figure in a long dress, `h_m` tall, feet at `y_m` (a sample of
+                the studio's work, as a gallery's sign shows one)
+      scallops  a toothed rim following the board's arched head (`arch_rise_m`), the
+                crest's edge; `n` teeth, `depth_m` deep
+
+    The ground is `ground`, weathered without seams; `border` draws a painted rule round it."""
+    import math
+    w, h = round(b["w_m"] * ppm), round(b["h_m"] * ppm)
+    ground = _rgb(b["ground"])
+    im = Image.new("RGB", (w, h), ground)
+    _weather(im, rng, round(b.get("seams_m", 0) * ppm), ground)
+    d = ImageDraw.Draw(im)
+    P = lambda m: m * ppm
+    if b.get("border"):
+        bd = b["border"]
+        m = P(bd.get("in_m", 0.06))
+        d.rectangle([m, m, w - 1 - m, h - 1 - m], outline=_rgb(bd["color"]), width=max(1, round(P(bd.get("w_m", 0.03)))))
+    for it in b["items"]:
+        t = it["type"]
+        col = _rgb(it.get("color", b.get("letter", "#e8e2d2")))
+        if t == "text":
+            face = FONTS / FACE.get(it.get("face", "roman"), FACE["roman"])
+            cap = P(it["cap_m"])
+            fpx = cap / it.get("cap_ratio", 0.72)
+            track = P(it.get("track_m", 0.0))
+            maxw = P(it.get("max_w_m", b["w_m"]))
+            while True:
+                f = ImageFont.truetype(str(face), max(6, round(fpx)))
+                widths = [d.textlength(ch, font=f) + track for ch in it["text"]]
+                total = sum(widths) - track
+                if total <= maxw or fpx < 8:
+                    break
+                fpx *= 0.96
+            x = P(it["x_m"]) - total / 2
+            bb = f.getbbox("H")
+            yy = P(it["y_m"]) - (bb[1] + bb[3]) / 2
+            sw = max(0, round(P(it.get("edge_m", 0.0)))) if it.get("edge") else 0
+            for ch, cw in zip(it["text"], widths):
+                if it.get("shade"):
+                    o = max(1, round(P(it.get("shade_m", 0.03))))
+                    d.text((x + o, yy + o), ch, font=f, fill=_rgb(it["shade"]))
+                d.text((x, yy), ch, font=f, fill=col, stroke_width=sw,
+                       stroke_fill=_rgb(it["edge"]) if sw else None)
+                x += cw
+        elif t == "flourish":
+            cx, cy, fw, fh = P(it["x_m"]), P(it["y_m"]), P(it["w_m"]), P(it["h_m"])
+            sgn = -1 if it.get("mirror") else 1
+            lw = max(1, round(P(it.get("line_m", 0.025))))
+            pts = []
+            for k in range(60):   # the tail: a long shallow S along the board
+                u = k / 59
+                pts.append((cx + sgn * (u - 0.5) * fw, cy + math.sin(u * math.pi * 2) * fh * 0.18))
+            d.line(pts, fill=col, width=lw)
+            ex, ey = pts[-1]
+            r0 = fh * 0.32
+            curl = []   # the curl at the outer end, winding in
+            for k in range(70):
+                a = k / 69 * math.pi * 3.2
+                r = r0 * (1 - k / 80)
+                curl.append((ex - sgn * r0 + sgn * r * math.cos(a), ey - r * math.sin(a)))
+            d.line(curl, fill=col, width=lw)
+            sx, sy = pts[0]
+            leaf = [(sx, sy), (sx - sgn * fw * 0.08, sy - fh * 0.3), (sx - sgn * fw * 0.14, sy), (sx - sgn * fw * 0.08, sy + fh * 0.3)]
+            d.polygon(leaf, outline=col)
+        elif t == "rosette":
+            cx, cy, r = P(it["x_m"]), P(it["y_m"]), P(it["r_m"]) / 2
+            for k in range(8):
+                a = k * math.pi / 4
+                px, py = cx + r * 0.55 * math.cos(a), cy + r * 0.55 * math.sin(a)
+                d.ellipse([px - r * 0.3, py - r * 0.3, px + r * 0.3, py + r * 0.3], outline=col, width=max(1, round(r * 0.08)))
+            d.ellipse([cx - r * 0.22, cy - r * 0.22, cx + r * 0.22, cy + r * 0.22], fill=col)
+        elif t == "rule":
+            d.line([(P(it["x0_m"]), P(it["y_m"])), (P(it["x1_m"]), P(it["y_m"]))], fill=col, width=max(1, round(P(it.get("w_m", 0.02)))))
+        elif t == "frame":
+            x0, y0, x1, y1 = P(it["x0_m"]), P(it["y0_m"]), P(it["x1_m"]), P(it["y1_m"])
+            lw = max(1, round(P(it.get("w_m", 0.04))))
+            if it.get("fill"):
+                d.rectangle([x0, y0 + (x1 - x0) / 2 if it.get("arch") else y0, x1, y1], fill=_rgb(it["fill"]))
+                if it.get("arch"):
+                    d.pieslice([x0, y0, x1, y0 + (x1 - x0)], 180, 360, fill=_rgb(it["fill"]))
+            if it.get("arch"):
+                rr = (x1 - x0) / 2
+                d.arc([x0, y0, x1, y0 + 2 * rr], 180, 360, fill=col, width=lw)
+                d.line([(x0, y0 + rr), (x0, y1)], fill=col, width=lw)
+                d.line([(x1, y0 + rr), (x1, y1)], fill=col, width=lw)
+                d.line([(x0, y1), (x1, y1)], fill=col, width=lw)
+            else:
+                d.rectangle([x0, y0, x1, y1], outline=col, width=lw)
+        elif t == "figure":
+            cx, fy, fh = P(it["x_m"]), P(it["y_m"]), P(it["h_m"])
+            hr = fh * 0.065   # head
+            hy = fy - fh + hr
+            d.ellipse([cx - hr, hy - hr, cx + hr, hy + hr], fill=col)
+            sh = fh * 0.13    # shoulders and bodice to the waist
+            d.polygon([(cx - hr * 0.5, hy + hr), (cx + hr * 0.5, hy + hr), (cx + sh * 0.8, hy + hr + fh * 0.1),
+                       (cx + sh * 0.45, hy + hr + fh * 0.33), (cx - sh * 0.45, hy + hr + fh * 0.33),
+                       (cx - sh * 0.8, hy + hr + fh * 0.1)], fill=col)
+            wy = hy + hr + fh * 0.33   # the skirt, a bell to the ground
+            d.polygon([(cx - sh * 0.45, wy), (cx + sh * 0.45, wy), (cx + sh * 1.5, fy), (cx - sh * 1.5, fy)], fill=col)
+            d.line([(cx + sh * 0.8, hy + hr + fh * 0.1), (cx + sh * 1.0, wy + fh * 0.05)], fill=col, width=max(1, round(hr * 0.5)))
+        elif t == "scallops":
+            L, H = b["w_m"], b["h_m"]
+            rise = it["arch_rise_m"]
+            R = (L * L / 4 + rise * rise) / (2 * rise)
+            zc = H - R
+            th0 = math.asin(min(1.0, (L / 2) / R))
+            n, dep = it["n"], it["depth_m"]
+            pts = []
+            for k in range(n * 8 + 1):
+                th = -th0 + 2 * th0 * k / (n * 8)
+                tooth = abs(math.sin(k / 8 * math.pi))   # n round teeth along the head
+                r = R - 0.04 - dep * (1 - tooth)
+                pts.append((P(L / 2 + r * math.sin(th)), P(H - (zc + r * math.cos(th)))))
+            d.line(pts, fill=col, width=max(1, round(P(it.get("w_m", 0.04)))))
+    return im
+
+
 PAINT = {"lettered": _lettered, "scoreboard": _scoreboard, "us_flag": _us_flag, "pennant": _pennant,
-         "arch_screen": _arch_screen, "roundel": _roundel}
+         "arch_screen": _arch_screen, "roundel": _roundel, "composed": _composed}
 
 
 def paint(name: str) -> None:

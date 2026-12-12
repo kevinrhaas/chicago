@@ -1,0 +1,2172 @@
+{
+ "id": "fassetts_art_gallery_1871",
+ "name": "Fassett's Art and Photograph Gallery, 281 Wabash Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "shop",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "newberry_clark_st_pauls_universalist"
+  ],
+  "note": "S. M. Fassett's photograph gallery and studio: 'Fassett S. M. photographer, 281 Wabash av.', 'Fassett's Free Art Gallery and Photograph Studio, Wabash av. cor. Van Buren' and, among the photographers, 'Fassett S. M., Van Buren, sw. cor. Wabash av.' (Edwards 1871); its studio's sign reads FASSETT'S ART AND PHOTOGRAPH GALLERY in the photograph."
+ },
+ "built": {
+  "value": 1860,
+  "confidence": "reconstructed",
+  "sources": [
+   "newberry_clark_st_pauls_universalist"
+  ],
+  "note": "Standing in Clark's photograph of the 1860s; its building date is not found."
+ },
+ "research_note": "FASSETT'S ART AND PHOTOGRAPH GALLERY, built by T-4160 for the 1871 scene: the mansard-roofed house on the south-west corner of Wabash Avenue and Van Buren Street, across Van Buren Street from St. Paul's Universalist Church, with the photographer's studio on its roof lettered FASSETT'S ART AND PHOTOGRAPH GALLERY / Entrance on Van Buren St., as C. R. Clark's photograph of the church shows it (Newberry NBY 1421). Samuel M. Fassett, photographer (Edwards 1871: 281 Wabash Avenue; 'Fassett's Free Art Gallery and Photograph Studio, Wabash av. cor. Van Buren'), employed Frederick Wirth, photographer, S. P. Wells, operator, and Mrs. H. S. Pond, cashier of the Art Gallery.",
+ "phases": [
+  {
+   "id": "gallery_by_1871",
+   "documented_range": {
+    "from": "1860-01-01",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+     "newberry_clark_st_pauls_universalist",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing in Clark's photograph of the 1860s and listed in the 1871 directory at the corner; burned on 9 October 1871. The range's opening is reconstructed."
+   },
+   "position": {
+    "utm_e": 448023.25,
+    "utm_n": 4636288.13,
+    "rotation_deg": 0.0,
+    "symbolic_location": "South-west corner of Wabash Avenue and Van Buren Street, No. 281 Wabash Avenue, across Van Buren Street from St. Paul's Church.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "newberry_clark_st_pauls_universalist",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Its front on Wabash Avenue's west building line and its north side on Van Buren Street's south building line, both from the 1871 plan. The directory gives the corner (281 Wabash Avenue, the first odd number south of Van Buren Street, St. Paul's pastor living at 267 north of the church; 'Van Buren, sw. cor. Wabash av.'), and the photograph agrees: through the camera solved on the church, the house's north-east corner falls at the corner of the two building lines, 35 m from a camera on the avenue's east side, the church's rear hidden behind it. The footprint's origin is local E 950.55 N -1107.67.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner the directory names, checked through the photograph's solved camera; no traced footprint of the house is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      16.0,
+      0
+     ],
+     [
+      16.0,
+      7.8
+     ],
+     [
+      0,
+      7.8
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "newberry_clark_st_pauls_universalist"
+    ],
+    "note": "The 7.8 m front read through the church's solved camera (the house's front from x 100 to 405 of the photograph); the 16 m depth is reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "sheet": "fassetts_art_gallery_1871",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Inside the burnt district: the fire crossed Van Buren Street at Wabash Avenue on 9 October and burned St. Paul's Church across the street (Andreas vol. 2). The house's masonry walls are left standing, as the district's brick and stone houses' were; the studio and roof burned."
+      },
+      "blocks": [
+       {
+        "name": "the house",
+        "box": [
+         0,
+         0,
+         16.0,
+         7.8
+        ],
+        "storeys": [
+         2.3,
+         3.6000000000000005,
+         3.75
+        ],
+        "wall": "limestone_pale",
+        "trim": "wood_white",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.7,
+         "material": "wood_white",
+         "brackets": 1.3
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 2.6,
+         "covering": "slate",
+         "curve": 0.12,
+         "curb": "tin",
+         "dormers": {
+          "E": {
+           "kind": "arched",
+           "w": 1.4,
+           "h": 1.75,
+           "body": "wood_white",
+           "at": [
+            4.1
+           ],
+           "head": "segment"
+          },
+          "S": {
+           "kind": "arched",
+           "w": 1.1,
+           "h": 1.6,
+           "body": "wood_white",
+           "at": [
+            4.5,
+            9.5
+           ]
+          },
+          "N": {
+           "kind": "arched",
+           "w": 1.1,
+           "h": 1.6,
+           "body": "wood_white",
+           "at": [
+            6.5,
+            11.5
+           ]
+          }
+         }
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.5,
+            4.1,
+            6.7
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.75,
+            "sill": 0.95,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 1.95,
+            "sill": 0.75,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 1.75,
+            "sill": 0.6,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "blank"
+           },
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_flat",
+            "w": 1.15,
+            "h": 2.55,
+            "sill": 0.0,
+            "hood": "pediment"
+           }
+          ],
+          "confidence": "attested",
+          "sources": [
+           "newberry_clark_st_pauls_universalist"
+          ],
+          "note": "The front to Wabash Avenue, three bays: the door under a pedimented hood at the left (south) hand, up a stoop, two tall windows beside it on the parlour floor and three over them, every window shuttered, as the photograph shows it; the basement under the stoop is hidden."
+         },
+         "S": {
+          "bays": {
+           "at": [
+            2.6,
+            6.6,
+            10.4,
+            14.1
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.75,
+            "sill": 0.95,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 1.95,
+            "sill": 0.75,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 1.75,
+            "sill": 0.6,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "inferred",
+          "sources": [
+           "newberry_clark_st_pauls_universalist"
+          ],
+          "note": "The side to the next lot: the photograph shows its front bay (a shuttered window on each floor) at the picture's edge; the three bays behind it are reconstructed."
+         },
+         "N": {
+          "bays": {
+           "at": [
+            1.9,
+            5.6,
+            9.4,
+            13.6
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.75,
+            "sill": 0.95,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 1.95,
+            "sill": 0.75,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 1.75,
+            "sill": 0.6,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.0,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed",
+          "sources": [
+           "edwards_chicago_directory_1871"
+          ],
+          "note": "The side to Van Buren Street is not pictured. The sign's 'Entrance Van Buren St.' and the directory's 'Van Buren, sw. cor. Wabash av.' put the gallery's own door on this side; the door at street level and the windows are reconstructed."
+         },
+         "W": {
+          "bays": {
+           "at": [
+            2.2,
+            5.6
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.75,
+            "sill": 0.95,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 1.95,
+            "sill": 0.75,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 1.75,
+            "sill": 0.6,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed",
+          "note": "The back is not pictured; its windows are reconstructed."
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ],
+        "note": "A two-storey house over a raised basement with a mansard roof, its light walls, bracketed eaves and shuttered windows as the photograph shows them; through the church's solved camera its front is 7.8 m (a 25 ft lot), the parlour floor 2.3 m up, the eaves 9.7 m and the mansard's curb 12.3 m."
+       },
+       {
+        "name": "the studio",
+        "box": [
+         10.6,
+         0.7,
+         15.0,
+         7.1
+        ],
+        "z0": 12.35,
+        "storeys": [
+         2.55
+        ],
+        "wall": "boards",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.15,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin_dark"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            1.1,
+            2.2,
+            3.3
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.95,
+            "h": 1.8,
+            "sill": 0.45,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed",
+          "note": "The studio's light: a photographer's operating room took its light from the north; its sash on the north side is reconstructed (the photograph shows the south and east faces)."
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ],
+        "note": "The photographer's studio, a boarded room on the mansard's deck, its east and south faces lettered and painted as the sign the photograph shows."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 0.95,
+        "s1": 2.65,
+        "n": 11,
+        "rise": 0.209,
+        "tread": 0.27,
+        "material": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         6.2,
+         0.45
+        ],
+        "w": 0.9,
+        "d": 0.55,
+        "z0": 9.65,
+        "h": 4.4,
+        "material": "brick_cream",
+        "confidence": "reconstructed"
+       },
+       {
+        "at": [
+         13.3,
+         7.35
+        ],
+        "w": 0.8,
+        "d": 0.5,
+        "z0": 9.65,
+        "h": 3.7,
+        "material": "brick_cream",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "at": [
+         11.0,
+         1.05
+        ],
+        "w": 0.16,
+        "d": 0.16,
+        "z0": 14.899999999999999,
+        "h": 1.3,
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       }
+      ],
+      "timbers": [
+       {
+        "box": [
+         16.03,
+         0.43500000000000005,
+         16.08,
+         0.955
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         2.045,
+         16.08,
+         2.565
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         3.0349999999999997,
+         16.08,
+         3.5549999999999997
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         4.645,
+         16.08,
+         5.164999999999999
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         5.635,
+         16.08,
+         6.155
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         7.245,
+         16.08,
+         7.765000000000001
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         3.0349999999999997,
+         16.08,
+         3.5549999999999997
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         4.645,
+         16.08,
+         5.164999999999999
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         5.635,
+         16.08,
+         6.155
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.03,
+         7.245,
+         16.08,
+         7.765000000000001
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         1.56,
+         -0.08,
+         2.08,
+         -0.03
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         3.12,
+         -0.08,
+         3.64,
+         -0.03
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         1.56,
+         -0.08,
+         2.08,
+         -0.03
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         3.12,
+         -0.08,
+         3.64,
+         -0.03
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         5.56,
+         -0.08,
+         6.08,
+         -0.03
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         7.119999999999999,
+         -0.08,
+         7.64,
+         -0.03
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         5.56,
+         -0.08,
+         6.08,
+         -0.03
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         7.119999999999999,
+         -0.08,
+         7.64,
+         -0.03
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         9.36,
+         -0.08,
+         9.88,
+         -0.03
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         10.92,
+         -0.08,
+         11.440000000000001,
+         -0.03
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         9.36,
+         -0.08,
+         9.88,
+         -0.03
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         10.92,
+         -0.08,
+         11.440000000000001,
+         -0.03
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         13.059999999999999,
+         -0.08,
+         13.58,
+         -0.03
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         14.62,
+         -0.08,
+         15.14,
+         -0.03
+        ],
+        "z": [
+         6.5,
+         8.25
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         13.059999999999999,
+         -0.08,
+         13.58,
+         -0.03
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         14.62,
+         -0.08,
+         15.14,
+         -0.03
+        ],
+        "z": [
+         3.05,
+         5.0
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.0,
+         0.0,
+         19.25,
+         0.85
+        ],
+        "z": [
+         0,
+         0.3
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.06,
+         0.0,
+         19.19,
+         0.85
+        ],
+        "z": [
+         0.88,
+         0.97
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         0.076,
+         19.15,
+         0.136
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         0.289,
+         19.15,
+         0.349
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         0.501,
+         19.15,
+         0.561
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         0.714,
+         19.15,
+         0.774
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.0,
+         2.75,
+         19.25,
+         7.8
+        ],
+        "z": [
+         0,
+         0.3
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.06,
+         2.75,
+         19.19,
+         7.8
+        ],
+        "z": [
+         0.88,
+         0.97
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         2.821,
+         19.15,
+         2.881
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         3.023,
+         19.15,
+         3.083
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         3.225,
+         19.15,
+         3.285
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         3.427,
+         19.15,
+         3.487
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         3.629,
+         19.15,
+         3.689
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         3.831,
+         19.15,
+         3.891
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         4.033,
+         19.15,
+         4.093
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         4.235,
+         19.15,
+         4.295
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         4.437,
+         19.15,
+         4.497
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         4.639,
+         19.15,
+         4.699
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         4.841,
+         19.15,
+         4.901
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         5.043,
+         19.15,
+         5.103
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         5.245,
+         19.15,
+         5.305
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         5.447,
+         19.15,
+         5.507
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         5.649,
+         19.15,
+         5.709
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         5.851,
+         19.15,
+         5.911
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         6.053,
+         19.15,
+         6.113
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         6.255,
+         19.15,
+         6.315
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         6.457,
+         19.15,
+         6.517
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         6.659,
+         19.15,
+         6.719
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         6.861,
+         19.15,
+         6.921
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         7.063,
+         19.15,
+         7.123
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         7.265,
+         19.15,
+         7.325
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         7.467,
+         19.15,
+         7.527
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         19.1,
+         7.669,
+         19.15,
+         7.729
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.0,
+         0.0,
+         19.0,
+         0.07
+        ],
+        "z": [
+         0,
+         0.3
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.0,
+         0.0,
+         19.0,
+         0.07
+        ],
+        "z": [
+         0.88,
+         0.97
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.07,
+         0.01,
+         16.13,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.27,
+         0.01,
+         16.33,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.47,
+         0.01,
+         16.53,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.67,
+         0.01,
+         16.73,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.87,
+         0.01,
+         16.93,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.07,
+         0.01,
+         17.13,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.27,
+         0.01,
+         17.33,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.47,
+         0.01,
+         17.53,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.67,
+         0.01,
+         17.73,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.87,
+         0.01,
+         17.93,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.07,
+         0.01,
+         18.13,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.27,
+         0.01,
+         18.33,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.47,
+         0.01,
+         18.53,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.67,
+         0.01,
+         18.73,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.87,
+         0.01,
+         18.93,
+         0.06
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.0,
+         7.73,
+         19.0,
+         7.8
+        ],
+        "z": [
+         0,
+         0.3
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.0,
+         7.73,
+         19.0,
+         7.8
+        ],
+        "z": [
+         0.88,
+         0.97
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.07,
+         7.74,
+         16.13,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.27,
+         7.74,
+         16.33,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.47,
+         7.74,
+         16.53,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.67,
+         7.74,
+         16.73,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         16.87,
+         7.74,
+         16.93,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.07,
+         7.74,
+         17.13,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.27,
+         7.74,
+         17.33,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.47,
+         7.74,
+         17.53,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.67,
+         7.74,
+         17.73,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         17.87,
+         7.74,
+         17.93,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.07,
+         7.74,
+         18.13,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.27,
+         7.74,
+         18.33,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.47,
+         7.74,
+         18.53,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.67,
+         7.74,
+         18.73,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.87,
+         7.74,
+         18.93,
+         7.79
+        ],
+        "z": [
+         0.3,
+         0.88
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.98,
+         0.6,
+         19.27,
+         0.85
+        ],
+        "z": [
+         0,
+         1.15
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.98,
+         2.75,
+         19.27,
+         3.0
+        ],
+        "z": [
+         0,
+         1.15
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       },
+       {
+        "box": [
+         18.98,
+         7.55,
+         19.27,
+         7.8
+        ],
+        "z": [
+         0,
+         1.15
+        ],
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ]
+       }
+      ],
+      "lettered": [
+       {
+        "block": 1,
+        "face": "E",
+        "s0": 0.0,
+        "s1": 6.4,
+        "z": [
+         12.7,
+         14.95
+        ],
+        "d": 0.07,
+        "board": "main",
+        "back": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ],
+        "note": "FASSETT'S / ART / AND / PHOTOGRAPH GALLERY / Entrance on Van Buren St., light letters on a dark ground, as the photograph shows the board."
+       },
+       {
+        "block": 1,
+        "face": "E",
+        "s0": 1.5,
+        "s1": 5.4,
+        "z": [
+         14.95,
+         16.1
+        ],
+        "d": 0.07,
+        "arch_rise": 0.8,
+        "board": "crest",
+        "back": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ],
+        "note": "The scalloped crest over the board's middle, lettered FASSETT'S."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "s0": 0.0,
+        "s1": 4.4,
+        "z": [
+         12.7,
+         14.95
+        ],
+        "d": 0.07,
+        "board": "side",
+        "back": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_st_pauls_universalist"
+        ],
+        "note": "The studio's south face: a panel of scrollwork and a framed picture of a standing figure, as the photograph shows them; the figure's pose and the scrolls are read at the picture's few pixels."
+       }
+      ],
+      "note": "Built to C. R. Clark's photograph of St. Paul's Church (Newberry, NBY 1421), through the camera solved for the church: the house's front, its south side's front bay, its mansard and dormer, its stoop and the lettered studio on the roof are as photographed; the rest is reconstructed."
+     },
+     "confidence": "attested",
+     "sources": [
+      "newberry_clark_st_pauls_universalist",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Read from Clark's photograph (NBY 1421) through the camera solved on it; the parts it does not show are reconstructed (each element's note)."
+    },
+    "wall_material": {
+     "value": "Stone",
+     "confidence": "inferred",
+     "sources": [
+      "newberry_clark_st_pauls_universalist"
+     ],
+     "note": "Light, smooth walls in the photograph (monochrome): built as pale stone (the Athens marble of the avenue's better houses), its trim painted wood; the material is inferred from the tone, the colour reconstructed.",
+     "geometry": "simplified"
+    }
+   },
+   "history": "A mansard-roofed house on the south-west corner of Wabash Avenue and Van Buren Street, S. M. Fassett's photograph gallery, with a lettered studio on its roof, opposite St. Paul's Church.",
+   "build_note": "Built T-4160 (2026-12-12): Fassett's Art and Photograph Gallery stands in the 1871 scene on the landmark_1871 archetype, built to C. R. Clark's photograph of St. Paul's Church (NBY 1421) with its rooftop sign lettered as photographed."
+  }
+ ]
+}

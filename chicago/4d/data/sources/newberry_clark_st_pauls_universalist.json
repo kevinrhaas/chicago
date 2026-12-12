@@ -7,15 +7,17 @@
  "describes_date": "the street before the fire (1860s)",
  "url": "https://commons.wikimedia.org/wiki/File:Chicago_pre-fire,_St._Paul's_Church_(NBY_1421).jpg",
  "repository": "Wikimedia Commons, file 'Chicago pre-fire, St. Paul's Church (NBY 1421).jpg', the Newberry Library's digitised copy (Chicago pre-fire photographs, NBY 1421).",
- "locator": "The whole card: St. Paul's Universalist Church at Wabash Avenue and Van Buren Street, its spire over the corner, a photograph gallery's house to its left lettered PHOTOGRAPH GALLERY; young trees in boxes along the walk before both, a grass plot between walk and roadway, a carriage.",
- "access_notes": "Read 2026-12-11 (T-4158) as the Commons 1920 px copy; not committed (read for what stands along the walks, no camera solved).",
+ "locator": "The whole card: St. Paul's Universalist Church at Wabash Avenue and Van Buren Street, its spire over the corner, Fassett's photograph gallery across Van Buren Street to its left, a mansard house with a lettered studio on its roof (FASSETT'S / ART / AND / PHOTOGRAPH GALLERY / Entrance on Van Buren St.); young trees in boxes along the walk before both, a grass plot between walk and roadway, a carriage.",
+ "access_notes": "Read 2026-12-11 (T-4158) as the Commons 1920 px copy. T-4160 (2026-12-12) cropped the picture area (1680 x 2010 px) and committed it as data/sources/assets/landmarks_1871_t4160/newberry_clark_st_pauls_nby1421.jpg; a camera is solved on it in data/reference_views/fassetts_art_gallery_1871/newberry_1421.json, with the church rendered beside the gallery.",
  "note": "A photograph of the 1860s; the card's own number and title are printed on its mount.",
  "what_it_supplies": [
-  "young street trees in boxes along Wabash Avenue before St. Paul's and the house beside it"
+  "young street trees in boxes along Wabash Avenue before St. Paul's and the house beside it",
+  "Fassett's Art and Photograph Gallery: its house's front, mansard, dormer, stoop and front railing, and the lettering, crest and painted panel of its roof sign"
  ],
  "what_it_does_not_supply": [
   "the kind of tree",
-  "colour"
+  "colour",
+  "the gallery's rear and its Van Buren side beyond the first window"
  ],
  "tier": 1,
  "rights_status": "public_domain",

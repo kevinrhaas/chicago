@@ -62,8 +62,10 @@ const streetDoc=read('data/street_trees/1871.json');
 // trees off the new carriageways: 3380.
 // T-4158: Wabash Avenue's west walk planted before its churches and open frontage from the 1860s
 // photographs (eight trees), and the two before the Drake Block's front taken off: 9524.
+// T-4160: Fassett's gallery and the house beside First Presbyterian replace shop-row fronts on
+// the avenue's west walk, so the walk before them is planted by the same rule: 9526.
 assert.equal(doc.trees.length,3380,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,9524,'the current street planting is preserved');
+assert.equal(streetDoc.trees.length,9526,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.

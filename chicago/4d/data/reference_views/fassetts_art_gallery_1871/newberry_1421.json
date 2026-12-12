@@ -1,0 +1,26 @@
+{
+ "structure_id": "fassetts_art_gallery_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_st_pauls_universalist",
+ "photo": "../../sources/assets/landmarks_1871_t4160/newberry_clark_st_pauls_nby1421.jpg",
+ "image_px": [
+  1680,
+  2010
+ ],
+ "principal_px": [
+  840.0,
+  1391.88
+ ],
+ "focal_px": 2200.0,
+ "sky": "overcast",
+ "eye": [
+  52.2,
+  -25.66,
+  4.67
+ ],
+ "yaw_deg": 323.83,
+ "also_render": [
+  "st_pauls_universalist_church_1871"
+ ],
+ "solve": "C. R. Clark's photograph of St. Paul's Church (NBY 1421), with the camera T-4160 solved for the church (data/reference_views/st_pauls_universalist_church_1871/newberry_1421.json: lens, heading and principal point unchanged), moved into this house's frame by the two footprints' origins (this house's origin, its south-west corner, is 16.92 m east and 27.47 m south of the church's). Read through it on the house's front plane: the front from x 100 to 405 (7.8 m), the eaves at 9.3-9.7 m, the parlour windows from 3.1 to 5.0 m and the chamber windows from 6.5 to 8.4 m, the door's head 4.8 m, the mansard's curb about 12.3 m, the studio's board from about 13.0 to 15.2 m and its crest to about 16.2 m. Light: soft, no hard shadows. UNCERTAINTY: moderate, the church camera's; the house's depth and back are not seen."
+}

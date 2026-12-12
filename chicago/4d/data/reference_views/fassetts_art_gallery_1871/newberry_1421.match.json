@@ -1,0 +1,78 @@
+{
+  "structure_id": "fassetts_art_gallery_1871",
+  "view": "newberry_1421",
+  "glb": "assets/gltf/fassetts_art_gallery_1871__gallery_by_1871.glb",
+  "glb_sha256": "28be1f72d76e0bb31583ff3f61e974a286fda47d2ad373abf40a4e4b5275a17a",
+  "camera_sha256": "55aafed48c4f0001233329eedfe3c2939e57b7fd90e74d52bc10fc4b6adcfb73",
+  "photo_sha256": "cfdedee60335c7b2aa168a75272aa0ad9b7885f45e5291e7a0825127944506a7",
+  "rendered_members": [
+    {
+      "structure_id": "fassetts_art_gallery_1871",
+      "glb": "assets/gltf/fassetts_art_gallery_1871__gallery_by_1871.glb",
+      "placement": {
+        "local_e": 950.55,
+        "local_n": -1107.67,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "gallery_by_1871"
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "28be1f72d76e0bb31583ff3f61e974a286fda47d2ad373abf40a4e4b5275a17a"
+    },
+    {
+      "structure_id": "st_pauls_universalist_church_1871",
+      "glb": "assets/gltf/st_pauls_universalist_church_1871__church_1857_1871.glb",
+      "placement": {
+        "local_e": 933.63,
+        "local_n": -1080.2,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "church_1857_1871"
+      },
+      "position": [
+        -16.91999999999996,
+        0,
+        -27.470000000000027
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "c6a9c37e94fbd2f134f5eeff828b58a15b784522320dd1e24b14ad86e9b988e5"
+    }
+  ],
+  "group_sha256": "085f88255c0a17de3ec324164c106e1392623d24b79b8df18739f237062633be",
+  "side_by_side": "docs/RESEARCH/photo-match/fassetts_art_gallery_1871/newberry_1421-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The house stands at the south-west corner of Wabash and Van Buren, across Van Buren from St. Paul's, where Edwards 1871 puts Fassett's gallery; its front (7.8 m), eaves (9.65 m), three bays and two storeys over a raised basement land on the photograph's through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The roof sign: a dark board over the mansard lettered ART / AND / PHOTOGRAPH GALLERY / Entrance on Van Buren St., the scalloped crest lettered FASSETT'S, scrolls and rosettes, and the side panel of scrollwork and a framed standing figure, in faces matched to the print's letters.",
+      "status": "fixed"
+    },
+    {
+      "what": "The mansard with its arched front dormer, the bracketed cornice, the shuttered windows, the door with its pediment hood, the high stoop and the low railing across the front yard.",
+      "status": "fixed"
+    },
+    {
+      "what": "The dormer's window is one arched sash where the print shows an arched sash between two narrow lights, and the window hoods are straight where the print's upper ones curve slightly; under a foot of form at the picture's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colours: the print is monochrome; the walls are drawn as pale stone, the slates grey-green and the sign's ground near-black with cream letters.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The house's rear and its Van Buren side beyond the first window are hidden by the camera's angle; the Van Buren entrance is built from the sign's words.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
