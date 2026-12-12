@@ -253,6 +253,12 @@
       "asset": "gltf/chamber_of_commerce_1871__chamber_1865_1871.glb"
     },
     {
+      "id": "chicago_city_railway_barn_1871",
+      "name": "Chicago City Railway car barn, State and Twentieth Streets",
+      "sidecar": "sidecars/1871/chicago_city_railway_barn_1871.json",
+      "asset": "gltf/chicago_city_railway_barn_1871__stable_1871.glb"
+    },
+    {
       "id": "chicago_engine_house_1871",
       "name": "Chicago Engine and America Hose House, Blue Island Avenue",
       "sidecar": "sidecars/1871/chicago_engine_house_1871.json",
@@ -1589,6 +1595,12 @@
       "name": "Wentworth Avenue Primary School",
       "sidecar": "sidecars/1871/wentworth_avenue_primary_1871.json",
       "asset": "gltf/wentworth_avenue_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "west_division_railway_barn_1871",
+      "name": "West Division Railway car barn, West Madison Street at the city limits",
+      "sidecar": "sidecars/1871/west_division_railway_barn_1871.json",
+      "asset": "gltf/west_division_railway_barn_1871__stable_1871.glb"
     },
     {
       "id": "wheeler_elevator_franklin_1871",

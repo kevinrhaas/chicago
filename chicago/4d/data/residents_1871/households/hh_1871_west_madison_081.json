@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_081",
  "scene": "1871",
- "name": "The Cole household at 134 W. Adams",
+ "name": "The Merchant household at 285 W. Monroe",
  "head": "hh_1871_west_madison_081_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0255_r_057",
+   "place_or_structure_id": "context1871_core_0663_005_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jane Cole at 134 W. Adams (p. 211); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Mary E. Merchant at 285 W. Monroe (p. 621); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 211",
-   "claim": "The head of the household as the alphabetical directory prints them: Cole Jane, widow of Thomas B. boarding, r. 134 W. Adams. The rest of the household is reconstructed."
+   "locator": "p. 621",
+   "claim": "The head of the household as the alphabetical directory prints them: Merchant Mary E. Mrs, no calling printed, r. 285 W. Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_081_1",
-   "name": "Jane Cole",
+   "name": "Mrs. Mary E. Merchant",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 57,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "widow",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 211."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 211: printed 'Cole Jane', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 621: printed 'Merchant Mary E. Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 211)",
+     "value": "As Edwards' 1871 directory prints it (p. 621)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "134 W. Adams",
+     "value": "285 W. Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
-     "label": "Calling",
-     "value": "Widow",
-     "grade": "attested"
+     "label": "Work",
+     "value": "Keeping house",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 211",
-     "claim": "Cole Jane, widow of Thomas B. boarding, r. 134 W. Adams"
+     "locator": "p. 621",
+     "claim": "Merchant Mary E. Mrs, no calling printed, r. 285 W. Monroe"
     }
    ],
    "history": {
@@ -133,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jane Cole, widow, living at 134 W. Adams (p. 211). She was born about 1814 in Hanover and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Mrs. Mary E. Merchant living at 285 W. Monroe (p. 621). She was born about 1814 in Hanover and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_081_3",
-   "name": "Carl Cole",
+   "name": "Carl Merchant",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -223,7 +217,7 @@
   },
   {
    "id": "hh_1871_west_madison_081_4",
-   "name": "Caroline Cole",
+   "name": "Caroline Merchant",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +286,7 @@
   },
   {
    "id": "hh_1871_west_madison_081_5",
-   "name": "Bertha Cole",
+   "name": "Bertha Merchant",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

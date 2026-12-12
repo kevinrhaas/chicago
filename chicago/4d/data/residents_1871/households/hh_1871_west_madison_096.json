@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_096",
  "scene": "1871",
- "name": "The Kelly household at Lydia, bet. N. Uepslaincs and N. Union",
+ "name": "The Walsh household at 97 W. Quincy",
  "head": "hh_1871_west_madison_096_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0153_r_019",
+   "place_or_structure_id": "context1871_core_0234_003_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Kelly at Lydia, bet. N. Uepslaincs and N. Union (p. 496); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Walsh at 97 W. Quincy (p. 921); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 496",
-   "claim": "The head of the household as the alphabetical directory prints them: Kelly John, carpenter, r. Lydia, bet. N. Uepslaincs and N. Union. The rest of the household is reconstructed."
+   "locator": "p. 921",
+   "claim": "The head of the household as the alphabetical directory prints them: Walsh Patrick, carpenter, r. 97 W. Quincy. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_096_1",
-   "name": "John Kelly",
+   "name": "Patrick Walsh",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 496."
+    "note": "As Edwards' 1871 directory prints the calling, p. 921."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 496: printed 'Kelly John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 921: printed 'Walsh Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 496)",
+     "value": "As Edwards' 1871 directory prints it (p. 921)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Lydia, bet. N. Uepslaincs and N. Union",
+     "value": "97 W. Quincy",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up on the West Side near Halsted and Madison streets",
+     "value": "A frame building going up on the West Side by the river, near Canal Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 496",
-     "claim": "Kelly John, carpenter, r. Lydia, bet. N. Uepslaincs and N. Union"
+     "locator": "p. 921",
+     "claim": "Walsh Patrick, carpenter, r. 97 W. Quincy"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Kelly, carpenter, living at Lydia, bet. N. Uepslaincs and N. Union (p. 496). He was born about 1824 in County Roscommon, Ireland and came to Chicago about 1866. He works as a carpenter, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a frame building going up on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Walsh, carpenter, living at 97 W. Quincy (p. 921). He was born about 1824 in County Roscommon, Ireland and came to Chicago about 1866. He works as a carpenter, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a frame building going up on the West Side by the river, near Canal Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_096_2",
-   "name": "Mary Kelly",
+   "name": "Mary Walsh",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in County Roscommon, Ireland and came to Chicago about 1866. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "She was born about 1832 in County Roscommon, Ireland and came to Chicago about 1866. She keeps house for her husband Patrick and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_096_3",
-   "name": "Timothy Kelly",
+   "name": "Timothy Walsh",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_west_madison_096_4",
-   "name": "John Kelly",
+   "name": "John Walsh",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -386,7 +386,7 @@
   },
   {
    "id": "hh_1871_west_madison_096_5",
-   "name": "Ann Kelly",
+   "name": "Ann Walsh",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

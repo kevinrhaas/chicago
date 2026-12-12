@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_055",
  "scene": "1871",
- "name": "The Peirce household at 386 Michigan av.",
+ "name": "The Sanders household at 360 Wabash av.",
  "head": "hh_1871_south_wabash_055_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0125_011_s_09",
+   "place_or_structure_id": "context1871_core_0209_017_s_09",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Peirce at 386 Michigan av. (p. 707); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Sanders at 360 Wabash av. (p. 783); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 707",
-   "claim": "The head of the household as the alphabetical directory prints them: Peirce William, coachman, E. S. Pike, r. 386 Michigan av.. The rest of the household is reconstructed."
+   "locator": "p. 783",
+   "claim": "The head of the household as the alphabetical directory prints them: Sanders Edward, coachman, O. S. Hough, r. 360 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_055_1",
-   "name": "William Peirce",
+   "name": "Edward Sanders",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,7 +57,7 @@
     "value": "coachman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 707."
+    "note": "As Edwards' 1871 directory prints the calling, p. 783."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,23 +76,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 707: printed 'Peirce William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 783: printed 'Sanders Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 707)",
+     "value": "As Edwards' 1871 directory prints it (p. 783)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "386 Michigan av.",
+     "value": "360 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
@@ -118,8 +118,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 707",
-     "claim": "Peirce William, coachman, E. S. Pike, r. 386 Michigan av."
+     "locator": "p. 783",
+     "claim": "Sanders Edward, coachman, O. S. Hough, r. 360 Wabash av."
     }
    ],
    "history": {
@@ -128,13 +128,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Peirce, coachman, living at 386 Michigan av. (p. 707). He was born about 1816 in New York. He works as a coachman, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Edward Sanders, coachman, living at 360 Wabash av. (p. 783). He was born about 1816 in New York. He works as a coachman, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_055_2",
-   "name": "Julia Peirce",
+   "name": "Julia Sanders",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in New York. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1820 in New York. She keeps house for her husband Edward and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   }

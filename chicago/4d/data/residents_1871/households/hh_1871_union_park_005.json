@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_005",
  "scene": "1871",
- "name": "The French household at 530 W. Madison",
+ "name": "The Haskell household at W. Lake",
  "head": "hh_1871_union_park_005_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0661_018_n_02",
+   "place_or_structure_id": "context1871_core_0660_015_n_12",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles H. French at 530 W. Madison (p. 335); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Haskell at W. Lake (p. 407); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 335",
-   "claim": "The head of the household as the alphabetical directory prints them: French Charles H, no calling printed, r. 530 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 407",
+   "claim": "The head of the household as the alphabetical directory prints them: Haskell Frank, railroad man, r. W. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_005_1",
-   "name": "Charles H. French",
+   "name": "Frank Haskell",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 335: printed 'French Charles H', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 407: printed 'Haskell Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 335)",
+     "value": "As Edwards' 1871 directory prints it (p. 407)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "530 W. Madison",
+     "value": "W. Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 335",
-     "claim": "French Charles H, no calling printed, r. 530 W. Madison"
+     "locator": "p. 407",
+     "claim": "Haskell Frank, railroad man, r. W. Lake"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles H. French living at 530 W. Madison (p. 335). He was born about 1825 in England and came to Chicago about 1855. The family's church is St. James's."
+     "Edwards' 1871 directory prints Frank Haskell living at W. Lake (p. 407). He was born about 1825 in England and came to Chicago about 1855. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_005_2",
-   "name": "Mary French",
+   "name": "Mary Haskell",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in England and came to Chicago about 1855. She keeps house for her husband Charles and their family on the West Side near Union Park. The family's church is St. James's."
+     "She was born about 1831 in England and came to Chicago about 1855. She keeps house for her husband Frank and their family on the West Side near Union Park. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_005_3",
-   "name": "Andrew French",
+   "name": "Andrew Haskell",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

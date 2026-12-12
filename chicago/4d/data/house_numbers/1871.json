@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 254
+  "skipped": 256
  },
  "numbers": [
   {
@@ -237,6 +237,10 @@
   },
   {
    "structure": "chamber_of_commerce_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "chicago_city_railway_barn_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -1113,6 +1117,10 @@
   },
   {
    "structure": "wentworth_avenue_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "west_division_railway_barn_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

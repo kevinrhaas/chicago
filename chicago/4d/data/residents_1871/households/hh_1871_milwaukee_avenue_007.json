@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_007",
  "scene": "1871",
- "name": "The Johnson household at 184 N. Jefferson",
+ "name": "The Cavanagh household at 208 N. Green",
  "head": "hh_1871_milwaukee_avenue_007_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0177_r_007",
+   "place_or_structure_id": "context1871_core_0526_027_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Johnson at 184 N. Jefferson (p. 475); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Cavanagh at 208 N. Green (p. 190); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 475",
-   "claim": "The head of the household as the alphabetical directory prints them: Johnson John, laborer, r. 184 N. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 190",
+   "claim": "The head of the household as the alphabetical directory prints them: Cavanagh James, teamster, r. 208 N. Green. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_007_1",
-   "name": "John Johnson",
+   "name": "James Cavanagh",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "teamster",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 475."
+    "note": "As Edwards' 1871 directory prints the calling, p. 190."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 475: printed 'Johnson John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 190: printed 'Cavanagh James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 475)",
+     "value": "As Edwards' 1871 directory prints it (p. 190)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "184 N. Jefferson",
+     "value": "208 N. Green",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Teamster",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "The Pittsburgh, Cincinnati & St. Louis freight depot",
+     "value": "A commission house's door on South Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 475",
-     "claim": "Johnson John, laborer, r. 184 N. Jefferson"
+     "locator": "p. 190",
+     "claim": "Cavanagh James, teamster, r. 208 N. Green"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Johnson, laborer, living at 184 N. Jefferson (p. 475). He was born about 1829 in Canada West and came to Chicago about 1869. He works as a laborer, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at the Pittsburgh, Cincinnati & St. Louis freight depot. The family's church is St. James's."
+     "Edwards' 1871 directory prints James Cavanagh, teamster, living at 208 N. Green (p. 190). He was born about 1829 in Canada West and came to Chicago about 1869. He works as a teamster, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_007_2",
-   "name": "Agnes Johnson",
+   "name": "Agnes Cavanagh",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Canada West and came to Chicago about 1869. She keeps house for her husband John and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a clothing store on Dearborn Street and along the street. The family's church is St. James's."
+     "She was born about 1832 in Canada West and came to Chicago about 1869. She keeps house for her husband James and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a clothing store on Dearborn Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_007_3",
-   "name": "John Johnson",
+   "name": "John Cavanagh",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -375,7 +375,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1846 in England. He boards with the Johnson household and works as a packing house hand."
+     "He was born about 1846 in England. He boards with the Cavanagh household and works as a packing house hand."
     ]
    }
   }

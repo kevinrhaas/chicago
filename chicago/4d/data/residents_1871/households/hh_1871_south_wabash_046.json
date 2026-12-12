@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_046",
  "scene": "1871",
- "name": "The Jones household at 413 3d av.",
+ "name": "The Richard household at 385 State",
  "head": "hh_1871_south_wabash_046_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0196_005_n_08",
+   "place_or_structure_id": "context1871_core_0193_021_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Jones at 413 3d av. (p. 481); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Christian Richard at 385 State (p. 753); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 481",
-   "claim": "The head of the household as the alphabetical directory prints them: Jones James, sah-sman, H. Bursell & Co, r. 413 3d av.. The rest of the household is reconstructed."
+   "locator": "p. 753",
+   "claim": "The head of the household as the alphabetical directory prints them: Richard Christian, no calling printed, r. 385 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_046_1",
-   "name": "James Jones",
+   "name": "Christian Richard",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 481: printed 'Jones James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 753: printed 'Richard Christian', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 481)",
+     "value": "As Edwards' 1871 directory prints it (p. 753)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "413 3d av.",
+     "value": "385 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 481",
-     "claim": "Jones James, sah-sman, H. Bursell & Co, r. 413 3d av."
+     "locator": "p. 753",
+     "claim": "Richard Christian, no calling printed, r. 385 State"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Jones living at 413 3d av. (p. 481). He was born about 1825 in Massachusetts and came to Chicago about 1857. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Christian Richard living at 385 State (p. 753). He was born about 1825 in Massachusetts and came to Chicago about 1857. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_046_2",
-   "name": "Emma Jones",
+   "name": "Emma Richard",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Massachusetts and came to Chicago about 1857. She keeps house for her husband James and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1827 in Massachusetts and came to Chicago about 1857. She keeps house for her husband Christian and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_046_3",
-   "name": "Edwin Jones",
+   "name": "Edwin Richard",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_south_wabash_046_4",
-   "name": "Emma Jones",
+   "name": "Emma Richard",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_south_wabash_046_5",
-   "name": "Francis Jones",
+   "name": "Francis Richard",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

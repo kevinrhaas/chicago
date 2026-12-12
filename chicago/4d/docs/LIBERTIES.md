@@ -50155,3 +50155,45 @@ What is the book's, and what is ours:
 **Ticket:** T-4160.
 **Review:** `data/reference_views/fassetts_art_gallery_1871/newberry_1421.match.json` and `data/reference_views/house_beside_first_presbyterian_1871/newberry_95.match.json`; at 16:00 on 8 October 1871 stand on Wabash Avenue's east walk south of Van Buren Street and look north-west, and at Congress Street look south-west.
 **Recorded:** 2026-12-12 (T-4160).
+
+### L-1871-structures-off-walks-4167 — Named 1871 buildings set back onto the building lines of the streets the 1871 plan draws
+
+**Decision:** the owner, 2026-12-12, filing the leftovers list ("file all these tickets ... start working them"); the item: about 77 named 1871 structures stood on a plank walk or out in a roadway by their recorded footprints (PR 2809), most of them placed before the West and South Division streets were drawn from the 1870 map. `tools/seat_1871_structures_off_streets.py --write` moved 75 of them, each unturned, the shortest way off the walk or roadway onto the building line of the street it fronts (at most 24 m; Holy Family Church, St. Ignatius College, the First Congregational and Second Baptist churches moved furthest), and moved a touching neighbour with it where the move would have put one inside the other. Generated bird's-eye landmarks that stood inside a building the scene draws in full now step clear of it (`tools/build_landmarks.py`).
+**What is attested or inferred, unchanged:** each building's address and the street it fronts, as its record already cites them.
+**What is reconstructed:** each building's new place along and back from its street (the first clear ground on the building line, not a surveyed lot); the record's position note says how far and which way it moved.
+**Not moved, in writing:** the Michigan Southern and Rock Island depot (its train house spans Van Buren to Jackson and laps the Van Buren walk by 0.7 m); the Moseley School and the Protestant Orphan Asylum (their lots lie between the two Michigan Avenues the plan draws south of Twenty-second Street, a doubling of the mapped and the platted line). Four generated works massings with no clear ground within 24 m stay noted on the walk.
+**How to resolve:** a lot survey or Sanborn-type plan of 1869-71 for each would set its exact frontage.
+**Ticket:** T-4167.
+**Review:** `python3 tools/seat_1871_structures_off_streets.py --check`; stand on West Twelfth Street before Holy Family Church.
+**Recorded:** 2026-12-12 (T-4167).
+
+### L-1871-institution-hedges-4167 — Hedges before the 1871 churches, schools, hospitals and asylums
+
+**Decision:** the owner, 2026-12-09 (T-4117): "Lots of things would have had greenery hedges along in front of buildings"; PR 2809 laid them on house lots only, and the leftovers list (2026-12-12) asked for them at the churches and institutions too. `tools/lay_1871_lots.py` lays a clipped hedge along each street face of a church, school, college, hospital or asylum where at least 1.3 m of ground lies between its wall and the plank walk, half a metre in from the walk, with a gate opening on the middle of a long face; none in the business district or the river works.
+**What is reconstructed:** every hedge: which places had one, its line, height, gaps and gates. No picture or account of a particular church's hedge was read; the period's photographs of residential churches show low fences and planting before many, and none downtown.
+**How to resolve:** a photograph of a church or school front of 1865-71 showing its railing or hedge would set it for that place.
+**Ticket:** T-4167.
+**Review:** `python3 tools/lay_1871_lots.py --check`; stand on Huron Street before St. James's Church, or Superior Street before Holy Name.
+**Recorded:** 2026-12-12 (T-4167).
+
+### L-1871-horse-car-barns-4167 — The Chicago City Railway's car barn at State and Twentieth and the West Division Railway's at the city limits on Madison Street
+
+**Decision:** the owner, 2026-12-12, filing the leftovers list; the item: "horse-railway car barns and stables unplaced (PR 2696; no source read places one); search again, else write why". Two were found and are built (docs/RESEARCH/civic-schools-1871-3955/sites.py).
+**What is attested:** that the barns stood: Andreas (vol. 2, p. 695) has Field, Leiter & Co. resume business after the fire "in the old horse-railway barn, at the corner of State and Twentieth streets"; Edwards' 1871 alarm list has box 264, "West Division Railway barn, city limits", between the Lake and Leavitt and the Madison and Leavitt boxes, and the directory a superintendent of the West Division's barn.
+**What is inferred or reconstructed:** the State Street barn's corner (set on the north-east, fronting State Street); the West Division barn's place on Madison Street's north side in the last block before Western Avenue (the 1863 limits, where the line ends); both barns' forms (a long brick shed with a tall doorway for each track, stalls and a hay loft; 22 by 64 m), dates and sizes, under L-1871-civic-schools-3955's types.
+**Not found:** the North Chicago Railway's barn and the South Side companies' car shop (the directory lists only their hands, with no place).
+**How to resolve:** a Sanborn-type plan or a view of either barn, or a company report giving the lots.
+**Ticket:** T-4167.
+**Review:** stand on State Street at Twentieth, and on West Madison Street near Western Avenue.
+**Recorded:** 2026-12-12 (T-4167).
+
+### L-1871-street-numbering-4167 — Old house numbers on every numbered 1871 street in the THEN line
+
+**Decision:** the owner, 2026-12-12, filing the leftovers list; the item: "1871 street numbers only on 71 block faces round jaunt stops (PR 2655)". The THEN line now reads an old (pre-1909) number anywhere along a numbered street (data/context/1871/street_numbering.json, tools/build_1871_street_numbering.py), on the same numbering the occupancy and residents builds place the directory's firms and people by (L-1871-occupancy-4007). The directory's faces round the stops still win where they reach.
+**What is attested:** the numbering rule (Edwards 1871, p. 55, 'Numbering of the Houses') and the anchors the directory prints at corners and in its Street Guide.
+**What is inferred:** the numbers along the 14 anchored streets (State, Clark, Dearborn, LaSalle, Lake, Randolph, Madison, Washington, Wabash, Michigan, Kinzie, South Water, West Madison and West Randolph), spread evenly between their anchors.
+**What is reconstructed:** the numbers on the other 327 streets, counted from each street's origin at its division's pooled rate of numbers per metre; the THEN line says "about" before them.
+**How to resolve:** more anchors read from the directory (a corner a firm or resident prints with a number) move a street from "about" to inferred.
+**Ticket:** T-4167.
+**Review:** `node tools/test_1871_street_numbering.mjs`; walk State Street south of Twentieth with the THEN line open.
+**Recorded:** 2026-12-12 (T-4167).

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_074",
  "scene": "1871",
- "name": "The Neville household at 18 N. Desplaines",
+ "name": "The Brennan household at 101 W. Adams",
  "head": "hh_1871_west_madison_074_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0136_004_n_07",
+   "place_or_structure_id": "context1871_core_0217_017_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Neville at 18 N. Desplaines (p. 664); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Brennan at 101 W. Adams (p. 147); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 664",
-   "claim": "The head of the household as the alphabetical directory prints them: Neville Patrick, foreman, r. 18 N. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 147",
+   "claim": "The head of the household as the alphabetical directory prints them: Brennan John, blksmilh, r. 101 W. Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_074_1",
-   "name": "Patrick Neville",
+   "name": "John Brennan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 39,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "foreman",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 664."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 664: printed 'Neville Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 147: printed 'Brennan John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 664)",
+     "value": "As Edwards' 1871 directory prints it (p. 147)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "18 N. Desplaines",
+     "value": "101 W. Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Foreman",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 664",
-     "claim": "Neville Patrick, foreman, r. 18 N. Desplaines"
+     "locator": "p. 147",
+     "claim": "Brennan John, blksmilh, r. 101 W. Adams"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Neville, foreman, living at 18 N. Desplaines (p. 664). He was born about 1832 in County Galway, Ireland and came to Chicago about 1863. He works as a foreman, and the household lives on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "Edwards' 1871 directory prints John Brennan living at 101 W. Adams (p. 147). He was born about 1832 in County Galway, Ireland and came to Chicago about 1863. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_074_2",
-   "name": "Alice Neville",
+   "name": "Alice Brennan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in County Galway, Ireland and came to Chicago about 1863. She keeps house for her husband Patrick and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "She was born about 1837 in County Galway, Ireland and came to Chicago about 1863. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_074_3",
-   "name": "Ellen Neville",
+   "name": "Ellen Brennan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,7 +271,7 @@
   },
   {
    "id": "hh_1871_west_madison_074_4",
-   "name": "Norah Neville",
+   "name": "Norah Brennan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +345,7 @@
   },
   {
    "id": "hh_1871_west_madison_074_5",
-   "name": "Winifred Neville",
+   "name": "Winifred Brennan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

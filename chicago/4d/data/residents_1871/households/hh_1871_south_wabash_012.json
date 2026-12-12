@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_012",
  "scene": "1871",
- "name": "The Hatch household at 320 Wabash av.",
+ "name": "The Cain household at 20 Harmon ct.",
  "head": "hh_1871_south_wabash_012_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_018_s_09",
+   "place_or_structure_id": "context1871_core_0086_001_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles F. Hatch at 320 Wabash av. (p. 408); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Cain at 20 Harmon ct. (p. 176); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 408",
-   "claim": "The head of the household as the alphabetical directory prints them: Hatch Charles F., geu. i«upt. L. S. & M. S. K. R, r. 320 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 176",
+   "claim": "The head of the household as the alphabetical directory prints them: Cain Thomas, conductor, r. 20 Harmon ct.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_012_1",
-   "name": "Charles F. Hatch",
+   "name": "Thomas Cain",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 37,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "conductor",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 176."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 408: printed 'Hatch Charles F.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 176: printed 'Cain Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 408)",
+     "value": "As Edwards' 1871 directory prints it (p. 176)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "320 Wabash av.",
+     "value": "20 Harmon ct.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Conductor",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 408",
-     "claim": "Hatch Charles F., geu. i«upt. L. S. & M. S. K. R, r. 320 Wabash av."
+     "locator": "p. 176",
+     "claim": "Cain Thomas, conductor, r. 20 Harmon ct."
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles F. Hatch living at 320 Wabash av. (p. 408). He was born about 1834 in Ohio and came to Chicago about 1868. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Cain, conductor, living at 20 Harmon ct. (p. 176). He was born about 1834 in Ohio and came to Chicago about 1868. He works as a conductor, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_012_2",
-   "name": "Anna Hatch",
+   "name": "Anna Cain",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Ohio and came to Chicago about 1868. She keeps house for her husband Charles and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1839 in Ohio and came to Chicago about 1868. She keeps house for her husband Thomas and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_012_3",
-   "name": "James Hatch",
+   "name": "James Cain",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +287,7 @@
   },
   {
    "id": "hh_1871_south_wabash_012_4",
-   "name": "Elizabeth Hatch",
+   "name": "Elizabeth Cain",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +361,7 @@
   },
   {
    "id": "hh_1871_south_wabash_012_5",
-   "name": "Emma Hatch",
+   "name": "Emma Cain",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

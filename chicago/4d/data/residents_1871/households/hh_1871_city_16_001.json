@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_16_001",
  "scene": "1871",
- "name": "The Ellis household at 178 23d",
+ "name": "The Ford household at 202 26th",
  "head": "hh_1871_city_16_001_1",
  "division": "city_16",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_5816_r_034",
+   "place_or_structure_id": "context1871_core_0787_016_s_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Robert Ellis at 178 23d (p. 294); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel A. Ford at 202 26th (p. 327); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 294",
-   "claim": "The head of the household as the alphabetical directory prints them: Ellis Robert, overseer, r. 178 23d. The rest of the household is reconstructed."
+   "locator": "p. 327",
+   "claim": "The head of the household as the alphabetical directory prints them: Ford Samuel A., insurance aat, r. 202 26th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_16_001_1",
-   "name": "Robert Ellis",
+   "name": "Samuel A. Ford",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,7 +58,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -70,17 +70,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 294: printed 'Ellis Robert', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 327: printed 'Ford Samuel A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 294)",
+     "value": "As Edwards' 1871 directory prints it (p. 327)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "178 23d",
+     "value": "202 26th",
      "grade": "attested"
     },
     {
@@ -102,13 +102,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office at 795 Michigan av.",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 294",
-     "claim": "Ellis Robert, overseer, r. 178 23d"
+     "locator": "p. 327",
+     "claim": "Ford Samuel A., insurance aat, r. 202 26th"
     }
    ],
    "history": {
@@ -117,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Robert Ellis living at 178 23d (p. 294). He was born about 1832 in Pennsylvania. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Samuel A. Ford living at 202 26th (p. 327). He was born about 1832 in Pennsylvania. On a working day he leaves home in the morning for work at an office at 795 Michigan av.. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_001_2",
-   "name": "Clara Ellis",
+   "name": "Clara Ford",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Pennsylvania. She keeps house for her husband Robert and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1835 in Pennsylvania. She keeps house for her husband Samuel and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a drug store on Fifth Avenue and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_001_3",
-   "name": "Louisa Ellis",
+   "name": "Louisa Ford",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -266,7 +271,7 @@
   },
   {
    "id": "hh_1871_city_16_001_4",
-   "name": "Mary Ellis",
+   "name": "Mary Ford",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -330,6 +335,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1855 in Pennsylvania. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Randolph Street and along the street."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_16_001_9",
+   "name": "Bertha Haas",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "25-25",
+    "low": 25,
+    "high": 25,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 25",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Baden",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1846 in Baden. She is the hired girl of the Ford household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

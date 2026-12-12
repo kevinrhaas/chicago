@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_14_001",
  "scene": "1871",
- "name": "The Pringle household at 235 5th av.",
+ "name": "The Thompson household at 71 Quincy",
  "head": "hh_1871_city_14_001_1",
  "division": "city_14",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_026_s_r00",
+   "place_or_structure_id": "context1871_core_0164_003_s_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Pringle at 235 5th av. (p. 730); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Alexander Thompson at 71 Quincy (p. 885); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 730",
-   "claim": "The head of the household as the alphabetical directory prints them: Pringle William, bartender, A. Donaldson, r. 235 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 885",
+   "claim": "The head of the household as the alphabetical directory prints them: Thompson Alexander, janitor. Dearborn Theatre, r. 71 Quincy. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_14_001_1",
-   "name": "William Pringle",
+   "name": "Alexander Thompson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bartender",
+    "value": "janitor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 730."
+    "note": "As Edwards' 1871 directory prints the calling, p. 885."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 730: printed 'Pringle William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 885: printed 'Thompson Alexander', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 730)",
+     "value": "As Edwards' 1871 directory prints it (p. 885)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "235 5th av.",
+     "value": "71 Quincy",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bartender",
+     "value": "Janitor",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A. Donaldson, 235 5th av.",
-     "grade": "reconstructed"
+     "value": "Dearborn Theatre, 111 Dearborn",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 730",
-     "claim": "Pringle William, bartender, A. Donaldson, r. 235 5th av."
+     "locator": "p. 885",
+     "claim": "Thompson Alexander, janitor. Dearborn Theatre, r. 71 Quincy"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Pringle, bartender, living at 235 5th av. (p. 730). He was born about 1829 in Pennsylvania and came to Chicago about 1866. He works as a bartender, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at A. Donaldson, 235 5th av. (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Alexander Thompson, janitor, living at 71 Quincy (p. 885). He was born about 1829 in Pennsylvania and came to Chicago about 1866. He works as a janitor, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at Dearborn Theatre, 111 Dearborn (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_001_2",
-   "name": "Emma Pringle",
+   "name": "Emma Thompson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Pennsylvania and came to Chicago about 1866. She keeps house for her husband William and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1829 in Pennsylvania and came to Chicago about 1866. She keeps house for her husband Alexander and their family in the city's outer streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_001_3",
-   "name": "William Pringle",
+   "name": "William Thompson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_city_14_001_4",
-   "name": "Mary Pringle",
+   "name": "Mary Thompson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

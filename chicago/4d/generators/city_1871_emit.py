@@ -701,6 +701,9 @@ class Mesh:
         "iron": ([.15,.17,.16,1],.66), "ballast": ([.36,.34,.30,1],1),
         "timber": ([.30,.23,.16,1],.98), "sand": ([.59,.51,.37,1],1),
         "charred": ([.20,.18,.15,1],1),
+        # T-4167: a protection pier's timber crib, weathered and water-darkened; drawn in the
+        # deck timber's tan, its broad flat top read as a pale slab in the river (PR 2851).
+        "pier_timber": ([.085,.07,.055,1],.97),
         "setts": ([.42,.41,.38,1],.9),
     }
 
@@ -2862,7 +2865,7 @@ class City:
         rx,rn=self.river_tangent(river,pivot)
         fl,fw=span*.5,max(6.,W*.42)
         outline=[(fl,0),(fl-fw,fw),(-fl+fw,fw),(-fl,0),(-fl+fw,-fw),(fl-fw,-fw)]
-        mesh.prism("timber",[(pivot[0]+rx*u-rn*v,pivot[1]+rn*u+rx*v) for u,v in outline],-3.,1.1,"bridge_piers")
+        mesh.prism("pier_timber",[(pivot[0]+rx*u-rn*v,pivot[1]+rn*u+rx*v) for u,v in outline],-3.,1.1,"bridge_piers")
         # Rest piers under the span's ends and pile bents under the fixed approaches.
         bents=[s0,s1]
         for t0,t1 in ((0,s0),(s1,L)):

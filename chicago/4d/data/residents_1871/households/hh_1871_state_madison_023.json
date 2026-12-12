@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_023",
  "scene": "1871",
- "name": "The Copeland household at 110 Dearborn",
+ "name": "The Nugent household at 75 Randolph",
  "head": "hh_1871_state_madison_023_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0059_006_n_r01",
+   "place_or_structure_id": "context1871_core_0165_009_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Walter Copeland at 110 Dearborn (p. 225); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Nugent at 75 Randolph (p. 675); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 225",
-   "claim": "The head of the household as the alphabetical directory prints them: Copeland Walter, bookkeeper, r. 110 Dearborn. The rest of the household is reconstructed."
+   "locator": "p. 675",
+   "claim": "The head of the household as the alphabetical directory prints them: Nugent Thomas, shoemaker, Doggett, Baseett 3s Hills, r. 75 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_023_1",
-   "name": "Walter Copeland",
+   "name": "Thomas Nugent",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "shoemaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 225."
+    "note": "As Edwards' 1871 directory prints the calling, p. 675."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 225: printed 'Copeland Walter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 675: printed 'Nugent Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 225)",
+     "value": "As Edwards' 1871 directory prints it (p. 675)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "110 Dearborn",
+     "value": "75 Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Shoemaker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 31 W. Lake",
+     "value": "A builder's shop at 91 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 225",
-     "claim": "Copeland Walter, bookkeeper, r. 110 Dearborn"
+     "locator": "p. 675",
+     "claim": "Nugent Thomas, shoemaker, Doggett, Baseett 3s Hills, r. 75 Randolph"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Walter Copeland, bookkeeper, living at 110 Dearborn (p. 225). He was born about 1842 in Massachusetts and came to Chicago about 1846. He works as a bookkeeper, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 31 W. Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Nugent, shoemaker, living at 75 Randolph (p. 675). He was born about 1842 in Massachusetts and came to Chicago about 1846. He works as a shoemaker, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a builder's shop at 91 5th av.. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_023_2",
-   "name": "Clara Copeland",
+   "name": "Clara Nugent",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in Massachusetts and came to Chicago about 1846. She keeps house for her husband Walter and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1845 in Massachusetts and came to Chicago about 1846. She keeps house for her husband Thomas and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_023_3",
-   "name": "Frederick Copeland",
+   "name": "Frederick Nugent",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_state_madison_023_4",
-   "name": "Martha Copeland",
+   "name": "Martha Nugent",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

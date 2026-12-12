@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_020",
  "scene": "1871",
- "name": "Kate Buckley's lodging at 456 State",
+ "name": "Mrs. Ellen Longfellow's lodging at State",
  "head": "hh_1871_south_wabash_020_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_017_s_05",
+   "place_or_structure_id": "context1871_core_0193_021_s_13",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Kate Buckley at 456 State (p. 161); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Ellen Longfellow at State (p. 561); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 161",
-   "claim": "The head of the household as the alphabetical directory prints them: Buckley Kate, no calling printed, r. 456 State. The rest of the household is reconstructed."
+   "locator": "p. 561",
+   "claim": "The head of the household as the alphabetical directory prints them: Longfellow Ellen Mrs, no calling printed, r. State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_020_1",
-   "name": "Kate Buckley",
+   "name": "Mrs. Ellen Longfellow",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 161: printed 'Buckley Kate', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 561: printed 'Longfellow Ellen Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 161)",
+     "value": "As Edwards' 1871 directory prints it (p. 561)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "456 State",
+     "value": "State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Work",
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 161",
-     "claim": "Buckley Kate, no calling printed, r. 456 State"
+     "locator": "p. 561",
+     "claim": "Longfellow Ellen Mrs, no calling printed, r. State"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Kate Buckley living at 456 State (p. 161). She was born about 1841 in Ohio and came to Chicago about 1859. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Ellen Longfellow living at State (p. 561). She was born about 1841 in Ohio and came to Chicago about 1859. The family's church is Second Presbyterian."
     ]
    }
   }

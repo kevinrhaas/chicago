@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_093",
  "scene": "1871",
- "name": "The Harris household at 105 W. Madison",
+ "name": "The Robb household at 166 W. Adams",
  "head": "hh_1871_west_madison_093_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0229_007_s_r09",
+   "place_or_structure_id": "context1871_core_0217_018_s_11",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Ada Harris at 105 W. Madison (p. 403); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Emma Robb at 166 W. Adams (p. 759); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 403",
-   "claim": "The head of the household as the alphabetical directory prints them: Harris Ada Mrs, no calling printed, r. 105 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 759",
+   "claim": "The head of the household as the alphabetical directory prints them: Robb Emma, milliner, 169 S. Halsted, r. 166 W. Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_093_1",
-   "name": "Mrs. Ada Harris",
+   "name": "Emma Robb",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,7 +58,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -70,23 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 403: printed 'Harris Ada Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 759: printed 'Robb Emma', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 403)",
+     "value": "As Edwards' 1871 directory prints it (p. 759)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "105 W. Madison",
+     "value": "166 W. Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Work",
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "169 S. Halsted",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 403",
-     "claim": "Harris Ada Mrs, no calling printed, r. 105 W. Madison"
+     "locator": "p. 759",
+     "claim": "Robb Emma, milliner, 169 S. Halsted, r. 166 W. Adams"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Ada Harris living at 105 W. Madison (p. 403). She was born about 1812 in New York. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Emma Robb living at 166 W. Adams (p. 759). She was born about 1812 in New York. On a working day she leaves home in the morning for work at 169 S. Halsted (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_093_3",
-   "name": "Anna Harris",
+   "name": "Anna Robb",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -197,7 +202,7 @@
   },
   {
    "id": "hh_1871_west_madison_093_4",
-   "name": "Benjamin Harris",
+   "name": "Benjamin Robb",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

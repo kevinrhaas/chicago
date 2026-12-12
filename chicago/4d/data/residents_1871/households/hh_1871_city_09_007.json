@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_09_007",
  "scene": "1871",
- "name": "The Marx household at 9 Cedar",
+ "name": "The Mars household at 7 Cedar",
  "head": "hh_1871_city_09_007_1",
  "division": "city_09",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0049_000_n_04",
+   "place_or_structure_id": "context1871_core_0049_000_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Susan Marx at 9 Cedar (p. 611); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Agnes Mars at 7 Cedar (p. 611); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -37,13 +37,13 @@
   {
    "source_id": "edwards_chicago_directory_1871",
    "locator": "p. 611",
-   "claim": "The head of the household as the alphabetical directory prints them: Marx Susan, widow of Adam, r. 9 Cedar. The rest of the household is reconstructed."
+   "claim": "The head of the household as the alphabetical directory prints them: Mars Agnes, widow of Nicholaus, seamstress, r. 7 Cedar. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_09_007_1",
-   "name": "Susan Marx",
+   "name": "Agnes Mars",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -81,7 +81,7 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 611: printed 'Marx Susan', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 611: printed 'Mars Agnes', read from the OCR text of the book."
    },
    "card_facts": [
     {
@@ -91,7 +91,7 @@
     },
     {
      "label": "Lives at",
-     "value": "9 Cedar",
+     "value": "7 Cedar",
      "grade": "attested"
     },
     {
@@ -124,7 +124,7 @@
     {
      "source_id": "edwards_chicago_directory_1871",
      "locator": "p. 611",
-     "claim": "Marx Susan, widow of Adam, r. 9 Cedar"
+     "claim": "Mars Agnes, widow of Nicholaus, seamstress, r. 7 Cedar"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Susan Marx, widow, living at 9 Cedar (p. 611). She was born about 1818 in County Galway, Ireland and came to Chicago about 1863. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Agnes Mars, widow, living at 7 Cedar (p. 611). She was born about 1818 in County Galway, Ireland and came to Chicago about 1863. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_09_007_3",
-   "name": "Julia Marx",
+   "name": "Julia Mars",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

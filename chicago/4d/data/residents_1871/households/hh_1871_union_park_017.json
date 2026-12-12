@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_017",
  "scene": "1871",
- "name": "The Haskell household at W. Lake",
+ "name": "The Appleton household at 12 N. Pauline",
  "head": "hh_1871_union_park_017_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0660_015_n_12",
+   "place_or_structure_id": "context1871_core_0544_003_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Haskell at W. Lake (p. 407); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Lewis Appleton at 12 N. Pauline (p. 83); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 407",
-   "claim": "The head of the household as the alphabetical directory prints them: Haskell Frank, railroad man, r. W. Lake. The rest of the household is reconstructed."
+   "locator": "p. 83",
+   "claim": "The head of the household as the alphabetical directory prints them: Appleton Lewis, teacher, r. 12 N. Pauline. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_017_1",
-   "name": "Frank Haskell",
+   "name": "Lewis Appleton",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 43,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "teacher",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 83."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 407: printed 'Haskell Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 83: printed 'Appleton Lewis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 407)",
+     "value": "As Edwards' 1871 directory prints it (p. 83)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. Lake",
+     "value": "12 N. Pauline",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Teacher",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 407",
-     "claim": "Haskell Frank, railroad man, r. W. Lake"
+     "locator": "p. 83",
+     "claim": "Appleton Lewis, teacher, r. 12 N. Pauline"
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Haskell living at W. Lake (p. 407). He was born about 1828 in Connecticut and came to Chicago about 1845. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Lewis Appleton, teacher, living at 12 N. Pauline (p. 83). He was born about 1828 in Connecticut and came to Chicago about 1845. He works as a teacher, and the household lives on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_017_2",
-   "name": "Anna Haskell",
+   "name": "Anna Appleton",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Connecticut and came to Chicago about 1845. She keeps house for her husband Frank and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1832 in Connecticut and came to Chicago about 1845. She keeps house for her husband Lewis and their family on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_017_3",
-   "name": "Lyman Haskell",
+   "name": "Lyman Appleton",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +297,7 @@
   },
   {
    "id": "hh_1871_union_park_017_4",
-   "name": "Mary Haskell",
+   "name": "Mary Appleton",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

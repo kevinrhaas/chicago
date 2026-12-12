@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_lincoln_park_037",
+ "id": "hh_1871_city_15_010",
  "scene": "1871",
- "name": "The Kramer household at 28 Linden",
- "head": "hh_1871_lincoln_park_037_1",
- "division": "lincoln_park",
+ "name": "The Fortier household at 47 Dobyns",
+ "head": "hh_1871_city_15_010_1",
+ "division": "city_15",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0318_000_n_02",
+   "place_or_structure_id": "context1871_core_0449_011_n_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Kramer at 28 Linden (p. 520); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Fortier at 47 Dobyns (p. 328); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
-  "value": "1848",
+  "value": "1851",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 520",
-   "claim": "The head of the household as the alphabetical directory prints them: Kramer Frederick, laborer, r. 28 Linden. The rest of the household is reconstructed."
+   "locator": "p. 328",
+   "claim": "The head of the household as the alphabetical directory prints them: Fortier Joseph, carpenter, r. 47 Dobyns. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-   "id": "hh_1871_lincoln_park_037_1",
-   "name": "Frederick Kramer",
+   "id": "hh_1871_city_15_010_1",
+   "name": "Joseph Fortier",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,17 +52,17 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "26-26",
-    "low": 26,
-    "high": 26,
+    "value": "49-49",
+    "low": 49,
+    "high": 49,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 520."
+    "note": "As Edwards' 1871 directory prints the calling, p. 328."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 520: printed 'Kramer Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 328: printed 'Fortier Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 520)",
+     "value": "As Edwards' 1871 directory prints it (p. 328)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "28 Linden",
+     "value": "47 Dobyns",
      "grade": "attested"
     },
     {
@@ -101,17 +101,17 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
      "label": "Age in 1871",
-     "value": "About 26",
+     "value": "About 49",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Prussia",
+     "value": "the Rhine Province of Prussia",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A yard at 21 Indiana",
+     "value": "A frame building going up in the city's outer streets",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 520",
-     "claim": "Kramer Frederick, laborer, r. 28 Linden"
+     "locator": "p. 328",
+     "claim": "Fortier Joseph, carpenter, r. 47 Dobyns"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Kramer, laborer, living at 28 Linden (p. 520). He was born about 1845 in Prussia and came to Chicago about 1848. He works as a laborer, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a yard at 21 Indiana. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Joseph Fortier, carpenter, living at 47 Dobyns (p. 328). He was born about 1822 in the Rhine Province of Prussia and came to Chicago about 1851. He works as a carpenter, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a frame building going up in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
-   "id": "hh_1871_lincoln_park_037_2",
-   "name": "Maria Kramer",
+   "id": "hh_1871_city_15_010_2",
+   "name": "Barbara Fortier",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -154,9 +154,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "26-26",
-    "low": 26,
-    "high": 26,
+    "value": "47-47",
+    "low": 47,
+    "high": 47,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -186,12 +186,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 26",
+     "value": "About 47",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Prussia",
+     "value": "the Rhine Province of Prussia",
      "grade": "reconstructed"
     },
     {
@@ -212,86 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in Prussia and came to Chicago about 1848. She keeps house for her husband Frederick and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_lincoln_park_037_10",
-   "name": "Nicholas Krüger",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "23-23",
-    "low": 23,
-    "high": 23,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "cigar maker",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 23",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Hanover",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Cigar maker",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1848 in Hanover. He boards with the Kramer household and works as a cigar maker."
+     "She was born about 1824 in the Rhine Province of Prussia and came to Chicago about 1851. She keeps house for her husband Joseph and their family in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   }

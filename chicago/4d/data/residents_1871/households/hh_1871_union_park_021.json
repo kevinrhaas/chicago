@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_021",
  "scene": "1871",
- "name": "Henry A. Bromley's lodging at 61 Park av.",
+ "name": "James Phelps's lodging at 22 Warren av.",
  "head": "hh_1871_union_park_021_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0567_001_s_06",
+   "place_or_structure_id": "context1871_core_0649_000_s_10",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry A. Bromley at 61 Park av. (p. 152); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Phelps at 22 Warren av. (p. 716); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 152",
-   "claim": "The head of the household as the alphabetical directory prints them: Bromley Henry A., hufialo robes, furs, etc. 199 Lake, r. 61 Park av.. The rest of the household is reconstructed."
+   "locator": "p. 716",
+   "claim": "The head of the household as the alphabetical directory prints them: Phelps James, G.sash doors and blind»,70 W. Lake, r. 22 Warren av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_021_1",
-   "name": "Henry A. Bromley",
+   "name": "James Phelps",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 152: printed 'Bromley Henry A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 716: printed 'Phelps James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 152)",
+     "value": "As Edwards' 1871 directory prints it (p. 716)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "61 Park av.",
+     "value": "22 Warren av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "199 Lake",
-     "grade": "inferred"
+     "value": "70 W. Lake",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 152",
-     "claim": "Bromley Henry A., hufialo robes, furs, etc. 199 Lake, r. 61 Park av."
+     "locator": "p. 716",
+     "claim": "Phelps James, G.sash doors and blind»,70 W. Lake, r. 22 Warren av."
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry A. Bromley living at 61 Park av. (p. 152). He was born about 1835 in Connecticut and came to Chicago about 1864. On a working day he leaves home in the morning for work at 199 Lake (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James Phelps living at 22 Warren av. (p. 716). He was born about 1835 in Connecticut and came to Chicago about 1864. On a working day he leaves home in the morning for work at 70 W. Lake (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   }

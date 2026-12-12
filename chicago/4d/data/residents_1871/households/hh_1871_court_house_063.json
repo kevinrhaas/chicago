@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_063",
  "scene": "1871",
- "name": "The Campbell household at 207 Washington",
+ "name": "The Longley household at 138 Washington av.",
  "head": "hh_1871_court_house_063_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0210_008_n_r04",
+   "place_or_structure_id": "context1871_core_0210_007_s_r04",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Campbell at 207 Washington (p. 178); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Longley at 138 Washington av. (p. 561); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 178",
-   "claim": "The head of the household as the alphabetical directory prints them: Campbell Edward, no calling printed, r. 207 Washington. The rest of the household is reconstructed."
+   "locator": "p. 561",
+   "claim": "The head of the household as the alphabetical directory prints them: Longley George, espre«snian, r. 138 Washington av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_063_1",
-   "name": "Edward Campbell",
+   "name": "George Longley",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 178: printed 'Campbell Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 561: printed 'Longley George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 178)",
+     "value": "As Edwards' 1871 directory prints it (p. 561)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "207 Washington",
+     "value": "138 Washington av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 178",
-     "claim": "Campbell Edward, no calling printed, r. 207 Washington"
+     "locator": "p. 561",
+     "claim": "Longley George, espre«snian, r. 138 Washington av."
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Campbell living at 207 Washington (p. 178). He was born about 1830 in Prussia and came to Chicago about 1869. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints George Longley living at 138 Washington av. (p. 561). He was born about 1830 in Prussia and came to Chicago about 1869. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_063_2",
-   "name": "Johanna Campbell",
+   "name": "Johanna Longley",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Prussia and came to Chicago about 1869. She keeps house for her husband Edward and their family near the Court House square. The family's church is St. Michael's."
+     "She was born about 1831 in Prussia and came to Chicago about 1869. She keeps house for her husband George and their family near the Court House square. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_063_3",
-   "name": "Gottlieb Campbell",
+   "name": "Gottlieb Longley",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_court_house_063_4",
-   "name": "Sophia Campbell",
+   "name": "Sophia Longley",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

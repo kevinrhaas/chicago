@@ -476,6 +476,7 @@ DISTRICT_BACK_LEAN = {"outer_settlement": dict(garden=1.4, cowshed=2.2, pigpen=2
 # reconstructed bound (L-1871-homes-4007).
 TICKET_4007 = "T-4007"
 LIBERTY_4007 = "L-1871-homes-4007"
+LIBERTY_4167 = "L-1871-institution-hedges-4167"
 PLAN = ROOT / "data" / "context" / "1871" / "plan.json"
 # Edwards's 1871 directory prints a household behind another as "r. rear 179 Jackson". Of 56,017
 # residence entries read ("r. N street"), 1,672 are rear (2.98 %); 27,600 resolve to a street the city
@@ -1590,7 +1591,7 @@ def generate():
         "ticket": TICKET,
         "liberty": LIBERTY,
         "revised_by": TICKET_4007,
-        "liberties": [LIBERTY, LIBERTY_4007],
+        "liberties": [LIBERTY, LIBERTY_4007, LIBERTY_4167],
         "evidence_4007": {
             "rear_entry_rate": REAR_ENTRY_RATE,
             "rear_entry_rate_basis": ("Edwards 1871: 1,672 'r. rear' of 56,017 residence entries (2.98 %); 27,600 resolved "

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_038",
  "scene": "1871",
- "name": "The Mack household at 87 Kinzie",
+ "name": "The Callahan household at 57 Indiana",
  "head": "hh_1871_kilgubbin_038_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0104_020_n_04",
+   "place_or_structure_id": "context1871_core_0098_008_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Mack at 87 Kinzie (p. 597); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Callahan at 57 Indiana (p. 177); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 597",
-   "claim": "The head of the household as the alphabetical directory prints them: Mack James, carpenier, r. 87 Kinzie. The rest of the household is reconstructed."
+   "locator": "p. 177",
+   "claim": "The head of the household as the alphabetical directory prints them: Callahan John, cablneimkr, r. 57 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_038_1",
-   "name": "James Mack",
+   "name": "John Callahan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 597: printed 'Mack James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 177: printed 'Callahan John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 597)",
+     "value": "As Edwards' 1871 directory prints it (p. 177)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "87 Kinzie",
+     "value": "57 Indiana",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 597",
-     "claim": "Mack James, carpenier, r. 87 Kinzie"
+     "locator": "p. 177",
+     "claim": "Callahan John, cablneimkr, r. 57 Indiana"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Mack living at 87 Kinzie (p. 597). He was born about 1819 in County Clare, Ireland and came to Chicago about 1861. The family's church is Holy Family."
+     "Edwards' 1871 directory prints John Callahan living at 57 Indiana (p. 177). He was born about 1819 in County Clare, Ireland and came to Chicago about 1861. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_038_2",
-   "name": "Margaret Mack",
+   "name": "Margaret Callahan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in County Clare, Ireland and came to Chicago about 1861. She keeps house for her husband James and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "She was born about 1825 in County Clare, Ireland and came to Chicago about 1861. She keeps house for her husband John and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_038_3",
-   "name": "Ellen Mack",
+   "name": "Ellen Callahan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_038_4",
-   "name": "Terence Mack",
+   "name": "Terence Callahan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_038_5",
-   "name": "Bartholomew Mack",
+   "name": "Bartholomew Callahan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

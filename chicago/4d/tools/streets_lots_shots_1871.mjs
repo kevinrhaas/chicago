@@ -50,6 +50,9 @@ mkdirSync(OUT, { recursive: true });
 const STANDS = [
   // W17: Pine Street ends at North Water Street (the 1870 map); the bank below is McCormick's works.
   { name: 'pine-north-water', eye: [1160, 400, 45], target: [1140, 285, 0] },
+  // W17: the lake edge's made ground along the Illinois Central, and a plank-walk corner.
+  { name: 'lake-edge', eye: [1420, -420, 35], target: [1230, -560, 0] },
+  { name: 'walk-corner', eye: [856, -508, 9], target: [846, -518, 3.3] },
   // W21: the State Street swing bridge's protection pier, from the river west of it.
   { name: 'state-bridge-pier', eye: [770, 72, 4], target: [826, 68, 0] },
   // W21: the St. James Hotel's roofs at State and Washington, from above.
