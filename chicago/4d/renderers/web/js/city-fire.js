@@ -672,7 +672,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
             const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
             const wx = P[c] - P[a], wy = P[c + 1] - P[a + 1], wz = P[c + 2] - P[a + 2];
             const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
-            if (!(ny > 0.5 * Math.hypot(nx, ny, nz))) { up[index[k] - v0] = 0; up[index[k + 1] - v0] = 0; up[index[k + 2] - v0] = 0; }
+            // T-4171: and a face turned down (a cornice's underside), which with the shell's inside
+            // drawn read from above as a lid over the broken walls.
+            if (!(Math.abs(ny) > 0.5 * Math.hypot(nx, ny, nz))) { up[index[k] - v0] = 0; up[index[k + 1] - v0] = 0; up[index[k + 2] - v0] = 0; }
           }
           // T-4171: a landmark's walls and its openings (their own mesh) break off at one height, the
           // height of its tallest part, and a burnt shell's openings are empty (see the after cut).

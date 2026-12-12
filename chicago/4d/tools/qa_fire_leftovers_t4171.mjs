@@ -23,10 +23,10 @@ const tag = `${desktop ? 'desktop' : 'phone'}${process.env.QA_TAG ? `-${process.
 /** The views: how each is opened, where the eye is ([e, n, metres over the ground] or a function of the stage), and what it looks at. */
 export const VIEWS = {
   // L11: the stop's stand at 10:00 Monday, the stage played to just before the blast, and from up Harrison Street.
-  harrison: { roam: { at: '1871-10-09T10:00', place: 'fire_harrison_wabash' }, stop: 'harrison-street', until: 18,
+  harrison: { roam: { at: '1871-10-09T10:00', place: 'fire_harrison_wabash' }, stop: 'harrison-street', until: 18, waitTeams: true,
     shots: [{ id: 'stand', eye: [885, -1384.5, 1.7], target: [905, -1352, 4] }, { id: 'street', eye: [830, -1398, 6], target: [910, -1378, 1] }] },
   // L13: the sick woman in her mattress at St. Paul's, from beside her bearers.
-  mattress: { roam: { at: '1871-10-08T22:30', place: 'fire_st_pauls' }, stop: 'st-pauls', until: 9,
+  mattress: { roam: { at: '1871-10-08T22:30', place: 'fire_st_pauls' }, stop: 'st-pauls', until: 9, waitCast: ['fire_st_pauls_mattress_lead', 'fire_st_pauls_mattress_tail'],
     shots: [{ id: 'bearers', near: ['fire_st_pauls_mattress_lead', 'fire_st_pauls_mattress_tail'], side: 3.6, up: 1.5, look: 0.85 }] },
   // L13: the express wagon at Field & Leiter's at eight, loaded with the store's goods.
   wagon: { roam: { at: '1871-10-09T08:00', place: 'fire_field_leiter' }, stop: 'state-street', until: 20,
@@ -103,6 +103,45 @@ for (const id of want) {
           r = await page.evaluate(() => { const s = window.__chicago4d.fireRoam?.scenes?.stop; return s ? { id: s.id, clock: s.clock, drawn: s.cast.filter((c) => c.drawn).length, n: s.cast.length } : null; });
           if (r?.id === spec.stop && r.clock >= spec.until && r.clock < spec.until + 30) break;
         }
+      }
+      // The stage's town teams (the idle steamers) are built on their own clock: wait for them.
+      if (spec.waitTeams) {
+        let t = null;
+        for (let i = 0; i < 1200; i++) {
+          t = await page.evaluate(() => { const a = window.__chicago4d, s = a.fireRoam?.scenes?.stop;
+            return (s?.teams ?? []).map((x) => ({ team: x.team, taken: x.taken, state: x.taken ? null : a.townTransport?.stageState?.(x.team) ?? null })); });
+          if (t.length && t.every((x) => x.taken)) break;
+          await settle(500);
+        }
+        row.teams = t;
+        if (!t?.every((x) => x.taken)) report.fail.push(`${id}: teams not taken ${JSON.stringify(t)}`);
+      }
+      // The castmates a shot is aimed at (the mattress bearers) are drawn before it is taken.
+      if (spec.waitCast) {
+        let c = null;
+        for (let i = 0; i < 40; i++) {
+          // stand beside them as they go (a figure out of drawing range is never loaded)
+          await page.evaluate((ids) => { const a = window.__chicago4d, s = a.fireRoam?.scenes?.stop;
+            const ps = ids.map((x) => (s?.cast ?? []).find((y) => y.extra === x)).filter(Boolean);
+            if (!ps.length) return;
+            const me = ps.reduce((t, p) => t + p.e, 0) / ps.length, mn = ps.reduce((t, p) => t + p.n, 0) / ps.length;
+            a.setFly(true); a.walker.teleport({ local_e: me + 5, local_n: mn, altitude_m: 1.6 }); }, spec.waitCast);
+          c = await page.evaluate((ids) => { const a = window.__chicago4d, s = a.fireRoam?.scenes?.stop;
+            return ids.map((x) => { const m = (s?.cast ?? []).find((y) => y.extra === x) ?? null;
+              if (!m) return { extra: x, missing: true };
+              // its figure, found by where it stands: every bone's matrix a number (a NaN hides it)
+              const act = (a.humans?.actors ?? []).find((h) => Math.abs(h.e - m.e) < 0.05 && Math.abs(h.n - m.n) < 0.05);
+              let finite = null;
+              act?.root?.traverse?.((o) => { if (o.isSkinnedMesh) for (const b of o.skeleton.bones) { finite = (finite ?? true) && b.matrixWorld.elements.every(Number.isFinite); } });
+              const r3 = (v) => v == null ? v : Math.round(v * 100) / 100;
+              const why = act ? { dist: r3(act.distance), inRange: act.inRange, wanted: act.wanted, tier: act.tier, ilod: act.instance?.lod, disposed: act.disposed, indoors: act.indoors, pos: act.root?.position?.toArray?.().map(r3), body: !!act.body } : { act: 'none', e: r3(m.e), n: r3(m.n) };
+              return { extra: x, drawn: m.drawn, lod: m.lod, hidden: m.hidden, hands: m.hands ?? null, posture: m.posture, finite, why }; }); }, spec.waitCast);
+          if (i % 5 === 0) console.log(`${id}: cast wait ${i}`, JSON.stringify(c));
+          if (c.every((x) => x.drawn && x.finite !== false)) break;
+          await settle(500);
+        }
+        row.cast = c;
+        console.log(`${id}: cast`, JSON.stringify(c));
       }
       row.stop = r;
       if (r?.id !== spec.stop) report.fail.push(`${id}: the stop scene is ${r?.id}, not ${spec.stop}`);
