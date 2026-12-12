@@ -5,6 +5,13 @@ The owner asked whether the town is drawn with ray tracing; it is not (three.js 
 Checks: Full, Balanced and Light are drawn as on dev (1835 spawn and river stands in SwiftShader: Full and Light pixel-identical to dev; Balanced differs only by its own run-to-run noise, two runs of the branch differing by more than the branch differs from dev). `tools/test_ultra.mjs` (gate step) holds the offer, Auto, the Full-only draw and the water mark.
 
 Cost: about 43 MB of frame buffers at 1280×800 (97 MB at 1920×1200) and the larger shadow map (about +84 MB of GPU memory), plus a half-resolution occlusion pass and a full-screen composite. Not measured on a real GPU (SwiftShader only); WebGPU and path tracing are not part of this (path-traced stills are T-4173).
+## T-4162 — Planets, the Milky Way, moonlit clouds, the Moon in the water, Expert cloud controls (12 December 2026)
+
+The night sky now draws Mercury, Venus, Mars, Jupiter and Saturn at their places and magnitudes for the date and hour in force (`sky-ephemeris.js` `planetsAt`, Schlyter's elements and the Jupiter-Saturn perturbations), turns the Moon's face by its libration and tilts it by its position angle (Meeus ch. 53), and lays the Milky Way over the sky after astronomical twilight from a 512 x 256 picture made by `tools/build_milky_way.py` out of NASA Goddard's Tycho Catalog Skymap (`data/sky/milky_way.png`, 84 KB), precessed to the date and faded by twilight and moonlight. When the Moon outshines the set sun, the clouds take its light and their shadows follow it (`sky-clouds.js` `lightNow`), as bright as the moonlit street. The river, lake and lagoon mirror the Moon along the same waved surface that mirrors the sky, hidden where the mirrored cloud hides it. Settings › Show › Weather (Expert) adds Cloud cover, Wispy clouds and Clouds in the water (`cloud-settings.js`), Auto until set by hand.
+
+Checked, not assumed: against JPL Horizons on six nights (1812, 1835, 1871 twice, 1904, 2026) the planets agree within 3.0 arc minutes and 0.25 magnitude and the libration and pole angle within 0.05° (`tools/test_sky_ephemeris.mjs`, rows in `data/sky/ephemeris_checks.json`). The Milky Way picture is held to anchors (Sagittarius and Cygnus bright, the Aquila rift dark, Sirius and Canopus taken out, the galactic poles dark) by `--check`.
+
+Not done: planets as discs or with phases; the zodiacal light and airglow; any night's own weather (the clouds remain L-sky-clouds-3900's season's sky). Brightness of the Milky Way, the moonlit cloud and the moon path are chosen (L-night-sky-4162). Frame cost is SwiftShader's only: the Milky Way is one 48 x 24 sphere drawn additively at night and nothing by day.
 
 ## T-4136 — 1871 coal, lumber and cord wood heaps drawn as piles (11 December 2026)
 

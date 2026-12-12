@@ -133,9 +133,11 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
       chiRivRd.y = max(chiRivRd.y, 0.004);
       vec4 chiRivCl = uRivCloud > 0.5 ? chiCloudRefl(normalize(chiRivRd)) : vec4(0.0, 0.0, 0.0, 1.0);
       vec3 chiRivSky = uSky * chiRivCl.a + chiRivCl.rgb * (uCloudGain * 0.6);
-      chiRivSky = mix(uSky, chiRivSky, 0.5);
+      chiRivSky = mix(uSky, chiRivSky, clamp(0.5 * uCloudReflK, 0.0, 1.0));
       // the haze is a colour for distance, not the sky's light: by night the river gives back little
       chiRivSky *= mix(0.1, 0.62, uRivDay);
+      // T-4162: but the Moon it gives back, behind whatever cloud it mirrors
+      chiRivSky += chiMoonRefl(chiRivRd) * chiRivCl.a;
       float chiRivBank = smoothstep(0.03, 0.13, chiRivUp);
       chiRivBank = mix(chiRivBank, 0.55, chiRivFar);
       vec3 chiRivRefl = mix(chiRivBody * 0.45, chiRivSky, chiRivBank);

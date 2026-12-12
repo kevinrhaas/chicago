@@ -2763,6 +2763,13 @@
       "finding": "Reproduces: ran `--source bsc5p.tdat.gz --write` on a clean tree with NASA HEASARC's bsc5p table (sha256 122628cd…) in under 1s; it rewrote its one output, data/sky/bright_stars.json (1,630 stars to V 5.0), byte for byte and changed no committed byte. A deliberately perturbed file (one star's magnitude +0.5) was restored byte for byte by the same run. --check reads only the committed file (its shape and anchor stars) and writes nothing (T-4032).",
       "placed": "Not placed, because it needs the HEASARC catalogue file, fetched over the network, and a rederive must run offline (the same reason as build_modern_streets.py). It reads nothing any stage writes and nothing but the renderer reads its output, so it has no ordering hazard; its offline half, --check, gates the committed file in check.sh."
     },
+    "build_milky_way.py": {
+      "placement": "pending",
+      "write_mode": "--source <TychoSkymapII.t5_04096x02048.jpg> --write",
+      "measured": "2026-12-12",
+      "finding": "Reproduces: ran `--source TychoSkymapII.t5_04096x02048.jpg --write` twice on a clean tree with NASA Goddard SVS's Tycho Catalog Skymap v2 (sha256 874dbe5a…); each run rewrote its one output, data/sky/milky_way.png (512 x 256, 84,205 bytes), byte for byte and changed no committed byte. --check reads only the committed picture and data/sky/bright_stars.json (its size, its anchors on the band, the rifts and the dark poles) and writes nothing (T-4162).",
+      "placed": "Not placed, because it needs the NASA sky map, fetched over the network, and a rederive must run offline (the same reason as build_bright_stars.py). It reads data/sky/bright_stars.json, which only build_bright_stars.py writes and which no rederive stage touches, and nothing but the renderer reads its output, so it has no ordering hazard; its offline half, --check, gates the committed picture in check.sh."
+    },
     "derive_weather_climate.py": {
       "placement": "pending",
       "write_mode": "(bare); --fetch re-downloads the cache",

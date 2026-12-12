@@ -95,6 +95,8 @@ const COPIES = [
   ['data/night_lights/', 'data/night_lights/'],
   // T-4032: the naked-eye stars; night-sky.js reads them.
   ['data/sky/bright_stars.json', 'data/sky/bright_stars.json'],
+  // T-4162: the Milky Way's light; night-sky.js reads it.
+  ['data/sky/milky_way.png', 'data/sky/milky_way.png'],
   // T-3737: a scene's house numbers; house-numbers.js reads them.
   ['data/house_numbers/', 'data/house_numbers/'],
   ['data/tales/', 'data/tales/'],

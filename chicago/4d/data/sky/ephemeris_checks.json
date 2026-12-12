@@ -262,5 +262,265 @@
    "ra": "02h46m11.331s",
    "dec": "+49d20m54.54s"
   }
+ },
+ "jpl_horizons": {
+  "source_id": "jpl_horizons",
+  "retrieved": "2026-12-12",
+  "request": "https://ssd.jpl.nasa.gov/api/horizons.api?COMMAND='<199|299|499|599|699|301>'&EPHEM_TYPE=OBSERVER&CENTER='500@399'&TLIST=<the six times>&TIME_TYPE=UT&QUANTITIES='2,9,14,17'&ANG_FORMAT=DEG&CSV_FORMAT=YES&EXTRA_PREC=YES",
+  "note": "T-4162. Geocentric apparent right ascension and declination (equinox of date) and V magnitude of the five naked-eye planets, and the Moon's sub-observer selenographic longitude and latitude (its libration) and the position angle of its north pole, at 04:00 UT on the night of each scene (about 22:00 at the town) and on two other nights. Rounded only as printed.",
+  "rows": [
+   {
+    "body": "mercury",
+    "ut": "1812-Aug-15 04:00",
+    "ra_app_deg": 169.582355582,
+    "dec_app_deg": 2.786272749,
+    "v_mag": 0.282
+   },
+   {
+    "body": "mercury",
+    "ut": "1835-Jul-02 04:00",
+    "ra_app_deg": 121.56976539,
+    "dec_app_deg": 18.189252827,
+    "v_mag": 1.575
+   },
+   {
+    "body": "mercury",
+    "ut": "1871-Jan-15 04:00",
+    "ra_app_deg": 302.731005957,
+    "dec_app_deg": -17.433984156,
+    "v_mag": 3.517
+   },
+   {
+    "body": "mercury",
+    "ut": "1871-Oct-09 04:00",
+    "ra_app_deg": 180.036021669,
+    "dec_app_deg": 2.076428119,
+    "v_mag": -0.901
+   },
+   {
+    "body": "mercury",
+    "ut": "1904-Jul-02 04:00",
+    "ra_app_deg": 90.547554663,
+    "dec_app_deg": 23.783529567,
+    "v_mag": -1.493
+   },
+   {
+    "body": "mercury",
+    "ut": "2026-Dec-12 04:00",
+    "ra_app_deg": 247.187116911,
+    "dec_app_deg": -21.566744494,
+    "v_mag": -0.701
+   },
+   {
+    "body": "venus",
+    "ut": "1812-Aug-15 04:00",
+    "ra_app_deg": 123.135655661,
+    "dec_app_deg": 12.145822068,
+    "v_mag": -4.413
+   },
+   {
+    "body": "venus",
+    "ut": "1835-Jul-02 04:00",
+    "ra_app_deg": 73.119574534,
+    "dec_app_deg": 21.5478986,
+    "v_mag": -3.871
+   },
+   {
+    "body": "venus",
+    "ut": "1871-Jan-15 04:00",
+    "ra_app_deg": 306.295525404,
+    "dec_app_deg": -20.589184948,
+    "v_mag": -3.904
+   },
+   {
+    "body": "venus",
+    "ut": "1871-Oct-09 04:00",
+    "ra_app_deg": 174.009071081,
+    "dec_app_deg": -4.507560972,
+    "v_mag": -4.468
+   },
+   {
+    "body": "venus",
+    "ut": "1904-Jul-02 04:00",
+    "ra_app_deg": 98.862825511,
+    "dec_app_deg": 23.678886633,
+    "v_mag": -3.904
+   },
+   {
+    "body": "venus",
+    "ut": "2026-Dec-12 04:00",
+    "ra_app_deg": 214.158454852,
+    "dec_app_deg": -10.911120751,
+    "v_mag": -4.78
+   },
+   {
+    "body": "mars",
+    "ut": "1812-Aug-15 04:00",
+    "ra_app_deg": 138.8416173,
+    "dec_app_deg": 17.143426489,
+    "v_mag": 1.7
+   },
+   {
+    "body": "mars",
+    "ut": "1835-Jul-02 04:00",
+    "ra_app_deg": 154.799315508,
+    "dec_app_deg": 11.624593745,
+    "v_mag": 1.52
+   },
+   {
+    "body": "mars",
+    "ut": "1871-Jan-15 04:00",
+    "ra_app_deg": 185.511518415,
+    "dec_app_deg": 0.732942003,
+    "v_mag": 0.243
+   },
+   {
+    "body": "mars",
+    "ut": "1871-Oct-09 04:00",
+    "ra_app_deg": 246.468657109,
+    "dec_app_deg": -22.904117576,
+    "v_mag": 1.061
+   },
+   {
+    "body": "mars",
+    "ut": "1904-Jul-02 04:00",
+    "ra_app_deg": 91.139244114,
+    "dec_app_deg": 24.1174397,
+    "v_mag": 1.546
+   },
+   {
+    "body": "mars",
+    "ut": "2026-Dec-12 04:00",
+    "ra_app_deg": 158.465414204,
+    "dec_app_deg": 11.873413832,
+    "v_mag": 0.224
+   },
+   {
+    "body": "jupiter",
+    "ut": "1812-Aug-15 04:00",
+    "ra_app_deg": 117.822184875,
+    "dec_app_deg": 21.243464765,
+    "v_mag": -1.858
+   },
+   {
+    "body": "jupiter",
+    "ut": "1835-Jul-02 04:00",
+    "ra_app_deg": 87.425226484,
+    "dec_app_deg": 23.184350541,
+    "v_mag": -1.915
+   },
+   {
+    "body": "jupiter",
+    "ut": "1871-Jan-15 04:00",
+    "ra_app_deg": 76.491348563,
+    "dec_app_deg": 22.470125791,
+    "v_mag": -2.667
+   },
+   {
+    "body": "jupiter",
+    "ut": "1871-Oct-09 04:00",
+    "ra_app_deg": 119.685098464,
+    "dec_app_deg": 20.828245535,
+    "v_mag": -2.114
+   },
+   {
+    "body": "jupiter",
+    "ut": "1904-Jul-02 04:00",
+    "ra_app_deg": 25.064330701,
+    "dec_app_deg": 9.068800803,
+    "v_mag": -2.288
+   },
+   {
+    "body": "jupiter",
+    "ut": "2026-Dec-12 04:00",
+    "ra_app_deg": 149.532841915,
+    "dec_app_deg": 13.300515611,
+    "v_mag": -2.27
+   },
+   {
+    "body": "saturn",
+    "ut": "1812-Aug-15 04:00",
+    "ra_app_deg": 271.884414681,
+    "dec_app_deg": -22.717282732,
+    "v_mag": 0.275
+   },
+   {
+    "body": "saturn",
+    "ut": "1835-Jul-02 04:00",
+    "ra_app_deg": 196.209678476,
+    "dec_app_deg": -4.158711645,
+    "v_mag": 0.688
+   },
+   {
+    "body": "saturn",
+    "ut": "1871-Jan-15 04:00",
+    "ra_app_deg": 273.940059226,
+    "dec_app_deg": -22.589045638,
+    "v_mag": 0.542
+   },
+   {
+    "body": "saturn",
+    "ut": "1871-Oct-09 04:00",
+    "ra_app_deg": 274.4198218,
+    "dec_app_deg": -22.84486834,
+    "v_mag": 0.488
+   },
+   {
+    "body": "saturn",
+    "ut": "1904-Jul-02 04:00",
+    "ra_app_deg": 323.003688976,
+    "dec_app_deg": -15.770751362,
+    "v_mag": 0.503
+   },
+   {
+    "body": "saturn",
+    "ut": "2026-Dec-12 04:00",
+    "ra_app_deg": 8.287289142,
+    "dec_app_deg": 0.811951262,
+    "v_mag": 0.658
+   },
+   {
+    "body": "moon",
+    "ut": "1812-Aug-15 04:00",
+    "sub_observer_lon_deg": 355.949287,
+    "sub_observer_lat_deg": -6.779073,
+    "north_pole_pa_deg": 15.313
+   },
+   {
+    "body": "moon",
+    "ut": "1835-Jul-02 04:00",
+    "sub_observer_lon_deg": 354.51157,
+    "sub_observer_lat_deg": -6.563711,
+    "north_pole_pa_deg": 23.0442
+   },
+   {
+    "body": "moon",
+    "ut": "1871-Jan-15 04:00",
+    "sub_observer_lon_deg": 356.85607,
+    "sub_observer_lat_deg": -6.09422,
+    "north_pole_pa_deg": 18.3212
+   },
+   {
+    "body": "moon",
+    "ut": "1871-Oct-09 04:00",
+    "sub_observer_lon_deg": 355.016982,
+    "sub_observer_lat_deg": -4.904058,
+    "north_pole_pa_deg": 17.7618
+   },
+   {
+    "body": "moon",
+    "ut": "1904-Jul-02 04:00",
+    "sub_observer_lon_deg": 0.552126,
+    "sub_observer_lat_deg": -2.564505,
+    "north_pole_pa_deg": 338.398
+   },
+   {
+    "body": "moon",
+    "ut": "2026-Dec-12 04:00",
+    "sub_observer_lon_deg": 358.101514,
+    "sub_observer_lat_deg": 3.202678,
+    "north_pole_pa_deg": 351.1545
+   }
+  ]
  }
 }
