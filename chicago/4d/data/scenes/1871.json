@@ -295,8 +295,8 @@
       "label": "The residential streets north of the river",
       "short": "North Side",
       "glyph": "street",
-      "local_e": -772,
-      "local_n": 1062,
+      "local_e": 630,
+      "local_n": 987,
       "yaw_deg": 90
     },
     {

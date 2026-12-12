@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1447,
+  "count": 1446,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94374,75 +94374,49 @@
       ]
     },
     {
-      "id": "L-1871-wire-draw-4142",
-      "title": "The 1871 telegraph and fire-alarm wires drawn as thin hung wire: their width by the pixel they cover, faded with distance, a deeper sag",
+      "id": "L-1871-dry-grass-4140",
+      "title": "The 1871 city's grass dried by the summer's drought, kept greener in its parks, and taken off its works and lumber yards",
       "section": "per_subject",
-      "subjects": [],
+      "subjects": [
+        "court_house_square_1871",
+        "great_central_depot_1871",
+        "washington_square_1871"
+      ],
       "covers": [],
       "recorded": "2026-12-11",
       "revised": null,
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner's 1871 walkthrough, 2026-12-11: looking down Lake, Randolph and Madison Streets the spans crossing the far block \"merge into one solid dark beam, like a footbridge across every block\", and from 700 m up the wires are \"thick black lines down every street centre\". Every wire was a solid line one pixel wide at any distance, so a pole's crossarms of wires stacked into a bar and the lines stayed as wide from the air as at the kerb. the walkthrough's street furniture code now blends each wire by the share of a pixel it covers at its distance (reckoned for a wire 6.5 mm wide), so it is a dark thread near the eye and thins to nothing; past 110 m it fades out by 240 m. The 1871 spans' sag goes from 1.4% to 2.2% of their length (about 0.9 m in a 40 m span; the 1871 street furniture data wire model sag frac, written by the lay 1871 street furniture tool), so a span hangs rather than reads as a rod."
+          "text": "the owner, 2026-12-11 (his 1871 walk): the city's grass was \"a lush spring green in a drought October\", and grass grew where cinders, quays and streets belong. Four changes follow. First, a recorded dry spell is now a dated calendar (the walkthrough's tree phenology code dry spells, `droughtOn`): the 1871 drought builds from 7 July, is full from 29 September and holds to 31 October. On a day inside it the terrain's sward and the city's grass are bleached to straw and hay, dusty and worn to bare earth in patches some metres across, the prairie plants go to straw, the leaves are dulled and turn up to a quarter further on their October calendar. On any other day, in any other year, and in 1871's spring and winter views nothing changes. Second, the ground the city kept watered stays a duller green: every ground drawn as a park's grass (`watered` in the research data: Lake Park's lawn, Dearborn Park, Washington, Jefferson, Union, Vernon, Wicker and Lincoln parks) and Court House Square's lawns, rasterised into a mask the terrain reads (the walkthrough's terrain code setWatered). Third, each works, gas works and lumber yard the 1871 landmarks place stands in its own worked ground (works yards 1871): cinders 20 to 24 m round a works, a lumber yard's bark, sawdust and earth 18 m round its piles, with ragged edges and the streets crossing as worn lanes; a yard already inside an authored ground (the lumber district) is left to it. The Great Central Depot's fill now runs west to Michigan Avenue's walk north of where the avenue's line begins, so no strip of lawn lies in front of the depot. Fourth, the \"residential streets north of the river\" place moves from the North Branch's west bank, among the North-Western's tracks and sparse lots, to Superior Street between Clark and Dearborn, looking east, in the North Division's houses."
         },
         {
           "label": "Not invented",
-          "text": "where the lines run and what they rest on stays as “The 1871 telegraph lines strung pole to pole: no wire to nowhere, none through a building, every line's end guyed” records it; No. 8 iron line, the common telegraph wire of the period, is about 4.2 mm thick."
+          "text": "the dry summer and autumn: 3.55 in. of rain from 7 July to 8 October and none from 29 September (National Weather Service Chicago, \"The 150th Anniversary of the Great Chicago Fire of 1871\"); the works, lumber yards, docks, coal and cord wood along the river (Colbert and Chamberlin, p. 176; Andreas, vol. 2, p. 166 for the rolling mill); the city's parks and their state (the sources on each park's ground)."
         },
         {
           "label": "What is reconstructed",
-          "text": "the drawn width (half as wide again as the iron, so a sunlit wire reads against the sky as the eye sees it, not as the arithmetic says), the fade's two distances, and the sag (no source on disk gives a Chicago line's sag in 1871; a warm October afternoon's slack iron line is assumed). The same drawing applies to the Court House's fire-alarm wires and to the 1904 trolley wires."
+          "text": "how the drought looked: the straw, hay and dust colours, the bare patches' size and share, how fast the grass browned (fully by 29 September) and that it stayed brown to the month's end; that the parks and Court House Square were watered and how much greener that kept them; the leaves' quarter turn; how far each works' and lumber yard's worked ground reached (18 to 24 m) and its ragged edge; the depot fill's west edge."
+        },
+        {
+          "label": "Not done",
+          "text": "the North Chicago company's single track still crosses the west side of the old City Cemetery's graves on the line the 1871 city draws for North Clark Street there (35 to 50 m east of Mitchell's 1870 line, which the graves are laid beside). Taking the graves off that line means rebuilding the cemetery's model, which needs the content build's texture step."
         },
         {
           "label": "How to resolve",
-          "text": "a stereograph that shows a span's sag against a known pole spacing; a measured reading of how wires of the period show in the Carbutt views at known distances."
+          "text": "a dated photograph or description of the city's grass in late September or early October 1871; the Board of Public Works' report on sprinkling the parks and squares; a plan of the rolling mill's or a lumber yard's ground."
         },
         {
           "label": "Review",
-          "text": "Lake Street at e 650, n -110 looking east, and downtown from 700 m (e 700, n -500), against the before pictures in the PR."
+          "text": "walk the 1871 scene on Sunday 8 October at 16:00: Superior Street, Washington Square against the open ground beside the North Branch's tracks, the North Chicago Rolling Mill, Chapin & Foss's yard on the South Branch, and the Great Central Depot's front."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4142)."
+          "text": "2026-12-11 (T-4140)."
         }
       ],
       "work_refs": [
-        "T-4142"
-      ]
-    },
-    {
-      "id": "L-1871-engine-plume-4146",
-      "title": "The 1871 engines' smoke drawn as a continuous plume from the stack that streams back with the train",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-11",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner's 1871 walkthrough, 2026-12-11: running on the Illinois Central trestle, the 4-4-0's stack \"gives no plume\" while \"a separate grey smoke blob floats high above the train and does not follow it\". Each exhaust beat had thrown one small puff up out of the stack at 4 to 9 m/s that only faded in once clear of it, so the stack showed nothing and three or four dark balls hung some metres over the engine. the walkthrough's trains 1871 code now lets the smoke go as a column, sixteen puffs a second laid along the stack's path through each frame, each leaving with most of the engine's speed and losing it to the air within a second or two, thrown up a metre or two and then rising slowly, so the plume leaves the stack, bends back over the train and streams out behind it with the train's speed and the wind, widening and thinning to nothing over four to six seconds. Each exhaust beat (still four a turn of the drivers, and still heard, “The 1871 engines heard: each exhaust beat, the cylinder cocks' jets, a whistle starting away, and the safety valves blowing on a standing engine”) thickens the column. Wood smoke, paler, is let go thicker and from the balloon stack's wider mouth. This amends the smoke's \"beat, colour, rise and drift\" reconstructed under “The 1871 engines rebuilt as American-type 4-4-0s from the photographs of No. 119 and Jupiter, their motion working, coal or wood by road”, which stands for everything else."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "all of the plume's numbers: its rate, how much of the engine's speed a puff keeps and how fast it loses it, its throw and rise, its widening, its life, its density for each fuel and its colours. Period photographs of moving trains show a plume laid back over the train from the stack; none on disk is measured."
-        },
-        {
-          "label": "How to resolve",
-          "text": "an 1871 photograph or stereograph of a Chicago train under way, to set the plume's angle, length and tone against."
-        },
-        {
-          "label": "Review",
-          "text": "film four seconds beside the engine of cbq-in-133 on the Illinois Central trestle (about e 1296, n -857) and compare with the before film in the PR; node the trains 1871 test."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-11 (T-4146)."
-        }
-      ],
-      "work_refs": [
-        "T-4146"
+        "T-4140"
       ]
     },
     {
