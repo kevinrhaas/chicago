@@ -36,6 +36,7 @@ import { autoPacing, autoAntialias, autoGraphicsLine, storedPacing, storedAntial
 import { NARRATORS, normalNarrator } from './narrators.js'; // T-3627: not the player itself
 import { MOTION_CHOICES, MOTION_LABELS, motionChoice, setMotionChoice, onMotionChange } from './motion.js'; // T-3671
 import { LETTER_KEY_CHOICES, LETTER_KEY_LABELS, letterKeysChoice, setLetterKeys, onLetterKeysChange } from './letter-keys.js'; // T-3671, WCAG 2.1.4
+import { DESCRIBE_CHOICES, DESCRIBE_LABELS, describeChoice, setDescribe, onDescribeChange } from './town-reader.js'; // T-4165 (A3)
 
 /** Text size: 100 % to 140 % (QA-18), and on to 200 % (T-3671, WCAG 1.4.4) — the Navigator's apps,
  * its rail and head, the HUD, the cards, a Jaunt's panel, the tour, the hints and the name cards. */
@@ -474,6 +475,47 @@ export function letterKeysGroup(doc = globalThis.document) {
   return seg;
 }
 
+/**
+ * T-4165 (A3): Settings › Look › Describe the town — On or Off (js/town-reader.js). On, a screen
+ * reader hears one line of where you are and what is round you when you stop somewhere new.
+ * Drawn under Letter keys, the same way, and wired by wireLetterKeys with its own dataset key.
+ */
+export function describeGroup(doc = globalThis.document) {
+  const have = doc?.getElementById?.('s-describe');
+  if (have) return have;
+  const look = doc?.getElementById?.('s-look');
+  if (!look) return null;
+  const row = doc.createElement('div');
+  row.className = 'field row theme-row describe-row';
+  row.id = 'row-describe';
+  const label = doc.createElement('span');
+  label.id = 's-describe-label';
+  label.textContent = 'Describe the town';
+  const seg = doc.createElement('div');
+  seg.className = 'seg';
+  seg.id = 's-describe';
+  seg.setAttribute('role', 'radiogroup');
+  seg.setAttribute('aria-labelledby', 's-describe-label');
+  for (const id of DESCRIBE_CHOICES) {
+    const b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'seg-btn';
+    b.dataset.letterKeys = id;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', 'false');
+    b.textContent = DESCRIBE_LABELS[id];
+    seg.append(b);
+  }
+  const note = doc.createElement('p');
+  note.className = 'legend-note';
+  note.id = 's-describe-note';
+  note.textContent = 'For screen readers: when you stop somewhere new, hear where you are, what is in front of you and who you can see.';
+  seg.setAttribute('aria-describedby', note.id);
+  row.append(label, seg);
+  look.append(row, note);
+  return seg;
+}
+
 export function wireLetterKeys(seg, { choose = setLetterKeys, current = letterKeysChoice, subscribe = onLetterKeysChange } = {}) {
   if (!seg) return false;
   const keys = [...seg.querySelectorAll('[data-letter-keys]')];
@@ -643,6 +685,7 @@ export function wireSettingsApp({
   // ---- Look: motion (T-3671). One choice, kept by js/motion.js, read by everything that moves.
   wireMotion(motionGroup(doc));
   wireLetterKeys(letterKeysGroup(doc));
+  wireLetterKeys(describeGroup(doc), { choose: setDescribe, current: describeChoice, subscribe: onDescribeChange });
 
   // ---- About & What's new.
   $('s-open-whatsnew')?.addEventListener('click', () => openWhatsNew?.());

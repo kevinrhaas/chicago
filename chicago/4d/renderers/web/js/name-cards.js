@@ -645,6 +645,12 @@ export function createNameCards({ THREE, renderer, camera, list, theme, viewHeig
       if (!on || !picked.length) return null;
       return pickCard(picked, ndc ?? { x: 0, y: 0 });
     },
+    /** T-4165 (A3): the cards drawn now, on screen and not faded, nearest first, as words for
+     *  a screen reader: { name, x (-1 left … 1 right), distance (m) }. */
+    inView() {
+      return picked.filter((c) => c.alpha > 0.5 && Math.abs(c.cx) <= 1 && Math.abs(c.cy) <= 1)
+        .sort((a, b) => a.distance - b.distance).map((c) => ({ name: c.name, x: c.cx, distance: c.distance }));
+    },
     snapshot() {
       return { shown: on, grades: [...only], tier: Object.keys(NAME_CARD_TIERS).find((k) => NAME_CARD_TIERS[k] === limits), slots: slotsN,
         atlas: atlas ? [atlas.image.width, atlas.image.height] : null, ...counters,
