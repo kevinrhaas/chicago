@@ -16116,8 +16116,15 @@ for (const [label, viewport, touch] of [
       // app's Go to starts it in the town (welcome.enter → goToPick → goToTarget), which
       // pockets the device, and with it the Move section that was open.
       api.welcome.enter('structure', 'sauganash_hotel');
-      const st = api.travelState;
       const banner = document.getElementById('travel-banner');
+      // T-4164: a way not found within the frame is found off it, the banner saying so meanwhile;
+      // settle() finishes it here, as frames would.
+      if (api.travelState.phase === 'planning') {
+        out.planning = { verb: document.getElementById('travel-verb').textContent.trim(),
+          dest: document.getElementById('travel-dest').textContent.trim(), bannerHidden: banner.hasAttribute('hidden') };
+        await api.travel.settle();
+      }
+      const st = api.travelState;
       out.go = {
         phase: st.phase, mode: st.mode, dest_id: st.dest_id, dist_m: st.dist_m && +st.dist_m.toFixed(1),
         points: st.remaining_points, panelHidden: document.getElementById('panel').hasAttribute('hidden'),
@@ -16155,6 +16162,9 @@ for (const [label, viewport, touch] of [
       out.beforeStop = { phase: api.travelState.phase, bannerHidden: banner.hasAttribute('hidden') };
       return out;
     }, FRAMED);
+    if (ride.planning) check(`${label}: while the way to the Sauganash is found, the banner says so (T-4164)`,
+      !ride.planning.bannerHidden && ride.planning.verb === 'Finding the way to' && /Sauganash/.test(ride.planning.dest),
+      JSON.stringify(ride.planning));
     check(`${label}: choosing the Sauganash on foot starts a walk and says so`,
       ride.go.phase === 'travelling' && ride.go.mode === 'walk'
       && ride.go.dest_id === 'sauganash_hotel' && ride.go.dist_m > 100 && ride.go.points > 1

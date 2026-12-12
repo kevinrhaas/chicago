@@ -114,16 +114,20 @@ const same = (p, q) => JSON.stringify(p?.points ?? null) === JSON.stringify(q?.p
   const got = await job;
   ok(got && same(got, whole.plan(a, b, { mode: 'walk' })), 'the visitor\'s walk in a moved window is the whole grid\'s');
 
-  // A lookup that cannot wait finishes a window a job left half built.
+  // A frame lookup while a job moves the window is answered as off the window, and does not
+  // finish the build in the frame (the walker asks every step: that was a 1 s stall in 1871).
   visitor.e = -300; visitor.n = -300;
   const job2 = B.warmLater({ e: -300, n: -300 });
-  let finished = false;
-  for (let i = 0; i < 50 && !finished; i++) {
+  const inFrame0 = B.stats.buildsFinishedInFrame ?? 0;
+  let asked = null;
+  for (let i = 0; i < 50 && asked === null; i++) {
     await new Promise((r) => setTimeout(r, 0));
-    if (B.pending) { B.blockedAt(-300, -300); finished = true; }
+    if (B.pending && !B.built) asked = { blocked: B.blockedAt(-300, -300), cls: B.classAt(-300, -300), h: B.heightAt(-300, -300), clear: B.clearSegment(-300, -300, -299, -300) };
   }
+  ok(asked !== null && (asked.blocked === false && asked.cls === 'outside' && Number.isNaN(asked.h) && asked.clear === true),
+    `a lookup while the window moves answers as off it (${JSON.stringify(asked)})`);
+  ok((B.stats.buildsFinishedInFrame ?? 0) === inFrame0, 'and the half-built window is not finished in the frame');
   await job2;
-  ok(!finished || B.stats.buildsFinishedInFrame >= 1, 'blockedAt finished the half-built window in the frame');
   ok(B.built && B.bounds.e0 <= -450 && B.bounds.e1 >= -150, 'and the window holds the visitor');
 }
 

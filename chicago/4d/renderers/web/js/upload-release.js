@@ -297,11 +297,23 @@ function releasable(o) {
 function readConfidenceRange(geo, keep) {
   const conf = geo.attributes._confidence;
   if (!conf?.array || conf.itemSize !== 1 || keep.includes('_confidence')) return;
+  // T-4164: a view on shared-ones.js's 1s says so (allOnes): its range is known unscanned.
+  if (conf.count && conf.allOnes && conf.array?.length >= conf.count) { geo.userData.confidenceRange = [1, 1]; return; }
   let lo = Infinity, hi = -Infinity;
-  for (let i = 0; i < conf.count; i += 1) {
-    const v = conf.getX(i);
-    if (v < lo) lo = v;
-    if (v > hi) hi = v;
+  if (!conf.isInterleavedBufferAttribute && !conf.normalized) {
+    // T-4164: the plain array read straight (getX per value was ~0.9 s of 1871's first frame).
+    const a = conf.array, end = Math.min(a.length, conf.count);
+    for (let i = 0; i < end; i += 1) {
+      const v = a[i];
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
+  } else {
+    for (let i = 0; i < conf.count; i += 1) {
+      const v = conf.getX(i);
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
   }
   if (conf.count && Number.isFinite(lo) && Number.isFinite(hi)) geo.userData.confidenceRange = [lo, hi];
 }

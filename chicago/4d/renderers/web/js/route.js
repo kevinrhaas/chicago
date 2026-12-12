@@ -97,6 +97,10 @@ export const WHOLE_GRID_MAX_CELLS = 24e6;
 export const WINDOW_CELLS = 12e6;
 /** T-4164: the time a planner job runs at a go between frames. */
 export const SLICE_MS = 20;
+/** T-4164: on a busy page (long frames between slices) a slice grows to half the time the page
+ *  took since the last one, up to this, so a job keeps about a third of the thread and still
+ *  never holds a frame longer than this. */
+export const SLICE_MAX_MS = 90;
 /** T-3691: the bucket an extra layer's buildings are filed in for clearSegment's near test. */
 const EXTRA_BUCKET_M = 40;
 /** T-3691: a yard-to-yard walk this near the straight line is taken over the street round. */
@@ -605,6 +609,8 @@ export function createRouter({
     building = it;
     try { return yield* it; } finally { if (building === it) building = null; }
   }
+  /** T-4164: a job is moving the window (no grid until it is built) and this is the frame asking. */
+  const movingInJob = () => !!building && !jobActive && windowed && grid === null;
   /** Finish, in the frame, a build a job started (someone needs the grid now). */
   function finishBuilding() {
     if (!building) return;
@@ -620,6 +626,7 @@ export function createRouter({
   const jobs = [];
   let slicing = false;
   let tickPort = null;
+  let sliceEnd = 0;
   function schedule() {
     if (slicing || !jobs.length) return;
     slicing = true;
@@ -656,7 +663,9 @@ export function createRouter({
   function runSlice() {
     slicing = false;
     const t0 = now();
-    clock.until = t0 + sliceMs;
+    // The page's own time since the last slice (a frame, other tasks) sets this one's length.
+    const gap = sliceEnd ? t0 - sliceEnd : 0;
+    clock.until = t0 + Math.min(Math.max(sliceMs, gap * 0.5), Math.max(sliceMs, SLICE_MAX_MS));
     jobActive = true;
     try {
       while (jobs.length && now() < clock.until) {
@@ -665,7 +674,9 @@ export function createRouter({
         if (step(job)) jobs.shift();
       }
     } finally { clock.until = Infinity; jobActive = false; }
-    stats.jobMs = (stats.jobMs ?? 0) + (now() - t0);
+    sliceEnd = now();
+    stats.jobMs = (stats.jobMs ?? 0) + (sliceEnd - t0);
+    if (!jobs.length) sliceEnd = 0;
     schedule();
   }
   /** Every job waiting, run to its end now (a harness; travel's simulate()). */
@@ -1879,6 +1890,8 @@ export function createRouter({
   /** Exact capsule check for the short connection from an arbitrary start to
    * the grid, and for the controller's next step. No snapping across a wall. */
   function clearSegment(ae, an, be, bn) {
+    // T-4164: while a job moves the window the frame is answered as off it (nothing blocked).
+    if (movingInJob()) return true;
     ensure({ e: ae, n: an });
     const near = footprintsIn(Math.min(ae, be), Math.max(ae, be), Math.min(an, bn), Math.max(an, bn), radius);
     const steps = Math.max(1, Math.ceil(Math.hypot(be - ae, bn - an) / 0.2));
@@ -2144,6 +2157,8 @@ export function createRouter({
 
   /** True where the planner will not put a route: footprint, water, off-grid. */
   function blockedAt(e, n) {
+    // T-4164: while a job moves the window, the frame is answered as off it (not finished here).
+    if (movingInJob()) return !(windowed && inWorld(e, n));
     ensure({ e, n });
     const k = indexAt(e, n);
     // T-3691: off a window, but in the world, the planner has not looked: as before it is built.
@@ -2153,6 +2168,7 @@ export function createRouter({
 
   /** The cost class under a point, by name — a debugging aid for harnesses. */
   function classAt(e, n) {
+    if (movingInJob()) return 'outside';
     ensure({ e, n });
     const k = indexAt(e, n);
     if (k < 0) return 'outside';
@@ -2162,6 +2178,7 @@ export function createRouter({
 
   /** The walk surface the grid sampled under a point (NaN off-grid). */
   function heightAt(e, n) {
+    if (movingInJob()) return NaN;
     ensure({ e, n });
     const k = indexAt(e, n);
     return k < 0 ? NaN : grid.hgt[k];
