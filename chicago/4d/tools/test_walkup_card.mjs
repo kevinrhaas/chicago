@@ -44,7 +44,7 @@ assert(openHandler.indexOf('walkUpBlocked()') < openHandler.indexOf('openPersonC
 assert.match(openHandler, /approach && hud.settings.walkUpCards !== true/);
 const roles = slice("api.humans.on('role_open',", '// T-3887: the Man at the Crib');
 assert.match(roles, /approach && \(hud.settings.walkUpCards !== true/);
-assert.match(roles, /nearbyMenu.role\(roleCard\)/);
+assert.match(roles, /nearbyMenu.role\(roleCard[,)]/); // with the figure since Kevin 2026-12-11
 console.log(`walk-up cards never cover a screen the visitor opened (${cases.length} cases) PASS`);
 
 // 1b. A card left in a docked Navigator (its × pressed) is not one showing.

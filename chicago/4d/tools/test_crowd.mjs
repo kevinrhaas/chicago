@@ -263,6 +263,12 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   ok(traffic.teamKind(row) === 'a/mid.glb|h', 'a team kind is its lighter vehicle and its horse');
   ok(traffic.teamKind({ vehicle_file: 'a/near.glb', horse_model: 'h' }) === 'a/near.glb|h', 'or its only vehicle');
   ok(traffic.teamKind({}) === null, 'no vehicle, no kind');
+  // Kevin, 2026-12-11: a far team's card comes in by distance, not whole at the reach's edge
+  for (const tier of ['full', 'balanced', 'light']) {
+    ok(traffic.farFade(0, tier) === 1 && traffic.farFade(traffic.FAR_M[tier] + 1, tier) === 0, `${tier}: a card is whole near and gone past FAR_M`);
+    let worst = 0; for (let d = 0; d < 900; d += 1) worst = Math.max(worst, Math.abs(traffic.farFade(d + 1, tier) - traffic.farFade(d, tier)));
+    ok(worst < 1 / 60, `${tier}: and comes in gradually (${worst.toFixed(4)} a metre at most)`);
+  }
   // Out of reach: town transport's own list where it gives one; else its loaded teams beyond reach.
   const given = [{ id: 'x', e: 1, n: 2, heading_deg: 0, moving: true }];
   const both = traffic.distantTeams({ distant: () => given, actors: [{ id: 'x', disposed: false, visible: false, mode: 'route', pose: { e: 0, n: 0 } },

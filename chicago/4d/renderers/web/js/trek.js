@@ -145,6 +145,48 @@ export function atLookGoal(goal, p) {
 }
 
 /**
+ * T-4153 — a goal's moment (the owner, 2026-12-11: "some kind of task/achievement/risk/reward/
+ * problem/loss/gain/collect/dispense/learn fact/take action scenario at almost if not every stop").
+ * A goal may carry `moment`, played on the trek card when it is reached:
+ *
+ *   learn    a fact, `text`, from the goal's own evidence
+ *   collect  `item` goes into the visitor's pack, `text` says how
+ *   give     `item` leaves the pack (`text`), or, not carried, `without` is told instead
+ *   choose   `prompt` and two or three `choices` [{ id, label, text, item?, gives?, seconds? }]: an
+ *            item gained or handed over, and the trek's clock moved by `seconds` (+ costs time,
+ *            - saves it), so a choice is a risk taken or a price paid
+ *
+ * A trek may start the visitor with `pack` (a list of items: the note an errand carries).
+ * `momentOf` says what the card shows for a goal now; the run applies it (`settle`).
+ */
+export const MOMENT_KINDS = Object.freeze(['learn', 'collect', 'give', 'choose']);
+
+/** What the card shows for `goal`'s moment, given the items in `pack`; null when it has none.
+ *  { kind, text, item, gained, lost, choices } */
+export function momentOf(goal, pack = []) {
+  const m = goal?.moment;
+  if (!m || !MOMENT_KINDS.includes(m.kind)) return null;
+  if (m.kind === 'learn') return { kind: 'learn', text: m.text };
+  if (m.kind === 'collect') return { kind: 'collect', text: m.text, item: m.item, gained: m.item };
+  if (m.kind === 'give') {
+    const has = pack.includes(m.item);
+    return has ? { kind: 'give', text: m.text, item: m.item, lost: m.item } : { kind: 'give', text: m.without ?? m.text, item: m.item, lost: null, missing: true };
+  }
+  return { kind: 'choose', text: m.prompt, choices: (m.choices ?? []).map((c) => ({ ...c,
+    // A choice that hands over an item not carried is told, and costs nothing more.
+    ...(c.gives && !pack.includes(c.gives) ? { gives: null, text: c.without ?? c.text } : {}) })) };
+}
+
+/** A choice's outcome on a pack: { pack, gained, lost, seconds, text }. */
+export function choiceOutcome(choice, pack = []) {
+  const next = pack.slice();
+  let gained = null, lost = null;
+  if (choice?.gives && next.includes(choice.gives)) { next.splice(next.indexOf(choice.gives), 1); lost = choice.gives; }
+  if (choice?.item && !next.includes(choice.item)) { next.push(choice.item); gained = choice.item; }
+  return { pack: next, gained, lost, seconds: Number.isFinite(choice?.seconds) ? choice.seconds : 0, text: choice?.text ?? '' };
+}
+
+/**
  * One trek under way. `trek` is a record of data/treks/<year>.json. `now()` is the clock in
  * seconds (the page's own; it runs while the tab shows and the trek is not paused).
  *
@@ -157,6 +199,7 @@ export function createTrekRun(trek, { now = () => Date.now() / 1000, from = null
   const s = {
     trek, phase: far ? 'getting-there' : 'running', index: 0,
     t0: far ? null : now(), goalT0: far ? null : now(), done: [], missed: 0, elapsed: 0, result: null,
+    pack: Array.isArray(trek.pack) ? trek.pack.slice() : [], learned: [], shift: 0, chosen: {},
   };
   const goal = () => (s.phase === 'getting-there'
     ? { id: '_start', kind: 'reach', at: start, r: 20, label: trek.start?.label ?? goals[0]?.label }
@@ -173,28 +216,52 @@ export function createTrekRun(trek, { now = () => Date.now() / 1000, from = null
   function sense(p, vehicles = {}) {
     if (s.phase === 'complete' || s.phase === 'ended') return null;
     const g = goal();
-    if (s.phase === 'running') s.elapsed = now() - s.t0;
+    if (s.phase === 'running') s.elapsed = Math.max(0, now() - s.t0 + s.shift);
     if (!goalMet(g, p, vehicles)) return null;
     if (s.phase === 'getting-there') { begin(); return { type: 'started', goal: goals[0], index: 0 }; }
     const took = now() - s.goalT0;
     const beat = g.limit_s ? took <= g.limit_s : null;
     if (beat === false) s.missed++;
     s.done.push({ id: g.id, took_s: took, beat });
+    // The goal's moment: a fact learned, an item collected or handed over. A choice waits for the
+    // visitor (`choose`).
+    const moment = momentOf(g, s.pack);
+    if (moment?.kind === 'learn') s.learned.push(g.id);
+    if (moment?.gained && !s.pack.includes(moment.gained)) s.pack.push(moment.gained);
+    if (moment?.lost) s.pack.splice(s.pack.indexOf(moment.lost), 1);
     s.index++;
     s.goalT0 = now();
     if (s.index >= goals.length) {
       s.phase = 'complete';
-      s.elapsed = now() - s.t0;
-      s.result = { elapsed_s: s.elapsed, stars: starsFor(s.elapsed, trek.par_s, { missed: s.missed }), missed: s.missed };
-      return { type: 'complete', goal: g, index: s.index - 1, beat, result: s.result };
+      s.elapsed = Math.max(0, now() - s.t0 + s.shift);
+      s.result = { elapsed_s: s.elapsed, stars: starsFor(s.elapsed, trek.par_s, { missed: s.missed }), missed: s.missed, pack: s.pack.slice() };
+      return { type: 'complete', goal: g, index: s.index - 1, beat, result: s.result, moment };
     }
-    return { type: 'goal', goal: g, index: s.index - 1, beat, next: goals[s.index] };
+    return { type: 'goal', goal: g, index: s.index - 1, beat, next: goals[s.index], moment };
+  }
+
+  /** T-4153: the visitor picks `choiceId` at the goal `goalId` reached (once a goal); returns the
+   *  outcome ({ pack, gained, lost, seconds, text }) or null. Its seconds move the trek's clock. */
+  function choose(goalId, choiceId) {
+    if (s.chosen[goalId] || s.phase === 'ended') return null;
+    const g = goals.find((x) => x.id === goalId);
+    if (!g || !s.done.some((d) => d.id === goalId) || g.moment?.kind !== 'choose') return null;
+    const c = momentOf(g, s.pack).choices.find((x) => x.id === choiceId);
+    if (!c) return null;
+    const out = choiceOutcome(c, s.pack);
+    s.pack = out.pack;
+    s.chosen[goalId] = choiceId;
+    if (s.phase === 'complete') {
+      s.elapsed = Math.max(0, s.elapsed + out.seconds);
+      s.result.elapsed_s = s.elapsed; s.result.stars = starsFor(s.elapsed, trek.par_s, { missed: s.missed }); s.result.pack = s.pack.slice();
+    } else s.shift += out.seconds;
+    return out;
   }
 
   /** The visitor stops: the Trek ended screen's numbers. */
   function end() {
     if (s.phase === 'complete' || s.phase === 'ended') return s.result;
-    if (s.phase === 'running') s.elapsed = now() - s.t0;
+    if (s.phase === 'running') s.elapsed = Math.max(0, now() - s.t0 + s.shift);
     s.phase = 'ended';
     s.result = { elapsed_s: s.elapsed, reached: s.done.length, of: goals.length, ended: true };
     return s.result;
@@ -208,12 +275,18 @@ export function createTrekRun(trek, { now = () => Date.now() / 1000, from = null
   }
 
   return {
-    sense, end, begin, timeLeft,
+    sense, end, begin, timeLeft, choose,
+    /** T-4153: what the visitor carries, the goals whose fact was learned, the choices made. */
+    get pack() { return s.pack.slice(); },
+    get learned() { return s.learned.slice(); },
+    get chosen() { return { ...s.chosen }; },
     get goal() { return goal(); },
     get phase() { return s.phase; },
     get index() { return s.index; },
     get count() { return goals.length; },
-    get elapsed() { return s.phase === 'running' ? now() - s.t0 : s.elapsed; },
+    /** T-4153: the goals reached so far, in order: [{ id, took_s, beat }]. */
+    get done() { return s.done.slice(); },
+    get elapsed() { return s.phase === 'running' ? Math.max(0, now() - s.t0 + s.shift) : s.elapsed; },
     get result() { return s.result; },
     get trek() { return trek; },
     get far() { return far; },

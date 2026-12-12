@@ -991,9 +991,63 @@ TOWN_SHARE = {"gentleman": .85, "tradesman": .7, "workman": .3, "woman_trade": .
               "girl": .3}
 
 
+# A calling that names its own kind of place goes there, not to whatever the street drew (Kevin
+# 2026-12-11: a physician's card said he "works at a store on Dearborn Street"). First match wins:
+# (calling, kind of place, the words for it). Kind None: a calling with no place of business down
+# town (the water, the cars, the stables, the schools, the pulpit): they keep the plain week.
+CALLING_PLACES = [(re.compile(rx), kind, words) for rx, kind, words in [
+    (r"wholesale|commission|grain|produce|lumber dealer", "wholesale", None),
+    (r"physician|surgeon|doctor|homoeopath", "office", ["a physician's office"]),
+    (r"dentist", "office", ["a dentist's rooms"]),
+    (r"lawyer|attorney", "office", ["a law office"]),
+    (r"architect", "office", ["an architect's office"]),
+    (r"editor|reporter", "office", ["a newspaper office"]),
+    (r"printer|pressman|compositor|lithographer|engraver|bookbinder", "office", ["a printing office"]),
+    (r"insurance", "office", ["an insurance office"]),
+    (r"real ?estate|realestate", "office", ["a real estate office"]),
+    (r"banker|cashier|teller", "office", ["a bank"]),
+    (r"broker", "office", ["a broker's office"]),
+    (r"druggist", "store", ["a drug store"]),
+    (r"jewel|watchmaker", "store", ["a jeweller's"]),
+    (r"milliner", "store", ["a milliner's"]),
+    (r"dressmaker|seamstress|tailoress", "store", ["a dressmaker's rooms", "a clothing store"]),
+    (r"tailor|cutter", "store", ["a tailor's shop", "a clothing store"]),
+    (r"shoe|boot|shocmkr", "store", ["a boot and shoe store"]),
+    (r"hatter", "store", ["a hat and cap store"]),
+    (r"barber", "store", ["a barber's shop"]),
+    (r"baker", "store", ["a bakery"]),
+    (r"confection", "store", ["a confectionery"]),
+    (r"butcher|meat", "store", ["a meat market"]),
+    (r"cabinet|furniture|upholster", "store", ["a furniture store"]),
+    (r"cigar|tobacco", "store", ["a cigar and tobacco store"]),
+    (r"harness|saddler", "store", ["a harness shop"]),
+    (r"hardware|tinner|tinsmith|locksmith", "store", ["a hardware store"]),
+    (r"grocer", "store", ["a grocery"]),
+    (r"waiter|restaurant", "store", ["an eating house"]),
+    (r"bartender|saloon", "store", ["a saloon"]),
+    (r"sailor|mate\b|tug|boatman|bridge tender|conductor|brakeman|switchman|coachman|driver|hostler|stableman|"
+     r"drover|gardener|milkman|student|teacher|clergy|pastor|laundress|washerwoman|laundry|fireman|engineer", None, None),
+]]
+
+
+def calling_place(trade):
+    """(kind, words) for a calling that names its place, ("none", None) for one with none down town,
+    else None (the street's draw stands)."""
+    c = (trade or "").lower()
+    for rx, kind, words in CALLING_PLACES:
+        if rx.search(c):
+            return (kind, words) if kind else ("none", None)
+    return None
+
+
 def town_kind(p, role):
     """The kind of place of business this person goes down town to on a working day, or None."""
     trade = p.get("trade") or ""
+    if role not in ("lady", "woman", "girl") and calling_place(trade):
+        kind = calling_place(trade)[0]
+        if kind == "none" or (role in TOWN_SHARE and draw(p["id"], "town") >= TOWN_SHARE[role]):
+            return None
+        return kind
     if role in ("lady", "woman", "girl"):
         if role == "girl" and p["age"] < 16:
             return None
@@ -1042,6 +1096,12 @@ def workplace(p, kind):
     n = a[1] + (b[1] - a[1]) * t + ue * side * 10
     slug = name.lower().replace(" ", "_")
     wid = f"wk_1871_{slug}_{'e' if side > 0 else 'w'}{slot:03d}"
+    own = calling_place(p.get("trade")) if p.get("trade") else None
+    if own and own[1]:
+        # A calling's own place: its own door at that slot, never a store the street drew for another.
+        place = choose(pid, "work_words", own[1])
+        wid += "_" + re.sub(r"[^a-z]+", "_", place.lower()).strip("_")
+        return wid, f"{place} on {name}", [round(e, 1), round(n, 1)]
     words = f"{choose(wid, kind, WORK_KIND_WORDS[kind])} on {name}"
     return wid, words, [round(e, 1), round(n, 1)]
 

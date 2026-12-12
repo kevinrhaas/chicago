@@ -275,6 +275,43 @@ if (T.needsBed('gathering rushes for mats by the river', 'weed') || T.needsBed('
   if (milker.task !== 'water') fail.push(`"milking, the hens and the garden" with no bed near is at ${milker.task}, not the milking`);
   void poly;
 }
+
+// Kevin 2026-12-11 (1871, Madison Street, 9:15 on a July morning): Nils Ward, a newsboy of fourteen,
+// "played marbles" at his corner, and "there are an inordinate amount of kids playing marbles all over
+// the streets". A working youth is at the work their day names; the 1871 city's children are at a
+// spread of games (their household at one sort, kneeling or standing) and some at small chores, none
+// of them more than half; the housewives' one morning span is done four ways; after dark no game.
+{
+  const H = await import(path.join(root, 'renderers/web/js/human-days.js'));
+  const nils = T.taskFor('calling the morning papers at the corner', { child: true, youth: true, scene: '1871', id: 'hh_1871_milwaukee_avenue_031_5', month: 7 });
+  if (nils !== 'papers') fail.push(`a newsboy of fourteen at his corner is at ${nils}, not calling his papers`);
+  if (T.taskFor('calling the morning papers at the corner', { child: true, scene: '1871', id: 'x' }) !== 'papers') fail.push('a younger newsboy does not call his papers');
+  const inside = JSON.parse(fs.readFileSync(path.join(root, 'data/humans/inside_1871.json'), 'utf8'));
+  const games = {};
+  let kids = 0;
+  for (const p of inside.people) {
+    if (p.routine !== 'child') continue;
+    const who = { child: true, toddler: /toddler/.test(p.asset_id), female: /girl/.test(p.asset_id), id: p.person, group: p.home, scene: '1871', month: 7 };
+    const k = T.taskFor('playing near home with a grown-up of the household', who);
+    games[k] = (games[k] ?? 0) + 1; kids += 1;
+    if (who.toddler && (k === 'top' || k === 'skip')) fail.push(`${p.person}: a toddler at ${k}`);
+    if (k && !who.toddler && T.householdGame(p.home) === 'kneel' && (k === 'top' || k === 'skip')) fail.push(`${p.person}: on their feet at a kneeling household's ring`);
+  }
+  for (const k of ['play', 'jacks', 'top', 'skip', 'sweep']) if (!games[k]) fail.push(`1871 children: nobody at ${k} (${JSON.stringify(games)})`);
+  for (const [k, n] of Object.entries(games)) if (n > kids * 0.5) fail.push(`1871 children: ${k} is ${n} of ${kids}, more than half`);
+  if (T.taskNow('skip', { hour: 22, month: 7, child: true }) !== null) fail.push('a child skips rope after dark');
+  if (T.taskFor('playing near home', { child: true, scene: '1812', id: 'a' }) !== 'play') fail.push('1812 children: their play changed');
+  const chores = new Set(inside.people.filter((p) => p.routine === 'woman').map((p) => T.taskFor('scrubbing the step and the washing', { female: true, id: p.person, scene: '1871', month: 7 })));
+  if (chores.size < 4) fail.push(`1871 housewives' morning: only ${[...chores]}`);
+  // The newsboy's Interact menu: "Sell newspapers" once, never "Prepare food" (the corner is not corn).
+  const spans = inside.routines.lad_newsboy.at(-1).spans.filter((x) => !x.indoors && !x.away);
+  const offers = H.offersOf(spans.map((span, id) => ({ id, label: span.doing, span })), (a) => T.taskFor(a.span.doing, { child: true, youth: true, scene: '1871' }), 9.25);
+  const names = offers.map((o) => o.offer.label);
+  if (names.join() !== 'Sell newspapers') fail.push(`the newsboy is offered ${names.join(', ')}`);
+  if (H.routineOffer({ label: 'calling the morning papers at the corner' }).label === 'Prepare food') fail.push('"corner" is read as corn');
+  if (new Set(names).size !== names.length) fail.push('an offer is listed twice');
+  console.log(`  1871 children's games: ${JSON.stringify(games)}; housewives' mornings: ${[...chores].join(', ')}`);
+}
 console.log(`human tasks: ${T.TASK_KINDS.length} kinds; ${named}/${work} work spans name a task (${(share * 100).toFixed(0)}%), ${given}/${stand} standing spans given one: ${fail.length ? 'FAIL' : 'PASS'}`);
 if (missed.length) console.log(`  not read: ${missed.slice(0, 20).join('; ')}`);
 for (const f of fail) console.log(`  FAIL ${f}`);
