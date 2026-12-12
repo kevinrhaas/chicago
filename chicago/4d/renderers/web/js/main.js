@@ -159,6 +159,7 @@ import { createFrameFaults } from './frame-faults.js'; // T-4052
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound, placeTitle } from './met-found.js';
 import { logbook } from './logbook.js'; // T-4118: the Log book (local only)
 import { pack as packItems, offersAt as packOffers, itemWords as packWords } from './pack-items.js'; // T-4118: the Pack
+import { setDriveWall } from './drive-view.js'; // T-4170: a ride's view from behind kept out of walls
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
 import { nearestFigure, personWins } from './figure-pick.js';
@@ -3823,6 +3824,8 @@ async function boot() {
     people: () => (api.humans ? { humans: api.humans, hands: (id) => api.fleetHands?.get(id) ?? [], decks: api.fleetDecks } : null),
     // T-4117: the railways' river crossings swing for her too, and wait for their trains.
     rail: () => (api.railway?.data ? { doc: api.railway.data, group: api.railway.group, trains: api.trains1871 } : null),
+    // T-4170 (L2): the horse railways' rails turn with a street span, and their cars wait while it is open.
+    horse: () => api.horseRailway ?? null,
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
@@ -5390,11 +5393,16 @@ async function boot() {
     say: (text) => hud.say(text),
     standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
     groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
-    onBoard: (on) => {
+    onBoard: (on, ride) => {
       if (!on) return;
       api.travel?.stop?.('board');
       if (api.follow?.active) api.follow.stop('board');
       if (nearbyMenu?.active) nearbyMenu.close();
+      // T-4170 (L6): the Pack's five cents go to the conductor of a horse car (the 1858 ordinance's
+      // fare; an omnibus fare is in no record read, so it is not taken from the Pack)
+      if (ride?.kind === 'horsecar' && packItems.has('fare-1871') && packItems.drop('fare-1871')) {
+        setTimeout(() => hud.say(t('pack.spent')), 2200);
+      }
     },
   });
   interactions.add(transitRide.thing);
@@ -5682,10 +5690,22 @@ async function boot() {
     // about 100 MB, two kilometres a side round the visitor; past it travel flies, as in 1871.
     ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY } : {}),
     // T-3691: the 1871 context city's buildings, streets and plank walks (city-context.js).
-    extra: (box) => contextCity?.routeFeatures?.(box) ?? null,
+    extra: (box) => {
+      const got = contextCity?.routeFeatures?.(box) ?? null;
+      // T-4170 (L8): and the 1871 river tunnels' open cuts, railed off from the street.
+      const cuts = (api.tunnels1871?.walk?.cutFootprints?.() ?? []).filter((f) =>
+        f.pts.some(([e]) => e >= box.e0) && f.pts.some(([e]) => e <= box.e1)
+        && f.pts.some(([, n]) => n >= box.n0) && f.pts.some(([, n]) => n <= box.n1));
+      if (!cuts.length) return got;
+      return { ...(got ?? {}), footprints: [...(got?.footprints ?? []), ...cuts] };
+    },
   });
   let travel = null;
   api.router = router;
+  // T-4170 (L7): a ride's view from behind or above stays out of the town's walls (drive-view.js):
+  // the planner's footprints, read only once it is built and never over water (a bridge's river is
+  // not a wall).
+  setDriveWall((e, n) => router.built && !terrain.isWater(e, n) && router.blockedAt(e, n));
   api.standOccluders = standOccluders;
   const buildingBounds = buildings.instanceBounds();
 

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1458,
+  "count": 1459,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94734,6 +94734,44 @@
         "T-4144",
         "T-4009",
         "T-4010"
+      ]
+    },
+    {
+      "id": "L-1871-rail-leftovers-4170",
+      "title": "Trains and horse cars wait for an open swing bridge, rails across the street bridges, omnibuses giving way, the five-cent fare, lit coaches and the ride's views",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12 (\"file all these pieces of work... and start working them\"): the leftovers of the 1871 rail and horse-car work, filed as this work: trains ran on while a railway swing span stood open; horse cars crossed an open street span; omnibuses drove through horse cars at crossings; the Pack had no horse-car fare; coaches were dark inside; the ride's view from behind could put the eye in a wall; a walked route stopped in the Washington Street tunnel's open cut."
+        },
+        {
+          "label": "What is attested",
+          "text": "the swing bridges and their spans (“The railway bridges over the river swing for boats” and the street bridges before it); the horse railways' tracks over the Clark, Randolph, Madison and other street bridges (Mitchell 1870); the five-cent fare on Chicago's horse railways, set by the 1858 ordinance (\"The rate of fare for any distance shall not exceed five cents\") and kept by the 1865 act (Blair v. City of Chicago, 201 U.S. 400 (1906), Statement of the Case, footnote…); the Washington Street tunnel's open approaches walled and railed off from the street (Colbert and Chamberlin's \"iron railings set on heavy stone copings\"). The two sheds' open arches and ends are drawn from Carbutt's No. 195 and the 1866 plate (“The North-Western's Wells Street depot built to Carbutt's two photographs, with its lettered front and the yard round it” and the Michigan Southern depot's record)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "where a train or horse car stops short of an open span (a train about 14 m short of the span's end, a car where its next step would put it on the span) and that a span is not swung while a car stands on it or a train is near; the horse rails' section on the swing deck (iron strap and head) and that they turn with it; that an omnibus waits for a horse car crossing its way (the rule of the road between the companies is not read); that the fare token is handed to a visitor on arrival and given up to the conductor on boarding; the coaches' inside fill light, standing in for lamps and the windows' daylight on a dark interior; the ride camera drawn in from a wall it would stand in; the route planner's wide berth round each open cut; the North-Western's Wells Street shed and the Michigan Southern's car-shed opened to walk into as the Great Central's was (“The 1871 depots' trains in and out, their passengers on the platforms, each road's engines and cars, and the steam roads on the maps”): the inside faces of their walls, the boarded underside of their roofs, the floor walked from the open track arches (and the Wells Street shed's open west end) to the coaches standing at the platforms."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a bridge-tender's or a road's rule for trains at a Chicago swing bridge, a photograph of a horse railway on a swing deck, or a company rule for omnibuses at horse-railway crossings would set those parts."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test; node the horse railway 1871 test; node the train ride 1871 test; node the pack test; in 1871 open the Wells Street railway bridge from a boat (steer into the river north of Kinzie) and watch a North-Western train wait; take a walked route from the LaSalle Street tunnel's south entrance to the Parmelee stables."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4170)."
+        }
+      ],
+      "work_refs": [
+        "T-4170"
       ]
     },
     {

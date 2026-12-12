@@ -83,7 +83,79 @@
       "loc_stereo_1s47911_carbutt_cnw_elevator",
       "nypl_carbutt_193_cnw_depot"
     ],
-    "note": "The hull of the shed, its front, the head house, the long building south of the shed and the switch stands at the throat (the lamp, the signals and the sleepers east of Wells Street, where the photograph puts them, are drawn with the depot but lie outside it). The front's 16.3 m is scaled from No. 195; the shed's 100 m length, the head house's 15 by 24 m and the long building's place are reconstructed."
+    "note": "The hull of the shed, its front, the head house, the long building south of the shed and the switch stands at the throat (the lamp, the signals and the sleepers east of Wells Street, where the photograph puts them, are drawn with the depot but lie outside it). The front's 16.3 m is scaled from No. 195; the shed's 100 m length, the head house's 15 by 24 m and the long building's place are reconstructed.",
+    "passages": [
+      {
+        "kind": "train shed",
+        "polygon": [
+          [
+            0.4,
+            0.6
+          ],
+          [
+            1.0,
+            0.6
+          ],
+          [
+            1.0,
+            -5.4
+          ],
+          [
+            3.9,
+            -8.1
+          ],
+          [
+            3.9,
+            0.6
+          ],
+          [
+            4.9,
+            0.6
+          ],
+          [
+            4.9,
+            -9.0
+          ],
+          [
+            12.55,
+            -16.0
+          ],
+          [
+            12.55,
+            0.6
+          ],
+          [
+            15.93,
+            0.6
+          ],
+          [
+            15.93,
+            100.6
+          ],
+          [
+            0.4,
+            100.6
+          ]
+        ],
+        "open_edges": [
+          [
+            2,
+            3
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "floor_m": 0.0,
+        "clear_m": 4.3,
+        "note": "T-4170: the shed floor between its board walls, entered through the front's two open track arches (from the tracks east of it, past the depot ground's switch stands) and its open west end; clear to the wall head (4.6 m) less a margin. Walking in is how the scene is visited, not a claim about who could."
+      }
+    ]
   },
   "attributes": {
     "composition": {
@@ -163,6 +235,14 @@
                   }
                 ]
               }
+            },
+            "inner": {
+              "faces": [
+                "E",
+                "W"
+              ],
+              "thick": 0.3,
+              "wall": "boards"
             }
           },
           {
@@ -1075,6 +1155,134 @@
         "sources": [
           "loc_stereo_1s47911_carbutt_cnw_elevator",
           "nypl_carbutt_193_cnw_depot"
+        ],
+        "slabs": [
+          {
+            "pts": [
+              [
+                0.3,
+                0.6,
+                4.65
+              ],
+              [
+                0.3,
+                100.0,
+                4.65
+              ],
+              [
+                8.165,
+                100.0,
+                7.92
+              ],
+              [
+                8.165,
+                0.6,
+                7.92
+              ]
+            ],
+            "t": 0.04,
+            "material": "boards",
+            "confidence": "reconstructed",
+            "note": "T-4170: the underside of the shed's roof, boarded, seen from the platforms (reconstructed)."
+          },
+          {
+            "pts": [
+              [
+                8.165,
+                0.6,
+                7.92
+              ],
+              [
+                8.165,
+                100.0,
+                7.92
+              ],
+              [
+                16.03,
+                100.0,
+                4.65
+              ],
+              [
+                16.03,
+                0.6,
+                4.65
+              ]
+            ],
+            "t": 0.04,
+            "material": "boards",
+            "confidence": "reconstructed"
+          }
+        ],
+        "passages": [
+          {
+            "kind": "train shed",
+            "polygon": [
+              [
+                0.4,
+                0.6
+              ],
+              [
+                1.0,
+                0.6
+              ],
+              [
+                1.0,
+                -5.4
+              ],
+              [
+                3.9,
+                -8.1
+              ],
+              [
+                3.9,
+                0.6
+              ],
+              [
+                4.9,
+                0.6
+              ],
+              [
+                4.9,
+                -9.0
+              ],
+              [
+                12.55,
+                -16.0
+              ],
+              [
+                12.55,
+                0.6
+              ],
+              [
+                15.93,
+                0.6
+              ],
+              [
+                15.93,
+                100.6
+              ],
+              [
+                0.4,
+                100.6
+              ]
+            ],
+            "open_edges": [
+              [
+                2,
+                3
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                10,
+                11
+              ]
+            ],
+            "clear_m": 4.3,
+            "note": "T-4170: the shed floor between its board walls, entered through the front's two open track arches (from the tracks east of it, past the depot ground's switch stands) and its open west end; clear to the wall head (4.6 m) less a margin. Walking in is how the scene is visited, not a claim about who could."
+          }
         ]
       },
       "confidence": "inferred",
