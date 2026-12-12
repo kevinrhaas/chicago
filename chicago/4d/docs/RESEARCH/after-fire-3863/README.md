@@ -47,6 +47,12 @@ What the after-the-fire free roam draws, and what each piece rests on. The data 
   p. 492 (`andreas_1885_v2_downtown_plates`).
 - St. Michael's church's ruins, a shell over a brick heap and bare trees: Andreas vol. 2 p. 405.
 - The O'Leary cottage after the fire: `loc_cph_3b04891_oleary_cottage`.
+- T-4150, read 2026-12-11 (Library of Congress, no known restrictions): the Court House's ruins, a
+  roofless shell over heaped stone and charred timber (`loc_cph_3b04890_court_house_ruins`); Melander &
+  Henderson's view at Washington and LaSalle, one front broken off ragged and one standing to its
+  cornice (`loc_cph_3b04876_washington_lasalle_ruins`); P. B. Greene's view of Field and Leiter's, a
+  rubble field with iron and lone walls (`loc_cph_3b04887_field_leiter_ruins`). The after-fire roam's
+  shells, shares and ground follow them (L-1871-after-fire-ruins-4150).
 
 What they show for the ruins' colour: the masonry walls stand in their own stone or brick tone, smoked
 but not black; the windows are dark openings; the ground before them is heaped brick and stone. The

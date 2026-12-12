@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1454,
+  "count": 1453,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94425,78 +94425,6 @@
       ]
     },
     {
-      "id": "L-1871-wire-draw-4142",
-      "title": "The 1871 telegraph and fire-alarm wires drawn as thin hung wire: their width by the pixel they cover, faded with distance, a deeper sag",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-11",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner's 1871 walkthrough, 2026-12-11: looking down Lake, Randolph and Madison Streets the spans crossing the far block \"merge into one solid dark beam, like a footbridge across every block\", and from 700 m up the wires are \"thick black lines down every street centre\". Every wire was a solid line one pixel wide at any distance, so a pole's crossarms of wires stacked into a bar and the lines stayed as wide from the air as at the kerb. the walkthrough's street furniture code now blends each wire by the share of a pixel it covers at its distance (reckoned for a wire 6.5 mm wide), so it is a dark thread near the eye and thins to nothing; past 110 m it fades out by 240 m. The 1871 spans' sag goes from 1.4% to 2.2% of their length (about 0.9 m in a 40 m span; the 1871 street furniture data wire model sag frac, written by the lay 1871 street furniture tool), so a span hangs rather than reads as a rod."
-        },
-        {
-          "label": "Not invented",
-          "text": "where the lines run and what they rest on stays as “The 1871 telegraph lines strung pole to pole: no wire to nowhere, none through a building, every line's end guyed” records it; No. 8 iron line, the common telegraph wire of the period, is about 4.2 mm thick."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "the drawn width (half as wide again as the iron, so a sunlit wire reads against the sky as the eye sees it, not as the arithmetic says), the fade's two distances, and the sag (no source on disk gives a Chicago line's sag in 1871; a warm October afternoon's slack iron line is assumed). The same drawing applies to the Court House's fire-alarm wires and to the 1904 trolley wires."
-        },
-        {
-          "label": "How to resolve",
-          "text": "a stereograph that shows a span's sag against a known pole spacing; a measured reading of how wires of the period show in the Carbutt views at known distances."
-        },
-        {
-          "label": "Review",
-          "text": "Lake Street at e 650, n -110 looking east, and downtown from 700 m (e 700, n -500), against the before pictures in the PR."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-11 (T-4142)."
-        }
-      ],
-      "work_refs": [
-        "T-4142"
-      ]
-    },
-    {
-      "id": "L-1871-engine-plume-4146",
-      "title": "The 1871 engines' smoke drawn as a continuous plume from the stack that streams back with the train",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-11",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner's 1871 walkthrough, 2026-12-11: running on the Illinois Central trestle, the 4-4-0's stack \"gives no plume\" while \"a separate grey smoke blob floats high above the train and does not follow it\". Each exhaust beat had thrown one small puff up out of the stack at 4 to 9 m/s that only faded in once clear of it, so the stack showed nothing and three or four dark balls hung some metres over the engine. the walkthrough's trains 1871 code now lets the smoke go as a column, sixteen puffs a second laid along the stack's path through each frame, each leaving with most of the engine's speed and losing it to the air within a second or two, thrown up a metre or two and then rising slowly, so the plume leaves the stack, bends back over the train and streams out behind it with the train's speed and the wind, widening and thinning to nothing over four to six seconds. Each exhaust beat (still four a turn of the drivers, and still heard, “The 1871 engines heard: each exhaust beat, the cylinder cocks' jets, a whistle starting away, and the safety valves blowing on a standing engine”) thickens the column. Wood smoke, paler, is let go thicker and from the balloon stack's wider mouth. This amends the smoke's \"beat, colour, rise and drift\" reconstructed under “The 1871 engines rebuilt as American-type 4-4-0s from the photographs of No. 119 and Jupiter, their motion working, coal or wood by road”, which stands for everything else."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "all of the plume's numbers: its rate, how much of the engine's speed a puff keeps and how fast it loses it, its throw and rise, its widening, its life, its density for each fuel and its colours. Period photographs of moving trains show a plume laid back over the train from the stack; none on disk is measured."
-        },
-        {
-          "label": "How to resolve",
-          "text": "an 1871 photograph or stereograph of a Chicago train under way, to set the plume's angle, length and tone against."
-        },
-        {
-          "label": "Review",
-          "text": "film four seconds beside the engine of cbq-in-133 on the Illinois Central trestle (about e 1296, n -857) and compare with the before film in the PR; node the trains 1871 test."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-11 (T-4146)."
-        }
-      ],
-      "work_refs": [
-        "T-4146"
-      ]
-    },
-    {
       "id": "L-1871-heaps-4136",
       "title": "The 1871 coal, lumber and cord wood heaps drawn as piles of their goods, and the after-fire coal heaps smouldering in themselves",
       "section": "per_subject",
@@ -94726,6 +94654,48 @@
         "T-4144",
         "T-4009",
         "T-4010"
+      ]
+    },
+    {
+      "id": "L-1871-after-fire-ruins-4150",
+      "title": "The burnt district after the Great Fire drawn as the photographs of the days after show it: roofless broken shells, more walls down, charred timber, no pale drifts",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the after-fire roam (“The burnt district in the days after the Great Fire: ruins weathered, cellars and coal heaps still burning, rubble and safes, Kerfoot's shanty, the people in the burnt streets”) drew the named buildings whole, roofed and glazed, the ordinary stone and brick ruins standing to their eaves as flat cut-outs, and the burnt ground with pale ash drifts metres across. This work asks for the field the photographs show. Only the after-fire roam changes (the walkthrough's city fire code `setAfter`, called by the walkthrough's main code when that roam opens and cleared when it closes); the fire night and its jaunt stops keep “The Great Fire's buildings coming down in pieces: roofs falling in, walls toppling section by section, chimneys standing and some dropping, and the sound of each fall”'s shares and cuts."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the Court House a roofless stone shell, its openings empty to the sky, low heaps of broken stone and brick with charred timbers across them before it ('Ruins after the great fire of Oct. 1871, Chicago - Courthouse', stereograph…); at Washington and LaSalle one front broken off ragged at its second and third storeys beside another standing to its cornice, with a rubble heap before them (Melander & Henderson, 'Northwest corner Washington and LaSalle Sts.'…); Field and Leiter's a field of rubble and fallen iron with lone wall fragments and a chimney beyond (P. B. Greene, '[Ruins after the great fire of Oct. 1871, Chicago: Field &…); the Water Works roofless (P. B. Greene, 'Water Works', stereograph, [Chicago: P. B. Greene, 1871])."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the shares, read off the photographs' proportions and counted from no record: about one stone or brick block in eight standing whole to its eave (the night's two in five) and nine in twenty down to stumps over a heap (the night's three in ten), the rest broken off ragged part way up (ruins.shell whole share, ruins.walls fall share in the 1871 after data); every named structure whose walls stood cut to a roofless shell broken off between six tenths of its eave and the eave, a height to each 3.6 m of wall, sloping into its neighbour and ragged by a brick course or two (shell named low, `shellAlpha` in the walkthrough's city fire code); the far city's stone and brick ruins and the landmarks among them standing to between about four and seven tenths of their old height, what stood over that cut down to it and their roofs lying on their floors; a context block whose kit does not tell its walls apart broken by the same stumps along its walls either way, never to its eave; the insides of the shells drawn, sooted and in their own shadow (not on the `light` row, which keeps its draw budget); the burnt ground soot and ash flecked with charcoal, brick and stone chips laid in world metres, its colour toned, not measured; the rubble heaps paler than the smoked walls and higher inside a shell; and two to four charred beams on each ruin's heap, two on a frame house's ash, their sizes and angles seeded by the building."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "a landmark dressed from its own sheets (Smith & Nixon's Hall among them) is cut to its broken height but keeps its brick tone and its windows' glass; a named structure's shell is cut by height in the shader, so its tower or dome is cut with its walls and its own roof and chimney shapes are not modelled as fallen; the shells still cast a whole building's shadow; the iron columns and beams of the business blocks' fronts are not drawn; the beams are boxes, not split and burnt timbers."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a photograph of a particular block or named building after the fire (its own ruin then replaces the shares); a count of standing and fallen fronts on a burnt street."
+        },
+        {
+          "label": "Review",
+          "text": "node the after fire test; the before/after pictures on the PR, from the air over the Court House, over the South Branch, down State Street and up Clark to the Court House."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4150)."
+        }
+      ],
+      "work_refs": [
+        "T-4150"
       ]
     },
     {
