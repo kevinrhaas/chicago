@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3753, ts: '2026-12-12T14:41:38.916Z', date: 'Dec 12, 2026, 8:41 AM CT', title: '1871: Fassett\'s photograph gallery and its rooftop sign, as photographed', kind: 'feature',
+    items: [
+      'Fassett\'s Art and Photograph Gallery stands at Wabash and Van Buren, opposite St. Paul\'s, its roof sign lettered as in the 1860s photograph.',
+      'The brick house with the porch beside First Presbyterian Church on Wabash is built from its photograph.',
+    ] },
   { v: 3752, ts: '2026-12-12T12:37:43.096Z', date: 'Dec 12, 2026, 6:37 AM CT', title: '1871: fine hanging wires, smoking engines, a clearer State Street', kind: 'fix',
     items: [
       'Telegraph wires over the streets are thin and sag between poles, fading with distance instead of drawing as black beams.',
