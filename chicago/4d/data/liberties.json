@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1460,
+  "count": 1470,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -16,6 +16,10 @@
     {
       "id": "adams_70_front_1871",
       "name": "Brick front at 70 Adams Street, west of the Academy of Design"
+    },
+    {
+      "id": "adams_house_1871",
+      "name": "The Adams House, Lake Street and Michigan Avenue"
     },
     {
       "id": "agency_striker_log_house",
@@ -770,12 +774,20 @@
       "name": "S. B. Cobb's Saddle, Harness and Trunk Manufactory"
     },
     {
+      "id": "grace_methodist_church_1871",
+      "name": "Grace Methodist Episcopal Church, La Salle Street and Chicago Avenue"
+    },
+    {
       "id": "grand_pacific_hotel_1871",
       "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets"
     },
     {
       "id": "great_central_depot_1871",
       "name": "The Great Central Depot"
+    },
+    {
+      "id": "great_central_depot_passenger_house_1871",
+      "name": "The Great Central Depot's passenger house"
     },
     {
       "id": "green_room_saloon_1871",
@@ -1798,6 +1810,10 @@
       "name": "Jones School, Clark and Harrison Streets"
     },
     {
+      "id": "kam_synagogue_1871",
+      "name": "Kehilath Anshe Maarab synagogue, Wabash Avenue and Peck Court"
+    },
+    {
       "id": "keith_house_1808_prairie",
       "name": "Osborn R. Keith house (1808 Prairie Avenue)"
     },
@@ -2252,6 +2268,10 @@
     {
       "id": "north_presbyterian_church_1871",
       "name": "North Presbyterian Church (the Fourth Presbyterian Church's from 1871), Cass and Indiana Streets"
+    },
+    {
+      "id": "north_side_gas_works_1871",
+      "name": "The Chicago Gas Light and Coke Company's North Side works"
     },
     {
       "id": "north_side_school_1833",
@@ -4436,6 +4456,14 @@
     {
       "id": "tribune_building_1871",
       "name": "The Tribune building, Madison and Dearborn Streets"
+    },
+    {
+      "id": "trinity_east_neighbour_1871",
+      "name": "The brick house east of Trinity Church, Jackson Street"
+    },
+    {
+      "id": "trinity_west_neighbour_1871",
+      "name": "The brick block west of Trinity Church, Jackson Street"
     },
     {
       "id": "tucker_smith_house_2140_prairie",
@@ -19331,14 +19359,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 173
+        "count": 175
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 173 structures (159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 175 structures (173 until later work's Adams House and the Great Central Depot's passenger house in the 1871 scene, 2026-12-12, both on the lake-front ground east of Michigan Avenue; 159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -19366,6 +19394,7 @@
         }
       ],
       "work_refs": [
+        "T-4166",
         "T-3955",
         "T-4005",
         "T-3918",
@@ -94416,8 +94445,8 @@
           "text": "how the drought looked: the straw, hay and dust colours, the bare patches' size and share, how fast the grass browned (fully by 29 September) and that it stayed brown to the month's end; that the parks and Court House Square were watered and how much greener that kept them; the leaves' quarter turn; how far each works' and lumber yard's worked ground reached (18 to 24 m) and its ragged edge; the depot fill's west edge."
         },
         {
-          "label": "Not done",
-          "text": "the North Chicago company's single track still crosses the west side of the old City Cemetery's graves on the line the 1871 city draws for North Clark Street there (35 to 50 m east of Mitchell's 1870 line, which the graves are laid beside). Taking the graves off that line means rebuilding the cemetery's model, which needs the content build's texture step."
+          "label": "Since done",
+          "text": "the North Chicago company's single track crossed the west side of the old City Cemetery's graves on the straight join the horse railways drew across the plan's break in North Clark Street; later work lays it along the cemetery's west front on a packed-earth roadbed instead, the cemetery's model unchanged (“North Clark Street's horse railway laid along the old City Cemetery's front, on a roadbed of packed earth where no street is drawn”)."
         },
         {
           "label": "How to resolve",
@@ -94433,7 +94462,8 @@
         }
       ],
       "work_refs": [
-        "T-4140"
+        "T-4140",
+        "T-4168"
       ]
     },
     {
@@ -94738,6 +94768,44 @@
         "T-4144",
         "T-4009",
         "T-4010"
+      ]
+    },
+    {
+      "id": "L-1871-rail-leftovers-4170",
+      "title": "Trains and horse cars wait for an open swing bridge, rails across the street bridges, omnibuses giving way, the five-cent fare, lit coaches and the ride's views",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12 (\"file all these pieces of work... and start working them\"): the leftovers of the 1871 rail and horse-car work, filed as this work: trains ran on while a railway swing span stood open; horse cars crossed an open street span; omnibuses drove through horse cars at crossings; the Pack had no horse-car fare; coaches were dark inside; the ride's view from behind could put the eye in a wall; a walked route stopped in the Washington Street tunnel's open cut."
+        },
+        {
+          "label": "What is attested",
+          "text": "the swing bridges and their spans (“The railway bridges over the river swing for boats” and the street bridges before it); the horse railways' tracks over the Clark, Randolph, Madison and other street bridges (Mitchell 1870); the five-cent fare on Chicago's horse railways, set by the 1858 ordinance (\"The rate of fare for any distance shall not exceed five cents\") and kept by the 1865 act (Blair v. City of Chicago, 201 U.S. 400 (1906), Statement of the Case, footnote…); the Washington Street tunnel's open approaches walled and railed off from the street (Colbert and Chamberlin's \"iron railings set on heavy stone copings\"). The two sheds' open arches and ends are drawn from Carbutt's No. 195 and the 1866 plate (“The North-Western's Wells Street depot built to Carbutt's two photographs, with its lettered front and the yard round it” and the Michigan Southern depot's record)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "where a train or horse car stops short of an open span (a train about 14 m short of the span's end, a car where its next step would put it on the span) and that a span is not swung while a car stands on it or a train is near; the horse rails' section on the swing deck (iron strap and head) and that they turn with it; that an omnibus waits for a horse car crossing its way (the rule of the road between the companies is not read); that the fare token is handed to a visitor on arrival and given up to the conductor on boarding; the coaches' inside fill light, standing in for lamps and the windows' daylight on a dark interior; the ride camera drawn in from a wall it would stand in; the route planner's wide berth round each open cut; the North-Western's Wells Street shed and the Michigan Southern's car-shed opened to walk into as the Great Central's was (“The 1871 depots' trains in and out, their passengers on the platforms, each road's engines and cars, and the steam roads on the maps”): the inside faces of their walls, the boarded underside of their roofs, the floor walked from the open track arches (and the Wells Street shed's open west end) to the coaches standing at the platforms."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a bridge-tender's or a road's rule for trains at a Chicago swing bridge, a photograph of a horse railway on a swing deck, or a company rule for omnibuses at horse-railway crossings would set those parts."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test; node the horse railway 1871 test; node the train ride 1871 test; node the pack test; in 1871 open the Wells Street railway bridge from a boat (steer into the river north of Kinzie) and watch a North-Western train wait; take a walked route from the LaSalle Street tunnel's south entrance to the Parmelee stables."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4170)."
+        }
+      ],
+      "work_refs": [
+        "T-4170"
       ]
     },
     {
@@ -95376,6 +95444,163 @@
       ]
     },
     {
+      "id": "L-1871-landmark-photo-finish-4168",
+      "title": "The Court House's walls and the Fort Wayne freight depots' walls and slate roofs wear the photographed stone and slate",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, having the leftovers of earlier work filed and worked, among them that the Court House reads flat grey close up because the landmark materials have no photo maps (PRs 2710, 2615), and in the owner's words, \"the grass cemetery and the Fort Wayne roof need a texture rebuild\". A landmark record whose composition says `\"finish\": \"photo\"` (the landmark 1871 generator photo finish) wears the CC0 photographed finishes the context city already wears (the photo 1871 cc0 model) in place of the K02 walling and the K04 slate: the Court House and the two Fort Wayne freight depots opt in. The records' fabric names, and so their cards' words, are unchanged."
+        },
+        {
+          "label": "What is attested",
+          "text": "nothing new. The Court House's stone and the depots' slate roofs are their records' own (unchanged)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the finishes themselves, modern photo-scans that are evidence of nothing in 1871 Chicago: the dressed ashlar (Poly Haven sandstone blocks 08, here re-toned paler and greyer as limestone ashlar pale, to the buff of the Bedford ashlar the Court House wore before), the soot-streaked ashlar for the old wing's weathered stone, and a dark slate in courses (ambientCG `RoofingTiles003`) for the depots' roofs, which the K04 Vermont slate's green-grey speckle made read as grass from above. Their course scale and tone."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a colour description of the Court House's stone in 1870-71, or a sharp photograph of its walls close to, would set the stone's tone and coursing; a view of the Fort Wayne depots' roofs would set their covering."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --check; at noon on 1871-10-08 stand at Clark and Randolph and look south-west at the Court House, and fly 30 m over the Fort Wayne freight depots by the South Branch."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4168)."
+        }
+      ],
+      "work_refs": [
+        "T-4168",
+        "T-3951"
+      ]
+    },
+    {
+      "id": "L-1871-north-clark-cemetery-front-4168",
+      "title": "North Clark Street's horse railway laid along the old City Cemetery's front, on a roadbed of packed earth where no street is drawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, having the leftovers of earlier work filed and worked, among them the horse-car track across the old City Cemetery's graves (PR 2854). The plan the city is drawn on breaks North Clark Street from North Avenue to past Menomonee Street along the cemetery's front, and the join across the break ran the single track straight over the graves. the lay horse railways 1871 tool now lays it along the cemetery parcel's west front (the plan data city cemetery remnants, which the plan's own reading note keeps \"east of the actual North Clark alignment\"), 4.5 m out from it, and every run of track no drawn street lies under (there and at three short joins on State Street, Randolph Street and Archer Road) gets a roadbed of packed earth 7 m wide (`roadbed`)."
+        },
+        {
+          "label": "What is attested",
+          "text": "the single track up North Clark Street from Division Street to Fullerton Avenue (Andreas vol. 2, p. 121), unchanged; North Clark Street along the cemetery's west side (the 1870 map)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the track's line past the cemetery (the parcel's front moved 4.5 m out, since the street's own line is not drawn there); the roadbed's width and tone, and that the earth roadway stands for the street the plan leaves undrawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a survey of North Clark Street's line past the cemetery in 1870, or the plan's street re-traced there from Mitchell's 1870 sheet, would set the track on the street's own centreline; the roadbed would then give way to the street's own surface."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay horse railways 1871 tool --check (`sections[].roadbed`); at noon on 1871-10-08 stand among the cemetery's graves north of North Avenue and look south and west."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4168)."
+        }
+      ],
+      "work_refs": [
+        "T-4168"
+      ]
+    },
+    {
+      "id": "L-1871-lumber-wear-4168",
+      "title": "Lumber piles weathered pile by pile, the cars' lumber loaded in packs, and every car's wear its own",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12: \"Lumber up close is still a pattern\" (PRs 2843, 2664), filed with the other leftovers of earlier work. A lumber pile's faces were shaded in a grid of rectangles the same on every pile, and every car of a kind wore one made pattern of grime because the wear was tapped in the car's own frame. the walkthrough's heap surfaces 1871 code now shades the boards each their own grain along the run, the courses in long soft streaks, and each pile fresh and yellow or a season in the yard and silver-grey by where it stands, with rain streaks down the weathered faces; the walkthrough's train stock 1871 code loads a platform car's lumber as five courses of board packs two abreast, each its own length and shade, the stickers between; the walkthrough's weathering code moves each car's wear by a seed of its own (`seeded`, `aWxSeed`, set by the walkthrough's trains 1871 code), so no two cars in a yard wear the same marks."
+        },
+        {
+          "label": "What is attested",
+          "text": "nothing new: the piles' and the loads' places and sizes are as before."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the tones, the share of weathered piles, the streaks, the packs' number, sizes and shades, and the wear's placing on each car."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of a lumber yard or a loaded lumber car of 1865-71 seen close would set the piles' and packs' look."
+        },
+        {
+          "label": "Review",
+          "text": "at noon on 1871-10-08 stand on the South Branch's lumber docks south of Twenty-second Street, and beside the Michigan Southern's freight tracks south of Van Buren Street where lumber cars stand."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4168)."
+        }
+      ],
+      "work_refs": [
+        "T-4168"
+      ]
+    },
+    {
+      "id": "L-1871-real-estate-journal-band-4168",
+      "title": "CHICAGO REAL ESTATE JOURNAL lettered on the corner block at Dearborn and Madison, as photographed",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-07, sending the photograph of Dearborn Street north from Madison as \"how we want 1871 to look\", and 2026-12-12, having the leftovers of earlier work filed and worked, among them the photograph's corner-block band lettered CHICAGO REAL ESTATE JOURNAL (PR 2718). the 1871 block names generator adds the band to its photographed names, and the walkthrough's city signs 1871 code letters it as it letters SPEED'S BLOCK."
+        },
+        {
+          "label": "What is attested",
+          "text": "the words CHICAGO REAL ESTATE JOURNAL on a raised band between the upper storeys of the corner block in the photograph's right foreground, the east side of Dearborn Street at Madison ('Dearborn street looking north from Madison - before fire - storefronts and…). Edwards 1871 lists the Real Estate & Building Journal (T. A. Hungerford & Co.) at 160 Washington Street, its office."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the corner front is the first north of Madison Street on that face (its place on the face, along 0.95)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the lettering's face, size and colour, and its band's form (“The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street”)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a sharper copy of the photograph, or a directory line placing the journal at Dearborn and Madison, would fix the band's words and place."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the 1871 block names generator --check; at noon on 1871-10-08 stand on Dearborn Street at Madison and look north."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4168)."
+        }
+      ],
+      "work_refs": [
+        "T-4168"
+      ]
+    },
+    {
       "id": "L-weather-rain-4161",
       "title": "The rain on the town: wet ground and puddles, splashes, lightning, a thicker haze, and the rain and thunder heard",
       "section": "per_subject",
@@ -95407,6 +95632,276 @@
       ],
       "work_refs": [
         "T-4161"
+      ]
+    },
+    {
+      "id": "L-1871-missing-buildings-4166",
+      "title": "The Adams House, Grace Methodist Church, Kehilath Anshe Maarab's synagogue, the North Side gas works, the Great Central Depot's passenger house and Trinity Church's two neighbours built from Andreas's engravings, Davis's view and the texts",
+      "section": "per_subject",
+      "subjects": [
+        "adams_house_1871",
+        "grace_methodist_church_1871",
+        "great_central_depot_passenger_house_1871",
+        "kam_synagogue_1871",
+        "north_side_gas_works_1871",
+        "trinity_east_neighbour_1871",
+        "trinity_west_neighbour_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "adams_house_1871",
+          "phase": "hotel_1858_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "grace_methodist_church_1871",
+          "phase": "church_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "great_central_depot_passenger_house_1871",
+          "phase": "passenger_house_1856_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "kam_synagogue_1871",
+          "phase": "synagogue_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "kam_synagogue_1871",
+          "phase": "synagogue_1868_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_side_gas_works_1871",
+          "phase": "gas_works_1867_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "trinity_east_neighbour_1871",
+          "phase": "house_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "trinity_west_neighbour_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "trinity_west_neighbour_1871",
+          "phase": "block_by_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, on the list of leftovers from the 1871 bird's-eye and church rounds: \"Ok yes please file all these pieces of work you have In The doc put them in queue and start working them in parallel\"."
+        },
+        {
+          "label": "Not invented",
+          "text": "the places: the Adams House at the north-east corner of Lake Street and Michigan Avenue (Edwards 1871); Grace Methodist Church on the north-west corner of La Salle Street and Chicago Avenue (Andreas vol. 2, p. 424); Kehilath Anshe Maarab in Grace Episcopal Church's old building at the north-west corner of Wabash Avenue and Peck Court (Andreas vol. 2, pp. 410 and 446); the North Side gas works on the block of Hawthorne Avenue, Haines, Hobbie and Crosby Streets (Andreas vol. 2, p. 702; Davis's key 31). What the pictures show: the Adams House's two fronts, five storeys, bays, porch, shop fronts and lettered name (Andreas p. 504); Grace Church's long side, west end, buttresses, pointed windows and broad unfinished tower (Andreas p. 425, the ruins); the brick block beside Trinity's front and the two-storey house beyond its south-east corner (Andreas p. 670); the depot's lettered passenger house behind the shed (Davis) and its spired tower behind the west pavilion (Andreas p. 128); the gas works' two framed gasholders, works building and stacks (Davis)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every footprint's size (read through the engravings' solved cameras, or sized from the bays, or for Grace sized for its thousand seats); every colour and material the black-and-white pictures cannot give; the synagogue's whole form (no picture was found: a frame church with pointed windows and a small belfry); the gas works' plan, the sizes of its buildings and holders and the untraced sides of its block; the Great Central passenger house's depth and its place 30 m west of the shed across the carriage way; the Adams House's piece of work-office sign moved from the awning, where the engraving letters it, onto a board over the shop windows; the letters' faces on every lettered board."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Sanborn-type plan or a Rascher atlas sheet of 1869-71 for these blocks would fix every footprint; a photograph of the synagogue or of Grace Church before the fire would replace their forms; a photograph of the depot from Michigan Avenue would set the passenger house."
+        },
+        {
+          "label": "Covers",
+          "text": "`adams_house_1871.hotel_1858_1871.footprint`, `grace_methodist_church_1871.church_1868_1871.footprint`, `kam_synagogue_1871.synagogue_1868_1871.footprint`, `great_central_depot_passenger_house_1871.passenger_house_1856_1871.footprint`, `trinity_west_neighbour_1871.block_by_1871.footprint`, `trinity_east_neighbour_1871.house_by_1871.footprint`, `trinity_west_neighbour_1871.function`, `kam_synagogue_1871.synagogue_1868_1871.form.composition`, `north_side_gas_works_1871.gas_works_1867_1871.form.composition`."
+        },
+        {
+          "label": "Review",
+          "text": "the andreas p504 match data, the andreas p425 match data and the andreas p670 match data; at 16:00 on 8 October 1871 stand at Lake Street and Michigan Avenue and look north-east, at Chicago Avenue and La Salle Street and look north-west, and on the North Branch canal's east bank south of Division Street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4166)."
+        }
+      ],
+      "work_refs": [
+        "T-4166"
+      ]
+    },
+    {
+      "id": "L-1871-outskirts-4169",
+      "title": "Mitchell's five missing North and West Side streets, Groveland, Woodland and Ellis parks, timber docks along the lumber slips, the Douglas tomb as it stood in 1871",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, filing the leftovers list's outskirts group as this work (\"Ok yes please file all these pieces of work you have In The doc put them in queue and start working them in parallel\")."
+        },
+        {
+          "label": "Not invented",
+          "text": "the five streets Mitchell's 1870 map draws and names that the plan lacked, read on its raster and carried through the plan's own fitted affine (S. Augustus Mitchell, Jr. Chicago. 1870): Grove Street (east of Larrabee, between Webster and Belden), Thorn Street (Larrabee to Hurlbut), Gardner Street (east from North Halsted), Nursery Street (the diagonal from Asylum Place) and Crooked Street (east from Southport). Groveland and Woodland parks as the Douglas estate's private oval parks by Cottage Grove Avenue (Encyclopedia of Chicago (Newberry Library / Chicago Historical Society), entry…), Woodland north of the tomb's ground (Andreas vol. 2, pp. 105-106: \"On the north, two hundred and sixty feet, Woodland Park\"); Ellis Park as the wedge Samuel Ellis gave in 1855 (Chicago Park District, \"Ellis (Samuel) Park\", park page, 'History'.). The lumber district's slips as a row docked for the lumber vessels (Colbert & Chamberlin 1871, p. 119). The Douglas tomb in 1871 as only its base and sepulchre, both of pale Joliet limestone, the column and statues not yet raised (\"Douglas Tomb State Memorial\", National Register of Historic Places…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the five streets' widths (13 m), walks and dirt surface, and where each ends on its cross streets; the parks' outlines, sizes, drives and their oak trees' number and places. The scene carries no Cottage Grove Avenue south of Thirty-first Street, its reconstructed lattice standing about 125-165 m east of the real avenue there, so Groveland and Woodland are laid with that lattice line across from the University, at their real sizes and north-south places, and Ellis Park on the lattice's line matching the real avenue's; Ellis Park is drawn open grass with a trodden path and no trees (its planting is Jensen's of 1906). The tomb's own ground, which Andreas bounds by Woodland Park on the north and Douglas Avenue on the south, is kept clear of houses as open grass with a path to the sepulchre's door, smaller than his 402 by 300 feet to fit between the scene's street and the park. The docks along both walls of the six slips: a plank deck from 2 m out over the water back to dry ground, its crib face, piles and framing, each bay 36 m or less; no hull is laid at them. No generic building stands inside a lumber yard's piling ground (the boxes of lumber district yard_*, copied into the plan data lumber yards). The tomb's sizes, its square sepulchre, the four empty corner pedestals and the low capstone where the column would rise."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a plat or view of the Douglas estate's parks of 1869-71; a print of the lumber district's docks; a picture of the tomb before 1877."
+        },
+        {
+          "label": "Review",
+          "text": "node the outskirts shots 1871 tool../../site <out> --label after."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4169)."
+        }
+      ],
+      "work_refs": [
+        "T-4169"
+      ]
+    },
+    {
+      "id": "L-1871-ball-crowd-4172",
+      "title": "The White Stockings' game-day crowd at the Lake Park grounds, 1871",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the leftovers list, 2026-12-12 (W12: \"the ball grounds have no game-day crowd\"). On each of the club's sixteen home dates of 1871 before the fire, the grounds in Lake Park fill from two in the afternoon, most in the half hour before the game, stand through it and empty between five past five and twenty to six (the walkthrough's ball crowd 1871 code, the ball games 1871 data). The stands' rows fill first, then the ground beside the first- and third-base lines, and for the biggest crowds the ropes along the outfield fences. Each comes in by the nearest gate and goes out by it, faces the pitcher's points, and wears the dress of a townsperson; the stands' rows are ground the crowd stands on. Drawn by the crowd layer as standing people, never as whole figures."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the home dates (Baseball-Reference's 1871 schedule; the deciding game of 30 October was played in Brooklyn, after the fire); 29 September's crowd of at least 7,000 and the game called to order at 3:05 (Wolf, SABR Games Project, after the Chicago Tribune of 30 September 1871)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every other game's crowd (two-fifths of the grounds' places for an ordinary game, the stands nearly full; more for the Fourth of July, the Athletics and Boston); how many are drawn (about 3,500 places in all, half the 29th's 7,000, so the grounds read full without the crowd layer's cost doubling); the hours the crowd came and went and how long a game ran; that the stands filled before the lines and the outfield ropes; where each stood, at about 0.6 m along a row and one to two square metres on the ground; that the crowd stood rather than sat; which townsperson's dress each wears; that about one in twelve is a child."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "nobody sits on the benches (the crowd layer draws standing and walking people only); no players, umpire or game is played on the field; no carriages park along the fences; the crowd makes no sound of its own beyond the town's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Tribune \"Games and Pastimes\" column giving another game's crowd, its hour or where the people stood; a picture of the grounds on a game day."
+        },
+        {
+          "label": "Review",
+          "text": "node the ball crowd 1871 test; walk to the ball grounds at four on 29 September 1871, and on 16 May."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4172)."
+        }
+      ],
+      "work_refs": [
+        "T-4172"
+      ]
+    },
+    {
+      "id": "L-1871-town-life-4172",
+      "title": "1871's working river, elevators, track gangs, burning wall sheets and the water crib on the fire night",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the leftovers list, 2026-12-12 (“Green Tree Tavern: the footprint is derived from a room, and the side additions are left off”, “Western Hotel: the stable and wagon yard are attested and not modelled”, “Terrain: a conjectural micro-relief under every claim”, “Terrain: the west-prairie swales are invented alignments”). River hands handling the goods carry sacks, barrels and cases as well as boards and crates, and a hauler seen at a distance carries the load out and walks back empty (the walkthrough's human tasks code VARIETY carry, the walkthrough's human days code haul loads, the walkthrough's crowd code LOADS). Hands work at the ten drawn grain elevators (on the strip between the land face and the box cars) and at Morris's and Turner's slaughter houses; section gangs of four work a ballast shoulder beside the track near each freight house (shovelling ballast, carrying ties' planks, spiking, standing clear for a train); and the walks to work cross the river bridges (the town work 1871 tool, the town people 1871 tool). A newspaper or notice on a wall or board browns as the fire comes and is gone when the place burns; its board and posts char (the walkthrough's readables code burn). At the water crib on the fire night the keeper works on the deck while brands fall on the crib, its lamp is seen from the shore after dark, and the tunnels' iron railings by the shore shaft twist in the heat after the fire reaches it (the walkthrough's tunnels 1871 code)."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "that the river trade moved grain, provisions, lumber and merchandise in sacks, barrels and cases (the accounts of L-1871-river-work-3553); the elevators, slaughter houses and freight houses where they stand (their own records); that the crib's keeper was aboard on the fire night and brands reached the crib (the accounts of “The 1871 river tunnels, the Lake Tunnel and the water crib: walls, lamps, the shore shaft's spot, the crib house, and a dry Lake Tunnel ridden by mule”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the mix of loads; how many hands work each elevator, slaughter house and track site and where they stand; the section gangs' places and tasks; which bridges a commute crosses (the shortest walk); how fast a sheet browns and when it is gone; the crib lamp's glow; the number of brands and their hours; how far and when the railings twist."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "loads are not drawn on whole figures beyond their own task props; the gangs do not move along the track; a burnt sheet leaves no ash on the ground; the crib's keeper does not fight a fire on the crib house."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a picture of an elevator's or freight house's working side in 1871; the keeper's own account of the night."
+        },
+        {
+          "label": "Review",
+          "text": "node the human tasks test, node the readables test, node the tunnels 1871 test; walk the river front at ten on a weekday in July 1871, the crib at one on 9 October."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4172)."
+        }
+      ],
+      "work_refs": [
+        "T-4172"
+      ]
+    },
+    {
+      "id": "L-1871-room-tone-4172",
+      "title": "What an 1871 room sounds like inside: a clock, the stove, the horses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the leftovers list, 2026-12-12 (“Terrain: the water is a wall to the walker”; had left \"room tone by kind\" for want of a recorded source). Standing in an 1871 room, beside the street muffled through its walls (“The town's sounds heard through walls, doors, gates, a tunnel and a cab”), the visitor hears the room's own sound by its kind (the walkthrough's room tone code): a clock ticking in a house's parlor, sitting room, dining room, chamber and hall and in a counting room or office; wood burning in the cook stove in a kitchen all year, and in the parlor stove of a parlor or sitting room from October to April; a horse breathing and eating on a stable floor and in its tack room. A sales room, a back store, a loft, a warehouse, a work floor, a garret or a stair hall has the muffled street alone. Nothing once the room is burning."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "that 1871 houses had cook stoves in the kitchen and parlor stoves (the rooms library's own furnishing, interiors/library/the rooms 1871 data); the three recordings, each CC0 on Freesound with its page and file hashed in the evidence model: an eighteenth-century Scottish clock (fauxpress, 42139), wood burning behind a stove's shut door (crowcountingman, 611001), a horse snorting, breathing and eating (Garuda1982, 531429)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which kinds of room have which sound; that a clock stood in every such room; the cold months the parlor stove is lit; how loud each is (gain 0.09 to 0.14 of the ambience bus); the recordings are modern, of other clocks, stoves and horses, used as proxies for 1871's."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "no room is heard from the next room or through an open door; a clock does not strike the hour; a works floor has no machinery heard; 1812, 1835 and 1904 rooms have none."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a recording of an 1860s American shelf clock or cook stove."
+        },
+        {
+          "label": "Review",
+          "text": "node the room tone test; with Ambience on, walk into an 1871 house's parlor and kitchen in July and in January, and into a livery stable."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4172)."
+        }
+      ],
+      "work_refs": [
+        "T-4172",
+        "T-4097"
       ]
     },
     {
