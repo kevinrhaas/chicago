@@ -381,6 +381,8 @@ step "Recorded transport follows moving dated actors with bounded spatial voices
   node tools/test_transport_audio.mjs
 step "1871 heard: the fire by distance on its clock, the crowd, the Court House bell, the teams, the river, the ruins and each roam's bed (T-3865)" \
   node --test tools/test_city_audio_1871.mjs
+step "An 1871 room's own sound by its kind: a clock in a house's rooms and an office, the stove in a kitchen and in a parlor from October to April, the horses in a stable, the muffled street alone elsewhere and none once it burns; three CC0 recordings with their evidence, short loops, hosted; played in the room and not through its walls, let go on leaving, on their own budget (T-4172)" \
+  node tools/test_room_tone.mjs
 step "The town heard through walls: indoors, a stockade, a tunnel or a cab muffles the street, an open door toward it lets it in, walking out eases it back, a building between dulls a source, a few line tests a tick (T-4037)" \
   node --test tools/test_sound_walls.mjs
 step "1812 nature follows actual seasonal habitats with sparse wildlife and cold-season silence (T-3551)" \

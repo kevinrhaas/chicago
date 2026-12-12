@@ -1986,7 +1986,9 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       sunElevation: api.world?.sun?.elevationDeg,
       // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
-      get city1871() { return YEAR === '1871' ? cityHeard1871() : null; } }),
+      get city1871() { return YEAR === '1871' ? cityHeard1871() : null; },
+      // T-4172 (L16): the room the visitor stands in, heard by its kind (room-tone.js).
+      get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);

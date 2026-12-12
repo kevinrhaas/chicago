@@ -50177,3 +50177,14 @@ What is the book's, and what is ours:
 **Ticket:** T-4172.
 **Review:** `node tools/test_human_tasks.mjs`, `node tools/test_readables.mjs`, `node tools/test_tunnels_1871.mjs`; walk the river front at ten on a weekday in July 1871, the crib at one on 9 October.
 **Recorded:** 2026-12-12 (T-4172).
+
+### L-1871-room-tone-4172 — What an 1871 room sounds like inside: a clock, the stove, the horses
+
+**Decision:** the leftovers list, 2026-12-12 (T-4172, L16; T-4097 had left "room tone by kind" for want of a recorded source). Standing in an 1871 room, beside the street muffled through its walls (L-sound-walls-4037), the visitor hears the room's own sound by its kind (`renderers/web/js/room-tone.js`): a clock ticking in a house's parlor, sitting room, dining room, chamber and hall and in a counting room or office; wood burning in the cook stove in a kitchen all year, and in the parlor stove of a parlor or sitting room from October to April; a horse breathing and eating on a stable floor and in its tack room. A sales room, a back store, a loft, a warehouse, a work floor, a garret or a stair hall has the muffled street alone. Nothing once the room is burning.
+**What is read, not invented:** that 1871 houses had cook stoves in the kitchen and parlor stoves (the rooms library's own furnishing, `interiors/library/rooms-1871.json`); the three recordings, each CC0 on Freesound with its page and file hashed in `assets/audio/evidence/`: an eighteenth-century Scottish clock (fauxpress, 42139), wood burning behind a stove's shut door (crowcountingman, 611001), a horse snorting, breathing and eating (Garuda1982, 531429).
+**What is reconstructed:** which kinds of room have which sound; that a clock stood in every such room; the cold months the parlor stove is lit; how loud each is (gain 0.09 to 0.14 of the ambience bus); the recordings are modern, of other clocks, stoves and horses, used as proxies for 1871's.
+**Not drawn (left over):** no room is heard from the next room or through an open door; a clock does not strike the hour; a works floor has no machinery heard; 1812, 1835 and 1904 rooms have none.
+**How to resolve:** a recording of an 1860s American shelf clock or cook stove.
+**Ticket:** T-4172.
+**Review:** `node tools/test_room_tone.mjs`; with Ambience on, walk into an 1871 house's parlor and kitchen in July and in January, and into a livery stable.
+**Recorded:** 2026-12-12 (T-4172).

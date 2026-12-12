@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1460,
+  "count": 1461,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -95453,6 +95453,49 @@
       ],
       "work_refs": [
         "T-4172"
+      ]
+    },
+    {
+      "id": "L-1871-room-tone-4172",
+      "title": "What an 1871 room sounds like inside: a clock, the stove, the horses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the leftovers list, 2026-12-12 (“Terrain: the water is a wall to the walker”; had left \"room tone by kind\" for want of a recorded source). Standing in an 1871 room, beside the street muffled through its walls (“The town's sounds heard through walls, doors, gates, a tunnel and a cab”), the visitor hears the room's own sound by its kind (the walkthrough's room tone code): a clock ticking in a house's parlor, sitting room, dining room, chamber and hall and in a counting room or office; wood burning in the cook stove in a kitchen all year, and in the parlor stove of a parlor or sitting room from October to April; a horse breathing and eating on a stable floor and in its tack room. A sales room, a back store, a loft, a warehouse, a work floor, a garret or a stair hall has the muffled street alone. Nothing once the room is burning."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "that 1871 houses had cook stoves in the kitchen and parlor stoves (the rooms library's own furnishing, interiors/library/the rooms 1871 data); the three recordings, each CC0 on Freesound with its page and file hashed in the evidence model: an eighteenth-century Scottish clock (fauxpress, 42139), wood burning behind a stove's shut door (crowcountingman, 611001), a horse snorting, breathing and eating (Garuda1982, 531429)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which kinds of room have which sound; that a clock stood in every such room; the cold months the parlor stove is lit; how loud each is (gain 0.09 to 0.14 of the ambience bus); the recordings are modern, of other clocks, stoves and horses, used as proxies for 1871's."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "no room is heard from the next room or through an open door; a clock does not strike the hour; a works floor has no machinery heard; 1812, 1835 and 1904 rooms have none."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a recording of an 1860s American shelf clock or cook stove."
+        },
+        {
+          "label": "Review",
+          "text": "node the room tone test; with Ambience on, walk into an 1871 house's parlor and kitchen in July and in January, and into a livery stable."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4172)."
+        }
+      ],
+      "work_refs": [
+        "T-4172",
+        "T-4097"
       ]
     },
     {
