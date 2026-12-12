@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3731, ts: '2026-12-12T01:21:35.150Z', date: 'Dec 11, 2026, 7:21 PM CT', title: 'Nothing you can see: every change tested as 32-bit Chrome', kind: 'chore',
+    items: [
+      'Each change loads 1904 and 1871 as older 32-bit Chrome does, so a town too big for it is caught before release.',
+      'Every release first loads all six years that way.',
+    ] },
+  { v: 3730, ts: '2026-12-12T00:36:04.303Z', date: 'Dec 11, 2026, 6:36 PM CT', title: 'The Great Fire burns in layered flames under leaning smoke', kind: 'improvement',
+    items: [
+      'Flames rise in layers from windows, roofs and the gaps between buildings, lighting the walls behind them.',
+      'Smoke climbs in dark columns leaning north-east on the gale, not round puffs.',
+      'From above, the burning blocks join into one fire front with blackened ground behind it.',
+    ] },
   { v: 3729, ts: '2026-12-12T00:11:47.088Z', date: 'Dec 11, 2026, 6:11 PM CT', title: 'Shop doorways no longer flash as you pass', kind: 'fix',
     items: [
       'With interiors on, shop fronts seen from a horse car or on foot keep their doorways instead of blinking to a flat door.',

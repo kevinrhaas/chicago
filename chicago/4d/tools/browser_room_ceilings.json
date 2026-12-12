@@ -1,0 +1,115 @@
+{
+  "ticket": "T-4151",
+  "what": "Ceilings for tools/measure_browser_room.mjs --gate: a year loaded as the 32-bit edition of Chrome (Bill Tyre's PC). committed_peak_bytes holds the renderer's committed memory (VmData) at its highest from the first byte to 15 s after entering the town; reserved_mb holds the address space every live thread and WebAssembly heap would take in a 32-bit tab, priced from the owner's test PC (tools/wasm_room.mjs); threads holds how many threads may be live at once.",
+  "rule": "each committed reading (the highest of its repeat loads) plus the smaller of 5 % and 100 MiB, rounded up to 25 MiB; room (reserved_mb) its reading plus 5 %, rounded up to 25 MB; threads one over the reading. Tighter than memory_ceilings.json's 10 % because the 32-bit tab's margin is a few hundred MB at most: the test PC in 32-bit Chrome 159 on 2026-12-11 read dev at 3.28-3.44 GB virtual against crashes at 3.42-3.61, 60-170 MB of room. The cloud reads 1904 within ~80 MB and 1871 within ~190 MB run to run (CI run 48851193728: 2,801 and 2,908). A change that needs more argues its new number here with its reading, under raised_by, in the same PR.",
+  "pc_anchor": {
+    "on": "2026-12-11",
+    "build": "e55449a5f + PR 2829",
+    "browser": "Chrome 159.0.8154.59 (32-bit) on 64-bit Windows, test PC DESKTOP-UVTF1F0",
+    "runs": "1904 3/3 ready 112-119 s, renderer virtual peak 3,411-3,435 MB; 1871 2/2 ready 168-169 s, 3,311-3,396 MB; one transcoder thread capped at 256 MB; re-read by tools/pc_32bit_check.mjs 19:14 UTC: 1904 3,278 and 3,390 MB, 1871 3,344 MB, 3/3 PASS"
+  },
+  "measured": {
+    "on": "2026-12-11T18:39:45.793Z",
+    "build": "8406c1050 + T-4151",
+    "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz x4",
+    "heap_flag": "--max-old-space-size=960 (script allowance 1,078 MB)",
+    "note": "1904 three loads, 1871 two, the other years one each; 1880 is not a year door (time-portal.js lists it under 1904) and is not loaded",
+    "ci": {
+      "1871": 2908,
+      "1904": 2801,
+      "run": 48851193728
+    }
+  },
+  "years": {
+    "1812": {
+      "committed_peak_bytes": 2175795200,
+      "committed_reading_bytes": 2055208960,
+      "committed_reading_mb": [
+        1960
+      ],
+      "reserved_mb": 350,
+      "reserved_reading_mb": 311,
+      "threads": 6,
+      "threads_reading": 5,
+      "ready_s": [
+        36
+      ]
+    },
+    "1835": {
+      "committed_peak_bytes": 2464153600,
+      "committed_reading_bytes": 2348810240,
+      "committed_reading_mb": [
+        2240
+      ],
+      "reserved_mb": 350,
+      "reserved_reading_mb": 311,
+      "threads": 6,
+      "threads_reading": 5,
+      "ready_s": [
+        46
+      ]
+    },
+    "1871": {
+      "committed_peak_bytes": 3355443200,
+      "committed_reading_bytes": 3249537024,
+      "committed_reading_mb": [
+        3099,
+        2983
+      ],
+      "reserved_mb": 350,
+      "reserved_reading_mb": 311,
+      "threads": 6,
+      "threads_reading": 5,
+      "ready_s": [
+        83,
+        78
+      ]
+    },
+    "1893": {
+      "committed_peak_bytes": 1153433600,
+      "committed_reading_bytes": 1095761920,
+      "committed_reading_mb": [
+        1045
+      ],
+      "reserved_mb": 325,
+      "reserved_reading_mb": 289,
+      "threads": 4,
+      "threads_reading": 3,
+      "ready_s": [
+        8
+      ]
+    },
+    "1904": {
+      "committed_peak_bytes": 3093299200,
+      "committed_reading_bytes": 2988441600,
+      "committed_reading_mb": [
+        2822,
+        2824,
+        2850
+      ],
+      "reserved_mb": 350,
+      "reserved_reading_mb": 311,
+      "threads": 6,
+      "threads_reading": 5,
+      "ready_s": [
+        71,
+        70,
+        69
+      ]
+    },
+    "1933": {
+      "committed_peak_bytes": 1441792000,
+      "committed_reading_bytes": 1353711616,
+      "committed_reading_mb": [
+        1291
+      ],
+      "reserved_mb": 325,
+      "reserved_reading_mb": 289,
+      "threads": 4,
+      "threads_reading": 3,
+      "ready_s": [
+        9
+      ]
+    }
+  }
+}

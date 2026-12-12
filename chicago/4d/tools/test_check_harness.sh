@@ -464,6 +464,8 @@ want "$(CHECK_JOBS=1 bash -c 'source tools/check_harness.sh; printf "%s" "$CHECK
 # The CI partition keeps the same required gate and refuses incomplete verdicts.
 # T-3656: the owner-authorized CI completion allowance is 900s; the matrix and
 # assertions remain mandatory, and the timeout itself may not be removed.
+# T-4151 (owner, 2026-12-11): the 32-bit browser room is a third job the required gate
+# needs; it may not be skipped, conditioned away or left out of the gate's verdict.
 if python3 - ../../.github/workflows/chicago-4d-check.yml <<'PY_GATE_PARTITION'
 from pathlib import Path
 import json, re, sys
@@ -476,8 +478,14 @@ def valid(text):
     for match in re.finditer(r'^  ([a-z][a-z0-9-]*):\s*$', text, re.M):
         start = match.end(); following = re.search(r'^  [a-z][a-z0-9-]*:\s*$', text[start:], re.M)
         jobs[match.group(1)] = text[start:start + following.start()] if following else text[start:]
-    if set(jobs) != {'check-part', 'gate'}: return False
-    part, gate = jobs['check-part'], jobs['gate']
+    if set(jobs) != {'check-part', 'browser-room', 'gate'}: return False
+    part, gate, room = jobs['check-part'], jobs['gate'], jobs['browser-room']
+    if re.search(r'^    if:', room, re.M) or re.search(r'^\s+(?:include|exclude|matrix):', room, re.M): return False
+    if re.findall(r'^\s+if:\s*(.+)$', room, re.M) != ['always()']: return False
+    for line in ['    name: 32-bit browser room',
+                 '        run: node tools/measure_browser_room.mjs --self-test --json browser-room-self-test.json',
+                 '        run: node tools/measure_browser_room.mjs --gate --year 1904,1871 --json browser-room.json']:
+        if line not in room.splitlines(): return False
     if re.search(r'^\s+(?:include|exclude):', part, re.M): return False
     if re.findall(r'^\s+if:\s*(.+)$', gate, re.M) != ['${{ always() }}']: return False
     required = [
@@ -496,9 +504,10 @@ def valid(text):
     if not matrix or json.loads(matrix.group(1)) != list(range(1, 9)): return False
     if re.findall(r'^\s+if:\s*(.+)$', part, re.M) != ["github.event_name == 'pull_request'"]: return False
     if 'continue-on-error:' in text: return False
-    for line in ['    name: gate', '    needs: check-part', '    if: ${{ always() }}',
+    for line in ['    name: gate', '    needs: [check-part, browser-room]', '    if: ${{ always() }}',
                  '    runs-on: ubuntu-latest', '          PARTS_RESULT: ${{ needs.check-part.result }}',
-                 '        run: test "$PARTS_RESULT" = success']:
+                 '          ROOM_RESULT: ${{ needs.browser-room.result }}',
+                 '        run: test "$PARTS_RESULT" = success && test "$ROOM_RESULT" = success']:
         if line not in gate.splitlines(): return False
     if len(re.findall(r'^\s+run:', gate, re.M)) != 1: return False
     return True
@@ -518,6 +527,10 @@ controls = [
     source.replace('        part: [1, 2, 3, 4, 5, 6, 7, 8]', '        part: [1, 2, 3, 4, 5, 6, 7, 8]\n        exclude:\n          - part: 8'),
     source.replace('        part: [1, 2, 3, 4, 5, 6, 7, 8]', '        part: [1, 2, 3, 4, 5, 6, 7, 8]\n        include:\n          - part: 1'),
     source.replace('    if: ${{ always() }}\n', '    if: ${{ always() }}\n    if: false\n'),
+    source.replace('needs: [check-part, browser-room]', 'needs: check-part'),
+    source.replace(' && test "$ROOM_RESULT" = success', ''),
+    source.replace('    name: 32-bit browser room\n', '    name: 32-bit browser room\n    if: false\n'),
+    source.replace('--gate --year 1904,1871', '--year 1904,1871'),
 ]
 for i, broken in enumerate(controls, 1):
     assert broken != source, f'CI shape control {i} did not alter the workflow'

@@ -407,6 +407,12 @@ gh workflow run chicago-4d-promote-to-prod.yml -f dry_run=true   # what would mo
 gh workflow run chicago-4d-promote-to-prod.yml                   # move it
 ```
 
+**Before a promotion, the release check** (docs/RELEASE-CHECK.md, T-4151). The promotion
+workflow loads every year from `dev` as the 32-bit edition of Chrome first
+(`tools/measure_browser_room.mjs`) and stops before any merge if one goes red; the dev gate
+already ran 1904 and 1871 that way on every PR. The real 32-bit Chrome on the owner's test PC
+(`tools/pc_32bit_check.mjs`) is the release check's other half.
+
 ---
 
 ## Proof of life
