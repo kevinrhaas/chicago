@@ -362,6 +362,8 @@ def build():
     # --- the nine named losses first, on quays the fire reached ----------------------------------
     by_side = {}
     for q in W.quays:
+        if q.get("slip"):
+            continue                  # T-4169: the lumber slips' docks take no hulls of this draw
         river, side, seg, bay = quay_key(q)
         by_side.setdefault((river, side), []).append(q)
     for v in by_side.values():

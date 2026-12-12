@@ -534,11 +534,15 @@ for (const scene of SCENES) {
   ok(drawn > 4000 && told === drawn, `1871: everyone the town draws tells their own story (${told} of ${drawn}; ${bad.slice(0, 3).join('; ')})`);
   ok(!bad.length, `1871: every own story fits its teller (${bad.slice(0, 4).join('; ')})`);
   ok(!stores.length, `1871: no calling that names its place works at a store (${stores.slice(0, 3).join('; ')})`);
-  const dunne = rows.find((r) => r.id === 'hh_1871_west_madison_028_1');
+  const dunne = rows.find((r) => r.id === 'hh_1871_west_madison_038_1');
   const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${dunne.file}`, import.meta.url)));
   const doc = lifeStory(lib, personModel({ row: dunne, person: hh.persons[0], household: hh, sceneYear: 1871 }), { date: '1871-07-15' });
-  ok(/County Galway/.test(doc.text[0]) && /physician/.test(doc.text[1]) && /Delia/.test(doc.text[2]) && /105 W\. Adams/.test(doc.text.join(' ')),
-    'Dr. William Dunne tells his own life: Galway, a physician, his wife Delia, 105 W. Adams');
+  // T-4169: his household is reconstructed round the directory's line, so his Irish county and his
+  // wife's name are whichever the town draws now (Galway and Delia before, Donegal and Hannah since
+  // T-4169 moved the households); his calling and address are the directory's.
+  const wife = hh.persons[1].name.split(' ')[0];
+  ok(/County \w+, Ireland/.test(doc.text[0]) && /physician/.test(doc.text[1]) && doc.text[2].includes(wife) && /105 W\. Adams/.test(doc.text.join(' ')),
+    `Dr. William Dunne tells his own life: an Irish county, a physician, his wife ${wife}, 105 W. Adams`);
 }
 
 console.log(`test_tales: ${checks} checks passed`);

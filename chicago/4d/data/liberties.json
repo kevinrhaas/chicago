@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1459,
+  "count": 1460,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94737,44 +94737,6 @@
       ]
     },
     {
-      "id": "L-1871-rail-leftovers-4170",
-      "title": "Trains and horse cars wait for an open swing bridge, rails across the street bridges, omnibuses giving way, the five-cent fare, lit coaches and the ride's views",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-12",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner, 2026-12-12 (\"file all these pieces of work... and start working them\"): the leftovers of the 1871 rail and horse-car work, filed as this work: trains ran on while a railway swing span stood open; horse cars crossed an open street span; omnibuses drove through horse cars at crossings; the Pack had no horse-car fare; coaches were dark inside; the ride's view from behind could put the eye in a wall; a walked route stopped in the Washington Street tunnel's open cut."
-        },
-        {
-          "label": "What is attested",
-          "text": "the swing bridges and their spans (“The railway bridges over the river swing for boats” and the street bridges before it); the horse railways' tracks over the Clark, Randolph, Madison and other street bridges (Mitchell 1870); the five-cent fare on Chicago's horse railways, set by the 1858 ordinance (\"The rate of fare for any distance shall not exceed five cents\") and kept by the 1865 act (Blair v. City of Chicago, 201 U.S. 400 (1906), Statement of the Case, footnote…); the Washington Street tunnel's open approaches walled and railed off from the street (Colbert and Chamberlin's \"iron railings set on heavy stone copings\"). The two sheds' open arches and ends are drawn from Carbutt's No. 195 and the 1866 plate (“The North-Western's Wells Street depot built to Carbutt's two photographs, with its lettered front and the yard round it” and the Michigan Southern depot's record)."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "where a train or horse car stops short of an open span (a train about 14 m short of the span's end, a car where its next step would put it on the span) and that a span is not swung while a car stands on it or a train is near; the horse rails' section on the swing deck (iron strap and head) and that they turn with it; that an omnibus waits for a horse car crossing its way (the rule of the road between the companies is not read); that the fare token is handed to a visitor on arrival and given up to the conductor on boarding; the coaches' inside fill light, standing in for lamps and the windows' daylight on a dark interior; the ride camera drawn in from a wall it would stand in; the route planner's wide berth round each open cut; the North-Western's Wells Street shed and the Michigan Southern's car-shed opened to walk into as the Great Central's was (“The 1871 depots' trains in and out, their passengers on the platforms, each road's engines and cars, and the steam roads on the maps”): the inside faces of their walls, the boarded underside of their roofs, the floor walked from the open track arches (and the Wells Street shed's open west end) to the coaches standing at the platforms."
-        },
-        {
-          "label": "How to resolve",
-          "text": "a bridge-tender's or a road's rule for trains at a Chicago swing bridge, a photograph of a horse railway on a swing deck, or a company rule for omnibuses at horse-railway crossings would set those parts."
-        },
-        {
-          "label": "Review",
-          "text": "node the fleet 1871 test; node the horse railway 1871 test; node the train ride 1871 test; node the pack test; in 1871 open the Wells Street railway bridge from a boat (steer into the river north of Kinzie) and watch a North-Western train wait; take a walked route from the LaSalle Street tunnel's south entrance to the Parmelee stables."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-12 (T-4170)."
-        }
-      ],
-      "work_refs": [
-        "T-4170"
-      ]
-    },
-    {
       "id": "L-1871-depot-trains-4157",
       "title": "The 1871 depots' trains in and out, their passengers on the platforms, each road's engines and cars, and the steam roads on the maps",
       "section": "per_subject",
@@ -95407,6 +95369,78 @@
       ],
       "work_refs": [
         "T-4160"
+      ]
+    },
+    {
+      "id": "L-weather-rain-4161",
+      "title": "The rain on the town: wet ground and puddles, splashes, lightning, a thicker haze, and the rain and thunder heard",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12 (item S1 of the leftovers list: PR 2711 left \"wet ground, puddles, splashes, lightning, thicker haze in rain or snow, rain sound\" undone). Where the weather in force (`“The weather: Auto's rain, snow, wind and cloud, from the record or the climate”`, the walkthrough's weather code) has rain falling, the town gets wet: every lit surface outdoors darkens and turns glossier, faces turned up most (the walkthrough's rain wet code, one patch in three's standard materials); the streets, the roads' paving and the yards' earth hold standing water on level ground, near-mirrors with the rain's rings on them; drops land in small splashes round the visitor (the walkthrough's precipitation code); the haze thickens and greys in falling rain or snow (the walkthrough's world code setWeatherHaze); in a thunderstorm lightning lights the town from the sky and its thunder follows at the speed of sound (the walkthrough's lightning code); and the rain is heard falling, louder as it falls harder and muffled through walls (the walkthrough's recorded audio code). Water and the rooms indoors stay as they are, and the rain is not drawn inside a room."
+        },
+        {
+          "label": "Recorded, not invented",
+          "text": "the rain and thunder heard are field recordings, CC0 (the intake model: `rain-weather`, Anthousai's rainstorm near Salem, Oregon; `thunder-strike`, BlueDelta's unprocessed summer strike; `thunder-clap`, Dave Welsh's clap in Owensboro, Kentucky), none of them Chicago's."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "all of it is a likely look and sound, not a record of a day: how much darker and glossier a wet face goes (to about a third darker for earth, brick and boards, a tenth for glossy faces) and how much the puddles cover (a slow noise in the ground's own place, more as the ground soaks); how fast the town wets (about half a minute) and dries (a minute or two by the clock on screen once the rain stops, and in Auto's climate days up to four hours of the day's clock after a spell, six for the puddles); that a storm is rain at least 0.85 hard on a day of 50 °F or more (or set that hard by hand), and how often it strikes (eight to thirty-four seconds apart), how far (0.9 to 12 km, most far) and how bright; the haze's thickening (to 2.4 times in a downpour, 3.6 in a heavy snow) and greying; the splashes' size, count and reach; the rain's and thunder's levels, and how a far clap loses its crack. Lightning never flashes more than twice a strike, strikes at least eight seconds apart (WCAG 2.3.1), and a third as bright with reduced motion asked for. Rain under a porch, an awning or a tree still wets the ground there: nothing yet knows what is sheltered."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a period photograph of a wet street in each year's paving (dirt, planks, Nicholson blocks, cedar blocks, asphalt) sets how dark and how glossy each goes; a weather register for a scene's own day (see `“The weather: Auto's rain, snow, wind and cloud, from the record or the climate”`) dates its rain and storms."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4161)."
+        }
+      ],
+      "work_refs": [
+        "T-4161"
+      ]
+    },
+    {
+      "id": "L-1871-outskirts-4169",
+      "title": "Mitchell's five missing North and West Side streets, Groveland, Woodland and Ellis parks, timber docks along the lumber slips, the Douglas tomb as it stood in 1871",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, filing the leftovers list's outskirts group as this work (\"Ok yes please file all these pieces of work you have In The doc put them in queue and start working them in parallel\")."
+        },
+        {
+          "label": "Not invented",
+          "text": "the five streets Mitchell's 1870 map draws and names that the plan lacked, read on its raster and carried through the plan's own fitted affine (S. Augustus Mitchell, Jr. Chicago. 1870): Grove Street (east of Larrabee, between Webster and Belden), Thorn Street (Larrabee to Hurlbut), Gardner Street (east from North Halsted), Nursery Street (the diagonal from Asylum Place) and Crooked Street (east from Southport). Groveland and Woodland parks as the Douglas estate's private oval parks by Cottage Grove Avenue (Encyclopedia of Chicago (Newberry Library / Chicago Historical Society), entry…), Woodland north of the tomb's ground (Andreas vol. 2, pp. 105-106: \"On the north, two hundred and sixty feet, Woodland Park\"); Ellis Park as the wedge Samuel Ellis gave in 1855 (Chicago Park District, \"Ellis (Samuel) Park\", park page, 'History'.). The lumber district's slips as a row docked for the lumber vessels (Colbert & Chamberlin 1871, p. 119). The Douglas tomb in 1871 as only its base and sepulchre, both of pale Joliet limestone, the column and statues not yet raised (\"Douglas Tomb State Memorial\", National Register of Historic Places…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the five streets' widths (13 m), walks and dirt surface, and where each ends on its cross streets; the parks' outlines, sizes, drives and their oak trees' number and places. The scene carries no Cottage Grove Avenue south of Thirty-first Street, its reconstructed lattice standing about 125-165 m east of the real avenue there, so Groveland and Woodland are laid with that lattice line across from the University, at their real sizes and north-south places, and Ellis Park on the lattice's line matching the real avenue's; Ellis Park is drawn open grass with a trodden path and no trees (its planting is Jensen's of 1906). The tomb's own ground, which Andreas bounds by Woodland Park on the north and Douglas Avenue on the south, is kept clear of houses as open grass with a path to the sepulchre's door, smaller than his 402 by 300 feet to fit between the scene's street and the park. The docks along both walls of the six slips: a plank deck from 2 m out over the water back to dry ground, its crib face, piles and framing, each bay 36 m or less; no hull is laid at them. No generic building stands inside a lumber yard's piling ground (the boxes of lumber district yard_*, copied into the plan data lumber yards). The tomb's sizes, its square sepulchre, the four empty corner pedestals and the low capstone where the column would rise."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a plat or view of the Douglas estate's parks of 1869-71; a print of the lumber district's docks; a picture of the tomb before 1877."
+        },
+        {
+          "label": "Review",
+          "text": "node the outskirts shots 1871 tool../../site <out> --label after."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4169)."
+        }
+      ],
+      "work_refs": [
+        "T-4169"
       ]
     },
     {

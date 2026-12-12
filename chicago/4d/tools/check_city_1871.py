@@ -245,6 +245,11 @@ def main():
     quays=[d for d in doc["walk_decks"] if d.get("kind")=="quay"]
     check(len(bridges)==len(doc["bridges"]) and len(bridges)+len(quays)==len(doc["walk_decks"]),"walk decks have missing or unknown kinds")
     check(bool(quays),"no quays have declared walk surfaces")
+    # T-4169: the emitter's lumber-yard boxes are research.json's lumber_district_yard_* landmarks.
+    research={l["id"]:l for l in json.loads((ROOT/"data/landmarks/research.json").read_text())["landmarks"]}
+    for y in plan.get("lumber_yards",[]):
+        l=research.get(y["landmark"])
+        check(bool(l) and l["at"].get("local")==y["at"] and l["form"].get("w")==y["w"] and l["form"].get("d")==y["d"],f"plan.json lumber_yards {y['landmark']} differs from its research.json landmark")
     road_ends=[]
     for x in surfaces:
         if x["kind"]=="road":road_ends+= [x["a"],x["b"]]
