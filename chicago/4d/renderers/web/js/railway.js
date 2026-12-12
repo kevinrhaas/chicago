@@ -1326,7 +1326,10 @@ export async function createRailway({
     geometries.push(g);
   }
   const timber = maps.get('tie_timber');
-  const tieMat = new THREE.MeshStandardMaterial({ color: timber ? 0xffffff : 0x6e655a, roughness: 0.9, metalness: 0 });
+  // T-4154: drawn from both sides. A tie is its top and two long faces (it stands in the
+  // cinders), so over a trestle, from the water or among its caps, every tie was culled and the
+  // sky showed through the track; two-sided, each tie's top is its underside too.
+  const tieMat = new THREE.MeshStandardMaterial({ color: timber ? 0xffffff : 0x6e655a, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
   if (timber) {
     tieMat.map = timber.map; tieMat.normalMap = timber.normalMap; tieMat.roughnessMap = timber.orm;
     tieMat.normalScale = new THREE.Vector2(0.8, 0.8);
@@ -1821,6 +1824,7 @@ export async function createRailway({
   if (tracks.some((t) => (t.deck ?? []).length)) {
     const decks = buildDecks({ tracks, paths, spec, terrain, maps, confidence });
     group.add(decks.group); Object.assign(out.census, { deck: decks.census }); cellLayers.push(decks);
+    out.walkDecks = decks.walkDecks;   // T-4154: the trestles' ties, a floor for the walker
     const was = out.dispose; out.dispose = () => { decks.dispose(); was(); };
   }
   if (tracks.some((t) => (t.ends ?? []).includes('buffer')) || (data.turntables ?? []).length) {

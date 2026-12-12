@@ -270,6 +270,21 @@ Cicely, who belongs to the captain and his wife, which is to say she does all th
 ?? What do the children eat?
 Whatever they can steal from my table before I turn round. Tonight I will let them. Tomorrow I will need them strong.
 
+## a12-gl-tomorrow
+roles: woman, settler_woman
+sex: f
+age: -15
+voice: later
+q: What will you do tomorrow?
+
+Walk, I think, or ride in a wagon with the little ones if there is room. My mother says I am too big for the wagon now, and too small for a horse. So I will walk beside it and hold the baby when she is tired of holding him.
+
+?? Are you scared?
+A little. Everybody says we are going to Fort Wayne, but nobody says how long it takes. My mother sewed our good things into a bundle tonight and told me not to put it down for anybody. I asked her what I should do if somebody asks for it. She did not answer.
+
+?? What will you miss?
+The river, and the dog, and sitting on the fence to watch the boats come in. The fence will still be here when we come back. My mother says the dog will find us. I do not think dogs can walk that far.
+
 ## a12-wm-heald
 roles: woman, settler_woman
 q: What do you think of Mrs. Heald?

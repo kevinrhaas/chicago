@@ -1824,3 +1824,14 @@ its geometry and its own bytes. The PR's published tree read 781.18 MiB against 
 The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves to
 **782 MiB**: 782 + 138.5 = 920.5 MiB, 33 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 26. The evening's 1871 PRs, 782 -> 790 MiB (2026-12-12)
+
+Eleven PRs batched as #2871 (treks, ride boarding, 1871 greenery, Booksellers' Row, life
+stories, newsboys and more) read 782.2 MiB together against 782; #2840 (interiors on by
+default), #2869 (depot trains) and #2870 (burnt streets) each stood at the line on their own
+(#2870 read 781.88).
+
+The owner chose "Raise to 790 MB" on a decision card on 2026-12-12. The allowance moves to
+**790 MiB**: 790 + 138.5 = 928.5 MiB, 25 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.

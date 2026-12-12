@@ -69,7 +69,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -118,6 +118,11 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An eating house on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
@@ -133,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Kuhn, restaurant, living at Adams (p. 525). He was born about 1825 in Holstein and came to Chicago about 1851. He works as a restaurant, and the household lives on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Louis Kuhn, restaurant, living at Adams (p. 525). He was born about 1825 in Holstein and came to Chicago about 1851. He works as a restaurant, and the household lives on the West Side by the river, near Canal Street. On a working day he goes down town to an eating house on State Street. The family's church is St. Michael's."
     ]
    }
   },

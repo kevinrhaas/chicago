@@ -675,6 +675,16 @@ for (const phone of [true, false]) {
   // T-3563: Settings draws its own icon tabs (What's new among them), so the section row stands down.
   assert(dom.panel.classList.contains('has-own-tabs'), 'Settings carries its own tab row');
   assert.equal(dom.byId.get('nav-code').textContent, 'SCR 10 · SETTINGS');
+  // Kevin 2026-12-11 ("click on them again and close dismiss that, probably the same with
+  // everything"): the open app's own rail key puts the device away, and once more opens it again.
+  button(dom, 'settings').dispatch('click', { detail: 0 });
+  await Promise.resolve();
+  assert(nav.level > 0 && nav.app === 'settings', `${label}: the key pressed from the keyboard only selects its tab`);
+  button(dom, 'settings').dispatch('click', { detail: 1 });
+  assert.equal(nav.level, 0, `${label}: Settings' own rail key clicked closes the device it opened`);
+  button(dom, 'settings').dispatch('click', { detail: 1 });
+  await Promise.resolve();
+  assert(nav.level > 0 && nav.app === 'settings', `${label}: and the key once more opens Settings again`);
   await nav.select('move');
   assert.equal(dom.panel.parent, dom.byId.get('nav-app-move'), 'Move takes #panel next');
   assert.deepEqual([fakeHud.open, fakeHud.tab], [true, 'travel']);
