@@ -1,0 +1,21 @@
+{
+  "source_url": "https://freesound.org/people/Dave%20Welsh/sounds/194364/",
+  "creator": "Dave Welsh",
+  "description": "Thunder Clap OWB KY 441x16.wav",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "bcc1ad6b9b3b4f1616f6171dbe518d8596b084990e6080d8e96f7e418ee07732",
+  "download_url": "https://cdn.freesound.org/previews/194/194364_1985044-hq.mp3",
+  "file_sha256": "eccec72a7155f7002a62d6926393eeb600337efb5c738be7ac9c0c11d6296c0f",
+  "file_bytes": 1706206,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0,
+    "side_data_list": [
+      {}
+    ]
+  }
+}
