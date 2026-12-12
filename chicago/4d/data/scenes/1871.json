@@ -261,7 +261,14 @@
     "cregan_stable_1871",
     "sheppard_stable_1871",
     "smith_flagg_stable_1871",
-    "millemann_stable_1871"
+    "millemann_stable_1871",
+    "adams_house_1871",
+    "grace_methodist_church_1871",
+    "kam_synagogue_1871",
+    "north_side_gas_works_1871",
+    "great_central_depot_passenger_house_1871",
+    "trinity_west_neighbour_1871",
+    "trinity_east_neighbour_1871"
   ],
   "lighting": {
     "local_time": "16:00",
