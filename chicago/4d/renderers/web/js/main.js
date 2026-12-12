@@ -4960,9 +4960,9 @@ async function boot() {
     if (!draws('residents')) { void openPersonCard(personId, { approach: !!approach }); return; }
     hud.setPanel(true); hud.selectTab('people'); api.people.open?.(personId);
   });
-  api.humans.on('role_open', ({ roleCard, approach }) => {
+  api.humans.on('role_open', ({ roleCard, approach, instanceId }) => {
     if (approach && (hud.settings.walkUpCards !== true || walkUpBlocked())) return;
-    if (nearbyMenu) nearbyMenu.role(roleCard);
+    if (nearbyMenu) nearbyMenu.role(roleCard, api.humans.actors?.find?.((a) => a.id === instanceId) ?? null);
     else showHumanRoleCard(roleCard);
   });
   // T-3887: the Man at the Crib (Colbert and Chamberlin p. 351) on the crib's deck, an
@@ -6702,11 +6702,22 @@ async function boot() {
       if (pointerlock.dragged) return;
       const r = canvas.getBoundingClientRect();
       const at = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      if (clickClosesNearby(at)) return; // Kevin 2026-12-11: the same click closes what it opened
       if ((popup.openId || inspectingByHand()) && switchPersonCard(at)) return;
       if (popup.openId) { popup.close(); return; }
       if (inspectingByHand()) { releaseInspect(); return; }
+      if (api.readables?.card?.open) { api.readables.close(); return; }
+      if (clickClosesPersonCard(at)) return;
       inspect(at, { by: 'hand' });
       return;
+    }
+    // Kevin 2026-12-11 ("click on them again and close dismiss that"): with the mouse free, a
+    // click on the person (or thing) whose menu is up, or whose card a click opened, puts it
+    // away, and the same click takes the look back, as a click with a building's card open does.
+    if (!pointerlock.isLocked) {
+      const r = canvas.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      if (clickClosesNearby(ndc) || clickClosesPersonCard(ndc)) { pointerlock.lock(); return; }
     }
     // T-3614: with the mouse free, a click on a person's name card opens their card, where a
     // click anywhere else takes the look (a touch tap reaches the same card through Interact).
@@ -6725,6 +6736,7 @@ async function boot() {
     // the same click takes the look back.
     if (popup.openId) popup.close();
     else if (inspectingByHand()) releaseInspect(); // T-3022: Inspect, the same
+    else if (api.readables?.card?.open) api.readables.close(); // T-4033: a document's card, the same
     if (!pointerlock.isLocked) pointerlock.lock();
   });
 
@@ -7004,6 +7016,58 @@ async function boot() {
     inspectHit(found, 'hand');
     return true;
   }
+  /**
+   * Kevin 2026-12-11 ("when you go up to a person and click to interact and you get their menu
+   * ... you could click on them again and close dismiss that, probably the same with
+   * everything"): what a click or tap opened, the same click on the same thing closes, as one on
+   * a building already let its card go (T-2954). A click on the person, building or thing whose
+   * page the Nearby menu shows puts the menu away, and so does one on the car a click offered
+   * Board for (the list, Board first). True when it closed the menu.
+   */
+  function clickClosesNearby(ndc) {
+    if (!nearbyMenu?.active) return false;
+    if (nearbyMenu.depth === 1 && !nearbyMenu.reading && transitUnderAim(ndc)) { nearbyMenu.close(); return true; }
+    const hit = hitUnderAim(ndc)?.hit;
+    if (!hit || !nearbyMenu.holds((page) => nearbyPageIsFor(page, hit))) return false;
+    nearbyMenu.close();
+    return true;
+  }
+  /** Is this Nearby page (a person's `actor`, a building's `b:<id>`, a thing's `t:<id>`) the
+   *  page of what the click hit? */
+  function nearbyPageIsFor(page, hit) {
+    if (page.actor && hit.actor) return page.actor === hit.actor;
+    if (page.actor) return false;
+    const id = hit.record?.id ?? null;
+    if (!id || typeof page.id !== 'string') return false;
+    if (page.id === `b:${id}`) return true;
+    const thing = page.id.startsWith('t:') ? interactions.get(page.id.slice(2)) : null;
+    return !!thing && (thing.structureId === id || (!!hit.actor && thing.actor === hit.actor));
+  }
+  /**
+   * Kevin 2026-12-11: a person's card a click opened, put away by a click on the same person
+   * again (their body or their name card): in Inspect (a person shown in their house) let go
+   * as a building is, on the People screen (a townsperson with no house to show them in, the
+   * 1871 city's) back to where the Navigator was, in the drawer the drawer closed. A card the
+   * visitor walked into is not one a click opened: a click on them makes it theirs, as before.
+   * True when it put one away.
+   */
+  function clickClosesPersonCard(ndc) {
+    if (!personCardOpen() || popup.openId || (handInspect?.approach && !inspectingByHand())) return false;
+    const found = hitUnderAim(ndc);
+    if (!['figure', 'staged', 'name'].includes(found?.kind)) return false;
+    const id = found.hit.personId ?? null;
+    if (!id || id !== shownPersonId()) return false;
+    if (inspectingByHand()) { releaseInspect(); return true; }
+    const card = [...document.querySelectorAll('.insp-person-card[data-person-id], .people-card-name')]
+      .find((n) => n.checkVisibility?.() ?? n.offsetParent !== null);
+    if (card?.closest?.('#navigator')) {
+      const was = peopleByClick; peopleByClick = null;
+      if (was?.id === id && was.wasLevel > 0 && was.wasApp && was.wasApp !== navigatorUi.app) void navigatorUi.select(was.wasApp);
+      else navigatorUi.closeApp();
+    } else if (hud.panelOpen()) hud.setPanel(false);
+    else return false;
+    return true;
+  }
 
   function inspectHit(found, by) {
     const hit = found?.hit;
@@ -7076,6 +7140,7 @@ async function boot() {
   // holds as the card did (T-2954): Esc, its Back key, or a click or tap on the town lets
   // it go, back to where the Navigator was (docked, if it was docked).
   let handInspect = null; // { id, wasLevel, opening, approach } while Inspect shows a building the visitor opened
+  let peopleByClick = null; // { id, wasLevel, wasApp }: the People screen a click on a person opened (clickClosesPersonCard)
   let letting = null;     // one let go while still opening: Inspect closes as soon as it is up
   // `approach`: the person card opened because the visitor walked up to someone (humans.js
   // `open` with approach). It is shown, not held: the pointer stays locked, focus stays on
@@ -9252,6 +9317,7 @@ async function boot() {
     // Walked up to with no house to show them on: no card, rather than the People list
     // raised over the town and left there (nothing puts it away when they walk on).
     if (approach) return false;
+    peopleByClick = navigatorUi ? { id, wasLevel: navigatorUi.level, wasApp: navigatorUi.app } : null;
     const selected = await navigatorUi?.select?.('people') ?? false;
     // Kevin 2026-12-09 (1871, Cornelius Potter: "I can click on them and hit 1 to interact but
     // then it thinks and just returns"): a person with no house in the registry (every 1871
@@ -11414,9 +11480,13 @@ async function boot() {
     // 2026-10-20), so a second building is one more click away, not one less.
     // T-3022: Inspect opened on a building by hand is released the same way.
     const askedAt = asked?.point ? new THREE.Vector2(asked.point.x, asked.point.y) : null;
-    if (asked && (popup.openId || inspectingByHand()) && switchPersonCard(askedAt)) { /* their card, at once */ }
+    // Kevin 2026-12-11: a click or tap on what the Nearby menu is open for puts it away.
+    if (asked && clickClosesNearby(askedAt)) { /* the menu it opened, closed */ }
+    else if (asked && (popup.openId || inspectingByHand()) && switchPersonCard(askedAt)) { /* their card, at once */ }
     else if (asked && popup.openId) popup.close();
     else if (asked && inspectingByHand()) releaseInspect();
+    else if (asked && api.readables?.card?.open) api.readables.close(); // T-4033: a document's card, as a card
+    else if (asked && clickClosesPersonCard(askedAt)) { /* the person's card a click opened, closed */ }
     // T-3978: a click or tap on a train, horse car or omnibus in reach offers Board (the Nearby menu, Board first).
     else if (asked && transitUnderAim(asked.point)) { tourInteracted(); nearbyMenu.open(); }
     else if (asked) inspect(asked.point ? new THREE.Vector2(asked.point.x, asked.point.y) : null, { by: 'hand' });
