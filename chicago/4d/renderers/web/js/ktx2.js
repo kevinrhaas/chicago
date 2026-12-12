@@ -93,10 +93,17 @@ export function capWasmMemory(binary, maxMB = TRANSCODER_HEAP_MAX_MB) {
   return binary;
 }
 
+/**
+ * T-4151: `?wasm-cap=0` starts the transcoder uncapped, as before T-4132: the before that
+ * tools/measure_browser_room.mjs --self-test boots to prove the 32-bit gate can go red.
+ */
+const WASM_CAP_OFF = typeof location !== 'undefined'
+  && new URLSearchParams(location.search).get('wasm-cap') === '0';
+
 /** A KTX2Loader whose transcoder threads start under `capWasmMemory`'s ceiling. */
 function newKTX2Loader() {
   const l = new KTX2Loader();
-  if (typeof l.init !== 'function') return l;
+  if (typeof l.init !== 'function' || WASM_CAP_OFF) return l;
   const init = l.init.bind(l);
   let capped = false;
   l.init = function initCapped() {
