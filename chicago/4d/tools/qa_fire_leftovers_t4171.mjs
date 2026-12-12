@@ -89,7 +89,7 @@ for (const id of want) {
       }
       // Its people took longer to load than the stage's hold: start the stop again (bodies now
       // loaded) and let it run, in real time, to its moment.
-      if (r?.id === spec.stop && r.clock > spec.until + 4) {
+      const restart = async () => {
         // (walk away until the stop lets its stage go, then come back to it)
         const away = await page.evaluate(() => { const a = window.__chicago4d, p = a.walker.position ?? a.camera.position;
           a.walker.teleport({ local_e: p.x + 900, local_n: -p.z, altitude_m: 2 }); return true; }).catch(() => false);
@@ -104,7 +104,8 @@ for (const id of want) {
           r = await page.evaluate(() => { const s = window.__chicago4d.fireRoam?.scenes?.stop; return s ? { id: s.id, clock: s.clock, drawn: s.cast.filter((c) => c.drawn).length, n: s.cast.length } : null; });
           if (r?.id === spec.stop && r.clock >= spec.until && r.clock < spec.until + 30) break;
         }
-      }
+      };
+      if (r?.id === spec.stop && r.clock > spec.until + 4) await restart();
       // The stage's town teams (the idle steamers) are built on their own clock: wait for them.
       if (spec.waitTeams) {
         let t = null;
@@ -112,14 +113,14 @@ for (const id of want) {
           if (i % 20 === 0 && t) console.log(`${id}: teams wait ${i}`, JSON.stringify(t));
           t = await page.evaluate(() => { const a = window.__chicago4d, s = a.fireRoam?.scenes?.stop;
             return (s?.teams ?? []).map((x) => ({ team: x.team, taken: x.taken, state: x.taken ? null : a.townTransport?.stageState?.(x.team) ?? null })); });
-          if (t.length && t.every((x) => x.taken)) break;
+          if (t.length && t.every((x) => x.taken || x.state?.failed)) break;
           await settle(500);
         }
         row.teams = t;
         if (!t?.every((x) => x.taken)) report.fail.push(`${id}: teams not taken ${JSON.stringify(t)}`);
       }
       // The castmates a shot is aimed at (the mattress bearers) are drawn before it is taken.
-      if (spec.waitCast) {
+      const waitCast = async () => {
         let c = null;
         for (let i = 0; i < 40; i++) {
           // stand beside them as they go (a figure out of drawing range is never loaded)
@@ -144,6 +145,12 @@ for (const id of want) {
         }
         row.cast = c;
         console.log(`${id}: cast`, JSON.stringify(c));
+      };
+      if (spec.waitCast) {
+        await waitCast();
+        // they took so long to load that they have gone past their moment: start the stop again
+        const late = await page.evaluate(() => window.__chicago4d.fireRoam?.scenes?.stop?.clock ?? 0);
+        if (late > spec.until + 12) { console.log(`${id}: clock ${late}, starting the stop again`); await restart(); await waitCast(); }
       }
       row.stop = r;
       if (r?.id !== spec.stop) report.fail.push(`${id}: the stop scene is ${r?.id}, not ${spec.stop}`);
@@ -154,7 +161,12 @@ for (const id of want) {
       await page.evaluate(async (at) => { const a = window.__chicago4d; await a.fire.set(at); a.fire.warm(8); }, spec.fire);
     }
     await page.evaluate(() => { const a = window.__chicago4d; a.renderer.setAnimationLoop(null); a.setAnimationHold(true); });
-    for (const s of spec.shots) {
+    // QA_SIDES=1: the shadows shot again with the far landmarks one-sided, then hidden (which tier draws the ruin)
+    const shots = process.env.QA_SIDES && id === 'snixon' ? [...spec.shots, { ...spec.shots[1], id: 'shadows-front', far: 'front' }, { ...spec.shots[1], id: 'shadows-nofar', far: 'hidden' }] : spec.shots;
+    for (const s of shots) {
+      if (s.far) await page.evaluate((how) => { const a = window.__chicago4d, out = [];
+        (a.humans?.group?.parent ?? a.camera.parent).traverse((o) => { if (!/^landmark(s|-openings):/.test(o.name ?? '')) return;
+          if (how === 'hidden') o.visible = false; else if (o.material) { o.material.side = 0; o.material.needsUpdate = true; } }); }, s.far);
       const cam = await page.evaluate(({ s, stage }) => {
         const a = window.__chicago4d;
         let eye = s.eye, target = s.target;
