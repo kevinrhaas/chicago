@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1445,
+  "count": 1444,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94374,8 +94374,8 @@
       ]
     },
     {
-      "id": "L-1871-wire-draw-4142",
-      "title": "The 1871 telegraph and fire-alarm wires drawn as thin hung wire: their width by the pixel they cover, faded with distance, a deeper sag",
+      "id": "L-1871-heaps-4136",
+      "title": "The 1871 coal, lumber and cord wood heaps drawn as piles of their goods, and the after-fire coal heaps smouldering in themselves",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -94384,65 +94384,31 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner's 1871 walkthrough, 2026-12-11: looking down Lake, Randolph and Madison Streets the spans crossing the far block \"merge into one solid dark beam, like a footbridge across every block\", and from 700 m up the wires are \"thick black lines down every street centre\". Every wire was a solid line one pixel wide at any distance, so a pole's crossarms of wires stacked into a bar and the lines stayed as wide from the air as at the kerb. the walkthrough's street furniture code now blends each wire by the share of a pixel it covers at its distance (reckoned for a wire 6.5 mm wide), so it is a dark thread near the eye and thins to nothing; past 110 m it fades out by 240 m. The 1871 spans' sag goes from 1.4% to 2.2% of their length (about 0.9 m in a 40 m span; the 1871 street furniture data wire model sag frac, written by the lay 1871 street furniture tool), so a span hangs rather than reads as a rod."
+          "text": "the owner, 2026-12-11 (his 1871 walkthrough: \"Like for example the coal piles\"). The heaps on the docks and in the yards were primitives: the coal a black faceted dome, the cord wood and lumber smooth boxes with a band and a lid, the lumber district's piles dark box walls, and after the fire the South Branch's twelve coal heaps faceted mounds with flame cards on top. the walkthrough's heap surfaces 1871 code now gives each heap its goods' shape and surface. Coal: a smooth mound on its patch's outline with a ridge along a long heap and a skirt of spilt coal that frays out round it; its surface lumps at three sizes, each its own shade and tilt, dark between, a few glinting, the relief bending the light (not on Light). Lumber, on the docks (the walkthrough's dock heaps 1871 code) and in the yards (lumber pile in the landmarks generator, drawn by the walkthrough's landmarks code): a pile in lifts of boards, each a little in or out of the one under it, upper lifts narrower, a dark gap with the stickers between lifts, the sides the boards' edges and butt joints, the ends their sawn ends; one pile in three under its pitch of boards, the rest open. Cord wood: ricks of split wood in a few cords of slightly different height, the faces log ends (round, half and quarter split, with bark on the rounds), a stake at each end. After the fire (the walkthrough's fire ruins code): each coal heap a low ragged mound with its spill, grey with ash, glowing red in its crevices in drifting patches that breathe, and its smoke; no flame stands on it (the walkthrough's city fire code draws a thing's smoke with no flame)."
         },
         {
           "label": "Not invented",
-          "text": "where the lines run and what they rest on stays as “The 1871 telegraph lines strung pole to pole: no wire to nowhere, none through a building, every line's end guyed” records it; No. 8 iron line, the common telegraph wire of the period, is about 4.2 mm thick."
+          "text": "the coal, cord wood and lumber on the docks and their places (as “The 1871 river front: the photographed bowstring swing bridges, the river lots' warehouses, the docks' cribs, gear and goods, the freight houses”); lumber in square piles on bunks, capped with boards, on the docks of the main stem (Copelin & Melander, \"71. Chicago River, North from Randolph St.\", Library of Congress LC-DIG-stereo-1s12616; John Carbutt, \"188. Chicago River from Rush Street Bridge\", Art Institute of Chicago 198675); the coal heaps along the river burning on for nearly a week after the fire (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration, pp. 282-283, 324)."
         },
         {
           "label": "What is reconstructed",
-          "text": "the drawn width (half as wide again as the iron, so a sunlit wire reads against the sky as the eye sees it, not as the arithmetic says), the fade's two distances, and the sag (no source on disk gives a Chicago line's sag in 1871; a warm October afternoon's slack iron line is assumed). The same drawing applies to the Court House's fire-alarm wires and to the 1904 trolley wires."
+          "text": "every heap's height, slope, ridge and spill; the lumps' sizes and shading; the lifts' heights, steps and sticker gaps, and which piles are covered; the cords, the split share and the stakes; the after-fire heaps' ash, the embers' pattern and colour, their breathing and their height (four-fifths of the stacked height); that the heaps glow in daylight on the Wednesday."
         },
         {
           "label": "How to resolve",
-          "text": "a stereograph that shows a span's sag against a known pole spacing; a measured reading of how wires of the period show in the Carbutt views at known distances."
+          "text": "a photograph of a Chicago coal yard or lumber yard before 1871 close enough to show a heap's spill or a pile's lifts; a photograph of the South Branch's coal heaps smouldering after the fire."
         },
         {
           "label": "Review",
-          "text": "Lake Street at e 650, n -110 looking east, and downtown from 700 m (e 700, n -500), against the before pictures in the PR."
+          "text": "walk the north bank docks at E 968 N 92 and E 20 N 40, Chapin & Foss at E -46 N -1094 and the lumber district at E -1566 N -4106 (Sunday 8 October 1871, 16:00); after the fire, E 100 N -960 on Wednesday 11 October, 10:00. Triangles of the dock heaps (`census.triangles`): Full 21,204 to 46,518, Light 13,344 to 21,048; the after-fire coal mound is one instanced shape of 476 triangles (Light 126)."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-11 (T-4142)."
+          "text": "2026-12-11 (T-4136)."
         }
       ],
       "work_refs": [
-        "T-4142"
-      ]
-    },
-    {
-      "id": "L-1871-engine-plume-4146",
-      "title": "The 1871 engines' smoke drawn as a continuous plume from the stack that streams back with the train",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-11",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner's 1871 walkthrough, 2026-12-11: running on the Illinois Central trestle, the 4-4-0's stack \"gives no plume\" while \"a separate grey smoke blob floats high above the train and does not follow it\". Each exhaust beat had thrown one small puff up out of the stack at 4 to 9 m/s that only faded in once clear of it, so the stack showed nothing and three or four dark balls hung some metres over the engine. the walkthrough's trains 1871 code now lets the smoke go as a column, sixteen puffs a second laid along the stack's path through each frame, each leaving with most of the engine's speed and losing it to the air within a second or two, thrown up a metre or two and then rising slowly, so the plume leaves the stack, bends back over the train and streams out behind it with the train's speed and the wind, widening and thinning to nothing over four to six seconds. Each exhaust beat (still four a turn of the drivers, and still heard, “The 1871 engines heard: each exhaust beat, the cylinder cocks' jets, a whistle starting away, and the safety valves blowing on a standing engine”) thickens the column. Wood smoke, paler, is let go thicker and from the balloon stack's wider mouth. This amends the smoke's \"beat, colour, rise and drift\" reconstructed under “The 1871 engines rebuilt as American-type 4-4-0s from the photographs of No. 119 and Jupiter, their motion working, coal or wood by road”, which stands for everything else."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "all of the plume's numbers: its rate, how much of the engine's speed a puff keeps and how fast it loses it, its throw and rise, its widening, its life, its density for each fuel and its colours. Period photographs of moving trains show a plume laid back over the train from the stack; none on disk is measured."
-        },
-        {
-          "label": "How to resolve",
-          "text": "an 1871 photograph or stereograph of a Chicago train under way, to set the plume's angle, length and tone against."
-        },
-        {
-          "label": "Review",
-          "text": "film four seconds beside the engine of cbq-in-133 on the Illinois Central trestle (about e 1296, n -857) and compare with the before film in the PR; node the trains 1871 test."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-11 (T-4146)."
-        }
-      ],
-      "work_refs": [
-        "T-4146"
+        "T-4136"
       ]
     },
     {
