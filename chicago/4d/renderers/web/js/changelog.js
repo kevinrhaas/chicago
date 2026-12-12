@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3736, ts: '2026-12-12T05:25:25.086Z', date: 'Dec 11, 2026, 11:25 PM CT', title: '1871 river steamers, casks and water look real', kind: 'fix',
+    items: [
+      'Steamers on the 1871 river have guards, framed windows, doors and dark roofs, and side-wheelers with paddle boxes now lie at the main river\'s quays.',
+      'Dock barrels are round, with staves and hoops.',
+      'The river and harbour are brown and rippled, breaking up their reflections instead of a mirror.',
+    ] },
   { v: 3735, ts: '2026-12-12T04:06:47.253Z', date: 'Dec 11, 2026, 10:06 PM CT', title: '1871 shops open by default, with truer rooms inside', kind: 'improvement',
     items: [
       'Walk up to a 1871 door and Open door takes you in; doors you can open glow faintly.',
