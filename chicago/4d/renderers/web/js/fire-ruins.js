@@ -43,36 +43,63 @@ const COAL = [0.03, 0.029, 0.03];
 const SAFE = [0.06, 0.058, 0.055];
 /** The places are placed again when the eye has moved this far (m), or the clock an hour. */
 export const REPLACE_M = 50;
-export const CAP = Object.freeze({ rubble: 700, safes: 260, coal: 24, ground: 900 });
-/** The share of a ruin's own colour its smoked rubble keeps, least to most (the rest is soot). */
-const RUBBLE_SOOT = [0.32, 0.62];
+export const CAP = Object.freeze({ rubble: 700, safes: 260, coal: 24, ground: 900, timbers: 1200 });
+/** T-4150: charred timber, linear: the beams and joists lying burnt across the heaps (the photographs of the days after). */
+const TIMBER = [0.028, 0.024, 0.021];
+/** The share of a ruin's own colour its smoked rubble keeps, least to most (the rest is soot). T-4150: the
+ *  photographs of the days after show the heaps paler than the smoked walls over them (loc_cph_3b04890_court_house_ruins). */
+const RUBBLE_SOOT = [0.5, 0.85];
 /** How far past its lot a ruin's ground is sooted, as a share of its sides. */
 export const GROUND_SPREAD = 1.22;
 
-/** The ground of a burnt lot: soot and charcoal black at the middle, ash in grey drifts, ragged to
- *  nothing at its edge (the photographs of the burnt district: every lot black, the ash blown into
- *  the angles of the walls). A canvas: alpha in the edge, the drifts in its colour. */
+/** The ground of a burnt lot: soot and charcoal over the ash, chips of brick and stone, a fleck of
+ *  pale ash, laid in world metres (GROUND_TILE_M a repeat) so a big lot is not a few stretched
+ *  blots (T-4150: drifts drawn as ellipses on the lot's own square came out metres across, the
+ *  pale discs over the South Branch's burnt ground). The ragged edge is its own alpha (edgeTexture),
+ *  on the lot's square. */
+export const GROUND_TILE_M = 9;
 function groundTexture() {
-  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
   const g = c.getContext('2d');
-  g.fillStyle = '#121110'; g.fillRect(0, 0, N, N);
-  for (let i = 0; i < 160; i++) {
-    const r = (k) => hash01(`ground:${i}:${k}`);
-    const v = r('v') < 0.7 ? Math.round(8 + r('d') * 22) : Math.round(70 + r('d') * 60);
-    g.fillStyle = `rgba(${v},${v - 2},${Math.max(0, v - 5)},${0.25 + r('a') * 0.5})`;
-    g.beginPath(); g.ellipse(r('x') * N, r('y') * N, 4 + r('w') * 30, 2 + r('h') * 12, r('t') * Math.PI, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#34302c'; g.fillRect(0, 0, N, N);
+  // Soft mottling, a metre or two across, never a disc: low contrast, tiled seamlessly by wrapping.
+  for (let i = 0; i < 90; i++) {
+    const r = (k) => hash01(`gm:${i}:${k}`);
+    const v = Math.round(26 + r('v') * 22), rad = 40 + r('r') * 80, x = r('x') * N, y = r('y') * N;
+    for (const [dx, dy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) {
+      const grd = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, rad);
+      grd.addColorStop(0, `rgba(${v},${v - 3},${v - 6},0.35)`); grd.addColorStop(1, `rgba(${v},${v - 3},${v - 6},0)`);
+      g.fillStyle = grd; g.fillRect(x + dx - rad, y + dy - rad, rad * 2, rad * 2);
+    }
   }
-  // The ragged edge: alpha falls off from the middle, broken by noise.
-  const img = g.getImageData(0, 0, N, N), d = img.data;
+  // Charcoal, brick and stone chips and ash flecks, centimetres to a hand across.
+  for (let i = 0; i < 3400; i++) {
+    const r = (k) => hash01(`gc:${i}:${k}`);
+    const kind = r('k'), w = 1 + r('w') * (kind < 0.5 ? 3 : 4), h = 1 + r('h') * 2;
+    let col;
+    if (kind < 0.45) { const v = Math.round(8 + r('v') * 14); col = `rgba(${v},${v},${v},0.9)`; }
+    else if (kind < 0.7) { const v = 0.45 + r('v') * 0.35; col = `rgba(${Math.round(110 * v)},${Math.round(52 * v)},${Math.round(38 * v)},0.6)`; }
+    else if (kind < 0.85) { const v = Math.round(70 + r('v') * 30); col = `rgba(${v},${v - 4},${v - 10},0.5)`; }
+    else { const v = Math.round(80 + r('v') * 30); col = `rgba(${v},${v},${v - 4},0.3)`; }
+    g.save(); g.translate(r('x') * N, r('y') * N); g.rotate(r('a') * Math.PI);
+    g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h); g.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+/** The burnt lot's ragged edge (alpha, in its green): whole at the middle, broken to nothing at its sides. */
+function edgeTexture() {
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), img = g.createImageData(N, N), d = img.data;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const u = (x + 0.5) / N * 2 - 1, v = (y + 0.5) / N * 2 - 1;
-    const edge = Math.max(Math.abs(u), Math.abs(v)) + 0.14 * (hash01(`ge:${x >> 3},${y >> 3}`) - 0.5);
-    d[(y * N + x) * 4 + 3] = Math.round(255 * clamp((0.98 - edge) / 0.2, 0, 1));
+    const edge = Math.max(Math.abs(u), Math.abs(v)) + 0.14 * (hash01(`ge:${x >> 2},${y >> 2}`) - 0.5);
+    const a = Math.round(255 * clamp((0.98 - edge) / 0.2, 0, 1));
+    d[(y * N + x) * 4] = a; d[(y * N + x) * 4 + 1] = a; d[(y * N + x) * 4 + 2] = a; d[(y * N + x) * 4 + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
+  return new THREE.CanvasTexture(c);
 }
 
 /** A low irregular heap, unit footprint (radius 1) and height 1, its base at y = 0. */
@@ -218,12 +245,27 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
   // The burnt lots' ground (the owner, 2026-11-29): black under every ruin, frame or stone, so no
   // lawn or yard shows green in the burnt district.
   const groundGeo = new THREE.PlaneGeometry(1, 1); groundGeo.rotateX(-Math.PI / 2);
-  const groundMat = new THREE.MeshStandardMaterial({ map: groundTexture(), color: 0xffffff, roughness: 1, metalness: 0,
+  const groundMat = new THREE.MeshStandardMaterial({ map: groundTexture(), alphaMap: edgeTexture(), color: 0xffffff, roughness: 1, metalness: 0,
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   groundMat.name = 'fire-ruins:ground';
+  // T-4150: the ground's colour is laid in world metres (the edge stays on the lot's square).
+  groundMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #if defined( USE_MAP ) && defined( USE_INSTANCING )
+        vMapUv = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xz * ${(1 / GROUND_TILE_M).toFixed(5)};
+      #endif`);
+  };
+  groundMat.customProgramCacheKey = () => 'fire-ruins-ground-world-v1';
   const ground = new THREE.InstancedMesh(groundGeo, groundMat, CAP.ground);
   ground.name = 'fire-ruins:ground'; ground.count = 0; ground.frustumCulled = false; ground.renderOrder = 1; ground.receiveShadow = false;
-  group.add(ground, rubble, safes, coal);
+  // T-4150: charred joists and beams lying across the heaps and the ash, as in every photograph of
+  // the ruins (loc_cph_3b04890_court_house_ruins, loc_cph_3b04887_field_leiter_ruins). One draw.
+  const timberGeo = new THREE.BoxGeometry(1, 1, 1);
+  const timberMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(...TIMBER), roughness: 0.95, metalness: 0 });
+  timberMat.name = 'fire-ruins:timbers';
+  const timbers = new THREE.InstancedMesh(timberGeo, timberMat, CAP.timbers);
+  timbers.name = 'fire-ruins:timbers'; timbers.count = 0; timbers.frustumCulled = false;
+  group.add(ground, rubble, safes, coal, timbers);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), scl = new THREE.Vector3();
 
   // The South Branch's east bank, read off the coal heaps' line (each 16 m east of it): a ruin east
@@ -256,11 +298,18 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
   }
 
   let placedAt = null, placedMin = null, on = false;
-  const stats = { rubble: 0, safes: 0, coal: 0, ground: 0, ruins: 0 };
+  const stats = { rubble: 0, safes: 0, coal: 0, ground: 0, ruins: 0, timbers: 0 };
   function place(v) {
     const radius = (R.radius_m ?? {})[tier()] ?? (R.radius_m?.full ?? 320);
     const list = engine.ruins?.(v.e, v.n, radius) ?? [];
-    let nr = 0, ns = 0, ng = 0;
+    let nr = 0, ns = 0, ng = 0, nt = 0;
+    const eu = new THREE.Euler();
+    /** A charred timber `len` m long lying on (e, n) at height y, turned `yaw`, tipped `tip` off level. */
+    const beam = (e, n, y, len, thick, yaw, tip) => {
+      if (nt >= CAP.timbers) return;
+      pos.set(e, y, -n); q.setFromEuler(eu.set(0, yaw, tip, 'YXZ')); scl.set(len, thick, thick * 1.3);
+      m4.compose(pos, q, scl); timbers.setMatrixAt(nt++, m4);
+    };
     const col = new THREE.Color();
     for (const r of list) {
       if (ng < CAP.ground && Array.isArray(r.pts) && r.pts.length >= 4) {
@@ -270,7 +319,16 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
         pos.set(r.e, gb + 0.05, -r.n); q.setFromAxisAngle(up, ga); scl.set(gl1 * GROUND_SPREAD + 1, 1, gl2 * GROUND_SPREAD + 1);
         m4.compose(pos, q, scl); ground.setMatrixAt(ng++, m4);
       }
-      if (r.kind !== 'masonry') continue;
+      const rt = (k) => hash01(`timber:${r.key}:${k}`);
+      if (r.kind !== 'masonry') {
+        // A frame house burnt to the ground: a few of its sills and joists charred on the ash.
+        const gbase = Number.isFinite(r.base) ? r.base : groundAt(r.e, r.n);
+        for (let k = 0; k < 2; k++) {
+          beam(r.e + (rt(`fe${k}`) - 0.5) * r.w * 0.6, r.n + (rt(`fn${k}`) - 0.5) * r.d * 0.6, gbase + 0.25 + 0.3 * rt(`fy${k}`),
+            Math.min(r.w, r.d) * (0.5 + 0.4 * rt(`fl${k}`)), 0.18, rt(`fa${k}`) * Math.PI, (rt(`ft${k}`) - 0.5) * 0.35);
+        }
+        continue;
+      }
       if (nr >= CAP.rubble - 2) break;
       const rr = (k) => hash01(`ruin:${r.key}:${k}`);
       const tone = rr('tone') < 0.62 ? BRICK : STONE;
@@ -302,7 +360,18 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
           }
         }
         // And inside, the floors and roof fallen into the cellar, seen through the openings.
-        if (nr < CAP.rubble - 1) put(r.e, r.n, L1 * 0.36, 1.0 + rr('in') * 1.2, L2 * 0.36, ang, 'in');
+        // T-4150: high enough to show through the openings and over the broken tops (the Court House's photograph).
+        if (nr < CAP.rubble - 1) put(r.e, r.n, L1 * 0.4, 1.4 + rr('in') * 1.6, L2 * 0.4, ang, 'in');
+      }
+      // T-4150: the floors' joists and beams, charred, lying across the heap at all angles.
+      {
+        const heapH = r.wallsFall ? 1.4 : 1.2;
+        for (let k = 0; k < (r.wallsFall ? 4 : 3); k++) {
+          const u = (rt(`u${k}`) - 0.5) * 0.6, w = (rt(`w${k}`) - 0.5) * 0.6;
+          const e = r.e + (pts[1][0] - pts[0][0]) * u + (pts[3][0] - pts[0][0]) * w;
+          const n = r.n + (pts[1][1] - pts[0][1]) * u + (pts[3][1] - pts[0][1]) * w;
+          beam(e, n, base + heapH * (0.5 + 0.6 * rt(`y${k}`)), 3.5 + 4 * rt(`l${k}`), 0.22 + 0.12 * rt(`t${k}`), ang + (rt(`a${k}`) - 0.5) * 2.4, (rt(`p${k}`) - 0.5) * 0.9);
+        }
       }
       // Safes among the South Division's ruins.
       if (inSouth(r.e, r.n)) {
@@ -320,6 +389,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
       }
     }
     rubble.count = nr; safes.count = ns; ground.count = ng; ground.instanceMatrix.needsUpdate = true;
+    timbers.count = nt; timbers.instanceMatrix.needsUpdate = true; stats.timbers = nt;
     rubble.instanceMatrix.needsUpdate = true; if (rubble.instanceColor) rubble.instanceColor.needsUpdate = true;
     safes.instanceMatrix.needsUpdate = true;
     stats.rubble = nr; stats.safes = ns; stats.ground = ng; stats.ruins = list.length;

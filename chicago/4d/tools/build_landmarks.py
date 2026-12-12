@@ -560,6 +560,11 @@ def freight_house_parts(f):
         z = -d / 2 + (k + 0.5) * pitch
         _opening(parts, w / 2, track, z, 1.1, min(3.6, pitch * 0.58), min(4.4, eave * 0.62), brick)
         _opening(parts, w / 2, team, z, 1.25, min(3.0, pitch * 0.5), min(3.3, eave * 0.48), brick)
+    # T-4139: each long wall's iron door track. landmarks.js hangs a sliding plank door on it over
+    # every opening on its face, shut over two bays in three and run back along the wall beside the
+    # third (one part a wall, not one a door: the site budget)
+    for side, y0, oh in ((track, 1.1, min(4.4, eave * 0.62)), (team, 1.25, min(3.3, eave * 0.48))):
+        parts.append(["box", side * (w / 2 + 0.2), 0, y0 + oh + 0.12, 0.1, 0.12, d - 0.4, "iron_slide_track"])
     if brick:
         for k in range(bays + 1):
             z = -d / 2 + k * pitch
@@ -581,15 +586,52 @@ def freight_house_parts(f):
         for k in range(bays + 1):
             z = -d / 2 + k * pitch
             parts.append(["box", team * (w / 2 + tw - 0.2), z, 1.2, 0.22, cy - 1.2, 0.22, "timber_grey"])
-    # each gable end: a wide door and a pale name board under the gable
+    # each gable end: a wide door and a pale name board under the gable. T-4139 (the owner: "a plain
+    # brick box, flat black door"): the door is a framed opening with its two plank leaves run back
+    # on their track, a loading platform before it at car-floor height with its steps, and the
+    # windows each side have their sills, heads and sash bars
+    dw, dh = round(min(4.2, w * 0.25), 2), round(min(4.6, eave * 0.66), 2)
     for sz in (-1, 1):
         z = sz * (d / 2 + 0.05)
-        parts.append(["box", 0, z, 0.9, round(min(4.2, w * 0.25), 2), round(min(4.6, eave * 0.66), 2), 0.14, "glass_dark"])
+        parts.append(["box", 0, z, 1.1, dw, dh - 0.2, 0.14, "glass_dark"])
+        for sx in (-1, 1):
+            parts.append(["box", sx * (dw / 2 + 0.12), z + sz * 0.06, 1.0, 0.24, dh, 0.2, "timber_grey"])   # the jambs
+            # a leaf, run back; landmarks.js draws a `timber_slide` leaf's rails on its outer face
+            parts.append(["box", sx * (dw * 0.75 + 0.1), z + sz * 0.16, 1.15, dw / 2, dh - 0.35, 0.09, "timber_slide"])
+        parts.append(["box", 0, z + sz * 0.06, 1.0 + dh, dw + 0.6, 0.3, 0.22, "timber_grey"])              # the head
+        parts.append(["box", 0, z + sz * 0.2, 1.0 + dh + 0.32, dw * 2.2, 0.1, 0.12, "iron_dark"])          # the door track
+        if fr.get("end_platform", True):
+            parts.append(["box", 0, z + sz * (1.3 + 0.07), 0, dw + 2.4, 1.1, 2.6, "timber_pier"])          # the end platform
+            for k in range(3):
+                parts.append(["box", dw / 2 + 0.6, z + sz * (2.85 + 0.35 * k), 0, 1.2, 0.8 - 0.3 * k, 0.35, "timber_pier"])
         parts.append(["box", 0, z, eave - 0.2, round(w * 0.5, 2), 0.9, 0.16, "frame_white"])
         if brick:
             for k in (-1, 1):
-                parts.append(["box", k * w * 0.32, z, 2.0, 1.0, 2.2, 0.14, "glass_dark"])
+                x = k * w * 0.32
+                parts.append(["box", x, z, 2.0, 1.0, 2.2, 0.14, "glass_dark"])
+                parts.append(["box", x, z + sz * 0.08, 1.88, 1.25, 0.14, 0.24, "stone_pale"])           # the sill
+                parts.append(["box", x, z + sz * 0.06, 4.2, 1.3, 0.3, 0.2, "brick_dark"])               # the head
+                parts.append(["box", x, z + sz * 0.1, 2.0, 0.07, 2.2, 0.05, "timber_grey"])            # the sash bars
+                parts.append(["box", x, z + sz * 0.1, 3.05, 1.0, 0.07, 0.05, "timber_grey"])
+    _platform_goods(parts, w, d, track, team, fr)
     return finish(parts)
+
+
+def _platform_goods(parts, w, d, track, team, fr):
+    """T-4139: the freight on a house's platforms, set out for the cars or the wagons: crates and
+    cases, barrels on end, sacks and bales, in lots along the platform with room to work between.
+    The goods and their places are this project's (L-1871-rail-yards-4139). Each platform gets one
+    `stock_goods` band (the strip its goods may stand in: clear of a car's side, room to pass);
+    landmarks.js sets out the lots along it from the band's seed (one part a platform: the site budget)."""
+    if fr.get("goods") is False:
+        return
+    for side, y0, pw in ((track, 1.1, fr.get("track_platform_w", 2.4)), (team, 1.2, fr.get("team_platform_w", 3.6))):
+        if side == track and not fr.get("platform", True):
+            continue
+        lim = pw * 0.42 if side == track else pw - 1.3
+        span = max(0.05, lim - 0.5)
+        xc = side * (w / 2 + 0.3 + 0.5 + span / 2)
+        parts.append(["box", round(xc, 2), 0, y0, round(span + 0.9, 2), 1.2, round(d - 8, 2), "stock_goods"])
 
 
 def pier_parts(f):
@@ -1759,6 +1801,8 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
                      # T-3879: a yard the sources fill with the railway's own tracks and houses
                      # clears the context city's generic stand-ins off its ground (landmarks.js)
                      **({"clears": True} if g.get("clears") else {}),
+                     # T-4139: or only the part of it an outline gives (a yard whose street front keeps its houses)
+                     **({"clears_pts": [[round(v, 1) for v in q] for q in g["clears"]]} if isinstance(g.get("clears"), list) else {}),
                      **({"lanes": lanes} if lanes else {}),
                      # T-3888 round 5: lines drawn over the ground in order (a ball field's chalk)
                      **({"lines": [{"a": [round(v, 2) for v in ln["a"]], "b": [round(v, 2) for v in ln["b"]],

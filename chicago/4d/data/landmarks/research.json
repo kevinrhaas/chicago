@@ -136,6 +136,22 @@
   "coal": {
    "hex": "#2e2c2a",
    "burns_as": "frame"
+  },
+  "timber_door": {
+   "hex": "#6a4b36",
+   "burns_as": "frame"
+  },
+  "timber_slide": {
+   "hex": "#6a4b36",
+   "burns_as": "frame"
+  },
+  "stock_goods": {
+   "hex": "#c7a874",
+   "burns_as": "frame"
+  },
+  "iron_slide_track": {
+   "hex": "#3c4045",
+   "burns_as": "masonry"
   }
  },
  "landmarks": [
@@ -2669,7 +2685,8 @@
     "rise": 3.5,
     "mat": "brick",
     "freight": {
-     "track_side": -1
+     "track_side": -1,
+     "end_platform": false
     }
    },
    "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. T-3996: run on north to Van Buren Street, where the withdrawn depot massing stood, since the eye-witness has the houses 'terminating on VanBuren Street' and the passenger depot is across it, between Van Buren and Jackson.",
@@ -2706,7 +2723,8 @@
     "rise": 3.5,
     "mat": "brick",
     "freight": {
-     "track_side": -1
+     "track_side": -1,
+     "end_platform": false
     }
    },
    "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
@@ -2743,7 +2761,8 @@
     "rise": 3.5,
     "mat": "brick",
     "freight": {
-     "track_side": -1
+     "track_side": -1,
+     "end_platform": false
     }
    },
    "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
@@ -3960,7 +3979,8 @@
     "rise": 3.5,
     "mat": "brick",
     "freight": {
-     "track_side": 1
+     "track_side": 1,
+     "end_platform": false
     }
    },
    "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
@@ -42635,6 +42655,2446 @@
    "liberty": "L-1871-works-4007",
    "ticket": "T-4007",
    "note": "the printed corner of Stewart and Maxwell (nw corner); one of its streets is not named on the 1870 plan and is taken on the modern grid's line. The form is the trade's (the elevator house and its cupola), sized by this project, not drawn from a picture (L-1871-works-4007)."
+  },
+  {
+   "id": "northwestern_engine_house_1871",
+   "name": "The North-Western's depot engine house",
+   "kind": "massing",
+   "kind_words": "A railway's engine shed",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4139",
+   "liberty": "L-1871-rail-yards-4139",
+   "at": {
+    "local": [
+     58.0,
+     134.0
+    ],
+    "bearing": 0.0,
+    "basis": "this project's place for it in the depot grounds' west end, its doors toward the yard's tracks"
+   },
+   "where": "the Wells Street depot grounds' west end, toward the river",
+   "form": {
+    "parts": [
+     [
+      "box",
+      0,
+      0,
+      0,
+      25.6,
+      6.6,
+      26.0,
+      "brick"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      6.6,
+      26.200000000000003,
+      3.2,
+      26.6,
+      "roof_dark"
+     ],
+     [
+      "box",
+      0,
+      0,
+      8.52,
+      2.4,
+      1.1,
+      22.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      9.62,
+      3.0,
+      0.7,
+      22.4,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -9.3,
+      13.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      -9.3,
+      13.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -10.290000000000001,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.31,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -9.3,
+      6.5,
+      7.02824427480916,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -9.3,
+      6.5,
+      9.62824427480916,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.0999999999999996,
+      13.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      -3.0999999999999996,
+      13.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -3.8199999999999994,
+      0.5,
+      0,
+      0.08,
+      0.16,
+      25.0,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -2.38,
+      0.5,
+      0,
+      0.08,
+      0.16,
+      25.0,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -5.1499999999999995,
+      14.05,
+      0.05,
+      0.1,
+      4.9,
+      1.95,
+      "timber_door"
+     ],
+     [
+      "box",
+      -1.0499999999999998,
+      14.05,
+      0.05,
+      0.1,
+      4.9,
+      1.95,
+      "timber_door"
+     ],
+     [
+      "box",
+      -3.0999999999999996,
+      6.5,
+      8.542748091603054,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.0999999999999996,
+      6.5,
+      11.142748091603053,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.0999999999999996,
+      13.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      3.0999999999999996,
+      13.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.1099999999999994,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      4.09,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      3.0999999999999996,
+      6.5,
+      8.542748091603054,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.0999999999999996,
+      6.5,
+      11.142748091603053,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      9.299999999999999,
+      13.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      9.299999999999999,
+      13.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      8.309999999999999,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      10.29,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      9.299999999999999,
+      6.5,
+      7.02824427480916,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      9.299999999999999,
+      6.5,
+      9.62824427480916,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -12.4,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      -6.2,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      0.0,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      6.200000000000001,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      12.4,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      14.0,
+      10.0,
+      0,
+      1.8,
+      1.2,
+      3.0,
+      "timber_grey"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "vose_1857_handbook_railroad_construction",
+     "locator": "ch. XV, Stations, \u00a7\u00a7386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
+    },
+    {
+     "id": "ruger_1868_chicago_panorama",
+     "locator": "the 1868 view draws long railway sheds and tracks on the North Side's bank by the river"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A brick engine house of the period's straight type (Vose's fig. 155): its stalls side by side under one roof with a smoke ventilator along the ridge, a smoke jack over each stall where an engine's stack stands, plank doors hung in pairs, one stall's swung open on its pit rails. Its stalls, sizes and materials are this project's.",
+   "note": "No picture or plan of the depot's engine house was found; that a terminus kept its engines in a house by its yard is the period's practice (Vose), and this one's place, stalls and form are reconstructed.",
+   "burned_1871": true
+  },
+  {
+   "id": "northwestern_water_tank_1871",
+   "name": "The North-Western's depot water tank",
+   "kind": "massing",
+   "kind_words": "A railway's water tank",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4139",
+   "liberty": "L-1871-rail-yards-4139",
+   "at": {
+    "local": [
+     150.0,
+     152.0
+    ],
+    "bearing": 270.0,
+    "basis": "this project's place for it beside the yard's south tracks"
+   },
+   "where": "the Wells Street depot grounds, beside the yard's south tracks",
+   "form": {
+    "parts": [
+     [
+      "box",
+      -2.5,
+      -2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      -2.5,
+      2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      2.5,
+      -2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      2.5,
+      2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      0,
+      -2.5,
+      1.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      2.5,
+      1.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -2.5,
+      0,
+      1.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.5,
+      0,
+      1.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      -2.5,
+      3.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      2.5,
+      3.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -2.5,
+      0,
+      3.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.5,
+      0,
+      3.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      0,
+      5.6,
+      0.3,
+      5.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.7,
+      7.6,
+      0.3,
+      7.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.4,
+      0.3,
+      0.3,
+      7.2,
+      "lumber"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.4,
+      7.2,
+      0.3,
+      0.3,
+      "lumber"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      6.0,
+      7.0,
+      4.8,
+      7.0,
+      "lumber"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      6.25,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      7.0,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      7.75,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      8.5,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      9.25,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.0,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.6,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.8,
+      7.5,
+      0.2,
+      7.5,
+      "roof_dark"
+     ],
+     [
+      "pyramid",
+      0,
+      0,
+      11.0,
+      7.3,
+      1.9,
+      7.3,
+      "roof_dark"
+     ],
+     [
+      "box",
+      0,
+      0,
+      12.9,
+      0.25,
+      0.6,
+      0.25,
+      "iron_dark"
+     ],
+     [
+      "box",
+      4.6,
+      0,
+      7.2,
+      2.6,
+      0.42,
+      0.42,
+      "iron_dark"
+     ],
+     [
+      "box",
+      5.8,
+      0,
+      6.5,
+      0.36,
+      0.7,
+      0.36,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.4,
+      0,
+      7.6,
+      0.12,
+      2.4,
+      0.12,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.4,
+      0,
+      7.0,
+      0.4,
+      0.6,
+      0.4,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.75,
+      -1.2,
+      0,
+      0.08,
+      10.8,
+      0.08,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.75,
+      -0.6,
+      0,
+      0.08,
+      10.8,
+      0.08,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -1.0,
+      -6.0,
+      0,
+      3.2,
+      2.6,
+      3.6,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      -1.0,
+      -6.0,
+      2.6,
+      3.2,
+      1.1,
+      3.6,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -1.0,
+      -6.0,
+      3.2,
+      0.3,
+      1.4,
+      0.3,
+      "brick_dark"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "vose_1857_handbook_railroad_construction",
+     "locator": "ch. XV, \u00a7\u00a7386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
+    },
+    {
+     "id": "ruger_1868_chicago_panorama",
+     "locator": "the 1868 view draws long railway sheds and tracks on the North Side's bank by the river"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "The yard's water tank, drawn as the Illinois Central yard's (T-3888): a round timber tub hooped with iron on a trestle of posts, its spout swung out over the track.",
+   "note": "The tank's place and form are reconstructed.",
+   "burned_1871": true
+  },
+  {
+   "id": "northwestern_tool_house_1871",
+   "name": "The North-Western's yard tool house",
+   "kind": "massing",
+   "kind_words": "A railway's tool house",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4139",
+   "liberty": "L-1871-rail-yards-4139",
+   "at": {
+    "local": [
+     32.0,
+     160.0
+    ],
+    "bearing": 0.0,
+    "basis": "this project's place for it by the yard's throat"
+   },
+   "where": "the Wells Street depot grounds, by the switches at the yard's throat",
+   "form": {
+    "parts": [
+     [
+      "box",
+      0,
+      0,
+      0,
+      6.0,
+      3.0,
+      10.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      3.0,
+      6.0,
+      1.6,
+      10.0,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -3.06,
+      1.5,
+      0,
+      0.12,
+      2.2,
+      1.6,
+      "glass_dark"
+     ],
+     [
+      "box",
+      0,
+      0,
+      4.0,
+      0.5,
+      1.6,
+      0.5,
+      "brick_dark"
+     ],
+     [
+      "box",
+      -5.0,
+      1.5,
+      0,
+      1.6,
+      0.8,
+      2.4,
+      "iron_dark"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "vose_1857_handbook_railroad_construction",
+     "locator": "ch. XV, \u00a7386, p. 403: the buildings at a terminus, 'switch and gate houses' among them; the road's organization lists its switchmen"
+    },
+    {
+     "id": "ruger_1868_chicago_panorama",
+     "locator": "the 1868 view draws long railway sheds and tracks on the North Side's bank by the river"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A small frame house under a gable with a stove pipe, its hand car set off the track by the door: a section gang's tool house or a switchman's shanty.",
+   "note": "Its place and size are this project's.",
+   "burned_1871": true
+  },
+  {
+   "id": "michigan_southern_engine_house_1871",
+   "name": "The Michigan Southern and Rock Island engine house",
+   "kind": "massing",
+   "kind_words": "A railway's engine shed",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4139",
+   "liberty": "L-1871-rail-yards-4139",
+   "at": {
+    "local": [
+     371.0,
+     -1560.0
+    ],
+    "bearing": 90.0,
+    "basis": "this project's place for it on the yard's ground west of the Polk Street freight house's tracks"
+   },
+   "where": "the freight yard between Fifth Avenue and the tracks, Harrison Street to Polk",
+   "form": {
+    "parts": [
+     [
+      "box",
+      0,
+      0,
+      0,
+      19.400000000000002,
+      6.6,
+      26.0,
+      "brick"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      6.6,
+      20.000000000000004,
+      3.2,
+      26.6,
+      "roof_dark"
+     ],
+     [
+      "box",
+      0,
+      0,
+      8.52,
+      2.4,
+      1.1,
+      22.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      9.62,
+      3.0,
+      0.7,
+      22.4,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -6.200000000000001,
+      13.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      -6.200000000000001,
+      13.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -7.190000000000001,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -5.210000000000001,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -6.200000000000001,
+      6.5,
+      7.316,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -6.200000000000001,
+      6.5,
+      9.916,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      0.0,
+      13.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      0.0,
+      13.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -0.72,
+      0.5,
+      0,
+      0.08,
+      0.16,
+      25.0,
+      "iron_dark"
+     ],
+     [
+      "box",
+      0.72,
+      0.5,
+      0,
+      0.08,
+      0.16,
+      25.0,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -2.05,
+      14.05,
+      0.05,
+      0.1,
+      4.9,
+      1.95,
+      "timber_door"
+     ],
+     [
+      "box",
+      2.05,
+      14.05,
+      0.05,
+      0.1,
+      4.9,
+      1.95,
+      "timber_door"
+     ],
+     [
+      "box",
+      0.0,
+      6.5,
+      9.3,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      0.0,
+      6.5,
+      11.9,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      6.199999999999999,
+      13.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      6.199999999999999,
+      13.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      5.209999999999999,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      7.1899999999999995,
+      13.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      6.199999999999999,
+      6.5,
+      7.316000000000001,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      6.199999999999999,
+      6.5,
+      9.916,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -9.3,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      -3.1000000000000005,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      3.0999999999999996,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      9.3,
+      13.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      10.9,
+      10.0,
+      0,
+      1.8,
+      1.2,
+      3.0,
+      "timber_grey"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "vose_1857_handbook_railroad_construction",
+     "locator": "ch. XV, Stations, \u00a7\u00a7386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 730: the Michigan Southern's long freight houses west of Sherman Street, Taylor to Van Buren"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A brick engine house of the period's straight type (Vose's fig. 155): its stalls side by side under one roof with a smoke ventilator along the ridge, a smoke jack over each stall where an engine's stack stands, plank doors hung in pairs, one stall's swung open on its pit rails. Its stalls, sizes and materials are this project's.",
+   "note": "The texts name the freight houses and the passenger depot; no engine house is named among them. That the joint depot kept engines by its yard is the period's practice (Vose); this one's place, stalls and form are reconstructed.",
+   "burned_1871": true
+  },
+  {
+   "id": "michigan_southern_water_tank_1871",
+   "name": "The Michigan Southern and Rock Island yard water tank",
+   "kind": "massing",
+   "kind_words": "A railway's water tank",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4139",
+   "liberty": "L-1871-rail-yards-4139",
+   "at": {
+    "local": [
+     389.0,
+     -1440.0
+    ],
+    "bearing": 0.0,
+    "basis": "this project's place for it beside the freight tracks"
+   },
+   "where": "the freight yard west of the Polk Street freight house, beside its tracks",
+   "form": {
+    "parts": [
+     [
+      "box",
+      -2.5,
+      -2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      -2.5,
+      2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      2.5,
+      -2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      2.5,
+      2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      0,
+      -2.5,
+      1.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      2.5,
+      1.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -2.5,
+      0,
+      1.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.5,
+      0,
+      1.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      -2.5,
+      3.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      2.5,
+      3.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -2.5,
+      0,
+      3.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.5,
+      0,
+      3.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      0,
+      5.6,
+      0.3,
+      5.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.7,
+      7.6,
+      0.3,
+      7.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.4,
+      0.3,
+      0.3,
+      7.2,
+      "lumber"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.4,
+      7.2,
+      0.3,
+      0.3,
+      "lumber"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      6.0,
+      7.0,
+      4.8,
+      7.0,
+      "lumber"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      6.25,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      7.0,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      7.75,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      8.5,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      9.25,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.0,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.6,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.8,
+      7.5,
+      0.2,
+      7.5,
+      "roof_dark"
+     ],
+     [
+      "pyramid",
+      0,
+      0,
+      11.0,
+      7.3,
+      1.9,
+      7.3,
+      "roof_dark"
+     ],
+     [
+      "box",
+      0,
+      0,
+      12.9,
+      0.25,
+      0.6,
+      0.25,
+      "iron_dark"
+     ],
+     [
+      "box",
+      4.6,
+      0,
+      7.2,
+      2.6,
+      0.42,
+      0.42,
+      "iron_dark"
+     ],
+     [
+      "box",
+      5.8,
+      0,
+      6.5,
+      0.36,
+      0.7,
+      0.36,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.4,
+      0,
+      7.6,
+      0.12,
+      2.4,
+      0.12,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.4,
+      0,
+      7.0,
+      0.4,
+      0.6,
+      0.4,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.75,
+      -1.2,
+      0,
+      0.08,
+      10.8,
+      0.08,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.75,
+      -0.6,
+      0,
+      0.08,
+      10.8,
+      0.08,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -1.0,
+      -6.0,
+      0,
+      3.2,
+      2.6,
+      3.6,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      -1.0,
+      -6.0,
+      2.6,
+      3.2,
+      1.1,
+      3.6,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -1.0,
+      -6.0,
+      3.2,
+      0.3,
+      1.4,
+      0.3,
+      "brick_dark"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "vose_1857_handbook_railroad_construction",
+     "locator": "ch. XV, \u00a7\u00a7386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 730: the Michigan Southern's long freight houses west of Sherman Street, Taylor to Van Buren"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "The yard's water tank, drawn as the Illinois Central yard's (T-3888): a round timber tub hooped with iron on a trestle of posts, its spout swung out over the track.",
+   "note": "The tank's place and form are reconstructed.",
+   "burned_1871": true
+  },
+  {
+   "id": "michigan_southern_tool_house_1871",
+   "name": "The Michigan Southern and Rock Island yard tool house",
+   "kind": "massing",
+   "kind_words": "A railway's tool house",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4139",
+   "liberty": "L-1871-rail-yards-4139",
+   "at": {
+    "local": [
+     366.0,
+     -1395.0
+    ],
+    "bearing": 0.0,
+    "basis": "this project's place for it by the freight tracks south of Harrison Street"
+   },
+   "where": "the freight yard south of Harrison Street",
+   "form": {
+    "parts": [
+     [
+      "box",
+      0,
+      0,
+      0,
+      6.0,
+      3.0,
+      10.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      3.0,
+      6.0,
+      1.6,
+      10.0,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -3.06,
+      1.5,
+      0,
+      0.12,
+      2.2,
+      1.6,
+      "glass_dark"
+     ],
+     [
+      "box",
+      0,
+      0,
+      4.0,
+      0.5,
+      1.6,
+      0.5,
+      "brick_dark"
+     ],
+     [
+      "box",
+      -5.0,
+      1.5,
+      0,
+      1.6,
+      0.8,
+      2.4,
+      "iron_dark"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "vose_1857_handbook_railroad_construction",
+     "locator": "ch. XV, \u00a7386, p. 403: the buildings at a terminus, 'switch and gate houses' among them; the road's organization lists its switchmen"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 730: the Michigan Southern's long freight houses west of Sherman Street, Taylor to Van Buren"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A small frame house under a gable with a stove pipe, its hand car set off the track by the door: a section gang's tool house or a switchman's shanty.",
+   "note": "Its place and size are this project's.",
+   "burned_1871": true
+  },
+  {
+   "id": "fort_wayne_engine_house_1871",
+   "name": "The Fort Wayne's depot engine house",
+   "kind": "massing",
+   "kind_words": "A railway's engine shed",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4139",
+   "liberty": "L-1871-rail-yards-4139",
+   "at": {
+    "local": [
+     -121.0,
+     -775.0
+    ],
+    "bearing": 90.0,
+    "basis": "this project's place for it on the depot yard's west side, its doors toward the main tracks"
+   },
+   "where": "the Union Depot's yard, east of Canal Street, north of Adams",
+   "form": {
+    "parts": [
+     [
+      "box",
+      0,
+      0,
+      0,
+      19.400000000000002,
+      6.6,
+      20.0,
+      "brick"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      6.6,
+      20.000000000000004,
+      3.2,
+      20.6,
+      "roof_dark"
+     ],
+     [
+      "box",
+      0,
+      0,
+      8.52,
+      2.4,
+      1.1,
+      16.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      9.62,
+      3.0,
+      0.7,
+      16.4,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -6.200000000000001,
+      10.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      -6.200000000000001,
+      10.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -7.190000000000001,
+      10.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -5.210000000000001,
+      10.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -6.200000000000001,
+      3.5,
+      7.316,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -6.200000000000001,
+      3.5,
+      9.916,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      0.0,
+      10.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      0.0,
+      10.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -0.72,
+      0.5,
+      0,
+      0.08,
+      0.16,
+      19.0,
+      "iron_dark"
+     ],
+     [
+      "box",
+      0.72,
+      0.5,
+      0,
+      0.08,
+      0.16,
+      19.0,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -2.05,
+      11.05,
+      0.05,
+      0.1,
+      4.9,
+      1.95,
+      "timber_door"
+     ],
+     [
+      "box",
+      2.05,
+      11.05,
+      0.05,
+      0.1,
+      4.9,
+      1.95,
+      "timber_door"
+     ],
+     [
+      "box",
+      0.0,
+      3.5,
+      9.3,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      0.0,
+      3.5,
+      11.9,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      6.199999999999999,
+      10.05,
+      0,
+      3.9,
+      5.1,
+      0.14,
+      "glass_dark"
+     ],
+     [
+      "box",
+      6.199999999999999,
+      10.110000000000001,
+      5.1,
+      4.5,
+      0.4,
+      0.2,
+      "timber_grey"
+     ],
+     [
+      "box",
+      5.209999999999999,
+      10.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      7.1899999999999995,
+      10.17,
+      0.05,
+      1.93,
+      4.95,
+      0.09,
+      "timber_slide"
+     ],
+     [
+      "box",
+      6.199999999999999,
+      3.5,
+      7.316000000000001,
+      0.8,
+      2.6,
+      0.8,
+      "iron_dark"
+     ],
+     [
+      "box",
+      6.199999999999999,
+      3.5,
+      9.916,
+      1.1,
+      0.2,
+      1.1,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -9.3,
+      10.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      -3.1000000000000005,
+      10.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      3.0999999999999996,
+      10.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      9.3,
+      10.030000000000001,
+      0,
+      0.6,
+      6.6,
+      0.36,
+      "brick"
+     ],
+     [
+      "box",
+      10.9,
+      7.0,
+      0,
+      1.8,
+      1.2,
+      3.0,
+      "timber_grey"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "vose_1857_handbook_railroad_construction",
+     "locator": "ch. XV, Stations, \u00a7\u00a7386-391, pp. 403-407: at a terminus the passenger and freight houses, engine houses, repair shops, wood sheds and water tanks; 'wood sheds, tanks, turntables, etc., are generally at the engine houses'; the engine house's stalls (fig. 155) and the tank house with its pump (fig. 157)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: the Fort Wayne's tracks east of Canal Street, its passenger and freight depots, and north of Adams 'the sheds and coach-yard of the railroad'"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A brick engine house of the period's straight type (Vose's fig. 155): its stalls side by side under one roof with a smoke ventilator along the ridge, a smoke jack over each stall where an engine's stack stands, plank doors hung in pairs, one stall's swung open on its pit rails. Its stalls, sizes and materials are this project's.",
+   "note": "Andreas names the sheds and coach-yard north of Adams Street; an engine house among them is the period's practice (Vose), and its place, stalls and form are reconstructed.",
+   "burned_1871": true
+  },
+  {
+   "id": "fort_wayne_water_tank_1871",
+   "name": "The Fort Wayne's depot water tank",
+   "kind": "massing",
+   "kind_words": "A railway's water tank",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4139",
+   "liberty": "L-1871-rail-yards-4139",
+   "at": {
+    "local": [
+     -116.0,
+     -752.0
+    ],
+    "bearing": 0.0,
+    "basis": "this project's place for it beside the main tracks"
+   },
+   "where": "the Union Depot's yard, beside the main tracks",
+   "form": {
+    "parts": [
+     [
+      "box",
+      -2.5,
+      -2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      -2.5,
+      2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      2.5,
+      -2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      2.5,
+      2.5,
+      0,
+      0.36,
+      6.0,
+      0.36,
+      "lumber"
+     ],
+     [
+      "box",
+      0,
+      -2.5,
+      1.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      2.5,
+      1.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -2.5,
+      0,
+      1.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.5,
+      0,
+      1.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      -2.5,
+      3.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      2.5,
+      3.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -2.5,
+      0,
+      3.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.5,
+      0,
+      3.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      0,
+      5.6,
+      0.3,
+      5.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.7,
+      7.6,
+      0.3,
+      7.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.4,
+      0.3,
+      0.3,
+      7.2,
+      "lumber"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.4,
+      7.2,
+      0.3,
+      0.3,
+      "lumber"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      6.0,
+      7.0,
+      4.8,
+      7.0,
+      "lumber"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      6.25,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      7.0,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      7.75,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      8.5,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      9.25,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.0,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.6,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.8,
+      7.5,
+      0.2,
+      7.5,
+      "roof_dark"
+     ],
+     [
+      "pyramid",
+      0,
+      0,
+      11.0,
+      7.3,
+      1.9,
+      7.3,
+      "roof_dark"
+     ],
+     [
+      "box",
+      0,
+      0,
+      12.9,
+      0.25,
+      0.6,
+      0.25,
+      "iron_dark"
+     ],
+     [
+      "box",
+      4.6,
+      0,
+      7.2,
+      2.6,
+      0.42,
+      0.42,
+      "iron_dark"
+     ],
+     [
+      "box",
+      5.8,
+      0,
+      6.5,
+      0.36,
+      0.7,
+      0.36,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.4,
+      0,
+      7.6,
+      0.12,
+      2.4,
+      0.12,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.4,
+      0,
+      7.0,
+      0.4,
+      0.6,
+      0.4,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.75,
+      -1.2,
+      0,
+      0.08,
+      10.8,
+      0.08,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.75,
+      -0.6,
+      0,
+      0.08,
+      10.8,
+      0.08,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -1.0,
+      -6.0,
+      0,
+      3.2,
+      2.6,
+      3.6,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      -1.0,
+      -6.0,
+      2.6,
+      3.2,
+      1.1,
+      3.6,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -1.0,
+      -6.0,
+      3.2,
+      0.3,
+      1.4,
+      0.3,
+      "brick_dark"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "vose_1857_handbook_railroad_construction",
+     "locator": "ch. XV, \u00a7\u00a7386 and 391, pp. 403-407: water tanks at the engine houses, the tank house with its pump (fig. 157)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: the Fort Wayne's tracks east of Canal Street, its passenger and freight depots, and north of Adams 'the sheds and coach-yard of the railroad'"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "The yard's water tank, drawn as the Illinois Central yard's (T-3888): a round timber tub hooped with iron on a trestle of posts, its spout swung out over the track.",
+   "note": "The tank's place and form are reconstructed.",
+   "burned_1871": true
   }
  ],
  "ground_ticket": "T-3871",
@@ -45213,7 +47673,38 @@
    "note": "The depot's and freight house's places on the ground and the tracks are this project's.",
    "feather_m": 15,
    "lanes": true,
-   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
+   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own.",
+   "clears": [
+    [
+     20,
+     222
+    ],
+    [
+     318,
+     222
+    ],
+    [
+     318,
+     92
+    ],
+    [
+     200,
+     86
+    ],
+    [
+     110,
+     72
+    ],
+    [
+     40,
+     110
+    ],
+    [
+     10,
+     170
+    ]
+   ],
+   "clears_note": "T-4139: the yard's own ground south of the houses that front Kinzie Street takes the city's generic stand-ins off it (a store front stood alone among the tracks); the Kinzie Street frontage keeps its houses."
   },
   {
    "id": "michigan_southern_yard_1871",
@@ -45249,7 +47740,15 @@
     ],
     [
      380,
-     -1366
+     -1612
+    ],
+    [
+     358,
+     -1612
+    ],
+    [
+     358,
+     -1368
     ],
     [
      356,
@@ -45270,10 +47769,11 @@
     }
    ],
    "tracks": [],
-   "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots.",
+   "note": "The yard is drawn as wide as the freight houses and their tracks, and (T-4139) from Harrison Street to Polk out to Fifth Avenue, the open ground west of the tracks the plan leaves unbuilt, where the yard's engine house, tank and tool house are put; the blocks behind keep the plan's generic lots. Its generic stand-ins inside the yard are taken off it (T-4139).",
    "feather_m": 20,
    "lanes": true,
-   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
+   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own.",
+   "clears": true
   },
   {
    "id": "michigan_southern_line_1871",
@@ -50639,7 +53139,7 @@
     },
     {
      "id": "land_owner_1871_01_jefferson_park",
-     "locator": "'Jefferson Park, Chicago — as it is being transformed', the whole view"
+     "locator": "'Jefferson Park, Chicago \u2014 as it is being transformed', the whole view"
     },
     {
      "id": "edwards_chicago_directory_1871",

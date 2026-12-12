@@ -1387,6 +1387,60 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         emit(main, ['box', dx + x, dz + z, y0 + y, lw, lh, ld, mat], false, { shade: core ? 0.5 : 0.84 + r() * 0.26, layerOf: pileFace });
       }
     };
+    // T-4139: a freight house's sliding door (build_landmarks.py `timber_slide`, one part a leaf):
+    // its three rails on the leaf's outer face, across its thin side (left off at Light)
+    const emitSlideRails = (p) => {
+      const [, dx, dz, y0, w, h, d] = p;
+      for (const y of [y0 + 0.3, y0 + h * 0.5 - 0.08, y0 + h - 0.35]) {
+        if (w <= d) emit(main, ['box', dx + (Math.sign(dx) || 1) * (w / 2 + 0.025), dz, y, 0.05, 0.16, d - 0.1, 'timber_grey'], false);
+        else emit(main, ['box', dx, dz + (Math.sign(dz) || 1) * (d / 2 + 0.025), y, w - 0.1, 0.16, 0.05, 'timber_grey'], false);
+      }
+    };
+    // T-4139: a freight house's long-wall door track (build_landmarks.py `iron_slide_track`, one part a
+    // wall): a sliding plank door hung on it over each opening on its face (the house's tall
+    // `glass_dark` boxes under the track), shut over two in three and run back along the wall
+    // beside the third, toward the next opening
+    const hangSlides = (p) => {
+      const [, tx, tz, ty, , , td] = p;
+      const side = Math.sign(tx) || 1;
+      const ops = L.parts.filter((q) => q[0] === 'box' && q[7] === 'glass_dark' && q[5] >= 1.5 && q[4] < q[6]
+        && Math.abs(q[1] - tx) < 0.4 && Math.abs(q[2] - tz) <= td / 2 && Math.abs(q[3] + q[5] - ty) < 0.6)
+        .sort((u, v) => u[2] - v[2]);
+      ops.forEach(([, ox, oz, oy, , oh, ow], k) => {
+        const next = ops[k + 1] ?? ops[k - 1];
+        const pitch = next ? Math.abs(next[2] - oz) : ow * 2 + 0.3;
+        const open = k % 3 === (side > 0 ? 1 : 2);
+        const leaf = ['box', ox + side * 0.11, oz + (open ? Math.min(ow * 0.95, pitch - ow - 0.3) : 0), oy - 0.05, 0.08, oh + 0.1, ow + 0.16, 'timber_slide'];
+        emit(main, leaf, false);
+        if (detail !== 'light') emitSlideRails(leaf);
+      });
+    };
+    // T-4139: the goods on a freight house's platform (build_landmarks.py `stock_goods`, one part a
+    // platform: the strip its goods may stand in): lots of crates and cases, barrels, sacks or bales,
+    // a few goods a metre apart with room to work between, set out from the band's own seed. A
+    // `stock` part, so Light leaves it off with the yards' stock.
+    const emitGoods = (p, seed) => {
+      const [, dx, dz, y0, w, , d] = p;
+      const r = heapRandom(seed);
+      const span = Math.max(0, w - 0.9);
+      for (let z = dz - d / 2 + r() * 6; z < dz + d / 2;) {
+        const n = 2 + Math.floor(r() * 4); const kind = r();
+        for (let k = 0; k < n && z + k <= dz + d / 2 + 2; k++) {
+          const x = dx + (r() - 0.5) * span; const zz = z + k;
+          if (kind < 0.4) {
+            const s = 0.7 + r() * 0.3;
+            emit(main, ['box', x, zz, y0, s, s * (0.6 + r() * 0.5), s * 0.9, 'lumber'], false);
+            if (r() < 0.5) emit(main, ['box', x, zz, y0 + s * 0.8, s * 0.8, s * 0.5, s * 0.7, 'lumber'], false);
+          } else if (kind < 0.7) {
+            emit(main, ['cylinder', x, zz, y0, 0.62, 0.86, 0.62, 'stock_brown'], false);
+            if (r() < 0.35) emit(main, ['cylinder', x, zz + 0.05, y0 + 0.86, 0.62, 0.86, 0.62, 'stock_brown'], false);
+          } else if (kind < 0.88) {
+            for (let j = 0, m = 1 + Math.floor(r() * 3); j < m; j++) emit(main, ['box', x, zz, y0 + j * 0.32, 0.62, 0.32, 0.92, 'stock_white'], false);
+          } else emit(main, ['box', x, zz, y0, 0.9, 0.85, 1.25, 'stock_roan'], false);
+        }
+        z += n + 5 + r() * 9;
+      }
+    };
     // T-4147: a church's own window slots are drawn as its lancets (landmark-openings.js), not as slots
     const lit = dressed ? null : new Set(churchLights(L).map((c) => c.index));
     for (const [pi, p] of (dressed ? [] : L.parts).entries()) {
@@ -1395,6 +1449,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       if (detail === 'light' && mat.startsWith('stock')) continue;   // T-3874: the yards' stock, a far speck on a weak machine
       if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };
       if (mat === 'lumber_pile' && shape === 'box') { emitLumberPile(p, `${L.id}:${pi}`); continue; }
+      if (mat === 'stock_goods' && shape === 'box') { emitGoods(p, `${L.id}:${pi}`); continue; }
+      if (mat === 'timber_slide' && shape === 'box' && detail !== 'light') emitSlideRails(p);
+      if (mat === 'iron_slide_track' && shape === 'box') hangSlides(p);
       emit(main, p, false);
     }
     // Kevin 2026-12-06: the walls' windows, doors and trim (landmark-openings.js), in their own cells
@@ -1510,7 +1567,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     // T-3879: a ground marked `clears` (a depot's yard, its line through the lots) takes the
     // context city's generic stand-ins off it, as a landmark's footprint does; it is not solid
     clears: (doc.grounds ?? []).filter((g) => g.clears)
-      .flatMap((g) => g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true }))),
+      // T-4139: a ground whose `clears_pts` outlines the part of it that clears (its street front keeps its houses)
+      .flatMap((g) => (g.clears_pts ? [{ id: `ground:${g.id}:clears`, pts: g.clears_pts, ground: true }]
+        : g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true })))),
     // T-4140: the grass a city kept watered (a park's lawn, a square's): a ground kind marked
     // `watered`, whose outlines the terrain keeps greener through a drought (terrain.js setWatered)
     watered: () => (doc.grounds ?? []).flatMap((g) => (g.polys ?? [])

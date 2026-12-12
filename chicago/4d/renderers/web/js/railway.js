@@ -1827,8 +1827,8 @@ export async function createRailway({
     out.walkDecks = decks.walkDecks;   // T-4154: the trestles' ties, a floor for the walker
     const was = out.dispose; out.dispose = () => { decks.dispose(); was(); };
   }
-  if (tracks.some((t) => (t.ends ?? []).includes('buffer')) || (data.turntables ?? []).length) {
-    const ends = buildEnds({ tracks, paths, turntables: data.turntables ?? [], maps, confidence, gauge: data.gauge_m ?? 1.435 });
+  if (tracks.some((t) => (t.ends ?? []).includes('buffer')) || (data.turntables ?? []).length || (data.switches ?? []).length) {
+    const ends = buildEnds({ tracks, paths, turntables: data.turntables ?? [], switches: data.switches ?? [], maps, confidence, gauge: data.gauge_m ?? 1.435 });
     group.add(ends.group); Object.assign(out.census, { ends: ends.census });
     const was = out.dispose; out.dispose = () => { ends.dispose(); was(); };
   }
