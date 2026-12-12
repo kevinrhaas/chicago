@@ -505,6 +505,27 @@ PARKS.append({
 GROUNDS.append({"park": "ellis_park", "polys": [{"kind": "park_grass", "pts": rp(el)}] + [{"kind": "park_path", "pts": rp(q)} for q in el_path],
                 "surface": "rough grass, a path trodden across"})
 
+# ---- The Douglas tomb's ground: the State's plot round the tomb, which Andreas bounds by Woodland Park
+# on the north and Douglas Avenue (Thirty-fifth Street) on the south. No house stood on it; in the scene
+# it runs from the street's walk north to Woodland Park's loop, between the grid street the parks face
+# and the shore side, and its trodden path runs from the street to the door on the tomb's west face.
+tg = [(2330.0, -6131.0), (2465.0, -6131.0), (2465.0, -6084.5), (2330.0, -6084.5)]
+tg_path = stroke([(2366.0, -6131.0), (2384.0, -6106.0), (2394.5, -6099.0)], 2.0)   # to the sepulchre's door, on its west face
+PARKS.append({
+    "id": "douglas_tomb_ground", "name": "The Douglas tomb's ground", "polygon": rp(tg),
+    "placed_by": "round the tomb, from the scene's street at Thirty-fifth Street north to Woodland Park; its east and west "
+                 "ends and its size, smaller than Andreas's 402 by 300 feet, are this project's",
+    "state": "the State's ground round the unfinished tomb, open grass",
+    "sources": [S['andreas_tomb'], {"id": "andreas_1885_v2", "locator": "pp. 105-106: 'on the south, four hundred and two feet, Douglas Avenue (or Thirty-fifth Street)'"}],
+    "says": "The ground the State bought round Stephen A. Douglas's grave, where his tomb was begun in 1866; in 1871 only its base "
+            "and sepulchre stood, the column and statue raised in 1878-81.",
+    "trees": [],
+    "tree_note": "No tree is drawn on the tomb's ground; what grew there in 1871 is not recorded.",
+    "ticket": TICKET_4169, "liberty": LIBERTY_4169,
+})
+GROUNDS.append({"park": "douglas_tomb_ground", "polys": [{"kind": "park_grass", "pts": rp(tg)}] + [{"kind": "park_path", "pts": rp(q)} for q in tg_path],
+                "surface": "open grass round the tomb, a path trodden from the street to its door"})
+
 # ---- Lincoln Park: the 1870 plan's lakes and drives, Webster Avenue to the Milliman tract, on the
 # map's outline; north of Webster the ground added in 1869 is open.
 # plan px (x, y, 1) -> local (e, n): least squares on Clark at Wisconsin, Centre and Sophia, Franklin at Wisconsin, Wells at North

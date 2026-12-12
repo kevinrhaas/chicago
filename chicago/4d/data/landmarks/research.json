@@ -58547,6 +58547,99 @@
    "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
    "ticket": "T-4169",
    "liberty": "L-1871-outskirts-4169"
+  },
+  {
+   "id": "douglas_tomb_ground_ground_1871",
+   "name": "The Douglas tomb's ground",
+   "years": [
+    "1871"
+   ],
+   "kind": "park_grass",
+   "polys": [
+    {
+     "kind": "park_grass",
+     "pts": [
+      [
+       2330.0,
+       -6131.0
+      ],
+      [
+       2465.0,
+       -6131.0
+      ],
+      [
+       2465.0,
+       -6084.5
+      ],
+      [
+       2330.0,
+       -6084.5
+      ]
+     ]
+    },
+    {
+     "kind": "park_path",
+     "pts": [
+      [
+       2364.9,
+       -6130.8
+      ],
+      [
+       2383.5,
+       -6105.0
+      ],
+      [
+       2385.1,
+       -6106.2
+      ],
+      [
+       2366.5,
+       -6132.0
+      ]
+     ]
+    },
+    {
+     "kind": "park_path",
+     "pts": [
+      [
+       2383.0,
+       -6105.4
+      ],
+      [
+       2394.4,
+       -6097.9
+      ],
+      [
+       2395.5,
+       -6099.6
+      ],
+      [
+       2384.1,
+       -6107.1
+      ]
+     ]
+    }
+   ],
+   "where": "round the tomb, from the scene's street at Thirty-fifth Street north to Woodland Park; its east and west ends and its size, smaller than Andreas's 402 by 300 feet, are this project's",
+   "surface": "open grass round the tomb, a path trodden from the street to its door",
+   "says": "The ground the State bought round Stephen A. Douglas's grave, where his tomb was begun in 1866; in 1871 only its base and sepulchre stood, the column and statue raised in 1878-81.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "round the tomb, from the scene's street at Thirty-fifth Street north to Woodland Park; its east and west ends and its size, smaller than Andreas's 402 by 300 feet, are this project's",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "pp. 105-106: the tomb's grounds bounded 'On the north, two hundred and sixty feet, Woodland Park'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "pp. 105-106: 'on the south, four hundred and two feet, Douglas Avenue (or Thirty-fifth Street)'"
+    }
+   ],
+   "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
+   "ticket": "T-4169",
+   "liberty": "L-1871-outskirts-4169"
   }
  ]
 }

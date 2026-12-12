@@ -60,7 +60,7 @@ const STANDS = [
   // W15: Ellis Park's wedge at Cottage Grove and Thirty-seventh.
   { name: 'ellis-park', eye: [2000, -6680, 120], target: [2200, -6420, 2] },
   // W11: the Douglas tomb from the north-west.
-  { name: 'douglas-tomb', eye: [2365, -6060, 18], target: [2404, -6099, 4] },
+  { name: 'douglas-tomb', eye: [2442, -6138, 13], target: [2404, -6099, 5] },
   // W11: the canal's head at Bridgeport from the north-east.
   { name: 'canal-basin', eye: [-2180, -4830, 110], target: [-2330, -5000, 2] },
   // W14: the lumber slips, low over the river at Mason's Canal, looking north.

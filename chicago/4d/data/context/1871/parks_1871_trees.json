@@ -1564,6 +1564,23 @@
    "liberty": "L-1871-outskirts-4169"
   },
   {
+   "id": "douglas_tomb_ground",
+   "name": "The Douglas tomb's ground",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "pp. 105-106: the tomb's grounds bounded 'On the north, two hundred and sixty feet, Woodland Park'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "pp. 105-106: 'on the south, four hundred and two feet, Douglas Avenue (or Thirty-fifth Street)'"
+    }
+   ],
+   "tree_note": "No tree is drawn on the tomb's ground; what grew there in 1871 is not recorded.",
+   "trees": [],
+   "liberty": "L-1871-outskirts-4169"
+  },
+  {
    "id": "lincoln_park",
    "name": "Lincoln Park",
    "sources": [
