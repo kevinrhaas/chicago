@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3749, ts: '2026-12-12T11:32:36.949Z', date: 'Dec 12, 2026, 5:32 AM CT', title: 'The 1871 rail yards get their engine houses and gear', kind: 'fix',
+    items: [
+      'Engine houses, water tanks, tool houses and switch stands stand in the North-Western, Michigan Southern and Fort Wayne yards.',
+      'Freight houses have plank doors, end platforms, goods and drays; the stray stores are gone from the yards.',
+      'Passenger, baggage and box cars show their painted wooden boards.',
+    ] },
   { v: 3748, ts: '2026-12-12T10:02:47.362Z', date: 'Dec 12, 2026, 4:02 AM CT', title: 'After the fire, the burnt district stands in roofless ruins', kind: 'fix',
     items: [
       'The Court House and other burnt buildings are roofless shells, their walls broken off ragged with sky through the windows.',
