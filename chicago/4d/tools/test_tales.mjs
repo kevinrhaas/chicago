@@ -534,11 +534,14 @@ for (const scene of SCENES) {
   ok(drawn > 4000 && told === drawn, `1871: everyone the town draws tells their own story (${told} of ${drawn}; ${bad.slice(0, 3).join('; ')})`);
   ok(!bad.length, `1871: every own story fits its teller (${bad.slice(0, 4).join('; ')})`);
   ok(!stores.length, `1871: no calling that names its place works at a store (${stores.slice(0, 3).join('; ')})`);
-  const dunne = rows.find((r) => r.id === 'hh_1871_west_madison_028_1');
-  const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${dunne.file}`, import.meta.url)));
-  const doc = lifeStory(lib, personModel({ row: dunne, person: hh.persons[0], household: hh, sceneYear: 1871 }), { date: '1871-07-15' });
-  ok(/County Galway/.test(doc.text[0]) && /physician/.test(doc.text[1]) && /Delia/.test(doc.text[2]) && /105 W\. Adams/.test(doc.text.join(' ')),
-    'Dr. William Dunne tells his own life: Galway, a physician, his wife Delia, 105 W. Adams');
+  // T-4167: the town's houses were laid again (Pine Street, buildings off the walks), and the
+  // West Madison hub now draws another directory resident where Dr. Dunne lived; the pin moves
+  // to a physician the town still draws, with the same four facts of his own record.
+  const doctor = rows.find((r) => r.id === 'hh_1871_north_clark_096_1');
+  const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${doctor.file}`, import.meta.url)));
+  const doc = lifeStory(lib, personModel({ row: doctor, person: hh.persons[0], household: hh, sceneYear: 1871 }), { date: '1871-07-15' });
+  ok(/Rhine Province of Prussia/.test(doc.text[0]) && /physician/.test(doc.text[1]) && /Christina/.test(doc.text[2]) && /203 Ontario/.test(doc.text.join(' ')),
+    'the Baxter household\'s doctor tells his own life: the Rhine Province, a physician, his wife Christina, 203 Ontario');
 }
 
 console.log(`test_tales: ${checks} checks passed`);

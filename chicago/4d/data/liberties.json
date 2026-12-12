@@ -174,6 +174,10 @@
       "name": "The Chicago American Office"
     },
     {
+      "id": "chicago_city_railway_barn_1871",
+      "name": "Chicago City Railway car barn, State and Twentieth Streets"
+    },
+    {
       "id": "chicago_democrat_office",
       "name": "The Chicago Democrat Office"
     },
@@ -4536,6 +4540,10 @@
     {
       "id": "west_approach_wagon_camp",
       "name": "The emigrants' wagon camp at the west approach"
+    },
+    {
+      "id": "west_division_railway_barn_1871",
+      "name": "West Division Railway car barn, West Madison Street at the city limits"
     },
     {
       "id": "western_hotel",
@@ -95452,8 +95460,48 @@
       "id": "L-1871-horse-car-barns-4167",
       "title": "The Chicago City Railway's car barn at State and Twentieth and the West Division Railway's at the city limits on Madison Street",
       "section": "per_subject",
-      "subjects": [],
-      "covers": [],
+      "subjects": [
+        "chicago_city_railway_barn_1871",
+        "west_division_railway_barn_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "chicago_city_railway_barn_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_city_railway_barn_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_city_railway_barn_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "west_division_railway_barn_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "west_division_railway_barn_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "west_division_railway_barn_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        }
+      ],
       "recorded": "2026-12-12",
       "revised": null,
       "fields": [
@@ -95476,6 +95524,10 @@
         {
           "label": "How to resolve",
           "text": "a Sanborn-type plan or a view of either barn, or a company report giving the lots."
+        },
+        {
+          "label": "Covers",
+          "text": "`chicago_city_railway_barn_1871.built`, `chicago_city_railway_barn_1871.stable_1871.footprint`, `chicago_city_railway_barn_1871.stable_1871.form.composition`, `west_division_railway_barn_1871.built`, `west_division_railway_barn_1871.stable_1871.footprint`, `west_division_railway_barn_1871.stable_1871.form.composition`."
         },
         {
           "label": "Review",

@@ -50183,6 +50183,7 @@ What is the book's, and what is ours:
 **What is inferred or reconstructed:** the State Street barn's corner (set on the north-east, fronting State Street); the West Division barn's place on Madison Street's north side in the last block before Western Avenue (the 1863 limits, where the line ends); both barns' forms (a long brick shed with a tall doorway for each track, stalls and a hay loft; 22 by 64 m), dates and sizes, under L-1871-civic-schools-3955's types.
 **Not found:** the North Chicago Railway's barn and the South Side companies' car shop (the directory lists only their hands, with no place).
 **How to resolve:** a Sanborn-type plan or a view of either barn, or a company report giving the lots.
+**Covers:** `chicago_city_railway_barn_1871.built`, `chicago_city_railway_barn_1871.stable_1871.footprint`, `chicago_city_railway_barn_1871.stable_1871.form.composition`, `west_division_railway_barn_1871.built`, `west_division_railway_barn_1871.stable_1871.footprint`, `west_division_railway_barn_1871.stable_1871.form.composition`.
 **Ticket:** T-4167.
 **Review:** stand on State Street at Twentieth, and on West Madison Street near Western Avenue.
 **Recorded:** 2026-12-12 (T-4167).
