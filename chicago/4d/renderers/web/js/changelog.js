@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3748, ts: '2026-12-12T10:02:47.362Z', date: 'Dec 12, 2026, 4:02 AM CT', title: 'After the fire, the burnt district stands in roofless ruins', kind: 'fix',
+    items: [
+      'The Court House and other burnt buildings are roofless shells, their walls broken off ragged with sky through the windows.',
+      'More walls lie down in heaps of brick, stone and charred timber.',
+      'The burnt ground is soot and ash, without the pale blotches.',
+    ] },
   { v: 3747, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: 'Booksellers\' Row shows its painted wall and shop signs', kind: 'fix',
     items: [
       'The Western News Company\'s name is painted across the row\'s south wall, as Andreas\'s engraving shows it.',
