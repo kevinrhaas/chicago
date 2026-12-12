@@ -10740,12 +10740,12 @@ async function boot() {
     canvas: document.getElementById('view'),
     pose: () => ({ e: walker.state.e, n: walker.state.n, bearingDeg: walker.bearingDeg }),
     words: () => {
-      const p = { e: walker.state.e, n: walker.state.n, bearingDeg: walker.bearingDeg };
-      const at = eraWhere?.at?.(p.e, p.n, p.bearingDeg) ?? null;
+      const here = walker.state, bearing = walker.bearingDeg;
+      const at = eraWhere?.at?.(here.e, here.n, bearing) ?? null;
       const t = target?.current?.(NAV_FRONT_M) ?? null;
       return {
         place: at?.address ?? at?.place ?? '',
-        facing: facingWords(p.bearingDeg),
+        facing: facingWords(bearing),
         front: t ? { name: displayName(t.record?.sidecar ?? {}, t.id).title || 'a building',
           distance: `${formatDistance(t.distance, hud.settings.units)} away` } : null,
         people: api.nameCards?.inView?.() ?? [],
