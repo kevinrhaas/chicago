@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1458,
+  "count": 1460,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -95369,6 +95369,90 @@
       ],
       "work_refs": [
         "T-4160"
+      ]
+    },
+    {
+      "id": "L-1871-ball-crowd-4172",
+      "title": "The White Stockings' game-day crowd at the Lake Park grounds, 1871",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the leftovers list, 2026-12-12 (W12: \"the ball grounds have no game-day crowd\"). On each of the club's sixteen home dates of 1871 before the fire, the grounds in Lake Park fill from two in the afternoon, most in the half hour before the game, stand through it and empty between five past five and twenty to six (the walkthrough's ball crowd 1871 code, the ball games 1871 data). The stands' rows fill first, then the ground beside the first- and third-base lines, and for the biggest crowds the ropes along the outfield fences. Each comes in by the nearest gate and goes out by it, faces the pitcher's points, and wears the dress of a townsperson; the stands' rows are ground the crowd stands on. Drawn by the crowd layer as standing people, never as whole figures."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the home dates (Baseball-Reference's 1871 schedule; the deciding game of 30 October was played in Brooklyn, after the fire); 29 September's crowd of at least 7,000 and the game called to order at 3:05 (Wolf, SABR Games Project, after the Chicago Tribune of 30 September 1871)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every other game's crowd (two-fifths of the grounds' places for an ordinary game, the stands nearly full; more for the Fourth of July, the Athletics and Boston); how many are drawn (about 3,500 places in all, half the 29th's 7,000, so the grounds read full without the crowd layer's cost doubling); the hours the crowd came and went and how long a game ran; that the stands filled before the lines and the outfield ropes; where each stood, at about 0.6 m along a row and one to two square metres on the ground; that the crowd stood rather than sat; which townsperson's dress each wears; that about one in twelve is a child."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "nobody sits on the benches (the crowd layer draws standing and walking people only); no players, umpire or game is played on the field; no carriages park along the fences; the crowd makes no sound of its own beyond the town's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Tribune \"Games and Pastimes\" column giving another game's crowd, its hour or where the people stood; a picture of the grounds on a game day."
+        },
+        {
+          "label": "Review",
+          "text": "node the ball crowd 1871 test; walk to the ball grounds at four on 29 September 1871, and on 16 May."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4172)."
+        }
+      ],
+      "work_refs": [
+        "T-4172"
+      ]
+    },
+    {
+      "id": "L-1871-town-life-4172",
+      "title": "1871's working river, elevators, track gangs, burning wall sheets and the water crib on the fire night",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the leftovers list, 2026-12-12 (“Green Tree Tavern: the footprint is derived from a room, and the side additions are left off”, “Western Hotel: the stable and wagon yard are attested and not modelled”, “Terrain: a conjectural micro-relief under every claim”, “Terrain: the west-prairie swales are invented alignments”). River hands handling the goods carry sacks, barrels and cases as well as boards and crates, and a hauler seen at a distance carries the load out and walks back empty (the walkthrough's human tasks code VARIETY carry, the walkthrough's human days code haul loads, the walkthrough's crowd code LOADS). Hands work at the ten drawn grain elevators (on the strip between the land face and the box cars) and at Morris's and Turner's slaughter houses; section gangs of four work a ballast shoulder beside the track near each freight house (shovelling ballast, carrying ties' planks, spiking, standing clear for a train); and the walks to work cross the river bridges (the town work 1871 tool, the town people 1871 tool). A newspaper or notice on a wall or board browns as the fire comes and is gone when the place burns; its board and posts char (the walkthrough's readables code burn). At the water crib on the fire night the keeper works on the deck while brands fall on the crib, its lamp is seen from the shore after dark, and the tunnels' iron railings by the shore shaft twist in the heat after the fire reaches it (the walkthrough's tunnels 1871 code)."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "that the river trade moved grain, provisions, lumber and merchandise in sacks, barrels and cases (the accounts of L-1871-river-work-3553); the elevators, slaughter houses and freight houses where they stand (their own records); that the crib's keeper was aboard on the fire night and brands reached the crib (the accounts of “The 1871 river tunnels, the Lake Tunnel and the water crib: walls, lamps, the shore shaft's spot, the crib house, and a dry Lake Tunnel ridden by mule”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the mix of loads; how many hands work each elevator, slaughter house and track site and where they stand; the section gangs' places and tasks; which bridges a commute crosses (the shortest walk); how fast a sheet browns and when it is gone; the crib lamp's glow; the number of brands and their hours; how far and when the railings twist."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "loads are not drawn on whole figures beyond their own task props; the gangs do not move along the track; a burnt sheet leaves no ash on the ground; the crib's keeper does not fight a fire on the crib house."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a picture of an elevator's or freight house's working side in 1871; the keeper's own account of the night."
+        },
+        {
+          "label": "Review",
+          "text": "node the human tasks test, node the readables test, node the tunnels 1871 test; walk the river front at ten on a weekday in July 1871, the crib at one on 9 October."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4172)."
+        }
+      ],
+      "work_refs": [
+        "T-4172"
       ]
     },
     {

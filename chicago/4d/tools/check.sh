@@ -918,6 +918,8 @@ step "The fire night's crowd: at every Great Fire stop the streets in reach carr
   node tools/test_fire_crowd.mjs
 step "1871's Sunday street crowd: at four on the Sunday every block face of State, Clark, Randolph, Lake and Dearborn by the owner's cameras carries several people on every detail, each on the walk on their right on a one-way stretch in and out at the building line (nobody pops), and no stretch lies in a railway's clearance (T-4141)" \
   node tools/test_town_crowd_1871.mjs
+step "1871's ball grounds on game days: the White Stockings' sixteen home dates before the fire, sourced; the grounds fill through the afternoon, the stands first and the outfield ropes only for the biggest crowds, 29 September fullest, everyone in by a gate, facing the field, standing on the stands' rows; nobody on another day, outside the hours or while the fire has the city (T-4172)" \
+  node tools/test_ball_crowd_1871.mjs
 step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
   node tools/test_fire_clock.mjs
 step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \

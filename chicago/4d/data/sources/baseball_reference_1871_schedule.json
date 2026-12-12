@@ -1,0 +1,22 @@
+{
+  "id": "baseball_reference_1871_schedule",
+  "type": "website",
+  "citation": "\"1871 Major League Schedule\", Baseball-Reference.com (Sports Reference), the National Association's games of 1871 by date.",
+  "author": "Sports Reference LLC",
+  "date": "accessed 2026-12-12",
+  "describes_date": "1871",
+  "repository": "Baseball-Reference.com",
+  "url": "https://www.baseball-reference.com/leagues/majors/1871-schedule.shtml",
+  "locator": "Chicago's home games: May 8, 16, 19, 22; June 24, 30; July 4, 7, 14, 28; August 1, 5, 10, 16; September 18, 29 (and October 30, the deciding game, which after the fire was played in Brooklyn).",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-12 (T-4172). Dates only; the page gives no hours or crowds.",
+  "what_it_supplies": [
+    "The dates the White Stockings played at home in 1871"
+  ],
+  "what_it_does_not_supply": [
+    "The hour of a game, its crowd, or where the crowd stood"
+  ]
+}

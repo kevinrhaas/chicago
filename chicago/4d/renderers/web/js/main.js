@@ -145,6 +145,7 @@ import { createFireCrowd } from './fire-crowd.js';
 import { createFireRefuges } from './fire-refuges.js';
 import { createTownCrowd } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
+import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import * as humanTasks from './human-tasks.js';
@@ -5290,6 +5291,19 @@ async function boot() {
         inside: (e, n) => (api.router?.built ? api.router.blockedAt(e, n) : null) });
       api.crowd.addSource({ outdoors: (v, within, limit) => depotCrowd.outdoors(v, within, limit) });
       api.depotCrowd = depotCrowd;
+      // T-4172 (W12, the leftovers list: "the ball grounds have no game-day crowd"): on the White
+      // Stockings' home dates of 1871 the Lake Park grounds fill through the afternoon, the stands
+      // first, and empty after the game (ball-crowd-1871.js; data/humans/ball_games_1871.json).
+      // The stands' rows are ground (decks), so the crowd stands on them and climbs them row by row.
+      const ballDoc = await getOptional('humans/ball_games_1871.json');
+      if (ballDoc?.games?.length) {
+        decks.push(...ballTierDecks(ballDoc, (e, n) => terrain.surfaceHeight(e, n)));
+        const ballCrowd = createBallCrowd({ doc: ballDoc, date: () => world.sunDate ?? null, hour: sunHour, people: inside?.people ?? [],
+          tier: () => api.crowd?.tier ?? detailLevel,
+          off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; } });
+        api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit) });
+        api.ballCrowd = ballCrowd;
+      }
       // T-3887: and the night's crowd through the river tunnels, under the river.
       if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
     }
