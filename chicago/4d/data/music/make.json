@@ -1,6 +1,6 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "T-4171: the 1871 steamers' pumps and whistle, the large fire, the town bell and the shovels hosted (run 48999848725); nothing requested now",
+  "request": "T-4161: rain and thunder's three recordings are hosted (2026-12-12, run 48997650088); and T-4171's steamers, large fire, town bell and shovels (run 48999848725); nothing requested now",
   "cues": "",
   "max_usd": 0,
   "host": []

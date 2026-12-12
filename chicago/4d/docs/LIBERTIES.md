@@ -29224,6 +29224,7 @@ clouds.
 **Ticket:** T-4032.
 **Review:** `renderers/web/js/night-sky.js`, `renderers/web/js/sky-ephemeris.js`.
 **Recorded:** 2026-12-06 (T-4032).
+**Revised:** 2026-12-12 (T-4162): the planets are now drawn, and the Moon's maria are placed by its libration and its face tilted by its position angle; see L-night-sky-4162. The rest stands.
 
 ### L-night-lights-3334 — 1904 by night: the street lamps lit, gas and electric light in the houses' windows
 
@@ -50220,3 +50221,43 @@ What is the book's, and what is ours:
 **Ticket:** T-4171.
 **Review:** the after-the-fire roam on the Wednesday at ten: stand at Clark and Washington (e 582, n -396) and look south-west at Smith & Nixon's Hall; fly to 55 m over Madison Street (e 612, n -500) and look north at the shells' shadows; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=snixon).
 **Recorded:** 2026-12-12 (T-4171).
+### L-weather-rain-4161 — The rain on the town: wet ground and puddles, splashes, lightning, a thicker haze, and the rain and thunder heard
+
+**Decision:** the owner, 2026-12-12 (T-4161, item S1 of the leftovers list: PR 2711 left "wet ground, puddles, splashes, lightning, thicker haze in rain or snow, rain sound" undone). Where the weather in force (`L-weather-auto-4035`, `renderers/web/js/weather.js`) has rain falling, the town gets wet: every lit surface outdoors darkens and turns glossier, faces turned up most (`renderers/web/js/rain-wet.js`, one patch in three's standard materials); the streets, the roads' paving and the yards' earth hold standing water on level ground, near-mirrors with the rain's rings on them; drops land in small splashes round the visitor (`precipitation.js`); the haze thickens and greys in falling rain or snow (`world.js setWeatherHaze`); in a thunderstorm lightning lights the town from the sky and its thunder follows at the speed of sound (`lightning.js`); and the rain is heard falling, louder as it falls harder and muffled through walls (`recorded-audio.js`). Water and the rooms indoors stay as they are, and the rain is not drawn inside a room.
+**Recorded, not invented:** the rain and thunder heard are field recordings, CC0 (`assets/audio/intake.json`: `rain-weather`, Anthousai's rainstorm near Salem, Oregon; `thunder-strike`, BlueDelta's unprocessed summer strike; `thunder-clap`, Dave Welsh's clap in Owensboro, Kentucky), none of them Chicago's.
+**What is reconstructed:** all of it is a likely look and sound, not a record of a day: how much darker and glossier a wet face goes (to about a third darker for earth, brick and boards, a tenth for glossy faces) and how much the puddles cover (a slow noise in the ground's own place, more as the ground soaks); how fast the town wets (about half a minute) and dries (a minute or two by the clock on screen once the rain stops, and in Auto's climate days up to four hours of the day's clock after a spell, six for the puddles); that a storm is rain at least 0.85 hard on a day of 50 °F or more (or set that hard by hand), and how often it strikes (eight to thirty-four seconds apart), how far (0.9 to 12 km, most far) and how bright; the haze's thickening (to 2.4 times in a downpour, 3.6 in a heavy snow) and greying; the splashes' size, count and reach; the rain's and thunder's levels, and how a far clap loses its crack. Lightning never flashes more than twice a strike, strikes at least eight seconds apart (WCAG 2.3.1), and a third as bright with reduced motion asked for. Rain under a porch, an awning or a tree still wets the ground there: nothing yet knows what is sheltered.
+**How to resolve:** a period photograph of a wet street in each year's paving (dirt, planks, Nicholson blocks, cedar blocks, asphalt) sets how dark and how glossy each goes; a weather register for a scene's own day (see `L-weather-auto-4035`) dates its rain and storms.
+**Ticket:** T-4161.
+**Recorded:** 2026-12-12 (T-4161).
+
+### L-night-sky-4162 — The planets, the Milky Way, the Moon's light on the clouds and in the water, and Expert cloud controls
+
+**Decision:** the owner's leftovers from T-3959 and T-4032, filed as T-4162 (2026-12-12). By night the
+sky now draws Mercury, Venus, Mars, Jupiter and Saturn where they stood at the scene's date and hour,
+each as bright as its computed magnitude; the Moon's face turned by its libration and its axis tilted by
+its position angle; the Milky Way after astronomical twilight; the clouds lit by the Moon when it
+outshines the set sun; and the Moon's light on the river, lake and lagoon along the same waved surface
+that mirrors the sky. Settings › Show › Weather (Expert) gains Cloud cover, Wispy clouds and Clouds in
+the water, each Auto until set by hand.
+**What it stands on:** the planets' places from Schlyter's published elements and perturbations, and
+the libration and position angle from Meeus ch. 53; both agree with JPL Horizons within 3 arc minutes,
+a quarter magnitude and 0.05° on six scene nights (`jpl_horizons`, `data/sky/ephemeris_checks.json`,
+`tools/test_sky_ephemeris.mjs`). Where the Milky Way's band, star clouds and rifts lie, and their
+brightness against each other, from NASA Goddard's Tycho Catalog Skymap (`nasa_svs_tycho_skymap_v2`,
+`tools/build_milky_way.py`, `data/sky/milky_way.png`). So on 1 July 1835 at nine in the evening a
+crescent Moon a third lit stands in the west-south-west with Mars below it and Saturn to its left.
+**What is invented:** how they are drawn. Each planet is a point the size of a star of its magnitude,
+coloured by a chosen B-V tint; no disc or phase is drawn. The Milky Way's overall brightness (its
+brightest part about 9% of the night sky's full scale, as a photograph shows it, brighter than the naked eye sees it), its warm tint, and its fade with twilight
+and moonlight are chosen to look like a photograph of a dark country sky, not measured; the bright
+stars are taken out of the map and the rest blurred, so it is a glow, not a star field. The moonlit
+cloud is as bright as the moonlit wall beneath it (the night key's share of the noon sun's), with no
+clear hole round the Moon; the Moon in the water is a soft lobe sized by the ripple, hidden where the
+mirrored cloud hides it. The Expert controls are the owner's own knobs: a hand-set cover or wisp
+replaces the season's or the weather's for every hour until set back to Auto.
+**How to resolve:** a calibrated photograph of the Milky Way from a dark site at Chicago's latitude would
+set its brightness; a photograph of moonlit cloud or a moon path on Lake Michigan would set those two
+strengths.
+**Ticket:** T-4162.
+**Review:** `renderers/web/js/night-sky.js`, `renderers/web/js/sky-ephemeris.js`, `renderers/web/js/sky-clouds.js`, `renderers/web/js/cloud-settings.js`; `node tools/qa_sky_t4162.mjs` (1835, 21:00 looking west; 23:40 looking south, high).
+**Recorded:** 2026-12-12 (T-4162).

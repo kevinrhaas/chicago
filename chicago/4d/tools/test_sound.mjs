@@ -294,7 +294,9 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     // T-3891: the Great Fire's falling roofs, walls and chimneys. 2026-11-30: the 18+ 1812 tellings' shots.
     // T-4121: the 1871 engines' beats, cock jets, whistle and safety valves.
     // T-4171: the big fire, the steamers' pumps and whistles, the shovels, and the town bell for the church bell (which stays as the treks' goal bell).
-    ['bell-strike-1871','fire-timber-1871','steamer-pump-1871','steamer-whistle-1871','salvage-shovel-1871','town-bell-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon','musket-outdoors','engine-chuff-1871','engine-cock-1871','engine-whistle-1871','engine-valve-1871'].sort());
+    ['bell-strike-1871','fire-timber-1871','steamer-pump-1871','steamer-whistle-1871','salvage-shovel-1871','town-bell-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon','musket-outdoors','engine-chuff-1871','engine-cock-1871','engine-whistle-1871','engine-valve-1871',
+    // T-4161: the rain and the thunder, in every year, played only by the weather in force.
+    'rain-weather','thunder-strike','thunder-clap'].sort());
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }
@@ -313,6 +315,10 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
       // The owner, 2026-11-30: the 18+ tellings' gunshots, played only by their staged fighting (battle-audio.js).
       assert.deepEqual(asset.approved_eras, ['1812']); assert.equal(p.scene, '1812');
       assert(p.gain > 0 && p.gain <= 1 && p.half_m > 0 && p.max_distance_m > p.half_m && asset.duration_s <= 6);
+    } else if (['weather-rain','weather-thunder'].includes(p?.mode)) {
+      // T-4161: the weather's sounds (recorded-audio.js), heard in any year only while weather.js has it rain or storm.
+      assert.deepEqual(asset.approved_eras, ['1812','1835','1871','1904']); assert.equal(p.scene, 'any');
+      assert(asset.duration_s <= 24, `${asset.id}: within the loop and one-shot budgets`);
     } else if (p?.mode === 'visible-work') {
       assert.deepEqual(asset.approved_eras, ['1812']);
       assert(p.bindings.length > 0 && p.bindings.every(b => b.scene === '1812'

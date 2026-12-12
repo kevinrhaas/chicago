@@ -55,6 +55,7 @@ import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
 import { splitLongEdges } from './split-long-edges.js';
 import { adaptiveGroundGrid } from './terrain-base.js';
+import { keepDry } from './rain-wet.js';
 import { contextSample, replaceApron } from './coast-extension.js';
 import { apronGeometry, apronCut } from './terrain-apron.js';
 import { floraInScene } from './flora.js';
@@ -3041,6 +3042,8 @@ function waterMaterial() {
   mat.normalMap.wrapS = mat.normalMap.wrapT = THREE.RepeatWrapping;
   mat.normalMap.repeat.set(700, 700);
   mat.normalMap.anisotropy = 8;
+  // T-4161: water is wet already; the rain's wet (rain-wet.js) leaves it as it is.
+  keepDry(mat);
 
   const prior = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, renderer) => {
@@ -3110,7 +3113,10 @@ ${WATER_CLOUD_GLSL}
     vec4 chiCl = chiCloudRefl(normalize(chiRd));
     // Half as strong as the sky's own (the owner, 2026-12-01: the reflection "should
     // diffuse more"): a ruffled surface scatters much of a cloud's light away from the eye.
-    chiSky = mix(chiSky, chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6), 0.5);
+    // T-4162: Settings › Weather › Clouds in the water scales that half (uCloudReflK, 1 as shipped).
+    chiSky = mix(chiSky, chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6), clamp(0.5 * uCloudReflK, 0.0, 1.0));
+    // T-4162: the Moon in the water, behind whatever cloud the water also mirrors.
+    chiSky += chiMoonRefl(chiRd) * chiCl.a;
     outgoingLight = mix(outgoingLight, chiSky, clamp(chiF, 0.0, 0.70));
   }
 #include <opaque_fragment>

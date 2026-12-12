@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1464,
+  "count": 1466,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -45871,7 +45871,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-12-06",
-      "revised": null,
+      "revised": "2026-12-12",
       "fields": [
         {
           "label": "Decision",
@@ -45896,6 +45896,10 @@
         {
           "label": "Recorded",
           "text": "2026-12-06 (T-4032)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-12 (T-4162): the planets are now drawn, and the Moon's maria are placed by its libration and its face tilted by its position angle; see L-night-sky-4162. The rest stands."
         }
       ],
       "work_refs": [
@@ -95597,6 +95601,80 @@
       "work_refs": [
         "T-4171",
         "T-4150"
+      ]
+    },
+    {
+      "id": "L-weather-rain-4161",
+      "title": "The rain on the town: wet ground and puddles, splashes, lightning, a thicker haze, and the rain and thunder heard",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12 (item S1 of the leftovers list: PR 2711 left \"wet ground, puddles, splashes, lightning, thicker haze in rain or snow, rain sound\" undone). Where the weather in force (`“The weather: Auto's rain, snow, wind and cloud, from the record or the climate”`, the walkthrough's weather code) has rain falling, the town gets wet: every lit surface outdoors darkens and turns glossier, faces turned up most (the walkthrough's rain wet code, one patch in three's standard materials); the streets, the roads' paving and the yards' earth hold standing water on level ground, near-mirrors with the rain's rings on them; drops land in small splashes round the visitor (the walkthrough's precipitation code); the haze thickens and greys in falling rain or snow (the walkthrough's world code setWeatherHaze); in a thunderstorm lightning lights the town from the sky and its thunder follows at the speed of sound (the walkthrough's lightning code); and the rain is heard falling, louder as it falls harder and muffled through walls (the walkthrough's recorded audio code). Water and the rooms indoors stay as they are, and the rain is not drawn inside a room."
+        },
+        {
+          "label": "Recorded, not invented",
+          "text": "the rain and thunder heard are field recordings, CC0 (the intake model: `rain-weather`, Anthousai's rainstorm near Salem, Oregon; `thunder-strike`, BlueDelta's unprocessed summer strike; `thunder-clap`, Dave Welsh's clap in Owensboro, Kentucky), none of them Chicago's."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "all of it is a likely look and sound, not a record of a day: how much darker and glossier a wet face goes (to about a third darker for earth, brick and boards, a tenth for glossy faces) and how much the puddles cover (a slow noise in the ground's own place, more as the ground soaks); how fast the town wets (about half a minute) and dries (a minute or two by the clock on screen once the rain stops, and in Auto's climate days up to four hours of the day's clock after a spell, six for the puddles); that a storm is rain at least 0.85 hard on a day of 50 °F or more (or set that hard by hand), and how often it strikes (eight to thirty-four seconds apart), how far (0.9 to 12 km, most far) and how bright; the haze's thickening (to 2.4 times in a downpour, 3.6 in a heavy snow) and greying; the splashes' size, count and reach; the rain's and thunder's levels, and how a far clap loses its crack. Lightning never flashes more than twice a strike, strikes at least eight seconds apart (WCAG 2.3.1), and a third as bright with reduced motion asked for. Rain under a porch, an awning or a tree still wets the ground there: nothing yet knows what is sheltered."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a period photograph of a wet street in each year's paving (dirt, planks, Nicholson blocks, cedar blocks, asphalt) sets how dark and how glossy each goes; a weather register for a scene's own day (see `“The weather: Auto's rain, snow, wind and cloud, from the record or the climate”`) dates its rain and storms."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4161)."
+        }
+      ],
+      "work_refs": [
+        "T-4161"
+      ]
+    },
+    {
+      "id": "L-night-sky-4162",
+      "title": "The planets, the Milky Way, the Moon's light on the clouds and in the water, and Expert cloud controls",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's leftovers from earlier work, filed as this work (2026-12-12). By night the sky now draws Mercury, Venus, Mars, Jupiter and Saturn where they stood at the scene's date and hour, each as bright as its computed magnitude; the Moon's face turned by its libration and its axis tilted by its position angle; the Milky Way after astronomical twilight; the clouds lit by the Moon when it outshines the set sun; and the Moon's light on the river, lake and lagoon along the same waved surface that mirrors the sky. Settings › Show › Weather (Expert) gains Cloud cover, Wispy clouds and Clouds in the water, each Auto until set by hand."
+        },
+        {
+          "label": "What it stands on",
+          "text": "the planets' places from Schlyter's published elements and perturbations, and the libration and position angle from Meeus ch. 53; both agree with JPL Horizons within 3 arc minutes, a quarter magnitude and 0.05° on six scene nights (NASA Jet Propulsion Laboratory, Solar System Dynamics Group, the ephemeris checks data, the sky ephemeris test). Where the Milky Way's band, star clouds and rifts lie, and their brightness against each other, from NASA Goddard's Tycho Catalog Skymap (NASA/Goddard Space Flight Center Scientific Visualization Studio, the milky way generator, the milky way data). So on 1 July 1835 at nine in the evening a crescent Moon a third lit stands in the west-south-west with Mars below it and Saturn to its left."
+        },
+        {
+          "label": "What is invented",
+          "text": "how they are drawn. Each planet is a point the size of a star of its magnitude, coloured by a chosen B-V tint; no disc or phase is drawn. The Milky Way's overall brightness (its brightest part about 9% of the night sky's full scale, as a photograph shows it, brighter than the naked eye sees it), its warm tint, and its fade with twilight and moonlight are chosen to look like a photograph of a dark country sky, not measured; the bright stars are taken out of the map and the rest blurred, so it is a glow, not a star field. The moonlit cloud is as bright as the moonlit wall beneath it (the night key's share of the noon sun's), with no clear hole round the Moon; the Moon in the water is a soft lobe sized by the ripple, hidden where the mirrored cloud hides it. The Expert controls are the owner's own knobs: a hand-set cover or wisp replaces the season's or the weather's for every hour until set back to Auto."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a calibrated photograph of the Milky Way from a dark site at Chicago's latitude would set its brightness; a photograph of moonlit cloud or a moon path on Lake Michigan would set those two strengths."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's night sky code, the walkthrough's sky ephemeris code, the walkthrough's sky clouds code, the walkthrough's cloud settings code; node the qa sky t4162 tool (1835, 21:00 looking west; 23:40 looking south, high)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4162)."
+        }
+      ],
+      "work_refs": [
+        "T-3959",
+        "T-4032",
+        "T-4162"
       ]
     },
     {

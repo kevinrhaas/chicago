@@ -126,7 +126,7 @@ import { setPickRenderer, setPickLog, pickResources } from './gpu-pick.js';
 import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
 import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources, releaseSourceRow,
-  closeUploadedImages, freeUploadedPictures, RELEASE_KEEP, setReadBackContext, pinReadBacks } from './upload-release.js';
+  closeUploadedImages, freeUploadedPictures, RELEASE_KEEP, setReadBackContext, pinReadBacks, readBackAfterUpload } from './upload-release.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
@@ -179,6 +179,7 @@ import './strings/navigator.js'; // T-3571: the mute keys' titles
 import './strings/frame-faults.js'; // T-4052
 import { createFlags } from './flags.js';
 import { createWeatherView, isWeatherSetting } from './weather-view.js';
+import { applyCloudExpert, CLOUD_SETTING_KEYS } from './cloud-settings.js';
 import { createFortGates, gatesOnRoute } from './fort-gates.js';
 import { createHouseDoors, registerDoorPlans } from './house-doors.js';
 import { floorDecks, stairSurface } from './house-floors.js';
@@ -1985,6 +1986,8 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       sunElevation: api.world?.sun?.elevationDeg,
       // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
+      // T-4161: the rain falling and each strike's thunder (weather-view.js heard).
+      weather: api.weather?.heard ?? null,
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
     workEnvironment: () => {
@@ -2409,6 +2412,9 @@ async function boot() {
   // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
   // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
   if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
+  // T-4163: a desktop reads the 1871 city back too (every array, none dropped: readBackAfterUpload).
+  const desktopReadBack = !lowMem && String(YEAR) === '1871' && params.get('readback') !== '0';
+  if (desktopReadBack) setReadBackContext(renderer.getContext());
   /**
    * T-2716. The renderer's own `render`, taken before anything can swap it: the
    * flora's near deal pass is PLACEMENT, not a frame, and harnesses that hold or
@@ -4592,6 +4598,8 @@ async function boot() {
       scene3d.remove(contextCity.group);
       contextCity.dispose?.();
       api.contextCity = contextCity = city;
+      // T-4163: the rebuilt city's arrays go to the GPU and are read back when asked, as at boot.
+      if (desktopReadBack) readBackAfterUpload(scene3d);
       structuresSeasoned = false;
       void applySeason(seasonState.season);
     },
@@ -5846,6 +5854,11 @@ async function boot() {
         api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
+      } else if (CLOUD_SETTING_KEYS.includes(key)) {
+        // T-4162: Settings › Weather's Expert cloud cover, wisps and their share in the water.
+        applyCloudExpert(world.clouds, hud.settings);
+        hud.cloudStatus?.(world.clouds);
+        gateFrame.invalidate();
       } else if (isWeatherSetting(key)) {
         // T-4035: Settings › Show › Weather, decided again and shown on the next frame.
         api.weather?.refresh();
@@ -5895,11 +5908,16 @@ async function boot() {
   });
   // T-3900: Settings › Expert research › Clouds in the sky, remembered off.
   if (hud.settings.clouds === false && world.clouds) world.clouds.enabled = false;
+  // T-4162: the Expert cloud settings, remembered, and Auto's readout bound to the live sky.
+  applyCloudExpert(world.clouds, hud.settings);
+  hud.cloudStatus?.(world.clouds);
   // T-4035: the weather (weather-view.js): rain and snow round the eye, the clouds' cover,
   // and the wind in the plants, the flags and the wind you hear. A jaunt (or the fire roam)
   // that holds the hour or the season holds the weather to its words (weather.js).
   api.weather = createWeatherView({ scene: scene3d, renderer, world, flags, settings: hud.settings,
-    held: () => !!timeState.transient || !!seasonState.held, tier: detailLevel });
+    held: () => !!timeState.transient || !!seasonState.held, tier: detailLevel,
+    // T-4161: the splashes land on the ground under the visitor; lightning is dimmed for reduced motion.
+    ground: () => (walker.state.flying ? null : walker.state.groundY), reducedMotion: () => reducedMotion() });
   hud.weatherStatus?.(api.weather);
 
   // Carry an arrival choice even when browser storage is unavailable.
@@ -11839,6 +11857,7 @@ async function boot() {
   // Read by tools/measure_boot_phases.mjs, beside the frontage measure above.
   performance.measure('distant-base', 'distant-base:start');
   if (lowMem) releaseAfterUpload(scene3d);
+  else if (desktopReadBack) readBackAfterUpload(scene3d);
   // T-4107: 1871's swing bridges cut the drawn bridges' (and the city's shared plank, timber
   // and iron) programs the first time the fleet asks for them, which was in the first frames
   // after this compile: three programs built here and thrown away, built again in a frame.
