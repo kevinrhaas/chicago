@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3756, ts: '2026-12-12T17:51:30.387Z', date: 'Dec 12, 2026, 11:51 AM CT', title: 'Rain you can see and hear: puddles, splashes, thunder', kind: 'feature',
+    items: [
+      'Rain wets the ground and fills puddles in dirt streets and yards; they dry over hours after it stops.',
+      'Raindrops splash at your feet, rain and snow thicken the grey haze, and storms bring lightning.',
+      'Rain patters and thunder rolls in after each flash, from recorded sound.',
+    ] },
   { v: 3755, ts: '2026-12-12T17:12:54.059Z', date: 'Dec 12, 2026, 11:12 AM CT', title: '1871 newsboys tell their story aloud', kind: 'improvement',
     items: [
       'A newsboy\'s story of calling the papers is now spoken in his voice.',
