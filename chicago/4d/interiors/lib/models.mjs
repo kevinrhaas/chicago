@@ -877,7 +877,11 @@ export const FAMILIES = {
     }
     if (style === 'hanging') {
       const top = h, y0 = 0;
-      B.as('body', () => { B.box(-w / 2, y0, -d / 2, w / 2, top, d / 2, '-z'); });
+      // T-4075: a cloth hung from a peg (a coat, a blanket, a bridle) gathers at the peg and falls in
+      // folds, wider at its hem; a box of it read as a dark slab on the wall. A towel over a rail
+      // keeps the rail's width, a flat sheet.
+      if (p.rail) B.as('body', () => { B.box(-w / 2, y0, -d / 2, w / 2, top, d / 2, '-z'); });
+      else B.as('body', () => hungCloth(B, w, h, d));
       if (p.peg) B.as('rail', () => B.rod([0, top - 0.02, -d / 2], [0, top + 0.01, d / 2], 0.012, 4));
       if (p.rail) B.as('rail', () => B.at([0, top, 0], () => B.lathe(0, 0, [[0.015, -w / 2 - 0.04], [0.015, w / 2 + 0.04]], 5), 0, 0, Math.PI / 2));
       return;
@@ -922,6 +926,30 @@ export const FAMILIES = {
     B.as('body', () => B.lathe(0, 0.03, [[0.02, h * 0.32], [w * 0.4, 0.02], [w * 0.4, 0], [0, 0]], 6));
   },
 };
+
+/** T-4075: HUNG_CLOTH's rows from the hem up: [height, half-width, fold depth], as shares of the
+ *  piece's height, width and depth. The cloth is gathered to a fifth of its width at the peg. */
+export const HUNG_CLOTH = { folds: 3, rows: [[0, 0.5, 0.32], [0.3, 0.48, 0.28], [0.65, 0.42, 0.2], [0.88, 0.3, 0.1], [1, 0.1, 0.02]] };
+function hungCloth(B, w, h, d) {
+  const n = HUNG_CLOTH.folds * 2;
+  const row = ([fy, fw, fd]) => {
+    const y = fy * h, hw = fw * w, a = fd * d;
+    return Array.from({ length: n + 1 }, (_, k) => [-hw + (k * 2 * hw) / n, y, d / 2 - (k % 2 ? 2 * a : 0)]);
+  };
+  const rows = HUNG_CLOTH.rows.map(row);
+  for (let r = 0; r + 1 < rows.length; r++) {
+    const lo = rows[r], hi = rows[r + 1];
+    for (let k = 0; k < n; k++) {
+      const a = lo[k], b = lo[k + 1], c = hi[k + 1], e = hi[k];
+      B.quad(a, b, c, e, [[a[0], a[1]], [b[0], b[1]], [c[0], c[1]], [e[0], e[1]]]);
+      B.quad(b, a, e, c, [[b[0], b[1]], [a[0], a[1]], [e[0], e[1]], [c[0], c[1]]]);
+    }
+    // its sides, back to the wall
+    const [l0, l1, r0, r1] = [lo[0], hi[0], lo[n], hi[n]];
+    B.quad([l0[0], l0[1], -d / 2], l0, l1, [l1[0], l1[1], -d / 2], [[-d / 2, l0[1]], [d / 2, l0[1]], [d / 2, l1[1]], [-d / 2, l1[1]]]);
+    B.quad(r0, [r0[0], r0[1], -d / 2], [r1[0], r1[1], -d / 2], r1, [[-d / 2, r0[1]], [d / 2, r0[1]], [d / 2, r1[1]], [-d / 2, r1[1]]]);
+  }
+}
 
 /** Turned profiles: [radius as a share of the piece's half-width, height as a share of its height], from the foot up. */
 export const PROFILES = {
