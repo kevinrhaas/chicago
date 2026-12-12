@@ -67,10 +67,12 @@ KINDS = {
     "propeller": {"L": 58, "B": 9.6, "T": 2.9},
     "tug": {"L": 22, "B": 5.4, "T": 2.1},
     "canal_boat": {"L": 29.5, "B": 5.3, "T": 1.3},
+    # T-4145: B is her breadth over the guards (fleet-model.js: hull 9.0 m, guards 2.6 m each side).
+    "sidewheeler": {"L": 60, "B": 14.2, "T": 2.4},
 }
 KIND_WORDS = {
     "schooner": "schooner", "schooner3": "three-masted schooner", "bark": "bark",
-    "propeller": "propeller", "tug": "tug", "canal_boat": "canal boat",
+    "propeller": "propeller", "tug": "tug", "canal_boat": "canal boat", "sidewheeler": "side-wheel steamer",
 }
 # Which kinds lie in each reach, and how thickly (the Ruger view's crowding: the main river and
 # the branches near the forks thickest, thinning upstream). All reconstructed.
@@ -91,7 +93,15 @@ PAINT = {   # sRGB topsides, with weights (the lakes' general practice: L-fleet-
     "propeller": [([226, 222, 210], 0.55), ([30, 29, 28], 0.3), ([196, 182, 150], 0.15)],
     "tug": [([28, 27, 26], 0.6), ([84, 42, 32], 0.2), ([34, 52, 42], 0.2)],
     "canal_boat": [([222, 218, 206], 0.3), ([60, 92, 64], 0.25), ([128, 48, 36], 0.2), ([180, 140, 72], 0.25)],
+    "sidewheeler": [([234, 230, 218], 0.8), ([214, 204, 178], 0.2)],
 }
+# T-4145: the passenger side-wheelers of the lake lines among the main river's steamers. Laid last,
+# over propellers already at the main river's quays (none with a hull rafted outboard), so nothing
+# else in the port moves: each takes her propeller's berth, stood off by the extra reach of her
+# guards, and only where her guards clear every quay, pier, hull and route. Reconstructed
+# (L-fleet-sidewheelers-1871-4145): which berths, and that there were this many.
+SIDEWHEELERS = 6
+SIDEWHEEL_SEED = 4145
 CLEAR_HULL_M = 1.2        # a hull's side to another's (moored alongside, rafted)
 CLEAR_FIXED_M = 2.5       # to a pier, a breakwater, a shed, another quay
 CLEAR_ROUTE_M = 9.0        # to a working route's line (a tug's half beam and room to pass)
@@ -411,6 +421,7 @@ def build():
 
     # --- the crowd at the quays ------------------------------------------------------------------
     serial = 0
+    hull_of = {}
     for (river, side), qs in sorted(by_side.items()):
         i = 0
         while i < len(qs):
@@ -443,7 +454,9 @@ def build():
             cx, cy, b, lm, side1 = moored_at(q, kind, along_shift=shift)
             serial += 1
             vid = f"v1871_{river}_{serial:03d}"
-            if try_lay(cx, cy, b, kind, vid):
+            pts1 = try_lay(cx, cy, b, kind, vid)
+            if pts1:
+                hull_of[vid] = pts1
                 for x in nxt:
                     taken.add(x["id"])
                 fate = "towed" if W.burnt_at(lm) else "spared"
@@ -571,6 +584,37 @@ def build():
                 "sources": ["andreas_73", "colbert_232", "ruger"],
                 "note": "A schooner on a tug's line: the sailing vessels were towed through the bridges and out between the piers (Colbert and Chamberlin's stray schooner had to wait for one).",
             })
+
+    # --- the side-wheelers (T-4145) ---------------------------------------------------------------
+    swrng = random.Random(SEED + SIDEWHEEL_SEED)
+    outboard = {v["alongside"] for v in vessels if v.get("alongside")}
+    cands = [v for v in vessels if v["kind"] == "propeller" and v["state"] == "moored" and v["reach"] == "main_stem"
+             and v["id"] in hull_of and v["id"] not in outboard and not v.get("name")]
+    cands.sort(key=lambda v: v["id"])
+    made = 0
+    for v in cands:
+        if made >= SIDEWHEELERS:
+            break
+        k0, k1 = KINDS["propeller"], KINDS["sidewheeler"]
+        ue, un = unit(v["bearing"])
+        # her side toward the river: square to her keel, away from the bank
+        pe, pn = un, -ue
+        if (v["bank"][0] - v["e"]) * pe + (v["bank"][1] - v["n"]) * pn > 0:
+            pe, pn = -pe, -pn
+        d = (k1["B"] - k0["B"]) / 2
+        cx, cy = v["e"] + pe * d, v["n"] + pn * d
+        old = hull_of[v["id"]]
+        W.hulls.remove(old)
+        pts = outline(cx, cy, v["bearing"], k1["L"], k1["B"])
+        keel = [(cx + ue * s, cy + un * s) for s in (-k1["L"] * 0.38, 0, k1["L"] * 0.38)]
+        bad = W.ok(pts, keel, v["id"])
+        if bad:
+            W.hulls.append(old)
+            continue
+        W.hulls.append(pts)
+        v["kind"], v["e"], v["n"] = "sidewheeler", r2(cx), r2(cy)
+        v["paint"] = list(rng_paint(swrng, "sidewheeler"))
+        made += 1
 
     census = {}
     for v in vessels:

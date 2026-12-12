@@ -37,6 +37,7 @@ import * as THREE from 'three';
 import { vesselMaterial, vesselLight } from './vessel-model.js';
 import { FLEET_KINDS, buildFleetTemplate } from './fleet-model.js';
 import { createFleetHelm, easeHeel } from './fleet-helm.js';
+import { patchRiverWater } from './river-water-1871.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -160,8 +161,11 @@ export function createFleet({
   const group = out.group;
   group.name = 'fleet-1871';
   let tier = coarse ? 'light' : (detail === 'light' ? 'light' : detail === 'balanced' ? 'balanced' : 'full');
+  // T-4145: the river and the harbour the port lies in, as water and not a mirror (river-water-1871.js).
+  const river = patchRiverWater(terrain?.water?.material, { windFrom: doc.wind?.from_bearing ?? 225, clouds: tier !== 'light', daylight: vesselLight });
   out.setDetail = level => {
     if (!coarse && Object.hasOwn(NEAR_M, level)) tier = level;
+    river?.setClouds(tier !== 'light');
   };
   const mat = fleetMaterial(confidence);
   const rope = fleetRopeMaterial();
@@ -179,7 +183,7 @@ export function createFleet({
     const k = FLEET_KINDS[rec.kind];
     if (!k) { problems.push(`fleet: ${rec.id} refused — no kind '${rec.kind}'`); out.census.refused++; continue; }
     const v = {
-      rec, id: rec.id, kind: rec.kind, L: k.hull.L, B: k.hull.B,
+      rec, id: rec.id, kind: rec.kind, L: k.hull.L, B: k.hull.B + 2 * (k.guard ?? 0),
       pose: { e: rec.e ?? 0, n: rec.n ?? 0, bearing: rec.bearing ?? 0 },
       s: rec.s0 ?? 0, phase: (vessels.length * 0.6180339) % 1,
       paint: new THREE.Color().setRGB(rec.paint[0] / 255, rec.paint[1] / 255, rec.paint[2] / 255, THREE.SRGBColorSpace),
@@ -313,6 +317,7 @@ export function createFleet({
   const frustum = new THREE.Frustum(), viewProj = new THREE.Matrix4(), hullSphere = new THREE.Sphere();
   let clock = 0, lineIn = 0;
   out.update = (dt, camera) => {
+    river?.update(dt);
     if (!camera) return;
     watchFire();
     dt = clamp(dt, 0, 0.25);
@@ -451,7 +456,7 @@ export function createFleet({
   };
 
   function defaultKey(kind) {
-    if (kind === 'propeller' || kind === 'tug') return `${kind}:steam`;
+    if (kind === 'propeller' || kind === 'tug' || kind === 'sidewheeler') return `${kind}:steam`;
     if (kind === 'canal_boat') return 'canal_boat:moored';
     return `${kind}:furled`;
   }
@@ -522,8 +527,8 @@ export function createFleet({
       inv.copy(v.matrix).invert();
       ray.copy(raycaster.ray).applyMatrix4(inv);
       const k = FLEET_KINDS[v.kind].hull;
-      const air = v.char > 0.5 ? k.F + 1 : (v.kind === 'canal_boat' ? 3 : v.kind === 'tug' ? 11 : v.kind === 'propeller' ? 15 : 34);
-      for (const [x0, x1, z, y1] of [[-k.L / 2, k.L / 2, k.B / 2, k.F + 3], [-k.L * 0.3, k.L * 0.3, 0.6, air]]) {
+      const air = v.char > 0.5 ? k.F + 1 : (v.kind === 'canal_boat' ? 3 : v.kind === 'tug' ? 11 : v.kind === 'propeller' ? 15 : v.kind === 'sidewheeler' ? 22 : 34);
+      for (const [x0, x1, z, y1] of [[-k.L / 2, k.L / 2, k.B / 2 + (FLEET_KINDS[v.kind].guard ?? 0), k.F + 3], [-k.L * 0.3, k.L * 0.3, 0.6, air]]) {
         box.min.set(x0, -0.5, -z); box.max.set(x1, y1, z);
         if (ray.intersectBox(box, hit)) {
           hit.applyMatrix4(v.matrix);
