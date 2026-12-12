@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3755, ts: '2026-12-12T17:12:54.059Z', date: 'Dec 12, 2026, 11:12 AM CT', title: '1871 newsboys tell their story aloud', kind: 'improvement',
+    items: [
+      'A newsboy\'s story of calling the papers is now spoken in his voice.',
+    ] },
   { v: 3754, ts: '2026-12-12T16:10:15.448Z', date: 'Dec 12, 2026, 10:10 AM CT', title: 'Wooden shop doors and glass gas globes indoors', kind: 'fix',
     items: [
       'Door leaves inside 1871 shops are wood lit by the room, not pale slabs.',
