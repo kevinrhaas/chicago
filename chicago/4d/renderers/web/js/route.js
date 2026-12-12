@@ -1703,14 +1703,14 @@ export function createRouter({
     return lane;
   }
 
-  function plan(from, to, { mode = null } = {}) {
+  function plan(from, to, { mode = null, inWindow = false } = {}) {
     if (![from?.e, from?.n, to?.e, to?.n].every(Number.isFinite)) return null;
     // T-4164: while a job builds a window, anyone's but the visitor's plan answers as off it.
     if (building) {
       const who = typeof focus === 'function' ? focus() : null;
       if (!(who && Math.hypot(from.e - who.e, from.n - who.n) < 5)) return null;
     }
-    return drain(planSteps(from, to, { mode }, false));
+    return drain(planSteps(from, to, { mode, inWindow }, false));
   }
 
   /** The frame's search as a step (it never gives way): the grid's scratch, or, while a job's
@@ -1725,7 +1725,7 @@ export function createRouter({
    * the goal; the route then says `partial` and where it got to (`end`), and the rest is planned
    * from there when the visitor nears it (travel.js).
    */
-  function* planSteps(from, to, { mode = null, hop = false, hold = [] } = {}, live = false) {
+  function* planSteps(from, to, { mode = null, hop = false, hold = [], inWindow = false } = {}, live = false) {
     const S0 = live ? searchDense : searchNow;
     // T-4164: a job's long search that has not found its goal after FLOOD_AFTER cells asks the
     // start's reach (SURVEYED REACH's flood, a plain sweep with no costs, kept for later plans)
@@ -1736,7 +1736,9 @@ export function createRouter({
     // T-3691: the visitor's own walk (it starts where they stand) may move the window to hold
     // both its ends; anyone else's plan is made in the window the visitor keeps.
     const me = windowed && typeof focus === 'function' ? focus() : null;
-    const own = !!me && Math.hypot(from.e - me.e, from.n - me.n) < 5;
+    // T-4164: `inWindow` (townspeople's ways, human-days.js): never theirs, even beside the visitor
+    // (one setting off at the visitor's elbow moved the window in the frame: 0.7 s in 1871).
+    const own = !inWindow && !!me && Math.hypot(from.e - me.e, from.n - me.n) < 5;
     if (live) {
       if (hop || own) {
         measureWorld();
@@ -2213,9 +2215,9 @@ export function createRouter({
      * SLICE_MS at a time between frames. A promise of plan()'s answer (null: no way), with
      * `cancel()`. `hop` and `hold`: see planSteps (a walk longer than a window, in hops).
      */
-    planLater(from, to, { mode = null, hop = false, hold = [], tryMs = 0 } = {}) {
+    planLater(from, to, { mode = null, hop = false, hold = [], tryMs = 0, inWindow = false } = {}) {
       if (![from?.e, from?.n, to?.e, to?.n].every(Number.isFinite)) return Object.assign(Promise.resolve(null), { settled: true, value: null });
-      return later(() => planSteps(from, to, { mode, hop, hold }, true), tryMs);
+      return later(() => planSteps(from, to, { mode, hop, hold, inWindow }, true), tryMs);
     },
     /** prepare() as a job: the window that holds both points, built between frames. */
     prepareLater(a, b, tryMs = 0) { return later(() => coverSteps([a, b]), tryMs); },

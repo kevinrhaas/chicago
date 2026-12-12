@@ -806,13 +806,14 @@ export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
     plan(from, to, options) {
       const current = router();
       if (cold(current, from, to)) return null;
-      return current.plan(from, to, options);
+      // T-4164: a townsperson's way is found in the window the visitor keeps (never moves it).
+      return current.plan(from, to, { ...options, inWindow: true });
     },
     /** T-4164: the same, found off the frame (route.js planLater); null where plan() would be. */
     planLater(from, to, options) {
       const current = router();
       if (cold(current, from, to) || typeof current.planLater !== 'function') return Promise.resolve(null);
-      return current.planLater(from, to, options);
+      return current.planLater(from, to, { ...options, inWindow: true });
     },
   };
 }
