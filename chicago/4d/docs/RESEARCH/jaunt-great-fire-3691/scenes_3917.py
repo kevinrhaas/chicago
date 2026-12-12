@@ -131,7 +131,7 @@ BY_CHURCH = 'context1871_core_0088_000_n_06'
 # the south kerb of Harrison east of the stand, each its driver up on the box and its men standing by
 # watching the house go. Which engines, the town teams the stage dresses as them, where they stand
 # and their crews are the staging's (L-1871-firemen-3830).
-IDLE_ENGINES = [('livery_wagon_south_wabash_1871', (851.0, -1388.0), 0.0), ('grocer_wagon_twelfth_1871', (910.0, -1380.5), 270.0)]
+IDLE_ENGINES = [('hay_wagon_dekoven_1871', (851.0, -1388.0), 0.0), ('grocer_wagon_twelfth_1871', (910.0, -1380.5), 270.0)]
 FIREMAN = 'anonymous_working_driver_1904'
 BLAST_T = 26.0
 POWDER_TEAM = 'express_wagon_south_clark_1871'

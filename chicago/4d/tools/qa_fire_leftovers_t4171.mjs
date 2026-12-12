@@ -24,7 +24,8 @@ const tag = `${desktop ? 'desktop' : 'phone'}${process.env.QA_TAG ? `-${process.
 export const VIEWS = {
   // L11: the stop's stand at 10:00 Monday, the stage played to just before the blast, and from up Harrison Street.
   harrison: { roam: { at: '1871-10-09T10:00', place: 'fire_harrison_wabash' }, stop: 'harrison-street', until: 18, waitTeams: true,
-    shots: [{ id: 'stand', eye: [885, -1384.5, 1.7], target: [905, -1352, 4] }, { id: 'street', eye: [830, -1398, 6], target: [910, -1378, 1] }] },
+    shots: [{ id: 'stand', eye: [885, -1384.5, 1.7], target: [905, -1352, 4] }, { id: 'street', eye: [830, -1398, 6], target: [910, -1378, 1] },
+      { id: 'engine-west', eye: [862, -1398, 3.2], target: [851, -1388, 1.4] }, { id: 'engine-east', eye: [899, -1393, 3.2], target: [910, -1380.5, 1.4] }] },
   // L13: the sick woman in her mattress at St. Paul's, from beside her bearers.
   mattress: { roam: { at: '1871-10-08T22:30', place: 'fire_st_pauls' }, stop: 'st-pauls', until: 9, waitCast: ['fire_st_pauls_mattress_lead', 'fire_st_pauls_mattress_tail'],
     shots: [{ id: 'bearers', near: ['fire_st_pauls_mattress_lead', 'fire_st_pauls_mattress_tail'], side: 3.6, up: 1.5, look: 0.85 }] },
@@ -107,7 +108,8 @@ for (const id of want) {
       // The stage's town teams (the idle steamers) are built on their own clock: wait for them.
       if (spec.waitTeams) {
         let t = null;
-        for (let i = 0; i < 1200; i++) {
+        for (let i = 0; i < 240; i++) {
+          if (i % 20 === 0 && t) console.log(`${id}: teams wait ${i}`, JSON.stringify(t));
           t = await page.evaluate(() => { const a = window.__chicago4d, s = a.fireRoam?.scenes?.stop;
             return (s?.teams ?? []).map((x) => ({ team: x.team, taken: x.taken, state: x.taken ? null : a.townTransport?.stageState?.(x.team) ?? null })); });
           if (t.length && t.every((x) => x.taken)) break;

@@ -4562,7 +4562,7 @@
             ],
             "heading": 0.0,
             "ride": {
-              "team": "livery_wagon_south_wabash_1871",
+              "team": "hay_wagon_dekoven_1871",
               "seat": [
                 0.2,
                 1.49,
@@ -4694,7 +4694,7 @@
             ]
           },
           {
-            "team": "livery_wagon_south_wabash_1871",
+            "team": "hay_wagon_dekoven_1871",
             "at": [
               851.0,
               -1388.0
