@@ -53,6 +53,8 @@ import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes on
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFireMap, minutesOf } from './fire-map.js';
 import { weather } from './weathering.js';
+import { LANG } from './strings/index.js';
+import { tripWordsEs } from './train-words-es.js'; // T-4170: the trains named in Spanish
 import { DRIVER_R, GAUGE_HALF, CRANK_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry,
   flatGeometry, locoFarGeometry, farBoxGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry,
   locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry, stackOfFuel, STACKS, ROOFS } from './train-stock-1871.js';
@@ -511,6 +513,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   function serviceWords(x) {
     const road = roadsList[roadIndex.get(x.road) ?? 0];
     const name = roadName(road);
+    if (LANG === 'es') return tripWordsEs({ dir: x.dir, kind: x.kind, t: x.t, road: x.kind === 'freight' && /freight/i.test(name) ? '' : name, bound: boundOf(x), local: !!x.local });
     if (x.local) return x.local.name ?? `the ${name} switching engine`;
     const hhmm = clockWordsOf(x.t);
     if (x.kind === 'freight') return x.dir === 'out' ? `the ${hhmm} ${name} freight` : `the ${name} freight in at ${hhmm}`;
@@ -712,11 +715,35 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       const end = dirS * (x.dir === 'out' ? 1 : -1) > 0 ? 'end' : 'buffer';
       if (room < lim && (end === 'end' || x.driven)) { lim = Math.max(0, room); why = end; }
     }
+    // T-4170: and, driven, a swing span open ahead (`bridge`)
+    if (who === 'others' && gateList.length) {
+      const g = gateAhead(x, head, dirS, lim);
+      if (g < lim) { lim = Math.max(0, g - GAP_M); why = 'bridge'; }
+    }
     for (let s = FREE_STEP; s <= lim; s += FREE_STEP) {
       const p = w.at(front + dirS * s, tmpG);
       if (blockedAt(p.e, p.n, x, who, me, mn, strict)) return { m: s - FREE_STEP, why: 'train' };
     }
     return { m: lim, why };
+  }
+  // ---- T-4170 (L1, left by T-4117): the railways' swing spans --------------------------------------
+  // A span swung open for a vessel (swing-bridges-1871.js) is no road: every train, the visitor's
+  // too, pulls up GAP_M short of it at its brake and goes on once it has swung shut. The bridges
+  // tell the trains which spans are not shut (`setGates`), as boxes: { c: [e, n], ue, un, half, wide }.
+  let gates = null, gateList = [];
+  /** Metres along x's way from its leading end going `dirS` to the first span not shut, out to `maxM`, or Infinity. */
+  function gateAhead(x, head, dirS, maxM) {
+    if (!gateList.length) return Infinity;
+    const [lo, hi] = spanOf(x, head);
+    const front = dirS > 0 ? hi : lo, w = x.way;
+    for (let s = 0; s <= maxM; s += FREE_STEP) {
+      const p = w.at(front + dirS * s, tmpG);
+      for (const g of gateList) {
+        const de = p.e - g.c[0], dn = p.n - g.c[1];
+        if (Math.abs(de * g.ue + dn * g.un) < g.half && Math.abs(-de * g.un + dn * g.ue) < g.wide) return s;
+      }
+    }
+    return Infinity;
   }
   /** Would a train whose cars span lo..hi of its way stand on or close to the visitor's train? */
   function nearVisitor(x, lo, hi) {
@@ -733,12 +760,19 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
    * and back to one at its pull. While it is below one the train's time-table runs late (`lag`).
    */
   function pace(x, dt, relL) {
-    if (!(vtrip || x.flag > 0 || x.stopAsked || x.boarding || x.rate < 1) || !(dt > 0) || x.head === null) return;
+    if (!(vtrip || x.flag > 0 || x.stopAsked || x.boarding || x.rate < 1 || gateList.length) || !(dt > 0) || x.head === null) return;
     const h0 = headAt(x, relL), h1 = headAt(x, relL + 1);
     const vT = Math.abs(h1 - h0), dirS = Math.sign(h1 - h0);
     let want = 1;
     if (x.boarding || x.stopAsked || x.flag > 0) want = 0;
-    else if (dirS !== 0 && vtrip) {
+    // T-4170: a swing span open ahead: it pulls up short of it (the cheap test first: a span near at all)
+    else if (dirS !== 0 && gateList.length) {
+      const v = vT * x.rate, need = v * v / (2 * sp.brake_m_s2) + GAP_M;
+      const p = x.way.at(x.head, tmpF);
+      if (gateList.some((g) => Math.hypot(g.c[0] - p.e, g.c[1] - p.n) < need + g.half + x.cons.length + 20)
+        && gateAhead(x, x.head, dirS, need + 6) < need) want = 0;
+    }
+    if (want === 1 && dirS !== 0 && vtrip) {
       const v = vT * x.rate, need = v * v / (2 * sp.brake_m_s2) + GAP_M;
       // a train far from the visitor's goes on unasked (the cheap test first)
       const vc = vtrip.head === null ? null : vtrip.way.at(vtrip.head, tmpF);
@@ -1069,6 +1103,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const drawnMeshes = () => [...Object.values(meshes), ...Object.values(midMeshes), farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads,
     wheelsets, smoke, letters].filter(Boolean);
   function update(dt, camera, { paused = false } = {}) {
+    // T-4170: the swing spans not shut this frame
+    try { gateList = gates ? (gates() ?? []) : []; } catch { gateList = []; }
     if (!Number.isFinite(dt) || dt < 0) dt = 0;
     hide = hidden();
     group.visible = !hide;
@@ -1466,6 +1502,11 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     handBack,
     /** Is (e, n) within r of a running track? (A visitor is never put down on one.) */
     trackNear,
+    /** T-4170: fn() → the railway swing spans not shut now, [{ c: [e, n], ue, un, half, wide }]: no train runs onto one. */
+    setGates(fn) { gates = typeof fn === 'function' ? fn : null; },
+    /** T-4170: the trips standing for a span not shut (for the console and the tests). */
+    heldForGates() { return trips.filter((x) => x.state === 'shown' && x.head !== null && gateList.length && x.rate < 0.05
+      && gateAhead(x, x.head, x.dir === 'out' ? 1 : -1, 60) < 60).map((x) => x.id); },
     /** The trip the visitor is aboard, for the smoke and the console. */
     get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {

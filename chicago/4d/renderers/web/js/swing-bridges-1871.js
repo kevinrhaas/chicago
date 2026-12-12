@@ -56,6 +56,8 @@ const CUT_DEPTH_M = 0.64;
 const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const C = {
   plank: [0.44, 0.38, 0.3].map(lin), timber: [0.34, 0.27, 0.2].map(lin), iron: [0.15, 0.17, 0.16].map(lin),
+  // T-4170: horse-railway-1871.js's RAIL_DARK and RAIL_BRIGHT
+  rail: [0x2c / 255, 0x28 / 255, 0x22 / 255].map(lin), head: [0x85 / 255, 0x7f / 255, 0x74 / 255].map(lin),
 };
 
 /** The bridges, as numbers: pivot, axis, span, width, deck height, its fixed approaches' ends. */
@@ -191,6 +193,49 @@ export function railSwingRows(doc, bed) {
   return rows;
 }
 
+/**
+ * T-4170 (L2, left by T-3944..T-3953: "horse-car rails across the swing-bridge decks"). The horse
+ * railways' tracks that cross a street span (data/transport/horse_railways_1871.json `rails`), as
+ * offsets across its deck from the pivot: a track counts where its centreline runs along the deck
+ * (within 20 degrees of its axis) through the span. The span drawn turned carries their rails.
+ */
+export function horseTracksOver(r, doc) {
+  const out = [];
+  if (!r || r.rail || !Array.isArray(doc?.rails)) return out;
+  const half = r.span / 2;
+  for (const rail of doc.rails) {
+    const pts = rail.pts ?? [];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn);
+      if (!(L > 1) || Math.abs((de * r.ue + dn * r.un) / L) < Math.cos(20 * DEG)) continue;
+      // where the segment passes the pivot: its offset across the deck, if the pivot lies along it
+      const t = ((r.c[0] - a[0]) * de + (r.c[1] - a[1]) * dn) / (L * L);
+      const along0 = (a[0] - r.c[0]) * r.ue + (a[1] - r.c[1]) * r.un, along1 = (b[0] - r.c[0]) * r.ue + (b[1] - r.c[1]) * r.un;
+      if (Math.min(along0, along1) > -half + 1 || Math.max(along0, along1) < half - 1) continue;
+      const pe = a[0] + de * clamp(t, 0, 1), pn = a[1] + dn * clamp(t, 0, 1);
+      const across = (pe - r.c[0]) * -r.un + (pn - r.c[1]) * r.ue;
+      if (Math.abs(across) < r.W / 2 && !out.some((o) => Math.abs(o - across) < 0.5)) out.push(across);
+    }
+  }
+  return out;
+}
+
+/** T-4170: a street span not shut, as the horse cars read it (openRailSpans' boxes). */
+export function openStreetSpans(rows) {
+  const out = [];
+  for (const r of rows) if (!r.rail && (r.angle > 0.001 || r.target > 0)) out.push({ id: r.id, c: r.c, ue: r.ue, un: r.un, half: r.span / 2 + 1, wide: r.W / 2 + 1 });
+  return out;
+}
+
+/** T-4170: the railway spans not shut (swinging, open, or asked to open), as the trains read them: a box about
+ *  each pivot along its deck, a metre past the span's ends and its edges. */
+export function openRailSpans(rows) {
+  const out = [];
+  for (const r of rows) if (r.rail && (r.angle > 0.001 || r.target > 0)) out.push({ id: r.id, c: r.c, ue: r.ue, un: r.un, half: r.span / 2 + 1, wide: r.W / 2 + 1 });
+  return out;
+}
+
 const rect = (ce, cn, ae, an, half, wide) => {
   const pe = -an, pn = ae;
   return [[ce - ae * half - pe * wide, cn - an * half - pn * wide], [ce + ae * half - pe * wide, cn + an * half - pn * wide],
@@ -300,6 +345,15 @@ export function buildSpanGeometry(r) {
       }
     }
     beam(parts, P(0, -road / 2, Y + rise - 0.15), P(0, road / 2, Y + rise - 0.15), 0.1, C.timber);
+  }
+  // T-4170: the horse railways' strap rails on the deck, as horse-railway-1871.js lays them on the street
+  // (a dark iron band, its bright head), each track's two rails half its gauge and head either side
+  if (r.horse?.offsets?.length) {
+    const g = r.horse.half;
+    for (const o of r.horse.offsets) for (const s of [-1, 1]) {
+      box(parts, [0, Y + 0.008, o + s * g], [2 * half, 0.016, 0.15], C.rail);
+      box(parts, [0, Y + 0.018, o + s * g], [2 * half, 0.008, 0.05], C.head);
+    }
   }
   // The gas lamps at the span's ends.
   for (const t of [-half + 0.6, half - 0.6]) for (const s of [-1, 1]) {
@@ -422,19 +476,38 @@ function patchCut(material, uniforms) {
 }
 
 /**
+ * T-4170 (L1, left by T-4117: "a railway span's cut deck keeps its old shadow"). The sun's shadow
+ * pass draws a mesh with three's own depth material unless it carries one, so the cut never reached
+ * it: the span turned away and its shadow still lay across the river. A mesh that casts a shadow and
+ * has none of its own is given a depth material carrying the same cut (its map and alpha test kept,
+ * so a cut-out keeps its holes).
+ */
+function cutShadow(o, uniforms) {
+  if (!o.castShadow || Array.isArray(o.material)) return;
+  if (o.customDepthMaterial) { patchCut(o.customDepthMaterial, uniforms); return; }
+  const m = o.material ?? {};
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  d.name = `${m.name || o.name || 'mesh'}:swing-cut-depth`;
+  if (m.alphaTest > 0) { d.alphaTest = m.alphaTest; d.map = m.map ?? null; d.alphaMap = m.alphaMap ?? null; }
+  d.side = m.shadowSide ?? m.side ?? THREE.FrontSide;
+  patchCut(d, uniforms);
+  o.customDepthMaterial = d;
+}
+
+/**
  * @param {object} o  city () => the 1871 context city (doc, group) · rail () => { doc (data/railway/1871.json),
  *   group (railway.js's), trains (trains-1871.js's) } once they are up · bed (e, n) => the bed under (e, n) ·
  *   confidence · problems
  * @returns {{ rows, group, ask(craft, speed), update(dt), obstaclesNear(e, n, r), dispose() }}
  */
-export function createSwingBridges({ city = () => null, rail = () => null, bed = null, confidence = null, problems = [] } = {}) {
+export function createSwingBridges({ city = () => null, rail = () => null, horse = () => null, bed = null, confidence = null, problems = [] } = {}) {
   const group = new THREE.Group();
   group.name = 'swing-bridges-1871';
   const uniforms = {
     uSwA: { value: Array.from({ length: MAX_SWINGING }, () => new THREE.Vector4()) },
     uSwB: { value: Array.from({ length: MAX_SWINGING }, () => new THREE.Vector4()) },
   };
-  let rows = null, patchedFor = null, material = null, railDone = false, railPatched = new WeakSet(), pierMesh = null;
+  let rows = null, patchedFor = null, material = null, railDone = false, railPatched = new WeakSet(), pierMesh = null, gatesFor = null, horseFor = null;
   const census = { bridges: 0, rail: 0, swinging: 0, opened: 0, waitedForTrain: 0 };
 
   /** The railway's own deck, rails and ties over the river: cut where a railway span is turned. */
@@ -453,8 +526,40 @@ export function createSwingBridges({ city = () => null, rail = () => null, bed =
       railPatched.add(o);
       if (!near(o)) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) patchCut(m, uniforms);
-      if (o.customDepthMaterial) patchCut(o.customDepthMaterial, uniforms);
+      cutShadow(o, uniforms);
     });
+  }
+  /**
+   * T-4170 (L2): the horse railways once they are up: their rails cut where a street span turns (the
+   * span drawn turned carries its own), each street span told which tracks cross it, and the cars told
+   * which spans are not shut, so none drives onto one.
+   */
+  function takeHorse() {
+    const h = horse?.();
+    if (!h?.group || h === horseFor || !rows) return;
+    horseFor = h;
+    for (const r of rows) if (!r.rail) {
+      const offsets = horseTracksOver(r, h.doc);
+      r.horse = offsets.length ? { offsets, half: (+(h.doc?.gauge_m ?? 1.435)) / 2 + (+(h.doc?.rail?.head_m ?? 0.05)) / 2 } : null;
+    }
+    h.group.traverse((o) => {
+      if (!o.isMesh || !/^horse-railway:(track|horse-path|warped):/.test(o.name)) return;
+      patchCut(o.material, uniforms);
+    });
+    h.setGates?.(() => openStreetSpans(rows ?? []));
+  }
+  /** A horse car on street span r (its body's middle within the span's reach of the pivot). */
+  function carOn(r) {
+    const h = horse?.();
+    if (r.rail || !h?.obstacles) return false;
+    try {
+      return h.obstacles().some((o) => {
+        const cs = o.print?.corners ?? o.print?.[0]?.corners;
+        if (!cs?.length) return false;
+        const e = cs.reduce((a, p) => a + p[0], 0) / cs.length, n = cs.reduce((a, p) => a + p[1], 0) / cs.length;
+        return Math.hypot(e - r.c[0], n - r.c[1]) < r.span / 2 + 3;
+      });
+    } catch { return false; }
   }
   /** A train on a railway span or coming to it. */
   function trainNear(r) {
@@ -495,7 +600,7 @@ export function createSwingBridges({ city = () => null, rail = () => null, bed =
         const layers = o.userData?.layers ?? [];
         if (!layers.some((l) => BRIDGE_LAYERS.has(l))) return;
         patchCut(o.material, uniforms);
-        if (o.customDepthMaterial) patchCut(o.customDepthMaterial, uniforms);
+        cutShadow(o, uniforms);
       });
     }
     return rows;
@@ -538,7 +643,7 @@ export function createSwingBridges({ city = () => null, rail = () => null, bed =
         const across = Math.abs(-de * fn + dn * fe);
         const want = d < ASK_M + craft.length / 2 && ahead > -craft.length / 2 - r.W / 2 && across < r.span / 2 + 30;
         // A railway span waits for a train on it or coming, and closes for one once she is clear of its sweep.
-        const train = r.rail && (want || r.target === 90) && trainNear(r);
+        const train = (r.rail && (want || r.target === 90) && trainNear(r)) || (!r.rail && want && r.target === 0 && r.angle === 0 && carOn(r));
         if (train) {
           if (r.target === 0) { if (!r.waiting) census.waitedForTrain++; r.waiting = true; continue; }
           if (d > r.span / 2 + craft.length / 2 + 2) { r.target = 0; r.waiting = true; }
@@ -553,6 +658,10 @@ export function createSwingBridges({ city = () => null, rail = () => null, bed =
     },
     update(dt) {
       const list = ensure();
+      // T-4170 (L1): the trains are told which railway spans are not shut, and pull up short of them
+      const trains = rail?.()?.trains;
+      if (trains?.setGates && trains !== gatesFor) { gatesFor = trains; trains.setGates(() => openRailSpans(rows ?? [])); }
+      takeHorse();
       let k = 0;
       for (const r of list) {
         if (r.angle !== r.target) {
@@ -586,7 +695,7 @@ export function createSwingBridges({ city = () => null, rail = () => null, bed =
       return outList;
     },
     /** Why bridge `id` stays shut for her now, or null: a train on it or coming. */
-    waiting(id) { const r = (rows ?? []).find((x) => x.id === id); return r?.waiting ? 'a train' : null; },
+    waiting(id) { const r = (rows ?? []).find((x) => x.id === id); return r?.waiting ? (r.rail ? 'a train' : 'a horse car') : null; },
     /** Whether a span is turning or open (a closing span keeps its sweep clear of hulls). */
     swinging(id) { const r = (rows ?? []).find((x) => x.id === id); return !!r && r.angle > 0; },
     dispose() {

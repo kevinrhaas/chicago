@@ -512,11 +512,11 @@ omni.dispose();
     const nothing = new Proxy(function () {}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 10 }) : nothing), apply: () => nothing, set: () => true });
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => nothing, style: {} }) };
   }
-  const mountRide = async ({ detail = 'full', blockers = () => [] } = {}) => {
+  const mountRide = async ({ detail = 'full', blockers = () => [], date = '1871-10-08' } = {}) => {
     const crew = [];
     const humans = { createActor: (instance) => { const a = { instance, root: new THREE.Group(), lod: 3, pending: false, e: 0, n: 0,
       update() { const at = this.tow?.(); if (at) { this.e = at.e; this.n = at.n; } this.root.visible = true; }, dispose() {} }; crew.push(a); return a; } };
-    const layer = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => '1871-10-08', detail: () => detail, humans: () => humans, blockers });
+    const layer = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => date, detail: () => detail, humans: () => humans, blockers });
     return { layer, crew };
   };
   const clockAt = (sv, want) => {
@@ -627,6 +627,31 @@ omni.dispose();
     ahead = [dot(nose + 2), dot(nose + 2)];
     for (let f = 0; f < 10; f++) layer.update(1 / 30, cam);
     assert.equal(layer.snapshot().built.find(x => `horse-car:${x.id}` === id).held, 'a team', 'it pulls up for a team standing on its track');
+    layer.dispose();
+  }
+  // T-4170 (L5): an omnibus gives way to a horse car where its round crosses the car's track. At State
+  // and Lake Streets, ten minutes of a weekday afternoon: the Tremont House omnibus pulls up for the State
+  // Street cars (a coming one, and one standing at its Lake Street end), and no omnibus body is ever
+  // over a car's.
+  {
+    const { layer } = await mountRide({ date: '1871-10-06' });
+    const cam = new THREE.Vector3(828, 4, 118);
+    const rect = (c, L, W) => { const fe = Math.sin(c.yaw), fn = -Math.cos(c.yaw); return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, k]) => [c.e + fe * a * L / 2 - fn * k * W / 2, c.n + fn * a * L / 2 + fe * k * W / 2]); };
+    const apart = (A, B) => [A, B].some((P) => P.some((a, k) => { const q = P[(k + 1) % P.length], nx = q[1] - a[1], ny = a[0] - q[0];
+      const x = A.map((v) => v[0] * nx + v[1] * ny), y = B.map((v) => v[0] * nx + v[1] * ny); return Math.max(...x) < Math.min(...y) || Math.max(...y) < Math.min(...x); }));
+    let waited = 0, over = 0, buses = 0;
+    for (let f = 0; f < 6000; f++) {
+      layer.update(.1, cam);
+      if (f % 10 === 0) await new Promise(r => setTimeout(r, 1));
+      if (f % 5) continue;
+      const b = layer.snapshot().built, om = b.filter(c => c.kind === 'omnibus'), cars = b.filter(c => c.kind === 'car');
+      buses += om.length;
+      waited += om.filter(c => /horse car/.test(c.held ?? '')).length;
+      for (const o of om) for (const c of cars) if (!apart(rect(o, bus.body_m, bus.width_m), rect(c, car.body_m, car.width_m))) over++;
+    }
+    assert.ok(buses > 0, 'the Tremont House omnibus came by State and Lake');
+    assert.ok(waited > 0, 'the omnibus never pulled up for a horse car');
+    assert.equal(over, 0, `an omnibus drove over a horse car (${over} moments)`);
     layer.dispose();
   }
   if (fakeCanvas) delete globalThis.document;

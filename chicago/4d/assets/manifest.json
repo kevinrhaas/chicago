@@ -993,9 +993,9 @@
     "cnw_wells_street_depot_1871__depot_1865_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1704068,
+      "bytes": 1773272,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "225e9cb0b8e4f1a6c4ce26de2759b6e1a30a6d91dc5c96a750373215d2ac0d6a",
+      "inputs_sha256": "df227885257d8b8b12265fabb139a97f45a41ae512c774a2bcaa29fc46aa9b61",
       "kind": "generated",
       "phase_id": "depot_1865_1871",
       "structure_id": "cnw_wells_street_depot_1871"
@@ -1003,10 +1003,10 @@
     "cnw_wells_street_depot_1871__depot_1865_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1427804,
+      "bytes": 1482028,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "225e9cb0b8e4f1a6c4ce26de2759b6e1a30a6d91dc5c96a750373215d2ac0d6a",
+      "inputs_sha256": "df227885257d8b8b12265fabb139a97f45a41ae512c774a2bcaa29fc46aa9b61",
       "kind": "generated",
       "phase_id": "depot_1865_1871",
       "structure_id": "cnw_wells_street_depot_1871"
@@ -6687,9 +6687,9 @@
     "michigan_southern_rock_island_depot_1871__depot_1867_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 3868644,
+      "bytes": 4237436,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "b316c2bed25a113dfa264b9246f339a1e3391e37134544b986f94ee4a7f91316",
+      "inputs_sha256": "3f77286787b36a6101513c249dc00407d4b720eda8794b4f507eb69051cab4e6",
       "kind": "generated",
       "phase_id": "depot_1867_1871",
       "structure_id": "michigan_southern_rock_island_depot_1871"
@@ -6697,10 +6697,10 @@
     "michigan_southern_rock_island_depot_1871__depot_1867_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 2605240,
+      "bytes": 2916004,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "b316c2bed25a113dfa264b9246f339a1e3391e37134544b986f94ee4a7f91316",
+      "inputs_sha256": "3f77286787b36a6101513c249dc00407d4b720eda8794b4f507eb69051cab4e6",
       "kind": "generated",
       "phase_id": "depot_1867_1871",
       "structure_id": "michigan_southern_rock_island_depot_1871"

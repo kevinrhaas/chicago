@@ -255,7 +255,9 @@ layer.dispose();
   const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.12, 0.2), tieMat, 1);
   ties.position.set(-80, 3.3, -202); railGroup.add(ties);
   let trainAt = null;   // a train's body at (e, n), or none
-  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []) };
+  let gates = null;   // T-4170: what the swing bridges tell the trains (the spans not shut)
+  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []),
+    setGates: (fn) => { gates = fn; } };
   const probs = [];
   const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
     hour: () => 16, season: () => 'summer', fire: () => null, city: () => city, pilot: () => pilot,
@@ -303,6 +305,9 @@ layer.dispose();
   put(65);
   step(220);
   ok(kinzie.target === 90 && kinzie.angle === 90, `the railway bridge did not open for her (${kinzie.angle})`);
+  // T-4170 (L1): the trains are told the open span, and its deck's shadow is cut with it.
+  ok(typeof gates === 'function' && gates().some((g) => g.id === kinzie.id && g.half > kinzie.span / 2), 'the trains were not told the railway span is open');
+  ok(ties.customDepthMaterial?.userData?.swingCut === true || !ties.castShadow, 'the cut railway deck keeps its old shadow');
   ok(helm.bridges.census.swinging >= 1 && kinzie.mesh?.visible, 'no swung span drawn');
   ok(tieMat.userData.swingCut === true, 'the railway\'s own deck is not cut where the span is turned');
   const side = (k) => [across.e + kinzie.ue * kinzie.span * 0.3 * k, across.n + kinzie.un * kinzie.span * 0.3 * k];
@@ -314,8 +319,32 @@ layer.dispose();
   pilot.leave({ land: false });
   helm.bridges.ask(craft); step(220);
   ok(kinzie.angle === 0, `the railway bridge stayed open for the train (${kinzie.angle})`);
+  step(10);
+  ok(!gates().some((g) => g.id === kinzie.id), 'a shut railway span is still told to the trains as open');
   ok(probs.length === 0, `problems: ${probs.join('; ')}`);
   fleet.dispose();
+}
+
+// --- 4a'. T-4170 (L2): the horse railways' tracks over the street spans; the cars told which are open ---
+{
+  const { createSwingBridges, horseTracksOver, openStreetSpans, buildSpanGeometry } = await import('../renderers/web/js/swing-bridges-1871.js');
+  const horseDoc = read('data/transport/horse_railways_1871.json');
+  const sb = createSwingBridges({ city: () => ({ doc: read('data/context/1871.json'), group: new THREE.Group() }) });
+  const streetRows = sb.rows.filter((r) => !r.rail);
+  const carried = streetRows.filter((r) => horseTracksOver(r, horseDoc).length);
+  const clark = streetRows.find((r) => Math.hypot(r.c[0] - 576, r.c[1] - 61) < 30);
+  ok(clark && horseTracksOver(clark, horseDoc).length === 2, `Clark Street's span carries the North Division's two tracks (${clark && horseTracksOver(clark, horseDoc)})`);
+  ok(carried.length >= 3 && carried.length < streetRows.length, `horse tracks on ${carried.length} of ${streetRows.length} street spans`);
+  for (const r of carried) for (const o of horseTracksOver(r, horseDoc)) ok(Math.abs(o) < r.W / 2, `${r.id}: a track off its deck (${o})`);
+  const plain = buildSpanGeometry(clark).getAttribute('position').count;
+  clark.horse = { offsets: horseTracksOver(clark, horseDoc), half: 0.75 };
+  ok(buildSpanGeometry(clark).getAttribute('position').count > plain, 'the turned span draws no rails');
+  clark.horse = null;
+  ok(openStreetSpans(streetRows).length === 0, 'a shut street span told to the horse cars as open');
+  clark.target = 90;
+  ok(openStreetSpans(streetRows).map((g) => g.id).join() === clark.id, 'an opening street span not told to the horse cars');
+  clark.target = 0;
+  sb.dispose();
 }
 
 // --- 4b. at a schooner's helm, her deck holds still (Kevin 2026-12-06: "the people looked like they

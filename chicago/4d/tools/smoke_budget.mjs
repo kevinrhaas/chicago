@@ -843,6 +843,7 @@ const COVERAGE = [
   // T-3945: the train ride is imported only once the 1871 trains are up (main.js, inside their 1871 mount);
   // tools/test_train_ride_1871.mjs (check.sh) boards, rides and drives one.
   ['renderers/web/js/train-ride-1871.js', NONE, 'boarding, riding and driving the 1871 trains: test_train_ride_1871.mjs'],
+  ['renderers/web/js/train-words-es.js', NONE, 'the 1871 trains named in Spanish (T-4170): test_train_ride_1871.mjs'],
   ['tools/loco_views_1871.mjs', NONE, 'the 1871 engine and cars against their reference angles (T-4121), a diagnostic'],
   ['tools/fleet_shots_1871.mjs', NONE, 'the 1871 hulls\u2019 before-and-after camera (T-3553), a diagnostic'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,

@@ -15,6 +15,8 @@ export default register('pack', {
   'use.read': 'Read it',
   'use.reading': 'Read it',
   'use.posted': 'Read the Tribune item posted in town',
+  'use.stops': 'Find a car stop',
+  'spent': 'You pay the conductor five cents.',
   'use.away': 'Not here. Read it in its own year.',
   privacy: 'Kept in this browser only. Nothing is sent anywhere.',
   'error.storage': 'This browser is not saving your pack. It lasts until you leave the page.',
@@ -51,6 +53,10 @@ export default register('pack', {
   'item.map1871.about': 'S. Augustus Mitchell’s plan of Chicago, printed in 1870. Which map a visitor could buy that week is not known.',
   'item.map1871.take': 'Get a city map',
   'item.map1871.where': 'Handed to you on arrival, or at a map publisher’s',
+
+  'item.fare1871.title': 'Five cents for the horse cars',
+  'item.fare1871.about': 'A horse-car ride, any distance: the city’s 1858 horse-railway ordinance set the fare at no more than five cents. The conductor takes it when you board a car. Five cents in your pocket, not a printed slip: no record read shows a rider being handed one.',
+  'item.fare1871.where': 'Handed to you on arrival',
 
   'item.map1904.title': 'Map of Chicago, 1904',
   'item.map1904.about': 'E. H. Talbot’s industry and railroad map of Chicago, 1904.',

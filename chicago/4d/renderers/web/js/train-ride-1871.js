@@ -35,6 +35,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bearingToYaw } from './angles.js';
 import { alongKeys } from './transport-interactions.js';
 import { createDriveView } from './drive-view.js';
+import { LANG } from './strings/index.js';
+import { tripWordsEs, yardCarEs } from './train-words-es.js'; // T-4170: the trains named in Spanish
 
 /** The visitor's hand on the throttle: the most an engine of 1871 is given (12.5 m/s, about 28 mph), backing at a walk. */
 export const TRAIN_DRIVE = Object.freeze({ vmax_m_s: 12.5, reverse_m_s: 3.5, accel_m_s2: 0.3, brake_m_s2: 0.9, coast_m_s2: 0.06,
@@ -189,6 +191,31 @@ export function coachInteriorGeometry(length = 16.4) {
   return g;
 }
 
+/**
+ * T-4170 (L4, left by T-3945: "coach interiors are fairly dark"). Inside, the coach was lit only by
+ * what the sun and the sky reach through its window openings past its own walls and roof, which
+ * shade it (it casts and takes shadows): by day a cave. A coach was light inside, its windows down
+ * both sides and its clerestory's deck lights over the aisle (the outside's openings, train-stock-1871.js),
+ * so its own surfaces take a share of their colour as light gathered from all round (COACH_FILL), as a
+ * skylight would give them. No light is added to the scene (a new light recompiles every material).
+ */
+export const COACH_FILL = 0.3;
+export function coachFill(mat, fill = COACH_FILL) {
+  if (!mat || mat.userData.coachFill) return mat;
+  mat.userData.coachFill = { value: fill };
+  const prior = mat.onBeforeCompile, priorKey = mat.customProgramCacheKey;
+  mat.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    if (!shader.fragmentShader.includes('#include <emissivemap_fragment>')) return;
+    shader.uniforms.uCoachFill = mat.userData.coachFill;
+    shader.fragmentShader = `uniform float uCoachFill;\n${shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * uCoachFill;')}`;
+  };
+  mat.customProgramCacheKey = function customProgramCacheKey() { return `${priorKey ? priorKey.call(this) : ''}|coach-fill-v1`; };
+  mat.needsUpdate = true;
+  return mat;
+}
+
 const ROAD_TAIL = / (Rail(road|way))(, .*)?$/;
 /** "Michigan Central" from "Michigan Central Railroad". */
 export const shortRoad = (name) => String(name ?? 'the railway').replace(ROAD_TAIL, '').replace(/^The /, '');
@@ -199,9 +226,14 @@ export function clockWords(min) {
   return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`;
 }
 /** The train a car is in, as the bar names it: "the 4:15 p.m. Michigan Central express". */
-export function trainWords(c) {
-  if (!c) return 'a train';
+export function trainWords(c, lang = LANG) {
+  if (!c) return lang === 'es' ? 'un tren' : 'a train';
   const road = shortRoad(c.roadName);
+  if (lang === 'es') {
+    if (!c.trip) return yardCarEs(road, c.kind === 'loco');
+    const t = c.trip;
+    return tripWordsEs({ dir: t.dir, kind: t.kind, t: t.t, road: /freight/i.test(road) ? '' : road, bound: t.bound ?? null, local: !!t.local });
+  }
   if (!c.trip) return `a ${road} ${c.kind === 'loco' ? 'engine' : 'coach'} in the yard`;
   const t = c.trip;
   if (t.local) return t.name ? t.name.replace(/^The /, 'the ') : `the ${road} switching engine`;
@@ -213,8 +245,13 @@ export function trainWords(c) {
 }
 
 /** The same train in a few words, for the travel bar on a phone: "the 4:15 p.m. express". */
-export function trainShort(c) {
-  if (!c) return 'a train';
+export function trainShort(c, lang = LANG) {
+  if (!c) return lang === 'es' ? 'un tren' : 'a train';
+  if (lang === 'es') {
+    if (!c.trip) return yardCarEs(shortRoad(c.roadName), c.kind === 'loco', false);
+    const t = c.trip;
+    return tripWordsEs({ dir: t.dir, kind: t.kind, t: t.t, local: !!t.local, short: true });
+  }
   if (!c.trip) return `a ${shortRoad(c.roadName)} ${c.kind === 'loco' ? 'engine' : 'coach'}`;
   const t = c.trip;
   if (t.local) return 'the switching engine';
@@ -257,7 +294,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     if (interior && interior.userData.length === length) return interior;
     if (interior) { interior.geometry.dispose(); interior.removeFromParent(); }
     const mat = interior?.material ?? new THREE.MeshStandardMaterial({ name: '1871_trains_coach_inside', vertexColors: true, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide });
-    if (!interior) confidence?.patch?.(mat);
+    if (!interior) { coachFill(mat); confidence?.patch?.(mat); }
     interior = new THREE.Mesh(coachInteriorGeometry(length), mat);
     interior.name = 'trains:coach-inside'; interior.matrixAutoUpdate = false; interior.frustumCulled = false;
     interior.castShadow = true; interior.receiveShadow = true; interior.visible = false;
