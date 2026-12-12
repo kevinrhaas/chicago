@@ -16,6 +16,8 @@
 export const GLOBE_M = { stand: 0.06, wall: 0.065, hung: 0.085 };
 /** A fitting's rods (m): their radius, a stand's column under its chimney, a bracket's drop to its arm. */
 export const ROD = { r: 0.012, column: 0.24, foot_r: 0.06, foot_h: 0.02, drop: 0.14, arm_max: 0.45, canopy_r: 0.05 };
+/** A globe's shading toward its rim: its edge at `edge` of its face, by cos^k of the view. */
+export const GLOBE_SHADE = { edge: 0.4, k: 0.6 };
 /** Frosted glass by the room's light when the lamp is out (of the room's key radiance). */
 export const GLASS_OUT = 0.8;
 
@@ -69,6 +71,23 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0) 
   });
   const rods = globes.flatMap((g) => g.rods.map((rod) => ({ ...rod, room: g.room })));
   const globeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, name: 'interior_lamp_globe' });
+  // shaded round (GLOBE_SHADE): one flat colour over the whole sphere read as a grey disc (critic 3,
+  // 2026-12-12); the glass is fullest where it faces the eye and thins toward its edge
+  globeMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', 'varying vec3 vIPGlobeN;\nvoid main() {')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+	vec3 ipGlobeN = normal;
+	#ifdef USE_INSTANCING
+		ipGlobeN = mat3( instanceMatrix ) * ipGlobeN;
+	#endif
+	vIPGlobeN = normalize( normalMatrix * ipGlobeN );`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'varying vec3 vIPGlobeN;\nvoid main() {')
+      .replace('#include <opaque_fragment>', `outgoingLight *= mix( ${GLOBE_SHADE.edge.toFixed(3)}, 1.0, pow( max( normalize( vIPGlobeN ).z, 0.0 ), ${GLOBE_SHADE.k.toFixed(3)} ) );
+	#include <opaque_fragment>`);
+  };
+  globeMat.customProgramCacheKey = () => 't4075-globe-shade-1';
   const rodMat = metal.clone();
   if (metal.interiorSurface) {   // as furniture-draw.mjs: clone() drops the library's patch
     rodMat.interiorSurface = metal.interiorSurface;
