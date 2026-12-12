@@ -6,12 +6,13 @@
   "date": "1860/1869?",
   "describes_date": "First Presbyterian Church on Wabash Avenue before the fire",
   "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/1704",
-  "locator": "The whole card 'No. 95. 1st Pres. Church, Wabash Ave.': the church's front from Wabash Avenue, the tall main tower at left with its pinnacled top stage, the gable with its great window, the lower pinnacled tower at right, a frame house beside it.",
+  "locator": "The whole card 'No. 95. 1st Pres. Church, Wabash Ave.': the church's front from Wabash Avenue, the tall main tower at left with its pinnacled top stage, the gable with its great window, the lower pinnacled tower at right, the dark brick house with its gable end to the avenue and a porch across its front next north of the church.",
   "access_notes": "Read 2026-12-06 (T-4024) from the Library's IIIF copy (1000 px), committed as data/sources/assets/landmarks_1871_t4024/newberry_first_presbyterian_prefire.jpg. A camera is solved on it in data/reference_views/first_presbyterian_church_1871/newberry_95.json (T-4024).",
   "note": "A photograph of the 1860s.",
   "what_it_supplies": [
     "the main tower's octagonal belfry and its crown of eight pinnacles",
-    "a photograph of the front, to check the engraving against"
+    "a photograph of the front, to check the engraving against",
+    "the house next north of the church: its gable end, porch, shuttered upper windows and attic lights (T-4160)"
   ],
   "what_it_does_not_supply": [
     "dimensions",

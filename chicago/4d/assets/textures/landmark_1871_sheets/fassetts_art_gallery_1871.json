@@ -1,0 +1,28 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/fassetts_art_gallery_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "fassetts_art_gallery_1871.jpg",
+ "px": [
+  2048,
+  1024
+ ],
+ "boards": {
+  "crest": [
+   0.002197,
+   0.36377,
+   0.306396,
+   0.54248
+  ],
+  "main": [
+   0.002197,
+   0.004395,
+   0.501709,
+   0.35498
+  ],
+  "side": [
+   0.506104,
+   0.004395,
+   0.849365,
+   0.35498
+  ]
+ }
+}

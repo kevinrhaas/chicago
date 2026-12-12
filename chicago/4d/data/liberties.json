@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1452,
+  "count": 1453,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -444,6 +444,10 @@
     {
       "id": "farwell_hall_1871",
       "name": "Farwell Hall, Madison Street"
+    },
+    {
+      "id": "fassetts_art_gallery_1871",
+      "name": "Fassett's Art and Photograph Gallery, 281 Wabash Avenue"
     },
     {
       "id": "field_leiter_1871",
@@ -1596,6 +1600,10 @@
     {
       "id": "house_217_e20th",
       "name": "217 East Twentieth Street — red brick corner rowhouse with a copper oriel"
+    },
+    {
+      "id": "house_beside_first_presbyterian_1871",
+      "name": "House beside First Presbyterian Church, Wabash Avenue"
     },
     {
       "id": "howes_stable_1871",
@@ -95086,6 +95094,89 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-1871-fassetts-gallery-4160",
+      "title": "Fassett's Art and Photograph Gallery and the house beside First Presbyterian Church built from the photographs, the gallery's roof sign lettered as photographed",
+      "section": "per_subject",
+      "subjects": [
+        "fassetts_art_gallery_1871",
+        "first_presbyterian_church",
+        "house_beside_first_presbyterian_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "fassetts_art_gallery_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "fassetts_art_gallery_1871",
+          "phase": "gallery_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "fassetts_art_gallery_1871",
+          "phase": "gallery_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_beside_first_presbyterian_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_beside_first_presbyterian_1871",
+          "phase": "house_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_beside_first_presbyterian_1871",
+          "phase": "house_by_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, sending a crop of C. R. Clark's photograph of St. Paul's Church that shows Fassett's gallery: \"Can you extend photo match them and the surrounding buildings of the churches, like this attached is great, including the sign and font match\"."
+        },
+        {
+          "label": "Not invented",
+          "text": "the gallery's place (Edwards 1871: \"Fassett S. M. photographer, 281 Wabash av.\"; \"Fassett's Free Art Gallery and Photograph Studio, Wabash av. cor. Van Buren\"; \"Van Buren, sw. cor. Wabash av.\"), and what the photograph shows of it (C. R. Clark, photograph, 'Chicago pre-fire: St. Paul's Church' (1860s), NBY 1421): the mansard house's front, its south side's first bay, the arched dormer, the stoop and front railing, the boarded studio on the roof and its sign's words, ART / AND / PHOTOGRAPH GALLERY / Entrance on Van Buren St. under a scalloped crest lettered FASSETT'S, with scrolls, rosettes and a framed standing figure; the house next north of First Presbyterian Church, its gable end to the avenue, porch, shuttered upper windows and attic lights (Photograph, 'Chicago pre-fire: First Presbyterian Church, Wabash Ave.' (1860s)…, NBY 1704). Their sizes are read through the cameras solved on the two churches."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the sign's faces (the project's period sign fonts, matched to the print's letter shapes) and every colour (both prints are monochrome): the gallery's pale stone walls, the sign's near-black ground and cream letters, the house's dark brown brick; the gallery's depth, rear, Van Buren side and its door there (from the sign's words); the studio's north light; the house's depth, its ground storey behind the porch, its back and the side against the church; both buildings' building dates (standing in photographs of the 1860s). The house's number on the avenue is not read (the directory lists Nos. 283-297 on the block face)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a sharper copy of NBY 1421 would fix the sign's small lettering and the figure panel; a view of the gallery from Van Buren Street, or a Sanborn-type plan of 1869-71, would set its depth and side; the directory's numbering against a plat would name the house."
+        },
+        {
+          "label": "Covers",
+          "text": "`fassetts_art_gallery_1871.built`, `fassetts_art_gallery_1871.gallery_by_1871.documented_range`, `fassetts_art_gallery_1871.gallery_by_1871.form.wall_material`, `house_beside_first_presbyterian_1871.built`, `house_beside_first_presbyterian_1871.house_by_1871.documented_range`, `house_beside_first_presbyterian_1871.house_by_1871.form.wall_material`."
+        },
+        {
+          "label": "Review",
+          "text": "the newberry 1421 match data and the newberry 95 match data; at 16:00 on 8 October 1871 stand on Wabash Avenue's east walk south of Van Buren Street and look north-west, and at Congress Street look south-west."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4160)."
+        }
+      ],
+      "work_refs": [
+        "T-4160"
+      ]
     },
     {
       "id": "L-kinzie-house-1812-2497",

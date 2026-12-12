@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1316,
+    "structures_placed": 1318,
     "structures_reached": 173,
     "structures_reached_by_grade": {
       "inferred": 55,
@@ -44,7 +44,7 @@
     "structures_unreached_by_section": {
       "09": 631,
       "10": 4,
-      "15": 16,
+      "15": 18,
       "16": 104,
       "outside the four sections": 388
     },
@@ -40788,9 +40788,11 @@
     "15": [
       "bennett_stable_1871",
       "egleston_stable_1871",
+      "fassetts_art_gallery_1871",
       "first_baptist_church_1871",
       "first_presbyterian_church_1871",
       "hanchett_carter_stable_1871",
+      "house_beside_first_presbyterian_1871",
       "michigan_avenue_hotel_1871",
       "newton_stable_1871",
       "park_row_1871",

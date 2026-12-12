@@ -1,0 +1,74 @@
+{
+  "structure_id": "house_beside_first_presbyterian_1871",
+  "view": "newberry_95",
+  "glb": "assets/gltf/house_beside_first_presbyterian_1871__house_by_1871.glb",
+  "glb_sha256": "5ecfd749443f3e631fe6fb5d43c92205284a163078db09c7d901a3de9d54dd1d",
+  "camera_sha256": "58973768ff9fefa517d3b43b44b015f22cecfc8a61fc60faeb51c515afe22a5f",
+  "photo_sha256": "98a705f291ec9c8829c486d9e41cbeba615d7e5d5b5caf4878212f4cea06ae2c",
+  "rendered_members": [
+    {
+      "structure_id": "house_beside_first_presbyterian_1871",
+      "glb": "assets/gltf/house_beside_first_presbyterian_1871__house_by_1871.glb",
+      "placement": {
+        "local_e": 951.58,
+        "local_n": -1201,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "house_by_1871"
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "5ecfd749443f3e631fe6fb5d43c92205284a163078db09c7d901a3de9d54dd1d"
+    },
+    {
+      "structure_id": "first_presbyterian_church_1871",
+      "glb": "assets/gltf/first_presbyterian_church_1871__church_1868_1871.glb",
+      "placement": {
+        "local_e": 933.58,
+        "local_n": -1222.81,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "church_1868_1871"
+      },
+      "position": [
+        -18,
+        0,
+        21.809999999999945
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "1b60a4abaea50e8730c51c1fea32818d47a0060f105d6bac5410c1485fe8d2e0"
+    }
+  ],
+  "group_sha256": "b9d00c7e46a0bd8ed52bed6334aaf1b1a5b3c412aa0239f019394080d22b5ac3",
+  "side_by_side": "docs/RESEARCH/photo-match/house_beside_first_presbyterian_1871/newberry_95-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The house stands next north of the church's north tower with its gable end to the avenue: its 8.2 m front, eaves (7.9 m), steep gable (apex about 13 m) and the porch across the front (roof about 4.8 m) land on the photograph's through the church's solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The upper storey's three shuttered windows, the pair of small attic windows in the gable, the chimney on the north slope and the side running back with a door toward the rear.",
+      "status": "fixed"
+    },
+    {
+      "what": "The gable's apex falls about 1.4 m north of the photograph's, which puts it south of the front's middle; a symmetrical gable on the street line cannot meet both, and the gap is the same tenth by which the photograph and the church's plan already disagree (the church's match record).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colours: the print is monochrome; the brick is drawn a dark brown, the trim white and the slates grey-green.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The lower building beyond the house's north side, with its doorway, belongs to the next lot and is not part of this house; the ground storey behind the porch is in shadow in the print.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

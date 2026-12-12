@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 252
+  "skipped": 254
  },
  "numbers": [
   {
@@ -396,6 +396,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "fassetts_art_gallery_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "field_leiter_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -521,6 +525,10 @@
   },
   {
    "structure": "hose_elevator_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "house_beside_first_presbyterian_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
