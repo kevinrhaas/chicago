@@ -787,8 +787,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # twin, `<name>.light.glb`, from the same emitter and record; restaling on no shared row.
 # 1645 -> 1649 on 2026-12-12 (T-4160): Fassett's gallery and the house beside First
 # Presbyterian, two 1871 landmarks with their phone twins on the same archetype.
+# 1649 -> 1653 on 2026-12-12 (T-4167): the State and Twentieth and the West Madison horse-car
+# barns, two 1871 landmarks with their phone twins on the same archetype.
 STATED = {
-    "assets": 1649,
+    "assets": 1653,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

@@ -926,7 +926,8 @@ def build() -> dict:
     posts = [(it["e"], it["n"], {"gas_lamp": 0.15, "utility_pole": 0.2, "hitching_post": 0.08}[it["kind"]]) for it in items]
     dress, unplaced, radial, fronts, landmarks = build_dress(ctx, walks, names, street_half, posts, core, solids, all_walks)
     bad = check_dress(dress, ctx, all_walks, fronts, landmarks, posts)
-    LAST.update(dress=[dict(it) for it in dress], ctx=ctx, walks=walks, fronts=fronts, landmarks=landmarks, posts=posts)
+    LAST.update(dress=[dict(it) for it in dress], ctx=ctx, walks=walks, fronts=fronts, landmarks=landmarks, posts=posts,
+                dress_walks=all_walks)   # T-4167: alarm boxes may stand on any drawn walk
     if bad:
         raise SystemExit("FURNITURE CHECK refuses the laying:\n  " + "\n  ".join(bad[:40]))
 
@@ -2507,7 +2508,7 @@ def self_test() -> int:
     two posts in one spot."""
     build()
     L = LAST
-    good = check_dress(L["dress"], L["ctx"], L["walks"], L["fronts"], L["landmarks"], L["posts"])
+    good = check_dress(L["dress"], L["ctx"], L["dress_walks"], L["fronts"], L["landmarks"], L["posts"])
     fails = 0
     if good:
         print("FAIL the committed laying is not clean:", good[:3])
@@ -2528,7 +2529,7 @@ def self_test() -> int:
         "two boxes in one spot": ("against", [dict(box), dict(box, id="t.twin")]),
     }
     for what, (why, its) in cases.items():
-        bad = check_dress(its, L["ctx"], L["walks"], L["fronts"], L["landmarks"], L["posts"])
+        bad = check_dress(its, L["ctx"], L["dress_walks"], L["fronts"], L["landmarks"], L["posts"])
         hit = [b for b in bad if why in b]
         print(f"   {what}: {'refused' if hit else 'FAIL — not refused for it'} {hit[:1] or bad[:1]}")
         fails += 0 if hit else 1

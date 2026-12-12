@@ -313,7 +313,7 @@
     ],
     "date_purchased": "1830-09-28",
     "type_of_sale": "canal land sale",
-    "margin_m": 26.0,
+    "margin_m": 25.9,
     "generated_by": "tools/resolve_land_tracts.py --build"
   }
 }

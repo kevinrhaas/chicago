@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1318,
+    "structures_placed": 1320,
     "structures_reached": 173,
     "structures_reached_by_grade": {
       "inferred": 55,
@@ -46,7 +46,7 @@
       "10": 4,
       "15": 18,
       "16": 104,
-      "outside the four sections": 388
+      "outside the four sections": 390
     },
     "school_section": {
       "parcels": {
@@ -1928,7 +1928,7 @@
       "structures": [
         {
           "id": "cregan_stable_1871",
-          "margin_m": 175.6
+          "margin_m": 175.7
         },
         {
           "id": "kinzie_school_1871",
@@ -1948,7 +1948,7 @@
         },
         {
           "id": "smith_flagg_stable_1871",
-          "margin_m": 132.5
+          "margin_m": 134.8
         },
         {
           "id": "st_pauls_orphan_asylum_1871",
@@ -2099,7 +2099,7 @@
         },
         {
           "id": "gund_engine_house_1871",
-          "margin_m": 26.0
+          "margin_m": 25.9
         },
         {
           "id": "rescue_hook_ladder_1871",
@@ -2271,7 +2271,7 @@
         },
         {
           "id": "huck_hose_house_1871",
-          "margin_m": 178.6
+          "margin_m": 178.5
         },
         {
           "id": "north_market_hall_1871",
@@ -2407,7 +2407,7 @@
         },
         {
           "id": "st_vincent_house_of_providence_1871",
-          "margin_m": 100.0
+          "margin_m": 96.2
         },
         {
           "id": "third_precinct_police_station_1871",
@@ -2660,7 +2660,7 @@
         },
         {
           "id": "drake_block_1871",
-          "margin_m": 91.4
+          "margin_m": 91.2
         },
         {
           "id": "emigrant_camp_shore",
@@ -2833,7 +2833,7 @@
         },
         {
           "id": "gillett_stable_1871",
-          "margin_m": 5.7
+          "margin_m": 5.6
         },
         {
           "id": "holy_name_school_1871",
@@ -3186,7 +3186,7 @@
         },
         {
           "id": "gillett_stable_1871",
-          "margin_m": 5.7
+          "margin_m": 5.6
         },
         {
           "id": "holy_name_school_1871",
@@ -40925,6 +40925,7 @@
       "carpenter_school_1871",
       "cemetery_dead_house_1871",
       "centenary_methodist_church_1871",
+      "chicago_city_railway_barn_1871",
       "chicago_engine_house_1871",
       "chicago_pumping_station_1871",
       "chicago_water_tower_1871",
@@ -41292,6 +41293,7 @@
       "water_tower_grounds_1871",
       "wells_school_1871",
       "wentworth_avenue_primary_1871",
+      "west_division_railway_barn_1871",
       "wheeler_house_1812_prairie",
       "wheeler_house_1812_prairie_coach_house",
       "wheeler_kohn_house_2018_calumet",
