@@ -251,8 +251,22 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     }
   }
 
+  // ---------------------------------------------------------------- the railings' runs (T-4172 L15)
+  // Each open cut's railing on each side is one run: the vertices it laid in 'railing' and
+  // 'railIron', its frame (along, out across the cut, up from the coping) and its middle, so the
+  // fire map can say when it burned and `twist` can bend it (see the frame update below).
+  const railRuns = {
+    list: [],
+    begin(f, xr, side, yC, sMid) {
+      const [e, n] = f.world(sMid, xr);
+      return { f, xr, side, yC, at: [e, n], from: { railing: buf('railing').pos.length, railIron: buf('railIron').pos.length } };
+    },
+    end(run) { run.to = { railing: buf('railing').pos.length, railIron: buf('railIron').pos.length }; this.list.push(run); },
+  };
+
   // ---------------------------------------------------------------- the river tunnels
-  const lampsAt = [];      // [three point, kind] of every gas lamp's glass
+  const lampsAt = [];
+  let cribLampAt = null;   // T-4172 L15: the crib's light, seen from the shore by night      // [three point, kind] of every gas lamp's glass
   const cards = new Map();
   const portalDepth = 0.9;
   const portalArc = light ? 16 : 28;
@@ -291,16 +305,21 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         // The coping: a heavy stone overhanging the wall's face.
         const xi = side * (half - 0.07), xo = side * (half + dress.wall);
         box(buf('stone'), f, s0, s1, Math.min(xi, xo), Math.max(xi, xo), yC - 0.3, yC);
-        // The railing on it: posts, the panels between, the top rail.
+        // The railing on it: posts, the panels between, the top rail, a panel at a time, so the
+        // fire can twist it (T-4172 L15: "the railing twisted ... by the fire", C&C p. 363).
         const xr = side * (half + dress.wall * 0.45);
         const n = Math.max(1, Math.round((s1 - s0) / dress.rail_post));
+        const run = railRuns.begin(f, xr, side, yC, (s0 + s1) / 2);
         for (let i = 0; i <= n; i++) {
           const s = s0 + ((s1 - s0) * i) / n;
-          box(buf('iron'), f, s - 0.035, s + 0.035, xr - 0.035, xr + 0.035, yC, yC + dress.rail_h + 0.06);
+          box(buf('railIron'), f, s - 0.035, s + 0.035, xr - 0.035, xr + 0.035, yC, yC + dress.rail_h + 0.06);
+          if (i === n) break;
+          const sa = s, sb = s0 + ((s1 - s0) * (i + 1)) / n, u = (sb - sa) / dress.rail_post;
+          face(buf('railing'), [FP(f, sa, xr, yC), FP(f, sb, xr, yC), FP(f, sb, xr, yC + dress.rail_h), FP(f, sa, xr, yC + dress.rail_h)],
+            [[0, 0], [u, 0], [u, 1], [0, 1]]);
+          box(buf('railIron'), f, sa, sb, xr - 0.03, xr + 0.03, yC + dress.rail_h - 0.02, yC + dress.rail_h + 0.04);
         }
-        face(buf('railing'), [FP(f, s0, xr, yC), FP(f, s1, xr, yC), FP(f, s1, xr, yC + dress.rail_h), FP(f, s0, xr, yC + dress.rail_h)],
-          [[0, 0], [(s1 - s0) / dress.rail_post, 0], [(s1 - s0) / dress.rail_post, 1], [0, 1]]);
-        box(buf('iron'), f, s0, s1, xr - 0.03, xr + 0.03, yC + dress.rail_h - 0.02, yC + dress.rail_h + 0.04);
+        railRuns.end(run);
         // The end pier at the street, its lamp on top.
         const xp = side * (half + dress.wall / 2), hp = dress.end_pier / 2;
         box(buf('stone'), f, mouth - hp * dir - hp, mouth - hp * dir + hp, xp - hp, xp + hp, street - 0.2, yC + 1.25);
@@ -655,7 +674,9 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     }
     const cu = crib.house.cupola_m;
     box(buf('clapboard'), hf, -1.0, 1.0, -1.0, 1.0, ridge - 0.8, ridge + cu * 0.45);
-    box(buf('glass'), hf, -0.7, 0.7, -0.7, 0.7, ridge + cu * 0.45, ridge + cu * 0.75);
+    // The crib's light burned oil (no gas reached it): its glass is its own, lit by night whatever the gas works did.
+    box(buf('cribGlass'), hf, -0.7, 0.7, -0.7, 0.7, ridge + cu * 0.45, ridge + cu * 0.75);
+    cribLampAt = p(0, 0, ridge + cu * 0.6);
     const ct = ridge + cu * 0.75;
     for (const [a, b] of [[[-1.15, -1.15], [1.15, -1.15]], [[1.15, -1.15], [1.15, 1.15]], [[1.15, 1.15], [-1.15, 1.15]], [[-1.15, 1.15], [-1.15, -1.15]]]) {
       face(buf('roof'), [p(a[0], a[1], ct), p(b[0], b[1], ct), p(0, 0, top + crib.house.ridge_m + cu)], [[0, 0], [2.3, 0], [1.15, 1]]);
@@ -694,12 +715,15 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     return m;
   };
   const glassMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 }); glassMat.name = 'tunnel-lamp-glass';
+  const cribGlassMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 }); cribGlassMat.name = 'crib-light-glass';
   const mats = {
     paving: std('tunnel-paving', { map: tex(wood, 0.5, 0.5) }),
     stone: std('tunnel-ashlar', { map: tex(paintAshlar(px), 1 / 2.4, 1 / 1.2), side: THREE.DoubleSide }),
     iron: std('tunnel-iron', { color: 0x2a2724, roughness: 0.6, metalness: 0.35, side: THREE.DoubleSide }),
+    railIron: std('tunnel-rail-iron', { color: 0x2a2724, roughness: 0.6, metalness: 0.35, side: THREE.DoubleSide }),
     railing: std('tunnel-railing', { map: tex(paintRailing(px), 1, 1), alphaTest: 0.5, transparent: false, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.3 }),
     glass: glassMat,
+    cribGlass: cribGlassMat,
     roof: std('tunnel-roof', { color: 0x4a4540, side: THREE.DoubleSide }),
     clapboard: std('crib-clapboard', { map: tex(paintClapboard(px), 0.5, 1), side: THREE.DoubleSide }),
     timber: std('tunnel-timber', { map: tex(paintLogs(px), 1 / 3, 1 / 1.2), side: THREE.DoubleSide }),
@@ -724,17 +748,154 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
     const mat = mats[name];
-    if (mat !== glassMat) confidence?.patch(mat);
+    if (mat !== glassMat && mat !== cribGlassMat) confidence?.patch(mat);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = `tunnels-1871:${name}`;
     const under2 = name.endsWith('In') || name === 'keystone';
-    mesh.castShadow = !under2 && name !== 'glass' && name !== 'railing';
-    mesh.receiveShadow = !under2 && name !== 'glass';
+    mesh.castShadow = !under2 && name !== 'glass' && name !== 'cribGlass' && name !== 'railing';
+    mesh.receiveShadow = !under2 && name !== 'glass' && name !== 'cribGlass';
     mesh.userData.spans = b.spans;
     group.add(mesh);
     meshes.push(mesh);
     out.stats.triangles += b.tris;
   }
+
+  // ---------------------------------------------------------------- the crib's light from the shore (T-4172 L15)
+  // A lamp two miles out is a point of light, not a lit pane: by night a small glow of a few
+  // pixels whatever the distance (sizeAttenuation off), so the crib's light reads from the
+  // lakefront as it did ("the light at the crib", Wing 1867 pp. 27-35), fading out close to,
+  // where its own glass shows. Its colour is the lamps'; its size and the flicker are ours.
+  let cribGlow = null;
+  if (cribLampAt && globalThis.document?.createElement) {
+    const c = globalThis.document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext?.('2d');
+    const grad = g?.createRadialGradient?.(32, 32, 0, 32, 32, 32);
+    if (grad) {
+      grad.addColorStop(0, 'rgba(255,244,214,1)'); grad.addColorStop(0.18, 'rgba(255,214,150,0.85)');
+      grad.addColorStop(0.5, 'rgba(255,170,90,0.22)'); grad.addColorStop(1, 'rgba(255,150,70,0)');
+      g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; textures.push(t);
+      const m = new THREE.SpriteMaterial({ map: t, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false,
+        transparent: true, fog: false, sizeAttenuation: false });
+      m.name = 'crib-light-glow';
+      cribGlow = new THREE.Sprite(m);
+      cribGlow.name = 'tunnels-1871:crib-light';
+      cribGlow.position.set(cribLampAt[0], cribLampAt[1], cribLampAt[2]);
+      cribGlow.renderOrder = 3;
+      cribGlow.visible = false;
+      cribGlow.frustumCulled = false;
+      group.add(cribGlow);
+    }
+  }
+  out.cribGlow = cribGlow;
+
+  // ---------------------------------------------------------------- brands on the crib (T-4172 L15)
+  // The fire night at the crib: "fire-brands and coals fell about him ... three miles from their
+  // place of starting" and the Man at the Crib put them out with the lake's water (C&C p. 351).
+  // From half an hour before the fire map reaches the shore shaft at the water works until
+  // BRANDS_H hours after, a few brands come down on and about the deck, glowing as they fall
+  // and dying where they land; the keeper is at work (`keeperAtWork`, main.js gives him the
+  // broom and the bucket). The hours are inferred from the fire map (the North Side burning
+  // nearest the lake); the brands' number, size and fall are reconstructed.
+  const BRANDS = light ? 10 : 22, BRANDS_H = 8;
+  const brandGeo = new THREE.BufferGeometry();
+  const brandPos = new Float32Array(BRANDS * 3), brandSeed = [];
+  for (let i = 0; i < BRANDS; i++) brandSeed.push({ a: (i * 2.399963) % 6.283, r: 0.15 + 0.85 * ((i * 0.6180339) % 1), t: (i * 0.37) % 1, sp: 0.6 + ((i * 0.31) % 0.5) });
+  brandGeo.setAttribute('position', new THREE.BufferAttribute(brandPos, 3).setUsage(THREE.DynamicDrawUsage));
+  brandGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(crib.at[0], crib.top_y + 10, -crib.at[1]), crib.r_circ + 20);
+  const brandMat = new THREE.PointsMaterial({ color: 0xff8a2a, size: 0.22, sizeAttenuation: true, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  brandMat.name = 'crib-brands';
+  const brands = new THREE.Points(brandGeo, brandMat);
+  brands.name = 'tunnels-1871:crib-brands';
+  brands.visible = false;
+  group.add(brands);
+  const shoreShaft = walk.shafts.find((sh) => sh.id === 'shore');
+  out.brandHours = (catchAtFn = catchAt) => {
+    const c = shoreShaft ? catchAtFn(shoreShaft.at[0], shoreShaft.at[1]) : null;
+    return Number.isFinite(c) ? [c - 30, c + BRANDS_H * 60] : null;
+  };
+  /** Is the Man at the Crib putting out brands at fire minute `m` (the fire clock's now when omitted)? */
+  out.keeperAtWork = (m = clockMinute()) => {
+    if (m === null || m === undefined) return false;
+    const w = out.brandHours();
+    return !!w && m >= w[0] && m < w[1];
+  };
+  function stepBrands(dt, camera) {
+    const on = out.keeperAtWork() && (!camera || Math.hypot(camera.position.x - crib.at[0], camera.position.z + crib.at[1]) < 1500);
+    brands.visible = on;
+    out.stats.brands = on ? BRANDS : 0;
+    if (!on) return;
+    const R = crib.r_circ + 6, top = crib.top_y;
+    for (let i = 0; i < BRANDS; i++) {
+      const b = brandSeed[i];
+      b.t += dt * b.sp / 9;
+      if (b.t >= 1) { b.t -= 1; b.a = (b.a + 2.399963) % 6.283; b.r = ((b.r + 0.618034) % 1); }
+      const r = Math.sqrt(b.r) * R, y = top + 14 * (1 - b.t) + 0.05;
+      const drift = 3 * (1 - b.t);   // blown in from the city, to the west-south-west
+      brandPos[i * 3] = crib.at[0] + r * Math.sin(b.a) - drift;
+      brandPos[i * 3 + 1] = Math.max(top + 0.05, y);
+      brandPos[i * 3 + 2] = -(crib.at[1] + r * Math.cos(b.a)) + drift * 0.3;
+    }
+    brandGeo.getAttribute('position').needsUpdate = true;
+  }
+
+  // ---------------------------------------------------------------- the fire's twist (T-4172 L15)
+  // "The iron railing was twisted, and the stone chipped" (C&C p. 363; Andreas p. 65): once the
+  // fire map has reached a run's middle its railing bends over the next TWIST_MIN minutes, a
+  // buckle along it (the top most, the foot held in the coping), the top rail sagging between
+  // its posts. How far and which way are reconstructed (seeded per run); the record gives no
+  // measure. Before the fire, and where it never came, the railing stands straight.
+  const TWIST_MIN = 25;
+  const twist = { runs: railRuns.list, meshes: {}, key: '' };
+  for (const name of ['railing', 'railIron']) {
+    const mesh = meshes.find((m) => m.name === `tunnels-1871:${name}`);
+    if (!mesh) continue;
+    const pos = mesh.geometry.getAttribute('position');
+    pos.setUsage(THREE.DynamicDrawUsage);
+    twist.meshes[name] = { mesh, pos, base: Float32Array.from(pos.array), off: new Float32Array(pos.array.length) };
+  }
+  twist.runs.forEach((run, k) => {
+    let h = 2166136261 ^ (k * 2654435761);
+    const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+    const amp = 0.14 + 0.16 * rnd(), p1 = rnd() * 6.283, p2 = rnd() * 6.283, p3 = rnd() * 6.283, lean = (rnd() - 0.35) * 0.12;
+    const { f, side, yC } = run, oe = f.we * side, on = f.wn * side;
+    for (const name of ['railing', 'railIron']) {
+      const m = twist.meshes[name];
+      if (!m) continue;
+      for (let j = run.from[name]; j < run.to[name]; j += 3) {
+        const e = m.base[j], y = m.base[j + 1], nn = -m.base[j + 2];
+        const { s: sa } = f.local(e, nn);
+        const t = Math.max(0, Math.min(1.1, (y - yC) / dress.rail_h));
+        const A = amp * (0.6 * Math.sin(sa / 6.1 * 6.283 + p1) + 0.4 * Math.sin(sa / 2.3 * 6.283 + p2)) + lean;
+        const out = A * t * t, sag = -0.16 * Math.abs(Math.sin(sa / 1.829 * 3.1416 + p3)) * t * t;
+        m.off[j] = oe * out; m.off[j + 1] = sag; m.off[j + 2] = -(on * out);
+      }
+    }
+  });
+  out.stats.railRuns = twist.runs.length;
+  /** Bend each run as far as the fire clock has it (0 straight .. 1 twisted); true if any moved. */
+  function twistNow(minute, catchAt) {
+    const amounts = twist.runs.map((run) => {
+      if (minute === null || minute === undefined) return 0;
+      const c = catchAt(run.at[0], run.at[1]);
+      return Number.isFinite(c) ? Math.max(0, Math.min(1, (minute - c) / TWIST_MIN)) : 0;
+    });
+    const key = amounts.map((a) => Math.round(a * 50)).join(',');
+    if (key === twist.key) return false;
+    twist.key = key;
+    for (const m of Object.values(twist.meshes)) {
+      twist.runs.forEach((run, k) => {
+        const a = amounts[k], name = m.mesh.name.slice('tunnels-1871:'.length);
+        for (let j = run.from[name]; j < run.to[name]; j++) m.pos.array[j] = m.base[j] + a * m.off[j];
+      });
+      m.pos.needsUpdate = true;
+    }
+    out.stats.railTwisted = amounts.filter((a) => a > 0.5).length;
+    return true;
+  }
+  out.twistAt = (minute) => twistNow(minute, (e, n) => catchAt(e, n));
 
   // ---------------------------------------------------------------- moving things: cages, the car, the mule
   const movers = new THREE.Group(); movers.name = 'tunnels-1871-movers';
@@ -1064,13 +1225,31 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
 
   const lampOn = new THREE.Color(0xffd9a0), lampOff = new THREE.Color(0x24211d);
   let t0 = 0;
+  let twistIn = 0;
   out.update = (dt = 0, camera = null) => {
     t0 += dt;
+    twistIn -= dt;
+    if (twistIn <= 0) { twistIn = 1; twistNow(clockMinute(), (e, n) => catchAt(e, n)); }
+    stepBrands(dt, camera);
     const lit = out.gasLit();
     lightU.uTunGas.value = lit ? 1 : 0;
     const day = Math.max(0, Math.min(1, Number(daylight()) || 0));
     lightU.uTunDay.value = day;
     glassMat.color.copy(lit ? lampOn : lampOff).multiplyScalar(lit ? (day > 0.5 ? 0.9 : 1.6) : 1);
+    cribGlassMat.color.copy(lampOn).multiplyScalar(day > 0.5 ? 0.9 : 1.6);
+    if (cribGlow) {
+      const night = Math.max(0, Math.min(1, (0.55 - day) / 0.4));
+      const d = camera ? Math.hypot(camera.position.x - cribLampAt[0], camera.position.y - cribLampAt[1], camera.position.z - cribLampAt[2]) : 1e4;
+      const far = Math.max(0, Math.min(1, (d - 40) / 160));
+      const k = night * far;
+      cribGlow.visible = k > 0.01;
+      if (cribGlow.visible) {
+        const flick = 0.9 + 0.06 * Math.sin(t0 * 7.1) + 0.04 * Math.sin(t0 * 17.3 + 1.1);
+        cribGlow.material.opacity = k * flick;
+        const sz = 0.011 + 0.004 * Math.min(1, d / 3000);
+        cribGlow.scale.set(sz, sz, 1);
+      }
+    }
     // The cages: each toward where it was asked to go.
     for (const sh of walk.shafts) {
       if (sh.target.y !== null) { if (walk.stepCage(sh, sh.target.y, dt)) sh.target.y = null; }
@@ -1116,6 +1295,8 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     for (const m of meshes) m.geometry.dispose();
     for (const g of moverGeo) g.dispose();
     for (const m of Object.values(mats)) m.dispose();
+    cribGlow?.material.dispose();
+    brandGeo.dispose(); brandMat.dispose();
     timberIn.dispose();
     capGeo.dispose(); capMat.dispose();
     for (const t of textures) t.dispose();

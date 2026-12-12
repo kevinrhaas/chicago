@@ -2953,6 +2953,22 @@ audio/evidence/thunder-strike.json
 audio/evidence/thunder-clap.json
 ```
 
+1871 room tone recordings (T-4172):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/42139_317797-hq.mp3` | fauxpress — https://freesound.org/people/fauxpress/sounds/42139/ | CC0-1.0 |
+| `audio/originals/intake/611001_10727842-hq.mp3` | crowcountingman — https://freesound.org/people/crowcountingman/sounds/611001/ | CC0-1.0 |
+| `audio/originals/intake/531429_2061858-hq.mp3` | Garuda1982 — https://freesound.org/people/Garuda1982/sounds/531429/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/room-clock-1871.json
+audio/evidence/room-stove-1871.json
+audio/evidence/room-stable-1871.json
+```
+
 
 ## Prairie Avenue portraits and child body sources (T-3546–T-3548)
 

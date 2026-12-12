@@ -100,16 +100,21 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
   /** Tell me your story (Kevin 2026-12-09): their own life. Kevin 2026-12-11 (Dr. William Dunne,
    *  then Delia Drew: "it seemed more like it was a generic story"): told from their own record
    *  first, with the scene's segments for colour (life-story.js), wherever the scene's library
-   *  files lives (`life_classes`, 1871); elsewhere cut from the segments alone (tales.js lifeOf).
+   *  files lives (`life_classes`, 1871); in other years from the record's facts alone (T-4172),
+   *  or else cut from the segments alone (tales.js lifeOf).
    *  Only someone with no record and no segments tells a story of their times, and says so. */
   async function life(thing) {
     const personId = idOf(thing);
     let lib = null;
     try { lib = await tales.load(); } catch { say('Stories could not be loaded just now'); return null; }
     let own = null;
-    if (lib?.life_classes?.work && record) {
+    if (record) {
       const [{ lifeStory }, model] = await Promise.all([import('./life-story.js'), Promise.resolve(record(personId)).catch(() => null)]);
       own = lifeStory(lib, model, { date: date(), sex: sexOf(thing) });
+      // T-4172 (L18): every year's people tell their own record too (text only: no year but 1871 has
+      // its library's voiced colour yet), where the record says where they come from and at least two
+      // things more; a thinner record, as before.
+      if (!lib?.life_classes?.work && (!own?.rooted || own.text.length < 3)) own = null;
     }
     own ??= lifeOf(lib, personId, date());
     if (!own) {
