@@ -181,6 +181,7 @@ import './strings/navigator.js'; // T-3571: the mute keys' titles
 import './strings/frame-faults.js'; // T-4052
 import { createFlags } from './flags.js';
 import { createWeatherView, isWeatherSetting } from './weather-view.js';
+import { applyCloudExpert, CLOUD_SETTING_KEYS } from './cloud-settings.js';
 import { createFortGates, gatesOnRoute } from './fort-gates.js';
 import { createHouseDoors, registerDoorPlans } from './house-doors.js';
 import { floorDecks, stairSurface } from './house-floors.js';
@@ -5893,6 +5894,11 @@ async function boot() {
         api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
+      } else if (CLOUD_SETTING_KEYS.includes(key)) {
+        // T-4162: Settings › Weather's Expert cloud cover, wisps and their share in the water.
+        applyCloudExpert(world.clouds, hud.settings);
+        hud.cloudStatus?.(world.clouds);
+        gateFrame.invalidate();
       } else if (isWeatherSetting(key)) {
         // T-4035: Settings › Show › Weather, decided again and shown on the next frame.
         api.weather?.refresh();
@@ -5942,6 +5948,9 @@ async function boot() {
   });
   // T-3900: Settings › Expert research › Clouds in the sky, remembered off.
   if (hud.settings.clouds === false && world.clouds) world.clouds.enabled = false;
+  // T-4162: the Expert cloud settings, remembered, and Auto's readout bound to the live sky.
+  applyCloudExpert(world.clouds, hud.settings);
+  hud.cloudStatus?.(world.clouds);
   // T-4035: the weather (weather-view.js): rain and snow round the eye, the clouds' cover,
   // and the wind in the plants, the flags and the wind you hear. A jaunt (or the fire roam)
   // that holds the hour or the season holds the weather to its words (weather.js).

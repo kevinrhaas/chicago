@@ -9772,6 +9772,10 @@ step "The moon's rise, set and phase agree with the Naval Observatory and Espena
   node tools/test_sky_ephemeris.mjs
 step "The naked-eye star list holds its shape and its anchor stars (T-4032)" \
   python3 tools/build_bright_stars.py --check
+# T-4162: the planets and the Moon's libration are held to JPL Horizons inside
+# test_sky_ephemeris.mjs above; the Milky Way picture is held to its anchors here.
+step "The Milky Way picture holds its band, its star clouds and rifts, and no bright star (T-4162)" \
+  python3 tools/build_milky_way.py --check
 
 step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
   python3 tools/register_century_progress_1933.py --check
