@@ -10116,8 +10116,11 @@ for (const [label, viewport, touch] of [
         // and the next rename of the vocabulary cannot break it.
         grade: window.__chicago4d.registry.get('recon_1835_south_d3_001')
           ?.sidecar?.documented_range?.confidence,
+        // T-4165 (A2): the banner now says it in a visitor's words ("Reconstructed building.
+        // No record names this one or its lot."); the claim asked is unchanged: no record
+        // names this roof, and the card says it is a reconstruction.
         reconstructionFlag: recommendedFlags.some(
-          (t) => /anonymous/i.test(t) && /not an attested named building/i.test(t)),
+          (t) => /reconstructed building/i.test(t) && /no record names this one/i.test(t)),
         flagNamesTheGrade: recommendedFlags.some((t) => new RegExp(
           window.__chicago4d.registry.get('recon_1835_south_d3_001')
             ?.sidecar?.documented_range?.confidence ?? 'x', 'i').test(t)),
