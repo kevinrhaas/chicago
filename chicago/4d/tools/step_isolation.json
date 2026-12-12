@@ -7622,6 +7622,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_route_jobs.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_route_unreachable.mjs": {
       "wrote": [],
       "wrote_ignored": []

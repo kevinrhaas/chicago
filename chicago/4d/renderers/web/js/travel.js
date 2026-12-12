@@ -63,6 +63,20 @@ import { motionQuery } from './motion.js'; // T-3671: the one motion choice
 import { clearanceProfile, profileAt, floorAhead } from './flight-clearance.js'; // T-3734
 
 /**
+ * T-4164 (the owner, 2026-12-12; leftovers of PRs 2285, 2490 and 2585): a ground ride further
+ * than LATER_MIN_M, or one whose plan would build the route grid or move its window first,
+ * finds its way off the frame (route.js planLater): the visitor stands a moment under a
+ * "Finding the way" banner while the page keeps drawing, then sets off. A walk longer than one
+ * route window (1871: about 1.9 km on a phone, 2.9 km on a computer) goes in hops: the next
+ * hop is found while the visitor walks the last ONWARD_AHEAD_M of this one.
+ */
+export const LATER_MIN_M = 250;
+export const ONWARD_AHEAD_M = 500;
+export const FINDING_VERB = 'Finding the way to';
+/** How long a ride's planning may run in the frame before it goes off it (a short walk). */
+export const LATER_TRY_MS = 40;
+
+/**
  * What a speed is CALLED, per pace — the word a slider shows as it moves. Metres
  * per second, first threshold that exceeds the value wins; the last entry has no
  * ceiling. These are names for a speed, not claims about 1835: a man cannot run
@@ -386,12 +400,17 @@ export function createTravel({
   }
 
   function paintBanner() {
-    if (!ride) return;
+    if (!ride || ride.planning) return;
     ride.dist_m = remaining();
+    // T-4164: a walk in hops counts the way past this hop as the crow flies.
+    const o = ride.onward, last = ride.points.at(-1);
+    if (o && last) ride.dist_m += Math.hypot(o.at.e - last[0], o.at.n - last[1]);
     hud?.travelBanner?.({ verb: PACES[ride.mode]?.verb ?? 'Going to', dest: ride.dest, dist_m: ride.dist_m });
   }
 
   function finish() {
+    ride?.job?.cancel?.();
+    ride?.onward?.inner?.cancel?.();
     phase = 'idle';
     ride = null;
     hud?.travelBanner?.(null);
@@ -496,6 +515,21 @@ export function createTravel({
   function steerGround(intentNow, dt) {
     const r = ride;
     advanceWaypoints(r);
+    if (r.onward) onwardOf(r);
+    if (r.index >= r.points.length && r.onward) {
+      // T-4164: at the end of a hop before the next is found: wait there; with none, fly on.
+      if (r.onward.failed) {
+        const { target, callbacks } = r;
+        const to = r.to;
+        ride = null; phase = 'idle';
+        hud?.say?.('No way there on foot. Flying instead.');
+        flyTo(target, to, callbacks, true);
+        return;
+      }
+      intentNow.forward = 0; intentNow.strafe = 0; intentNow.rise = 0; intentNow.sprint = false;
+      r.progressT = 0; r.progressRef = remaining(); r.blockedT = 0;
+      return;
+    }
     if (r.index >= r.points.length) { beginArrive(r); steerArrive(intentNow, dt); return; }
     const [we, wn] = r.points[r.index];
     const diff = turnToward(intentNow, we, wn, PACES[r.mode].turnRate, dt);
@@ -664,7 +698,7 @@ export function createTravel({
     if (reason === 'button' || reason === 'input') hud?.say?.('Stopped');
   }
 
-  function go(target, callbacks) {
+  function go(target, callbacks, { inFrame = false } = {}) {
     if (!target?.kind) return false;
     if (phase !== 'idle') stop('replaced');
     // Aerial viewpoints are a jump on the ground: a ride to the ground under a bird's-eye
@@ -679,28 +713,20 @@ export function createTravel({
     // place, before the stand is looked for in it.
     if (mode !== 'fly' && !walker.state.flying && !intent.flying) {
       const at = target.kind === 'structure' ? structurePosition?.(target.id) : ownPoint(target);
-      if (at && Number.isFinite(at.e) && Number.isFinite(at.n)) router?.prepare?.({ e: walker.state.e, n: walker.state.n }, at);
+      if (at && Number.isFinite(at.e) && Number.isFinite(at.n)) {
+        // T-4164: a long walk, or one that would build or move the route grid, off the frame.
+        const s = walker.state;
+        if (!inFrame && typeof router?.planLater === 'function'
+          && (Math.hypot(at.e - s.e, at.n - s.n) > LATER_MIN_M || router.wouldBuild?.({ e: s.e, n: s.n }, at))) {
+          return goLater(target, callbacks, at);
+        }
+        router?.prepare?.({ e: walker.state.e, n: walker.state.n }, at);
+      }
     }
     const to = destinationOf(target, { card: !callbacks });
     if (!to) return false;
 
-    const flight = (forced = false) => {
-      const s = walker.state;
-      const d = Math.hypot(to.e - s.e, to.n - s.n);
-      setFly?.(true);
-      ride = newRide(target, to, [[to.e, to.n]], 'fly', callbacks);
-      ride.cruise = PACES.fly.cruise(d);
-      // The teen playtest, 2026-12-05: a ride sent up because no ground way was found flies low,
-      // just over the roofs (the clearance floor lifts it over anything taller), not at a
-      // chosen flight's 50 m, and says so (`state.forced`, the jaunt panel's line).
-      if (forced) { ride.forced = true; ride.cruise = Math.min(ride.cruise, FORCED_CRUISE_M); }
-      if (target.kind === 'anchor' && isAerial(target)) { ride.aerial = true; ride.cruise = target.altitude_m; }
-      ride.progressRef = d;
-      clearance?.refresh?.();
-      phase = 'ascending';
-      paintBanner();
-      return true;
-    };
+    const flight = (forced = false) => flyTo(target, to, callbacks, forced);
     if (mode === 'fly') return flight();
 
     // T-3691 (the owner, 2026-11-21, the first Fort Dearborn tour: "it said you could not get
@@ -711,7 +737,32 @@ export function createTravel({
     // A ground ride. Down to earth first: the route is walked, not flown.
     if (aloft) setFly?.(false);
     const s = walker.state;
-    const route = router?.plan?.({ e: s.e, n: s.n }, to, { mode }) ?? null;
+    return rideOn(target, callbacks, to, router?.plan?.({ e: s.e, n: s.n }, to, { mode }) ?? null);
+  }
+
+  /** A flight to `to` (go()'s, and a ground ride's with no way on foot: `forced`). */
+  function flyTo(target, to, callbacks, forced = false) {
+    const s = walker.state;
+    const d = Math.hypot(to.e - s.e, to.n - s.n);
+    setFly?.(true);
+    ride = newRide(target, to, [[to.e, to.n]], 'fly', callbacks);
+    ride.cruise = PACES.fly.cruise(d);
+    // The teen playtest, 2026-12-05: a ride sent up because no ground way was found flies low,
+    // just over the roofs (the clearance floor lifts it over anything taller), not at a
+    // chosen flight's 50 m, and says so (`state.forced`, the jaunt panel's line).
+    if (forced) { ride.forced = true; ride.cruise = Math.min(ride.cruise, FORCED_CRUISE_M); }
+    if (target.kind === 'anchor' && isAerial(target)) { ride.aerial = true; ride.cruise = target.altitude_m; }
+    ride.progressRef = d;
+    clearance?.refresh?.();
+    phase = 'ascending';
+    paintBanner();
+    return true;
+  }
+
+  /** A ground ride on `route` (the router's plan to `to`); with none, a boat, a flight or a stop. */
+  function rideOn(target, callbacks, to, route) {
+    const s = walker.state;
+    const flight = (forced = false) => flyTo(target, to, callbacks, forced);
     if (!route?.points?.length) {
       // T-3521 (the owner, 2026-11-08, on John Kinzie's 1812 card: "i could not get to him
       // when i click find or his house"): 1812 has no bridge, so no walk reaches the north
@@ -727,7 +778,11 @@ export function createTravel({
         const pace = PACES[mode] ?? PACES.walk;
         const way = boatway({ e: s.e, n: s.n }, to, {
           speed: paceSpeed(pace, settings) ?? PACES.walk.defaultSpeed,
-          plan: (a, b) => router?.plan?.(a, b, { mode }) ?? null,
+          // T-4164: a far leg from the far landing is timed as the crow flies, a third again
+          // (as the Jaunts list times its legs); it is found for real once the boat lands.
+          plan: (a, b) => (Math.hypot(b.e - a.e, b.n - a.n) > LATER_MIN_M
+            ? { points: [[a.e, a.n], [b.e, b.n]], length_m: Math.hypot(b.e - a.e, b.n - a.n) * 1.3 }
+            : router?.plan?.(a, b, { mode }) ?? null),
         });
         if (way) return byBoat(target, callbacks, way);
       }
@@ -746,6 +801,92 @@ export function createTravel({
     applyPace();   // the ride's pace and seat, restored by finish()
     paintBanner();
     return true;
+  }
+
+  /**
+   * T-4164: a ground ride whose way is found off the frame. The ride waits in `planning` (the
+   * visitor stands; any move of theirs stops it, as on a ride) while the router builds the window
+   * holding both ends and searches, then goes on as go() would have. Too far for one window, it
+   * sets off on the first hop toward the place (`onward`). `resumeNow()` (simulate()) makes the
+   * same ride in the frame, as before.
+   */
+  function goLater(target, callbacks, at) {
+    const s = walker.state;
+    const r = {
+      planning: true, mode, kind: target.kind, id: target.id, person: target.person ?? null,
+      dest: target.label ?? target.name ?? target.id, target, callbacks, to: null, points: [], index: 0,
+      sinceGo: 0, expectedFlying: false, job: null, startedAt: Date.now(),
+    };
+    let waiting = false;   // true once the ride waits in `planning` (else go() is still running)
+    const live = () => !waiting || (ride === r && phase === 'planning');
+    const here = () => ({ e: walker.state.e, n: walker.state.n });
+    const card = !callbacks;
+    const lost = () => {
+      // Nothing came of it: the place as go() would have found it, made in the frame.
+      if (waiting) { ride = null; phase = 'idle'; }
+      return go(target, callbacks, { inFrame: true });
+    };
+    /** `p`'s answer to `fn`: at once when it came in the frame, else when it comes (waiting). */
+    const after = (p, fn) => {
+      r.job = p;
+      if (p.settled) return fn(p.value);
+      if (!waiting) {
+        waiting = true;
+        ride = r; phase = 'planning';
+        hud?.travelBanner?.({ verb: FINDING_VERB, dest: r.dest, dist_m: Math.hypot(at.e - s.e, at.n - s.n) });
+        r.resumeNow = () => { r.job?.cancel?.(); return lost(); };
+      }
+      p.then((v) => { if (live()) fn(v); }, () => { if (live()) lost(); });
+      return true;
+    };
+    const set = (to, route) => {
+      if (waiting) { ride = null; phase = 'idle'; }
+      // No way on foot: the boat or the flight go() would take (not the search again).
+      if (!route?.points?.length) return rideOn(target, callbacks, to ?? destinationOf(target, { card }) ?? at, null);
+      const ok = rideOn(target, callbacks, to ?? at, route);
+      if (route.partial && ride && phase === 'travelling') ride.onward = { end: route.end, at, job: null, failed: false };
+      return ok;
+    };
+    return after(router.prepareLater(here(), at, LATER_TRY_MS), (whole) => {
+      if (whole) {
+        const to = destinationOf(target, { card });
+        if (!to) return lost();
+        return after(router.planLater(here(), to, { mode: r.mode, tryMs: LATER_TRY_MS }), (route) => set(to, route));
+      }
+      return after(router.planLater(here(), at, { mode: r.mode, hop: true, tryMs: LATER_TRY_MS }),
+        (route) => set(route?.points?.length && !route.partial ? destinationOf(target, { card }) : null, route));
+    });
+  }
+
+  /**
+   * T-4164: the next hop of a walk too long for one window, found while the visitor walks the
+   * last ONWARD_AHEAD_M of this one: a window holding where they are, where this hop ends and,
+   * when it can, the place itself (then the way to the place's stand), else the next hop on.
+   */
+  function onwardOf(r) {
+    const o = r.onward;
+    if (!o || o.job || o.failed || remaining() > ONWARD_AHEAD_M) return;
+    const s = walker.state;
+    const here = { e: s.e, n: s.n };
+    const card = !r.callbacks;
+    o.job = (async () => {
+      o.inner = router.coverLater([here, o.end, o.at]);
+      const whole = await o.inner;
+      if (ride !== r) return;
+      let to = null, route = null;
+      if (whole) {
+        to = destinationOf(r.target, { card });
+        if (to) route = await (o.inner = router.planLater(o.end, to, { mode: r.mode }));
+      } else route = await (o.inner = router.planLater(o.end, o.at, { mode: r.mode, hop: true, hold: [here] }));
+      if (ride !== r) return;
+      if (!route?.points?.length) { o.failed = true; return; }
+      const pts = route.points.filter((p, i) => i > 0 || Math.hypot(p[0] - o.end.e, p[1] - o.end.n) > 0.05);
+      r.points = r.points.concat(pts);
+      r.gates = (r.gates ?? []).concat(gates?.along?.([[o.end.e, o.end.n], ...pts]) ?? []);
+      reportRoute(r.target, r.points.slice(r.index), r.callbacks);
+      if (route.partial) r.onward = { end: route.end, at: o.at, job: null, failed: false };
+      else { r.onward = null; if (to) r.to = to; }
+    })().catch(() => { o.failed = true; });
   }
 
   /** T-3531: walk to the boat, cross in it, and take up the ride again from the far bank. */
@@ -851,6 +992,7 @@ export function createTravel({
       return;
     }
     if (visitorInput(intentNow, ride)) { stop('input'); return; }
+    if (phase === 'planning') return;   // T-4164: the visitor stands while the way is found
     wrote = true;
     if (phase === 'travelling') steerGround(intentNow, dt);
     else if (phase === 'arriving') steerArrive(intentNow, dt);
@@ -888,6 +1030,8 @@ export function createTravel({
    */
   function simulate(seconds, dt = 1 / 30) {
     intent.clear();
+    // T-4164: a ride still finding its way is found now, in the frame (a harness has no frames).
+    if (phase === 'planning') ride?.resumeNow?.();
     const s = walker.state;
     const samples = [[s.e, s.n]];
     let t = 0;
@@ -913,6 +1057,8 @@ export function createTravel({
     applyPace,
     setHeadBob(on) { headBob = !!on; if (!headBob) walker.state.bob = 0; return headBob; },
     go,
+    /** T-4164: a ride still finding its way, found now in the frame (harnesses). */
+    settle() { if (phase === 'planning') ride?.resumeNow?.(); return phase; },
     glide, stretchGlide,
     stop,
     update,
@@ -929,7 +1075,9 @@ export function createTravel({
         dest: ride?.dest ?? null,
         dest_id: ride?.id ?? null,
         person: ride?.person ?? null,
-        dist_m: ride ? remaining() : null,
+        dist_m: ride && !ride.planning ? remaining() : null,
+        planning: phase === 'planning',
+        hops: ride?.onward ? true : false,
         remaining_points: ride ? Math.max(0, ride.points.length - ride.index) : 0,
         started_at: ride?.startedAt ?? null,
         glide: ride?.glide ? { t: ride.glide.elapsed, d: ride.glide.seconds } : null, // the jaunt meter
