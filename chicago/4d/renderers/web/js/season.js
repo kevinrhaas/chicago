@@ -16,7 +16,7 @@
  */
 
 import * as THREE from 'three';
-import { datedLeafColour } from './tree-phenology.js';
+import { datedLeafColour, droughtOn } from './tree-phenology.js';
 
 export const SEASONS = ['summer', 'spring', 'fall', 'winter'];
 
@@ -90,6 +90,9 @@ export const seasonUniforms = {
   uChiTurn: { value: 0 },
   uChiStraw: { value: 0 },
   uChiBare: { value: 0 },
+  // T-4140: 0..1 a recorded drought on the day shown (tree-phenology.js DRY_SPELLS): the
+  // sward bleached to straw and worn to dust in patches, less so where it was watered.
+  uChiDry: { value: 0 },
 };
 
 const LOOK = {
@@ -114,6 +117,9 @@ export function applySeasonLook(season, date = null) {
   seasonUniforms.uChiTurn.value = leaf?.turn ?? l.turn;
   seasonUniforms.uChiStraw.value = l.straw;
   seasonUniforms.uChiBare.value = l.bare;
+  // T-4140: only summer and fall show a dry spell's grass; spring's view is before it and
+  // winter's snow covers it (and neither view's day falls in one).
+  seasonUniforms.uChiDry.value = s === 'summer' || s === 'fall' ? droughtOn(date) : 0;
   return s;
 }
 
@@ -133,6 +139,13 @@ uniform float uChiSpringView;
 uniform float uChiTurn;
 uniform float uChiStraw;
 uniform float uChiBare;
+uniform float uChiDry;
+// T-4140: 0..1 how much of the fragment is ground that is watered (a park, a square, a
+// garden), set by a layer that knows (terrain.js's watered mask) before it calls chiSeason.
+float chiSeasonWatered = 0.0;
+// T-4140: 1 where the fragment is the terrain's own sward (terrain.js sets it), whose grey-green
+// the hue tests below read as hardly grass at all.
+float chiSeasonSward = 0.0;
 float chiSeasonHash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
@@ -149,9 +162,25 @@ float chiSeasonNoise(vec2 p) {
 vec3 chiSeason(vec3 c, vec2 xz, float kind, float up) {
   float chiFlat = smoothstep(0.7, 0.9, up);
   float grass = step(0.75, kind) * chiFlat * clamp((c.g - max(c.r, c.b)) / max(c.g, 0.001) * 5.0, 0.0, 1.0);
+  // T-4140: the sward the drought dries is any green over red, a blue-green prairie's too
+  // (the hue test above misses it); sand, earth, cinders and the sward's own straw are not.
+  float chiDryGrass = step(0.75, kind) * chiFlat * max(clamp((c.g - c.r) / max(c.g, 0.001) * 6.0, 0.0, 1.0),
+    chiSeasonSward * smoothstep(-0.06, 0.04, (c.g - c.r) / max(c.g, 0.001)));
   c = mix(c, c * uChiGreen, grass);
   float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c = mix(c, vec3(luma) * vec3(1.42, 1.06, 0.58), uChiBrown * grass);
+  c = mix(c, vec3(luma) * vec3(1.42, 1.06, 0.58), uChiBrown * grass * (1.0 - 0.45 * chiSeasonWatered * uChiDry));
+  if (uChiDry > 0.0) {
+    // T-4140: a drought's sward. Open ground is bleached to straw and hay, dusty, and worn
+    // to bare earth in patches some metres across; a watered park keeps a duller green.
+    float chiDryN = chiSeasonNoise(xz * 0.11) * 0.55 + chiSeasonNoise(xz * 0.73 + 3.1) * 0.3
+                  + chiSeasonNoise(xz * 3.7 + 7.7) * 0.15;
+    vec3 chiHay = mix(vec3(0.52, 0.40, 0.20), vec3(0.58, 0.47, 0.27), chiDryN) * (0.62 + 1.1 * luma);
+    vec3 chiDust = vec3(0.44, 0.35, 0.24) * (0.75 + 0.5 * chiSeasonNoise(xz * 5.3));
+    vec3 chiDry = mix(chiHay, chiDust, smoothstep(0.6, 0.78, chiDryN) * 0.75 * (1.0 - chiSeasonWatered));
+    vec3 chiKept = vec3(luma) * vec3(1.12, 1.16, 0.74);  // a watered lawn: olive, dusty, still grass
+    chiDry = mix(chiDry, chiKept, chiSeasonWatered);
+    c = mix(c, chiDry, chiDryGrass * uChiDry * mix(0.92, 0.7, chiSeasonWatered));
+  }
   if (uChiLitter > 0.0 && kind > 0.75) {
     float lit = chiSeasonNoise(xz * 1.9) * 0.55 + chiSeasonNoise(xz * 7.3) * 0.45;
     float leaf = smoothstep(0.58, 0.66, lit) * uChiLitter * grass;
@@ -298,6 +327,8 @@ vec3 chiFoliage(vec3 c, vec2 xz, float role) {
     // Fall: which colour a crown turns is a matter of place (species and soil),
     // so the noise is coarse: a stand reads as one tree yellow, the next orange.
     float pick = chiSeasonNoise(xz * 0.045) * 0.7 + chiSeasonNoise(xz * 0.31) * 0.3;
+    // T-4140: a drought's leaves are dull and dusty before they turn.
+    c = mix(c, vec3(luma) * vec3(1.32, 1.10, 0.56), green * uChiDry * 0.35);
     vec3 turned = pick < 0.38 ? vec3(0.58, 0.40, 0.06)
       : pick < 0.58 ? vec3(0.55, 0.22, 0.05)
       : pick < 0.72 ? vec3(0.32, 0.15, 0.06)
@@ -310,7 +341,7 @@ vec3 chiFoliage(vec3 c, vec2 xz, float role) {
     float rus = smoothstep(0.45, 0.75, chiSeasonNoise(xz * 0.21));
     vec3 tawny = mix(vec3(luma) * vec3(1.40, 1.02, 0.56), vec3(luma) * vec3(1.55, 0.86, 0.52), rus);
     vec3 straw = vec3(0.42, 0.36, 0.24) * (0.55 + 1.5 * luma);
-    float dead = max(green, petal) * uChiStraw;
+    float dead = max(green, petal) * max(uChiStraw, 0.85 * uChiDry);
     c = mix(c, mix(tawny, straw, uChiBare), dead);
     c = mix(c, vec3(0.13, 0.09, 0.05), petal * uChiStraw * 0.8);
   } else if (role > 2.5) {

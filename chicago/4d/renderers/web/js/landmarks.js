@@ -1227,6 +1227,10 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     // context city's generic stand-ins off it, as a landmark's footprint does; it is not solid
     clears: (doc.grounds ?? []).filter((g) => g.clears)
       .flatMap((g) => g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true }))),
+    // T-4140: the grass a city kept watered (a park's lawn, a square's): a ground kind marked
+    // `watered`, whose outlines the terrain keeps greener through a drought (terrain.js setWatered)
+    watered: () => (doc.grounds ?? []).flatMap((g) => (g.polys ?? [])
+      .filter((p) => doc.ground_kinds?.[p.kind]?.watered && p.pts?.length >= 3).map((p) => p.pts)),
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
     pickAt: () => null,
     dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); },
