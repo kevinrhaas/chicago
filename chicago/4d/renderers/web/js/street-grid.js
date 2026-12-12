@@ -1468,7 +1468,8 @@ export async function createStreetGrid({
       polygonOffset: true, polygonOffsetFactor: 0,
       polygonOffsetUnits: seam ? -(MAX_PRIORITY + 2) : buf.cls === 'carriageway' ? -1 - buf.priority : -1,
     });
-    puddleGround(mat);   // T-4161: paving holds standing water in the rain (rain-wet.js)
+    // T-4161: a carriageway holds standing water in the rain; walks and parkways only darken.
+    if (buf.cls === 'carriageway') puddleGround(mat);
     if (buf.seam) {
       // T-2475: the seam overlay fades out across its margin, raggedly, as a worn
       // edge of one paving over the next. Blended, so it writes no depth.

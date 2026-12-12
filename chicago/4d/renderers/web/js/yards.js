@@ -1903,7 +1903,8 @@ function surfaceMaterial(surface, tiles, confidence, dwell = null, dated = null)
   });
   mat.name = `yard-${surface}`;
   yardGround(mat, surface, tiles, dwell, dated);
-  puddleGround(mat);   // T-4161: yard earth holds standing water in the rain (rain-wet.js)
+  // T-4161: bare yard earth holds standing water in the rain (rain-wet.js); green does not.
+  if (surface !== 'dooryard_green') puddleGround(mat);
   confidence?.patch(mat);
   // This layer's own program, for the reason enclosures.js records at length:
   // `customProgramCacheKey` defaults to the SOURCE TEXT of `onBeforeCompile`,

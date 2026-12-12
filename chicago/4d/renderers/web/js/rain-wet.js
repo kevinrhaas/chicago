@@ -73,7 +73,7 @@ if ( chiWetP.x > 0.001 ) {
   if ( chiWetP.y > 0.001 && chiUp > 0.9 ) {
     vec2 chiXZ = ( cameraPosition - chiWV * vViewPosition ).xz;
     float chiN = chiWetNoise( chiXZ * 0.26 ) * 0.62 + chiWetNoise( chiXZ * 0.77 + 7.3 ) * 0.38;
-    float chiT = 0.86 - 0.22 * chiWetP.y;
+    float chiT = 0.86 - 0.27 * chiWetP.y;
     float chiPud = smoothstep( chiT, chiT + 0.06, chiN ) * smoothstep( 0.9, 0.985, chiUp )
       * ( 1.0 - smoothstep( 140.0, 280.0, length( vViewPosition ) ) );
     if ( chiPud > 0.0 ) {
