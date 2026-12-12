@@ -1,8 +1,0 @@
-{
-  "title": "Coats hang in folds; no stray stone along shop walls",
-  "kind": "fix",
-  "items": [
-    "A coat on a peg in an 1871 back store hangs in folds, not as a dark panel.",
-    "The next building's stone base no longer shows along a shop's side wall."
-  ]
-}

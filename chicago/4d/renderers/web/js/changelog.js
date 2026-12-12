@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3757, ts: '2026-12-12T20:13:35.067Z', date: 'Dec 12, 2026, 2:13 PM CT', title: 'Coats hang in folds; no stray stone along shop walls', kind: 'fix',
+    items: [
+      'A coat on a peg in an 1871 back store hangs in folds, not as a dark panel.',
+      'The next building\'s stone base no longer shows along a shop\'s side wall.',
+    ] },
   { v: 3756, ts: '2026-12-12T17:51:30.387Z', date: 'Dec 12, 2026, 11:51 AM CT', title: 'Rain you can see and hear: puddles, splashes, thunder', kind: 'feature',
     items: [
       'Rain wets the ground and fills puddles in dirt streets and yards; they dry over hours after it stops.',
