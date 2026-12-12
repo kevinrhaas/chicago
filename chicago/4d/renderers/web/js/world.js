@@ -30,6 +30,7 @@ import {
   SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade,
 } from './time-of-day.js';
 import { createNightSky } from './night-sky.js';
+import { skyDirection as skyDirectionOf } from './sky-ephemeris.js';
 
 // T-3921: the clouds' shadows go into three's lit-material chunks before anything
 // compiles (sky-clouds.js installCloudShade; off until the clouds' first picture).
@@ -1225,6 +1226,7 @@ ${SKY_COMPOSITE_GLSL}
   };
   const _keyNight = new THREE.Vector3();
   const _keyMoon = new THREE.Vector3();
+  const _keyMoonSky = new THREE.Vector3();
   let moonNow = { share: 0, up: 0, moon: null };
   function applyGrade() {
     // T-4032: the Moon where it stands at this date and hour, and its share of the night
@@ -1246,7 +1248,6 @@ ${SKY_COMPOSITE_GLSL}
     sky.material.uniforms.floorHorizon.value.set(...SKY_FLOOR_HORIZON).multiplyScalar(grade.skyFloor);
     sky.material.uniforms.floorZenith.value.set(...SKY_FLOOR_ZENITH).multiplyScalar(grade.skyFloor);
     sky.material.uniforms.skyExposure.value = sceneSkyExposure * skyHold();
-    clouds?.setSun({ dir: skySun, elevDeg: sun.elevationDeg, date: sunDate, exposure: sceneSkyExposure });
     if (grade.sunK > 0) {
       // A sun on the horizon is held a degree up for the shadow map: a light from
       // under the ground plane would cast every shadow through it.
@@ -1268,6 +1269,18 @@ ${SKY_COMPOSITE_GLSL}
       light.color.copy(nightColor);
       light.intensity = NIGHT_KEY * grade.nightK * grade.moonKey;
     }
+    // T-4162: the clouds take the Moon's light while it is up (sky-clouds.js lightNow), as
+    // strong against the noon sun as the night key is: a moonlit cloud is as bright as a
+    // moonlit wall.
+    const moonLit = moonNow.up > 0 && moonNow.moon && grade.sunK <= 0;
+    clouds?.setSun({
+      dir: skySun, elevDeg: sun.elevationDeg, date: sunDate, exposure: sceneSkyExposure,
+      moon: moonLit ? {
+        dir: _keyMoonSky.set(...skyDirectionOf(moonNow.moon.azimuthDeg, moonNow.moon.elevationDeg)),
+        elevDeg: moonNow.moon.elevationDeg, color: nightColor,
+        k: (NIGHT_KEY * grade.nightK * grade.moonKey * moonNow.up) / SUN_INTENSITY,
+      } : null,
+    });
     scene.userData.chiSkyFill = FILL_UP.map((v) => v * grade.fillK * fillLift());
     groundMat.color.copy(groundRadianceFor(keyElevation, grade.fillK));
     renderer.toneMappingExposure = exposureNow();
