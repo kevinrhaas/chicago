@@ -99,7 +99,8 @@ export const WINDOW_CELLS = 12e6;
 export const SLICE_MS = 20;
 /** T-4164: on a busy page (long frames between slices) a slice grows to half the time the page
  *  took since the last one, up to this, so a job keeps about a third of the thread and still
- *  never holds a frame longer than this. */
+ *  never holds a frame longer than this; on a page whose frames take seconds (software GL), a
+ *  quarter of that frame, so the job still ends in a few frames there. */
 export const SLICE_MAX_MS = 90;
 /** T-3691: the bucket an extra layer's buildings are filed in for clearSegment's near test. */
 const EXTRA_BUCKET_M = 40;
@@ -665,7 +666,7 @@ export function createRouter({
     const t0 = now();
     // The page's own time since the last slice (a frame, other tasks) sets this one's length.
     const gap = sliceEnd ? t0 - sliceEnd : 0;
-    clock.until = t0 + Math.min(Math.max(sliceMs, gap * 0.5), Math.max(sliceMs, SLICE_MAX_MS));
+    clock.until = t0 + Math.max(sliceMs, Math.min(gap * 0.5, Math.max(SLICE_MAX_MS, gap * 0.25)));
     jobActive = true;
     try {
       while (jobs.length && now() < clock.until) {

@@ -16149,6 +16149,7 @@ for (const [label, viewport, touch] of [
       api.closeBuilding();
       api.goTo('south_water');
       api.goToTarget({ kind: 'structure', id: 'sauganash_hotel', label: 'Sauganash Hotel' });
+      api.travel.settle?.();   // T-4164: a way found off the frame, finished here as frames would
       for (let i = 0; i < 10; i++) { api.travel.update(1 / 30, api.intent); w.update(1 / 30, api.intent); api.travel.afterWalk(api.intent, 1 / 30); }
       const before = api.travelState.phase;
       api.intent.forward = 1;
@@ -16158,6 +16159,7 @@ for (const [label, viewport, touch] of [
       api.intent.clear();
       // A second ride, left running for the Stop button below.
       api.goToTarget({ kind: 'structure', id: 'sauganash_hotel', label: 'Sauganash Hotel' });
+      api.travel.settle?.();   // T-4164: a way found off the frame, finished here as frames would
       for (let i = 0; i < 10; i++) { api.travel.update(1 / 30, api.intent); w.update(1 / 30, api.intent); api.travel.afterWalk(api.intent, 1 / 30); }
       out.beforeStop = { phase: api.travelState.phase, bannerHidden: banner.hasAttribute('hidden') };
       return out;
