@@ -59,7 +59,10 @@ const sizes = {};
 for (const [k, f] of Object.entries({ loco: () => T.locoGeometry({ fuel: 'wood' }), loco_coal: () => T.locoGeometry({ fuel: 'coal' }),
   tender: () => T.tenderGeometry({ fuel: 'wood' }), coach: () => T.coachGeometry(), box: T.boxGeometry,
   flat: () => T.flatGeometry('lumber'), driver: T.driverGeometry, far: T.locoFarGeometry,
-  coach_mid: () => T.coachMidGeometry(), box_mid: T.boxMidGeometry, flat_mid: () => T.flatMidGeometry('cordwood') })) {
+  coach_mid: () => T.coachMidGeometry(), box_mid: T.boxMidGeometry, flat_mid: () => T.flatMidGeometry('cordwood'),
+  // T-4157: each road's own engines and cars: the diamond stack, the arched-roof coach
+  loco_diamond: () => T.locoGeometry({ stack: 'diamond' }), far_diamond: () => T.locoFarGeometry({ stack: 'diamond' }),
+  coach_arched: () => T.coachGeometry({ roof: 'arched' }), coach_arched_mid: () => T.coachMidGeometry({ roof: 'arched' }) })) {
   const g = f();
   const tris = g.getAttribute('position').count / 3;
   sizes[k] = tris;
@@ -77,6 +80,18 @@ for (const [k, f] of Object.entries({ loco: () => T.locoGeometry({ fuel: 'wood' 
 assert.ok(sizes.loco < 8500 && sizes.loco_coal < 8500 && sizes.tender < 4200 && sizes.coach < 3200 && sizes.box < 2400,
   `triangles ${JSON.stringify(sizes)}`);
 assert.ok(sizes.coach_mid < 400 && sizes.box_mid < 300 && sizes.flat_mid < 400, `middle-distance triangles ${JSON.stringify(sizes)}`);
+assert.ok(sizes.loco_diamond < 8500 && sizes.coach_arched < 3200 && sizes.coach_arched_mid < 400 && sizes.far_diamond < 200,
+  `T-4157 styles' triangles ${JSON.stringify(sizes)}`);
+{
+  // T-4157: every road runs its own stack and roof; the three stacks and both roofs are all run by someone
+  const roads = doc.roads;
+  const stacks = new Set(roads.map((r) => T.stackOfRoad(r, roads))), roofs = new Set(roads.map((r) => T.roofOfRoad(r, roads)));
+  assert.deepEqual([...stacks].sort(), ['balloon', 'diamond', 'straight'], `the stacks run: ${[...stacks]}`);
+  assert.deepEqual([...roofs].sort(), ['arched', 'clerestory'], `the roofs run: ${[...roofs]}`);
+  const ic = roads.find((r) => r.id === 'ic');
+  assert.equal(T.stackOfRoad(ic, roads), 'straight', 'the Illinois Central keeps No. 119\'s straight stack');
+  assert.equal(T.stackOfRoad({ id: 'x', road: 'cnw' }, roads), T.stackOfRoad(roads.find((r) => r.id === 'cnw'), roads), 'a freight road runs its parent\'s engines');
+}
 assert.ok(T.MID_M.full < T.NEAR_M.full && T.MID_M.light < T.NEAR_M.light, 'the middle distance lies inside the near');
 
 // T-4152 (Kevin 2026-12-11, riding behind a train: "small flickering of the border edge of the train"): the tender's

@@ -73,7 +73,95 @@
       "loc_stereo_1s01449_corlies_ic_depot_1863",
       "loc_kurz_1866_great_central_depot_grounds"
     ],
-    "note": "The shed 166 ft (50.6 m) wide, the width the secondary accounts give (Wikipedia, read but not cited: its rights are unresolved), and the 1863 stereograph's front agrees with it; its 150 m length is the depot ground's in Kurz's 1866 view; the pavilion's size is read off the 1863 stereograph by eye."
+    "note": "The shed 166 ft (50.6 m) wide, the width the secondary accounts give (Wikipedia, read but not cited: its rights are unresolved), and the 1863 stereograph's front agrees with it; its 150 m length is the depot ground's in Kurz's 1866 view; the pavilion's size is read off the 1863 stereograph by eye.",
+    "passages": [
+      {
+        "kind": "train shed",
+        "polygon": [
+          [
+            0.3,
+            1.2
+          ],
+          [
+            2.65,
+            1.2
+          ],
+          [
+            2.65,
+            -0.6
+          ],
+          [
+            14.15,
+            -0.6
+          ],
+          [
+            14.15,
+            1.2
+          ],
+          [
+            18.8,
+            1.2
+          ],
+          [
+            18.8,
+            -0.6
+          ],
+          [
+            31.8,
+            -0.6
+          ],
+          [
+            31.8,
+            1.2
+          ],
+          [
+            36.45,
+            1.2
+          ],
+          [
+            36.45,
+            -0.6
+          ],
+          [
+            47.95,
+            -0.6
+          ],
+          [
+            47.95,
+            1.2
+          ],
+          [
+            50.3,
+            1.2
+          ],
+          [
+            50.3,
+            148.5
+          ],
+          [
+            0.3,
+            148.5
+          ]
+        ],
+        "open_edges": [
+          [
+            2,
+            3
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "floor_m": 0.0,
+        "clear_m": 9.2,
+        "note": "T-4157: the shed floor inside its board walls, entered through the three open track arches of the stone front, and stopping short of the north wall, whose doors led on to the passenger rooms; clear to the wall head (9.5 m) less a margin. Walking in is how the scene is visited, not a claim about who could."
+      }
+    ]
   },
   "attributes": {
     "composition": {
@@ -130,7 +218,7 @@
                 },
                 "storeys": [
                   {
-                    "kind": "door_round",
+                    "kind": "open_round",
                     "w": 11.5,
                     "h": 9.6,
                     "sill": 0.0,
@@ -170,7 +258,14 @@
               "E": "blank",
               "W": "blank"
             },
-            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width.",
+            "inner": {
+              "faces": [
+                "S"
+              ],
+              "thick": 1.2,
+              "wall": "limestone_pale"
+            }
           },
           {
             "name": "a step of the front's stepped gable",
@@ -597,6 +692,14 @@
               },
               "S": "none",
               "N": "none"
+            },
+            "inner": {
+              "faces": [
+                "E",
+                "W"
+              ],
+              "thick": 0.3,
+              "wall": "boards"
             }
           },
           {
@@ -685,6 +788,15 @@
                   }
                 ]
               }
+            },
+            "inner": {
+              "faces": [
+                "E",
+                "W",
+                "N"
+              ],
+              "thick": 0.3,
+              "wall": "boards"
             }
           }
         ],
@@ -2202,7 +2314,94 @@
             "confidence": "reconstructed"
           }
         ],
-        "note": "The front and shed as the 1863 stereograph and Kurz's 1866 view show them; every size read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+        "note": "The front and shed as the 1863 stereograph and Kurz's 1866 view show them; every size read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width.",
+        "passages": [
+          {
+            "kind": "train shed",
+            "polygon": [
+              [
+                0.3,
+                1.2
+              ],
+              [
+                2.65,
+                1.2
+              ],
+              [
+                2.65,
+                -0.6
+              ],
+              [
+                14.15,
+                -0.6
+              ],
+              [
+                14.15,
+                1.2
+              ],
+              [
+                18.8,
+                1.2
+              ],
+              [
+                18.8,
+                -0.6
+              ],
+              [
+                31.8,
+                -0.6
+              ],
+              [
+                31.8,
+                1.2
+              ],
+              [
+                36.45,
+                1.2
+              ],
+              [
+                36.45,
+                -0.6
+              ],
+              [
+                47.95,
+                -0.6
+              ],
+              [
+                47.95,
+                1.2
+              ],
+              [
+                50.3,
+                1.2
+              ],
+              [
+                50.3,
+                148.5
+              ],
+              [
+                0.3,
+                148.5
+              ]
+            ],
+            "open_edges": [
+              [
+                2,
+                3
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                10,
+                11
+              ]
+            ],
+            "clear_m": 9.2,
+            "note": "T-4157: the shed floor inside its board walls, entered through the three open track arches of the stone front, and stopping short of the north wall, whose doors led on to the passenger rooms; clear to the wall head (9.5 m) less a margin. Walking in is how the scene is visited, not a claim about who could."
+          }
+        ]
       },
       "confidence": "reconstructed",
       "sources": [

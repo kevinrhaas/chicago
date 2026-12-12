@@ -48,7 +48,8 @@ BEYOND_M = 260.0           # how far past the terrain's extent a way is carried
 STOP_SHORT_M = 4.0         # a train stops this far short of a buffer
 FREIGHT_STOP_M = 8.0       # a freight train stops this far short of its track's stub end
 VIADUCTS = ROOT / "data/context/1871/viaducts_1871.json"
-PORTAL_DEPTH_M = 300.0     # an "edge" this far short of the modelled city's edge is a portal
+PORTAL_DEPTH_M = 300.0
+MIN_PLATFORM_M = 40.0      # T-4157: a platform shorter than this (a junction in the way) is not laid     # an "edge" this far short of the modelled city's edge is a portal
 
 
 def load(p):
@@ -304,10 +305,14 @@ class Graph:
     """The track pieces as a graph: a node at each piece's ends and at every point another piece
     joins it; edges along each piece between consecutive nodes, and a zero-length edge at each join."""
 
-    def __init__(self, track):
+    def __init__(self, track, extra_marks=()):
         self.t = {t["id"]: t for t in track["tracks"] if len(t.get("centreline_local_m", [])) >= 2}
         self.len = {k: plen(t["centreline_local_m"]) for k, t in self.t.items()}
         marks = {k: {0.0, round(self.len[k], 3)} for k in self.t}
+        # T-4157: a through depot's stop (a point along a main track, not a stub's end) is a node too
+        for k, s_ in extra_marks:
+            if k in marks:
+                marks[k].add(round(s_, 3))
         joins = []
         for k, t in self.t.items():
             for end in ("from", "to"):
@@ -365,8 +370,23 @@ class Graph:
         return pts, ys, used
 
 
-def way_out(G, shed_id, heading_deg, extent, dear=frozenset(), strict=False):
-    """The way from the stop on a shed track to beyond the edge: (pts, ys, pieces)."""
+def project_s(pts, p):
+    """How far along polyline `pts` the point nearest `p` is."""
+    best, c = (1e18, 0.0), cumul(pts)
+    for i in range(1, len(pts)):
+        a, b = pts[i - 1], pts[i]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L2 = dx * dx + dy * dy or 1e-9
+        u = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+        d = math.dist(p, (a[0] + dx * u, a[1] + dy * u))
+        if d < best[0]:
+            best = (d, c[i - 1] + u * math.sqrt(L2))
+    return best[1]
+
+
+def way_out(G, shed_id, heading_deg, extent, dear=frozenset(), strict=False, start=None):
+    """The way from the stop on a shed track to beyond the edge: (pts, ys, pieces). `start`: a
+    through depot's stop on a main track (T-4157), its s along `shed_id`."""
     t = G.t[shed_id]
     L = G.len[shed_id]
     # the buffer end: the end marked `buffer` (T-3944 names it in `ends`), else the end with no join
@@ -378,6 +398,8 @@ def way_out(G, shed_id, heading_deg, extent, dear=frozenset(), strict=False):
         start_s = round(L, 3) if ends[0] == "edge" else 0.0
     else:
         start_s = round(L, 3) if (t.get("to") is None and t.get("from") is not None) else 0.0
+    if start is not None:
+        start_s = round(start, 3)
     goals = set()
     for k, tt in G.t.items():
         e2 = tt.get("ends")
@@ -401,7 +423,8 @@ def way_out(G, shed_id, heading_deg, extent, dear=frozenset(), strict=False):
                 if ex <= ex_other:
                     goals.add((k, s))
     # keep the goals in the heading's quarter (the way this road leaves the city)
-    origin = t["centreline_local_m"][-1] if start_s > 0 else t["centreline_local_m"][0]
+    origin = at_s(t["centreline_local_m"], cumul(t["centreline_local_m"]), start_s)[:2] if start is not None \
+        else (t["centreline_local_m"][-1] if start_s > 0 else t["centreline_local_m"][0])
     def bearing(p):
         return math.degrees(math.atan2(p[0] - origin[0], p[1] - origin[1])) % 360
     def off(p):
@@ -423,6 +446,63 @@ def way_out(G, shed_id, heading_deg, extent, dear=frozenset(), strict=False):
         return None
     pts, ys, used = G.polyline(nodes)
     return pts, ys, used
+
+
+def platform_line(W, stop_s, pf, all_tracks, centre, through=False):
+    """T-4157: the platform beside way W's standing train: {side, offset_m, pts, door, s0, s1} or None.
+    W's points from s0 (a little short of the stop) to s1 (the longest train's length on), carried
+    off `offset_m` (or as little as `min_offset_m`) to the side where no other track comes within
+    `clear_m`; of two clear sides, the one toward the depot's centre."""
+    c = cumul(W)
+    s0, s1 = max(0.0, stop_s - 4.0), min(c[-1], stop_s + float(pf["length_m"]))
+    n = max(2, int((s1 - s0) / 5.0) + 1)
+    ss = [s0 + (s1 - s0) * k / (n - 1) for k in range(n)]
+    base, normals = [], []
+    for s_ in ss:
+        a = at_s(W, c, max(0.0, s_ - 1.0)); b = at_s(W, c, min(c[-1], s_ + 1.0))
+        L = math.dist(a, b) or 1e-9
+        base.append(at_s(W, c, s_)); normals.append(((b[1] - a[1]) / L, -(b[0] - a[0]) / L))   # to the right of the way
+    def near_track(p, own):
+        best = 1e18
+        for pts in all_tracks:
+            for i in range(1, len(pts)):
+                a, b = pts[i - 1], pts[i]
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                L2 = dx * dx + dy * dy or 1e-9
+                u = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+                best = min(best, math.dist(p, (a[0] + dx * u, a[1] + dy * u)))
+        return best
+    choices = []
+    for off in (float(pf["offset_m"]), float(pf["min_offset_m"])):
+        for side in (1, -1):
+            pts = [[p[0] + side * nn[0] * off, p[1] + side * nn[1] * off] for p, nn in zip(base, normals)]
+            # clear of every track but the way's own (whose centre is `off` away by construction): the
+            # longest clear run of it, if it is MIN_PLATFORM_M or more (a junction may cut the rest)
+            ok = [near_track(q, None) >= min(float(pf["clear_m"]), off - 0.05) for q in pts]
+            best, i = (0, 0), 0
+            while i < len(ok):
+                if ok[i]:
+                    j = i
+                    while j + 1 < len(ok) and ok[j + 1]:
+                        j += 1
+                    if j - i > best[1] - best[0]:
+                        best = (i, j)
+                    i = j + 1
+                else:
+                    i += 1
+            i0, i1 = best
+            if ok[i0] and ss[i1] - ss[i0] >= MIN_PLATFORM_M:
+                run = pts[i0:i1 + 1]
+                toward = sum(math.dist(q, centre) for q in run) / len(run)
+                choices.append((off != float(pf["offset_m"]), -round((ss[i1] - ss[i0]) / 20), toward, side, off, run, ss[i0], ss[i1]))
+        if choices:
+            break
+    if not choices:
+        return None
+    _, _, _, side, off, pts, s0, s1 = min(choices)
+    door = min(range(len(pts)), key=lambda i: math.dist(pts[i], centre)) if through else 0
+    return {"side": side, "offset_m": off, "s0": round(s0, 1), "s1": round(s1, 1),
+            "pts": [[round(q[0], 2), round(q[1], 2)] for q in pts], "door": [round(pts[door][0], 2), round(pts[door][1], 2)]}
 
 
 def carry_past_edge(pts, ys, extent):
@@ -670,7 +750,15 @@ def build():
     extent = ctx["extent"]
     from_t3944 = TRACK.exists()
     track = load(TRACK) if from_t3944 else fallback_track(spec, plan, landmarks, extent)
-    G = Graph(track)
+    # T-4157: a depot standing beside a main track (the Kinzie Street depot) stops its trains at the
+    # point of the track nearest its `stop.near`, a node of the graph like a stub's end
+    through = {}
+    for st in spec["stations"]:
+        sp = st.get("stop")
+        tr = next((t for t in track.get("tracks", []) if t["id"] == (sp or {}).get("track")), None)
+        if sp and tr:
+            through[st["id"]] = (tr["id"], project_s(tr["centreline_local_m"], sp["near"]), float(sp.get("stop_m", STOP_SHORT_M)))
+    G = Graph(track, [(k, s_) for k, s_, _ in through.values()])
     stations = {s["id"]: s for s in track.get("stations", [])}
     # T-3944's station ids may differ from ours: match them on the shed's landmark
     by_structure = {}
@@ -698,6 +786,9 @@ def build():
         else:
             st = next(x for x in spec["stations"] if x["id"] == road["station"])
             station = stations.get(st["id"]) or by_structure.get(st["landmark"])
+            if st["id"] in through:
+                k_, s_, stop_ = through[st["id"]]
+                station = {"shed_track_ids": [k_], "stop_short_of_buffer_m": stop_, "start_s": s_}
         if not station:
             problems.append(f"{road['id']}: no station {st['id']} on the track")
             continue
@@ -712,7 +803,8 @@ def build():
             for sid in order:
                 if d == "in" and "out" in got and sid == got["out"][3] and len(sheds) > 1:
                     continue
-                w = way_out(G, sid, road["heading_deg"], extent, dear, strict=road.get("strict_heading", False))
+                w = way_out(G, sid, road["heading_deg"], extent, dear, strict=road.get("strict_heading", False),
+                            start=station.get("start_s"))
                 if w:
                     got[d] = (*w, sid)
                     break
@@ -778,7 +870,7 @@ def build():
         if road["id"] not in routes:
             continue
         st = next(x for x in spec["stations"] if x["id"] == road["station"])
-        station = stations.get(st["id"]) or by_structure.get(st["landmark"])
+        station = stations.get(st["id"]) or by_structure.get(st["landmark"]) or {}
         rids = [x["id"] for x in spec["roads"] if x["station"] == road["station"] and x["id"] in routes]
         for k in station.get("shed_track_ids", []):
             if k in G.t and k not in used_sheds and G.t[k].get("kind") == "shed":
@@ -813,6 +905,33 @@ def build():
             else:
                 w.pop("pts"); w.pop("y")
             w["way"] = shared_ways[key][0]
+    shared_ways_by_id = {k: v for k, v in shared_ways.values()}
+    # T-4157: each depot's platforms, one beside each way its passenger trains stand on: the way's first
+    # metres (where a standing train is) carried off to the side clear of every other track, toward the
+    # depot where both sides are clear; its `door` the end passengers come and go by (the buffer end, or
+    # for a depot beside a through track the point nearest the depot)
+    pf = spec.get("platforms") or {}
+    if pf:
+        all_tracks = [t["centreline_local_m"] for t in G.t.values()]
+        st_of = {x["id"]: x for x in out_stations}
+        for st in out_stations:
+            st["platforms"] = []
+        for rid, r in routes.items():
+            road = base_roads.get(rid)
+            if not road or not road.get("station") or road["station"] not in st_of:
+                continue
+            st = st_of[road["station"]]
+            for d in ("out", "in"):
+                wid = r[d]["way"]
+                if any(x["way"] == wid for x in st["platforms"]):
+                    continue
+                W = shared_ways_by_id[wid]["pts"]
+                stop_s = r[d]["stop_s"]
+                plat = platform_line(W, stop_s, pf, all_tracks, (st["e"], st["n"]), through=road["station"] in through)
+                if plat:
+                    st["platforms"].append({"way": wid, **plat})
+                else:
+                    problems.append(f"{rid} {d}: no clear side for a platform at {st['id']}")
     doc = {
         "format": "trains_1871/2",
         "ticket": "T-3945",
