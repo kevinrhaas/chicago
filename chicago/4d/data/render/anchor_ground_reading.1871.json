@@ -176,15 +176,15 @@
     },
     {
       "id": "sunday_state_street",
-      "local_e": 862,
-      "local_n": -540,
+      "local_e": 828,
+      "local_n": -512,
       "aerial": false,
       "inside": true,
       "ground_m": 3.2,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 320,
+      "margin_m": 350,
       "inside_a_roof": null
     },
     {
