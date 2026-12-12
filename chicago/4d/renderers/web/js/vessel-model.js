@@ -324,7 +324,9 @@ export function vesselMaterial({ seed = 1, confidence = null, bottom = [44, 36, 
 
 /** The lines of the rigging: hemp, tarred dark. */
 export function ropeMaterial() {
-  const mat = new THREE.LineBasicMaterial({ color: new THREE.Color().setRGB(0.055, 0.045, 0.035) });
+  // Transparent from the start (T-4176): setDetail fades the rigging in and out by distance, so
+  // the lines never pop on as a boat is approached; the program never switches mid-flight.
+  const mat = new THREE.LineBasicMaterial({ color: new THREE.Color().setRGB(0.055, 0.045, 0.035), transparent: true });
   mat.name = 'vessel-rope';
   return mat;
 }
@@ -1016,9 +1018,12 @@ export function buildSchooner(spec, { confidence = null, coarse = false } = {}) 
     },
     setSails,
     get sails() { return sails; },
-    /** For the far view: drop the rope (a hairline at 300 m is noise) and the ratlines. */
+    /** Rope and ratlines by distance: 1 near, 0 far (a hairline at 300 m is noise), faded between
+     *  so they never pop on (T-4176). `true`/`false` still mean 1/0. */
     setDetail(near) {
-      group.traverse((o) => { if (o.isLineSegments) o.visible = near && (o !== cable || sails !== 'set'); });
+      const f = Math.max(0, Math.min(1, +near));
+      rope.opacity = f;
+      group.traverse((o) => { if (o.isLineSegments) o.visible = f > 0.004 && (o !== cable || sails !== 'set'); });
     },
     dispose() {
       group.traverse((o) => { o.geometry?.dispose?.(); });
@@ -1148,7 +1153,7 @@ export function buildTradeBoat(spec, { confidence = null, coarse = false } = {})
     },
     setSails,
     get sails() { return sails; },
-    setDetail(near) { group.traverse((o) => { if (o.isLineSegments) o.visible = near; }); },
+    setDetail(near) { const f = Math.max(0, Math.min(1, +near)); rope.opacity = f; group.traverse((o) => { if (o.isLineSegments) o.visible = f > 0.004; }); },
     dispose() { group.traverse((o) => { o.geometry?.dispose?.(); }); mat.dispose(); rope.dispose(); lidMat.dispose(); },
   };
 }
