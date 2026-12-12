@@ -266,7 +266,8 @@ ok(kinzie.pose.e === home[0] && kinzie.pose.n === home[1], 'the Kinzies\' boat i
 // --- 6. the helm --------------------------------------------------------------------------------
 const said = [];
 const standable = (e, n) => g35(e, n) > 0.15;
-const pilot = createBoatPilot({ nav: () => v35.nav, ground: v35.bed, hulls: () => v35.hulls(), standable, say: (t) => said.push(t) });
+let wayClock = 0;
+const pilot = createBoatPilot({ nav: () => v35.nav, ground: v35.bed, hulls: () => v35.hulls(), standable, say: (t) => said.push(t), now: () => wayClock });
 pilotRef = pilot;
 {
   const hiram = v35.vessels.find((v) => v.id === 'vessel_schr_hiram');
@@ -291,6 +292,17 @@ pilotRef = pilot;
     const fake = { state: st, bearingDeg: craft.pose.bearing, apply() {}, teleport() {} };
     const eyeAt = () => { pilot.hold(fake, { eyeHeight: 1.6 }); return { e: st.e, n: st.n, y: st.eyeY, pitch: st.pitch, above: st.altitude }; };
     ok(pilot.view === 'helm', `the helm's view first (${pilot.view})`);
+    // T-3553 (Kevin, 2026-12-11: "a boarding and deboarding animation not just flash jump"): taking her,
+    // the eye starts where the visitor stood on the bank, goes over her rail, and ends at the helm.
+    { const b0 = craft.pose.bearing * DEG; st.e = craft.pose.e + Math.cos(b0) * 7; st.n = craft.pose.n - Math.sin(b0) * 7; st.eyeY = 2.4; }
+    const startAt = { e: st.e, n: st.n };
+    ok(pilot.stepping === true, 'taking her, the way aboard is to come');
+    const first = eyeAt();
+    ok(Math.hypot(first.e - startAt.e, first.n - startAt.n) < 0.05, 'the first frame is where the visitor stood: no jump');
+    const wayPts = [];
+    for (let k = 0; k < 50 && pilot.stepping; k++) { wayClock += 0.1; wayPts.push(eyeAt()); }
+    ok(!pilot.stepping, 'and the way aboard ends');
+    ok(wayPts.slice(1).every((q, i) => Math.hypot(q.e - wayPts[i].e, q.n - wayPts[i].n) < 1.2), 'no frame of it jumps');
     const helm = eyeAt();
     ok(Math.hypot(helm.e - craft.pose.e, helm.n - craft.pose.n) < craft.length / 2 + 1 && helm.above === 0, 'the helm\'s eye is aboard her');
     const settle = () => { const t0 = Date.now(); while (Date.now() - t0 < 520) { /* the change of view glides for 0.45 s */ } return eyeAt(); };
@@ -312,6 +324,14 @@ pilotRef = pilot;
   }
   const words = pilot.leave();
   ok(pilot.view === 'helm' && pilot.cycleView() === null, 'left, the helm\'s view again and no view to step');
+  if (/^Ashore/.test(String(words))) {
+    // T-3553: ashore, the eye goes back over her rail to the bank before the walk is the visitor's.
+    const st = { e: craft.pose.e, n: craft.pose.n, eyeY: 2, groundY: 0, pitch: 0, yaw: 0, altitude: 0, stepEase: 0, bob: 0, flying: false };
+    const fake = { state: st, bearingDeg: 0, apply() {}, teleport({ local_e, local_n }) { st.e = local_e; st.n = local_n; } };
+    ok(pilot.stepping && pilot.hold(fake, { eyeHeight: 1.6 }) === true, 'going ashore, the eye steps over');
+    for (let k = 0; k < 60 && pilot.hold(fake, { eyeHeight: 1.6 }); k++) wayClock += 0.1;
+    ok(!pilot.stepping && pilot.hold(fake, { eyeHeight: 1.6 }) === false, 'and then the walk is theirs');
+  }
   ok(!pilot.active && /Ashore|rows you ashore/.test(String(words)), `going ashore said ${words}`);
   ok(hiram.state === 'left', `the Hiram is ${hiram.state} after you go ashore`);
   const land = localToEnu(hiram.pose, 0, 0);

@@ -435,11 +435,6 @@
      "label": "Work",
      "value": "Stableman",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A fancy goods store on Madison Street",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -449,7 +444,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1851 in County Donegal, Ireland. He boards with the Burke household and works as a stableman. On a working day he goes down town to a fancy goods store on Madison Street."
+     "He was born about 1851 in County Donegal, Ireland. He boards with the Burke household and works as a stableman."
     ]
    }
   }

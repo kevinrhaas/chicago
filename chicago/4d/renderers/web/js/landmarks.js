@@ -237,6 +237,164 @@ const BANK_TOP_Y = 2.9;            // T-3894: a bank's ground starts to darken b
 const SHORE_Y_M = -0.1;            // terrain.js SHORE_Y: the water's face
 const BANK_DARK = 0.42;            // how much darker it is at the water's edge     // about an alley's: trodden, yet white between the tracks
 
+/**
+ * T-4155 (the owner, 2026-12-11, 1871 over the Illinois Central's yard from Lake Street: "some
+ * pixley flickering on the rail area on the left and a square area on the right ... when you
+ * walk or fly"). NO GROUND LIES DOUBLED. Two drawn ground polygons that overlap were both laid,
+ * at one height, in the one depth-writing draw: the yard's cinders over the made land's fill
+ * (8,400 m2 on the breakwater, 4,700 on the depot ground), Randolph Street's road over the depot
+ * ground (the square by the ball ground), the rail beds over the docks, the stock yards' tracks
+ * over their trodden ground, dock pieces over each other: 145 pairs of differing colour in 1871,
+ * five in 1904. Their triangles cross each other by millimetres, so which colour showed was
+ * the depth buffer's rounding, pixel by pixel, and it changed as the eye moved. A layer step
+ * (GROUND_LAYER_M) holds only near the eye, never at a yard's width away.
+ *
+ * So where two drawn polygons overlap, the one ON TOP (the higher lift, then the later ground in
+ * the file, then the later polygon in its ground) is laid whole and the one under it is laid
+ * with that area cut out: one ground at every spot. Only the upper's SOLID triangles cut (all
+ * three corners unfaded), so a feathered upper still frays over the ground under it.
+ * tools/test_ground_overlaps.mjs holds it for every scene's grounds.
+ */
+const OVERLAP_MIN_M2 = 0.005;      // two polygons overlapping by less are taken as touching
+const CUT_SLIVER_M2 = 1e-4;        // a cut-off piece smaller than this is not laid
+const CUT_CELL_M = 32;
+const CUT_TOUCH_M = 1e-4;         // a piece this near an edge of the ground over it only touches it
+const triArea2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+function polyArea(P) {
+  let s = 0;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += P[j][0] * P[i][1] - P[i][0] * P[j][1];
+  return s / 2;
+}
+/** A convex (e, n) polygon cut by the line p→q: the part on its left (`keepLeft`) or right. */
+function clipHalf(P, p, q, keepLeft) {
+  const out = [];
+  const side = (x) => { const s = (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]); return keepLeft ? s : -s; };
+  for (let i = 0; i < P.length; i++) {
+    const A = P[i]; const B = P[(i + 1) % P.length];
+    const sa = side(A); const sb = side(B);
+    if (sa >= 0) out.push(A);
+    if ((sa >= 0) !== (sb >= 0)) { const t = sa / (sa - sb); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
+  }
+  return out.length >= 3 ? out : [];
+}
+/** The part of convex polygon P (counter-clockwise) inside triangle U (counter-clockwise). */
+function clipToTri(P, U) {
+  let R = P;
+  for (let k = 0; k < 3 && R.length; k++) R = clipHalf(R, U[k], U[(k + 1) % 3], true);
+  return R;
+}
+/**
+ * Convex polygon P less triangle U, as convex pieces (both counter-clockwise in e, n). P is kept
+ * whole where U only touches it, so neighbours that share an edge are never cut into slivers.
+ */
+export function cutConvex(P, U) {
+  // the quick answers first: P wholly outside one of U's edges (or on it, as a neighbour sharing
+  // an edge is, within CUT_TOUCH_M), or wholly inside U
+  let inside = true;
+  for (let k = 0; k < 3; k++) {
+    const p = U[k]; const q = U[(k + 1) % 3];
+    const tol = CUT_TOUCH_M * Math.hypot(q[0] - p[0], q[1] - p[1]);
+    let out = true;
+    for (const x of P) {
+      const sd = (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]);
+      if (sd > tol) out = false;
+      if (sd < 0) inside = false;
+    }
+    if (out) return [P];
+  }
+  if (inside) return [];
+  // ... or U wholly outside one of P's edges
+  for (let k = 0; k < P.length; k++) {
+    const p = P[k]; const q = P[(k + 1) % P.length];
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (!(len > 1e-9)) continue;   // a clipped piece can repeat a corner
+    const tol = CUT_TOUCH_M * len;
+    if (U.every((x) => (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]) <= tol)) return [P];
+  }
+  if (polyArea(clipToTri(P, U)) < CUT_SLIVER_M2) return [P];
+  const out = []; let rest = P;
+  for (let k = 0; k < 3 && rest.length; k++) {
+    const outside = clipHalf(rest, U[k], U[(k + 1) % 3], false);
+    if (polyArea(outside) >= CUT_SLIVER_M2) out.push(outside);
+    rest = clipHalf(rest, U[k], U[(k + 1) % 3], true);
+  }
+  return out;
+}
+/** A drawn polygon's own triangles in (e, n), counter-clockwise, as the ground lays them. */
+function planTriangles(pts) {
+  const tris = [];
+  for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(pts.map(([e, n]) => new THREE.Vector2(e, n)), [])) {
+    const A = pts[i]; let B = pts[j]; let C = pts[k];
+    if (triArea2(A, B, C) < 0) [B, C] = [C, B];
+    tris.push([A, B, C]);
+  }
+  return tris;
+}
+/**
+ * Every drawn ground polygon of a scene with its rank, and for each the polygons over it that
+ * overlap it by OVERLAP_MIN_M2 or more (`under[k]`: indices of the polygons that cut polygon k).
+ * Exported for tools/test_ground_overlaps.mjs.
+ */
+export function groundOverlaps(doc) {
+  const kinds = doc.ground_kinds ?? {};
+  const polys = [];
+  (doc.grounds ?? []).forEach((g, gi) => {
+    const baseLift = g.lift_m > 0 ? g.lift_m : GROUND_LIFT_M;
+    (g.polys ?? []).forEach((poly, pi) => {
+      const kind = kinds[poly.kind] ?? {};
+      if (kind.draw === false) return;
+      const pts = (poly.pts ?? []).slice();
+      if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+      if (pts.length < 3) return;
+      const lift = baseLift + Math.min(2, kind.layer ?? 0) * GROUND_LAYER_M + (Number.isFinite(poly.lift) ? poly.lift : 0);
+      const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
+      polys.push({ poly, g, gi, pi, lift, pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], tris: null });
+    });
+  });
+  const above = (A, B) => (A.lift !== B.lift ? A.lift > B.lift : A.gi !== B.gi ? A.gi > B.gi : A.pi > B.pi);
+  const cells = new Map();
+  polys.forEach((P, k) => {
+    for (let i = Math.floor(P.box[0] / COVER_CELL_M); i <= Math.floor(P.box[2] / COVER_CELL_M); i++) {
+      for (let j = Math.floor(P.box[1] / COVER_CELL_M); j <= Math.floor(P.box[3] / COVER_CELL_M); j++) {
+        const key = i * 1048576 + j; let cell = cells.get(key);
+        if (!cell) cells.set(key, cell = []);
+        cell.push(k);
+      }
+    }
+  });
+  const under = polys.map(() => []);
+  const seen = new Set();
+  const trisOf = (P) => (P.tris ??= planTriangles(P.pts));
+  const overlapArea = (A, B, enough) => {
+    let s = 0;
+    for (const t of trisOf(A)) {
+      const tb = [Math.min(t[0][0], t[1][0], t[2][0]), Math.min(t[0][1], t[1][1], t[2][1]), Math.max(t[0][0], t[1][0], t[2][0]), Math.max(t[0][1], t[1][1], t[2][1])];
+      if (tb[2] <= B.box[0] || tb[0] >= B.box[2] || tb[3] <= B.box[1] || tb[1] >= B.box[3]) continue;
+      for (const u of trisOf(B)) {
+        if (Math.max(u[0][0], u[1][0], u[2][0]) <= tb[0] || Math.min(u[0][0], u[1][0], u[2][0]) >= tb[2]
+          || Math.max(u[0][1], u[1][1], u[2][1]) <= tb[1] || Math.min(u[0][1], u[1][1], u[2][1]) >= tb[3]) continue;
+        s += polyArea(clipToTri(t, u));
+        if (s >= enough) return s;
+      }
+    }
+    return s;
+  };
+  for (const cell of cells.values()) {
+    for (let x = 0; x < cell.length; x++) for (let y = x + 1; y < cell.length; y++) {
+      const a = cell[x]; const b = cell[y];
+      const key = a < b ? a * 1048576 + b : b * 1048576 + a;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const A = polys[a]; const B = polys[b];
+      if (A.box[2] <= B.box[0] || B.box[2] <= A.box[0] || A.box[3] <= B.box[1] || B.box[3] <= A.box[1]) continue;
+      if (overlapArea(A, B, OVERLAP_MIN_M2) < OVERLAP_MIN_M2) continue;
+      if (above(A, B)) under[b].push(a); else under[a].push(b);
+    }
+  }
+  for (const P of polys) P.tris = null;
+  return { polys, under };
+}
+
 function hash2(e, n) {
   const v = Math.sin(e * 12.9898 + n * 78.233) * 43758.5453;
   return v - Math.floor(v);
@@ -272,6 +430,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   let curLayer = PHOTO_LAYER.dirt;
   const kinds = doc.ground_kinds ?? {};
   const h = heightOf(terrain, doc);
+  const hField = h;
   const wet = (e, n) => (terrain.isWater ? terrain.isWater(e, n) : h(e, n) < 0);
   // A ground with `feather_m` fades out over that width inside its dry edges: the vertex's
   // alpha is how far in it stands, and the shader breaks the ground up against the noise there,
@@ -481,7 +640,10 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   let holding = false;
   const held = (y, ground) => (holding && ground < ceiling && y > ceiling ? ceiling : y);
   let lift = GROUND_LIFT_M; let wetBank = false;   // T-3874: a poly may lie over another (a pen's floor on its yard)
-  const emit = (a, b, c, rgb, jit, up = 0) => {
+  // (`hs`, `fs`, T-4155: a piece of a triangle cut round a ground over it gives its corners' heights
+  // and fades in the whole triangle's plane, so the piece lies and frays exactly as the triangle would)
+  const emit = (a, b, c, rgb, jit, up = 0, hs = null, fs = null) => {
+    const h = hs ? (e, n) => (e === a[0] && n === a[1] ? hs[0] : e === b[0] && n === b[1] ? hs[1] : hs[2]) : hField;
     // T-3951: at the shore a yard's ground is laid with stone, as the made land's edges were
     const kindLayer = curLayer;
     holding = ceiling !== null && (Math.min(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M
@@ -494,13 +656,13 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]))
       < WATER_Y + SHORE_STONE_Y * shoreStoneReach((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) curLayer = PHOTO_LAYER.riprap;
     for (const [e, n] of [a, b, c]) {
-      const y = hTop(e, n) + up;
+      const y = (hs ? h(e, n) : hTop(e, n)) + up;   // T-4155: a cut piece lies in its triangle's plane
       let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
       // T-3894: a riverbank's ground darkens down the bank's slope to the water, wet and dirty
       if (wetBank) k *= 1 - BANK_DARK * Math.max(0, Math.min(1, (BANK_TOP_Y - y) / (BANK_TOP_Y - SHORE_Y_M)));
       pos.push(e, held(y + lift, y - up), -n);
       col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)),
-        Math.round(fadeAt(e, n) * 255));
+        fs ? fs[e === a[0] && n === a[1] ? 0 : e === b[0] && n === b[1] ? 1 : 2] : Math.round(fadeAt(e, n) * 255));
       lay.push(curLayer);
     }
     curLayer = kindLayer;
@@ -561,11 +723,26 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
           return;
         }
       }
-      emit(A, B, C, rgb, jit, 0);
+      layCut(A, B, C, rgb, jit, 0); // T-4155 cut round overlapping ground, as refine lays its pieces
     };
     for (const P of polys) for (let i = 1; i < P.length - 1; i++) lay(P[0], P[i], P[i + 1], 0);
   };
+  // T-4155: the solid triangles over the polygon being laid (entries with their boxes), narrowed
+  // to each triangle's box as it is halved, so a small piece asks only the few over it
+  let cutList = null;
   const refine = (a, b, c, rgb, jit, depth) => {
+    const saved = cutList;
+    if (cutList && cutList.length > 4) {
+      const e0 = Math.min(a[0], b[0], c[0]); const e1 = Math.max(a[0], b[0], c[0]);
+      const n0 = Math.min(a[1], b[1], c[1]); const n1 = Math.max(a[1], b[1], c[1]);
+      const near = [];
+      for (const x of cutList) if (x.e1 > e0 && x.e0 < e1 && x.n1 > n0 && x.n0 < n1) near.push(x);
+      cutList = near.length ? near : null;
+    }
+    refineBody(a, b, c, rgb, jit, depth);
+    cutList = saved;
+  };
+  const refineBody = (a, b, c, rgb, jit, depth) => {
     const d0 = Math.hypot(b[0] - a[0], b[1] - a[1]); const d1 = Math.hypot(c[0] - b[0], c[1] - b[1]); const d2 = Math.hypot(a[0] - c[0], a[1] - c[1]);
     const L = Math.max(d0, d1, d2);
     const wa = wet(a[0], a[1]); const wb = wet(b[0], b[1]); const wc = wet(c[0], c[1]);
@@ -609,45 +786,152 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
       else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
       return;
     }
-    emit(a, b, c, rgb, jit, up);
+    layCut(a, b, c, rgb, jit, up);
   };
-  for (const g of doc.grounds ?? []) {
-    const first = pos.length / 9;
-    const baseLift = g.lift_m > 0 ? g.lift_m : GROUND_LIFT_M;
-    wetBank = !!g.wet_bank;
-    for (const poly of g.polys ?? []) {
-      const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
-      // T-3915: a kind that is the terrain's own grass (`draw: false`, a park's lawn) marks where the
-      // ground is and lays nothing: the terrain's textured sward is the better grass
-      if (kind.draw === false) continue;
-      // a kind that is the land's own worn face (`fade: false`) keeps its colour in a faded
-      // scene, so the faded yard meets the grass through it rather than at a pale line
-      const rgb = colourOfHex(kind.hex, kind.fade === false);
-      curLayer = groundPhotoLayer(poly.kind);
-      // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
-      // yards' worn halo fades; the pens' floors on it do not)
-      // T-3888: a ground kind may draw a layer over the others (the infield over the turf, a path
-      // over the cinders), each layer GROUND_LAYER_M higher
-      lift = baseLift + Math.min(2, kind.layer ?? 0) * GROUND_LAYER_M + (Number.isFinite(poly.lift) ? poly.lift : 0);
-      feather = Number.isFinite(poly.feather) ? poly.feather : g.feather_m > 0 ? g.feather_m : 0;
-      const pts = poly.pts.slice();
-      if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
-      if (pts.length < 3) continue;
-      // an edge a polygon shares with the next piece of the same ground (`seams`) does not fray
-      const seams = new Set(poly.seams ?? []);
-      fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length], i])
-        .filter(([a, b, i]) => !seams.has(i) && !atShore(a, b) && !covered(poly, pts, a, b)).map(([a, b]) => [a, b]) : [];
-      indexEdges();
-      const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
-      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
-        // wound counter-clockwise in (e, n), which seen from above is the face looking up
-        const A = pts[i]; let B = pts[j]; let C = pts[k];
-        if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
-        refine(A, B, C, rgb, kind.jitter ?? 0.08, 0);
-        yield;
+  // T-4155: a triangle of a polygon with ground over it is laid cut round that ground's solid triangles
+  let cutBy = null;
+  const layCut = (a, b, c, rgb, jit, up) => {
+    let near = null;
+    if (cutList) {
+      const e0 = Math.min(a[0], b[0], c[0]); const e1 = Math.max(a[0], b[0], c[0]);
+      const n0 = Math.min(a[1], b[1], c[1]); const n1 = Math.max(a[1], b[1], c[1]);
+      near = [];
+      for (const x of cutList) if (x.e1 > e0 && x.e0 < e1 && x.n1 > n0 && x.n0 < n1) near.push(x.U);
+    }
+    if (!near?.length) { emit(a, b, c, rgb, jit, up); return; }
+    const T = [a, b, c];
+    let pieces = [T];
+    for (const U of near) {
+      pieces = pieces.flatMap((P) => cutConvex(P, U));
+      if (!pieces.length) return;
+    }
+    if (pieces.length === 1 && pieces[0] === T) { emit(a, b, c, rgb, jit, up); return; }
+    const ha = hTop(a[0], a[1]); const hb = hTop(b[0], b[1]); const hc = hTop(c[0], c[1]);
+    const det = triArea2(a, b, c);
+    // a piece of a fraying triangle frays as it did, and is never taken for solid ground
+    const fa = Math.round(fadeAt(a[0], a[1]) * 255); const fb = Math.round(fadeAt(b[0], b[1]) * 255); const fc = Math.round(fadeAt(c[0], c[1]) * 255);
+    const fMax = fa === 255 && fb === 255 && fc === 255 ? 255 : 254;
+    const at = (p, x, y, z) => {
+      const u = triArea2(p, b, c) / det; const v = triArea2(a, p, c) / det;
+      return x * u + y * v + z * (1 - u - v);
+    };
+    const fadeOf = (p) => Math.max(0, Math.min(fMax, Math.round(at(p, fa, fb, fc))));
+    for (const P of pieces) for (let k = 1; k < P.length - 1; k++) {
+      const A = P[0]; const B = P[k]; const C = P[k + 1];
+      if (!(triArea2(A, B, C) > 1e-6)) continue;
+      emit(A, B, C, rgb, jit, up, [at(A, ha, hb, hc), at(B, ha, hb, hc), at(C, ha, hb, hc)], [fadeOf(A), fadeOf(B), fadeOf(C)]);
+    }
+  };
+  // Laid highest first (the rank `groundOverlaps` gives: lift, then ground, then polygon), so a
+  // polygon's cutters are all down before it is laid. One draw with no doubled ground draws the
+  // same picture in any order; `ranges` still names each triangle's ground for the pick.
+  const overlaps = groundOverlaps(doc);
+  const cutters = new Set(overlaps.under.flat());
+  const solid = new Map();   // CUT_CELL_M cell -> [[triangle, cutter index]]
+  const keep = (k, start) => {
+    for (let t = start; t < pos.length / 9; t++) {
+      if (col[t * 12 + 3] !== 255 || col[t * 12 + 7] !== 255 || col[t * 12 + 11] !== 255) continue;
+      const U = [[pos[t * 9], -pos[t * 9 + 2]], [pos[t * 9 + 3], -pos[t * 9 + 5]], [pos[t * 9 + 6], -pos[t * 9 + 8]]];
+      if (!(triArea2(U[0], U[1], U[2]) > 1e-6)) continue;
+      const i0 = Math.floor(Math.min(U[0][0], U[1][0], U[2][0]) / CUT_CELL_M); const i1 = Math.floor(Math.max(U[0][0], U[1][0], U[2][0]) / CUT_CELL_M);
+      const j0 = Math.floor(Math.min(U[0][1], U[1][1], U[2][1]) / CUT_CELL_M); const j1 = Math.floor(Math.max(U[0][1], U[1][1], U[2][1]) / CUT_CELL_M);
+      const entry = { U, k, e0: Math.min(U[0][0], U[1][0], U[2][0]), e1: Math.max(U[0][0], U[1][0], U[2][0]),
+        n0: Math.min(U[0][1], U[1][1], U[2][1]), n1: Math.max(U[0][1], U[1][1], U[2][1]) };
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const key = i * 1048576 + j; let cell = solid.get(key);
+        if (!cell) solid.set(key, cell = []);
+        cell.push(entry);
       }
     }
-    if (pos.length / 9 > first) ranges.push({ first, count: pos.length / 9 - first, ground: g });
+  };
+  // the solid triangles over one polygon, gathered once for it and binned finer where many
+  const cutterOf = (over, box) => {
+    const mine = new Set(over);
+    const cand = new Set();
+    for (let i = Math.floor(box[0] / CUT_CELL_M); i <= Math.floor(box[2] / CUT_CELL_M); i++) {
+      for (let j = Math.floor(box[1] / CUT_CELL_M); j <= Math.floor(box[3] / CUT_CELL_M); j++) {
+        for (const x of solid.get(i * 1048576 + j) ?? []) {
+          if (mine.has(x.k) && x.e1 > box[0] && x.e0 < box[2] && x.n1 > box[1] && x.n0 < box[3]) cand.add(x);
+        }
+      }
+    }
+    if (!cand.size) return null;
+    const all = [...cand];
+    const C = 8;
+    const bins = all.length > 24 ? new Map() : null;
+    if (bins) for (const x of all) {
+      for (let i = Math.floor(x.e0 / C); i <= Math.floor(x.e1 / C); i++) for (let j = Math.floor(x.n0 / C); j <= Math.floor(x.n1 / C); j++) {
+        const key = i * 1048576 + j; let l = bins.get(key); if (!l) bins.set(key, l = []); l.push(x);
+      }
+    }
+    return (a, b, c) => {
+      const e0 = Math.min(a[0], b[0], c[0]); const e1 = Math.max(a[0], b[0], c[0]);
+      const n0 = Math.min(a[1], b[1], c[1]); const n1 = Math.max(a[1], b[1], c[1]);
+      const hit = (x) => x.e1 > e0 && x.e0 < e1 && x.n1 > n0 && x.n0 < n1;
+      if (!bins) return all.filter(hit);
+      const out = new Set();
+      for (let i = Math.floor(e0 / C); i <= Math.floor(e1 / C); i++) for (let j = Math.floor(n0 / C); j <= Math.floor(n1 / C); j++) {
+        for (const x of bins.get(i * 1048576 + j) ?? []) if (hit(x)) out.add(x);
+      }
+      return [...out];
+    };
+  };
+  const rankOrder = overlaps.polys.map((P, k) => k).sort((x, y) => {
+    const A = overlaps.polys[x]; const B = overlaps.polys[y];
+    return B.lift - A.lift || B.gi - A.gi || B.pi - A.pi;
+  });
+  for (const k of rankOrder) {
+    const P = overlaps.polys[k];
+    const start = pos.length / 9;
+    wetBank = !!P.g.wet_bank;
+    cutBy = overlaps.under[k].length ? cutterOf(overlaps.under[k], P.box) : null;
+    yield* layPoly(P.g, P.poly);
+    cutBy = null;
+    const end = pos.length / 9;
+    if (end > start) {
+      // a ground's triangles in one range or several (a pick reads the ground of any of them)
+      const last = ranges[ranges.length - 1];
+      if (last?.ground === P.g && last.first + last.count === start) last.count += end - start;
+      else ranges.push({ first: start, count: end - start, ground: P.g });
+    }
+    if (cutters.has(k)) keep(k, start);
+  }
+  // T-4155: one polygon of a ground, laid as it always was (its lift, feather and frayed edges)
+  function* layPoly(g, poly) {
+    const baseLift = g.lift_m > 0 ? g.lift_m : GROUND_LIFT_M;
+    const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
+    // T-3915: a kind that is the terrain's own grass (`draw: false`, a park's lawn) marks where the
+    // ground is and lays nothing: the terrain's textured sward is the better grass
+    if (kind.draw === false) return;
+    // a kind that is the land's own worn face (`fade: false`) keeps its colour in a faded
+    // scene, so the faded yard meets the grass through it rather than at a pale line
+    const rgb = colourOfHex(kind.hex, kind.fade === false);
+    curLayer = groundPhotoLayer(poly.kind);
+    // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
+    // yards' worn halo fades; the pens' floors on it do not)
+    // T-3888: a ground kind may draw a layer over the others (the infield over the turf, a path
+    // over the cinders), each layer GROUND_LAYER_M higher
+    lift = baseLift + Math.min(2, kind.layer ?? 0) * GROUND_LAYER_M + (Number.isFinite(poly.lift) ? poly.lift : 0);
+    feather = Number.isFinite(poly.feather) ? poly.feather : g.feather_m > 0 ? g.feather_m : 0;
+    const pts = poly.pts.slice();
+    if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+    if (pts.length < 3) return;
+    // an edge a polygon shares with the next piece of the same ground (`seams`) does not fray
+    const seams = new Set(poly.seams ?? []);
+    fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length], i])
+      .filter(([a, b, i]) => !seams.has(i) && !atShore(a, b) && !covered(poly, pts, a, b)).map(([a, b]) => [a, b]) : [];
+    indexEdges();
+    const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
+    const polyCut = cutBy;
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
+      // wound counter-clockwise in (e, n), which seen from above is the face looking up
+      const A = pts[i]; let B = pts[j]; let C = pts[k];
+      if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
+      if (polyCut) { const near = polyCut(A, B, C); cutList = near.length ? near : null; }
+      refine(A, B, C, rgb, kind.jitter ?? 0.08, 0);
+      cutList = null;
+      yield;
+    }
   }
   // a straight strip of ground of one colour, in pieces that follow the ground, `off` to the
   // right of the run; pieces with a foot in the water are left out
@@ -1273,7 +1557,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     for (const c of parts) { group.add(c); if (parts.length > 1) { viewCells.push(c); heapCells.push(c); } }
   }
   const out = {
-    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length, dressed: dressCensus },
+    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: new Set(soup.ranges.map((r) => r.ground)).size, dressed: dressCensus },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
     // What the walker meets: a landmark's whole footprint, or for one marked `walk_parts` (a row of
     // back yards, a fence with gates) each part of it that stands over knee height, so its gates

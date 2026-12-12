@@ -114,6 +114,32 @@ TREE_END_CLEAR_M = 9.0        # clear of the corner
 TREE_REACH_M = 3200.0         # from State and Madison: the residential streets a visitor walks to
 STATE_MADISON = (837.9, -525.7)
 HOUSE_DISTRICTS = ("south_residential", "north_residential", "west_residential", "mixed_neighborhood")
+# T-4158 (owner, 2026-12-11: "very little greenery downtown, is that correct? ... if there are some trees
+# and bushes ... please add, like around churches ... if it makes sense source wise"). The pictures
+# leave the business core bare (Davis 1871, the views from the Court House dome, the Lake, State and
+# Clark Street photographs), but show Wabash Avenue planted: Cook's view from the dome c. 1862 sees
+# "broad stretches of lovely green, due to tree-lined Wabash and Michigan Avenues", and Clark's
+# photographs of the 1860s show trees in boxes before the churches on both walks (Wabash north from
+# Harrison, First Presbyterian, St. Paul's, Second Presbyterian). The core's rule passes the
+# avenue's west walk over for the jobbing houses the scene stands on it, which Cook also records
+# ("Wabash and Michigan Avenues were diverting ... a goodly part of the wholesale and jobbing trade").
+# So a face named here is planted by the same rule within its span (n metres, south to north), but no
+# tree stands before a shop row's front (its awning) or before a front named in BARE_FRONTS.
+ATTESTED_FACES = (
+    # Wabash Avenue's west walk, Washington Street to Congress (south of Congress it is planted already)
+    {"street": "Wabash Avenue", "side": 1, "n": (-1236.0, -400.0)},
+    # both walks before Second Presbyterian, the north-east corner of Washington Street (NBY 1537: young
+    # trees along its Wabash walk and a grown tree across the avenue)
+    {"street": "Wabash Avenue", "side": -1, "n": (-386.0, -336.0)},
+    {"street": "Wabash Avenue", "side": 1, "n": (-386.0, -336.0)},
+)
+ATTESTED_SOURCES = ["cook_1910_bygone_days_view_from_dome", "newberry_clark_wabash_north_from_harrison",
+                    "newberry_clark_first_presbyterian_wabash", "newberry_clark_st_pauls_universalist",
+                    "newberry_clark_second_presbyterian_prefire"]
+# Clark's photograph of the Drake Block (NBY 1528), at the south-east corner of Wabash and Washington,
+# shows its Wabash front with no tree before it.
+BARE_FRONTS = ("drake_block_1871",)
+BARE_FRONT_PAD_M = 2.0        # along the walk past the front's ends
 # T-3885 (owner, 2026-11-29, against Davis's 1871 and Ruger's 1868 bird's-eye views, which draw the
 # North and West Sides as streets lined with trees): the house streets beyond the core polygon
 # are planted by the same rule, one file a side in boxes at the kerb, a share of the places empty
@@ -218,6 +244,10 @@ def ground_trees():
     ch_trees, ch_card = court_house_square_trees()
     trees += ch_trees
     cards[COURT_HOUSE_SQUARE["id"]] = ch_card
+    for g in CHURCH_GROUNDS:
+        cg_trees, cg_card = court_house_square_trees(g)
+        trees += cg_trees
+        cards[g["id"]] = cg_card
     pk_trees, pk_cards = park_trees_1871()
     trees += pk_trees
     cards.update(pk_cards)
@@ -283,9 +313,37 @@ COURT_HOUSE_SQUARE = {
     "tier": "attested", "position_tier": "reconstructed", "liberty": "L-1871-court-house-square-walks"}
 
 
-def court_house_square_trees():
-    """Court House Square's trees (COURT_HOUSE_SQUARE), placed in the square's own frame."""
-    g = COURT_HOUSE_SQUARE
+# T-4158 (owner, 2026-12-11, "around churches"): Trinity Church's yard. Its plate in Chicago Illustrated
+# (1866) draws the church on the south side of Jackson Street with an open fenced lot on its east; the
+# Chicago History Museum's photograph of about 1870 (ICHi-64361) shows grown trees in the yard behind a
+# board fence on the church's side of Jackson Street, Clark's card (NBY 1692) trees on either hand of the
+# church, and Bardwell's photograph of the ruins (ICHi-63815) the trees standing dead beside the walls
+# after the fire, so they stood in October 1871. Spots in the church's own frame (u east from its
+# south-west corner, v north; the structure trinity_episcopal_church_1871): two in the yard west of the
+# church, the rest in the lot east of it, clear of the sheds at its back.
+CHURCH_GROUNDS = (
+    {"id": "trinity_churchyard", "structure": "trinity_episcopal_church_1871", "y_m": 3.2,
+     "trees": ((-4.5, 40.0, "mature"), (-13.0, 41.0, "mature"),
+               (29.5, 40.5, "mature"), (39.5, 39.0, "mature"), (48.0, 41.0, "mature"),
+               (30.0, 28.0, "mature"), (41.0, 28.5, "young"), (43.0, 21.0, "mature")),
+     "name": "A tree of Trinity Church's yard",
+     "note": "The Chicago Illustrated plate of Trinity Church (1866) draws an open fenced lot on the church's east; "
+             "a photograph of about 1870 in the Chicago History Museum (ICHi-64361) shows grown trees behind a board "
+             "fence on the church's side of Jackson Street, Clark's photograph (Newberry, NBY 1692) trees on either "
+             "hand of the church, and Bardwell's photograph of the ruins (ICHi-63815) trees standing dead beside its "
+             "walls after the fire. How many there were, each tree's spot and the kind it is drawn as (the street "
+             "trees' elm) are this project's.",
+     "sources": ["jevne_almini_1866_trinity_church_plate", "chm_ichi64361_trinity_church_c1870",
+                 "newberry_clark_trinity_church_prefire",
+                 "chm_ichi63815_bardwell_trinity_ruins"],
+     "tier": "attested", "position_tier": "reconstructed", "liberty": "L-1871-downtown-greenery-4158"},
+)
+
+
+def court_house_square_trees(g=None):
+    """Court House Square's trees (COURT_HOUSE_SQUARE), or a church's yard (CHURCH_GROUNDS), placed in
+    the ground's own frame."""
+    g = g or COURT_HOUSE_SQUARE
     side = json.loads((SIDECARS / f"{g['structure']}.json").read_text())["placement"]
     th = math.radians(side.get("rotation_deg", 0))
     c, s = math.cos(th), math.sin(th)
@@ -894,19 +952,70 @@ def build() -> dict:
                    for i in range(int(p[0] // 5) - 1, int(p[0] // 5) + 2)
                    for j in range(int(p[1] // 5) - 1, int(p[1] // 5) + 2) for q in scell[(i, j)])
 
+    # T-4158: the faces the pictures show planted (ATTESTED_FACES), and the fronts they show bare.
+    def attested_span(w):
+        if names.get(w.run) is None:
+            return None
+        for f in ATTESTED_FACES:
+            if names.get(w.run) != f["street"] or w.side != f["side"]:
+                continue
+            ts = [t for t in (k * 0.5 for k in range(int(w.L * 2) + 1))
+                  if f["n"][0] <= w.a[1] + w.un * t <= f["n"][1]]
+            if ts:
+                return (min(ts), max(ts))
+        return None
+    bare_polys = [lm["pts"] for lm in landmarks if lm["id"] in BARE_FRONTS]
+    shop_rects = []
+    for b in ctx["buildings"]:
+        if b.get("row") != "attached":
+            continue
+        rb = math.radians(b["bearing_deg"])
+        out, along = (math.sin(rb), math.cos(rb)), (math.cos(rb), -math.sin(rb))
+        corners = [(b["e"] + along[0] * x + out[0] * z, b["n"] + along[1] * x + out[1] * z)
+                   for x, z in ((-b["width_m"] / 2, -b["depth_m"] / 2), (b["width_m"] / 2, -b["depth_m"] / 2),
+                                (b["width_m"] / 2, b["depth_m"] / 2), (-b["width_m"] / 2, b["depth_m"] / 2))]
+        # city-context.js drops a row a landmark's footprint overlaps (a church stands there instead)
+        if any(inside((b["e"], b["n"]), lm["pts"]) or any(inside(c, lm["pts"]) for c in corners) for lm in landmarks):
+            continue
+        shop_rects.append(corners)
+    srcell = defaultdict(list)
+    for r in shop_rects:
+        for i in {int(c[0] // 40) for c in r}:
+            for j in {int(c[1] // 40) for c in r}:
+                srcell[(i, j)].append(r)
+
+    def before_front(w, t, polys):
+        """Is the front behind the walk at `t` (1 m in past its back edge) one of `polys`, or within
+        BARE_FRONT_PAD_M of one along the walk?"""
+        for dt in (-BARE_FRONT_PAD_M, 0.0, BARE_FRONT_PAD_M):
+            q = w.at(t + dt, w.w + 1.0)
+            if any(inside(q, p) for p in (polys(q) if callable(polys) else polys)):
+                return True
+        return False
+
+    def shop_polys(q):
+        return srcell[(int(q[0] // 40), int(q[1] // 40))]
+
     trees = []
     moved = dropped = 0
+    attested_n = 0
     for w in walks:
         mid = ((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)
-        if shop[w.id] is not None or math.hypot(mid[0] - STATE_MADISON[0], mid[1] - STATE_MADISON[1]) > TREE_REACH_M:
-            continue
-        if house_district(mid) not in HOUSE_DISTRICTS:
-            continue
+        span = attested_span(w)
+        if span is None:
+            if shop[w.id] is not None or math.hypot(mid[0] - STATE_MADISON[0], mid[1] - STATE_MADISON[1]) > TREE_REACH_M:
+                continue
+            if house_district(mid) not in HOUSE_DISTRICTS:
+                continue
         t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + w.id)
         k = 0
         while t < w.L - TREE_END_CLEAR_M:
             key = f"{w.id}#{k}"
             u = phase("gap" + key)
+            if span is not None and (not span[0] <= t <= span[1] or before_front(w, t, shop_polys)):
+                u = -1.0
+            if bare_polys and u >= TREE_GAP_SHARE and before_front(w, t, bare_polys):
+                u = -1.0
             if u >= TREE_GAP_SHARE:
                 tt = t + (phase("jit" + key) - 0.5) * 1.2
                 p = w.at(tt, TREE_KERB_INSET_M)
@@ -935,8 +1044,10 @@ def build() -> dict:
                                   "kind": "young" if young or sc < 0.7 else "mature", "variant": int(phase("var" + key) * 12) % 12,
                                   "yaw_deg": r2(phase("yaw" + key) * 360),
                                   "scale": sc})
+                    attested_n += span is not None
             t += TREE_SPACING_M
             k += 1
+    LAST.update(trees_attested_faces=attested_n)
     # T-3885: the house streets beyond the core's planting, by the same rule (box, spacing, clearances):
     # those outside the core polygon, and those inside it the core's rule passed over (beyond its
     # reach, or with no house within 30 m of the walk's middle: a long face of half-built lots).
@@ -1041,6 +1152,17 @@ def build() -> dict:
                             "picture names the kind. Every street tree is drawn as the American elm the 1904 layer grows."},
         "placement": {"tier": "reconstructed", "liberty": LIBERTY, "spacing_ft": 30, "variants": 12,
                       "note": f"On the house streets within about {TREE_REACH_M / 1000:.1f} km of State and Madison: one file a side at about 30 ft, {TREE_KERB_INSET_M} m in from the kerb, clear of the corners, with about one place in three empty and one tree in five young, as a city planting its streets for twenty years would show; each box clear of the houses' doors, gates and steps, the board crossings, the corners and the posts (T-3740); each trunk at least {TREE_WALL_CLEAR_M} m from any wall, and a tree before a front set close to its walk planted smaller so its crown keeps out of the storeys above, else moved along the walk, else left out (T-4117). Reconstructed."},
+        "attested_faces": {
+            "ticket": "T-4158", "liberty": "L-1871-downtown-greenery-4158", "trees": LAST["trees_attested_faces"],
+            "faces": [dict(f) for f in ATTESTED_FACES], "bare_fronts": list(BARE_FRONTS),
+            "sources": ATTESTED_SOURCES + ["newberry_clark_drake_block_prefire"],
+            "note": "The business core stands bare, as the views from the Court House dome and the street photographs "
+                    "show it. Wabash Avenue was tree-lined (Cook's view from the dome, c. 1862), and Clark's photographs "
+                    "of the 1860s show young trees in boxes before its churches on both walks; so the avenue's west walk "
+                    "from Washington to Congress Street and both walks before Second Presbyterian are planted by the "
+                    "house streets' rule where no shop front stands behind the walk (most of the west side was jobbing "
+                    "houses by 1871, as Cook also records), and the Drake Block's front, bare in Clark's photograph, "
+                    "has no tree. Each tree's spot is this project's."},
         "summary": {"trees": len(trees), "young": sum(1 for t in trees if t["kind"] == "young"),
                     "ground_trees": len(grounds_trees), "outer_trees": len(outer),
                     "outer_young": sum(1 for t in outer if t["young"])},

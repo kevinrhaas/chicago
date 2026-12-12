@@ -69,7 +69,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -118,11 +118,6 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A wholesale grocer's on Wabash Avenue",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
@@ -138,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Skinner, fireman, living at 531 S. Canal (p. 828). He was born about 1821 in Prussia and came to Chicago about 1854. He works as a fireman, and the household lives on the West Side near DeKoven Street. On a working day he goes down town to a wholesale grocer's on Wabash Avenue. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Thomas Skinner, fireman, living at 531 S. Canal (p. 828). He was born about 1821 in Prussia and came to Chicago about 1854. He works as a fireman, and the household lives on the West Side near DeKoven Street. The family's church is St. Michael's."
     ]
    }
   },

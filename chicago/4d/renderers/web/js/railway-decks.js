@@ -31,6 +31,8 @@ const wz = (n) => -n;
  * only (REACH below); `full` and `balanced` have none and draw every cell in view.
  */
 export const CELL_M = 160;
+/** T-4154: the length of each walk-deck piece laid along a trestle (m). */
+export const WALK_DECK_STEP_M = 6;
 /** Per tier, how far from the eye each kind's cells draw (metres; past it the cell is hidden). */
 export const REACH = {
   full: {},
@@ -99,12 +101,35 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
   const piles = []; const caps = []; const braces = []; const stringers = []; const piers = [];
   const gauge = (spec.gauge_m ?? 1.435) / 2 + 0.03;
   const half = 1.9;   // half the bent's width across the track
+  const walkDecks = [];
   tracks.forEach((t, i) => {
     const p = paths[i];
     for (const d of t.deck ?? []) {
       const s0 = Math.max(0, d.from_s); const s1 = Math.min(p.length, d.to_s);
       if (s1 - s0 < 2) continue;
       const topAt = (s) => { const a = p.at(s); return { a, top: a.y + liftSeat - tieDepth }; };
+      // T-4154 (the owner, 2026-12-11, out on the Illinois Central's trestle off Madison Street:
+      // "i could not walk out on the rail tracks"; he went down among its caps and piles): a
+      // trestle's ties are a floor. Its length is laid as walk decks a tie long across the track,
+      // each piece's height the ties' tops along it (walker.js's `heightAt` contract), so a
+      // visitor walks out over the lake on the ties. A bridge's deck is the swing span's
+      // (swing-bridges-1871.js), which opens, and is not walked here.
+      if (d.kind !== 'bridge') {
+        const tieHalf = (spec.ties?.length_m ?? 2.6) / 2;
+        const step = WALK_DECK_STEP_M;
+        for (let sa = s0; sa < s1 - 1e-6; sa += step) {
+          const sb = Math.min(s1, sa + step);
+          const A = p.at(sa); const B = p.at(sb);
+          const ya = A.y + liftSeat; const yb = B.y + liftSeat;
+          const ue = B.e - A.e; const un = B.n - A.n; const L2 = ue * ue + un * un;
+          if (!(L2 > 1e-6)) continue;
+          // across: each end's own normal, so the pieces meet on a curve
+          const pts = [[A.e + A.tn * tieHalf, A.n - A.te * tieHalf], [B.e + B.tn * tieHalf, B.n - B.te * tieHalf],
+            [B.e - B.tn * tieHalf, B.n + B.te * tieHalf], [A.e - A.tn * tieHalf, A.n + A.te * tieHalf]];
+          walkDecks.push({ id: `railway-deck:${t.id ?? i}:${Math.round(sa)}`, y: Math.max(ya, yb), pts, kind: 'trestle',
+            heightAt: (e, n) => { const f = Math.max(0, Math.min(1, ((e - A.e) * ue + (n - A.n) * un) / L2)); return ya + (yb - ya) * f; } });
+        }
+      }
       const bents = [];
       if (d.kind === 'bridge') {
         bents.push(s0 + 1, s1 - 1);
@@ -206,8 +231,9 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
   });
   // T-4009: the lists are in the instance matrices now; `update` shares this scope, so let go.
   for (const list of [piles, caps, braces, stringers, piers]) list.length = 0;
+  census.walkDecks = walkDecks.length;
   return {
-    group, census, meshes,
+    group, census, meshes, walkDecks,
     update(camera, tier) { updateCells(meshes, camera, tier); },
     dispose() { for (const g of geos) g.dispose(); for (const m of Object.values(mats)) m.dispose(); },
   };

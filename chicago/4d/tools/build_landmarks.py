@@ -1558,8 +1558,12 @@ def ragged(pts, step, amp, seed):
         for i in range(m):
             t = i / m; s_ = s0 + t * L
             d = amp * (0.55 * math.sin(s_ / 41.0 + ph[0]) + 0.3 * math.sin(s_ / 13.7 + ph[1]) + 0.15 * (2 * rnd() - 1))
-            if i == 0:
-                d *= 0.5                       # the corner moves less, so the outline cannot fold
+            # T-4155: a point never moves further than it stands from its edge's nearer corner, so
+            # the outline cannot fold back over itself there. Halving the corner's own push was not
+            # enough: the stock yards' outlines folded at three corners and laid their ground twice.
+            reach = min(t * L, (1 - t) * L)
+            if abs(d) > reach:
+                d = math.copysign(reach, d)
             out.append([round(p[0] + (q[0] - p[0]) * t + nx_ * d, 1), round(p[1] + (q[1] - p[1]) * t + ny_ * d, 1)])
         s0 += L
     return out

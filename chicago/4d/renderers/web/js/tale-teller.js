@@ -97,13 +97,21 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
       manner: mannerOf(lib, persona, `${personId}:${got.tale.id}`) });
     return got;
   }
-  /** Tell me your story (Kevin 2026-12-09): their own life, cut from the scene's segments
-   *  (tales.js lifeOf); one with none yet tells a story of their times, and says so. */
+  /** Tell me your story (Kevin 2026-12-09): their own life. Kevin 2026-12-11 (Dr. William Dunne,
+   *  then Delia Drew: "it seemed more like it was a generic story"): told from their own record
+   *  first, with the scene's segments for colour (life-story.js), wherever the scene's library
+   *  files lives (`life_classes`, 1871); elsewhere cut from the segments alone (tales.js lifeOf).
+   *  Only someone with no record and no segments tells a story of their times, and says so. */
   async function life(thing) {
     const personId = idOf(thing);
     let lib = null;
     try { lib = await tales.load(); } catch { say('Stories could not be loaded just now'); return null; }
-    const own = lifeOf(lib, personId, date());
+    let own = null;
+    if (lib?.life_classes?.work && record) {
+      const [{ lifeStory }, model] = await Promise.all([import('./life-story.js'), Promise.resolve(record(personId)).catch(() => null)]);
+      own = lifeStory(lib, model, { date: date(), sex: sexOf(thing) });
+    }
+    own ??= lifeOf(lib, personId, date());
     if (!own) {
       const got = await tell(thing);
       if (got) say(`${thing.name || 'They'} would rather tell you a story of the town`);

@@ -134,8 +134,10 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
       card.scrollTop = 0;
       // 2.4.3: the story's title takes focus, so it is read first and Tab goes on into the card.
       focusHeading(title);
-      // Said aloud as shown: words at another reading age have no recording, and stay unsaid.
-      said(personId, told.map((n) => n.textContent));
+      // Said aloud as shown: words at another reading age have no recording, and stay unsaid. A
+      // life told from its record says aloud only its recorded segments (`say`, life-story.js):
+      // the facts of each life are text until their voicing is approved.
+      said(personId, Array.isArray(tale.say) ? tale.say : told.map((n) => n.textContent));
       return card;
     },
     close,
