@@ -33,6 +33,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { spawnSync } from 'node:child_process';
 import { checkSheets } from './share_glb_sheets.mjs';
 import { checkAudio } from './audio_hosting.mjs';
 
@@ -180,6 +181,8 @@ const packedHeightfields = existsSync(path.join(HERE, 'pack_heightfields.mjs'))
 const compactGeometry = existsSync(path.join(HERE, 'compact_published_geometry.mjs'))
   ? await import('./compact_published_geometry.mjs') : null;
 let photoFaceSheetProof;
+const sha = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
+let bakedRooms = null;   // T-4077: one fresh bake of the fake rooms, for both files
 const TRANSFORMED = [
   ...(compactGeometry ? [{ re: compactGeometry.COMPACT_GEOMETRY_FILES,
     what: 'publish.sh removes JSON whitespace inside the declared machine geometry values',
@@ -188,6 +191,21 @@ const TRANSFORMED = [
   ...(packedHeightfields ? [{ re: packedHeightfields.PACKED_HEIGHTFIELD_FILES,
     what: 'tools/pack_heightfields.mjs stores the bounded fair heightfields as signed int16 runs',
     gate: 'verifyPackedHeightfields requires each published pair, compares its metadata and checks every decoded sample byte against the canonical field' }] : []),
+  { re: /^interiors\/fake-rooms\/\d{4}\.(?:json|png)$/,
+    what: 'tools/bake_fake_rooms.mjs (run by publish.sh, T-4076/T-4077) bakes the room kinds behind the 1871 town\'s windows into an atlas and each form\'s table of which kind stands behind which window, from the room library and its planner',
+    gate: 'checked here: baked again into a temporary directory and compared byte for byte; tools/test_interiors_fake_rooms.mjs holds the table to the plans and the atlas to its budget',
+    verify: rel => {
+      bakedRooms ??= (() => {
+        const scratch = mkdtempSync(path.join(tmpdir(), 'c4d-check-rooms-'));
+        const run = spawnSync(process.execPath, [path.join(HERE, 'bake_fake_rooms.mjs'), '--out', scratch, '--year', '1871'], { cwd: REPO, encoding: 'utf8' });
+        const files = run.status === 0 ? Object.fromEntries(readdirSync(scratch).map(f => [f, sha(path.join(scratch, f))])) : null;
+        rmSync(scratch, { recursive: true, force: true });
+        return files ?? { error: (run.stderr || run.stdout || '').trim().split('\n').pop() };
+      })();
+      if (bakedRooms.error != null) return `Could not bake the fake rooms again: ${bakedRooms.error}`;
+      const f = path.basename(rel);
+      return bakedRooms[f] === sha(path.join(SITE, rel)) ? null : `${rel} differs from a fresh tools/bake_fake_rooms.mjs bake (re-run publish.sh)`;
+    } },
   { re: /^places\//,
     what: 'tools/write_places.mjs generates the Places catalogue and walkthrough doors, checks source permissions and assembles split desktop GLBs (T-3970)',
     gate: 'checked here: rebuild both Places routes in a temporary directory and verify the complete published file lists and bytes' },
@@ -422,7 +440,7 @@ const walk = (dir, base = '') => {
   }
   return out;
 };
-const sha = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
+
 
 const problems = packedHeightfields?.verifyPackedHeightfields(REPO, SITE) ?? [];
 if (existsSync(path.join(REPO,'tools/audio-hosting.json')) && !existsSync(path.join(SITE,'walk/audio/catalog.json')))

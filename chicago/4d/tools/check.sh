@@ -9869,6 +9869,11 @@ step "Inspect a room's furniture with its sources; light and put out its lamps (
 # them culled), and the exterior's pictures nothing seen draws are let go: memory at or under the street's.
 step "Inside, the street only through its openings; memory at or under the street's (T-4070)" \
   node --test tools/test_interiors_outlook.mjs
+# T-4076/T-4077: the rooms behind the 1871 town's windows: an atlas of every room kind by day and by
+# lamp, baked at publish inside the I02 budget; each window shows the kind its form's plans put
+# there (the slice's, window for window, as inside); no new draw.
+step "A room behind every 1871 window, the slice's as inside, lamplit at night, no new draw (T-4076, T-4077)" \
+  node --test tools/test_interiors_fake_rooms.mjs
 # T-4115: every surface the page draws takes base colour, normal and roughness from the materials
 # library's layer (KTX2 arrays, or the masters as images), the window glass a period glass, and the
 # textures inside T-4056's kit allowance at every tier.
