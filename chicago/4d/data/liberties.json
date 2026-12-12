@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1458,
+  "count": 1459,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -95369,6 +95369,40 @@
       ],
       "work_refs": [
         "T-4160"
+      ]
+    },
+    {
+      "id": "L-weather-rain-4161",
+      "title": "The rain on the town: wet ground and puddles, splashes, lightning, a thicker haze, and the rain and thunder heard",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12 (item S1 of the leftovers list: PR 2711 left \"wet ground, puddles, splashes, lightning, thicker haze in rain or snow, rain sound\" undone). Where the weather in force (`“The weather: Auto's rain, snow, wind and cloud, from the record or the climate”`, the walkthrough's weather code) has rain falling, the town gets wet: every lit surface outdoors darkens and turns glossier, faces turned up most (the walkthrough's rain wet code, one patch in three's standard materials); the streets, the roads' paving and the yards' earth hold standing water on level ground, near-mirrors with the rain's rings on them; drops land in small splashes round the visitor (the walkthrough's precipitation code); the haze thickens and greys in falling rain or snow (the walkthrough's world code setWeatherHaze); in a thunderstorm lightning lights the town from the sky and its thunder follows at the speed of sound (the walkthrough's lightning code); and the rain is heard falling, louder as it falls harder and muffled through walls (the walkthrough's recorded audio code). Water and the rooms indoors stay as they are, and the rain is not drawn inside a room."
+        },
+        {
+          "label": "Recorded, not invented",
+          "text": "the rain and thunder heard are field recordings, CC0 (the intake model: `rain-weather`, Anthousai's rainstorm near Salem, Oregon; `thunder-strike`, BlueDelta's unprocessed summer strike; `thunder-clap`, Dave Welsh's clap in Owensboro, Kentucky), none of them Chicago's."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "all of it is a likely look and sound, not a record of a day: how much darker and glossier a wet face goes (to about a third darker for earth, brick and boards, a tenth for glossy faces) and how much the puddles cover (a slow noise in the ground's own place, more as the ground soaks); how fast the town wets (about half a minute) and dries (a minute or two by the clock on screen once the rain stops, and in Auto's climate days up to four hours of the day's clock after a spell, six for the puddles); that a storm is rain at least 0.85 hard on a day of 50 °F or more (or set that hard by hand), and how often it strikes (eight to thirty-four seconds apart), how far (0.9 to 12 km, most far) and how bright; the haze's thickening (to 2.4 times in a downpour, 3.6 in a heavy snow) and greying; the splashes' size, count and reach; the rain's and thunder's levels, and how a far clap loses its crack. Lightning never flashes more than twice a strike, strikes at least eight seconds apart (WCAG 2.3.1), and a third as bright with reduced motion asked for. Rain under a porch, an awning or a tree still wets the ground there: nothing yet knows what is sheltered."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a period photograph of a wet street in each year's paving (dirt, planks, Nicholson blocks, cedar blocks, asphalt) sets how dark and how glossy each goes; a weather register for a scene's own day (see `“The weather: Auto's rain, snow, wind and cloud, from the record or the climate”`) dates its rain and storms."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4161)."
+        }
+      ],
+      "work_refs": [
+        "T-4161"
       ]
     },
     {

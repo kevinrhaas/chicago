@@ -178,7 +178,18 @@ function climateWeather(date, hour) {
   // direction, the day veered or backed up to 30 degrees.
   const mps = c.mph * MPH * (0.6 + 0.9 * hash01(`${day}|wind`)) * (spell ? 1.2 : 1);
   const from = (c.dir + (hash01(`${day}|veer`) - 0.5) * 60 + 360) % 360;
-  return { precip, intensity, cloud, windMps: mps, windFrom: from, tempF };
+  // T-4161: the last rain's end, in hours before now (today's spell, or yesterday's running
+  // past midnight), so the streets dry after it rather than the moment it stops. A spell
+  // that fell as snow (the day at or below 35 F) leaves no wet, the Season keeps its snow.
+  let dried = null;
+  if (!spell && tempF > 35) {
+    const ends = [];
+    if (today && hour >= today.end) ends.push({ since: hour - today.end, intensity: today.intensity });
+    const y = spellOf(prevDay(day));
+    if (y) ends.push({ since: hour + 24 - y.end, intensity: y.intensity });
+    dried = ends.filter((e) => e.since >= 0).sort((a, b) => a.since - b.since)[0] ?? null;
+  }
+  return { precip, intensity, cloud, windMps: mps, windFrom: from, tempF, dried };
 }
 
 /**
@@ -221,10 +232,45 @@ export function decideWeather({ date, hhmm, jaunt = false, settings = {} } = {})
   w.inJaunt = !!jaunt;
   // The Rain and snow switch, off: nothing is drawn falling, whatever was decided.
   w.falling = s.weatherFalling !== false && w.precip !== 'none' && w.intensity > 0;
+  Object.assign(w, wetOf(w, s));
   w.record = record ? { id: record.id, sources: record.sources, says: record.says, grade: record.grade } : null;
   w.sources = record ? record.sources : w.basis === 'climate' ? ['ncei_normals_1991_2020_chicago_ohare'] : [];
-  w.key = `${w.precip}|${w.intensity.toFixed(2)}|${w.cloud}|${w.windMps.toFixed(1)}|${Math.round(w.windFrom)}|${w.falling}`;
+  w.key = `${w.precip}|${w.intensity.toFixed(2)}|${w.cloud}|${w.windMps.toFixed(1)}|${Math.round(w.windFrom)}|${w.falling}`
+    + `|${w.wet.toFixed(2)}|${w.puddles.toFixed(2)}|${w.storm}`;
   return w;
+}
+
+/** T-4161: how long the streets take to dry after rain, hours (wet faces; standing water). */
+export const DRY_HOURS = Object.freeze({ wet: 4, puddles: 6 });
+/** A thunderstorm: rain this hard (and, in Auto, a day this warm, as Chicago's thunder days are). */
+export const STORM = Object.freeze({ intensity: 0.85, minTempF: 50 });
+
+/**
+ * T-4161: what the rain does to the town (reconstructed, L-weather-auto-4035): how wet the
+ * ground and roofs are (0..1) and how much standing water lies in the streets (0..1), from the
+ * rain falling now or, in Auto's climate, the last spell drying off; whether it storms (heavy,
+ * warm rain: lightning and thunder); and how much the haze thickens in falling rain or snow.
+ * Nothing falling drawn (the Rain and snow switch off) leaves all of it out.
+ */
+export function wetOf(w, s = WEATHER_DEFAULTS) {
+  const out = { wet: 0, puddles: 0, storm: false, haze: 1, hazeGrey: 0 };
+  if (s.weatherFalling === false) return out;
+  const soak = (i) => ({ wet: 0.55 + 0.45 * i, puddles: Math.min(1, 0.15 + 0.85 * i) });
+  if (w.falling && w.precip === 'rain') {
+    Object.assign(out, soak(w.intensity));
+    out.storm = w.intensity >= STORM.intensity && (w.basis === 'manual' || (w.tempF ?? 60) >= STORM.minTempF);
+    out.haze = 1 + 1.4 * w.intensity;
+    out.hazeGrey = 0.2 + 0.4 * w.intensity;
+  } else if (w.falling && w.precip === 'snow') {
+    out.haze = 1 + 2.6 * w.intensity;
+    out.hazeGrey = 0.25 + 0.3 * w.intensity;
+  } else if (w.basis === 'climate' && !w.jaunt && w.precip === 'none' && w.dried) {
+    const k = soak(w.dried.intensity);
+    const p = Math.max(0, 1 - w.dried.since / DRY_HOURS.puddles) * k.puddles;
+    out.puddles = p;
+    out.wet = Math.max(Math.max(0, 1 - w.dried.since / DRY_HOURS.wet) * k.wet, 0.25 * p);
+  }
+  return out;
 }
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -233,8 +279,11 @@ export const compassPoint = (deg) => POINTS[Math.round((((deg % 360) + 360) % 36
 /** One terse line for Settings: "Auto · light rain · wind SW 9 mph · NOAA normals for 1 Jul". */
 export function describeWeather(w, { units = 'imperial' } = {}) {
   const hard = w.intensity >= 0.85 ? 'heavy ' : w.intensity >= 0.45 ? '' : 'light ';
-  const fall = w.precip === 'none' ? ({ clear: 'clear', fair: 'fair', broken: 'mostly cloudy', overcast: 'overcast' })[w.cloud]
+  let fall = w.precip === 'none' ? ({ clear: 'clear', fair: 'fair', broken: 'mostly cloudy', overcast: 'overcast' })[w.cloud]
     : `${hard}${w.precip}${w.falling ? '' : ' (not drawn)'}`;
+  // T-4161: a storm says so; streets still wet after the rain say that.
+  if (w.storm) fall = `thunderstorm, ${fall}`;
+  else if (w.precip === 'none' && w.wet > 0.05) fall = `${fall}, wet after rain`;
   const speed = units === 'metric' ? `${Math.round(w.windMps * 3.6)} km/h` : `${Math.round(w.windMps / MPH)} mph`;
   const wind = w.windMps < 0.5 ? 'calm' : `wind ${compassPoint(w.windFrom)} ${speed}`;
   // In a jaunt, Auto says plainly that the jaunt has the weather and how to take it back.

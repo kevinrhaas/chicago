@@ -1,0 +1,21 @@
+{
+  "source_url": "https://freesound.org/people/Anthousai/sounds/405630/",
+  "creator": "Anthousai",
+  "description": "2017 september - rain - the end of a rainstorm.wav",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "2be095a3c96df93686a2d63363664862d7ba03dffa229b55105bb9c9640fd4e9",
+  "download_url": "https://cdn.freesound.org/previews/405/405630_5923045-hq.mp3",
+  "file_sha256": "0ad5422e1b3f836fbb4acfb2833b41bcfa59f2eab6cb537fc8ff38303766a01b",
+  "file_bytes": 5936832,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0,
+    "side_data_list": [
+      {}
+    ]
+  }
+}
