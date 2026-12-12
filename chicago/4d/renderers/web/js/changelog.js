@@ -1,4 +1,29 @@
 export const CHANGELOG = [ // newest first
+  { v: 3729, ts: '2026-12-12T00:11:47.088Z', date: 'Dec 11, 2026, 6:11 PM CT', title: 'Shop doorways no longer flash as you pass', kind: 'fix',
+    items: [
+      'With interiors on, shop fronts seen from a horse car or on foot keep their doorways instead of blinking to a flat door.',
+    ] },
+  { v: 3728, ts: '2026-12-12T00:11:47.088Z', date: 'Dec 11, 2026, 6:11 PM CT', title: '1871 lagoon, cemetery, church windows and trees look real', kind: 'improvement',
+    items: [
+      'The Lake Park lagoon has murky, rippled water and a muddy shore.',
+      'The Sands and other ground have no dark seams. The old cemetery has carved, weathered stones.',
+      'Church windows have tracery and glass. Trees read as leafy masses up close.',
+    ] },
+  { v: 3727, ts: '2026-12-11T23:10:10.329Z', date: 'Dec 11, 2026, 5:10 PM CT', title: '1871 rides keep their view over bridges', kind: 'fix',
+    items: [
+      'The view from behind a horse car, omnibus or train stays behind it whichever way it runs, and on a bridge\'s deck.',
+      'The State Street viaduct clears the switching engine\'s stack.',
+      'No lamp post or pole stands on a track, and a tender\'s rim no longer flickers.',
+    ] },
+  { v: 3726, ts: '2026-12-11T22:29:27.999Z', date: 'Dec 11, 2026, 4:29 PM CT', title: 'Great Fire: people flee, refugees fill the Sands, fronts break', kind: 'fix',
+    items: [
+      'In the fire roam people hurry from burning buildings, refugees fill the Sands, beach and Lincoln Park from 3 a.m., and burnt fronts stand broken.',
+    ] },
+  { v: 3725, ts: '2026-12-11T22:29:27.999Z', date: 'Dec 11, 2026, 4:29 PM CT', title: '1871 dirt streets and rail yards look like earth', kind: 'fix',
+    items: [
+      'Dearborn, LaSalle and Van Buren are dusty packed earth with hoof marks and narrow wagon ruts; rail yards are black cinders, coal and ties.',
+      'Go to a pier, slip or lumber canal now sets you on the quay beside the water.',
+    ] },
   { v: 3724, ts: '2026-12-11T20:02:56.583Z', date: 'Dec 11, 2026, 2:02 PM CT', title: '1871 downtown streets fill with Sunday strollers and hacks', kind: 'feature',
     items: [
       'Sunday afternoon walks on State, Clark, Randolph, Lake and Dearborn carry strollers, with hacks and carriages driving by; walkers now keep clear of moving trains.',

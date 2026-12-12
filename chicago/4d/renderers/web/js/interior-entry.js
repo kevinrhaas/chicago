@@ -15,7 +15,8 @@
  *     (city-context.js footprintsNear); the nearest one with a planner whose front door is
  *     within PREFETCH_M (40 m) is prepared on a worker (interiors/lib/entry-job.mjs: its plan,
  *     its walk, its mesh and its stoop, door.mjs prepareEntry). One job at a time; at most two
- *     entries held (the one the visitor is in or near, and the next); one the visitor is not
+ *     entries held (the one the visitor is in or near, and the next), and a third prepared only
+ *     to take the place of a held one SWAP_M farther off (roomFor); one the visitor is not
  *     in is let go past RELEASE_M. When a job lands, its rooms are built (batched.mjs, one
  *     BatchedMesh per material class) and put in the scene inside the shell, the leaves hung,
  *     its walk given to the walker, its doors given to Interact, and its footprint taken out of
@@ -30,7 +31,9 @@
  *     a mask the door's size, a couple of centimetres proud of the wall, drawn before everything
  *     else that is opaque and only into the depth buffer, after the rooms and the leaf; so from
  *     the street the painted door gives way to the leaf, and the open leaf to the room behind
- *     it. From inside the mask faces away and is not drawn, and the street is seen through the
+ *     it. The opening is cut only while the leaf is off its frame: shut, the painted door stands,
+ *     so preparing a building, or letting it go, never changes how its front looks from the
+ *     street (Kevin, 2026-12-11). From inside the mask faces away and is not drawn, and the street is seen through the
  *     doorway as through any opening. Interact (R) offers Open door and Close door within
  *     REACH_M; the leaf turns inward through 90 degrees in 1.6 s, house-doors.js's swing. A
  *     door will not close on a visitor standing in its sweep. Shut, its opening is a wall.
@@ -78,6 +81,8 @@ export const SCAN_S = 0.25;
 export const SCAN_M = 2;
 /** At most this many buildings prepared at once: the one being walked and the next. */
 export const HELD = 2;
+/** A building takes a held one's place only if it is this much nearer the visitor (m). */
+export const SWAP_M = 2;
 
 // T-4115: every class is drawn from the materials library (interiors/lib/surfaces.mjs: the KTX2
 // arrays, or the image fallback, base colour, normal and roughness by the class's layer), and the
@@ -259,7 +264,22 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const [fe, fn] = frontOf(r), d = Math.hypot(fe - s.e, fn - s.n);
       if (d < bd) { bd = d; best = r; }
     }
-    if (best && !pending && !ready && !busy()) start(best);
+    if (best && !pending && !ready && !busy() && roomFor(best)) start(best);
+  }
+  /**
+   * Kevin, 2026-12-11 (riding the N. Clark St horse car past Kinzie: the door fronts "flashed on
+   * and off as we passed"): with HELD buildings prepared, the next one is prepared only to take the
+   * place of one farther from the visitor than it is, by SWAP_M. Before, it was always prepared
+   * and the farthest of those already held let go for it, though that one was nearer: the next
+   * scan wanted it back, and the two traded places every frame or two (a worker's job and a build
+   * each time), their doorways cut and uncut with them.
+   */
+  function roomFor(r) {
+    if (entries.size < HELD) return true;
+    const far = farthestFree();
+    if (!far) return false;
+    const s = visitor(), [fe, fn] = frontOf(r), [xe, xn] = frontOf(far.r);
+    return Math.hypot(fe - s.e, fn - s.n) + SWAP_M < Math.hypot(xe - s.e, xn - s.n);
   }
   function start(r) {
     const building = recordOf(r), template = templates.get(r.t.id);
@@ -276,7 +296,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       sinceScan = SCAN_S;
       if (!res?.ok) { failed.add(r.id); census.failed++; problems.push(`interior ${r.id}: ${(res?.errors ?? []).join('; ')}`); return; }
       const s = visitor(), [fe, fn] = frontOf(r);
-      if (Math.hypot(fe - s.e, fn - s.n) > D.RELEASE_M) { census.dropped++; return; }
+      if (Math.hypot(fe - s.e, fn - s.n) > D.RELEASE_M || (!entries.has(r.id) && !roomFor(r))) { census.dropped++; return; }
       // never built while the visitor is crossing a door: it waits for them to step off
       if (busy()) ready = { r, res };
       else install(r, res);
@@ -382,6 +402,19 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const [dx, dz] = leaf.pose(D.eased(t));
       pivot.rotation.y = Math.atan2(-dz, dx);
       pivot.updateMatrixWorld(true);
+      // Kevin, 2026-12-11 (N. Clark St at Kinzie, riding the horse car): "the door fronts ...
+      // flashed on and off as we passed". Shut, the opening is not cut: the street's own painted
+      // door stands. Only a leaf off its frame needs the opening, so a building prepared or let go
+      // 40 m out never changes how its front looks (and see leaves() for the leaf itself).
+      mask.visible = t > 0;
+      pivot.visible = t > 0 || seenFrom;
+    }
+    let seenFrom = false;
+    /** Whether the eye is within the building (leaves()): a shut leaf is drawn only for it. */
+    function within(v) {
+      if (seenFrom === v) return;
+      seenFrom = v;
+      pivot.visible = thing.swing > 0 || v;
     }
     /** The visitor within the leaf's sweep, on the room's side of the door. */
     function inSweep() {
@@ -391,7 +424,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     setSwing(0);
     const isOpen = () => thing.state === 'open' && !thing.running;
-    entry.doors.set(d.portal, { thing, isOpen, setSwing, leaf, pivot, mask });
+    entry.doors.set(d.portal, { thing, isOpen, setSwing, within, leaf, pivot, mask });
     if (interactions) { interactions.add(thing); entry.things.push(thing.id); }
   }
   /** Whether the visitor is on a prepared building's floors (its rooms, its threshold) or its stoop. */
@@ -464,6 +497,23 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     census.drawnMax = Math.max(census.drawnMax, drawn);
     census.cullMsMax = Math.max(census.cullMsMax, now() - t0);
+  }
+
+  /**
+   * Kevin, 2026-12-11: a shut street door's leaf is drawn only for an eye within its building (on its
+   * floors or inside its walls). It hangs a few centimetres inside the wall's face, and a shop's
+   * painted doorway is set back in its front (half a metre to most of a metre on the frame shops),
+   * so from the street a shut leaf stood in front of the doorway, a flat brown slab, there while
+   * the building was prepared and gone when it was let go. Off its frame it is always drawn.
+   */
+  function leaves() {
+    const s = visitor();
+    for (const x of live()) {
+      // the rooms in view (cull) say it where they are drawn; else the visitor's own footing
+      const v = x.view ? x.view.all || (Array.isArray(x.view.start) && x.view.start.length > 0)
+        : holds(x) || D.inRoom(x.res, x.frame, s.e, s.n, s.groundY);
+      for (const d of x.doors.values()) d.within(!!v);
+    }
   }
 
   // --- T-4072: the rooms' own light -------------------------------------------------------------
@@ -776,7 +826,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         if (ready && !busy()) {
           const { r, res } = ready, [fe, fn] = frontOf(r);
           ready = null;
-          if (Math.hypot(fe - s.e, fn - s.n) <= D.RELEASE_M && !entries.has(r.id)) install(r, res);
+          if (Math.hypot(fe - s.e, fn - s.n) <= D.RELEASE_M && !entries.has(r.id) && roomFor(r)) install(r, res);
         }
         scan();
         for (const x of live()) {
@@ -790,6 +840,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const mix = crossing.update(dt, inside);
       if (mix !== lastMix) { lastMix = mix; world?.setIndoor?.(mix); }
       cull();
+      leaves();
       outlookNow(dt);    // T-4070
       releaseNow(dt);
       relight(dt);   // T-4072
