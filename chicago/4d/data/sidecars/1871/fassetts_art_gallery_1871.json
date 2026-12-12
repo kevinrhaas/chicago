@@ -72,6 +72,10 @@
     "composition": {
       "value": {
         "confidence": "attested",
+        "sources": [
+          "newberry_clark_st_pauls_universalist",
+          "edwards_chicago_directory_1871"
+        ],
         "sheet": "fassetts_art_gallery_1871",
         "fire": {
           "fate": "burned",

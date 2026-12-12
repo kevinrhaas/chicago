@@ -70,6 +70,9 @@
     "composition": {
       "value": {
         "confidence": "attested",
+        "sources": [
+          "newberry_first_presbyterian_prefire_photo"
+        ],
         "tint": {
           "brick_cream": [
             0.5,
@@ -309,7 +312,8 @@
             "confidence": "inferred",
             "sources": [
               "newberry_first_presbyterian_prefire_photo"
-            ]
+            ],
+            "note": "The porch floor stands about 0.6 m up in the photograph, so three steps are reasoned to lead up to it before the door; the porch rail hides them."
           }
         ],
         "chimneys": [
