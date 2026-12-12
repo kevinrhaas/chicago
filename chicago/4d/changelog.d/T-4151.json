@@ -1,0 +1,8 @@
+{
+  "title": "Nothing you can see: every change tested as 32-bit Chrome",
+  "kind": "chore",
+  "items": [
+    "Each change loads 1904 and 1871 as older 32-bit Chrome does, so a town too big for it is caught before release.",
+    "Every release first loads all six years that way."
+  ]
+}
