@@ -741,6 +741,93 @@ export const FAMILIES = {
     });
   },
 
+  /**
+   * T-4079: the plant of a works, a smithy and a warehouse: an anvil on its block, a boiler set
+   * in brick, a horizontal mill engine, an engine lathe belted up to the shafting, line shafting
+   * on wall hangers (hung: its foot at the hangers' foot, the wall behind it at -z), a hand crab.
+   */
+  plant(B, [w, h, d], p) {
+    const style = p.style ?? 'anvil';
+    const across = (fn) => (t) => B.at(t, fn, 0, 0, Math.PI / 2);   // a turned part whose axis runs along x
+    if (style === 'anvil') {
+      const bh = h * 0.55, r = Math.min(w, d) * 0.45;
+      B.as('block', () => B.cyl(0, 0, 0, bh, r, r * 0.92, 8));
+      B.as('iron', () => {
+        B.box(-w * 0.16, bh, -d * 0.28, w * 0.16, h * 0.8, d * 0.28);       // the waist
+        B.box(-w * 0.3, h * 0.8, -d * 0.4, w * 0.3, h, d * 0.4);             // the face
+        B.at([w * 0.3, h * 0.88, 0], () => B.lathe(0, 0, [[Math.min(d * 0.3, h * 0.12), 0], [0, w * 0.2]], 6), 0, 0, -Math.PI / 2);   // the horn
+      });
+      return;
+    }
+    if (style === 'boiler') {
+      const sh = h * 0.78;
+      B.as('masonry', () => B.box(-w / 2, 0, -d / 2, w / 2, sh, d / 2, '-y'));   // the setting
+      B.as('iron', () => {
+        B.box(-w * 0.42, sh * 0.12, d / 2, w * 0.42, sh * 0.95, d / 2 + 0.03, '-y');   // the front
+        for (const sx of [-1, 1]) B.box(sx * w * 0.2 - 0.18, sh * 0.2, d / 2 + 0.03, sx * w * 0.2 + 0.18, sh * 0.45, d / 2 + 0.05, '-y');   // the fire doors
+        const cr = Math.min(d * 0.34, h - sh - 0.02);
+        across(() => B.lathe(0, 0, [[cr, -w * 0.45], [cr, w * 0.45]], 10))([0, sh, 0]);   // the shell's crown over the setting
+        B.cyl(0, -d / 2 + 0.25, sh, h, 0.16, 0.16, 8);   // the stack's foot
+      });
+      return;
+    }
+    if (style === 'engine') {
+      const bed = 0.35, r = Math.min((h - 0.04) / 2, w * 0.28), y = bed + 0.22;
+      B.as('iron', () => {
+        B.box(-w / 2, 0, -d * 0.2, w / 2 - r * 0.6, bed, d * 0.2, '-y');   // the bed
+        across(() => B.lathe(0, 0, [[0.22, -0.3], [0.22, 0.3]], 10))([-w / 2 + 0.35, y, 0]);   // the cylinder
+        B.bar([-w / 2 + 0.65, y, 0], [w / 2 - r - 0.1, y, 0], 0.06);   // the rod and its guides
+        // the flywheel, its axle out from the wall, and the shaft through it
+        B.at([w / 2 - r, r + 0.02, 0], () => {
+          B.lathe(0, 0, [[r, -0.06], [r, 0.06], [r * 0.85, 0.06], [r * 0.85, -0.06], [r, -0.06]], 14);
+          for (let k = 0; k < 6; k++) B.bar([0, 0, 0], [Math.sin(k * Math.PI / 3) * r * 0.85, 0, Math.cos(k * Math.PI / 3) * r * 0.85], 0.04);
+        }, 0, Math.PI / 2);
+        B.rod([w / 2 - r, r + 0.02, -d / 2], [w / 2 - r, r + 0.02, d / 2], 0.05, 6);
+      });
+      return;
+    }
+    if (style === 'lathe') {
+      const bed = 0.9;   // the bed's top, in metres from the floor
+      B.as('iron', () => {
+        for (const sx of [-1, 1]) B.box(sx * w * 0.38 - 0.06, 0, -d * 0.3, sx * w * 0.38 + 0.06, bed - 0.1, d * 0.3, '-y');   // the legs
+        B.box(-w / 2, bed - 0.1, -d * 0.18, w / 2, bed, d * 0.18);              // the bed
+        B.box(-w / 2 + 0.05, bed, -d * 0.2, -w / 2 + 0.4, bed + 0.3, d * 0.2);   // the headstock
+        B.box(w / 2 - 0.35, bed, -d * 0.15, w / 2 - 0.1, bed + 0.25, d * 0.15);  // the tailstock
+        B.box(-0.12, bed, -d * 0.22, 0.12, bed + 0.12, d * 0.22);                // the carriage
+        across(() => B.lathe(0, 0, [[0.16, -0.12], [0.16, -0.04], [0.12, -0.04], [0.12, 0.04], [0.08, 0.04], [0.08, 0.12], [0, 0.12]], 10))([-w / 2 + 0.22, bed + 0.42, 0]);   // the cone pulley
+      });
+      B.as('belt', () => B.box(-w / 2 + 0.2, bed + 0.5, -0.05, -w / 2 + 0.212, h, 0.05));   // the belt up to the shafting
+      return;
+    }
+    if (style === 'shafting') {
+      const y = h * 0.5, z = d / 2 - 0.2, n = Math.max(2, Math.round(w / 1.5));
+      B.as('iron', () => {
+        B.rod([-w / 2, y, z], [w / 2, y, z], 0.03, 6);   // the shaft
+        for (let k = 0; k <= n; k++) {
+          const x = -w / 2 + 0.1 + k * (w - 0.2) / n;
+          B.box(x - 0.03, 0, -d / 2, x + 0.03, h, -d / 2 + 0.05);   // a hanger's plate on the wall
+          B.bar([x, y, -d / 2 + 0.05], [x, y, z], 0.05);              // and its arm out to the bearing
+        }
+        for (let k = 0; k < n; k++) across(() => B.cyl(0, 0, -0.06, 0.06, 0.18, 0.18, 10, true))([-w / 2 + (k + 0.5) * w / n, y, z]);   // the pulleys
+      });
+      return;
+    }
+    // a hand crab: two timber cheeks, the drum's axle across them, the great wheel and the crank
+    const ya = h * 0.62;
+    B.as('frame', () => {
+      for (const sx of [-1, 1]) {
+        B.box(sx * w * 0.4 - 0.04, 0, -d * 0.45, sx * w * 0.4 + 0.04, 0.08, d * 0.45);
+        for (const sz of [-1, 1]) B.bar([sx * w * 0.4, 0.08, sz * d * 0.4], [sx * w * 0.4, ya, 0], 0.07);
+      }
+    });
+    B.as('iron', () => {
+      across(() => B.lathe(0, 0, [[0.03, -w * 0.45], [0.03, w * 0.45]], 6))([0, ya, 0]);
+      across(() => B.cyl(0, 0, -0.03, 0.03, h * 0.3, h * 0.3, 12, true))([w * 0.3, ya, 0]);
+      B.bar([w * 0.47, ya, 0], [w * 0.47, ya + 0.3, 0.05], 0.03);
+    });
+    B.as('rope', () => across(() => B.cyl(0, 0, -w * 0.25, w * 0.25, 0.12, 0.12, 8, true))([-w * 0.05, ya, 0]));
+  },
+
   /** Hung on a wall: a rail, pegs, a peg shelf, tools, a hay rack, a board or sign, a loophole, a chute, a tackle, a fork, a line. */
   hung(B, [w, h, d], p) {
     const style = p.style ?? 'pegs';

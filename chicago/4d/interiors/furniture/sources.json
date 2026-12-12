@@ -2,6 +2,17 @@
   "schema": "chicago4d.interior_card_sources.v1",
   "note": "Made by tools/interior_card_sources.mjs from data/sources (T-4096): the records the furniture, dressing and lamp kits cite, for the inspect card.",
   "sources": {
+    "andreas_1885_v2_water_works": {
+      "type": "book",
+      "citation": "A. T. Andreas, History of Chicago, vol. 2, From 1857 until the Fire of 1871 (Chicago: A. T. Andreas, 1885), pp. 69-70 ('Water Works') and p. 742 (the fire at the works).",
+      "author": "A. T. Andreas",
+      "date": "1885",
+      "tier": 3,
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "locator": "Vol. 2, pp. 69-70: the engine house 142 by 60 feet and 36 feet in the clear, castellated Gothic in rock-faced ashlar with cut-stone trimmings, the slate roof on massive timbers, the two-storey centre of the main front round the main entrance, the boiler rooms nineteen feet apart in the rear and the 130-foot smoke-stack between them; the tower about one hundred feet west of the main building, its octagonal shaft to a battlemented cornice at 154 feet, the iron cupola, the forty-foot base and the 36-inch stand-pipe 138 feet high. P. 742: the works' roof caught at about 3:20 a.m. on 9 October and fell; the tower was only slightly damaged.",
+      "rights_status": "public_domain",
+      "note": "Written fourteen years after the fire from the city's records; the dimensions agree with HABS's survey of the tower."
+    },
     "beecher_stowe_1869_american_womans_home": {
       "type": "book",
       "citation": "Beecher, Catharine E., and Harriet Beecher Stowe. The American Woman's Home: or, Principles of Domestic Science; Being a Guide to the Formation and Maintenance of Economical, Healthful, Beautiful, and Christian Homes. New York: J. B. Ford and Company, 1869.",
@@ -108,6 +119,17 @@
       "locator": "The patent's heading: title, inventor (of Williamsburg, New York, assignor to the Asphalt Mining and Kerosene Gas Company) and the date of the letters patent.",
       "rights_status": "public_domain",
       "note": "Gesner's kerosene patent, one of a set issued the same day. It dates the burning fluid called kerosene, and so bounds a kerosene lamp in a room of 1812 or 1835: those rooms were lit by firelight, candles and (by 1835) whale or other oil lamps."
+    },
+    "sanborn_1868_9_chicago_insurance_map": {
+      "type": "map",
+      "citation": "D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9. New York: D.A. Sanborn, 117 Broadway, 1869. Atlas: index map and 30 numbered double-leaf sheets, coloured, 50 ft to an inch. Boston Public Library, Leventhal Map Center, G1409.C6G475 S26 1869.",
+      "author": "D.A. Sanborn, C.E. (Daniel Alfred Sanborn, d. 1883)",
+      "date": "1869",
+      "tier": 1,
+      "url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+      "locator": "Image 1 is the index map (title, key, scale note, street index and list of 'Specials'); image n is printed sheet n-1, checked on images 10, 30 and 31 (sheets 9, 29 and 30). Sheet 9 = Lake to Monroe St, Wells to Dearborn St, with the Court House square. IIIF manifest https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/manifest.",
+      "rights_status": "public_domain",
+      "note": "Sanborn's first Chicago atlas, surveyed in 1868-9 at 50 ft to an inch (the lumber districts on sheets 20-25 at a smaller scale), two to three years before the fire. Per the index map, numbered sheets 1-28 cover: the South Division business district from the river south to about Van Buren St, Wells St to the lake (e.g. sheet 9 above; 10 at State and Wabash; 11 from Lake St to the river east of Dearborn; 12 at the lake-front depot grounds; 14 from Monroe to Van Buren St between Clark and Wells, with the west side of Wells and insets of works); North Water St from St Clair St to the lake, north of the river mouth (13; T-4085 corrected 13 and 14 here against T-4060's reading of their printed numbers and streets); strips along State St (15-16) and Clark St (17) south to about 22nd St; both banks of the main river and its branches (3-4, 18-23, 26-28), including the South Branch to Halsted and Archer and the North Branch to about Chicago Av; the West Division beside the river from about Monroe St to Kinzie, Canal to Des Plaines St (5-7); the North Division west of Dearborn St from the river to about Chicago Av (1-2); and the West Side lumber slips south of 22nd St (24-25). Sheets 29-30 are railroad and industrial specials (Michigan Southern passenger station at Van Buren and Sherman, the 15th-16th St freight houses, railroad shops, a hide and leather works on Elston Road). Not covered: the residential North Division east of Dearborn, the South Side residential avenues off the State and Clark strips, and the West Division beyond the river blocks except the lumber district. By name these are data/context/1871.json's central_business and river_industry districts (2 007 + 2 337 of its 59 045 generic buildings) and parts of mixed_neighborhood and north_residential; that match was made by district name and streets, not by geometry. Buildings drawn were not counted."
     },
     "sheldon_artistic_houses_1884_field_house": {
       "type": "book",

@@ -9798,6 +9798,11 @@ step "The 1904 interiors' shells are what the K01 generator draws today (T-4100)
 step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
   node --test tools/test_interiors_works.mjs
 
+# T-4079: the rooms of work (stalls, carriage floor, harness room, hay loft, hoist floor,
+# factory floor, smithy, boiler room) are each sourced and built standalone, walkable.
+step "Each 1871 room of work is sourced, furnished and walkable built on its own (T-4079)" \
+  node --test tools/test_interiors_work_rooms.mjs
+
 # T-4085: a generated 1871 interior whose building a registered 1868-9 Sanborn sheet draws
 # with the same storeys, construction and use is lifted to inferred; the census counts them.
 step "Generated 1871 interiors the 1868-9 Sanborn sheets agree with are inferred, and counted (T-4085)" \
