@@ -127,21 +127,22 @@ for era, use, colour in [
   ("1812", "the fort, before 1820", "a fast Metis fiddle and harp over the orchestra, the cedar flute high above, wonder and wide open water, never a battle")]:
     cue(f"portal-{era or 'now'}", "portal", "statement", ["portage"], f"The arrival's time portal: {use}", portal(era, colour), None, era)
 # T-4176 (owner, 2026-12-12: "recut the trailer as an award winning video game movie trailer ...
-# fast cuts and lots of action"; then "do not focus on burnt records ... this is for the overall 4d
-# chicago ... show the scope of 4D Chicago"): the trailer's score up to its title card, 78 s laid on
-# the cut's beats, each era in its own band (plan doc "4D Chicago trailer"). The fixed Portage
-# recording is spliced on at the title; this cue cuts to silence so the fanfare enters clean.
+# fast cuts and lots of action"; "this is for the overall 4d chicago ... show the scope"; "intersperse
+# scenes across years ... build tension with scenes across years"): the trailer's score up to its
+# title card, 76 s laid on the cut's beats, which cross-cut the four years (plan doc "4D Chicago
+# trailer"). The fixed Portage recording is spliced on at the title; this cue cuts to silence so the
+# fanfare enters clean. Two takes.
 TRAILER = "an epic action-adventure video game trailer score, cinematic and relentless, huge orchestral percussion and low brass hits"
 TRAILERN = ["soft", "ambient", "sleepy", "cheerful", "victory fanfare", "jazz", "comedy", "stereotyped tom-tom beat", "war whoops"]
 def trailer(colour):
     return {"positive_global_styles": G + [TRAILER, colour], "negative_global_styles": N + TRAILERN, "sections": [
-      sec("Cold open", 7, "near silence at night by a great lake: one low sustained note, a high string harmonic, wind, a single distant bell"),
-      sec("1812", 15, "a lone Woodlands cedar flute over a soft hand drum like a heartbeat, then a crisp fife and rope snare garrison call, tension rising fast with low strings and timpani, ending on a hard hit"),
-      sec("1835", 12, "a fast fiddle and fife race over a driving string ostinato at about 124 beats per minute, a boom town on a river, bright and urgent"),
-      sec("1904", 12, "romantic salon strings and a ragtime piano figure turn suddenly dark: a celesta mystery motif bending through a tritone, rolling timpani like thunder"),
-      sec("1871", 10, "a saxhorn band and cornet over a rising ostinato and a ticking pizzicato like a clock, then everything drops to a single held high violin note and one deep heartbeat drum"),
-      sec("The fire", 18, "full force: thundering orchestral drums, massive low brass hits, racing strings, horns state " + HOOK + " in D minor, a whole city on fire, enormous and tragic"),
-      sec("Ashes", 4, "it falls away to a solo cello, then a fast rising swell that cuts off to silence")]}
+      sec("Cold open", 6, "near silence at night by a great lake: one low sustained note, a high string harmonic, wind, a single distant bell"),
+      sec("Four cities", 12, "wide and wondrous: shimmering strings and soft horns rise, a hint of " + HOOK + ", a frontier cedar flute, a fiddle and a saxhorn each heard for a moment"),
+      sec("Life", 16, "a driving string ostinato at about 116 beats per minute builds bar by bar, flashes of fife, fiddle, cornet and ragtime piano over it, energy rising"),
+      sec("Tension", 10, "it darkens: a celesta mystery motif bending through a tritone, low string tremolo, rolling timpani like distant thunder, a ticking pizzicato like a clock"),
+      sec("The spark", 3, "everything drops out to a single held high violin note and one deep heartbeat drum"),
+      sec("The fire", 23, "full force: thundering orchestral drums, massive low brass hits on the cuts, racing strings, horns state the Portage hook in D minor, two cities burning a lifetime apart, enormous and tragic"),
+      sec("Ashes", 6, "it falls away to a solo cello over a held low note, then a fast rising swell that cuts off to silence")]}
 cue("trailer-4d-chicago-a", "trailer", "statement", ["portage", "mystery", "fort"], "The 4D Chicago trailer, up to its title (the fixed Portage recording follows)", trailer("dark and driving, modern blockbuster trailer energy"), None, None)
 cue("trailer-4d-chicago-b", "trailer", "statement", ["portage", "mystery", "fort"], "The 4D Chicago trailer, up to its title: second take, heavier percussion", trailer("darker and heavier, relentless percussion, epic and cinematic"), None, None)
 out = {"version": 1,

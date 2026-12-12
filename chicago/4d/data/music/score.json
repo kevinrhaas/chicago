@@ -3270,57 +3270,57 @@
         "sections": [
           {
             "section_name": "Cold open",
-            "duration_ms": 7000,
+            "duration_ms": 6000,
             "positive_local_styles": [
               "near silence at night by a great lake: one low sustained note, a high string harmonic, wind, a single distant bell"
             ],
             "negative_local_styles": []
           },
           {
-            "section_name": "1812",
-            "duration_ms": 15000,
-            "positive_local_styles": [
-              "a lone Woodlands cedar flute over a soft hand drum like a heartbeat, then a crisp fife and rope snare garrison call, tension rising fast with low strings and timpani, ending on a hard hit"
-            ],
-            "negative_local_styles": []
-          },
-          {
-            "section_name": "1835",
+            "section_name": "Four cities",
             "duration_ms": 12000,
             "positive_local_styles": [
-              "a fast fiddle and fife race over a driving string ostinato at about 124 beats per minute, a boom town on a river, bright and urgent"
+              "wide and wondrous: shimmering strings and soft horns rise, a hint of the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, a frontier cedar flute, a fiddle and a saxhorn each heard for a moment"
             ],
             "negative_local_styles": []
           },
           {
-            "section_name": "1904",
-            "duration_ms": 12000,
+            "section_name": "Life",
+            "duration_ms": 16000,
             "positive_local_styles": [
-              "romantic salon strings and a ragtime piano figure turn suddenly dark: a celesta mystery motif bending through a tritone, rolling timpani like thunder"
+              "a driving string ostinato at about 116 beats per minute builds bar by bar, flashes of fife, fiddle, cornet and ragtime piano over it, energy rising"
             ],
             "negative_local_styles": []
           },
           {
-            "section_name": "1871",
+            "section_name": "Tension",
             "duration_ms": 10000,
             "positive_local_styles": [
-              "a saxhorn band and cornet over a rising ostinato and a ticking pizzicato like a clock, then everything drops to a single held high violin note and one deep heartbeat drum"
+              "it darkens: a celesta mystery motif bending through a tritone, low string tremolo, rolling timpani like distant thunder, a ticking pizzicato like a clock"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "The spark",
+            "duration_ms": 3000,
+            "positive_local_styles": [
+              "everything drops out to a single held high violin note and one deep heartbeat drum"
             ],
             "negative_local_styles": []
           },
           {
             "section_name": "The fire",
-            "duration_ms": 18000,
+            "duration_ms": 23000,
             "positive_local_styles": [
-              "full force: thundering orchestral drums, massive low brass hits, racing strings, horns state the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D in D minor, a whole city on fire, enormous and tragic"
+              "full force: thundering orchestral drums, massive low brass hits on the cuts, racing strings, horns state the Portage hook in D minor, two cities burning a lifetime apart, enormous and tragic"
             ],
             "negative_local_styles": []
           },
           {
             "section_name": "Ashes",
-            "duration_ms": 4000,
+            "duration_ms": 6000,
             "positive_local_styles": [
-              "it falls away to a solo cello, then a fast rising swell that cuts off to silence"
+              "it falls away to a solo cello over a held low note, then a fast rising swell that cuts off to silence"
             ],
             "negative_local_styles": []
           }
@@ -3376,57 +3376,57 @@
         "sections": [
           {
             "section_name": "Cold open",
-            "duration_ms": 7000,
+            "duration_ms": 6000,
             "positive_local_styles": [
               "near silence at night by a great lake: one low sustained note, a high string harmonic, wind, a single distant bell"
             ],
             "negative_local_styles": []
           },
           {
-            "section_name": "1812",
-            "duration_ms": 15000,
-            "positive_local_styles": [
-              "a lone Woodlands cedar flute over a soft hand drum like a heartbeat, then a crisp fife and rope snare garrison call, tension rising fast with low strings and timpani, ending on a hard hit"
-            ],
-            "negative_local_styles": []
-          },
-          {
-            "section_name": "1835",
+            "section_name": "Four cities",
             "duration_ms": 12000,
             "positive_local_styles": [
-              "a fast fiddle and fife race over a driving string ostinato at about 124 beats per minute, a boom town on a river, bright and urgent"
+              "wide and wondrous: shimmering strings and soft horns rise, a hint of the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, a frontier cedar flute, a fiddle and a saxhorn each heard for a moment"
             ],
             "negative_local_styles": []
           },
           {
-            "section_name": "1904",
-            "duration_ms": 12000,
+            "section_name": "Life",
+            "duration_ms": 16000,
             "positive_local_styles": [
-              "romantic salon strings and a ragtime piano figure turn suddenly dark: a celesta mystery motif bending through a tritone, rolling timpani like thunder"
+              "a driving string ostinato at about 116 beats per minute builds bar by bar, flashes of fife, fiddle, cornet and ragtime piano over it, energy rising"
             ],
             "negative_local_styles": []
           },
           {
-            "section_name": "1871",
+            "section_name": "Tension",
             "duration_ms": 10000,
             "positive_local_styles": [
-              "a saxhorn band and cornet over a rising ostinato and a ticking pizzicato like a clock, then everything drops to a single held high violin note and one deep heartbeat drum"
+              "it darkens: a celesta mystery motif bending through a tritone, low string tremolo, rolling timpani like distant thunder, a ticking pizzicato like a clock"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "The spark",
+            "duration_ms": 3000,
+            "positive_local_styles": [
+              "everything drops out to a single held high violin note and one deep heartbeat drum"
             ],
             "negative_local_styles": []
           },
           {
             "section_name": "The fire",
-            "duration_ms": 18000,
+            "duration_ms": 23000,
             "positive_local_styles": [
-              "full force: thundering orchestral drums, massive low brass hits, racing strings, horns state the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D in D minor, a whole city on fire, enormous and tragic"
+              "full force: thundering orchestral drums, massive low brass hits on the cuts, racing strings, horns state the Portage hook in D minor, two cities burning a lifetime apart, enormous and tragic"
             ],
             "negative_local_styles": []
           },
           {
             "section_name": "Ashes",
-            "duration_ms": 4000,
+            "duration_ms": 6000,
             "positive_local_styles": [
-              "it falls away to a solo cello, then a fast rising swell that cuts off to silence"
+              "it falls away to a solo cello over a held low note, then a fast rising swell that cuts off to silence"
             ],
             "negative_local_styles": []
           }
