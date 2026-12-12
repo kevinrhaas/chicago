@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3733, ts: '2026-12-12T02:55:40.155Z', date: 'Dec 11, 2026, 8:55 PM CT', title: '1871 coal, lumber and cordwood heaps look like real piles', kind: 'improvement',
+    items: [
+      'Coal heaps are lumpy mounds with spilt coal fraying round them, not black domes.',
+      'Lumber piles show their boards, gaps and stickers; cordwood ricks show split log ends.',
+      'After the fire the river\'s coal heaps smoulder grey and glowing, smoking, with no flames on top.',
+    ] },
+  { v: 3732, ts: '2026-12-12T02:55:40.155Z', date: 'Dec 11, 2026, 8:55 PM CT', title: 'Burnt streets and buildings stay burnt at every distance', kind: 'fix',
+    items: [
+      'Where the Great Fire has passed, plank walks char and go to ash, roads and kerbs are sooted and strewn with brick.',
+      'Most telegraph poles burn down, a few stand charred and leaning, and the wires come down.',
+      'Burnt buildings no longer look whole again at middle distance.',
+    ] },
   { v: 3731, ts: '2026-12-12T01:21:35.150Z', date: 'Dec 11, 2026, 7:21 PM CT', title: 'Nothing you can see: every change tested as 32-bit Chrome', kind: 'chore',
     items: [
       'Each change loads 1904 and 1871 as older 32-bit Chrome does, so a town too big for it is caught before release.',
