@@ -5,14 +5,13 @@
 # colour of such a life after the facts of each slot, for the women, the children and the callings
 # men.txt does not cover. `fits:` is the class the record files them under; `with:` lists classes,
 # from any slot, one of which the person must also hold; `bare: yes` keeps a segment to a slot whose
-# facts said nothing (its words would only say them again). Text only (`voice: later`) until Kevin
-# approves voicing them. Reconstruction, liberty L-life-stories-3553.
+# facts said nothing (its words would only say them again). Voiced in each teller's own first voice
+# (Kevin 2026-12-11, "Go for it!"; voices.json `life`). Reconstruction, liberty L-life-stories-3553.
 
 ## l71e-roots-irish
 slot: roots
 fits: irish
 age: 16-
-voice: later
 
 We left Ireland with a box of clothes, a few dollars sewn into a coat, and a letter from a cousin who said Chicago was the place. The cousin was right, more or less.
 
@@ -20,7 +19,6 @@ We left Ireland with a box of clothes, a few dollars sewn into a coat, and a let
 slot: roots
 fits: irish
 age: 16-
-voice: later
 
 At home the potatoes failed and the rents did not. Half our parish is in America now. When a letter comes from home, it is read aloud in the kitchen to whoever will sit and listen.
 
@@ -28,7 +26,6 @@ At home the potatoes failed and the rents did not. Half our parish is in America
 slot: roots
 fits: german
 age: 16-
-voice: later
 
 We came over from Germany by way of New York and the cars west. In our part of the city you can buy bread, read a newspaper and hear a sermon without one word of English.
 
@@ -36,7 +33,6 @@ We came over from Germany by way of New York and the cars west. In our part of t
 slot: roots
 fits: german
 age: 16-
-voice: later
 
 In the old country a man could work all his life and never own the ground under his feet. Here, if you work hard and save, you can. That is the whole reason we came.
 
@@ -44,7 +40,6 @@ In the old country a man could work all his life and never own the ground under 
 slot: roots
 fits: scandinavian
 age: 16-
-voice: later
 
 I come from the North, where the winters are long and the summer nights hardly get dark. Chicago winters do not frighten me. The flat land did, at first: there is no hill anywhere to climb and look for home.
 
@@ -52,7 +47,6 @@ I come from the North, where the winters are long and the summer nights hardly g
 slot: roots
 fits: bohemian
 age: 16-
-voice: later
 
 We are Bohemians, from the old kingdom under the Austrian emperor. Round St. Wenceslaus on the West Side you hear our language in every shop, and the old women still wear their head scarves to Mass.
 
@@ -60,7 +54,6 @@ We are Bohemians, from the old kingdom under the Austrian emperor. Round St. Wen
 slot: roots
 fits: british
 age: 16-
-voice: later
 
 I crossed from the old country by way of Canada, like plenty in this town. People here think my way of talking is very grand. At home they would laugh at that.
 
@@ -68,7 +61,6 @@ I crossed from the old country by way of Canada, like plenty in this town. Peopl
 slot: roots
 fits: french
 age: 16-
-voice: later
 
 I'm French Canadian, from down the St. Lawrence. There were French traders here before there was any Chicago at all. We were here first, I tell people, and they never believe me.
 
@@ -76,7 +68,6 @@ I'm French Canadian, from down the St. Lawrence. There were French traders here 
 slot: roots
 fits: black
 age: 16-
-voice: later
 
 We came up from the South looking for a place where a family could live without fear. Chicago is no paradise, but here we have our own church, Quinn Chapel, and our own good name.
 
@@ -84,7 +75,6 @@ We came up from the South looking for a place where a family could live without 
 slot: roots
 fits: east
 age: 16-
-voice: later
 
 I grew up back East, on a farm where the rocks came up every spring like a crop. Out here the soil is black and deep, and you can plow all day and never strike a stone.
 
@@ -92,7 +82,6 @@ I grew up back East, on a farm where the rocks came up every spring like a crop.
 slot: roots
 fits: west
 age: 16-
-voice: later
 
 I'm from the farm country south and east of here. Every road and every railroad seemed to lead to Chicago, so in the end I followed them.
 
@@ -100,7 +89,6 @@ I'm from the farm country south and east of here. Every road and every railroad 
 slot: roots
 fits: chicago
 age: 16-
-voice: later
 
 I'm Chicago born, which is a rare thing in this town. Nearly everyone you meet came from somewhere else, and half of them still talk about it.
 
@@ -108,7 +96,6 @@ I'm Chicago born, which is a rare thing in this town. Nearly everyone you meet c
 slot: roots
 fits: chicago
 age: -15
-voice: later
 
 I've never lived anywhere but Chicago. The grown-ups say that when they came, the streets were mud up to the horses' knees. Now the big streets are paved with wooden blocks, and the horse cars go clanging by.
 
@@ -116,7 +103,6 @@ I've never lived anywhere but Chicago. The grown-ups say that when they came, th
 slot: roots
 fits: abroad
 age: -15
-voice: later
 
 I was born across the ocean, but I hardly remember it. I remember the ship, and being sick, and my mother singing to keep us quiet in the dark.
 
@@ -125,7 +111,6 @@ slot: work
 fits: doctor
 sex: m
 age: 24-
-voice: later
 
 My days belong to other people's troubles. I see patients in my rooms in the morning and go out to the sick in the afternoon. Every summer brings the fevers, and every summer I pray it is not the cholera again.
 
@@ -134,7 +119,6 @@ slot: work
 fits: law
 sex: m
 age: 21-
-voice: later
 
 I practice law. Half my work is lots and deeds, because every man in Chicago is buying land or selling it, and every one of them thinks the other fellow cheated him.
 
@@ -142,7 +126,6 @@ I practice law. Half my work is lots and deeds, because every man in Chicago is 
 slot: work
 fits: teach
 age: 18-
-voice: later
 
 I teach school. Sixty children in one room, some who can read and some who never held a book. When one of them suddenly understands, I forget how tired I am.
 
@@ -151,7 +134,6 @@ slot: work
 fits: rail
 sex: m
 age: 16-
-voice: later
 
 I work on the railroad. Chicago is where all the lines meet, and the yards never sleep. It's dangerous work. Every railroad man knows someone who lost a hand, or worse.
 
@@ -160,7 +142,6 @@ slot: work
 fits: police
 sex: m
 age: 21-
-voice: later
 
 I'm on the police. I walk my beat in all weathers, try the shop doors at night and break up the fights outside the saloons. Most nights are quiet. The ones that aren't, you remember.
 
@@ -169,7 +150,6 @@ slot: work
 fits: study
 sex: m
 age: 16-
-voice: later
 
 I'm a student. My father wants me to make something better of myself than he could, so I'm at my books while other fellows my age are earning wages.
 
@@ -178,7 +158,6 @@ slot: work
 fits: apprentice
 sex: m
 age: 14-25
-voice: later
 
 I'm an apprentice, learning a trade from a master who expects me to sweep up, fetch and carry, and keep my mouth shut. In a few more years the trade will be mine.
 
@@ -187,7 +166,6 @@ slot: work
 fits: newsboy
 sex: m
 age: 8-19
-voice: later
 
 I sell newspapers on the corner. I shout the headlines until I'm hoarse, and I know every train time and every policeman by name. On a good day I make fifty cents.
 
@@ -196,7 +174,6 @@ slot: work
 fits: errand
 sex: m
 age: 10-19
-voice: later
 
 I'm an errand boy. I run parcels and messages all over downtown, and I know every short cut through every alley. My boots wear out faster than I can earn new ones.
 
@@ -205,7 +182,6 @@ slot: work
 fits: house
 sex: f
 age: 18-
-voice: later
 
 My work is the house, and it is never finished. Monday the washing, Tuesday the ironing, then the baking, the mending and the marketing, and the stove to feed from morning till night.
 
@@ -214,7 +190,6 @@ slot: work
 fits: house
 sex: f
 age: 18-
-voice: later
 
 I'm up before anyone to light the stove and put the kettle on. By the time the house is fed, washed and swept, it's time to start the supper. Nobody pays me for it, but nothing here would run without me.
 
@@ -223,7 +198,6 @@ slot: work
 fits: home
 sex: f
 age: 14-
-voice: later
 
 I help my mother keep the house. I can make bread, mend a shirt and scrub a floor as well as she can, though she would never say so.
 
@@ -232,7 +206,6 @@ slot: work
 fits: servant
 sex: f
 age: 14-
-voice: later
 
 I'm up at five to black the stove and carry up the coal, and I'm the last to bed. The wages are small, but every month I send a little home in a letter.
 
@@ -241,7 +214,6 @@ slot: work
 fits: needle
 sex: f
 age: 16-
-voice: later
 
 I sew for my living. A good dress takes days of close work, and by lamplight my eyes ache. But a woman with a needle and a good name never wants for customers.
 
@@ -250,7 +222,6 @@ slot: work
 fits: wash
 sex: f
 age: 18-
-voice: later
 
 I take in washing. The tubs, the boiling, the wringing, the irons heating on the stove: it is hard work, but it is honest, and my two hands earn the rent.
 
@@ -259,7 +230,6 @@ slot: work
 fits: board
 sex: f
 age: 25-
-voice: later
 
 I keep a boarding house. Feeding a table of hungry men twice a day is like feeding an army. I know all their business, and I make sure they pay on Saturday.
 
@@ -268,7 +238,6 @@ slot: work
 fits: office
 sex: f
 age: 16-
-voice: later
 
 I work in a store down town. I stand behind the counter from morning till evening, and my feet ache by six. But I'm paid in cash, and I'm proud of my wages.
 
@@ -276,7 +245,6 @@ I work in a store down town. I stand behind the counter from morning till evenin
 slot: work
 fits: school
 age: 5-9
-voice: later
 
 I go to school, where we sit in rows and say our lessons out loud. I like reading best. I don't like the slate pencil squeaking, or the teacher's ruler.
 
@@ -284,7 +252,6 @@ I go to school, where we sit in rows and say our lessons out loud. I like readin
 slot: work
 fits: school
 age: 10-15
-voice: later
 
 I go to school, but I don't know for how much longer. Lots of children my age are already out working. My mother says learning is the one thing nobody can ever take away from you.
 
@@ -292,7 +259,6 @@ I go to school, but I don't know for how much longer. Lots of children my age ar
 slot: work
 fits: little
 age: -7
-voice: later
 
 I'm too little for school. I stay home and help, mostly by being in the way. On fine days I play in the yard and watch the wagons go by.
 
@@ -301,7 +267,6 @@ slot: family
 fits: wife_kids
 sex: f
 age: 18-49
-voice: later
 
 The children keep me running from dawn to dark. There's always someone hungry, someone hurt, and someone hiding when there are chores. I wouldn't trade them for all the money on Michigan Avenue.
 
@@ -310,7 +275,6 @@ slot: family
 fits: wife_couple
 sex: f
 age: 18-49
-voice: later
 
 We have no children yet. My husband says there's time. My mother asks every time she sees me, and every time I tell her the same.
 
@@ -319,7 +283,6 @@ slot: family
 fits: wife_older
 sex: f
 age: 45-
-voice: later
 
 My eldest are nearly grown, and the youngest is still at my apron strings. I've spent half my life with children under my feet, and I'd be lost without them.
 
@@ -328,7 +291,6 @@ slot: family
 fits: wife_grown
 sex: f
 age: 45-
-voice: later
 
 The children are grown and gone, so it's my husband and me again, as it was at the start. The house is far too quiet. I still set too many plates at supper without thinking.
 
@@ -337,7 +299,6 @@ slot: family
 fits: widow
 sex: f
 age: 25-
-voice: later
 
 My husband is dead, and I keep this house on my own now. Some nights, when the children are asleep, I sit by the stove and talk to him the way I used to. Then I go to bed, because the morning comes early.
 
@@ -347,7 +308,6 @@ fits: alone_f
 sex: f
 age: 18-40
 bare: yes
-voice: later
 
 I live on my own, which people in this city think strange for a woman. I earn my keep and answer to nobody. My landlady thinks I should marry, and I think she should mind her own business.
 
@@ -356,7 +316,6 @@ slot: family
 fits: alone_f
 sex: f
 age: 41-
-voice: later
 
 I keep my own small house and my own hours. The neighbours look in on me, and I look in on them, and between us nobody on this street goes hungry or unvisited.
 
@@ -365,7 +324,6 @@ slot: family
 fits: daughter
 sex: f
 age: 14-29
-voice: later
 
 I still live at home with my family. My mother is teaching me everything she knows, and she keeps a sharp eye on every young man who tips his hat to me.
 
@@ -374,7 +332,6 @@ slot: family
 fits: servant
 sex: f
 age: 14-
-voice: later
 
 The family I work for is kind enough. I eat in the kitchen and sleep in a little room under the roof. On my afternoon off I meet the other girls from home, and we talk until it's dark.
 
@@ -382,7 +339,6 @@ The family I work for is kind enough. I eat in the kitchen and sleep in a little
 slot: family
 fits: child_sibs
 age: -15
-voice: later
 
 With all of us children in the house, it is never quiet. We share a bed, share our boots, and fight about both. When one of us is in trouble, though, the rest stick together.
 
@@ -390,7 +346,6 @@ With all of us children in the house, it is never quiet. We share a bed, share o
 slot: family
 fits: child_only
 age: -15
-voice: later
 
 I'm the only child at home, so I get all the attention, the good and the bad. Sometimes I wish I had a brother or a sister to share the chores with.
 
@@ -400,7 +355,6 @@ fits: young
 sex: f
 age: 14-29
 to: 1871-10-08
-voice: later
 
 I hope for a home of my own one day, with a parlor and a piano in it and a little garden for flowers. My mother says to dream smaller. I say dreams cost nothing.
 
@@ -410,7 +364,6 @@ fits: young
 sex: f
 age: 14-29
 to: 1871-10-08
-voice: later
 
 I'd like to learn more than I have. There are libraries in this city, and lectures, and night classes. I mean to go to every one of them I can.
 
@@ -421,7 +374,6 @@ sex: f
 age: 30-49
 with: wife_kids,widow,wife_older
 to: 1871-10-08
-voice: later
 
 I want my children to have more than I had: proper schooling, good boots, and a decent start in life at the end of it. Everything I do is for that.
 
@@ -431,7 +383,6 @@ fits: mid
 sex: f
 age: 30-49
 to: 1871-10-08
-voice: later
 
 I hope to keep what we have and add a little each year: a new stove, a good coat, a few dollars in the savings bank. In this city everything can change overnight, so I look ahead.
 
@@ -441,7 +392,6 @@ fits: old
 sex: f
 age: 50-
 to: 1871-10-08
-voice: later
 
 I'd like a quiet old age: a rocking chair by a sunny window, and my family close by. I've earned some rest, though I doubt I'll ever take it.
 
@@ -452,7 +402,6 @@ sex: f
 age: 50-
 with: irish,german,scandinavian,bohemian,british,french
 to: 1871-10-08
-voice: later
 
 At my age I hope for my health, and to see my grandchildren grow up. And to see the old country once more before I die, though I know I never will.
 
@@ -462,7 +411,6 @@ fits: child
 sex: m
 age: 5-15
 to: 1871-10-08
-voice: later
 
 When I grow up I want to drive a fire engine, or maybe a horse car. Or be rich, like the people in the big houses on Michigan Avenue. I haven't decided.
 
@@ -472,6 +420,5 @@ fits: child
 sex: f
 age: 5-15
 to: 1871-10-08
-voice: later
 
 When I'm grown I want to be a teacher, with a classroom of my own, and be the one holding the ruler. Or I'll marry a rich man and ride in a carriage with two horses.
