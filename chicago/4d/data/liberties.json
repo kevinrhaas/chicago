@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1448,
+  "count": 1449,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94649,6 +94649,47 @@
         "T-4144",
         "T-4009",
         "T-4010"
+      ]
+    },
+    {
+      "id": "L-1871-rail-yards-4139",
+      "title": "The 1871 rail yards given their own buildings and gear: engine houses, water tanks, tool houses, switch stands, freight house doors and goods and drays, and wooden cars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11: the 1871 rail yards and freight grounds were \"empty plains with a stray shop and plain boxes\"; the North-Western, Michigan Southern / Rock Island, Fort Wayne and Great Central yards should show the yard's own furniture, freight houses with proper doors and platforms, roofs with roofing, and wooden 1871 cars."
+        },
+        {
+          "label": "Not invented",
+          "text": "what a terminus held in the period, from Vose's *Handbook of Railroad Construction* (1857), ch. XV: freight houses with platforms, engine houses with their stalls, water tanks with their pumps, wood sheds, scales, switch houses and switchmen; that a box car was a wooden house on the car's floor, trussed with rods (§§380-383). The yards' grounds, freight houses and tracks as earlier work placed them."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every engine house (North-Western four stalls, Michigan Southern and Fort Wayne three), water tank and tool house, their places, sizes and materials (no picture or plan of any of them was read); the switch stand at every switch, its upright, lever and red target; the freight houses' sliding plank doors, end platforms and the goods set out on their platforms; the six drays standing at the freight houses; the Michigan Southern yard's ground carried out to Fifth Avenue between Harrison and Polk, and the city's generic stand-ins taken off it and off the North-Western's ground south of the Kinzie Street houses, with no street tree in either; the cars' bodies drawn as painted upright boards."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an insurance or Sanborn-type plan of any of the four yards before October 1871; a photograph of the North-Western's Wells Street grounds, the Michigan Southern's freight yard or the Fort Wayne's yard; the roads' own reports listing their Chicago engine houses and tanks."
+        },
+        {
+          "label": "Review",
+          "text": "walk the North-Western's grounds from e 145 n 148, the Michigan Southern's yard from e 386 n -1426 and the Fort Wayne's from e -76 n -673; python3 the landmarks generator --check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11 (T-4139)."
+        }
+      ],
+      "work_refs": [
+        "T-4139",
+        "T-3871",
+        "T-3944",
+        "T-3947"
       ]
     },
     {
