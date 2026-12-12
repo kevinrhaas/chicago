@@ -99,7 +99,7 @@ import { profiledGroundHeight, figureGroundHeight } from './deck-surface.js';
 import { passageGroundFrom } from './passage-ground.js';
 import { createFlora } from './flora.js';
 import { createTrees } from './trees.js';
-import { grownGroupName } from './tree-instances.js';
+import { grownGroupName, liveCrowns, crownsEpoch } from './tree-instances.js'; // crowns: T-4165 (A4)
 import { createPopup } from './popup.js';
 import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
@@ -6349,7 +6349,7 @@ async function boot() {
     }
     return out;
   }
-  const drawnStamp = () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}`;
+  const drawnStamp = () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}|${crownsEpoch()}`;
   const skyline = createSkyline({
     ground: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
     stamp: drawnStamp,
@@ -6364,6 +6364,8 @@ async function boot() {
         else if (top - bottom > 4) list.push({ pts: rect, top });
       }
       for (const o of contextCity?.skyline?.() ?? []) list.push(o);
+      // T-4165 (A4): and the trees: flights cleared roofs and passed through crowns.
+      for (const c of liveCrowns()) if (c.top - (terrain.surfaceHeight(c.e, c.n) ?? 0) > 3) list.push(c);
       return list;
     },
   });

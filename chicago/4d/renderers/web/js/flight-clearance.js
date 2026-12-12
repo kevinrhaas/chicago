@@ -40,7 +40,8 @@ export function distanceToPolygon(e, n, pts) {
 
 /**
  * The index. `sources()` returns the obstacles as [{ pts: [[e, n], …], top }] where `top` is
- * the world height of the obstacle's highest point; `stamp()` a cheap value that changes when
+ * the world height of the obstacle's highest point (or { e, n, r, top }, a tree's crown,
+ * T-4165); `stamp()` a cheap value that changes when
  * they do. `ground(e, n)` is the walker's own surface, so the answer is in the same terms as a
  * flight's altitude (eye above the ground under it).
  */
@@ -49,11 +50,19 @@ export function createSkyline({ sources, stamp = () => 0, ground }) {
   function build() {
     buckets = new Map();
     for (const o of sources() ?? []) {
-      if (!o?.pts?.length || !Number.isFinite(o.top)) continue;
-      let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
-      for (const [e, n] of o.pts) { e0 = Math.min(e0, e); e1 = Math.max(e1, e); n0 = Math.min(n0, n); n1 = Math.max(n1, n); }
+      if (!Number.isFinite(o?.top)) continue;
+      let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity, rec;
+      // T-4165 (A4): a tree's crown is a circle { e, n, r, top }; anything else an outline.
+      if (Number.isFinite(o.e) && Number.isFinite(o.n) && o.r > 0) {
+        e0 = o.e - o.r; e1 = o.e + o.r; n0 = o.n - o.r; n1 = o.n + o.r;
+        rec = { ce: o.e, cn: o.n, r: o.r, top: o.top };
+      } else {
+        if (!o.pts?.length) continue;
+        for (const [e, n] of o.pts) { e0 = Math.min(e0, e); e1 = Math.max(e1, e); n0 = Math.min(n0, n); n1 = Math.max(n1, n); }
+        rec = { pts: o.pts, top: o.top };
+      }
       if (![e0, e1, n0, n1].every(Number.isFinite)) continue;
-      const rec = { pts: o.pts, top: o.top, e0: e0 - REACH_M, e1: e1 + REACH_M, n0: n0 - REACH_M, n1: n1 + REACH_M };
+      Object.assign(rec, { e0: e0 - REACH_M, e1: e1 + REACH_M, n0: n0 - REACH_M, n1: n1 + REACH_M });
       for (let i = Math.floor(rec.e0 / BUCKET_M); i <= Math.floor(rec.e1 / BUCKET_M); i++) {
         for (let j = Math.floor(rec.n0 / BUCKET_M); j <= Math.floor(rec.n1 / BUCKET_M); j++) {
           const key = `${i},${j}`;
@@ -81,7 +90,8 @@ export function createSkyline({ sources, stamp = () => 0, ground }) {
       let top = -Infinity;
       for (const r of list) {
         if (r.top <= top || e < r.e0 || e > r.e1 || n < r.n0 || n > r.n1) continue;
-        if (distanceToPolygon(e, n, r.pts) <= REACH_M) top = r.top;
+        const d = r.pts ? distanceToPolygon(e, n, r.pts) : Math.hypot(e - r.ce, n - r.cn) - r.r;
+        if (d <= REACH_M) top = r.top;
       }
       if (top === -Infinity) return 0;
       const g = ground?.(e, n);
@@ -146,4 +156,44 @@ export function floorAhead(needAt, e, n, toE, toN, ahead, step = 3) {
   let floor = 0;
   for (let x = 0; x <= reach; x += step) floor = Math.max(floor, needAt(e + ue * x, n + un * x) - SLOPE * x);
   return floor;
+}
+
+/**
+ * T-4165 (A4): a way ROUND a tall thing, where going over it would be a climb out of all
+ * proportion to the rest of the flight. T-3734 cleared everything by going over it, which is
+ * right for a roofline and wrong for one tower or steeple standing in the way: the eye shot up
+ * the tower's height and came down again. `base` is the height the flight flies anyway (a
+ * glide's arc, a ride's cruise). When the straight track must climb more than DETOUR_GAIN_M
+ * above that for one narrow stretch, points beside it, out to DETOUR_MAX_M either side, are
+ * tried as a corner; the nearest whose whole track clears within DETOUR_SPARE_M of `base`,
+ * and is at most DETOUR_STRETCH times as long, is returned as { e, n }. Null: fly over.
+ */
+export const DETOUR_GAIN_M = 8;
+export const DETOUR_SPARE_M = 3;
+export const DETOUR_STRETCH = 1.3;
+export const DETOUR_MAX_M = 80;
+const DETOUR_STEPS_M = [12, 20, 30, 45, 60, 80];
+const peakOf = (lift) => { let k = 0; for (let i = 1; i < lift.length; i++) if (lift[i] > lift[k]) k = i; return k; };
+
+export function detourAround(needAt, from, to, { base = 0 } = {}) {
+  const straight = clearanceProfile(needAt, [[from.e, from.n], [to.e, to.n]]);
+  if (!(straight.length > 3 * END_M)) return null;
+  const k = peakOf(straight.lift);
+  if (!(straight.lift[k] - base > DETOUR_GAIN_M)) return null;
+  const ue = (to.e - from.e) / straight.length, un = (to.n - from.n) / straight.length;
+  const s = k * straight.step, pe = from.e + ue * s, pn = from.n + un * s;
+  for (const d of DETOUR_STEPS_M) {
+    if (d > DETOUR_MAX_M) break;
+    let best = null;
+    for (const side of [1, -1]) {
+      const via = { e: pe - un * d * side, n: pn + ue * d * side };
+      const len = Math.hypot(via.e - from.e, via.n - from.n) + Math.hypot(to.e - via.e, to.n - via.n);
+      if (len > straight.length * DETOUR_STRETCH) continue;
+      const prof = clearanceProfile(needAt, [[from.e, from.n], [via.e, via.n], [to.e, to.n]]);
+      const top = prof.lift[peakOf(prof.lift)];
+      if (top <= base + DETOUR_SPARE_M && (!best || top < best.top)) best = { via, top };
+    }
+    if (best) return best.via;
+  }
+  return null;
 }
