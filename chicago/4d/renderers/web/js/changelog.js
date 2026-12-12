@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3752, ts: '2026-12-12T12:37:43.096Z', date: 'Dec 12, 2026, 6:37 AM CT', title: '1871: fine hanging wires, smoking engines, a clearer State Street', kind: 'fix',
+    items: [
+      'Telegraph wires over the streets are thin and sag between poles, fading with distance instead of drawing as black beams.',
+      'Steam engines trail a plume from the stack that streams back over the train; no smoke hangs alone overhead.',
+      'Arriving at State and Madison now looks up State Street from the corner, not at a wall.',
+    ] },
   { v: 3751, ts: '2026-12-12T12:06:20.053Z', date: 'Dec 12, 2026, 6:06 AM CT', title: 'Trains stand and run at every 1871 depot, passengers aboard', kind: 'feature',
     items: [
       'The Great Central Depot is an open train shed: its trains stand inside and passengers board and leave them.',
