@@ -1,11 +1,7 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "T-4172: host the three 1871 room-tone recordings (clock, stove, stable)",
+  "request": "T-4172: the three 1871 room-tone recordings are hosted (2026-12-12, run 48998833396); nothing requested now",
   "cues": "",
   "max_usd": 0,
-  "host": [
-    "candidates/room-clock-1871.mp3",
-    "candidates/room-stove-1871.mp3",
-    "candidates/room-stable-1871.mp3"
-  ]
+  "host": []
 }
