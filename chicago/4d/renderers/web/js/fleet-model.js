@@ -43,6 +43,10 @@ export const FLEET_KINDS = Object.freeze({
     hull: { L: 22, B: 5.4, T: 2.1, F: 0.95 }, masted: false },
   canal_boat: { words: 'A canal boat of the Illinois and Michigan Canal: a long, flat, square-ended hull sized to the canal\'s locks, hatched over her hold, a little cabin aft and a great rudder; towed by mules on the canal and by tugs on the river.',
     hull: { L: 29.5, B: 5.3, T: 1.3, F: 0.75 }, masted: false },
+  // T-4145: the passenger side-wheelers of the lake lines. `guard` is how far her guards (the main
+  // deck carried out over the water round her wheels) stand off her hull at their widest, each side.
+  sidewheeler: { words: 'A side-wheel passenger steamer of the lake lines: her paddle wheels in great boxes amidships, the guards carried out round them, freight and engine on the main deck, the cabins and saloon above, the walking beam rocking on its gallows frame between her two tall stacks.',
+    hull: { L: 60, B: 9.0, T: 2.4, F: 1.75 }, masted: false, guard: 2.6 },
 });
 
 /**
@@ -102,6 +106,13 @@ const C = {
   tar: lin([44, 36, 30]),
   hatch: lin([96, 84, 66]),
   roof: lin([120, 112, 98]),
+  // T-4145: a deckhouse roof is canvas laid in white lead and tarred, gone dark in the smoke
+  roofTar: lin([64, 60, 54]),
+  trim: lin([232, 226, 210]),           // window and door casings, the fascia under a roof
+  glass: lin([52, 62, 70]),             // a pane, the river's sky in it
+  door: lin([104, 74, 46]),             // a varnished door, panelled
+  wheelBox: lin([226, 220, 204]),
+  fan: lin([150, 34, 24]),              // the sunburst on a paddle box, picked out in red
 };
 
 /* -------------------------------------------------------------------------- */
@@ -188,21 +199,127 @@ function sail(p, tack, throat, peak, clew, depth, nrm, rows, cols) {
   });
 }
 
-/** A row of windows (dark panes, a little proud) along a house side at height y. */
-function windows(p, x0, x1, y, z, side, every, w = 0.5, h = 0.55) {
-  const n = Math.max(1, Math.floor(Math.abs(x1 - x0) / every));
-  for (let i = 0; i < n; i++) {
-    const x = lerp(x0, x1, (i + 0.5) / n);
-    p.box([x, y, side * (z + 0.012)], [w / 2, h / 2, 0.012], { kind: SURF.iron, color: C.window });
+/**
+ * A flat plate: one quad (two triangles) centred at c, half sizes hu along u and hv along v, facing
+ * n (u, v, n unit and square to one another). What the casings, panes and doors are made of, so a
+ * long cabin's forty windows cost what four boxes did.
+ */
+function plate(p, c, hu, hv, u, v, n, opts) {
+  const vxu = [v[1] * u[2] - v[2] * u[1], v[2] * u[0] - v[0] * u[2], v[0] * u[1] - v[1] * u[0]];
+  const flip = vxu[0] * n[0] + vxu[1] * n[1] + vxu[2] * n[2] < 0;
+  p.grid(1, 1, (i, j) => {
+    const a = (2 * j - 1) * hu, b = (2 * i - 1) * hv;
+    return [c[0] + u[0] * a + v[0] * b, c[1] + u[1] * a + v[1] * b, c[2] + u[2] * a + v[2] * b];
+  }, { ...opts, flip });
+}
+
+/**
+ * One opening in a wall whose outward normal is n and whose run is u (v is up): a sash window as
+ * the lake steamers' joiners made them, a painted casing proud of the boarding, the pane in it and a
+ * glazing bar down the middle; or (door) a panelled door in its casing, its two lights above.
+ * T-4145 (Kevin's walk, 2026-12-11: "white boxes with square portholes").
+ */
+function opening(p, c, u, n, { w, wh, door = false, dh = 1.95, y0 = 0 }) {
+  const up = [0, 1, 0];
+  const at = (du, y, out) => [c[0] + u[0] * du + n[0] * out, y, c[2] + u[2] * du + n[2] * out];
+  const trim = { kind: roleKind(SURF.paint, ROLE.house), color: C.trim };
+  if (door) {
+    plate(p, at(0, y0 + dh / 2 + 0.04, 0.02), 0.5, dh / 2 + 0.08, u, up, n, trim);
+    plate(p, at(0, y0 + dh / 2, 0.035), 0.42, dh / 2 - 0.02, u, up, n, { kind: SURF.spar, color: C.door });
+    plate(p, at(0, y0 + dh * 0.74, 0.045), 0.3, dh * 0.13, u, up, n, { kind: SURF.paint, color: C.glass });
+    return;
+  }
+  plate(p, at(0, c[1], 0.02), w / 2 + 0.09, wh / 2 + 0.1, u, up, n, trim);
+  plate(p, at(0, c[1], 0.035), w / 2, wh / 2, u, up, n, { kind: SURF.paint, color: C.glass });
+  plate(p, at(0, c[1], 0.045), 0.025, wh / 2, u, up, n, trim);
+}
+
+/**
+ * A row of openings along a straight wall from a to b (plan [x, z] points) at floor height y0, the
+ * wall h high, facing n: windows every `every` metres, every `door`-th of them a door (0: none).
+ */
+function openings(p, a, b, n, y0, h, every, { w = 0.62, wh: whMax = 0.86, door = 0, sill = null } = {}) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const cnt = Math.max(1, Math.floor(len / every));
+  const u = [(b[0] - a[0]) / len, 0, (b[1] - a[1]) / len];
+  const ys = sill ?? (h < 1.6 ? h * 0.3 : Math.max(0.55, h * 0.36));
+  const wh = Math.min(whMax, h - ys - 0.2);
+  const dh = Math.min(1.95, h - 0.25);
+  for (let i = 0; i < cnt; i++) {
+    const f = (i + 0.5) / cnt;
+    const isDoor = door > 0 && h > 1.7 && i % door === Math.floor(door / 2);
+    opening(p, [lerp(a[0], b[0], f), y0 + ys + wh / 2, lerp(a[1], b[1], f)], u, n, { w, wh, door: isDoor, dh, y0 });
   }
 }
 
-/** A deckhouse: walls, a roof that overhangs, windows down both sides. */
-function house(p, x0, x1, y0, h, w, { color = C.house, roof = C.roof, win = 2.2, coarse = false, overhang = 0.25 } = {}) {
+/**
+ * A deckhouse: boarded walls, a tarred canvas roof that overhangs on a painted fascia, sash windows
+ * and doors down both sides and across the ends (T-4145: the roofs were a pale flat slab that read,
+ * from the quay, as a sheet of glass on the water). `doors` puts a door in every so many bays;
+ * `ends` +1/-1 windows the fore/aft end (0 both, null neither); `rail` (a Rigging) gets a rail of
+ * stanchions and a cap round the roof's edge, as the hurricane decks carried.
+ */
+function house(p, x0, x1, y0, h, w, { color = C.house, roof = C.roofTar, win = 2.2, coarse = false, overhang = 0.25, doors = 0, ends = 0, rail = null } = {}) {
   const cx = (x0 + x1) / 2, hl = Math.abs(x1 - x0) / 2;
   p.box([cx, y0 + h / 2, 0], [hl, h / 2, w / 2], { kind: roleKind(SURF.paint, ROLE.house), color });
-  p.box([cx, y0 + h + 0.05, 0], [hl + overhang, 0.06, w / 2 + overhang], { kind: SURF.deckPlank, color: roof });
-  if (!coarse) for (const side of [-1, 1]) windows(p, x0 + 0.6 * Math.sign(x1 - x0), x1 - 0.6 * Math.sign(x1 - x0), y0 + h * 0.6, w / 2, side, win);
+  p.box([cx, y0 + h + 0.07, 0], [hl + overhang, 0.05, w / 2 + overhang], { kind: SURF.paint, color: roof });
+  if (!coarse) {
+    // the fascia board under the roof's edge, the house's own paint
+    p.box([cx, y0 + h - 0.04, 0], [hl + overhang * 0.9, 0.1, w / 2 + overhang * 0.9], { kind: roleKind(SURF.paint, ROLE.house), color: C.trim });
+    const xa = Math.min(x0, x1), xb = Math.max(x0, x1), hz = w / 2;
+    openings(p, [xa + 0.7, hz], [xb - 0.7, hz], [0, 0, 1], y0, h, win, { door: doors });
+    openings(p, [xb - 0.7, -hz], [xa + 0.7, -hz], [0, 0, -1], y0, h, win, { door: doors });
+    const ew = Math.max(1.4, win);
+    if (ends !== null && ends >= 0) openings(p, [xb, -hz + 0.4], [xb, hz - 0.4], [1, 0, 0], y0, h, ew, { door: doors > 0 ? 3 : 0 });
+    if (ends !== null && ends <= 0) openings(p, [xa, hz - 0.4], [xa, -hz + 0.4], [-1, 0, 0], y0, h, ew, { door: doors > 0 ? 3 : 0 });
+  }
+  if (rail) {
+    const yr = y0 + h + 0.12, top = yr + 0.95, hw = w / 2 + overhang - 0.08, xa = cx - hl - overhang + 0.08, xb = cx + hl + overhang - 0.08;
+    const run = { w: 0.06, spar: 1, color: C.trim };
+    const corners = [[xa, -hw], [xb, -hw], [xb, hw], [xa, hw]];
+    for (let k = 0; k < 4; k++) {
+      const a = corners[k], b = corners[(k + 1) % 4];
+      rail.line([a[0], top, a[1]], [b[0], top, b[1]], run);
+      rail.line([a[0], yr + 0.45, a[1]], [b[0], yr + 0.45, b[1]], { ...run, w: 0.03, fine: 1 });
+      const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.8));
+      for (let i = 0; i < n; i++) {
+        const f = i / n;
+        const q = [lerp(a[0], b[0], f), lerp(a[1], b[1], f)];
+        rail.line([q[0], yr, q[1]], [q[0], top, q[1]], { ...run, w: 0.04 });
+      }
+    }
+  }
+}
+
+/**
+ * A pilot house at (x, y0), half length hl, half width hw, h high: windows all round its upper half
+ * (the wheelsman saw over the bow and both sides), a door each side aft, a tarred roof on a fascia,
+ * a name board over the front windows.
+ */
+function pilotHouse(p, x, y0, hl, hw, h, coarse, rail = null) {
+  house(p, x - hl, x + hl, y0, h, hw * 2, { coarse: true, overhang: 0.14, rail });
+  if (coarse) return;
+  const trim = { kind: roleKind(SURF.paint, ROLE.house), color: C.trim };
+  p.box([x, y0 + h - 0.04, 0], [hl + 0.12, 0.09, hw + 0.12], trim);
+  const sill = h * 0.48, wh = h * 0.36;
+  openings(p, [x + hl, -hw + 0.2], [x + hl, hw - 0.2], [1, 0, 0], y0, h, 0.72, { w: 0.56, wh, sill });
+  for (const sd of [-1, 1]) openings(p, [x + hl - 0.2, sd * hw], [x - hl * 0.2, sd * hw], [0, 0, sd], y0, h, 0.72, { w: 0.56, wh, sill });
+  for (const sd of [-1, 1]) opening(p, [x - hl * 0.62, 0, sd * hw], [1, 0, 0], [0, 0, sd], { door: true, dh: Math.min(1.9, h - 0.2), y0 });
+  p.box([x + hl + 0.05, y0 + h + 0.32, 0], [0.04, 0.17, hw * 0.8], { kind: SURF.paint, color: C.black });
+}
+
+/**
+ * The guard (T-4145): the heavy wale a lake steamer carried round her at the main deck, standing
+ * `out` metres off her side, `h` deep, its top just under the deck's edge. Painted as the sheer band.
+ */
+function guardWale(p, ln, rows, out = 0.32, h = 0.34, t0 = 0.03, t1 = 0.97) {
+  for (const side of [1, -1]) {
+    const at = (t, dy, o) => { const y = ln.sheer(t) - 0.08 + dy; return [ln.x(t), y, side * (hullKit.halfAtY(ln, t, y) + o)]; };
+    const taper = (t) => out * Math.min(1, Math.min(t - t0, t1 - t) / 0.05);
+    p.grid(rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return at(t, -sj * h, taper(t)); }, { kind: roleKind(SURF.paint, ROLE.band), color: C.black, surf: (q) => [q[0], q[1]], flip: side > 0 });
+    p.grid(rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return at(t, 0, sj * taper(t)); }, { kind: SURF.spar, color: C.spar, surf: (q) => [q[0], q[2] * 3], flip: side < 0 });
+    p.grid(rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return at(t, -h, sj * taper(t)); }, { kind: SURF.paint, color: C.tar, surf: (q) => [q[0], q[2] * 3], flip: side > 0 });
+  }
 }
 
 /** The ship's own boat, upside down on a roof or in davits. */
@@ -428,25 +545,21 @@ function buildPropeller({ coarse }, p, ropes) {
   const hx0 = ln.x(0.17), hx1 = ln.x(0.93);
   const y0 = deckAt(L * 0.1);
   const hw = B * 0.9;
-  house(p, hx0, hx1, y0, 2.6, hw, { coarse, win: 1.6, overhang: 0.35 });
+  // T-4145: the guard, the wale round her at the main deck.
+  if (!coarse) guardWale(p, ln, 26, 0.3, 0.32, 0.04, 0.96);
+  house(p, hx0, hx1, y0, 2.6, hw, { coarse, win: 1.6, overhang: 0.35, doors: 5, rail: ropes });
   // The upper (hurricane) deck's own cabin aft, for the passengers.
-  house(p, ln.x(0.5), ln.x(0.88), y0 + 2.72, 2.1, hw * 0.62, { coarse, win: 1.4, overhang: 0.2 });
+  house(p, ln.x(0.5), ln.x(0.88), y0 + 2.72, 2.1, hw * 0.62, { coarse, win: 1.2, overhang: 0.2, doors: 4 });
   // The pilot house forward on the roof, windows all round, a name board.
   const px = ln.x(0.21);
-  p.box([px, y0 + 2.72 + 1.15, 0], [1.6, 1.15, 1.9], { kind: SURF.paint, color: C.house });
-  p.box([px, y0 + 2.72 + 2.38, 0], [1.75, 0.08, 2.05], { kind: SURF.deckPlank, color: C.roof });
-  if (!coarse) {
-    p.box([px + 1.61, y0 + 2.72 + 1.45, 0], [0.012, 0.42, 1.6], { kind: SURF.iron, color: C.window });
-    for (const side of [-1, 1]) p.box([px, y0 + 2.72 + 1.45, side * 1.91], [1.3, 0.42, 0.012], { kind: SURF.iron, color: C.window });
-    p.box([px + 0.6, y0 + 2.72 + 2.55, 0], [0.08, 0.16, 1.6], { kind: SURF.paint, color: C.black });
-  }
+  pilotHouse(p, px, y0 + 2.72, 1.6, 1.9, 2.3, coarse);
   // The stack aft, black with a red band, and its guys.
   const sx = ln.x(0.7);
   const stackTop = y0 + 2.72 + 9.5;
   p.spar([sx, y0 + 2.0, 0], [sx - 0.25, stackTop, 0], 0.95, 0.9, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : 12 });
   if (!coarse) p.spar([sx - 0.17, stackTop - 2.6, 0], [sx - 0.2, stackTop - 1.6, 0], 0.98, 0.96, { kind: SURF.paint, color: C.stackRed, sides: 12 });
   // The walking-beam's housing is a side-wheeler's; a propeller's engine room shows a skylight.
-  if (!coarse) p.box([ln.x(0.78), y0 + 2.72 + 0.35, 0], [1.6, 0.35, 1.2], { kind: SURF.paint, color: C.house });
+  if (!coarse) p.box([ln.x(0.78), y0 + 2.72 + 0.35, 0], [1.6, 0.35, 1.2], { kind: roleKind(SURF.paint, ROLE.house), color: C.house });
   // Two pole masts, the fore with a gaff and its sail furled.
   const fm = { x: ln.x(0.1), h: 17 }, mm = { x: ln.x(0.48), h: 15 };
   for (const m of [fm, mm]) {
@@ -481,15 +594,10 @@ function buildTug({ coarse }, p, ropes) {
   const y0 = deckAt(0);
   // The deckhouse over the engine, the pilot house on its forward end.
   const hx0 = ln.x(0.24), hx1 = ln.x(0.72), hw = B * 0.66;
-  house(p, hx0, hx1, y0, 2.0, hw, { coarse, win: 1.5, overhang: 0.18 });
+  if (!coarse) guardWale(p, ln, 20, 0.22, 0.26, 0.05, 0.95);
+  house(p, hx0, hx1, y0, 2.0, hw, { coarse, win: 1.5, overhang: 0.18, doors: 3 });
   const px = hx0 - 1.3;
-  p.box([px, y0 + 2.1 + 1.0, 0], [1.25, 1.0, hw * 0.47], { kind: SURF.paint, color: C.house });
-  p.box([px, y0 + 2.1 + 2.08, 0], [1.4, 0.08, hw * 0.52], { kind: SURF.deckPlank, color: C.roof });
-  if (!coarse) {
-    p.box([px + 1.26, y0 + 2.1 + 1.25, 0], [0.012, 0.4, hw * 0.4], { kind: SURF.iron, color: C.window });
-    for (const side of [-1, 1]) p.box([px, y0 + 2.1 + 1.25, side * (hw * 0.47 + 0.012)], [0.9, 0.4, 0.012], { kind: SURF.iron, color: C.window });
-    p.box([px + 0.3, y0 + 2.1 + 2.3, 0], [0.06, 0.13, hw * 0.4], { kind: SURF.paint, color: C.black });
-  }
+  pilotHouse(p, px, y0 + 2.1, 1.25, hw * 0.47, 2.0, coarse);
   // The tall stack amidships, black over a red band.
   const sx = ln.x(0.47), top = y0 + 2.1 + 7.5;
   p.spar([sx, y0 + 1.5, 0], [sx - 0.35, top, 0], 0.62, 0.58, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : 12 });
@@ -509,6 +617,135 @@ function buildTug({ coarse }, p, ropes) {
     ropes.line([ln.x(0.08) - 0.25, y0 + 7.2, 0], [px, y0 + 2.1 + 2.1, 0]);
   }
   return { ln, air: top };
+}
+
+/* -------------------------------------------------------------------------- */
+/* the side-wheeler (T-4145)                                                   */
+/* -------------------------------------------------------------------------- */
+
+/** A grid whose first quad faces `n` (flipped to it, whichever way P runs). */
+function gridFacing(p, rows, cols, P, n, opts) {
+  const a = P(0, 0), c = P(1 / rows, 0), b = P(0, 1 / cols);
+  const dI = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], dJ = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const cr = [dI[1] * dJ[2] - dI[2] * dJ[1], dI[2] * dJ[0] - dI[0] * dJ[2], dI[0] * dJ[1] - dI[1] * dJ[0]];
+  p.grid(rows, cols, P, { ...opts, flip: cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0 });
+}
+
+/** Her lines, her guards' reach off her side at t, and where her wheels are: one source for the template and the deck plan. */
+function sidewheelerFrame() {
+  const k = FLEET_KINDS.sidewheeler;
+  const { L, B, T, F } = k.hull, G = k.guard;
+  const ln = steamerLines({ L, B, T, F, bow: 0.2, stern: 0.86, tail: 0.38, sheerFore: 0.95, sheerAft: 0.35 });
+  // The guards swell out from near the stem to their full reach along the wheels and back in near the stern.
+  const guardOut = (t) => {
+    const u = clamp((t - 0.05) / 0.9, 0, 1);
+    return G * Math.pow(Math.sin(Math.PI * u), 0.5) * (u > 0.5 ? 1 : Math.min(1, 0.35 + 1.3 * u));
+  };
+  const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
+  const xw = -L * 0.02, R = 4.3;                 // the wheels' shaft and their radius (over the boxes)
+  const y0 = deckAt(0);                          // the main deck amidships
+  const y1 = y0 + 2.75;                          // the saloon deck, on the main-deck house
+  const y2 = y1 + 2.6 + 0.11;                    // the hurricane deck, the saloon's roof
+  const hw = B * 0.94;                           // the houses' width
+  return { L, B, T, F, G, ln, guardOut, deckAt, xw, R, yc: F + 0.15, y0, y1, y2, hw,
+    house: [ln.x(0.93), ln.x(0.1)], saloon: [ln.x(0.86), ln.x(0.18)], pilot: ln.x(0.23) };
+}
+
+function buildSidewheeler({ coarse }, p, ropes) {
+  const S = sidewheelerFrame();
+  const { L, B, G, ln, guardOut, deckAt, xw, R, yc, y0, y1, y2, hw } = S;
+  hullOf(p, ln, coarse, { bulwark: 0 });
+  if (!coarse) guardWale(p, ln, 26, 0.12, 0.2, 0.02, 0.98);
+  // The guards: the main deck carried out over the water, a heavy rim round their edge, dark beneath.
+  const rows = coarse ? 10 : 28, t0 = 0.05, t1 = 0.95;
+  for (const side of [1, -1]) {
+    const zo = (t) => ln.half(t) + guardOut(t);
+    gridFacing(p, rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return [ln.x(t), ln.sheer(t) - 0.06, side * lerp(ln.half(t) - 0.1, zo(t), sj)]; },
+      [0, 1, 0], { kind: SURF.deckPlank, color: C.deck, surf: (q) => [q[0], q[2] + 4] });
+    gridFacing(p, rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return [ln.x(t), ln.sheer(t) - 0.02 - sj * 0.5, side * zo(t)]; },
+      [0, 0, side], { kind: roleKind(SURF.paint, ROLE.band), color: C.white, surf: (q) => [q[0], q[1]] });
+    if (!coarse) gridFacing(p, rows, 1, (ti, sj) => { const t = lerp(t0, t1, ti); return [ln.x(t), ln.sheer(t) - 0.52, side * lerp(ln.half(t), zo(t), sj)]; },
+      [0, -1, 0], { kind: SURF.paint, color: C.tar, surf: (q) => [q[0], q[2]] });
+  }
+  // The paddle boxes: a half drum over each wheel from her side to the guard's edge, the fan of
+  // vents and the name arch on its face, a hub at the shaft.
+  const steps = coarse ? 6 : 16;
+  const box = { kind: roleKind(SURF.paint, ROLE.house), color: C.wheelBox };
+  const tw = clamp((L / 2 - xw) / L, 0, 1);
+  const zi = ln.half(tw) + 0.04, zb = ln.half(tw) + G - 0.12;
+  const th0 = Math.asin(clamp((y0 - yc) / R, -1, 1));
+  const arc = (f) => { const th = lerp(th0, Math.PI - th0, f); return [xw + R * Math.cos(th), yc + R * Math.sin(th)]; };
+  for (const side of [1, -1]) {
+    gridFacing(p, steps, 1, (ti, sj) => { const [x, y] = arc(ti); return [x, y, side * lerp(zi, zb, sj)]; }, [0, 1, 0], { ...box, surf: (q) => [q[0], q[2]] });
+    // the face: a fan from the hub to the rim
+    gridFacing(p, steps, 1, (ti, sj) => { const [x, y] = arc(ti); return [lerp(xw, x, sj), lerp(yc, y, sj), side * zb]; }, [0, 0, side], box);
+    gridFacing(p, 1, 1, (ti, sj) => [xw + lerp(-R, R, sj), lerp(y0 - 0.02, yc, ti), side * zb], [0, 0, side], box);
+    if (!coarse) {
+      const n = [0, 0, side];
+      // the name arch: a dark band round the upper face
+      gridFacing(p, steps, 1, (ti, sj) => { const [x, y] = arc(lerp(0.08, 0.92, ti)); const r = lerp(0.66, 0.82, sj); return [xw + (x - xw) * r, yc + (y - yc) * r, side * (zb + 0.03)]; },
+        n, { kind: SURF.paint, color: C.black });
+      // the vents: louvres fanned out below it
+      for (let i = 0; i < 9; i++) {
+        const th = lerp(0.18, Math.PI - 0.18, i / 8), u = [Math.cos(th), Math.sin(th), 0];
+        plate(p, [xw + u[0] * R * 0.36, yc + u[1] * R * 0.36, side * (zb + 0.03)], 0.08, R * 0.24, [-u[1], u[0], 0], u, n, { kind: SURF.paint, color: C.fan });
+      }
+      p.spar([xw, yc, side * zb], [xw, yc, side * (zb + 0.12)], 0.42, 0.42, { kind: SURF.paint, color: C.fan, sides: 10 });
+      // the rim moulding round the box's edge
+      const rim = [];
+      for (let i = 0; i <= steps; i++) { const [x, y] = arc(i / steps); rim.push([x, y, side * (zb + 0.02)]); }
+      p.tube(rim, 0.07, { kind: roleKind(SURF.paint, ROLE.house), color: C.trim, sides: 4 });
+    }
+  }
+  // The main-deck house over the freight and the engine, its wide doors on the guards.
+  house(p, S.house[0], S.house[1], y0, 2.6, hw, { coarse, win: 1.9, overhang: 0.3, doors: 3 });
+  // The saloon deck's cabins, windows close set, a door every few staterooms; the hurricane deck on them.
+  house(p, S.saloon[0], S.saloon[1], y1, 2.6, hw, { coarse, win: 1.15, overhang: 0.45, doors: 6, rail: ropes });
+  // The skylight down the saloon's roof, its little windows lighting the cabin below.
+  if (!coarse) house(p, ln.x(0.78), ln.x(0.3), y2, 0.75, hw * 0.4, { coarse, win: 0.9, overhang: 0.12, ends: null });
+  // The pilot house forward on the hurricane deck.
+  pilotHouse(p, S.pilot, y2, 1.5, 1.85, 2.3, coarse);
+  // Two stacks abreast before the wheels, black with a red band.
+  const sx = xw + R + 2.2, stackTop = y2 + 11.5;
+  for (const sd of [-1, 1]) {
+    p.spar([sx, y0 + 1.5, sd * 1.55], [sx - 0.3, stackTop, sd * 1.55], 0.72, 0.68, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : 12 });
+    if (!coarse) p.spar([sx - 0.22, stackTop - 2.4, sd * 1.55], [sx - 0.25, stackTop - 1.5, sd * 1.55], 0.75, 0.73, { kind: SURF.paint, color: C.stackRed, sides: 12 });
+  }
+  // The walking beam on its gallows frame over the shaft: an A of timbers each side, the beam a
+  // lozenge of iron strap rocking on it, the connecting rod down to the crank.
+  const gx = xw, apex = y2 + 6.8, beamL = 4.8, beamH = 1.0;
+  for (const sd of [-1, 1]) for (const fx of [-1, 1]) {
+    const a = [gx + fx * 3.0, y2 - 0.1, sd * 0.85], b = [gx, apex, sd * 0.55];
+    p.spar(a, b, 0.14, 0.12, { color: C.spar, sides: coarse ? 4 : 6 });
+    if (fx > 0) ropes?.spar(a, b, 0.14, 0.12);
+  }
+  const lz = [[gx + beamL, apex + 0.4], [gx, apex + 0.4 + beamH], [gx - beamL, apex + 0.4], [gx, apex + 0.4 - beamH]];
+  for (let i = 0; i < 4; i++) {
+    const a = lz[i], b = lz[(i + 1) % 4];
+    p.spar([a[0], a[1], 0], [b[0], b[1], 0], 0.12, 0.12, { kind: SURF.iron, color: C.iron, sides: coarse ? 4 : 6 });
+  }
+  p.spar([gx - beamL, apex + 0.4, 0], [gx + beamL, apex + 0.4, 0], 0.1, 0.1, { kind: SURF.iron, color: C.iron, sides: 4 });
+  ropes?.spar([gx - beamL, apex + 0.4, 0], [gx + beamL, apex + 0.4, 0], 0.16, 0.16, C.iron);
+  p.spar([gx + beamL - 0.1, apex + 0.3, 0], [gx + beamL - 0.4, y2 + 0.2, 0], 0.1, 0.1, { kind: SURF.iron, color: C.iron, sides: 4 });
+  // A pole foremast with its stays, the jack staff at the stem and the ensign staff at the stern.
+  const fm = ln.x(0.1), fmBase = deckAt(fm), fmTop = fmBase + 15;
+  p.spar([fm, fmBase, 0], [fm - 0.5, fmTop, 0], 0.22, 0.1, { color: C.spar, sides: coarse ? 4 : 7 });
+  ropes?.spar([fm, fmBase, 0], [fm - 0.5, fmTop, 0], 0.22, 0.1);
+  const js = [ln.x(0.012), ln.sheer(0.012)], es = [ln.x(0.975), y2];
+  p.spar([js[0], js[1], 0], [js[0] + 0.3, js[1] + 4.2, 0], 0.07, 0.04, { color: C.spar, sides: 4 });
+  p.spar([es[0], es[1], 0], [es[0] - 0.4, es[1] + 5.5, 0], 0.08, 0.05, { color: C.spar, sides: 4 });
+  ropes?.spar([js[0], js[1], 0], [js[0] + 0.3, js[1] + 4.2, 0], 0.07, 0.04);
+  ropes?.spar([es[0], es[1], 0], [es[0] - 0.4, es[1] + 5.5, 0], 0.08, 0.05);
+  // Lifeboats on the hurricane deck aft.
+  if (!coarse) for (const side of [-1, 1]) smallBoat(p, ln.x(0.8), y2 + 0.1, side * (hw / 2 - 0.9), 6.0, true);
+  if (ropes) {
+    for (const sd of [-1, 1]) ropes.line([fm - 0.3, fmTop - 1.2, 0], [fm - 1.5, fmBase + 0.3, sd * (ln.half(0.1) - 0.3)]);
+    ropes.line([fm - 0.45, fmTop - 0.5, 0], [ln.x(0) - 0.2, ln.sheer(0) + 0.4, 0]);
+    ropes.line([fm - 0.45, fmTop - 0.6, 0], [sx - 0.3, stackTop - 1.0, 0]);
+    for (const sd of [-1, 1]) for (const zz of [-1, 1]) ropes.line([sx - 0.3, stackTop - 1.2, sd * 1.55], [sx - 1.8, y2 + 0.1, sd * 1.55 + zz * 2.6]);
+    for (const sd of [-1, 1]) ropes.line([gx, apex, sd * 0.55], [gx, y2 + 0.05, sd * (hw / 2)]);
+  }
+  return { ln, air: stackTop };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -543,7 +780,7 @@ function buildCanalBoat({ coarse }, p) {
 export const TEMPLATE_KEYS = Object.freeze([
   'schooner:furled', 'schooner:set_s', 'schooner:set_p',
   'schooner3:furled', 'schooner3:set_s', 'schooner3:set_p',
-  'bark:furled', 'propeller:steam', 'tug:steam', 'canal_boat:moored',
+  'bark:furled', 'propeller:steam', 'tug:steam', 'canal_boat:moored', 'sidewheeler:steam',
 ]);
 
 /**
@@ -560,6 +797,7 @@ export function buildFleetTemplate(key, { coarse = false } = {}) {
   let r;
   if (kind === 'propeller') r = buildPropeller({ coarse }, p, ropes);
   else if (kind === 'tug') r = buildTug({ coarse }, p, ropes);
+  else if (kind === 'sidewheeler') r = buildSidewheeler({ coarse }, p, ropes);
   else if (kind === 'canal_boat') r = buildCanalBoat({ coarse }, p);
   else r = buildSailer(kind, { coarse, rig: state.startsWith('set') ? 'set' : 'furled', side: state === 'set_p' ? -1 : 1 }, p, ropes);
   const geometry = mergeGeometries(p.geos, false);
@@ -606,8 +844,22 @@ export function fleetDeckPlan(kind) {
   const k = FLEET_KINDS[kind];
   if (!k) return null;
   const { L, B, T, F } = k.hull;
-  let ln, roofs = [], places, door, gang;
-  if (kind === 'propeller') {
+  let ln, roofs = [], places, door, gang, holes = [], guard = null;
+  if (kind === 'sidewheeler') {
+    // T-4145: her guards are deck a hand stands on (to their rim), the paddle boxes are not; the
+    // hurricane deck over the saloon is, the main-deck house and the pilot house are not.
+    const S = sidewheelerFrame();
+    ln = S.ln;
+    guard = S.guardOut;
+    roofs = [{ x0: S.saloon[0], x1: S.saloon[1], hz: S.hw / 2 + 0.4, y: S.y2 },
+      { x0: S.pilot - 1.65, x1: S.pilot + 1.65, hz: 2.0, y: null },
+      { x0: S.house[0], x1: S.house[1], hz: S.hw / 2 + 0.3, y: null }];
+    holes = [{ x0: S.xw - S.R - 0.1, x1: S.xw + S.R + 0.1, z0: B / 2 - 0.1 }];
+    places = { deck: [L * 0.42, B * 0.1, 'in'], deck_end: [-L * 0.2, B / 2 + 1.0, 'fore'], bow: [L * 0.45, 0, 'fore'],
+      rail: [L * 0.2, B / 2 + 0.6, 'in'], roof: [L * 0.3, B / 2 + 0.4, 'fore'], roof_end: [-L * 0.33, B / 2 + 1.2, 'out'] };
+    door = { x: -L * 0.18, z: S.hw / 2 + 0.05, face: 'in' };
+    gang = -L * 0.2;
+  } else if (kind === 'propeller') {
     ln = steamerLines({ L, B, T, F, bow: 0.24, stern: 0.82, tail: 0.42, sheerFore: 1.1, sheerAft: 0.3 });
     const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
     const y0 = deckAt(L * 0.1), hw = B * 0.9;
@@ -647,11 +899,12 @@ export function fleetDeckPlan(kind) {
     gang = -L * 0.06;
   }
   const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
-  const half = (x) => ln.half(clamp((L / 2 - x) / L, 0, 1));
+  const half = (x) => { const t = clamp((L / 2 - x) / L, 0, 1); return ln.half(t) + (guard ? guard(t) : 0); };
   // A deckhouse, a hatch or a cabin nobody stands on (`y` null) answers the deck under it: the
   // way below starts there, and a figure going in at it is gone before it would stand inside.
   const floor = (x, z) => {
     if (Math.abs(x) > L / 2 - 0.35 || Math.abs(z) > half(x) - 0.14) return null;
+    for (const h of holes) if (x >= h.x0 && x <= h.x1 && Math.abs(z) >= h.z0) return null;
     for (const r of roofs) if (x >= r.x0 && x <= r.x1 && Math.abs(z) <= r.hz) return r.y ?? deckAt(x);
     return deckAt(x);
   };

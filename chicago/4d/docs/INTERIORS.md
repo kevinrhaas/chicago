@@ -625,6 +625,15 @@ the room's floor: 0 on it, a table's top, a shelf's height, a wall piece's foot)
 (as a slot's), `footprint`, `height_m`, `on` (the slot or window it goes with), `blocks`,
 `tags`, `grade`, `basis`, `sources`, and `material` or `wants`.
 
+A shop's goods on shelving are stocked across its rows (`SHELF_ROWS_M`: eye height, waist, the
+top board and near the floor, each only where the piece fits under the top), each piece to the
+emptiest, so a counter wall reads full rather than one strip of goods. A sales room's counters and
+shelving scale with its floor (`counter_run` and `wall_shelving`, one to four at 0.012 a square
+metre: the 1871 slice's 136 m² room has a counter and a shelving run down each side), with a
+clerk's high stool and the stock's crates and barrels (`stool`, `crates_and_barrels`). `instancesOf` then stands each such
+piece on the host's own board, the highest that `base_m` reaches and the piece fits under the
+next, so nothing floats between shelves or sinks through one.
+
 **Graded and sourced.** Every piece is graded `reconstructed` and cites its basis only inside
 the years it speaks for, as the furniture does. The bases, each a record in `data/sources/`:
 the Tremont House letter (`chicagology_prefire021`, the Tribune of 2 February 1874 as
@@ -729,8 +738,9 @@ unchanged.
 
 The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
 pattern); the visitor walks through while exposure and grade ease from street to room over
-about a second. No fade, no loading screen." On the 1871 town behind `?interiors=1` until the
-interiors are signed off (T-4075); without it nothing loads and the page is what it was.
+about a second. No fade, no loading screen." On the 1871 town by default since Kevin's "Yes turn
+interiors on by default" (2026-12-11; behind `?interiors=1` until then). `?interiors=0` turns them
+off, and then nothing loads and the page is what it was.
 
 - **Prefetch.** `renderers/web/js/interior-entry.js` reads the context town round the visitor
   four times a second; the nearest building with a planner whose front door is within 40 m is
@@ -748,13 +758,25 @@ interiors are signed off (T-4075); without it nothing loads and the page is what
 - **The door.** A leaf hangs on one jamb of each street door (ours: nothing records which) and
   Interact swings it inward through 90 degrees in 1.6 s; it will not close on a visitor in its
   sweep, and shut it is a wall held 0.2 m off from either side. The town paints its doors on the
-  front, so a mask the door's size, 2 cm proud of the wall, is drawn into the depth buffer only,
+  front, so a mask the door's size, 10 cm proud of the wall, is drawn into the depth buffer only,
   after the rooms and the leaf and before the town: the open leaf gives way to the room. From
-  inside it faces away and is not drawn. Shut, neither mask nor leaf is drawn from the street,
-  so the painted door stands and preparing a building, or letting it go, never changes how its
-  front looks (Kevin, 2026-12-11, T-4156: the leaf stood flat across a shop's recessed doorway
-  and blinked as buildings were prepared); the leaf shows once it moves, or from inside. The
+  inside it faces away and is not drawn. 10 cm clears the detailed shopfront's door, drawn 6 cm
+  out (`city-fronts.js`), and stays behind its piers, cornice and boards. Shut, neither mask nor
+  leaf is drawn from the street, so the painted door stands and preparing a building, or letting
+  it go, never changes how its front looks (Kevin, 2026-12-11, T-4156: the leaf stood flat across
+  a shop's recessed doorway and blinked as buildings were prepared); the leaf shows once it
+  moves, or from inside. That shopfront keeps its stand-in's bays, so its door is drawn in the bay
+  the building's own door is hung in, as wide as it (T-4075: Kevin found an open door drawn shut,
+  and Open door at a front whose drawn door was a bay away from the real one). The
   building's own footprint leaves the walker's push-out while it is prepared; its walls hold.
+- **The doors that open glow.** Kevin, 2026-12-11: "something discrete marking the doors you can
+  open so we don't just try random doors, like a gentle glow outline understated". The shut doors
+  and gates within 24 m that Interact can open, the nearest six, carry the use-outline's line at
+  0.4 of its strength (`use-outline.js` `createDoorGlow`); the one the key names keeps the full
+  line. An interior's door is ready once its building is prepared, 40 m out, so it glows exactly
+  when Open door will work. The mask hides the leaf from the street, and a line drawn on the leaf
+  with it, so an interior door's line is drawn on a hidden box the opening's size 1 cm in front of
+  the mask. Settings › Display › Nearby people, Glow on doors you can open, on by default.
 - **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
   a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to
   0.6, so a room keeps about its light while the street seen back through the door reads
@@ -1096,6 +1118,15 @@ building; `interiors/light/lamps.json` is the lamp kit.
 - **The lamplighter (ours).** A room's lamps burn when the daylight it has, its own and its
   neighbours', is less than they would give; lamps and sky are in lux scaled between the
   street's day and night keys, so a lit room at dusk reads against the street as it should.
+- **The lamps seen (T-4075).** Every lamp but a hearth's fire is drawn where it burns
+  (`interiors/lib/lamp-draw.mjs`): a globe or chimney about the flame (`GLOBE_M`, 6 to 8.5 cm)
+  on its fitting of cast-iron rods (`fittingOf`: a stand lamp's column and foot, a bracket's
+  drop and its arm to the nearest wall, a pendant's rod to the ceiling). The fittings are lit
+  by the rooms as the furniture is; the globes are drawn unlit, at the lamp's candela over the
+  globe's projected area in the scene's units when it burns (hundreds of times the room's own
+  light, so it blows out as a flame does in a photograph) and as frosted glass in the room's
+  key (`GLASS_OUT`) when it is out. Two instanced draws a building, packed by the rooms in view,
+  taken from the furniture's allowance under `DRAWS_INSIDE`.
 - **The page.** The patched materials (one copy of each class's material a building, under one
   program a class) read their diffuse light from the grid by three's own LightProbeGrid maths
   and their specular light from the room's box-projected reflection probe, blended to the
@@ -1106,12 +1137,18 @@ building; `interiors/light/lamps.json` is the lamp kit.
   Filmic); there is no LUT here or in the street, so there is none of the interior's own.
 - **The eye's adaptation (a liberty, ours).** `world.js setIndoorStops` eases the street's
   exposure by the stops `meterStops` reads from the eye's room and the rooms it sees: its key to
-  mid-grey, no window seen past sRGB 252 and no surface under sRGB 2. A daylit back room holds
+  mid-grey, no window seen more than `WINDOW_OVER_STOPS` (2) past sRGB 252 and no surface under
+  sRGB 2. The street may glow white through the glass so the room reads (Kevin, Dec 11 2026). A daylit back room holds
   12 to 13 stops between its window and its darkest wainscot, more than the tone mapper's 11, and
   a lamplit room at night more than that between flame and corner. Where a room's range is more
   than the tone mapper holds, its shadows are lifted, light from every way at once, just enough to
   read at the stops of the brightest room it is seen from. This is a presentation choice, not
-  evidence: the eye's local adaptation, which one exposure cannot do.
+  evidence: the eye's local adaptation, which one exposure cannot do. Since T-4075 the lift and
+  the daylight's share of a room's bounce are not even through the room: each probe takes them by
+  its view of the room's windows and openings (`BOUNCE_FALLOFF`: 1 - 0.7 + 0.7 (view / mean)^0.6,
+  the bounce's weights averaging 1 over the room so its flux is the sphere's, the lift's never
+  under the room's lift), so a side-lit room is brightest by its windows and doors and dimmest in
+  its far corners, as the critic asked ("evenly lit", Dec 11 2026). The weights are ours.
 - **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
   for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
   are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
@@ -1280,6 +1317,92 @@ page's plan and the sheet's differed and one stand fell in the wrong room. `crit
 now applies a street's restyle before any plan, in the critic, its tests and the run, and the
 anchors were set again for five storeys (two moved, the sliding-door view taken to the top floor,
 whose doors stand open, and four added on the third and fourth floors).
+
+The critic's first scores on those frames (mean 3.9 of 10, phone) put darkness first, then the
+neighbour's arched brick showing on the side walls and the HUD over the frames. The second pass:
+the town overlaps attached neighbours by up to 2 cm, so `assemble.mjs` draws a blank side wall
+`PARTY_INSET_M` (3 cm) in, where the room's own face is nearest; the run hides every element
+but the canvas while the stands are shot; the meter may open `WINDOW_OVER_STOPS` past the
+windows' line (above, "The eye's adaptation"); and every wall carries a pine skirting board
+(`SKIRTING`, 18 cm high and 2 cm proud, tagged `skirting`) along its foot, cut where its openings
+are, drawn in the floors' class so it costs no draw of its own. The town's field lay level with the
+ground floor (laid at the base) and drew over its boards, so the sales floor read as paving:
+`interior-entry.js` now hands main.js the held buildings' footprints (`GROUND_CUT_INSET_M`, 5 cm
+inside the walls) and the field is cut out under them with `terrain.setPassageGround`, after the
+town's own pieces. In 1871 the tunnels' own pieces (four approaches, two shafts, two stair wells)
+filled the field's eight quads, so the buildings' were dropped and the field still drew, lit by the
+street, white once the eye adapted to the room: `terrain.js` `PASS_CUT_MAX` is 16, warns past it,
+and `test_interiors_door.mjs` holds the tunnels' count plus `HELD` under it. That was not all of
+it: the next run's ground floor was still white. The kit's business blocks stand on a stone base
+whose top covers the whole footprint 0.3 m up (`commercial_3__near`), so the town's own building
+drew a sunlit slab over the shop's boards, under the visitor's feet. The same cuts now go to
+`city-weather-1871.js` `setHoldCut` (through the context city's `holdCut`), and the town's
+buildings drop every level face 5 to 50 cm over a held ground floor inside its walls
+(`HOLD_CUT_BAND_M`); the walls, the door's step and the sills above stay. The sign-off run's
+`under_eye` reading, which names what lies under the eye, now reads each mesh on its own, since
+one unreadable mesh had left it empty. The furniture had a
+like fault: `furniture-draw.mjs` copied each class's material with `clone()`, which drops the
+materials library's patch (`interiorSurface`), and a surfaced class's colour is white, so every
+piece drew white; the copy now keeps the patch. The run also gives the interiors their own clock at each stand (the held
+animation hands them a dt of 0, so the eye never adapted past the room it came in by). A room's
+fill light now falls off from its windows and doors (above, "The eye's adaptation"): the sales
+floor goes from sRGB 99 by the windows to 42 two thirds of the way back, and a windowless upper
+room from about 110 by its door to 45 in its far corner, where both read flat before.
+
+Kevin's walk on dev (2026-12-11) found four more. The shop floor at 24 W Lake still read pale
+sand: the mobile run's `floor_by` probe showed hiding the `1871_yard` material turned that pixel
+from the sand to the boards. `street-surfaces-1871.js` draws the back lots' yard ground at order
+0.1 with no depth write, over the interiors' floors (order -20), so it now takes the same hold
+quads (`holdCutState`) and discards inside a held footprint within 1 m of its floor. The flicker
+on a shop's side walls was its maps, notices and almanacs: `dress.mjs` hung them from the
+outline, inside the party wall that `assemble.mjs` draws `PARTY_INSET_M` in, or in its very
+plane. `assemble.mjs wallFaceInset` names each wall's drawn face and every wall-hung piece is
+hung from it; `test_interiors_dress.mjs` fails any fitting that sits within 2 mm of, or behind, its
+wall's face (1136 did before). Flat floor pieces that overlap (a rug, a worn patch) are lifted
+1.3 mm apart in turn (`models.mjs LIFT.step`) so they no longer fight. A bench stood across a
+street door: `furnish.mjs doorKeep` keeps an aisle `street_door_clear_m` (2.4 m) deep and the
+door's width plus `street_door_extra_m` (0.8 m) wide clear inside every street door, as the
+period kit's rules say. And a stair's foot stood 0.15 m from the hall's end wall, beside its
+end door, so the visitor had to edge on from the side: the generators now stand a flight
+`house.mjs flightGap` off its end walls, a `LANDING_M` (0.9 m) landing where the hall is long
+enough and half of what is left where it is not, a shorter flight taking what it leaves at its
+own end; and `roof.mjs` first tries garret flights with 0.75 m of floor straight on at both ends.
+A dog-leg keeps its flights close to the wall at the end they turn at unless full landings fit
+(`doglegGap`): a part landing there left which way each flight climbs to chance and stranded two
+upper floors in the walk test. Over 118 sampled flights the feet boxed in by a wall or a door
+fell from 64 to 6, the rest in halls and garrets too short for more.
+
+A second critic on that run's phone frames (mean 4.4) found a torn, milky band across the
+floors and ceilings of the back lofts. Two faults: `lit.mjs` found a surface's probe (and so its
+room's reflection) from three's `geometryNormal`, which is the relief's normal, so the lookup
+crossed a probe's edge grain by grain; it now uses `nonPerturbedNormal`. And the room's
+reflection probe holds the street through the glass, stops over the room, so matt boards seen
+at a glance wore it as a sheen where a probe stood in the room and none where the probe fell in
+the wall; the reflection is held to `IP_REFL_MAX` (1.5) times the room's mean light.
+The plan gives back stores and lofts an `open_joists` ceiling, but it was drawn as flat boards;
+`assemble.mjs joists` now hangs `JOIST` (2 x 10s, 5 x 24 cm, at 16 in. centres) across the
+building under a flat ceiling, cut round every flight's well and left out where they would
+leave under 2.1 m: 216 triangles on the slice, in the ceiling's own class, so no draw of its own.
+Each tread has a 25 mm nosing over its riser, and each side of a flight not run along a wall
+gets a balustrade (`assemble.mjs balustrade`, sizes in `RAIL`): a newel on the first tread, a rail
+0.86 m above the line of the nosings to the head, and two square balusters a tread, all in the
+stair's class.
+Every doorway, archway, sliding-door opening and street or hoist door has a casing on each
+room's side (`assemble.mjs casing`, sizes in `CASING`): legs and a head 10 cm wide standing
+28 mm out, prouder than the skirting so the two never share a face, cut where the wall ends or
+the ceiling comes down; grained wood where the walls are finished, plain boards otherwise.
+The probe grid (a probe a metre) cannot hold the dark in a room's corners, so `lit.mjs ipCorner`
+takes it from the room's box, the reflection probe's: within `IP_CORNER_M` (0.55 m) of two of
+its faces the probes' light falls by up to `IP_CORNER_K` (38%), a little more in a three-face
+corner. The sun's patches are added after it, undimmed.
+The phone's ceiling of 60 draws inside counts every draw the interiors make, so `interior-entry.js
+cull()` takes the sun's patches (now shown only on the levels in view, `lit.mjs showSun(visible,
+levels)`) and each street door's leaf and mask (while its building's rooms are in view) out of
+the furniture's allowance as well as the rooms and lamps; the still-frame job read 63 at the
+first-floor office before. The allowance is the frame's, not each building's: every building's
+rooms, lamps, sun and doors are counted first and the furniture gets what is left, so a neighbour
+held beside the slice no longer takes the count past 60 (the sign-off read 64 to 66 on the ground
+floor when each building had 60 of its own).
 
 - **The run.** `tools/smoke_interiors_1871.mjs` boots the published `/1871/?interiors=1` at
   390 x 780 and 1280 x 800, stands 8 m in front of the slice, waits for `interior-entry.js` to
