@@ -21,6 +21,9 @@ const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
 /** The viaduct draws after every street decal (their orders run to 10.33), so none shows through its deck. */
 const VIADUCT_ORDER=10.5;
+/** T-4154: the infrastructure's plank floors (quays, bridge decks, tenders' floors) are drawn from
+ * both sides, so a dock or a bridge is solid seen from under it (tools/test_decks_solid_below.mjs). */
+export const PLANK_FLOOR_SIDE=THREE.DoubleSide;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
 import { buildFrontsAsync, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
@@ -785,10 +788,17 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // other a pixel at a time as the eye moves. The plank floors that write depth (not the
       // walks and crossings, which are decals) are pulled toward the eye a little, as the docks'
       // ground is (landmarks.js, factor -1), so the boards always lie over the timbers.
+      // Kevin, 2026-12-11, at the end of LaSalle Street on the north bank: "when walking under
+      // past this dock area i could see through it but over it it looks solid". The quays',
+      // bridges' and tenders' plank floors are one face each, wound to face up, so from the bank
+      // or a deck below them, or a boat under a bridge, the boards were culled and the eye saw
+      // the sky and the town through the dock. They are drawn from both sides (PLANK_FLOOR_SIDE):
+      // the boards' underside over the framing, lit from below, at no added triangle or byte.
       let material=batch.material;
       if (!decal && material.depthWrite!==false && /_plank$/.test(material.name ?? '')) {
         material=PLANK_FLOOR.get(material) ?? PLANK_FLOOR.set(material,material.clone()).get(material);
         material.polygonOffset=true; material.polygonOffsetFactor=-1; material.polygonOffsetUnits=-1;
+        material.side=PLANK_FLOOR_SIDE;
         materials.add(material);
       }
       const mesh=new THREE.Mesh(geometry,material);

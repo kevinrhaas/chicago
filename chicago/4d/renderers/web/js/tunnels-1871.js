@@ -36,10 +36,12 @@
 import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { createTunnelWalk, profileAt, frameOf, tunnelCrowd, fireMinute, cribPentagon,
-  MOUTH_H_M, NEWEL_R, STAIR_STEPS, TOP_LANDING_RAD } from './tunnels-1871-walk.js';
+  MOUTH_H_M, NEWEL_R, STAIR_STEPS, TOP_LANDING_RAD, LAKE_EYE_M, SEATED_EYE_M } from './tunnels-1871-walk.js';
 import { paintSurface } from './street-surfaces-1871.js';
 import { spokedWheelGeometry } from './weathering.js';
 
+/** T-4153: a standing eye over the feet (walker.js WALK.eyeHeight is about this; a seat is lower). */
+const EYE_M = 1.6;
 const CONF = { attested: 0, documented: 0, inferred: 0.5, reconstructed: 1 };
 const W3 = (e, n, y) => [e, y, -n];
 
@@ -179,7 +181,7 @@ vec3 chiTunLight(vec3 t) {
 `;
 
 export async function createTunnels1871({ dataBase, terrain = null, confidence = null, problems = [],
-  detail = 'full', daylight = () => 1, place = null, visitor = () => null, say = () => {} } = {}) {
+  detail = 'full', daylight = () => 1, place = null, visitor = () => null, say = () => {}, walkTo = null } = {}) {
   const group = new THREE.Group();
   group.name = 'tunnels-1871';
   const out = { group, walk: null, things: [], cutPieces: [], stats: { triangles: 0, drawCalls: 0 },
@@ -914,7 +916,8 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   function underDatum(camera) {
     if (!camera) return false;
     const e = camera.position.x, n = -camera.position.z;
-    if (camera.position.y < street - 0.2 && (walk.riverAt(e, n) || walk.passageAt(e, n))) return true;
+    // T-4153: inside a cut, the covered way or the passage, never the bank over the covered way.
+    if (camera.position.y < street - 0.2 && walk.insideAt(e, n, camera.position.y, EYE_M)) return true;
     if (camera.position.y > 0.35) return false;
     if (walk.shaftNear(e, n, walk.shafts[0].r + 0.5)) return true;
     const { s, x } = walk.lake.frame.local(e, n);
@@ -925,7 +928,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
    * tunnels open at both ends of the arch, out along their line; the Lake Tunnel only up its shafts. */
   out.soundPlace = ({ e, n, y } = {}) => {
     if (![e, n, y].every(Number.isFinite)) return null;
-    const at = y < street - 0.2 ? walk.riverAt(e, n) : null;
+    const at = y < street - 0.2 && walk.insideAt(e, n, y, EYE_M) ? walk.riverAt(e, n) : null;
     if (at && !walk.isOpen(at.r, at.s)) {
       const f = at.r.f;
       return { kind: 'tunnel', id: at.r.t.id ?? 'river_tunnel', openings: [[at.r.p0, -1], [at.r.p1, 1]].map(([s0, k]) => {
@@ -933,7 +936,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         return { e: pe, n: pn, ne: f.ue * k, nn: f.un * k, open: 1 };
       }) };
     }
-    if (y < street - 1.5 && walk.passageAt(e, n)) return { kind: 'tunnel', id: 'foot_passage', openings: [] };
+    if (y < street - 1.5 && walk.passageAt(e, n) && walk.insideAt(e, n, y, EYE_M)) return { kind: 'tunnel', id: 'foot_passage', openings: [] };
     if (y > 0.35) return null;
     const { s, x } = walk.lake.frame.local(e, n);
     if (s > -5 && s < walk.lake.length + 5 && Math.abs(x) < 3) {
@@ -969,12 +972,35 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     walk.arriveAt(null);
   };
   const lakeBearing = lt.bearing_deg;
+  // T-3553 (Kevin, 2026-12-11: "all of them should have a boarding and deboarding animation not just
+  // flash jump"): the eye walks onto the cage, and into the earth car and out again, rather than
+  // being put there (`walkTo`, main.js over board-way.js: nodes { e, n, floor, cap } walked in order,
+  // `done` when there). Without it, or under reduced motion, they are put there at once as before.
+  const stepping = { on: false };
+  const walkThen = (nodes, bearing, done) => {
+    stepping.on = true;
+    const finish = () => { stepping.on = false; done(); };
+    let started = false;
+    try { started = !!walkTo?.(nodes, { endBearing: bearing, done: finish }); } catch { started = false; }
+    if (!started && stepping.on) finish();
+  };
+  /** Beside the car in the bore, on the visitor's side of it, `s` along. */
+  const besideCar = (s) => {
+    const v = visitor?.(), f = walk.lake.frame;
+    const side = v && f.local(v.e, v.n).x < 0 ? -1 : 1;
+    const [e, n] = f.world(s, side * 0.55);
+    return { e, n, floor: walk.lake.floor(s), cap: LAKE_EYE_M };
+  };
   for (const sh of walk.shafts) {
     const isShore = sh.id === 'shore';
     const target = { y: null };
     const cageTo = (y) => ({ label: 'The cage comes', until: () => Math.abs(sh.cage.y - y) < 1e-3 && !sh.cage.moving,
       run: (t) => { if (t === 0) target.y = y; }, timeout: 90 });
-    const board = (y) => ({ label: 'Into the cage', seconds: 0, run: () => { sh.cage.carrying = true; placeAt(sh.at[0], sh.at[1], isShore ? lakeBearing : lakeBearing + 180, y); } });
+    const board = (y) => ({ label: 'Into the cage', until: () => !stepping.on, timeout: 8, run: (t) => {
+      if (t !== 0) return;
+      const bearing = isShore ? lakeBearing : lakeBearing + 180;
+      walkThen([{ e: sh.at[0], n: sh.at[1], floor: y }], bearing, () => { sh.cage.carrying = true; placeAt(sh.at[0], sh.at[1], bearing, y); });
+    } });
     const descend = { id: 'shaft_down', label: isShore ? 'Go down the Lake Tunnel shaft' : 'Go down the crib’s shaft', to: 'bottom',
       steps: [cageTo(sh.top), board(sh.top), { ...cageTo(sh.bottom), label: 'Going down' },
         { label: 'At the foot', seconds: 0, run: () => { sh.cage.carrying = false; } }],
@@ -986,15 +1012,27 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       said: isShore ? 'At the top of the shore shaft.' : 'On the crib, two miles out in the lake.' };
     const ride = { id: 'tunnel_ride', label: isShore ? 'Ride the tunnel railway to the crib' : 'Ride the tunnel railway back to shore', to: 'bottom',
       steps: [
-        { label: 'Into the car', seconds: 0, run: () => {
-          walk.ride.car = walk.carS(isShore ? 'shore' : 'crib');
-          walk.startRide(isShore ? 'shore' : 'crib');
-          const [e, n] = walk.ride.seat;
-          place?.({ e, n, bearing: isShore ? lakeBearing : lakeBearing + 180 });
-          sayLine(isShore ? 'The mule leans into the collar; two miles to the crib.' : 'Back toward the shore, two miles.');
+        { label: 'Into the car', until: () => !stepping.on, timeout: 8, run: (t) => {
+          if (t !== 0) return;
+          const from = isShore ? 'shore' : 'crib', bearing = isShore ? lakeBearing : lakeBearing + 180;
+          const s0 = walk.carS(from), [se, sn] = walk.lake.frame.world(s0, 0);
+          // to the car's side in the bore, then down onto its seat
+          walkThen([besideCar(s0), { e: se, n: sn, floor: walk.lake.floor(s0) + 0.2, cap: SEATED_EYE_M }], bearing, () => {
+            walk.ride.car = s0;
+            walk.startRide(from);
+            const [e, n] = walk.ride.seat;
+            place?.({ e, n, bearing });
+            sayLine(isShore ? 'The mule leans into the collar; two miles to the crib.' : 'Back toward the shore, two miles.');
+          });
         } },
         { label: 'Riding the tunnel railway', until: () => !walk.ride.active, timeout: 1200 },
-        { label: 'Out of the car', seconds: 0, run: () => { const p2 = walk.alight(); placeAt(p2.e, p2.n, isShore ? lakeBearing + 180 : lakeBearing, p2.y); } },
+        { label: 'Out of the car', until: () => !stepping.on, timeout: 8, run: (t) => {
+          if (t !== 0) return;
+          const p2 = walk.alight(), bearing = isShore ? lakeBearing + 180 : lakeBearing;
+          // up off the seat beside the car, then along the walk to the shaft's foot
+          walkThen([besideCar(walk.ride.car ?? walk.carS(isShore ? 'crib' : 'shore')), { e: p2.e, n: p2.n, floor: p2.y, cap: LAKE_EYE_M }], bearing,
+            () => placeAt(p2.e, p2.n, bearing, p2.y));
+        } },
       ],
       said: isShore ? 'At the crib’s end of the Lake Tunnel. The cage goes up to the crib.' : 'At the shore end of the Lake Tunnel.' };
     const thing = { id: `lake_tunnel_shaft:${sh.id}`, name: isShore ? 'Lake Tunnel shaft' : 'The crib’s shaft', kind: 'shaft',

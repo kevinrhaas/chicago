@@ -341,7 +341,10 @@ WIDE_RANGE_YEARS = 12
 # of each of the 256 1871 landmarks (their web derivatives; the texture sheets they share with
 # the full models ship once). The PR's published tree read 781.18. 782 + 138.5 = 920.5 MiB,
 # 33 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §25.
-SITE_BUDGET_MB = 782
+# 2026-12-12, 782 -> 790 MiB: the owner's card choice "Raise to 790 MB" for the evening's 1871
+# PRs (batch #2871 read 782.2; #2840, #2869, #2870 stood at the line on their own).
+# 790 + 138.5 = 928.5 MiB, 25 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §26.
+SITE_BUDGET_MB = 790
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).

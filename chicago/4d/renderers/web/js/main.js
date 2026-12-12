@@ -239,6 +239,7 @@ import { isoOf as fireMapIsoOf, minutesOf as fireMapMinutesOf } from './fire-map
 import { loadModernStreets } from './modern-streets.js';
 import { resolveSharpness } from './sharpness.js';
 import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
+import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
@@ -253,6 +254,7 @@ import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one mot
 import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
+import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
 // T-3732 the 1835 first visit fetched 0.16 MB of 1904 code (the street grid, parkway elms, gas
@@ -3004,6 +3006,20 @@ async function boot() {
   // (walker.js setSubsurface), the field and the street surfaces are cut out over the approaches,
   // and the shafts' cages and the tunnel railway are things to work with Interact.
   api.tunnels1871 = null;
+  // T-3553 (Kevin, 2026-12-11: "a boarding and deboarding animation not just flash jump"): a way the
+  // eye walks that belongs to no ride's own module (the Lake Tunnel's cages and earth car): world nodes
+  // { e, n, floor, cap } walked in order (the eye `floor` + its height, no higher than `cap` over it),
+  // then `done`. False (and nothing walked) under reduced motion; the tick below carries it.
+  const eyeWay = createBoardWay();
+  let eyeWayDone = null;
+  const walkEyeTo = (nodes, { endBearing = null, done = null } = {}) => {
+    const eyeH = WALK.eyeHeight;
+    const pts = (nodes ?? []).map((k) => ({ e: k.e, n: k.n, y: k.floor + Math.min(eyeH, Number.isFinite(k.cap) ? k.cap : eyeH) }));
+    if (walker.state.flying || !eyeWay.begin({ dir: 'on', from: eyeOf(walker), nodes: pts, endBearing, eyeH, follow: false })) return false;
+    eyeWayDone = done;
+    return true;
+  };
+  api.eyeWay = { walk: walkEyeTo, get active() { return eyeWay.active; } };
   if (String(YEAR) === '1871') {
     try {
       const { createTunnels1871 } = await import('./tunnels-1871.js');
@@ -3011,6 +3027,7 @@ async function boot() {
         daylight: () => Math.max(0, Math.min(1, ((world.sun?.elevationDeg ?? 30) + 3) / 12)),
         place: ({ e, n, bearing }) => walker.teleport({ local_e: e, local_n: n, yaw_deg: bearing, pitch_deg: 0 }),
         visitor: () => (walker.state.flying ? null : walker.state),
+        walkTo: walkEyeTo,
         say: (text) => hud.say(text) });
       if (tunnels.walk) {
         scene3d.add(tunnels.group);
@@ -3174,6 +3191,8 @@ async function boot() {
   });
   scene3d.add(railway.group);
   api.railway = railway;
+  // T-4154: a trestle's ties are walked on (railway-decks.js walkDecks)
+  if (railway.walkDecks?.length) decks.push(...railway.walkDecks);
   // T-2775: on a phone the yard goes to the GPU now and lets go of its page arrays,
   // with the zones near the spawn already deciding which rails they draw.
   railway.update(camera);
@@ -4955,9 +4974,9 @@ async function boot() {
     if (!draws('residents')) { void openPersonCard(personId, { approach: !!approach }); return; }
     hud.setPanel(true); hud.selectTab('people'); api.people.open?.(personId);
   });
-  api.humans.on('role_open', ({ roleCard, approach }) => {
+  api.humans.on('role_open', ({ roleCard, approach, instanceId }) => {
     if (approach && (hud.settings.walkUpCards !== true || walkUpBlocked())) return;
-    if (nearbyMenu) nearbyMenu.role(roleCard);
+    if (nearbyMenu) nearbyMenu.role(roleCard, api.humans.actors?.find?.((a) => a.id === instanceId) ?? null);
     else showHumanRoleCard(roleCard);
   });
   // T-3887: the Man at the Crib (Colbert and Chamberlin p. 351) on the crib's deck, an
@@ -5037,7 +5056,9 @@ async function boot() {
       // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
       // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).
       const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null,
-        parked: api.parkedTransport?.records ?? [] });
+        parked: api.parkedTransport?.records ?? [],
+        // T-3553 (Kevin 2026-12-11): a ring before the door only for the households whose children kneel at their game.
+        ringed: (home) => humanTasks.householdGame(home) === 'kneel' });
       // Each moored hull's own hands, for the helm to take with her (fleet-helm.js).
       api.fleetHands = new Map();
       for (const entry of inside.people ?? []) {
@@ -5443,7 +5464,7 @@ async function boot() {
   api.horseRailway = null;
   if (String(YEAR) === '1871') {
     import('./horse-railway-1871.js').then(({ mountHorseRailway1871, transitMap }) => mountHorseRailway1871({
-      dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
+      dataBase: bases.dataBase, confidence, problems, coarse: lowMem, renderer,
       detail: () => detailLevel,
       height: (e, n) => api.roadHeight1871?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? NaN,
       humans: () => api.humans ?? null,
@@ -6432,7 +6453,7 @@ async function boot() {
   // time and the stars, and asks "End trek?" on Esc. Loaded after the town, in a year with treks.
   api.treks = null;
   if (TREK_YEARS.has(String(YEAR))) {
-    import('./treks-host.js').then(({ mountTreks }) => mountTreks({
+    Promise.all([import('./treks-host.js'), import('./trek-chime.js')]).then(([{ mountTreks }, { createTrekChime }]) => mountTreks({
       dataBase: bases.dataBase, year: String(YEAR), walker, router, scene: scene3d,
       say: (text) => hud.say(text), units: () => hud.settings.units, streetLines: contextStreetLines,
       groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
@@ -6453,6 +6474,8 @@ async function boot() {
       // The keepsake goes in the year's Daybook, beside the jaunts' (Wayfinding).
       award: (jaunt) => api.jaunts.daybook().then((book) => book?.award?.(jaunt, { completion_eligible: true })),
       setRoute: (points) => navigation.setGuide(points ?? (guideMe.active ? guideMe.routeAhead() : null)),
+      // T-4153: a soft bell at each goal, on the Effects level (silent while sound is off).
+      chime: createTrekChime({ sound: () => api.sound ?? null }),
     })).then((treks) => {
       api.treks = treks;
       const id = new URLSearchParams(location.search).get('trek');
@@ -6695,11 +6718,22 @@ async function boot() {
       if (pointerlock.dragged) return;
       const r = canvas.getBoundingClientRect();
       const at = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      if (clickClosesNearby(at)) return; // Kevin 2026-12-11: the same click closes what it opened
       if ((popup.openId || inspectingByHand()) && switchPersonCard(at)) return;
       if (popup.openId) { popup.close(); return; }
       if (inspectingByHand()) { releaseInspect(); return; }
+      if (api.readables?.card?.open) { api.readables.close(); return; }
+      if (clickClosesPersonCard(at)) return;
       inspect(at, { by: 'hand' });
       return;
+    }
+    // Kevin 2026-12-11 ("click on them again and close dismiss that"): with the mouse free, a
+    // click on the person (or thing) whose menu is up, or whose card a click opened, puts it
+    // away, and the same click takes the look back, as a click with a building's card open does.
+    if (!pointerlock.isLocked) {
+      const r = canvas.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      if (clickClosesNearby(ndc) || clickClosesPersonCard(ndc)) { pointerlock.lock(); return; }
     }
     // T-3614: with the mouse free, a click on a person's name card opens their card, where a
     // click anywhere else takes the look (a touch tap reaches the same card through Interact).
@@ -6718,6 +6752,7 @@ async function boot() {
     // the same click takes the look back.
     if (popup.openId) popup.close();
     else if (inspectingByHand()) releaseInspect(); // T-3022: Inspect, the same
+    else if (api.readables?.card?.open) api.readables.close(); // T-4033: a document's card, the same
     if (!pointerlock.isLocked) pointerlock.lock();
   });
 
@@ -6997,6 +7032,58 @@ async function boot() {
     inspectHit(found, 'hand');
     return true;
   }
+  /**
+   * Kevin 2026-12-11 ("when you go up to a person and click to interact and you get their menu
+   * ... you could click on them again and close dismiss that, probably the same with
+   * everything"): what a click or tap opened, the same click on the same thing closes, as one on
+   * a building already let its card go (T-2954). A click on the person, building or thing whose
+   * page the Nearby menu shows puts the menu away, and so does one on the car a click offered
+   * Board for (the list, Board first). True when it closed the menu.
+   */
+  function clickClosesNearby(ndc) {
+    if (!nearbyMenu?.active) return false;
+    if (nearbyMenu.depth === 1 && !nearbyMenu.reading && transitUnderAim(ndc)) { nearbyMenu.close(); return true; }
+    const hit = hitUnderAim(ndc)?.hit;
+    if (!hit || !nearbyMenu.holds((page) => nearbyPageIsFor(page, hit))) return false;
+    nearbyMenu.close();
+    return true;
+  }
+  /** Is this Nearby page (a person's `actor`, a building's `b:<id>`, a thing's `t:<id>`) the
+   *  page of what the click hit? */
+  function nearbyPageIsFor(page, hit) {
+    if (page.actor && hit.actor) return page.actor === hit.actor;
+    if (page.actor) return false;
+    const id = hit.record?.id ?? null;
+    if (!id || typeof page.id !== 'string') return false;
+    if (page.id === `b:${id}`) return true;
+    const thing = page.id.startsWith('t:') ? interactions.get(page.id.slice(2)) : null;
+    return !!thing && (thing.structureId === id || (!!hit.actor && thing.actor === hit.actor));
+  }
+  /**
+   * Kevin 2026-12-11: a person's card a click opened, put away by a click on the same person
+   * again (their body or their name card): in Inspect (a person shown in their house) let go
+   * as a building is, on the People screen (a townsperson with no house to show them in, the
+   * 1871 city's) back to where the Navigator was, in the drawer the drawer closed. A card the
+   * visitor walked into is not one a click opened: a click on them makes it theirs, as before.
+   * True when it put one away.
+   */
+  function clickClosesPersonCard(ndc) {
+    if (!personCardOpen() || popup.openId || (handInspect?.approach && !inspectingByHand())) return false;
+    const found = hitUnderAim(ndc);
+    if (!['figure', 'staged', 'name'].includes(found?.kind)) return false;
+    const id = found.hit.personId ?? null;
+    if (!id || id !== shownPersonId()) return false;
+    if (inspectingByHand()) { releaseInspect(); return true; }
+    const card = [...document.querySelectorAll('.insp-person-card[data-person-id], .people-card-name')]
+      .find((n) => n.checkVisibility?.() ?? n.offsetParent !== null);
+    if (card?.closest?.('#navigator')) {
+      const was = peopleByClick; peopleByClick = null;
+      if (was?.id === id && was.wasLevel > 0 && was.wasApp && was.wasApp !== navigatorUi.app) void navigatorUi.select(was.wasApp);
+      else navigatorUi.closeApp();
+    } else if (hud.panelOpen()) hud.setPanel(false);
+    else return false;
+    return true;
+  }
 
   function inspectHit(found, by) {
     const hit = found?.hit;
@@ -7069,6 +7156,7 @@ async function boot() {
   // holds as the card did (T-2954): Esc, its Back key, or a click or tap on the town lets
   // it go, back to where the Navigator was (docked, if it was docked).
   let handInspect = null; // { id, wasLevel, opening, approach } while Inspect shows a building the visitor opened
+  let peopleByClick = null; // { id, wasLevel, wasApp }: the People screen a click on a person opened (clickClosesPersonCard)
   let letting = null;     // one let go while still opening: Inspect closes as soon as it is up
   // `approach`: the person card opened because the visitor walked up to someone (humans.js
   // `open` with approach). It is shown, not held: the pointer stays locked, focus stays on
@@ -9244,6 +9332,7 @@ async function boot() {
     // Walked up to with no house to show them on: no card, rather than the People list
     // raised over the town and left there (nothing puts it away when they walk on).
     if (approach) return false;
+    peopleByClick = navigatorUi ? { id, wasLevel: navigatorUi.level, wasApp: navigatorUi.app } : null;
     const selected = await navigatorUi?.select?.('people') ?? false;
     // Kevin 2026-12-09 (1871, Cornelius Potter: "I can click on them and hit 1 to interact but
     // then it thinks and just returns"): a person with no house in the registry (every 1871
@@ -11415,9 +11504,13 @@ async function boot() {
     // 2026-10-20), so a second building is one more click away, not one less.
     // T-3022: Inspect opened on a building by hand is released the same way.
     const askedAt = asked?.point ? new THREE.Vector2(asked.point.x, asked.point.y) : null;
-    if (asked && (popup.openId || inspectingByHand()) && switchPersonCard(askedAt)) { /* their card, at once */ }
+    // Kevin 2026-12-11: a click or tap on what the Nearby menu is open for puts it away.
+    if (asked && clickClosesNearby(askedAt)) { /* the menu it opened, closed */ }
+    else if (asked && (popup.openId || inspectingByHand()) && switchPersonCard(askedAt)) { /* their card, at once */ }
     else if (asked && popup.openId) popup.close();
     else if (asked && inspectingByHand()) releaseInspect();
+    else if (asked && api.readables?.card?.open) api.readables.close(); // T-4033: a document's card, as a card
+    else if (asked && clickClosesPersonCard(askedAt)) { /* the person's card a click opened, closed */ }
     // T-3978: a click or tap on a train, horse car or omnibus in reach offers Board (the Nearby menu, Board first).
     else if (asked && transitUnderAim(asked.point)) { tourInteracted(); nearbyMenu.open(); }
     else if (asked) inspect(asked.point ? new THREE.Vector2(asked.point.x, asked.point.y) : null, { by: 'hand' });
@@ -11469,6 +11562,12 @@ async function boot() {
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
+    // T-3553: onto a cage, into the earth car and out: the eye walks there (walkEyeTo), then is put there.
+    if (eyeWay.active) {
+      const q = eyeWay.place(null, null);
+      if (q) { eyeTo(walker, q, WALK.eyeHeight); visitorCarried = true; }
+      if (!q || q.done) { const done = eyeWayDone; eyeWayDone = null; try { done?.(); } catch (error) { problems.push(`eye way: ${error.message}`); } }
+    }
     // T-4147: the lagoon's ripple moves.
     api.lagoon1871?.update(visualDt);
     // T-4068: the doors round the visitor prepared, and the crossing's ease (1871; off with ?interiors=0).
@@ -11645,6 +11744,10 @@ async function boot() {
       // ghosted with the Confidence view on — that grade drawn see-through, last,
       // in a pass of its own (confidence.js § render).
       api.interiorEntry?.beforeRender?.();   // T-4070: inside, the street only through the openings
+      // Kevin 2026-12-11 (a State Street horse car's conductor, his shirt through his coat every
+      // second frame on Balanced): a frame that skips the sun's shadow map still poses every body
+      // for the view (skins-current.js).
+      keepSkinsCurrent(renderer);
       confidence.render(renderer, scene3d, camera);
       api.interiorEntry?.afterRender?.();
       if (sharpenWanted({ enabled: sharpenOn, scale: governor.scale, xr: renderer.xr.isPresenting })) sharpen.apply();

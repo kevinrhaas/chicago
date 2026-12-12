@@ -41,6 +41,8 @@ const RGB = {
   sand: 0xb39a6c, grain: 0x9c7f45,
   // T-3553: a marbles ring chalked on the walk.
   chalk: 0xe2ddcf,
+  // T-3553 (2026-12-11): the other games: a rubber ball, iron jackstones, a turned top, a hemp rope.
+  rubber: 0x8a2f24, jackiron: 0x5d5f63, toppaint: 0x2f4f7a, hemp: 0xb9a57c,
 };
 let shared = null;
 function parts() {
@@ -287,6 +289,11 @@ export const TOOLS = Object.freeze({
   // The one paper held up, open to its front page.
   paper(g) { P(g, 'box', 'paper', [0.004, 0.36, 0.26], [0.0, 0.16, 0.02]); P(g, 'box', 'cloth', [0.005, 0.05, 0.22], [0.0, 0.3, 0.02]); },
   // A pedlar's willow basket hanging from the fist by its handle, a cloth over the wares.
+  // T-3553 (Kevin 2026-12-11): the jackstones' little rubber ball in the fist; a top's wound cord,
+  // hanging from the fingers; a skipping rope's turned wooden handle (the rope itself: createRope).
+  jack_ball(g) { P(g, 'ball', 'rubber', [0.034, 0.034, 0.034], [0.02, 0, 0.03]); },
+  cord(g) { P(g, 'cyl6', 'hemp', [0.004, 0.42, 0.004], [0.01, -0.19, 0.02]); },
+  rope_handle(g) { P(g, 'cyl6', 'turned', [0.024, 0.12, 0.024], [0, 0.0, 0]); },
   basket(g) {
     for (const s of [-1, 1]) P(g, 'box', 'wicker', [0.012, 0.16, 0.012], [0, -0.07, s * 0.16], [s * 0.5, 0, 0]);
     P(g, 'tube', 'wicker', [0.4, 0.2, 0.28], [0, -0.24, 0]);
@@ -493,6 +500,23 @@ export const GROUND = Object.freeze({
     for (const [i, [x, z]] of at.entries()) P(g, 'ball', i % 3 ? 'clay' : 'stone', [0.026, 0.024, 0.026], [x, 0.012, z]);
     P(g, 'ball', 'cut', [0.03, 0.028, 0.03], [0.02, 0.014, 0.3]);
   },
+  // T-3553 (Kevin 2026-12-11): jackstones, five little iron jacks scattered on the walk.
+  jacks(g) {
+    const at = [[0.05, 0.06], [-0.07, 0.02], [0.09, -0.05], [-0.02, -0.08], [0.0, 0.1]];
+    for (const [i, [x, z]] of at.entries()) {
+      const j = new THREE.Group(); j.position.set(x, 0.012, z); j.rotation.set(0.4 * i, 1.1 * i, 0.3 * i); g.add(j);
+      for (const r of [[0, 0, 0], [Math.PI / 2, 0, 0], [0, 0, Math.PI / 2]]) P(j, 'cyl6', 'jackiron', [0.006, 0.026, 0.006], [0, 0, 0], r);
+    }
+  },
+  // A turned wooden top, spinning on its iron peg (humans.js turns `userData.spin`), a little tilted.
+  top(g) {
+    const spin = new THREE.Group(); spin.position.set(0, 0, 0); spin.rotation.z = 0.12; g.add(spin);
+    P(spin, 'cyl6', 'iron', [0.006, 0.02, 0.006], [0, 0.01, 0]);
+    P(spin, 'cone', 'toppaint', [0.055, 0.05, 0.055], [0, 0.045, 0], [Math.PI, 0, 0]);
+    P(spin, 'cyl', 'cut', [0.06, 0.012, 0.06], [0, 0.074, 0]);
+    P(spin, 'box', 'cut', [0.012, 0.012, 0.062], [0, 0.081, 0]);
+    g.userData.spin = spin;
+  },
   // T-4023: a carpenter's trestle (a sawhorse) with a board laid across it, the board's end out
   // over the side where it is sawn or nailed.
   sawhorse(g) {
@@ -597,4 +621,45 @@ export function placeTool(group, frame) {
   const parent = group.parent;
   if (parent) { parent.updateWorldMatrix(true, false); basis.premultiply(inv.copy(parent.matrixWorld).invert()); }
   basis.decompose(group.position, group.quaternion, group.scale);
+}
+
+/**
+ * T-3553 (Kevin 2026-12-11): a skipping rope, laid each frame between the two handles: from one fist
+ * out and round to the other, turned about the line between the hands by `phase` (0 overhead, 0.5
+ * under the feet), reaching to the ground at the bottom of its turn and a little over the head at the
+ * top (`under`: the fists' height above the ground there; `over`: how far it swings above them).
+ * One shared geometry: a unit arc, x from -1 to 1 along the hands, bowed +y, scaled to the throw.
+ */
+let ropeArc = null;
+export function createRope() {
+  if (!ropeArc) {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) { const t = (i / 24) * Math.PI; pts.push(new THREE.Vector3(-Math.cos(t), Math.sin(t), 0)); }
+    ropeArc = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.012, 4, false);
+  }
+  const g = new THREE.Group(); g.name = 'task-rope';
+  const turn = new THREE.Group(), arc = new THREE.Mesh(ropeArc, parts().mat.hemp);
+  arc.castShadow = true; turn.add(arc); g.add(turn);
+  g.userData = { turn, arc, fightWeapon: 'task' };
+  return g;
+}
+const RA = new THREE.Vector3(), RB = new THREE.Vector3(), RX = new THREE.Vector3(), RQ = new THREE.Quaternion();
+const UNIT_X = new THREE.Vector3(1, 0, 0);
+/** Lay `rope` (createRope) between world points `a` and `b` (the fists), turned to `phase` (0-1). */
+export function placeRope(rope, a, b, { phase = 0, under = 0.6, over = 0.55 } = {}) {
+  if (!rope || !a || !b) return;
+  RA.copy(a); RB.copy(b);
+  const parent = rope.parent;
+  if (parent) { parent.updateWorldMatrix(true, false); parent.worldToLocal(RA); parent.worldToLocal(RB); }
+  rope.position.copy(RA).add(RB).multiplyScalar(0.5);
+  RX.copy(RB).sub(RA);
+  const half = Math.max(0.05, RX.length() / 2);
+  rope.quaternion.copy(RQ.setFromUnitVectors(UNIT_X, RX.normalize()));
+  rope.scale.set(half, 1, 1);
+  const th = phase * Math.PI * 2;
+  const { turn, arc } = rope.userData;
+  turn.rotation.x = th;
+  // Its reach from the hands: the fists' height at the bottom, `over` at the top, between as it turns.
+  const reach = under + (over - under) * (1 + Math.cos(th)) / 2;
+  arc.scale.set(1, reach, reach);
 }

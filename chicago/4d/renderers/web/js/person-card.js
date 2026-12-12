@@ -55,6 +55,9 @@ const ARRIVED = /came to the United States in (\d{4})/;
 const words = (s) => String(s ?? '').replace(/_/g, ' ').trim();
 const capital = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const valueOf = (block) => (block && typeof block === 'object' ? block.value : block);
+const sexWord = (s) => (/^(f|female|woman)$/i.test(String(s ?? '')) ? 'f' : /^(m|male|man)$/i.test(String(s ?? '')) ? 'm' : null);
+/** A household entry's age at the scene date, where its record gives one: its age band's low end. */
+const ageOf = (x) => { const v = x?.age_band?.low ?? x?.age; const a = Number(v); return v != null && v !== '' && Number.isFinite(a) ? a : null; };
 const gradeOf = (block, fallback) => (block && typeof block === 'object' && block.confidence) || fallback || null;
 
 /** "The Glessner household at 1800 Prairie Avenue" → "The Glessner household". */
@@ -305,7 +308,18 @@ export function personModel({ row, person = null, household = null, citations = 
     roleText,
     // T-3929: the household's entries and its arrival note, which Ask your own question reads.
     kin: (Array.isArray(household?.persons) ? household.persons : []).map((x) => ({ id: x.id ?? null, name: String(x.name ?? ''),
-      relationship: String(x.relationship ?? ''), occupation: String(valueOf(x.occupation) ?? '').replace(/^none.*/, ''), grade: x.grade ?? null })),
+      relationship: String(x.relationship ?? ''), occupation: String(valueOf(x.occupation) ?? '').replace(/^none.*/, ''), grade: x.grade ?? null,
+      // Kevin 2026-12-11: Tell me your story names their family with their ages (life-story.js).
+      sex: sexWord(x.sex), age: ageOf(x), born: String((x.card_facts ?? []).find?.((f) => f?.label === 'Born')?.value ?? '') })),
+    // Kevin 2026-12-11: who is telling their own story, and the household's own name and year come.
+    sex: sexWord(p.sex ?? row?.sex),
+    age: ageOf(p),
+    householdId: household?.id ?? row?.household ?? null,
+    // The household's own reconstructed history (its head's and wife's), where Tell me your story reads
+    // the household's church, neighbourhood and year of coming for a child or a lodger whose own is short.
+    houseStory: (Array.isArray(household?.persons) ? household.persons : [])
+      .filter((x) => x.relationship === 'head' || x.relationship === 'wife')
+      .flatMap((x) => (Array.isArray(x.history?.paragraphs) ? x.history.paragraphs.map(String) : [])).join(' '),
     arrival: household?.arrival?.note ? { text: String(household.arrival.note), grade: household.arrival.confidence ?? null } : null,
     away: lived?.on_scene_date === 'no',
     // T-3531: whether the record has them in town on the scene's day at all ('absent' for

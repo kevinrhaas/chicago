@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tinsmith",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in Kentucky and came to Chicago about 1862. He works as a tinsmith, and the household lives on the South Side near Twelfth and State streets. The family's church is Quinn Chapel."
+     "He was born about 1821 in Kentucky and came to Chicago about 1862. He works as a tinsmith, and the household lives on the South Side near Twelfth and State streets. On a working day he goes down town to a hardware store on Lake Street. The family's church is Quinn Chapel."
     ]
    }
   },
