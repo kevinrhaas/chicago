@@ -539,21 +539,26 @@ omni.dispose();
     const id = `horse-car:${sv.id}:0`, bc = layer.boardable(p0.e, p0.n, 40).find(c => c.id === id);
     assert.ok(bc, `${end}: the car is built to board`);
     const walker = { state: { e: bc.e - Math.sin(bc.yaw) * 2.9 + Math.cos(bc.yaw) * 2, n: bc.n + Math.cos(bc.yaw) * 2.9 + Math.sin(bc.yaw) * 2, eyeY: 5, pitch: 0, flying: false, yaw: 0 },
-      bearingDeg: 0, apply() {}, teleport() {} };
-    const ride = createTransitRide({ sources: () => [layer] });
+      get bearingDeg() { return ((-this.state.yaw * 180 / Math.PI) % 360 + 360) % 360; }, apply() {}, teleport() {} };
+    // T-4170: the ride's views and the step aboard glide on this frame clock, never the runner's
+    // wall clock, so a slow CI runner and a fast laptop measure the same ride; the walker's bearing
+    // follows its yaw as the walk's does
+    let clock = 0;
+    const ride = createTransitRide({ sources: () => [layer], now: () => clock });
     ride.aim(walker.state.e, walker.state.n);
     assert.equal(ride.target?.id, id);
     ride.thing.actions.off[0].steps[0].run(0);
     const dt = 1 / 15;
-    let prev = null, jump = 0, turn = 0, closest = 9, stood = 0;
+    let prev = null, jump = 0, turn = 0, closest = 9, stood = 0, sj = 0, st = 0;
     for (let f = 0; f < 15 * 330; f++) {
+      clock += dt;
       layer.update(dt, cam);
       assert.ok(ride.hold(walker, { eyeHeight: 1.6 }), `${end}: still aboard after ${(f * dt).toFixed(1)} s`);
       cam.set(walker.state.e, walker.state.eyeY, -walker.state.n);
       if (layer.snapshot().built.find(x => `horse-car:${x.id}` === id)?.dwell) stood += dt;
       if (prev) {
-        jump = Math.max(jump, Math.hypot(walker.state.e - prev.e, walker.state.n - prev.n));
-        turn = Math.max(turn, Math.abs((((walker.state.yaw - prev.yaw) * 180 / Math.PI + 540) % 360) - 180));
+        const j = Math.hypot(walker.state.e - prev.e, walker.state.n - prev.n), tn = Math.abs((((walker.state.yaw - prev.yaw) * 180 / Math.PI + 540) % 360) - 180);
+        if (ride.stepping) { sj = Math.max(sj, j); st = Math.max(st, tn); } else { jump = Math.max(jump, j); turn = Math.max(turn, tn); }
       }
       prev = { e: walker.state.e, n: walker.state.n, yaw: walker.state.yaw };
       for (const a of crew) if (a.root.parent && a.root.visible && a.instance.id.includes(`${sv.id}:0`)) closest = Math.min(closest, Math.hypot(a.e - walker.state.e, a.n - walker.state.n));
@@ -561,6 +566,8 @@ omni.dispose();
     assert.ok(stood > tt_stand(sv) - 2, `${end}: the ride took in the whole stand at the line end (${stood.toFixed(0)} s)`);
     assert.ok(jump < car.speed_m_s * dt + .03, `${end}: the eye moves with the car, never jumps (${jump.toFixed(3)} m in a frame)`);
     assert.ok(turn < 1.5, `${end}: the eye turns through the run's bends, never by a whole bend in a frame (${turn.toFixed(2)} deg)`);
+    // the step aboard is its own walked glide (board-way.js), measured apart from the ride: never a cut
+    assert.ok(sj < .25 && st < 20, `${end}: the step aboard is walked, never cut (${sj.toFixed(3)} m, ${st.toFixed(1)} deg in a frame)`);
     assert.ok(closest >= .5, `${end}: no crewman comes within half a metre of a riding visitor (${closest.toFixed(2)} m)`);
     layer.dispose();
   }
