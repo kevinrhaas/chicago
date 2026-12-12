@@ -215,6 +215,16 @@ def _clear_of_cast(p, cast):
     return best
 
 
+def _way_clear(pts, least=0.4, step=0.25):
+    """T-4171: every point along the straight legs between `pts` stands `least` m clear of a building
+    (tools/check_stage_walls.py samples a walk every 0.25 m and refuses 0.3 m inside)."""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
+        if any(clearance((x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)) < least for k in range(n + 1)):
+            return False
+    return True
+
+
 def in_the_open(aid, a, b, least=1.5):
     """The farthest distance out to `a` along the stand's line (at offset b) that stands clear of the
     context's buildings: no figure is put inside one (the landmarks themselves arrive later)."""
@@ -223,7 +233,7 @@ def in_the_open(aid, a, b, least=1.5):
     return a
 
 
-def crowd(aid, watchers, fleers, seed):
+def crowd(aid, watchers, fleers, seed, clear_way=False):
     """Watchers stand about the stand, looking at the landmark; fleers come away from it past the
     stand and on behind. Deterministic from `seed`; every figure is unnamed."""
     _, target, _, _, L = frame(aid)
@@ -255,9 +265,16 @@ def crowd(aid, watchers, fleers, seed):
         role = {'m': 'A man getting away', 'w': 'A woman getting away', 'c': 'A child getting away'}[who]
         if clearance(mark(aid, a1, b1)) < 1.5:
             b1 = 0.0
-        start, end = mark(aid, a0, b0), mark(aid, a1, b1)
+        # T-4171 (`clear_way`): the way down past the stand is open ground too, not only where they
+        # start (since T-4117 drew a house by the O'Leary lot, the oleary-barn fleers started beyond the
+        # cottages and walked through them): start nearer the stand until the whole way is clear. The
+        # other stops' fleers come out of their landmark's doors, and keep their ways.
+        way = lambda a: [mark(aid, a, b0), mark(aid, (a + a1) / 2, (b0 + b1) / 2 + (1.5 if i % 2 else -1.5)), mark(aid, a1, b1)]
+        while clear_way and a0 > 3 and not _way_clear(way(a0)):
+            a0 -= 1
+        start, mid, end = way(a0)
         cast.append(extras({'extra': f'{aid}_flee_{i}', 'dress': dress, 'name': f'{role} (unnamed)', 'at': start, 'heading': hd(start, end),
-                            'beats': [{'t': t, 'walk': [mark(aid, (a0 + a1) / 2, (b0 + b1) / 2 + (1.5 if i % 2 else -1.5)), end], 'pace': pace}]}, more))
+                            'beats': [{'t': t, 'walk': [mid, end], 'pace': pace}]}, more))
     return cast
 
 
@@ -940,7 +957,7 @@ STOPS = [
          suction=lambda: copy.deepcopy(little_giant()[3]), props=lambda: copy.deepcopy(little_giant()[4]), crew=lambda: copy.deepcopy(little_giant()[0]),
          cast=lambda: crowd('fire_oleary_barn', [(8, -6, 'm'), (9, -2, 'w'), (7, 3, 'm'), (10, 7, 'c'), (5, 10, 'w')],
                             [(40, -12, -8, -30, 2, 'hurry', 'w', 'shawl_bundle'), (38, 14, -10, 26, 4, 'hurry', 'm', 'trunk'), (36, 6, -6, 18, 7, 'brisk', 'c', 'basket'),
-                             (42, -4, -9, -16, 10, 'hurry', 'm', 'bundle', 'd'), (39, 10, -8, 12, 13, 'brisk', 'w', 'featherbed', 'd')], 0)),
+                             (42, -4, -9, -16, 10, 'hurry', 'm', 'bundle', 'd'), (39, 10, -8, 12, 13, 'brisk', 'w', 'featherbed', 'd')], 0, clear_way=True)),
     dict(id='st-pauls', anchor='fire_st_pauls', date='1871-10-08', hour='22:30', hour_evidence=['bateham'], since='Ninety minutes later',
          evidence=['alarm', 'little-giant', 'riley', 'st-pauls', 'bateham', 'wind'],
          text="Half past ten, Clinton and Mather Streets. The alarm came late, and wrong. At 9:28 Mathias Schaffer, the watchman in "

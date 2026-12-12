@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1458,
+  "count": 1464,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -95369,6 +95369,234 @@
       ],
       "work_refs": [
         "T-4160"
+      ]
+    },
+    {
+      "id": "L-1871-firemen",
+      "title": "3830 (2026-12-12 supplement) — the two idle engines at Harrison Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work (the owner's word of 2026-12-12 on the list of leftovers, \"file all these pieces of work... and start working them\"), PR 2681's leftover: the Great Fire jaunt's Harrison Street stop says \"only two engines\" stood there \"powerless from want of water\", and none was drawn. Two town teams are dressed as steamers and stand on Harrison Street east of State, one in the roadway by the corner heading north and one further east heading west, each with its driver on the box, its engineer behind and two firemen at the kerb looking at the burning house; their pumps are not at work, and their stacks smoke as an engine's does with its fire banked (the walkthrough's fire engines code `idle`)."
+        },
+        {
+          "label": "Not invented",
+          "text": "\"only two engines\" at the explosion on Harrison Street, \"powerless from want of water\" (Andreas, Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, vol. 2, p. 739; the stop's claim `harrison-powder`)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which companies they were, where on the street they stood and which way they faced, their crews of four and where each man stands; the engines' make, as at the barn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an account naming the two companies at Harrison Street, or where they stood."
+        },
+        {
+          "label": "Review",
+          "text": "the Great Fire jaunt's Harrison Street stop (stop 12, 10:00 on 9 October), stand at e 885, n -1384.5; python3 the research notes on jaunt great fire --check; node the qa fire leftovers t4171 tool (qa views=harrison)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4171)."
+        }
+      ],
+      "work_refs": [
+        "T-4171"
+      ]
+    },
+    {
+      "id": "L-1871-fire-night",
+      "title": "3814 (2026-12-12 supplement) — the mattress held at its edges, the express wagon piled above its sides",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work, PR 2419's leftovers: \"the mattress bearers' hands do not grip the mattress\" and \"most of the express wagon's load sits below its bed sides\". The two men who bear the sick woman's doubled mattress at St. Paul's walk 2.45 m apart, the length of a doubled bed, and each takes its side edges in both hands at his end, about hip height, palms in (the walkthrough's jaunt stage code HANDS.bier front, bier rear); they let go when they set it down. The express wagon's dry goods at Field, Leiter & Co.'s door and the families' goods on the burning and fleeing wagons are packed first up to the box's sides (0.55 m over the planks: cases, bales, a rolled carpet and bedding), with the bolts, cases, trunks, bureau and mattress on top, so the load stands well over the sides (the walkthrough's stage props code load dry goods, load household)."
+        },
+        {
+          "label": "Not invented",
+          "text": "the sick carried out \"on mattresses\" (Andreas vol. 2 p. 734), the drays and express wagons loaded with goods (pp. 729, 732), as before."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the bearers' spacing and grip; what each load holds, how it is packed and how high."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an engraving or photograph of an express wagon loaded in the fire, or of a sick person borne out on a mattress."
+        },
+        {
+          "label": "Review",
+          "text": "the Great Fire jaunt's St. Paul's stop at 22:30 and State Street stop at 08:00; node the jaunt stage test; node the qa fire leftovers t4171 tool (qa views=mattress,wagon)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4171)."
+        }
+      ],
+      "work_refs": [
+        "T-4171"
+      ]
+    },
+    {
+      "id": "L-city-audio-1871",
+      "title": "3865 (2026-12-12 supplement) — the steamers' pumps and whistles, a large fire, a town alarm bell, and shovels in the ruins",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Other work's leftovers: \"the steam fire engines' pumps and whistles (no engine is drawn yet)\", \"the salvage crews' picks and shovels in the ruins (no figure works with one yet)\", and its re-opening on \"a licensed recording nearer the sounds (a large timber fire, a period alarm bell)\". Five recordings join the 1871 city's sounds (the intake model, all CC0 from Freesound, listed in the licenses model), each heard only where the scene draws its source (the walkthrough's city audio code): - **The steamers' pumps**: a steam fire engine pumping with water through its hose, from the nearest steamer whose pumps are at work (the walkthrough's fire engines code `heard`), falling off past 18 m and out of hearing past 220 m; an idle engine (Harrison Street) is silent. - **Their whistles**: two short blasts of a steam whistle from each steamer at work, every 50 to 130 seconds, seeded by the engine so two do not whistle together, heard to 1.2 km. - **A large fire**: a large roaring fire under the houses' roar, from the big buildings, blocks and yards alight (area over a quarter of 1,500 m², up to three times), and from the district beyond once it is large; a few houses alight are the houses' roar alone. - **The alarm bell**: one strike of a large cast-iron town bell, recorded near, replaces the church bell heard from a distance as the Court House bell's stroke; its windows and pattern are unchanged. The church bell's strike is still the treks' goal bell (the walkthrough's trek chime code), and is no longer heard in the city. - **Shovels**: shovelling gravel and dirt, from the nearest figure at work with a shovel within 30 m: the men clearing the ruins after the fire (“The burnt district in the days after the Great Fire: ruins weathered, cellars and coal heaps still burning, rubble and safes, Kerfoot's shanty, the people in the burnt streets”), and any 1871 figure shovelling."
+        },
+        {
+          "label": "Not invented",
+          "text": "the department's seventeen steam engines (Andreas vol. 2 p. 702) and the Little Giant's stream (p. 711); the Court House bell rung from Box 342 until half past one (pp. 711-712, 724-725), as before."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every level and reach; that the steamers whistled at work, and how often; that the shovels heard are the salvage crews'. The recordings are proxies: the creator's composite of a Victorian fire engine pumping, made from other CC0 sounds for an audio drama (its siren left out); a traction engine's whistle; a sound library's large fire with a metal bucket crackling in it; a cast-iron town bell (its date and maker not given; the Court House bell weighed 10,849 pounds); a night field recording of shovelling at a Tasmanian road cutting. None is a recording of Chicago or of 1871."
+        },
+        {
+          "label": "Left out",
+          "text": "picks (no figure works with one); the hand engines and hose carts' bells; the Court House bell's fall at 2:05."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a recording of a working steam fire engine of the 1860s kind (preserved Amoskeag or Silsby steamers are run at musters); a description of the Court House bell's tone."
+        },
+        {
+          "label": "Review",
+          "text": "node the city audio 1871 test, node the sound test; in the fire roam, stand by the Little Giant at the barn (the jaunt's stop 1, 21:45) and at Harrison Street (stop 12); in the burnt district, Wednesday 10:00 at the Court House."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4171)."
+        }
+      ],
+      "work_refs": [
+        "T-3830",
+        "T-4171",
+        "T-3865"
+      ]
+    },
+    {
+      "id": "L-1871-after-fire",
+      "title": "3863 (2026-12-12 supplement) — men clearing the ruins",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Other work's leftover \"the salvage crews' picks and shovels in the ruins (no figure works with one yet)\". From the Wednesday at seven, by day until half past five, most burnt streets have two men (one on the Light row) at work in a ruin behind the walk, shovelling its brick and ashes into a heap (the walkthrough's after fire code `salvageAt`, the walkthrough's human tasks code shovel rubble, the walkthrough's task props code rubble heap); they work where they stand and do not turn to greet a visitor. Their shovels are heard (“1871 and the Great Fire heard: the fire by distance, the crowd, the Court House bell, the teams, the river, the ruins and each roam's music”)."
+        },
+        {
+          "label": "Not invented",
+          "text": "the burnt district \"strewn with valuable safes — two or three score to every block\" (Colbert and Chamberlin 1871, p. 394); Kerfoot's shanty put up in the street on the Tuesday because the ruins were too hot to build against (Andreas vol. 3 p. 61)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that men were at work in the ruins from the Wednesday, what they did there, their number, dress and places; the accounts read tell of the safes, the sightseers and the relic hunters, not of who cleared the ruins or when."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or account of men at work in the ruins in the first week, with its date."
+        },
+        {
+          "label": "Review",
+          "text": "node the after fire test; the after-the-fire roam on the Wednesday at ten at the Court House."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4171)."
+        }
+      ],
+      "work_refs": [
+        "T-4171",
+        "T-3865"
+      ]
+    },
+    {
+      "id": "L-1871-fire-look",
+      "title": "4148 (2026-12-12 supplement) — one sheet of fire from 120 m",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work, PR 2846's leftover: \"from the air the fire front still reads as clumps of flame at 120 m, not one unbroken sheet\". The bed of fire on the burning lots faded in only past 150 m from the eye, so from 120 m over the Court House the burning blocks right below showed their flames with black between. The fade now follows the eye's height: in the street it is as before (150 to 420 m); from 90 m up it fades in from 15 to 70 m (the walkthrough's fire front code `bedFade`), and from over the roofs each burning lot's bed reaches up to 10 m past its edge, across the street to the next block's (the walkthrough's city fire code lots `pad`), so the burning blocks below join into one sheet, the roofs between dark against it."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the heights the fade follows, its distances and the bed's reach; nothing in the sources measures them."
+        },
+        {
+          "label": "How to resolve",
+          "text": "as before."
+        },
+        {
+          "label": "Review",
+          "text": "the fire roam at 02:30, 120 m over the Court House (e 516, n -330), looking south and south-west; node the qa fire leftovers t4171 tool (qa views=front)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4171)."
+        }
+      ],
+      "work_refs": [
+        "T-4171"
+      ]
+    },
+    {
+      "id": "L-1871-after-fire-ruins",
+      "title": "4150 (2026-12-12 supplement) — the shells' shadows, and the bird's-eye landmarks' broken walls and empty windows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Other work's leftovers: \"a landmark dressed from its own sheets (Smith & Nixon's Hall among them) is cut to its broken height but keeps its brick tone and its windows' glass\" and \"the shells still cast a whole building's shadow\". A named structure's shell now casts the shadow of its broken walls: the sun's depth pass cuts it as its colour pass does (the walkthrough's city fire code `teachNamedDepth`), so a roofless shell throws no shadow of the storeys and roof it lost. In the after-fire roam a bird's-eye landmark (Smith & Nixon's Hall is one, drawn from its plain parts and the period's openings; none has its own sheets now) breaks off at one height for its walls and its windows and doors together, the height of its tallest part; its openings are empty holes, black, their sashes, glass and doors gone; and its inside shows over its broken top, as a near shell's does (not on the Light grade, which keeps its budget). Its walls already took the fire's black past their weathering (“The burnt district's walks, roads, poles and wires once the Great Fire has passed”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "as before (the heights the walls break off at); that every opening of a burnt-out shell is empty, its stone sills and lintels sooted black with it."
+        },
+        {
+          "label": "How to resolve",
+          "text": "as before."
+        },
+        {
+          "label": "Review",
+          "text": "the after-the-fire roam on the Wednesday at ten: stand at Clark and Washington (e 582, n -396) and look south-west at Smith & Nixon's Hall; fly to 55 m over Madison Street (e 612, n -500) and look north at the shells' shadows; node the qa fire leftovers t4171 tool (qa views=snixon)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4171)."
+        }
+      ],
+      "work_refs": [
+        "T-4171",
+        "T-4150"
       ]
     },
     {

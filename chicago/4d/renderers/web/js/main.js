@@ -2033,7 +2033,7 @@ function cityHeard1871() {
   // T-4171: the fire department's steamers, their pumps at work and their whistles.
   let steamers = [];
   try { steamers = api.fireEnginesHeard?.(eye) ?? []; } catch { /* a stage being rebuilt is heard on the next read */ }
-  return { fire, heaps, ruins: !!after, engines, steamers, diggers: diggers.sort((p, q) => p.d - q.d),
+  return { fire, heaps, ruins: !!after, engines, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),

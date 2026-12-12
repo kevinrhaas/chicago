@@ -113,17 +113,17 @@
             "dress": "reynolds_mary_1904_maid",
             "name": "A woman getting away (unnamed)",
             "at": [
-              -321.76,
-              -1933.79
+              -316.63,
+              -1956.21
             ],
-            "heading": 175.2,
+            "heading": 190.9,
             "beats": [
               {
                 "t": 2,
                 "walk": [
                   [
-                    -321.78,
-                    -1951.18
+                    -319.22,
+                    -1962.39
                   ],
                   [
                     -318.88,
@@ -140,17 +140,17 @@
             "dress": "glessner_john_j_1904",
             "name": "A man getting away (unnamed)",
             "at": [
-              -309.54,
-              -1946.38
+              -307.54,
+              -1955.15
             ],
-            "heading": 158.4,
+            "heading": 150.8,
             "beats": [
               {
                 "t": 4,
                 "walk": [
                   [
-                    -304.56,
-                    -1954.94
+                    -303.56,
+                    -1959.32
                   ],
                   [
                     -302.5,
@@ -194,17 +194,17 @@
             "dress": "peck_philip_1835",
             "name": "A man getting away (unnamed)",
             "at": [
-              -319.03,
-              -1933.16
+              -315.69,
+              -1947.78
             ],
-            "heading": 172.9,
+            "heading": 177.3,
             "beats": [
               {
                 "t": 10,
                 "walk": [
                   [
-                    -315.45,
-                    -1949.73
+                    -313.77,
+                    -1957.04
                   ],
                   [
                     -314.79,

@@ -9727,12 +9727,14 @@
       "excerpt_duration_s": 2.25,
       "fade_out_s": 0.8,
       "source_format": "Freesound HQ MP3 preview; not a lossless master",
-      "status": "superseded-by-town-bell-1871",
-      "runtime_enabled": false,
+      "status": "trek-chime",
+      "runtime_enabled": true,
       "candidate_eras": [
         "1871"
       ],
-      "approved_eras": [],
+      "approved_eras": [
+        "1871"
+      ],
       "seasons_proposed": [
         "spring",
         "summer",
@@ -9740,43 +9742,12 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower. T-4171 (2026-12-12): retired from playback for town-bell-1871, a cast-iron town alarm bell heard near; original and verified delivery kept.",
+      "placement_note": "One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower. T-4171 (2026-12-12): the Court House bell's stroke is now town-bell-1871, a cast-iron town alarm bell heard near; this strike stays as the treks' goal bell (trek-chime.js), pitched up, and is no longer placed in the city.",
       "fauna_references": [],
       "scene_placement": {
-        "mode": "struck-bell",
+        "mode": "trek-chime",
         "scene": "1871",
-        "gain": 0.3,
-        "half_m": 140,
-        "max_distance_m": 2400,
-        "lowpass_hz": [
-          9000,
-          1400
-        ],
-        "lowpass_far_m": 1500,
-        "at": {
-          "e": 516.7,
-          "n": -328.2,
-          "up_m": 30,
-          "structure": "cook_county_court_house_1871"
-        },
-        "windows": [
-          {
-            "from": "1871-10-08T21:28",
-            "to": "1871-10-08T22:00",
-            "pattern": "box",
-            "box": "342",
-            "stroke_s": 1.3,
-            "group_gap_s": 2.6,
-            "round_gap_s": 12
-          },
-          {
-            "from": "1871-10-08T22:00",
-            "to": "1871-10-09T01:30",
-            "pattern": "rung",
-            "stroke_s": 2.3
-          }
-        ],
-        "note": "Andreas vol. 2 pp. 711-712: at 9:28 the watchman Mathias Schaffer signalled Box 342 from the Court House tower; pp. 724-725: \"Schaffer and Denene caused the Court-house bell to be rung constantly until they were driven from the tower\", which was at half past one. Struck in the box's groups (3, 4, 2) until ten, then steadily; the groups, the hour the steady ringing began, its pace and the bell's height are reconstructed (L-city-audio-1871-3865)."
+        "note": "T-4171: played only by trek-chime.js, on the Effects level; the city's struck-bell is town-bell-1871."
       },
       "original_integrity": {
         "bytes": 1280160,
@@ -9791,7 +9762,7 @@
       "loop": false,
       "gain_applied": 1,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 0.8 s fade out on the decay.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower. T-4171 (2026-12-12): retired from playback for town-bell-1871, a cast-iron town alarm bell heard near; original and verified delivery kept."
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower. T-4171 (2026-12-12): the Court House bell's stroke is now town-bell-1871, a cast-iron town alarm bell heard near; this strike stays as the treks' goal bell (trek-chime.js), pitched up, and is no longer placed in the city."
     },
     {
       "id": "wind-open-1871",

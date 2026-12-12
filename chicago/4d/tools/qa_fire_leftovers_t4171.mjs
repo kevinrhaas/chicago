@@ -24,7 +24,7 @@ const tag = `${desktop ? 'desktop' : 'phone'}${process.env.QA_TAG ? `-${process.
 export const VIEWS = {
   // L11: the stop's stand at 10:00 Monday, the stage played to just before the blast, and from up Harrison Street.
   harrison: { roam: { at: '1871-10-09T10:00', place: 'fire_harrison_wabash' }, stop: 'harrison-street', until: 18,
-    shots: [{ id: 'stand', eye: [885, -1384.5, 1.7], target: [905, -1352, 4] }, { id: 'street', eye: [858, -1392, 6.5], target: [915, -1372, 1] }] },
+    shots: [{ id: 'stand', eye: [885, -1384.5, 1.7], target: [905, -1352, 4] }, { id: 'street', eye: [830, -1398, 6], target: [910, -1378, 1] }] },
   // L13: the sick woman in her mattress at St. Paul's, from beside her bearers.
   mattress: { roam: { at: '1871-10-08T22:30', place: 'fire_st_pauls' }, stop: 'st-pauls', until: 9,
     shots: [{ id: 'bearers', near: ['fire_st_pauls_mattress_lead', 'fire_st_pauls_mattress_tail'], side: 3.6, up: 1.5, look: 0.85 }] },
@@ -86,6 +86,24 @@ for (const id of want) {
         r = await page.evaluate(() => { const s = window.__chicago4d.fireRoam?.scenes?.stop; return s ? { id: s.id, clock: s.clock, drawn: s.cast.filter((c) => c.drawn).length, n: s.cast.length } : null; });
         if (r?.id === spec.stop && r.drawn >= Math.min(3, r.n) && r.clock >= spec.until) break;
       }
+      // Its people took longer to load than the stage's hold: start the stop again (bodies now
+      // loaded) and let it run, in real time, to its moment.
+      if (r?.id === spec.stop && r.clock > spec.until + 4) {
+        // (walk away until the stop lets its stage go, then come back to it)
+        const away = await page.evaluate(() => { const a = window.__chicago4d, p = a.walker.position ?? a.camera.position;
+          a.walker.teleport({ local_e: p.x + 900, local_n: -p.z, altitude_m: 2 }); return true; }).catch(() => false);
+        for (let i = 0; away && i < 60; i++) {
+          await frames(2); await settle(200);
+          if (!(await page.evaluate(() => window.__chicago4d.fireRoam?.scenes?.stop))) break;
+        }
+        await page.evaluate((o) => window.__chicago4d.fireRoam.open({ ...o, rate: 0 }), spec.roam);
+        await page.evaluate((at) => window.__chicago4d.fire.set(at, { rate: 0, light: true }), spec.roam.at);
+        for (let i = 0; i < 600; i++) {
+          await settle(250);
+          r = await page.evaluate(() => { const s = window.__chicago4d.fireRoam?.scenes?.stop; return s ? { id: s.id, clock: s.clock, drawn: s.cast.filter((c) => c.drawn).length, n: s.cast.length } : null; });
+          if (r?.id === spec.stop && r.clock >= spec.until && r.clock < spec.until + 30) break;
+        }
+      }
       row.stop = r;
       if (r?.id !== spec.stop) report.fail.push(`${id}: the stop scene is ${r?.id}, not ${spec.stop}`);
     } else if (spec.after) {
@@ -123,6 +141,26 @@ for (const id of want) {
         return { fire: a.fire?.time?.() ?? null, stop: st ? { id: st.id, clock: st.clock, teams: st.teams ?? null } : null }; });
       row.shots.push({ id: s.id, file, cam, reading });
       console.log(`${id}/${s.id}: wrote ${file}`, JSON.stringify(reading).slice(0, 300));
+    }
+    // QA_PROBE=<landmark id>: what the fire left in that landmark's masses and openings (colour bytes, heights)
+    if (process.env.QA_PROBE) {
+      row.probe = await page.evaluate((id) => {
+        const a = window.__chicago4d, out = [];
+        (a.humans?.group?.parent ?? a.camera.parent).traverse((o) => {
+          if (!/^landmark(s|-openings):/.test(o.name ?? '')) return;
+          const col = o.geometry?.getAttribute('color'), pos = o.geometry?.getAttribute('position'), idx = o.geometry?.index?.array;
+          for (const r of o.userData?.ranges ?? []) {
+            if (r.row?.landmark?.id !== id) continue;
+            let v0 = Infinity, v1 = -1;
+            for (let k = r.first * 3; k < (r.first + r.count) * 3; k++) { v0 = Math.min(v0, idx[k]); v1 = Math.max(v1, idx[k]); }
+            const cols = [], ys = [];
+            for (let v = v0; v <= v1; v += Math.max(1, Math.floor((v1 - v0) / 12))) { cols.push([col.getX(v), col.getY(v), col.getZ(v)].map((x) => +x.toFixed(3))); ys.push(+pos.getY(v).toFixed(1)); }
+            out.push({ name: o.name, visible: o.visible, tier: o.userData.contextTier, mat: o.material?.name, key: o.material?.customProgramCacheKey?.()?.slice?.(-160), v0, v1, cols, ys });
+          }
+        });
+        return out;
+      }, process.env.QA_PROBE);
+      console.log('probe', JSON.stringify(row.probe));
     }
   } catch (e) { errors.push(String(e)); }
   row.errors = errors;

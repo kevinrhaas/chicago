@@ -303,7 +303,9 @@ test('T-4121: the engines are heard beat by beat, in time, nearer louder, a few 
 test('T-4171: the big fire under the roar, the steamers at work, their whistles, the shovels, and the town bell', async () => {
   // The town bell, near, in place of the church bell heard from a distance.
   assert.equal(placements['struck-bell'].asset.id, 'town-bell-1871');
-  assert.equal(catalog.assets.find((a) => a.id === 'bell-strike-1871').runtime_enabled, false, 'the church bell retired');
+  // The church bell stays only as the treks' goal bell (trek-chime.js), placed nowhere in the city.
+  assert.equal(catalog.assets.find((a) => a.id === 'bell-strike-1871').scene_placement.mode, 'trek-chime', 'the church bell left the city');
+  assert.ok(Object.values(placements).every((p) => p.asset.id !== 'bell-strike-1871'), 'the church bell left the city');
   // A large fire: only big buildings and blocks, or a district alight beyond a floor.
   const t = placements['fire-timber'];
   assert.equal(timberRoar(t, { sources: [src(8, 1, 300)], far: 0.5 }), null, 'a house alight and a district far off: the houses\' roar alone');

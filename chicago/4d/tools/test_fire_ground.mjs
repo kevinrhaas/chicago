@@ -134,7 +134,7 @@ assert.match(main, /streetFurniture\?\.setFire\?\.\(iso \? \{ minute: engine\.mi
   'the fire hands its minute to the street furniture in every roam and jaunt');
 const cc = fs.readFileSync(path.join(web, 'js/city-context.js'), 'utf8');
 assert.match(cc, /patchFireGround\(mesh\.material,kind\)/, 'the 1871 streets are taught to burn');
-assert.match(fs.readFileSync(path.join(web, 'js/city-fire.js'), 'utf8'), /if \(\/\^landmark\(s\|-openings\):\/\.test\(o\.name\)\) patchFireGround\(o\.material, GROUND_KIND\.ruin\);/,
+assert.match(fs.readFileSync(path.join(web, 'js/city-fire.js'), 'utf8'), /const landmark = \/\^landmark\(s\|-openings\):\/\.test\(o\.name\);\n\s+if \(landmark\) \{ patchFireGround\(o\.material, GROUND_KIND\.ruin\);/,
   'a burnt landmark keeps the fire\'s black past its weathering');
 // 6. the far twins wear their piece's whole colour (its soot flag in the alpha), so a burnt named
 // building does not draw three times as light at the distances its twin stands in.

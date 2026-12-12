@@ -506,14 +506,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   let cellars = null;
   // T-4150: the ruins as the after-fire roam draws them (setAfter), or null: as the fire left them.
   let after = null;
-  const nearMats = new Set(), namedMats = new Set();
+  // T-4171: farMats, the bird's-eye landmarks' material (their masses and openings), which a ruin's
+  // inside shows through over its broken top in the after-fire roam, as the near shells' do.
+  const nearMats = new Set(), namedMats = new Set(), farMats = new Set();
   /** The share of the stone and brick blocks whose walls came down (the fire's model; the after-fire roam's own). */
   const wallsFallShare = () => after?.walls_fall_share ?? map.model.masonry?.walls_fall_share ?? 0.3;
   /** The materials the ruins are drawn with take both faces in the after-fire roam (a shell's inside
    *  shows through its openings and over its broken tops), except on `light`, which keeps its budget. */
   function sideAll() {
     const side = after && after.inside ? THREE.DoubleSide : THREE.FrontSide;
-    for (const m of [...nearMats, ...namedMats]) {
+    for (const m of [...nearMats, ...namedMats, ...farMats]) {
       if (m.userData.cityFireSide === undefined) m.userData.cityFireSide = m.side;
       const want = after && after.inside ? side : m.userData.cityFireSide;
       if (m.side !== want) { m.side = want; m.needsUpdate = true; }
@@ -651,7 +653,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         const index = o.geometry.index?.array, pos = o.geometry.getAttribute('position'), col = o.geometry.getAttribute('color');
         if (!index || !pos || !col) return;
         // Kevin 2026-12-11: a burnt landmark keeps the fire's black past its weathering (fire-ground.js `ruin`)
-        if (/^landmark(s|-openings):/.test(o.name)) patchFireGround(o.material, GROUND_KIND.ruin);
+        const landmark = /^landmark(s|-openings):/.test(o.name);
+        if (landmark) { patchFireGround(o.material, GROUND_KIND.ruin); if (o.material) farMats.add(o.material); }
         for (const range of o.userData.ranges) {
           const rec = recordOf(range.row, byRow);
           if (!rec) continue;
@@ -671,7 +674,11 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
             const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
             if (!(ny > 0.5 * Math.hypot(nx, ny, nz))) { up[index[k] - v0] = 0; up[index[k + 1] - v0] = 0; up[index[k + 2] - v0] = 0; }
           }
-          farEntries.push({ mesh: o, v0, v1, rec, y0, up, c0: col.array.slice(v0 * 3, v1 * 3 + 3), code: -1 });
+          // T-4171: a landmark's walls and its openings (their own mesh) break off at one height, the
+          // height of its tallest part, and a burnt shell's openings are empty (see the after cut).
+          let h0 = 0; for (const y of y0) h0 = Math.max(h0, y - rec.base);
+          rec.farH0 = Math.max(rec.farH0 ?? 0, h0);
+          farEntries.push({ mesh: o, v0, v1, rec, y0, up, c0: col.array.slice(v0 * 3, v1 * 3 + 3), code: -1, h0, opening: !!o.userData.openings });
         }
       }
     });
@@ -1111,9 +1118,11 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       // up over it (its roof, or the lid it would make) lies on its floor, so it is open to the sky.
       let cut = Infinity;
       if (after && en.rec.kind === 'masonry' && st.roof >= 0.999) {
-        if (en.h0 === undefined) { en.h0 = 0; for (const y of en.y0) en.h0 = Math.max(en.h0, y - base); }
-        cut = en.h0 * (0.42 + 0.3 * hash01(`${en.rec.key}:far-shell`)); ys = 1;
+        cut = (en.rec.farH0 ?? en.h0) * (0.42 + 0.3 * hash01(`${en.rec.key}:far-shell`)); ys = 1;
       }
+      // T-4171 (T-4150's leftover, Smith & Nixon's Hall): a burnt-out shell's windows and doors are
+      // empty holes, their sashes, glass and leaves gone: black, not the sooted glass and frames.
+      const empty = en.opening && cut < Infinity;
       // A far building burning is lit from within: a little of the fire's colour in its paint.
       const hot = Math.max(st.heat, st.embers * 0.5) * (0.35 + 0.65 * night);
       for (let v = en.v0; v <= en.v1; v++) {
@@ -1126,7 +1135,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           const charred = en.rec.kind === 'frame' && st.ash > 0
             ? lerp(en.c0[j + k] * burntMult('frame', st, k), 255 * Math.sqrt(ASH[k]), 0.8 * st.ash)
             : en.c0[j + k] * burntMult(en.rec.kind, st, k);
-          cl[v * 3 + k] = Math.round(clamp(lerp(charred, [255, 110, 40][k], hot * 0.6), 0, 255));
+          cl[v * 3 + k] = empty ? 0 : Math.round(clamp(lerp(charred, [255, 110, 40][k], hot * 0.6), 0, 255));
         }
       }
     }
