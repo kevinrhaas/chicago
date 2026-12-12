@@ -129,7 +129,7 @@ for era, use, colour in [
 # T-4176 (owner, 2026-12-12: "recut the trailer as an award winning video game movie trailer ...
 # fast cuts and lots of action"; "this is for the overall 4d chicago ... show the scope"; "intersperse
 # scenes across years ... build tension with scenes across years"): the trailer's score up to its
-# title card, 76 s laid on the cut's beats, which cross-cut the four years (plan doc "4D Chicago
+# title card, 76 s laid on the cut's beats, which cross-cut the years (plan doc "4D Chicago
 # trailer"). The fixed Portage recording is spliced on at the title; this cue cuts to silence so the
 # fanfare enters clean. Two takes.
 TRAILER = "an epic action-adventure video game trailer score, cinematic and relentless, huge orchestral percussion and low brass hits"
