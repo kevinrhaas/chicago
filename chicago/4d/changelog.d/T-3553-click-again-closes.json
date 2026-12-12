@@ -1,0 +1,8 @@
+{
+  "title": "Click a person again to close their menu",
+  "kind": "change",
+  "items": [
+    "A second click or tap on the person, building or thing whose menu or card is open puts it away.",
+    "The rail key of the screen that is open closes the Navigator."
+  ]
+}

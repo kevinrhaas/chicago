@@ -48,6 +48,16 @@ LIBERTY = "L-1871-street-walls"
 # Kit eave heights per storey count (data/context/1871/kit.json commercial_N).
 KIT = {3: ("commercial_3", 11.5), 4: ("commercial_4", 15.2), 5: ("commercial_5", 18.5), 6: ("commercial_6", 22.0)}
 
+# T-4159: added fronts a picture shows lower than the face's profile would build them. Andreas's
+# engraving of Booksellers' Row (vol. 2, p. 484) draws the building south of the row, between it
+# and Madison Street, at about two storeys, under the Western News Company's name painted on the
+# row's bare south wall; the profile's four and five storeys stood in front of that name. They
+# are built at the kit's lowest, three storeys (11.5 m), which leaves the painted name clear.
+PICTURED_STOREYS = {
+    "street_wall_1871_madison_n_wabash_state_107": 3,
+    "street_wall_1871_madison_n_wabash_state_117": 3,
+}
+
 # ---------------------------------------------------------------------------
 # PROFILES. Weights are shares of a face's fronts; every one is a reconstruction
 # bounded by the views named (forms read from the pictures; no pixel is sampled).
@@ -552,7 +562,7 @@ def build():
                 ce = a[0] + u[0] * tc + nrm[0] * (lot_o + depth / 2)
                 cn = a[1] + u[1] * tc + nrm[1] * (lot_o + depth / 2)
                 bearing = math.degrees(math.atan2(-nrm[0], -nrm[1]))
-                storeys = pick(prof["storeys"], fid + ":storeys")
+                storeys = PICTURED_STOREYS.get(fid, pick(prof["storeys"], fid + ":storeys"))
                 kit, eave = KIT[storeys]
                 facade = pick(prof["facade"], fid + ":facade")
                 tone = prof.get("tone", fnv(fid) % 12)

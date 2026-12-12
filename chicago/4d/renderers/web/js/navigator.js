@@ -202,6 +202,8 @@ export function createNavigator({
       if (id === 'home') refresh(true);
     },
     onLaunch: () => setLevel(0, { by: 'app' }),
+    // Kevin 2026-12-11: the rail key of the app on screen closes the device, as it opened it.
+    again: () => { if (level === 0) return false; close(); return true; },
   });
   let api = null; // filled in below; ctx() is only ever called after
   let openNow = null, cameFrom = null;

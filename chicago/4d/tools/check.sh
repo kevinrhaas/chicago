@@ -7605,6 +7605,26 @@ step "the 1871 yard ground draws under the working ground, by draw order (T-4002
 selftest "the 1871 ground-order check fires with the yard back after the ground (T-4002)" \
   node tools/test_ground_decal_order_1871.mjs --self-test
 
+# T-4155. The owner, 2026-12-11, flying over 1871's Illinois Central yard: "some pixley
+# flickering on the rail area on the left and a square area on the right ... when you walk or
+# fly". Drawn ground pieces (the yard ways' cinders over the breakwater fill, the ball ground's
+# approach road over the depot grounds, 145 such pairs citywide) were laid one over another at
+# one height in one draw, so depth rounding chose the colour pixel by pixel as the eye moved.
+# groundSoup now cuts each lower piece round the solid pieces laid over it; this builds the
+# 1871 and 1904 grounds and holds them to no ground laid twice and none lost.
+step "no 1871 or 1904 ground is laid twice over itself, and none is lost in the cutting (T-4155)" \
+  node tools/test_ground_overlaps.mjs
+selftest "the doubled-ground check fires on an uncut overlap and a lost piece (T-4155)" \
+  node tools/test_ground_overlaps.mjs --self-test
+# T-4154. The owner, 2026-12-11, 1871 at the end of LaSalle Street on the north bank: "when
+# walking under past this dock area i could see through it but over it it looks solid". The
+# quays', bridges' and tenders' plank floors are one upward face each; city-context.js draws
+# them from both sides. This holds that wiring and every walk deck's floor to it.
+step "every 1871 dock and bridge deck is solid seen from below (T-4154)" \
+  node tools/test_decks_solid_below.mjs
+selftest "the deck-underside check fires with the plank floors one-sided again (T-4154)" \
+  node tools/test_decks_solid_below.mjs --self-test
+
 # The owner, 2026-12-06, on 1871's Metropolitan Hall from Couch Place: "this does not look right
 # it is a big block prevent those kinds of things from happening". The landmarks were plain
 # masses with no window or door; landmark-openings.js now lays each wall's openings at load (its

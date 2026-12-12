@@ -1825,13 +1825,13 @@ The owner said yes to the raise on 2026-12-10 ("Raise it"). The allowance moves 
 **782 MiB**: 782 + 138.5 = 920.5 MiB, 33 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
 
-## 26. Trains at every 1871 depot, 782 -> 783 MiB (T-4157, 2026-12-12)
+## 26. The evening's 1871 PRs, 782 -> 790 MiB (2026-12-12)
 
-T-4157 runs timed trains in and out of every 1871 depot with passengers on the platforms, and
-opens the Great Central Depot's train shed (three open arches, inside faces seen from the
-platforms). Its own growth is about 0.1 MiB: the shed's inside faces add about 0.09 MiB to the
-depot's web models, and the depot crowd, timetable and map key a few KiB. `dev` had grown to
-within that of the line by itself, and the merged tree read 782.02 MiB against 782.
+Eleven PRs batched as #2871 (treks, ride boarding, 1871 greenery, Booksellers' Row, life
+stories, newsboys and more) read 782.2 MiB together against 782; #2840 (interiors on by
+default), #2869 (depot trains) and #2870 (burnt streets) each stood at the line on their own
+(#2870 read 781.88).
 
-The allowance moves to **783 MiB**: 783 + 138.5 = 921.5 MiB, 32 MiB under the deploy's
-1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.
+The owner chose "Raise to 790 MB" on a decision card on 2026-12-12. The allowance moves to
+**790 MiB**: 790 + 138.5 = 928.5 MiB, 25 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.

@@ -20,7 +20,7 @@
     ],
     "yaw_deg": 270,
     "label": "Clark and Randolph Streets, by the Court House square",
-    "how": "The State Street horse cars end at State and Randolph, two blocks east of the start along Randolph Street.",
+    "how": "Take a State Street horse car to its end at State and Randolph, then walk two blocks west on Randolph Street.",
     "evidence": [
      "horse-cars"
     ]
@@ -35,6 +35,25 @@
      ],
      "r": 14,
      "label": "The head of the LaSalle Street tunnel",
+     "task": "Find the mouth of the LaSalle Street tunnel",
+     "moment": {
+      "kind": "choose",
+      "prompt": "A newsboy at the tunnel's head holds out the Evening Journal, two cents.",
+      "choices": [
+       {
+        "id": "buy",
+        "label": "Buy a paper",
+        "item": "The Evening Journal",
+        "seconds": 5,
+        "text": "Folded under your arm, for the train."
+       },
+       {
+        "id": "keep",
+        "label": "Keep your pennies",
+        "text": "You keep your two cents and start down the ramp."
+       }
+      ]
+     },
      "text": "The tunnel's mouth, at LaSalle and Randolph. The roadway drops one foot in twenty, down under the river.",
      "evidence": [
       "tunnel-opened",
@@ -60,6 +79,14 @@
       ]
      ],
      "label": "Under the river",
+     "task": "Walk down the ramp and under the river",
+     "moment": {
+      "kind": "learn",
+      "text": "Here the roadway lies about 34 feet below the river's water.",
+      "evidence": [
+       "tunnel-depth"
+      ]
+     },
      "text": "Right under the Chicago River now, the roadway more than thirty feet below its water.",
      "evidence": [
       "tunnel-depth"
@@ -85,6 +112,25 @@
       ]
      ],
      "label": "Out at the north end",
+     "task": "Come up out of the tunnel's north end",
+     "moment": {
+      "kind": "choose",
+      "prompt": "A team is coming up the ramp behind you, and the walk is narrow.",
+      "choices": [
+       {
+        "id": "wait",
+        "label": "Stand aside for it",
+        "seconds": 8,
+        "text": "The wagon grinds past and you climb out behind it."
+       },
+       {
+        "id": "run",
+        "label": "Hurry up ahead of it",
+        "seconds": -10,
+        "text": "Out first and out of breath. The driver shouts after you."
+       }
+      ]
+     },
      "text": "Up into the North Division at Michigan Street, 1,890 feet from where you went down.",
      "evidence": [
       "tunnel-length"
@@ -104,6 +150,13 @@
      ],
      "within_deg": 40,
      "label": "The North-Western's Wells Street depot",
+     "task": "Find the North-Western's Wells Street depot and look at it",
+     "moment": {
+      "kind": "give",
+      "item": "The Evening Journal",
+      "text": "You read the Evening Journal on the platform while the train makes up.",
+      "without": "No paper to read: you watch the engine take on water instead."
+     },
      "text": "The North-Western's passenger depot, its head house on Wells Street. You made your train.",
      "evidence": [
       "nw-depot-photographs"
@@ -191,7 +244,7 @@
     ],
     "yaw_deg": 90,
     "label": "Clark and Washington Streets, by the Court House",
-    "how": "From the State Street horse cars at State and Randolph, walk two blocks west and one block south.",
+    "how": "Take a State Street horse car to its end at State and Randolph, then walk two blocks west and one block south.",
     "evidence": [
      "horse-cars"
     ]
@@ -211,6 +264,25 @@
      ],
      "within_deg": 35,
      "label": "Field, Leiter & Co.",
+     "task": "Find Field, Leiter & Co. and look at it",
+     "moment": {
+      "kind": "choose",
+      "prompt": "In Field's windows: ribbon by the yard. Something for your cousin?",
+      "choices": [
+       {
+        "id": "ribbon",
+        "label": "Buy a ribbon",
+        "item": "A ribbon from Field's",
+        "seconds": 20,
+        "text": "Blue silk, wrapped in tissue. It took a while at the counter."
+       },
+       {
+        "id": "look",
+        "label": "Only look",
+        "text": "You admire the windows and walk on."
+       }
+      ]
+     },
      "text": "Field, Leiter & Co., in Potter Palmer's marble building at State and Washington.",
      "evidence": [
       "fields-building"
@@ -225,6 +297,14 @@
      ],
      "r": 20,
      "label": "The White Stockings' ball grounds",
+     "task": "Get to the White Stockings' ball grounds",
+     "moment": {
+      "kind": "learn",
+      "text": "The White Stockings' grounds in Lake Park were laid out 355 feet wide.",
+      "evidence": [
+       "ball-grounds"
+      ]
+     },
      "text": "The White Stockings' new grounds in Lake Park, between Randolph and Madison.",
      "evidence": [
       "ball-grounds"
@@ -245,6 +325,13 @@
      "within_deg": 35,
      "limit_s": 75,
      "label": "The Great Central Depot, before the train",
+     "task": "Look at the Great Central Depot before the train is in",
+     "moment": {
+      "kind": "give",
+      "item": "A ribbon from Field's",
+      "text": "Your cousin steps down from the car, and you hand over the ribbon from Field's.",
+      "without": "Your cousin steps down from the car and waves. You came empty-handed."
+     },
      "text": "The Great Central Depot, at the foot of Lake Street. The train is just pulling in.",
      "evidence": [
       "great-central"
@@ -303,6 +390,7 @@
    "kind": "trek",
    "length": "short",
    "minutes": 5,
+   "pack": ["A sealed note"],
    "par_s": 210,
    "title": "The State Street Errand",
    "premise": "A list in your pocket: a look at the horse cars, a bolt of cloth at Field's, a book on Booksellers' Row, a note to the Palmer House.",
@@ -313,7 +401,7 @@
     ],
     "yaw_deg": 180,
     "label": "State and Lake Streets",
-    "how": "The State Street horse cars end at State and Randolph, one block south of the start.",
+    "how": "Take a State Street horse car to its end at State and Randolph, then walk one block north.",
     "evidence": [
      "horse-cars"
     ]
@@ -328,6 +416,25 @@
      ],
      "r": 15,
      "label": "State and Randolph, where the horse cars leave",
+     "task": "Get to State and Randolph, where the horse cars leave",
+     "moment": {
+      "kind": "choose",
+      "prompt": "A horse car is pulling out across the corner.",
+      "choices": [
+       {
+        "id": "wait",
+        "label": "Wait for it",
+        "seconds": 6,
+        "text": "It clatters past. The driver touches his hat."
+       },
+       {
+        "id": "dart",
+        "label": "Dart across",
+        "seconds": -6,
+        "text": "Across ahead of the horses. The driver shouts after you."
+       }
+      ]
+     },
      "text": "State and Randolph. The State Street cars leave this corner every minute.",
      "evidence": [
       "horse-cars"
@@ -347,6 +454,12 @@
      ],
      "within_deg": 35,
      "label": "Field, Leiter & Co.",
+     "task": "Buy the cloth: look at Field, Leiter & Co.",
+     "moment": {
+      "kind": "collect",
+      "item": "A bolt of cloth",
+      "text": "Wrapped in brown paper and string. It is heavier than it looks."
+     },
      "text": "Field, Leiter & Co., marble from pavement to cornice. The cloth is bought.",
      "evidence": [
       "fields-building"
@@ -366,6 +479,25 @@
      ],
      "within_deg": 35,
      "label": "Booksellers' Row",
+     "task": "Find Booksellers' Row and look at it",
+     "moment": {
+      "kind": "choose",
+      "prompt": "Which bookseller's for the book on your list?",
+      "choices": [
+       {
+        "id": "griggs",
+        "label": "S. C. Griggs",
+        "item": "A book from Griggs",
+        "text": "A new novel, wrapped and tied at Griggs's counter."
+       },
+       {
+        "id": "news",
+        "label": "The Western News Company",
+        "item": "A city guide",
+        "text": "A guide to the city, its streets and its sights."
+       }
+      ]
+     },
      "text": "Booksellers' Row: Keen & Cooke, S. C. Griggs and the Western News Company, under one marble front.",
      "evidence": [
       "booksellers-row"
@@ -385,6 +517,13 @@
      ],
      "within_deg": 35,
      "label": "The Palmer House",
+     "task": "Deliver the note: look at the Palmer House",
+     "moment": {
+      "kind": "give",
+      "item": "A sealed note",
+      "text": "You hand the sealed note across the Palmer House desk. Errand done.",
+      "without": "The note is gone from your pocket. You tell the clerk its message instead."
+     },
      "text": "The Palmer House at State and Quincy, eight storeys, opened last September. Note delivered.",
      "evidence": [
       "palmer-house"
@@ -453,7 +592,7 @@
     ],
     "yaw_deg": 90,
     "label": "the Tremont House, at Lake and Dearborn Streets",
-    "how": "From the State Street horse cars at State and Randolph, walk a block north to Lake Street and a block west.",
+    "how": "Take a State Street horse car to its end at State and Randolph, then walk a block north to Lake Street and a block west.",
     "evidence": [
      "horse-cars"
     ]
@@ -468,6 +607,12 @@
      ],
      "r": 15,
      "label": "State and Lake Streets",
+     "task": "Get to State and Lake Streets",
+     "moment": {
+      "kind": "collect",
+      "item": "The engineer's dinner pail",
+      "text": "A woman on the corner asks you to carry her husband's dinner pail to his engine."
+     },
      "text": "State and Lake. North from here, State Street runs straight to the river.",
      "evidence": []
     },
@@ -480,6 +625,25 @@
      ],
      "r": 12,
      "label": "The State Street bridge",
+     "task": "Cross the State Street bridge",
+     "moment": {
+      "kind": "choose",
+      "prompt": "The bridge tender rings his bell: a schooner wants the draw.",
+      "choices": [
+       {
+        "id": "run",
+        "label": "Run across before it swings",
+        "seconds": -15,
+        "text": "Over just as it begins to swing."
+       },
+       {
+        "id": "wait",
+        "label": "Wait and watch the schooner",
+        "seconds": 40,
+        "text": "The bridge swings, the schooner slides through under sail, and the bridge swings back."
+       }
+      ]
+     },
      "text": "On the State Street bridge, a swing bridge over the main river. Keep moving, a schooner may want it open.",
      "evidence": [
       "state-street-bridge"
@@ -495,6 +659,13 @@
      ],
      "r": 20,
      "label": "The switching engine on North Water Street",
+     "task": "Climb into the switching engine's cab",
+     "moment": {
+      "kind": "give",
+      "item": "The engineer's dinner pail",
+      "text": "You hand the engineer his dinner pail. He lets you ring the bell.",
+      "without": "No dinner pail: the engineer sighs and sends you for coal."
+     },
      "text": "In the cab. The North-Western's switching engine works its cars along North Water Street.",
      "evidence": [
       "switching-engine"
