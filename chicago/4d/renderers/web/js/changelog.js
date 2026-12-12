@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3734, ts: '2026-12-12T03:06:32.740Z', date: 'Dec 11, 2026, 9:06 PM CT', title: '1871\'s grass is dry after the summer\'s drought', kind: 'fix',
+    items: [
+      'Open ground is bleached straw and dust in October 1871; parks and Court House Square stay greener.',
+      'The rolling mill, the lumber yards and the depot\'s front stand on cinders and worked ground, not lawn.',
+      'The North Side place now opens on a street of houses.',
+    ] },
   { v: 3733, ts: '2026-12-12T02:55:40.155Z', date: 'Dec 11, 2026, 8:55 PM CT', title: '1871 coal, lumber and cordwood heaps look like real piles', kind: 'improvement',
     items: [
       'Coal heaps are lumpy mounds with spilt coal fraying round them, not black domes.',

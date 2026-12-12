@@ -49,11 +49,51 @@ export function datedTreeCrown(spec, seed, season = {}) {
   return crown;
 }
 
+/**
+ * T-4140 — A RECORDED DROUGHT DRIES THE GRASS AND TURNS THE LEAVES EARLY. The owner, on his
+ * 1871 walk of 2026-12-11: "a lush spring green in a drought October". The weather records
+ * (weather.js WEATHER_RECORDS, T-4117) date the dry summer before the fire: 3.55 in. of rain
+ * from 7 July to 8 October, measurable rain in September only on the 15th, 16th and 28th, and
+ * none from 29 September. A dry spell is dated, so this is a calendar like the leaves': it
+ * builds from `from` to `full`, holds to `to`, and is nothing on any other day, so a scene or
+ * a season view on a day outside one (every other year, 1871's spring and winter views) looks
+ * exactly as it did. What a drought does to the colour (straw-dry, dusty grass, worn bare in
+ * patches; leaves turning early) is reconstructed, L-1871-dry-grass-4140.
+ */
+export const DRY_SPELLS = Object.freeze([
+  {
+    id: 'drought-1871', from: '1871-07-07', full: '1871-09-29', to: '1871-10-31',
+    sources: ['nws_chicago_2021_great_fire_weather'], grade: 'attested',
+    says: 'The summer and autumn of 1871 were very dry: 3.55 in. of rain from 7 July to 8 October, and none from 29 September.',
+    note: 'How fast the grass dried (fully by 29 September) and that it stayed dry after the rain of 9-10 October, to the end of the month, are reconstructed.',
+  },
+]);
+
+const dayNumber = (date) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date ?? ''));
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null;
+};
+
+/** How dry the ground and the leaves are on `date`, 0..1 (T-4140). */
+export function droughtOn(date) {
+  const d = dayNumber(date);
+  if (d === null) return 0;
+  let dry = 0;
+  for (const s of DRY_SPELLS) {
+    const a = dayNumber(s.from), f = dayNumber(s.full), b = dayNumber(s.to);
+    if (d < a || d >= b) continue;
+    dry = Math.max(dry, d >= f ? 1 : smooth(a, f, d));
+  }
+  return dry;
+}
+
 /** The shared leaf colour follows the same calendar; legacy season-only calls
- * retain their representative look. Species' own palettes still come first. */
+ * retain their representative look. Species' own palettes still come first.
+ * T-4140: a drought turns the leaves early (up to a quarter of the way further). */
 export function datedLeafColour(name, date) {
   const day = treeDay(date);
   if (day === null) return null;
+  const dry = name === 'fall' ? droughtOn(date) : 0;
   return { fresh: name === 'spring' ? 1 - smooth(95, 151, day) : 0,
-    turn: name === 'fall' ? smooth(251, 310, day) : 0 };
+    turn: name === 'fall' ? Math.min(1, smooth(251, 310, day) + 0.25 * dry) : 0 };
 }
