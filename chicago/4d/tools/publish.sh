@@ -131,7 +131,8 @@ ARCHITECTURE_DOOR
 fi
 
 # T-4124 (the owner, 2026-12-10, asked whether the site build should carry the interiors folder
-# so 1871 doors open on /4d/dev/: "Add it"): the walkable interiors behind ?interiors=1. The page
+# so 1871 doors open on /4d/dev/: "Add it"): the walkable interiors, on by default in 1871 since
+# Kevin's "Yes turn interiors on by default" (2026-12-11; ?interiors=0 turns them off). The page
 # finds them beside data/ (main.js: new URL('../interiors/', dataBase)), so the code and data the
 # page fetches go to interiors/ and the materials library's textures to data/textures/, where the
 # asset base finds them in this layout. Only what interior-entry.js loads ships: the modules, the

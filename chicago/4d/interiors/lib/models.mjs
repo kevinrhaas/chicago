@@ -35,7 +35,7 @@ export const STAND_IN = 'textile';
  */
 export const DRAWS_INSIDE = 60;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
-const LIFT = { wear: 0.003, textile: 0.007 };
+const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };   // wear + 2 steps stays under textile
 
 // --- the builder ---------------------------------------------------------------------------
 
@@ -1089,7 +1089,22 @@ export function instancesOf(plan, kit) {
   const parts = new Map((plan.parts ?? []).map((p) => [p.id, p]));
   const floorOf = (r) => ((r.part && parts.get(r.part)?.levels) || plan.levels)[r.level].floor_m - (r.sunk_m > 0 ? r.sunk_m : 0);
   const byRoom = new Map((plan.rooms ?? []).map((r) => [r.id, r]));
+  const slotById = new Map((plan.slots ?? []).map((s) => [s.id, s]));
   const models = [], modelIx = new Map(), list = [], missing = new Set();
+  // T-4075: a thing set on shelving stands on one of its boards: the highest board top at or
+  // under the height the dressing asked (dress.mjs SHELF_ROWS_M), where it floated between them
+  const onShelf = (thing, h) => {
+    const host = thing.on ? slotById.get(thing.on) : null;
+    const hm = host ? modelFor(kit, host.piece, year) : null, hs = hm ? kit.models[hm.id] : null;
+    if (!hs || hs.family !== 'shelving' || !(thing.base_m > 0) || !(thing.base_m < (host.height_m ?? Infinity) - 0.1)) return null;
+    const n = hs.params?.shelves ?? 4, foot = hs.params?.foot ?? 0.08, Hn = hs.size[1];
+    const sy = host.height_m > 0 ? host.height_m / Hn : 1;
+    const tops = [];
+    for (let k = 0; k < n; k++) tops.push((foot + k * (Hn - foot - 0.03) / Math.max(1, n - 1) + 0.022) * sy);
+    const ok = tops.filter((y, k) => y <= thing.base_m + 0.05 && (k === n - 1 || y + h <= tops[k + 1] - 0.022 * sy));
+    return ok.length ? ok[ok.length - 1] : null;
+  };
+  const flats = new Map();
   const take = (thing, layer) => {
     const m = modelFor(kit, thing.piece, year);
     if (!m) { missing.add(thing.piece); return; }
@@ -1099,9 +1114,16 @@ export function instancesOf(plan, kit) {
     const floor = Number.isFinite(thing.floor_m) ? thing.floor_m : floorOf(r);
     const flat = spec.family === 'flat';
     let y = floor + (thing.base_m ?? thing.mount_m ?? 0);
-    if (flat) y = floor + (layer === 'wear' ? LIFT.wear : LIFT.textile) + (thing.base_m ?? 0);
+    if (flat) {
+      // T-4075: two flat pieces of a room that overlap (a path worn from the door over a scuffed
+      // threshold) lie a step apart, never in one plane, where they flicker
+      const key = `${thing.room}|${layer}`, k = flats.get(key) ?? 0;
+      flats.set(key, k + 1);
+      y = floor + (layer === 'wear' ? LIFT.wear : LIFT.textile) + (k % 3) * LIFT.step + (thing.base_m ?? 0);
+    }
     const w = thing.footprint[0], d = thing.footprint[1];
     const h = spec.scale === 'xz' || flat ? nh : (thing.height_m > 0 ? thing.height_m : nh);
+    if (!flat && layer !== 'furniture') { const board = onShelf(thing, h); if (board !== null) y = floor + board; }
     const sx = w / nw, sy = nh > 0 ? h / nh : 1, sz = d / nd;
     const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
     // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
