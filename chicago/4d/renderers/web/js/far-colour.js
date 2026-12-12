@@ -105,8 +105,12 @@ const _sphere = new THREE.Sphere();
 const _m = new THREE.Matrix4();
 const _mTwin = new THREE.Matrix4();
 const _size = new THREE.Vector2();
-const _colour = new THREE.Color();
-const _colourTwin = new THREE.Color();
+// RGBA: a twin wears its piece's whole batch colour, the alpha too (city-fire.js SOOT_ALPHA flags a
+// burnt piece's soot there; a twin left at 1 drew a burnt building three times as light at the
+// distances its twin stands in, the owner, 2026-12-11: "the buildings were unburnt for a period
+// of time until i got closer").
+const _colour = new THREE.Vector4();
+const _colourTwin = new THREE.Vector4();
 
 function swapFar(batch, renderer, camera, pairs, swapped, maxPixels, control) {
   renderer.getDrawingBufferSize(_size);
