@@ -341,7 +341,11 @@ WIDE_RANGE_YEARS = 12
 # of each of the 256 1871 landmarks (their web derivatives; the texture sheets they share with
 # the full models ship once). The PR's published tree read 781.18. 782 + 138.5 = 920.5 MiB,
 # 33 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §25.
-SITE_BUDGET_MB = 782
+# T-4157, 2026-12-12, 782 -> 783 MiB: trains at every 1871 depot and the Great Central's open
+# shed add about 0.1 MiB (the shed's inside faces); dev had grown to within that of the line, and
+# the merged tree read 782.02. 783 + 138.5 = 921.5 MiB, 32 MiB under the deploy's 953.674 MiB
+# limit. docs/SITE-BUDGET.md §26.
+SITE_BUDGET_MB = 783
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).
