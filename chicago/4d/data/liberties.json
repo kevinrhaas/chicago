@@ -94534,6 +94534,40 @@
       ]
     },
     {
+      "id": "L-life-stories",
+      "title": "3553 (re-opened 2026-12-11) — Tell me your story is told from each person's own record",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-11",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-11, of Dr. William Dunne at Dearborn and Madison in 1871: *\"i asked him to tell me his story and it seemed more like it was a generic story\"*, and of Delia Drew, *\"her too\"*. A person's own story now opens each of its four parts (roots, work, family, home) with what their card's record says of them, in their own words, and the library segment comes after it as colour. Everyone the 1871 town draws, men, women and children, tells one (4,634 people); nobody is sent to a story of the town."
+        },
+        {
+          "label": "Not invented",
+          "text": "every fact a story states: the birthplace and year, the year they came to Chicago, the calling (the directory's, where it prints one) and the place they work, the names and ages of the household, the address, the neighbourhood and the church, each read from the card and carrying the card's own grade there (most of 1871's are themselves reconstructed, “The 1871 city's people on Sunday afternoon, 8 October, every one a carded, reconstructed resident”, and the card says so)."
+        },
+        {
+          "label": "Invented",
+          "text": "the 52 new segments for women, children and callings the pilot did not cover (the research notes on life), as the pilot's were: believable for the kind of life, not a claim about the person. They are text only until voicing is approved. A slot whose facts already say what a segment would (`bare: yes`) keeps the facts alone."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a person's record that a segment contradicts; the other years' people (1812, 1835 and 1904 still cut their stories from segments alone where the library holds them)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-11."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
       "id": "L-1871-fire-refuges-4149",
       "title": "The Great Fire roam's people going from the fire, the refugees on the Sands, the beach and Lincoln Park, and the broken fronts of the stone shells",
       "section": "per_subject",
