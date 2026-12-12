@@ -1,8 +1,0 @@
-{
-  "title": "Distant horse cars no longer pop into view",
-  "kind": "fix",
-  "items": [
-    "Horse cars, omnibuses and hacks are drawn far down the street, fading in with distance instead of appearing whole.",
-    "Distant wagons and carriages also fade in at the edge of sight, and no longer blink as they pass out of close range."
-  ]
-}
