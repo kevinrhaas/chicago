@@ -562,7 +562,7 @@ step "Jaunt flights and Fly rides rise over the buildings, chimneys and trees in
   node tools/test_flight_clearance.mjs
 step "The town is told in words for a screen reader, once on coming to rest somewhere new (T-4165)" \
   node tools/test_town_reader.mjs
-step "Published files keep their cache tags from deploy to deploy when their bytes do not change (T-4165)" \
+selftest "Published files keep their cache tags from deploy to deploy when their bytes do not change (T-4165)" \
   node tools/stamp_stable_mtimes.mjs --self-test
 step "Jaunt resources, Revise, endings and saved-session replay (T-1256)" \
   node tools/test_jaunt_mechanics.mjs

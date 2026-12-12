@@ -3,7 +3,7 @@
  * T-4165 (A1) — a downloaded year is kept after a reload, and after a deploy.
  *
  *   node tools/stamp_stable_mtimes.mjs <site-dir>          stamp every file, print a count
- *   node tools/stamp_stable_mtimes.mjs --check <site-dir>  refuse any file not stamped
+ *   node tools/stamp_stable_mtimes.mjs --verify <site-dir>  refuse any file not stamped
  *   node tools/stamp_stable_mtimes.mjs --self-test
  *
  * WHY. GitHub Pages answers every file with `Cache-Control: max-age=600` and an ETag made
@@ -79,11 +79,11 @@ function selfTest() {
     const first = stamp(dir);
     ok(first.files === 2 && first.changed === 2, 'a fresh tree is stamped, every file');
     const t1 = fs.statSync(path.join(dir, 'a/b/same.bin')).mtimeMs;
-    ok(stamp(dir, { check: true }).wrong.length === 0, '--check passes a stamped tree');
+    ok(stamp(dir, { check: true }).wrong.length === 0, '--verify passes a stamped tree');
     // A second deploy: every file written again (new mtime), one file's bytes changed.
     fs.writeFileSync(path.join(dir, 'a/b/same.bin'), 'the same bytes');
     fs.writeFileSync(path.join(dir, 'a/other.json'), '{"x":2}');
-    ok(stamp(dir, { check: true }).wrong.length === 2, '--check refuses rewritten files (a fresh copy is not stamped)');
+    ok(stamp(dir, { check: true }).wrong.length === 2, '--verify refuses rewritten files (a fresh copy is not stamped)');
     stamp(dir);
     ok(fs.statSync(path.join(dir, 'a/b/same.bin')).mtimeMs === t1, 'an unchanged file keeps its mtime (so its ETag) across deploys');
     ok(Math.floor(fs.statSync(path.join(dir, 'a/other.json')).mtimeMs / 1000) === stableSeconds(Buffer.from('{"x":2}')),
@@ -99,9 +99,9 @@ const argv = process.argv.slice(2);
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (argv.includes('--self-test')) selfTest();
   else {
-    const check = argv.includes('--check');
+    const check = argv.includes('--verify');
     const dir = argv.find(a => !a.startsWith('--'));
-    if (!dir || !fs.existsSync(dir)) { console.error('usage: stamp_stable_mtimes.mjs [--check] <site-dir>'); process.exit(2); }
+    if (!dir || !fs.existsSync(dir)) { console.error('usage: stamp_stable_mtimes.mjs [--verify] <site-dir>'); process.exit(2); }
     const t0 = Date.now();
     const r = stamp(dir, { check });
     if (check && r.wrong.length) {
