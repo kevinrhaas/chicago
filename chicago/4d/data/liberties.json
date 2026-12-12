@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1459,
+  "count": 1460,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -95403,6 +95403,38 @@
       ],
       "work_refs": [
         "T-4161"
+      ]
+    },
+    {
+      "id": "L-1871-horse-car-line-ends-3553",
+      "title": "At a stub the driver unhooks, leads the pair round the car and hooks on again",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12: *\"when a horse train gets to the end of the line the horse takes themselves around to the other side of the vehicle, I imagine the driver would get down and lead the horse around and re-hitch and if that is the case let's include that\"*. It is the case. Accounts of the American horse cars say the horses were unhitched at the end of a run and walked round to the other end of the car to be hooked on again (Dunham Tavern Museum, \"The Not-So-Iron Horse\", on Cleveland's horse cars: \"the horses would be unhitched from one end of the cars\"; the history of Ottawa's horse cars of 1870, where a driver in a dispute \"moved his horses around from the front to the back of the car and proceeded back\"). Neither is a Chicago record and neither is a source file in the sources data; they are read here for the practice only. So at every 1871 stub (the walkthrough's horse railway 1871 code `lineEndPlan`) the driver puts the brake on and takes the reins into his right hand, walks to the platform's side and steps down by its step on the near horse's side, goes round the dash, crouches and lifts the evener off the drawbar hook and lets it hang behind the pair on the traces, walks up to the near horse's head and leads the pair round the car (beside the head on the way round, going on before them where they swing in at the far end), walks back along them, hooks the evener on under the other dash, climbs back onto that platform and takes the reins in his left hand again. The conductor walks through the car the other way, as before, and turns to face the way it will leave. Before, the team walked itself round, and its pole, traces and reins were not drawn while it did. **The hitch.** The pair now draws by its traces on two swingletrees and an evener hooked to the drawbar under the leading dash (the car's geometry already had a drawbar at each end); the pole and neck yoke later work drew between a horse car's pair are withdrawn (the omnibuses and carriages keep theirs). A double-ended car that is never turned could not carry a pole for both ends, and a pole bolted to one end would have had to be unbolted and carried round. Reconstructed: no source read describes a Chicago horse car's hitch; the evener, swingletrees and hook are the period's ordinary draught tack. **What is invented.** The order and the timing of each step (about 36 s in all, closed up by at most a fifth where the stand is shorter, as at State Street's Lake Street stub), the side he gets down on (the near horse's, the outside of the pair's turn), his holds, the crouch at the hook, where the evener hangs, his way round and his pace (about 1.2 m/s, the pair slowed through the turn to his walk). He does it as soon as the car stands, then waits at the reins."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Chicago record or picture of a horse car's turn-back at a stub, or of its team's hitch; a source in the sources data for the practice."
+        },
+        {
+          "label": "Review",
+          "text": "node the horse railway 1871 test (the driver never jumps, turns on the spot, drops, or walks through the car or a horse; the evener's way; the round fits the shortest stand), node the qa horse car line end t3553 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-3553)."
+        }
+      ],
+      "work_refs": [
+        "T-3844",
+        "T-3868",
+        "T-3553"
       ]
     },
     {
