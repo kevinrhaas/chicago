@@ -35,7 +35,7 @@ import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
 import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, CARRY_HOLDS } from './human-tasks.js';
-import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples } from './task-props.js';
+import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanExpression, createExpressionPool } from './human-expression.js';
 import { createHumanGait } from './human-gait.js';
@@ -839,8 +839,9 @@ export class HumanActor {
   dropTaskThings() {
     const s = this.taskState;
     if (!s) return;
-    for (const g of [...Object.values(s.tools), ...s.props, s.item]) g?.removeFromParent();
+    for (const g of [...Object.values(s.tools), ...s.props, s.item, s.rope]) g?.removeFromParent();
     for (const p of s.piles ?? []) p.pile.group.removeFromParent();
+    s.rope = null;
     s.tools = {}; s.props = []; s.piles = []; s.item = null; s.haul = null; s.propAt = null; s.lastHead = null;
     if (s.posed) { this.actions?.hold?.(null); s.posed = false; }
   }
@@ -1473,7 +1474,25 @@ export class HumanActor {
         enuToWorld(at.e, at.n, this.heightAt(at.e, at.n), g.position);
         g.rotation.set(0, headingToYaw(at.heading % 360), 0);
       }
+      // T-3553 (2026-12-11): a top spins on its peg while it is played.
+      if (g.userData.spin && g.visible) g.userData.spin.rotation.y += Math.min(dt, 0.1) * 26 * s.w;
     });
+    // T-3553 (Kevin 2026-12-11): a skipping rope, between the handles, turned with the hop (TASKS.skip).
+    if (T.rope) {
+      if (!s.rope && shown) { s.rope = createRope(); parent.add(s.rope); }
+      const r = s.tools.r, l = s.tools.l;
+      if (s.rope) {
+        s.rope.visible = shown && !!r && !!l && s.w > 0.5;
+        if (s.rope.visible) {
+          const a = r.getWorldPosition(TASK_V3), b = l.getWorldPosition(new THREE.Vector3());
+          const ground = this.heightAt(this.e, this.n);
+          const under = Math.max(0.2, (a.y + b.y) / 2 - (Number.isFinite(ground) ? ground : a.y - 0.6));
+          // Over the head with a hand's breadth to spare: the body's height read from its hip (about half of it).
+          const tall = 1.9 * (this.life?.dims?.hipY ?? 0.94) * (this.scaleK ?? 1);
+          placeRope(s.rope, a, b, { phase: s.pose?.u ?? 0, under, over: Math.max(0.5, tall - under + 0.15) });
+        }
+      }
+    }
   }
 
   /** T-3553: a broom's fibres bent back from the way its head is dragged across the ground. */

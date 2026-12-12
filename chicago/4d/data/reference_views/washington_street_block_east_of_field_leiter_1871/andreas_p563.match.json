@@ -2,7 +2,7 @@
   "structure_id": "washington_street_block_east_of_field_leiter_1871",
   "view": "andreas_p563",
   "glb": "assets/gltf/washington_street_block_east_of_field_leiter_1871__block_1868_1871.glb",
-  "glb_sha256": "f49150b91ceac15c6b6a71615a4c246ba8f64207f84b402db1cef9cd815f4fe5",
+  "glb_sha256": "fe7dc3b59050ff8bbf8b67124905b07475a2b908a15fbe6c6331de2dadf0dd09",
   "camera_sha256": "5a684b5737f9a58d4ea12868aab96d74a44bbcc4070f9086848dc3c5d8afdbd7",
   "photo_sha256": "035511ffa5cb029b35d816665aef796761728c2a2a691a74e12991be607b0cd9",
   "side_by_side": "docs/RESEARCH/photo-match/washington_street_block_east_of_field_leiter_1871/andreas_p563-side-by-side.jpg",
@@ -17,7 +17,7 @@
       "status": "fixed"
     },
     {
-      "what": "The lettered board across the front under the top storey's windows (6.7-7.45 m); its lettering is not legible in the engraving and the board is left plain",
+      "what": "The lettered board across the front under the top storey's windows (6.7-7.45 m); its lettering is not legible in the engraving, so its words are the 1871 directory's firm at this number, 'A. R. WING  REAL ESTATE  35', reconstructed (T-4159)",
       "status": "fixed"
     },
     {

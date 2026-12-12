@@ -1,4 +1,70 @@
 export const CHANGELOG = [ // newest first
+  { v: 3747, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: 'Booksellers\' Row shows its painted wall and shop signs', kind: 'fix',
+    items: [
+      'The Western News Company\'s name is painted across the row\'s south wall, as Andreas\'s engraving shows it.',
+      'Its four shop boards are lettered: Western News, S. S. White Dental Depot, booksellers and stationers.',
+      'The lettered board on the block east of Field, Leiter & Co. now carries its directory firm\'s name.',
+    ] },
+  { v: 3746, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: '1871: trees before Wabash Avenue\'s churches and in Trinity\'s yard', kind: 'feature',
+    items: [
+      'Wabash Avenue\'s west walk now has street trees before St. Mary\'s, St. Paul\'s, First Presbyterian and Second Presbyterian, as 1860s photographs show.',
+      'Trinity Church on Jackson Street stands among the trees of its yard.',
+      'The business core stays bare, as the period photographs show it; the Drake Block\'s front loses its two trees.',
+    ] },
+  { v: 3745, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: '1871 rail yard and ball-ground approach stop flickering', kind: 'fix',
+    items: [
+      'The Illinois Central yard\'s cinders, the ball ground\'s approach road and other ground laid over ground no longer shimmer as you walk or fly.',
+      'The same fix steadies docks, stock yards and park paths across 1871 and 1904.',
+    ] },
+  { v: 3744, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: '1871 docks, bridges and lake trestle solid from below', kind: 'fix',
+    items: [
+      'Walking the river bank under a quay, or looking up at a bridge, you now see the boards\' underside instead of the sky through them.',
+      'You can walk from the shore out along the Illinois Central trestle on its ties, and the ties are solid seen from the water.',
+    ] },
+  { v: 3743, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: 'Treks name each goal as a task and mark reaching it', kind: 'improvement',
+    items: [
+      'The trek card names the goal as a task, with pips; tap the count to list goals done.',
+      'Reaching a goal draws a check on the card with the place\'s story and a soft bell.',
+      'Walking LaSalle Street to the river no longer drops you into the tunnel.',
+    ] },
+  { v: 3742, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: '1871 children play many games; newsboys sell papers', kind: 'fix',
+    items: [
+      'Children skip rope, spin tops, play jacks or do chores; marbles is one game among several.',
+      'Newsboys call their papers, and a person\'s menu lists each action once.',
+      'Stories fit their teller: no young person speaks of a wife or husband.',
+    ] },
+  { v: 3741, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: '1871 townspeople tell you their own life story', kind: 'improvement',
+    items: [
+      'Tell me your story now tells each person\'s own life: birthplace, when they came, their work, family by name, home and church.',
+      'Women and children have stories of their own too.',
+      'A physician now works at a physician\'s office, not a store.',
+    ] },
+  { v: 3740, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: 'Clothes no longer flash on people going by', kind: 'fix',
+    items: [
+      'On Balanced and Light, a horse car\'s conductor and driver, riders, teamsters and walkers keep their coats on: no shirt flashing through every other frame.',
+    ] },
+  { v: 3739, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: 'Distant horse cars no longer pop into view', kind: 'fix',
+    items: [
+      'Horse cars, omnibuses and hacks are drawn far down the street, fading in with distance instead of appearing whole.',
+      'Distant wagons and carriages also fade in at the edge of sight, and no longer blink as they pass out of close range.',
+    ] },
+  { v: 3738, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: 'Click a person again to close their menu', kind: 'change',
+    items: [
+      'A second click or tap on the person, building or thing whose menu or card is open puts it away.',
+      'The rail key of the screen that is open closes the Navigator.',
+    ] },
+  { v: 3737, ts: '2026-12-12T08:25:00.389Z', date: 'Dec 12, 2026, 2:25 AM CT', title: 'Every ride is now walked onto and off', kind: 'improvement',
+    items: [
+      'Horse cars, omnibuses, trains, saddle horses and every boat\'s helm: you step to the side, climb up and settle in.',
+      'Getting off walks you back down beside it, facing it.',
+      'The Lake Tunnel cage and earth car are walked into and out of too.',
+    ] },
+  { v: 3736, ts: '2026-12-12T05:25:25.086Z', date: 'Dec 11, 2026, 11:25 PM CT', title: '1871 river steamers, casks and water look real', kind: 'fix',
+    items: [
+      'Steamers on the 1871 river have guards, framed windows, doors and dark roofs, and side-wheelers with paddle boxes now lie at the main river\'s quays.',
+      'Dock barrels are round, with staves and hoops.',
+      'The river and harbour are brown and rippled, breaking up their reflections instead of a mirror.',
+    ] },
   { v: 3735, ts: '2026-12-12T04:06:47.253Z', date: 'Dec 11, 2026, 10:06 PM CT', title: '1871 shops open by default, with truer rooms inside', kind: 'improvement',
     items: [
       'Walk up to a 1871 door and Open door takes you in; doors you can open glow faintly.',

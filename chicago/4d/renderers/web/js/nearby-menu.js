@@ -57,6 +57,10 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
     /** The page on screen, reading or not (the menu stays up beside the card). */
     get page() { return pages.at(-1) ?? null; },
     get depth() { return pages.length; },
+    /** Kevin 2026-12-11 ("click on them again and close ... probably the same with everything"):
+     *  is a page of the menu below its top list one for this thing? `match(page)` is asked of
+     *  each (a person's page carries `actor`, a building's `b:<id>`, a thing's `t:<id>`). */
+    holds(match) { return pages.some((page) => !page.top && !!match(page)); },
     /** Kevin 2026-12-07: open on a row's own page (a person picked by a click or a tap) — Back
      *  goes up to the whole Nearby list. */
     open(row = null) {
@@ -65,11 +69,12 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
       if (row) api.choose(row, { turn: false });
       return true;
     },
-    /** A role card (an unnamed figure's) is read as a page of the menu. */
-    role(card) {
+    /** A role card (an unnamed figure's) is read as a page of the menu; `actor`, the figure it
+     *  is for, so a click on them again puts it away (Kevin 2026-12-11). */
+    role(card, actor = null) {
       if (!card) return;
       if (!pages.length) start();
-      push({ id: 'role', title: card.title, paragraphs: [card.description, card.basis, card.fallbackBasis, card.wardrobeBasis].filter(Boolean),
+      push({ id: 'role', actor, title: card.title, paragraphs: [card.description, card.basis, card.fallbackBasis, card.wardrobeBasis].filter(Boolean),
         note: [card.scene, 'Reconstructed role'].filter(Boolean).join(' · '), rows: () => [] });
     },
     choose(row, { turn = true } = {}) {

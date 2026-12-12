@@ -392,4 +392,29 @@ ok("applyGovernor, lifted out of main.js, reads nothing the shadow-tier browser 
   assert.deepEqual(closureNames('function f() {\n    g(a?.b, { k: c }, "d"); // e\n  }'), ['a', 'c', 'g']);
 });
 
+// Kevin 2026-12-11 (a State Street horse car's conductor, his shirt through his coat every second
+// frame on Balanced): a frame that skips the shadow map still poses every body for the view.
+const { keepSkinsCurrent } = await import(pathToFileURL(path.join(root, 'renderers/web/js/skins-current.js')).href);
+ok('a frame without a shadow pass moves three\'s frame number on before the view, so skinned bodies are posed now (skins-current.js)', () => {
+  const r = (autoUpdate, needsUpdate = false, enabled = true) => ({ shadowMap: { enabled, autoUpdate, needsUpdate }, info: { render: { frame: 7 } } });
+  const stale = r(false);
+  assert.equal(keepSkinsCurrent(stale), true); assert.equal(stale.info.render.frame, 8, 'stale shadow frame: moved on');
+  const fresh = r(true);
+  assert.equal(keepSkinsCurrent(fresh), false); assert.equal(fresh.info.render.frame, 7, 'a frame whose shadow pass poses them is left alone');
+  const asked = r(false, true);
+  assert.equal(keepSkinsCurrent(asked), false); assert.equal(asked.info.render.frame, 7, 'a shadow asked for once (needsUpdate) also poses them');
+  const none = r(false, false, false);
+  assert.equal(keepSkinsCurrent(none), true, 'shadows off: harmless, moved on');
+  assert.equal(keepSkinsCurrent(null), false);
+  // The reason it is needed, read from the vendored three.js: the view is projected (and its bodies
+  // posed, WebGLObjects.update once per frame number) BEFORE the frame number moves on and the
+  // shadow pass runs with the new one. A three.js that changes this order makes the fix moot: look again.
+  const three = readFileSync(path.join(root, 'renderers/web/vendor/three-0.185.1/three.module.js'), 'utf8');
+  const project = three.indexOf('projectObject( scene, camera, 0, _this.sortObjects );');
+  const bump = three.indexOf('this.info.render.frame ++;', project);
+  const shadow = three.indexOf('shadowMap.render( shadowsArray, scene, camera );', bump);
+  assert.ok(project > 0 && bump > project && shadow > bump, 'three.js r185 still projects the view, then moves the frame on, then draws the shadow');
+  assert.match(three, /if \( updateMap\.get\( skeleton \) !== frame \) \{\s*skeleton\.update\(\);/, 'and poses a skeleton once per frame number');
+});
+
 console.log(`PASS — ${passed} frame-governor checks`);

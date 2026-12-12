@@ -117,6 +117,11 @@ export function createDriveView({ now = () => (globalThis.performance?.now?.() ?
     },
     /** Back to the first view at once (the stint at the helm, or aboard, is over). */
     reset() { view = first; from = null; follow = null; last = null; lastT = null; changed = false; toPitch = null; },
+    /** T-3553: the eye has come aboard by its own way (board-way.js) and stands at `eye`: the view
+     *  the stint starts with glides on from there rather than cutting to it. */
+    arrive(eye) {
+      if (eye && [eye.e, eye.n, eye.y].every(Number.isFinite)) { last = { e: eye.e, n: eye.n, y: eye.y }; changed = true; lastT = null; }
+    },
     /** Glide back to the seat's own eye (getting off: the way down starts from the seat). */
     toSeat() { if (view !== 'helm') { view = 'helm'; changed = true; } return view; },
     place(seat, pose, { floor = () => -Infinity, pitch = 0, chase = null } = {}) {

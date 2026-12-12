@@ -390,6 +390,21 @@ check('Nearby stays on the page after an action, and Back from a card an action 
   m.adoptReading(); assert.equal(m.doneReading(), true); assert.equal(m.depth, 2);
   m.choose(ride); assert.equal(m.active, false); assert.equal(left, 1);
 });
+check('Nearby says which page is for what a click hit, so the same click closes it (Kevin 2026-12-11)', () => {
+  const actor = { id: 'a1' }, other = { id: 'a2' };
+  const person = { id: 'p:a1', actor, rows: () => [{ id: 'greet', run: () => true }] };
+  const house = { id: 'b:glessner_house', rows: () => [] };
+  const m = createNearbyMenu({ targets: () => [person, house], show: () => {}, leave: () => {}, origin: () => null });
+  assert.equal(m.holds(() => true), false, 'closed: holds nothing');
+  m.open();
+  assert.equal(m.holds((page) => page.id === 'nearby'), false, 'the top list is no one thing\'s page');
+  m.choose(person);
+  assert.equal(m.holds((page) => page.actor === actor), true);
+  assert.equal(m.holds((page) => page.actor === other), false);
+  m.close();
+  m.role({ title: 'A labourer', description: 'd' }, other);
+  assert.equal(m.holds((page) => page.actor === other), true, 'a role card is the figure\'s page');
+});
 check('Nearby turns the view to face what is chosen, and an action on its page faces it too (Kevin 2026-12-09)', () => {
   const faced = [];
   const there = { x: 4, y: 1.4, z: -2 };
