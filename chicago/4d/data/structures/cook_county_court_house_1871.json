@@ -181,6 +181,7 @@
     "composition": {
      "value": {
       "confidence": "inferred",
+      "finish": "photo",
       "fire": {
        "fate": "burned",
        "left": "walls",
