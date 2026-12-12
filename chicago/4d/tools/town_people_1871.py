@@ -1219,13 +1219,15 @@ VESSELS = "data/boats/vessels_1871.json"
 RIVER_LIBERTY = "L-river-work-1871-3553"
 # (aboard, at the gangway) by kind, for a hull on the main river or the branches near the city,
 # and for one further up (a shipkeeper or two).
-CREWS = {"schooner": (2, 2), "schooner3": (3, 3), "bark": (3, 3), "propeller": (3, 4), "tug": (2, 0), "canal_boat": (1, 2)}
+CREWS = {"schooner": (2, 2), "schooner3": (3, 3), "bark": (3, 3), "propeller": (3, 4), "tug": (2, 0), "canal_boat": (1, 2),
+         "sidewheeler": (3, 4)}
 # T-3553: and the hands who trucked the goods up the dock from the pile to the warehouse doors and
 # the drays (Kevin, 2026-12-01: "working outside in any of the buildings"), at the city's quays.
-TRUCKERS = {"schooner": 2, "schooner3": 2, "bark": 2, "propeller": 3, "tug": 0, "canal_boat": 1}
-CREWS_FAR = {"schooner": (1, 0), "schooner3": (2, 0), "bark": (2, 0), "propeller": (2, 0), "tug": (2, 0), "canal_boat": (1, 0)}
+TRUCKERS = {"schooner": 2, "schooner3": 2, "bark": 2, "propeller": 3, "tug": 0, "canal_boat": 1, "sidewheeler": 3}
+CREWS_FAR = {"schooner": (1, 0), "schooner3": (2, 0), "bark": (2, 0), "propeller": (2, 0), "tug": (2, 0), "canal_boat": (1, 0),
+             "sidewheeler": (2, 0)}
 KIND_WORDS_1871 = {"schooner": "schooner", "schooner3": "three-masted schooner", "bark": "bark", "propeller": "propeller",
-                   "tug": "tug", "canal_boat": "canal boat"}
+                   "tug": "tug", "canal_boat": "canal boat", "sidewheeler": "side-wheel steamer"}
 REACH_WORDS = {"main_stem": "the main river", "south_branch": "the South Branch", "north_branch": "the North Branch",
                "north_branch_canal": "the North Branch canal"}
 # Where the river's men lodged ashore: the hub nearest the reach.
