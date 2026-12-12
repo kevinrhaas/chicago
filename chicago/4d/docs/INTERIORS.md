@@ -737,6 +737,9 @@ interiors are signed off (T-4075); without it nothing loads and the page is what
   prepared on a worker (`interiors/lib/entry-job.mjs`, `entry-worker.mjs`, falling back to the
   main thread as `assemble-job.mjs` does): its plan, walk, mesh and stoop in one job
   (`door.mjs prepareEntry`). At most two are held; one the visitor is not in is let go past 60 m.
+  A third is prepared only to take the place of a held one at least `SWAP_M` (2 m) farther off:
+  before, a new nearest let go the held one it had just replaced, and from a car on N. Clark St
+  three shop fronts traded places every frame or two (T-4156).
   No job starts and nothing is built while the visitor is at a prepared door, on its stoop or
   inside, so the crossing's frames carry only the walk.
 - **The stoop.** `door.mjs stoopOf` ports `entrance()` in `generators/city_context_emit.py`,
@@ -746,8 +749,11 @@ interiors are signed off (T-4075); without it nothing loads and the page is what
   Interact swings it inward through 90 degrees in 1.6 s; it will not close on a visitor in its
   sweep, and shut it is a wall held 0.2 m off from either side. The town paints its doors on the
   front, so a mask the door's size, 2 cm proud of the wall, is drawn into the depth buffer only,
-  after the rooms and the leaf and before the town: from the street the painted door gives way to
-  the leaf and the open leaf to the room. From inside it faces away and is not drawn. The
+  after the rooms and the leaf and before the town: the open leaf gives way to the room. From
+  inside it faces away and is not drawn. Shut, neither mask nor leaf is drawn from the street,
+  so the painted door stands and preparing a building, or letting it go, never changes how its
+  front looks (Kevin, 2026-12-11, T-4156: the leaf stood flat across a shop's recessed doorway
+  and blinked as buildings were prepared); the leaf shows once it moves, or from inside. The
   building's own footprint leaves the walker's push-out while it is prepared; its walls hold.
 - **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
   a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to
