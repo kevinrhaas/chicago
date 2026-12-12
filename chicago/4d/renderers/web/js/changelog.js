@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3729, ts: '2026-12-12T00:11:47.088Z', date: 'Dec 11, 2026, 6:11 PM CT', title: 'Shop doorways no longer flash as you pass', kind: 'fix',
+    items: [
+      'With interiors on, shop fronts seen from a horse car or on foot keep their doorways instead of blinking to a flat door.',
+    ] },
+  { v: 3728, ts: '2026-12-12T00:11:47.088Z', date: 'Dec 11, 2026, 6:11 PM CT', title: '1871 lagoon, cemetery, church windows and trees look real', kind: 'improvement',
+    items: [
+      'The Lake Park lagoon has murky, rippled water and a muddy shore.',
+      'The Sands and other ground have no dark seams. The old cemetery has carved, weathered stones.',
+      'Church windows have tracery and glass. Trees read as leafy masses up close.',
+    ] },
   { v: 3727, ts: '2026-12-11T23:10:10.329Z', date: 'Dec 11, 2026, 5:10 PM CT', title: '1871 rides keep their view over bridges', kind: 'fix',
     items: [
       'The view from behind a horse car, omnibus or train stays behind it whichever way it runs, and on a bridge\'s deck.',
