@@ -30,8 +30,10 @@
  *                   handed, less every `deleteBuffer`, counted by an init script
  *                   that wraps the context before the renderer exists.
  *   gpu textures .. MEASURED the same way: `texImage2D` / `texStorage2D` /
- *                   `compressedTexImage2D` level by level (×4/3 after a
- *                   `generateMipmap`), and every renderbuffer (shadow maps, MSAA).
+ *                   `compressedTexImage2D` / `texStorage3D` level by level (×4/3
+ *                   after a `generateMipmap`; a block-compressed format at its 4x4
+ *                   blocks' bytes, a 2D array at every layer of each level), and
+ *                   every renderbuffer (shadow maps, MSAA).
  *                   An image texture is RGBA8 on the GPU whatever it shipped as.
  *   total ......... the sum of the four: the RESIDENT ESTIMATE the gate holds. On
  *                   iOS the GPU's share counts against the same tab's limit, so
