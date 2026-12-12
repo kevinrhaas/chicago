@@ -15,6 +15,7 @@ import { validatePlan, SCHEMA } from './plan.mjs';
 import { segmentOnEdge, rect, area, interiorPoint } from './geometry.mjs';
 import { sanbornLift } from './sanborn.mjs';
 import { layoutRoof } from './roof.mjs';
+import { flightGap, doglegGap } from './house.mjs';
 
 export const GENERATOR = 'shop-block/1';
 const SLAB_M = 0.3;
@@ -119,8 +120,11 @@ function layout(building, t, library, year, seed) {
   const xDogB = [round(flank + inward * half), hallInner].sort((a, b) => a - b);
   if (dogleg && half < 0.75) return { reason: 'the hall is too narrow for a dog-leg' };
   for (const f of flights) {
+    // T-4075: a landing off the end walls, as far as the hall allows (house.mjs flightGap); a
+    // dog-leg's flights stand level at the end they turn at
+    const gap = dogleg ? doglegGap(hallLen, longest) : flightGap(hallLen, n <= 2 ? longest : 2 * longest + 0.9, n <= 2 ? 0 : longest - f.run_m);
     const back = dogleg ? startBack : (f.k % 2 === 0) === startBack;
-    const z0 = back ? round(zB - EDGE_GAP_M - f.run_m) : round(zA + EDGE_GAP_M);
+    const z0 = back ? round(zB - gap - f.run_m) : round(zA + gap);
     const xs = dogleg ? (f.k % 2 === 1 ? xDogB : xDogA) : xFlight;
     f.poly = rect(xs[0], z0, xs[1], round(z0 + f.run_m));
     f.z = [z0, round(z0 + f.run_m)];

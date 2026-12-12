@@ -31,7 +31,8 @@ export const MATERIAL_CLASSES = ['pine_boards', 'lime_plaster', 'wallpaper_groun
 export const FINISH_CLASS = {
   pine_boards: 'pine_boards', carpet_on_pine: 'pine_boards', plank_and_earth: 'pine_boards',
   rough_boards: 'pine_boards', joists: 'pine_boards', rafters: 'pine_boards',
-  brick_paving: 'brick', brick_limewashed: 'brick',
+  // T-4075: limewash is a white coat: a back store's or a loft's walls read pale, not red brick
+  brick_paving: 'brick', brick_limewashed: 'lime_plaster',
   lime_plaster: 'lime_plaster', lime_plaster_painted: 'lime_plaster', lime_plaster_whitewashed: 'lime_plaster',
   wallpaper: 'wallpaper_ground',
   grained_wainscot_plaster: 'wainscot',   // grained_wood to WAINSCOT_M, lime_plaster above
@@ -47,7 +48,7 @@ export const WAINSCOT_M = 0.9;
 export const STAIR_CLASS = 'grained_wood';
 export const WELL_CLASS = 'lime_plaster';
 /** Surface kinds, written per triangle only when a job asks for `debug` (the tests). */
-export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6, sash: 7, dressing: 8, trim: 9 };
+export const TAG = { floor: 1, ceiling: 2, wall: 3, stair: 4, glass: 5, well: 6, sash: 7, dressing: 8, trim: 9, skirting: 10 };
 /** T-4071: the walls of a finished room, which take a casing and a stool round a window. */
 const FINE_WALLS = new Set(['lime_plaster', 'lime_plaster_painted', 'wallpaper', 'grained_wainscot_plaster']);
 
@@ -55,6 +56,27 @@ const ROOF_M = 0.15;      // roof.mjs ROOF_M: rafters and boards under a roof's 
 const OVER_M = 0.34;      // exterior.mjs: the roof overhangs every wall by this much
 const SOFFIT_M = 0.18;    // a flight's depth below the line of its steps
 const AREA_EPS = 1e-6;   // m²: a piece smaller than a square millimetre is dropped
+// T-4075: the town lets attached neighbours overlap a building by up to 2 cm so no seam of sky
+// shows between them, which put the neighbour's outer brick in front of the rooms' side walls.
+// A blank wall on the footprint's side line is drawn this far in, so the room's own face is nearest.
+export const PARTY_INSET_M = 0.03;
+/** T-4075: a skirting board along every wall's foot, its height and how far it stands proud. */
+export const SKIRTING = { height_m: 0.18, proud_m: 0.02 };
+/** T-4075: a door's casing, its width on the wall and how far it stands out (prouder than SKIRTING). */
+export const CASING = { w_m: 0.1, proud_m: 0.028 };
+const CASED = new Set(['doorway', 'archway', 'sliding_doors', 'street_door', 'hoist_door']);
+const partyEdge = (fp, p, q) => {
+  const hw = (fp?.width_m ?? 0) / 2;
+  return hw > 0 && [hw, -hw].some((x) => Math.abs(p[0] - x) < 0.02 && Math.abs(q[0] - x) < 0.02);
+};
+/** T-4075: how far in from the outline edge i of room r its wall's face is drawn (a party wall's
+ *  inset, else 0). What hangs on a wall measures from this face, not from the outline. */
+const SHUT = new Set(['blind', 'stair_well', 'void']);   // no opening in the wall
+export function wallFaceInset(plan, r, i) {
+  const m = r.polygon.length, p = r.polygon[i], q = r.polygon[(i + 1) % m];
+  return partyEdge(plan.footprint, p, q) && !(plan.portals ?? []).some((o) => !SHUT.has(o.kind) && o.rooms.includes(r.id)
+    && onSegment(o.edge[0], p, q, 0.01) && onSegment(o.edge[1], p, q, 0.01)) ? PARTY_INSET_M : 0;
+}
 const EPS = 1e-9;
 
 // --- plane polygons ------------------------------------------------------------------
@@ -368,6 +390,74 @@ export function flightDirection(stair, below, above, others = null) {
 const PROBE_M = 0.3;   // the floor a visitor steps from, onto a flight or off it
 
 /** The faces where a dormer's flat ceiling (region g) steps to the roof's around it. */
+/** Joists: 2 x 10s at 16 in. centres, spanning across the building (x), side wall to side wall. */
+export const JOIST = { w_m: 0.05, d_m: 0.24, at_m: 0.406, clear_m: 0.15 };
+/** Where the line z = const crosses a polygon: the x intervals inside it. */
+function spansAt(poly, z) {
+  const xs = [];
+  for (let i = 0, m = poly.length; i < m; i++) {
+    const a = poly[i], b = poly[(i + 1) % m];
+    if ((a[1] <= z) !== (b[1] <= z)) xs.push(a[0] + (z - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
+  }
+  xs.sort((u, v) => u - v);
+  const out = [];
+  for (let i = 0; i + 1 < xs.length; i += 2) out.push([xs[i], xs[i + 1]]);
+  return out;
+}
+function cutSpans(spans, holes) {
+  let out = spans;
+  for (const [h0, h1] of holes) out = out.flatMap(([a, b]) => (h1 <= a || h0 >= b ? [[a, b]] : [[a, h0], [h1, b]].filter(([u, v]) => v - u > 0.05)));
+  return out;
+}
+function joists(B, room, level, y0, regions, wells, cls) {
+  const zs = room.polygon.map((q) => q[1]), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  const { w_m: w, d_m: D, at_m: at, clear_m: c } = JOIST;
+  const n = Math.floor((z1 - z0 - 2 * c) / at);
+  if (n < 0) return;
+  const first = (z0 + z1) / 2 - (n * at) / 2;
+  for (let k = 0; k <= n; k++) {
+    const zc = first + k * at, za = zc - w / 2, zb = zc + w / 2;
+    // inside the room along both faces, clear of every flight's well
+    const holes = wells.flatMap((s) => spansAt(s.polygon, za).concat(spansAt(s.polygon, zb)));
+    const both = spansAt(room.polygon, za).flatMap(([a, b]) => spansAt(room.polygon, zb).map(([u, v]) => [Math.max(a, u), Math.min(b, v)]));
+    const spans = cutSpans(both.filter(([a, b]) => b > a), holes).filter(([a, b]) => b - a > 0.3);
+    for (const [xa, xb] of spans) {
+      const ya = ceilingAt(regions, xa + 0.01, zc), yb = ceilingAt(regions, xb - 0.01, zc);
+      if (!(Math.abs(ya - yb) < 0.01) || ya - D < 2.1) continue;      // a flat ceiling with headroom under the joist
+      const top = y0 + ya, bot = top - D, len = xb - xa;
+      B.poly(cls, level, [[xa, bot, za], [xb, bot, za], [xb, bot, zb], [xa, bot, zb]], [[xa, za], [xb, za], [xb, zb], [xa, zb]], [0, -1, 0], TAG.ceiling);
+      B.poly(cls, level, [[xa, bot, za], [xb, bot, za], [xb, top, za], [xa, top, za]], [[0, 0], [len, 0], [len, D], [0, D]], [0, 0, -1], TAG.ceiling);
+      B.poly(cls, level, [[xa, bot, zb], [xb, bot, zb], [xb, top, zb], [xa, top, zb]], [[0, 0], [len, 0], [len, D], [0, D]], [0, 0, 1], TAG.ceiling);
+    }
+  }
+}
+
+/**
+ * A door's casing on one side of its wall: legs either side of the opening (u0 to u1 along the
+ * wall, head v1 over the floor) and a head over it, each CASING.w_m wide and standing
+ * CASING.proud_m into the room, cut where the wall ends or the ceiling (top(u)) comes down.
+ */
+function casing(put, at, n, y0, u0, u1, v1, len, top) {
+  const { w_m: C, proud_m: P } = CASING;
+  const pt = (u, v, o) => { const [x, z] = at(u); return [x + n[0] * o, y0 + v, z + n[1] * o]; };
+  const d = (() => { const [ax, az] = at(0), [bx, bz] = at(1); return [bx - ax, bz - az]; })();
+  const face = (ua, ub, va, vb) => {
+    put([pt(ua, va, P), pt(ub, va, P), pt(ub, vb, P), pt(ua, vb, P)], [[ua, va], [ub, va], [ub, vb], [ua, vb]], [n[0], 0, n[1]]);
+    put([pt(ua, va, 0), pt(ua, va, P), pt(ua, vb, P), pt(ua, vb, 0)], [[0, va], [P, va], [P, vb], [0, vb]], [-d[0], 0, -d[1]]);
+    put([pt(ub, va, 0), pt(ub, va, P), pt(ub, vb, P), pt(ub, vb, 0)], [[0, va], [P, va], [P, vb], [0, vb]], [d[0], 0, d[1]]);
+    put([pt(ua, vb, 0), pt(ub, vb, 0), pt(ub, vb, P), pt(ua, vb, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, 1, 0]);
+    if (va > 1e-3) put([pt(ua, va, 0), pt(ub, va, 0), pt(ub, va, P), pt(ua, va, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, -1, 0]);
+  };
+  const a = Math.max(0, u0 - C), b = Math.min(len, u1 + C);
+  const roof = Math.min(top(a), top(b), top((u0 + u1) / 2)) - 0.01;
+  const hv = Math.min(v1 + C, roof);
+  if (hv - v1 > 0.03) face(a, b, v1, hv);
+  const legTop = Math.min(v1, roof);
+  if (legTop < 0.3) return;
+  if (u0 - a > 0.03) face(a, u0, 0, legTop);
+  if (b - u1 > 0.03) face(u1, b, 0, legTop);
+}
+
 function dormerSteps(B, room, level, y0, g, regions, cls) {
   const [b0, b1, b2, b3] = g.box;                        // outer front, outer front, inner, inner
   const sides = [[b3, b0, [-1, 0]], [b1, b2, [1, 0]], [b2, b3, [0, 1]]];   // x0, x1 and the inner end
@@ -415,6 +505,62 @@ function dormerSteps(B, room, level, y0, g, regions, cls) {
   }
 }
 
+/**
+ * Whether the line w across a flight (its side), from a0 to a1 along it, lies on the edges of a room
+ * polygon for at least nine tenths of its length: a side against the room's wall.
+ */
+export function alongWall(polygon, alongX, w, a0, a1, eps = 1e-3) {
+  const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+  if (!(hi - lo > 1e-6) || !Array.isArray(polygon)) return false;
+  let covered = 0;
+  for (let i = 0; i < polygon.length; i++) {
+    const p = polygon[i], q = polygon[(i + 1) % polygon.length];
+    const pw = alongX ? p[1] : p[0], qw = alongX ? q[1] : q[0];
+    if (Math.abs(pw - w) > eps || Math.abs(qw - w) > eps) continue;
+    const pa = alongX ? p[0] : p[1], qa = alongX ? q[0] : q[1];
+    covered += Math.max(0, Math.min(hi, Math.max(pa, qa)) - Math.max(lo, Math.min(pa, qa)));
+  }
+  return covered >= 0.9 * (hi - lo);
+}
+
+/**
+ * T-4075: a flight's nosings and, on each side not run along a wall, its balustrade: a newel on
+ * the first tread, a handrail RAIL.height_m above the line of the nosings up to the head, and two
+ * square balusters a tread. Sizes are the plain stair of a builder's manual of the day.
+ */
+export const RAIL = { nose_m: 0.025, nose_t_m: 0.025, inset_m: 0.05, height_m: 0.86, rail_w_m: 0.06, rail_h_m: 0.05,
+  bal_m: 0.032, newel_m: 0.09, newel_h_m: 1.05 };
+
+/** A box in a flight's frame: a from a0 to a1, w from wa to wb, its bottom and top straight lines in a. */
+function stairBox(quad, P, N, a0, a1, wa, wb, yb0, yb1, yt0, yt1) {
+  const up = (dy, da) => { const l = Math.hypot(dy, da); return [-dy / l, da / l]; };
+  const [ta, ty] = up(yt1 - yt0, a1 - a0), [ba, by] = up(yb1 - yb0, a1 - a0);
+  quad([P(a0, yt0, wa), P(a1, yt1, wa), P(a1, yt1, wb), P(a0, yt0, wb)], [[a0, wa], [a1, wa], [a1, wb], [a0, wb]], N(ta, ty, 0));
+  quad([P(a0, yb0, wa), P(a1, yb1, wa), P(a1, yb1, wb), P(a0, yb0, wb)], [[a0, wa], [a1, wa], [a1, wb], [a0, wb]], N(-ba, -by, 0));
+  quad([P(a0, yb0, wa), P(a0, yb0, wb), P(a0, yt0, wb), P(a0, yt0, wa)], [[wa, yb0], [wb, yb0], [wb, yt0], [wa, yt0]], N(-1, 0, 0));
+  quad([P(a1, yb1, wa), P(a1, yb1, wb), P(a1, yt1, wb), P(a1, yt1, wa)], [[wa, yb1], [wb, yb1], [wb, yt1], [wa, yt1]], N(1, 0, 0));
+  for (const [w, nw] of [[wa, -1], [wb, 1]]) {
+    quad([P(a0, yb0, w), P(a1, yb1, w), P(a1, yt1, w), P(a0, yt0, w)], [[a0, yb0], [a1, yb1], [a1, yt1], [a0, yt0]], N(0, 0, nw));
+  }
+}
+
+function balustrade(quad, P, N, n, r, t, run, wc) {
+  const pitch = (a) => r + a * r / t, R = RAIL;
+  const n0 = 0.01, n1 = n0 + R.newel_m, hn = R.newel_m / 2;
+  stairBox(quad, P, N, n0, n1, wc - hn, wc + hn, r, r, r + R.newel_h_m, r + R.newel_h_m);
+  const top = (a) => pitch(a) + R.height_m, hr = R.rail_w_m / 2;
+  stairBox(quad, P, N, n1, run, wc - hr, wc + hr, top(n1) - R.rail_h_m, top(run) - R.rail_h_m, top(n1), top(run));
+  const hb = R.bal_m / 2;
+  for (let i = 0; i < n - 1; i++) {
+    for (const f of [0.3, 0.75]) {
+      const a = i * t + f * t;
+      if (a - hb < n1 + 0.02) continue;
+      const yb = (i + 1) * r, yt = top(a) - R.rail_h_m;
+      stairBox(quad, P, N, a - hb, a + hb, wc - hb, wc + hb, yb, yb, yt, yt);
+    }
+  }
+}
+
 function emitFlight(B, s, below, above, levels, stairs = null) {
   const lvA = levels[below.level], lvB = levels[above.level];
   const H = lvB.floor_m - lvA.floor_m, n = s.risers, r = H / n, t = s.tread_m, run = (n - 1) * t;
@@ -431,9 +577,13 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
     quad([P(a, i * r, w0), P(a, i * r, w1), P(a, (i + 1) * r, w1), P(a, (i + 1) * r, w0)],
       [[w0, i * r], [w1, i * r], [w1, (i + 1) * r], [w0, (i + 1) * r]], N(-1, 0, 0));
   }
-  for (let i = 0; i < n - 1; i++) {             // treads
-    const y = (i + 1) * r, a0 = i * t, a1 = (i + 1) * t;
+  const nose = RAIL.nose_m, nt = Math.min(RAIL.nose_t_m, r / 2);
+  for (let i = 0; i < n - 1; i++) {             // treads, each with a rounded-off nosing over its riser
+    const y = (i + 1) * r, a0 = i * t - nose, a1 = (i + 1) * t;
     quad([P(a0, y, w0), P(a1, y, w0), P(a1, y, w1), P(a0, y, w1)], [[a0, w0], [a1, w0], [a1, w1], [a0, w1]], N(0, 1, 0));
+    quad([P(a0, y - nt, w0), P(a0, y - nt, w1), P(a0, y, w1), P(a0, y, w0)], [[w0, y - nt], [w1, y - nt], [w1, y], [w0, y]], N(-1, 0, 0));
+    quad([P(a0, y - nt, w0), P(a0 + nose, y - nt, w0), P(a0 + nose, y - nt, w1), P(a0, y - nt, w1)],
+      [[a0, w0], [a0 + nose, w0], [a0 + nose, w1], [a0, w1]], N(0, -1, 0));
   }
   // the strings: the steps above, the soffit below, parallel to the line of the steps
   const aSoffit = Math.min(SOFFIT_M * t / r, run / 2);
@@ -441,7 +591,11 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
   for (let i = 0; i < n - 1; i++) side.push([i * t, (i + 1) * r], [(i + 1) * t, (i + 1) * r]);
   side.push([run, (n - 1) * r - SOFFIT_M], [aSoffit, 0]);
   for (const [w, nw] of [[w0, -1], [w1, 1]]) {
+    // T-4075: a string run along the room's wall is hidden by it, and its face would lie in the plane
+    // of the wall the next room sees (the two flickered there); only an open side is drawn
+    if (alongWall(below.polygon, alongX, w, foot, foot + dir * run)) continue;
     for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw));
+    balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m);   // an open side gets a rail
   }
   const sa = run - aSoffit, sy = (n - 1) * r - SOFFIT_M, sl = Math.hypot(sa, sy);
   quad([P(aSoffit, 0, w0), P(aSoffit, 0, w1), P(run, sy, w1), P(run, sy, w0)],
@@ -505,6 +659,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling);
       }
     }
+    // an open-joisted room shows the joists under the boards of the floor above (T-4075)
+    if (r.ceiling?.form === 'open_joists') joists(B, r, L, y0, regions, stairs.filter((s) => s.from?.room === r.id), classOf(finishes, r.kind, 'ceiling'));
     // where a dormer's ceiling meets the roof's, the step between them
     if (r.ceiling?.form !== 'void') for (const g of regions) if (g.dormer) dormerSteps(B, r, L, y0, g, regions, classOf(finishes, r.kind, 'ceiling'));
     // the walls, each edge of the outline, with every opening along it cut through
@@ -517,7 +673,10 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       if (len < 1e-6) continue;
       const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
       const inward = ccw ? [-d[1], d[0]] : [d[1], -d[0]];
-      const at = (u) => [p[0] + d[0] * u, p[1] + d[1] * u];
+      // only a blank side wall is a party wall: one with a window or door in it faces open ground
+      const inset = wallFaceInset(plan, r, i);
+      const pw = [p[0] + inward[0] * inset, p[1] + inward[1] * inset];   // where the wall's face is drawn
+      const at = (u) => [pw[0] + d[0] * u, pw[1] + d[1] * u];
       // the wall rises to the ceiling, in strips between where the ceiling bends or steps
       const cuts = breaksAlong(regions, p, d, len);
       let strips = [];
@@ -542,12 +701,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const wf = finishes?.[r.kind]?.walls;
           const w = drawWindow({
             put: (cls, pts, uvs, nrm, tag) => B.poly(cls, L, pts, uvs, nrm, tag),
-            p, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
+            p: pw, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
             dressing: finishes?.[r.kind]?.windows ?? null, seed: `${plan.building ?? ''}/${o.id}`,
             tags: { sash: TAG.sash, trim: TAG.trim, dressing: TAG.dressing, glass: TAG.glass, wall: TAG.wall },
-            clear: clearOf(plan.slots, r.id, p, d, inward, y0),
+            clear: clearOf(plan.slots, r.id, pw, d, inward, y0),
           });
           strips = subtractConvex(strips, w.cut);
           windows.push({ portal: o.id, room: r.id, level: L, exterior: o.exterior ?? null, kind: ex?.kind ?? 'plain',
@@ -559,6 +718,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           continue;
         }
         strips = subtractConvex(strips, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+        // T-4075: a door's casing on this room's side: two legs and a head, a little prouder than the skirting
+        if (CASED.has(o.kind)) {
+          const wf = finishes?.[r.kind]?.walls;
+          casing((pts, uvs, nrm) => B.poly(FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards', L, pts, uvs, nrm, TAG.trim),
+            at, inward, y0, u0, u1, v1, len, (u) => valueIn(regionAt(regions, ...at(u)), ...at(u)));
+        }
         // glass in a window between two rooms, once, facing the first room it opens from
         if (o.kind === 'window' && o.rooms.find((x) => x !== 'outside') === r.id) {
           const g = regionAt(regions, ...at((u0 + u1) / 2));
@@ -572,12 +737,27 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       const put = (cls, poly) => B.poly(cls, L, poly.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }),
         poly, [inward[0], 0, inward[1]], TAG.wall);
       for (const s of strips) {
-        if (s.length >= 3 && area2(s) > AREA_EPS) daylight.receivers.push({ room: r.id, level: L, cls: wc, floor: false, y0, p, d, n: inward, poly: s });
+        if (s.length >= 3 && area2(s) > AREA_EPS) daylight.receivers.push({ room: r.id, level: L, cls: wc, floor: false, y0, p: pw, d, n: inward, poly: s });
         if (wc === 'wainscot') {
           const lo = clip(s, [0, -1, WAINSCOT_M]), hi = clip(s, [0, 1, -WAINSCOT_M]);
           if (lo.length && area2(lo) > AREA_EPS) put('grained_wood', lo);
           if (hi.length && area2(hi) > AREA_EPS) put('lime_plaster', hi);
         } else put(wc, s);
+      }
+      // the skirting: the strips' foot, stood proud of the wall, with its top; cut where they are
+      const skirtCls = 'pine_boards';   // the floors' class: no draw of its own
+      const { height_m: sh, proud_m: so } = SKIRTING;
+      const off = (u, v, o) => { const [x, z] = at(u); return [x + inward[0] * o, y0 + v, z + inward[1] * o]; };
+      for (const s of strips) {
+        const sk = clip(s, [0, -1, sh]);
+        if (sk.length < 3 || area2(sk) <= AREA_EPS) continue;
+        B.poly(skirtCls, L, sk.map(([u, v]) => off(u, v, so)), sk, [inward[0], 0, inward[1]], TAG.skirting);
+        const top = sk.filter(([, v]) => Math.abs(v - sh) < 1e-6).map(([u]) => u);
+        if (top.length < 2) continue;
+        const u0 = Math.min(...top), u1 = Math.max(...top);
+        if (u1 - u0 < 1e-3) continue;
+        B.poly(skirtCls, L, [off(u0, sh, 0), off(u1, sh, 0), off(u1, sh, so), off(u0, sh, so)],
+          [[u0, 0], [u1, 0], [u1, so], [u0, so]], [0, 1, 0], TAG.skirting);
       }
     }
   }
@@ -592,6 +772,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const regions = regionsOf.get(below.id);
     const yF = levels[above.level].floor_m, yB = levels[below.level].floor_m;
     const poly = s.polygon, ccw = signedArea(poly) > 0;
+    // T-4075 (Kevin, 2026-12-11, "Flashy surface on the top step"): the flight's top riser stands on
+    // the well's edge at its head, from its last tread up to the floor above; the slab's edge there
+    // is drawn only below that riser, so the two never share a plane.
+    const fd = flightDirection(s, below, above, stairs), ax = fd.alongX ? 0 : 1;
+    const headAt = (fd.dir > 0 ? (fd.alongX ? fd.box[0] : fd.box[1]) : (fd.alongX ? fd.box[2] : fd.box[3])) + fd.dir * (s.risers - 1) * s.tread_m;
+    const riserFoot = yB + (yF - yB) * (s.risers - 1) / s.risers;
     for (let i = 0; i < poly.length; i++) {
       const p = poly[i], q = poly[(i + 1) % poly.length];
       const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
@@ -599,9 +785,11 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
       const inward = ccw ? [-d[1], d[0]] : [d[1], -d[0]];
       const ya = yB + ceilingAt(regions, ...p), yb = yB + ceilingAt(regions, ...q);
-      if (yF - Math.max(ya, yb) < 1e-6) continue;
-      B.poly(WELL_CLASS, below.level, [[p[0], ya, p[1]], [q[0], yb, q[1]], [q[0], yF, q[1]], [p[0], yF, p[1]]],
-        [[0, ya], [len, yb], [len, yF], [0, yF]], [inward[0], 0, inward[1]], TAG.well);
+      const atHead = Math.abs(p[ax] - headAt) < 1e-3 && Math.abs(q[ax] - headAt) < 1e-3;
+      const yTop = atHead ? Math.min(yF, riserFoot) : yF;
+      if (yTop - Math.max(ya, yb) < 1e-6) continue;
+      B.poly(WELL_CLASS, below.level, [[p[0], ya, p[1]], [q[0], yb, q[1]], [q[0], yTop, q[1]], [p[0], yTop, p[1]]],
+        [[0, ya], [len, yb], [len, yTop], [0, yTop]], [inward[0], 0, inward[1]], TAG.well);
     }
   }
 

@@ -41,6 +41,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const HELM_KINDS = Object.freeze({
   tug: { max_speed_m_s: 4.6, turn_deg_s: 13, accel: 0.45, masted: false },
   propeller: { max_speed_m_s: 4.1, turn_deg_s: 5.5, accel: 0.22, masted: false },
+  sidewheeler: { max_speed_m_s: 4.6, turn_deg_s: 5, accel: 0.2, masted: false },
   schooner: { max_speed_m_s: 3.1, turn_deg_s: 5.5, accel: 0.2, masted: true },
   schooner3: { max_speed_m_s: 3.1, turn_deg_s: 4.5, accel: 0.18, masted: true },
   bark: { max_speed_m_s: 2.9, turn_deg_s: 4, accel: 0.16, masted: true },
@@ -83,6 +84,12 @@ export function helmOf(kind) {
     // On the hurricane deck before the pilot house, forward on the roof.
     const x = L / 2 - 0.21 * L + 1.95;
     return { x, y: plan.deckAt(L * 0.1) + 2.72 + eye, z: 0.7 };
+  }
+  if (kind === 'sidewheeler') {
+    // T-4145: on the hurricane deck before the pilot house (fleet-model.js buildSidewheeler: its
+    // front 1.5 m before ln.x(0.23)), where the master conned her.
+    const x = L / 2 - 0.23 * L + 2.4;
+    return { x, y: plan.floor(x, 0.6) + eye, z: 0.6 };
   }
   if (kind === 'canal_boat') {
     const x = -L / 2 + 0.6;
@@ -332,7 +339,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
   /* ------------------------------------------------------------ the craft */
   function displayName(v) {
     if (v.rec.title) return v.rec.title.replace(/^The /, 'the ');
-    return { tug: 'a tug', propeller: 'a propeller', schooner: 'a schooner', schooner3: 'a three-masted schooner', bark: 'a bark', canal_boat: 'a canal boat' }[v.kind] ?? 'a vessel';
+    return { tug: 'a tug', propeller: 'a propeller', sidewheeler: 'a side-wheel steamer', schooner: 'a schooner', schooner3: 'a three-masted schooner', bark: 'a bark', canal_boat: 'a canal boat' }[v.kind] ?? 'a vessel';
   }
   function craftOf(v) {
     if (v.craft) return v.craft;

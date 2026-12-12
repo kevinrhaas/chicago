@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3735, ts: '2026-12-12T04:06:47.253Z', date: 'Dec 11, 2026, 10:06 PM CT', title: '1871 shops open by default, with truer rooms inside', kind: 'improvement',
+    items: [
+      'Walk up to a 1871 door and Open door takes you in; doors you can open glow faintly.',
+      'Shops have board floors, cased doorways, stocked shelves, lamps, and stairs with landings and rails.',
+      'Light falls off from the windows into darker corners, and surfaces no longer flicker.',
+    ] },
   { v: 3734, ts: '2026-12-12T03:06:32.740Z', date: 'Dec 11, 2026, 9:06 PM CT', title: '1871\'s grass is dry after the summer\'s drought', kind: 'fix',
     items: [
       'Open ground is bleached straw and dust in October 1871; parks and Court House Square stay greener.',

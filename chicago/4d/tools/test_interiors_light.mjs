@@ -7,7 +7,8 @@
  * The ticket: "A LightProbeGrid baked over a few frames at load; gas jets or oil lamps by room
  * kind; one box-projected reflection probe per room; one tone mapper and LUT shared with the
  * street." Acceptance: "No clipped blacks or blown windows at the critic anchors" and "Bake time
- * measured on the phone profile."
+ * measured on the phone profile." Kevin let the windows go white on Dec 11 2026 (T-4075): the
+ * windows may now blow, up to light.mjs WINDOW_OVER_STOPS past the old line, so the rooms read.
  *
  *   1. The lamps: every lamp kind a room library hangs is in the lamp kit; every basis's records
  *      resolve in data/sources and are cited only inside the years the basis speaks for; every
@@ -27,7 +28,7 @@
  *      building), at five hours of the scene's day (the scene's own 16:00 among them), shaded as
  *      lit.mjs shades (the grid's diffuse light, the sun's patches), its windows showing the
  *      street at its brightest, tone-mapped by the street's ACES Filmic at the metered exposure:
- *      no pixel clipped to black and no window pixel blown to white.
+ *      no pixel clipped to black, and the eye opened no further than the windows' allowance.
  *   6. What it costs: the grid and the reflection probes, CPU and GPU, of the two buildings held at
  *      once, and the bake's time on the phone profile, printed and held under stated limits.
  *   7. The page: a building installed with the light libraries bakes, relights and puts the
@@ -238,10 +239,10 @@ test("lit.mjs's patch takes the street's light off the rooms, and only theirs", 
   assert.equal(sh.uniforms.uIPGrid, u.uIPGrid, 'the building\'s uniforms, shared by reference');
   assert.match(sh.fragmentShader, /#include <lights_physical_pars_fragment>\n\n#undef RE_Direct/, 'direct lights (the sun, the night key) are off');
   assert.ok(!sh.fragmentShader.includes('#include <lights_fragment_maps>'), 'the environment map (the sky fill) is off');
-  assert.match(sh.fragmentShader, /irradiance = ipIrradiance\( ipP, ipN, ipRoom \) \+ uIPFire;/, 'the probes\' light, and the fire\'s (T-4097)');
+  assert.match(sh.fragmentShader, /irradiance = ipIrradiance\( ipP, ipN, ipNg, ipRoom \) \+ uIPFire;/, 'the probes\' light, and the fire\'s (T-4097)');
   assert.match(sh.fragmentShader, /material\.diffuseColor \*= 1\.0 - 0\.88 \* uIPChar;/, 'charred as the fire passes');
   assert.match(sh.fragmentShader, /uniform vec3 uIPFire;[^\n]*\nuniform float uIPChar;/);
-  assert.match(sh.fragmentShader, /radiance = mix\( ipReflect\(/);
+  assert.match(sh.fragmentShader, /vec3 ipSeen = min\( ipReflect\(.*\n.*radiance = mix\( ipSeen,/);
   assert.ok(!/IP_SUN/.test(sh.fragmentShader.split('\n')[0]), 'a room surface has no sun of its own');
   const sun = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
   LT.patchShader(sun, u, { sun: true });
@@ -389,7 +390,10 @@ function onPatch(patch, p, n) {
 const W = 64, H = 36, FOV = 62;
 const readings = [];
 
-test('no clipped blacks or blown windows at the critic anchors, at five hours of the scene\'s day', () => {
+// T-4075 (Kevin, Dec 11 2026, "Let windows go white"): a window may blow, the meter opening up
+// to WINDOW_OVER_STOPS past the line that kept it short of white, so the rooms read; no surface
+// of the room clips to black, and no room is held darker than the window allowance makes it.
+test('no clipped blacks at the critic anchors, windows no brighter than the allowance, at five hours of the scene\'s day', () => {
   const parts = surfaces(slice.mesh);
   const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
   while (!bake.step());
@@ -454,7 +458,13 @@ test('no clipped blacks or blown windows at the critic anchors, at five hours of
       if (process.env.LIGHT_READINGS) console.log(JSON.stringify(reading));
       assert.equal(black, 0, `${hh} ${a.id}: ${black} pixels clipped to black (${JSON.stringify(reading)})`);
       assert.ok(lo >= 1, `${hh} ${a.id}: a pixel reads ${lo}, clipped (${JSON.stringify(reading)})`);
-      assert.equal(blown, 0, `${hh} ${a.id}: ${blown} window pixels blown to white (${JSON.stringify(reading)})`);
+      // the meter's own bound: never more stops than the allowance past the brightest window in view
+      const m = L.meterView(v.meter, ri, inView);
+      if (m.window > 0) {
+        const toWhite = Math.log2((L.acesInputFor(L.WINDOW_OUT) * 0.6) / (m.window * (1 - L.GLASS_OPACITY) * day.exposure));
+        assert.ok(stops <= toWhite + L.WINDOW_OVER_STOPS + 1e-9, `${hh} ${a.id}: the eye opens ${stops.toFixed(2)} stops, past the windows' allowance (${(toWhite + L.WINDOW_OVER_STOPS).toFixed(2)})`);
+      }
+      reading.blown = blown;
     }
   }
   assert.ok(readings.some((x) => x.windows > 0), 'some anchor looks at a window');
@@ -494,7 +504,8 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   const frame = D.contextFrame(b);
   const [fe, fn] = D.toWorld(frame, 0, -b.depth_m / 2 - 6);
   const { day } = streetAt(sceneJson.lighting.local_time);
-  const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps };
+  const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps,
+    lampDraw: await import('../interiors/lib/lamp-draw.mjs') };   // T-4075
   /** The building installed on a fresh page and stepped a frame at a time until lit. */
   async function page() {
     const scene = new THREE.Scene();
@@ -562,6 +573,11 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   assert.ok(meterMs * THROTTLE < GOVERNOR.budget60 / 20, `the meter in a frame: ${meterMs.toFixed(3)} ms`);
   const sunMeshes = x.group.children.filter((o) => o.name?.startsWith('interior_sun:'));
   assert.ok(sunMeshes.length > 0, 'the sun\'s patches are drawn at 16:00');
+  // T-4075: the lamps are drawn in the building, their fittings lit by its rooms, their globes set for the hour
+  assert.ok(x.lampFix?.count > 0, 'its lamps are drawn');
+  assert.ok(x.lampFix.meshes.every((m) => m.parent === x.group));
+  assert.match(x.lampFix.meshes[1].material.name, /_lit$/, 'the fittings take the rooms\' light');
+  assert.ok(x.lampFix.glowOf(x.light.bake.lamps.find((l) => lamps.lamps[l.kind].mount !== 'hearth').id).every(Number.isFinite));
   entry.dispose();
   assert.equal(x.light.draw.lit, false, 'let go, its light is let go too');
 });
@@ -578,7 +594,8 @@ test('the fire reaches a lit building: its rooms glow and char, and the visitor 
   const frame = D.contextFrame(b);
   const [se, sn] = D.toWorld(frame, 0, -b.depth_m / 2 + 3);   // in the sales room
   const { day } = streetAt(sceneJson.lighting.local_time);
-  const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps };
+  const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps,
+    lampDraw: await import('../interiors/lib/lamp-draw.mjs') };   // T-4075
   const state = { e: se, n: sn, groundY: frame.y, eyeY: frame.y + 1.6, flying: false };
   const walker = { state, setSubsurface() {}, setContextFootprints() {} };
   const world = { setIndoor() {}, setIndoorStops() {},
@@ -697,4 +714,46 @@ test("the grid's sun is daylight.mjs's patches, the panes' own light, and the pa
   console.log(`# a room's patches over its panes' sun: ${over.length} room-hours, worst ${over[0].ratio.toFixed(3)} (${over[0].id} ${over[0].room} ${over[0].hour}), ${over.filter((x) => x.ratio > 1.001).length} over 1`);
   for (const o of over) assert.ok(o.ratio <= SUN_OVER, `${o.id} ${o.hour} ${o.room}: its patches carry ${o.ratio.toFixed(3)} of what its panes pass`);
   assert.ok(pct(shares, 0.5) >= 0.9, `the patches carry a median ${pct(shares, 0.5).toFixed(3)} of the panes' sun`);
+});
+
+test('the lamps are seen where they burn: a globe on its fitting, burning with its room (lamp-draw.mjs, T-4075)', async () => {
+  const LD = await import('../interiors/lib/lamp-draw.mjs');
+  const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
+  while (!bake.done) bake.step();
+  const metal = new THREE.MeshStandardMaterial({ name: 'interior_cast_iron' });
+  const fix = LD.lampFixturesOf(THREE, bake.lamps, slice.plan, lamps, metal);
+  const drawn = bake.lamps.filter((l) => lamps.lamps[l.kind].mount !== 'hearth');
+  assert.ok(drawn.length > 0, 'the slice has lamps to draw');
+  assert.equal(fix.count, drawn.length, 'every lamp but a hearth\'s fire is drawn');
+  assert.equal(fix.meshes.length, 2, 'two draws: the globes and the fittings');
+  assert.ok(fix.meshes.every((m) => m.isInstancedMesh));
+  assert.equal(fix.show(new Set()), 0, 'no room in view, no draw');
+  assert.equal(fix.show(null), 2);
+  const room0 = slice.plan.rooms.findIndex((r) => r.id === drawn[0].room);
+  fix.show(new Set([room0]));
+  assert.equal(fix.meshes[0].count, drawn.filter((l) => l.room === drawn[0].room).length, 'the room\'s globes packed');
+  // every fitting reaches its globe; a bracket's arm reaches its wall; a pendant's rod its ceiling
+  for (const l of drawn) {
+    const r = slice.plan.rooms.find((x) => x.id === l.room), mount = lamps.lamps[l.kind].mount;
+    const rods = LD.fittingOf(slice.plan, r, l, mount);
+    if (mount === 'stand' || mount === 'wall') assert.ok(rods.length >= 1, `${l.id}: a ${mount} lamp stands on something`);
+    const g = LD.GLOBE_M[mount];
+    assert.ok(rods.some((rod) => Math.hypot(rod.b[0] - l.at[0], rod.b[1] - l.at[1], rod.b[2] - l.at[2]) <= g + 1e-6
+      || Math.hypot(rod.a[0] - l.at[0], rod.a[1] - l.at[1], rod.a[2] - l.at[2]) <= g + 1e-6) || rods.length === 0, `${l.id}: its fitting meets its globe`);
+  }
+  // by night the lamps burn: a globe at its candela over its area, far over the room's own light
+  const night = streetAt('21:00').day, scale = L.asDaylight(night).lampScale;
+  const v = bake.compose(night);
+  fix.glow(v, scale);
+  const l0 = drawn.find((l) => v.lit[slice.plan.rooms.findIndex((r) => r.id === l.room)]);
+  assert.ok(l0, 'a lamp burns by night');
+  const ri = slice.plan.rooms.findIndex((r) => r.id === l0.room), r0 = LD.GLOBE_M[lamps.lamps[l0.kind].mount];
+  const want = l0.candela * l0.rgb[1] * scale / (Math.PI * r0 * r0);
+  assert.ok(Math.abs(fix.glowOf(l0.id)[1] - want) <= 1e-6 * want, 'its globe at the lamp\'s candela over its projected area');
+  assert.ok(fix.glowOf(l0.id)[1] > 20 * v.meter[ri].key, 'far brighter than the room it lights');
+  // put out, the globe is frosted glass in its room's light
+  const out = { ...v, lit: new Uint8Array(v.lit.length) };
+  fix.glow(out, scale);
+  assert.ok(Math.abs(fix.glowOf(l0.id)[1] - LD.GLASS_OUT * v.meter[ri].key) <= 1e-6 * v.meter[ri].key, 'out, it is glass in the room\'s light');
+  fix.dispose();
 });

@@ -306,6 +306,15 @@ async function run(o) {
           const frameDir = path.join(o.out, 'frames', vp.name);
           fs.mkdirSync(frameDir, { recursive: true });
           const anchorsChecked = checkAnchors(plan, anchorsDoc, references);
+          // Frames are what the critic scores, so they hold the room alone: every element beside the
+          // canvas's own line of ancestors (the HUD, the "click to look around" veil) is hidden while
+          // the stands are shot, then shown again.
+          await page.evaluate(() => {
+            const hidden = [];
+            for (let el = window.__chicago4d.renderer.domElement; el && el !== document.body; el = el.parentElement)
+              for (const sib of el.parentElement?.children ?? []) if (sib !== el && sib.style.visibility !== 'hidden') { hidden.push([sib, sib.style.visibility]); sib.style.setProperty('visibility', 'hidden', 'important'); }
+            window.__shotHidden = hidden;
+          });
           for (const stand of standsFor(plan, anchorsDoc)) {
             const rec = { stand, pose: null, reading: null };
             runRec.stands.push(rec);
@@ -320,6 +329,16 @@ async function run(o) {
               a.walker.state.groundY = pose.floor_y;   // the floor the teleport lands on (refY)
               a.walker.teleport({ local_e: pose.e, local_n: pose.n, yaw_deg: pose.yaw_deg, pitch_deg: pose.pitch_deg });
               for (let i = 0; i < 6; i++) { a.step(); await new Promise((r) => setTimeout(r, 0)); }
+              // the eye adapts to a room over light.mjs ADAPT_S of the page's visual time, which the
+              // held animation stops (step() hands the interiors a dt of 0): give the interiors that
+              // time here, half a second a call, until the metered stops hold still, or the frame is
+              // shot at the stops the eye had on coming in, with this room's shadows lifted for its own
+              for (let i = 0, still = 0, was = NaN; i < 40 && still < 2; i++) {
+                ie.update(0.5); a.step();
+                const now = ie.census.light?.stops;
+                still = Number.isFinite(now) && Math.abs(now - was) < 0.01 ? still + 1 : 0;
+                was = now;
+              }
               ie.census.drawnMax = 0;
               const t0 = performance.now(); ie.update(0); const interiorMs = performance.now() - t0;
               a.step(); a.step();
@@ -332,7 +351,76 @@ async function run(o) {
               return { ground_y: s.groundY, flying: !!s.flying, in_room: D.inRoom(x.res, x.frame, s.e, s.n, s.groundY),
                 rooms_in_view: x.view ? [...x.view.rooms].map((i) => x.graph.rooms[i].id) : [],
                 interior_draws: ie.census.drawnMax, lit_share: lit / (w * h), interior_ms_unthrottled: interiorMs,
-                draw_calls: st.drawCalls, triangles: st.triangles, outlook: ie.outlook?.street ?? null, room };
+                draw_calls: st.drawCalls, triangles: st.triangles, outlook: ie.outlook?.street ?? null, room,
+                stops: ie.census.light?.stops ?? null,
+                // what the eye stands over: the drawn surfaces straight down within 0.5 m of the
+                // floor, nearest first (which layer of the page draws the floor the frame shows)
+                under_eye: await (async () => {
+                  try {
+                    const T = await import('three');
+                    let sc = x.group ?? null;
+                    while (sc?.parent) sc = sc.parent;
+                    if (!sc) return null;
+                    const eye = a.camera.position.clone();
+                    const rc = new T.Raycaster(eye, new T.Vector3(0, -1, 0), 0, 2.5);
+                    const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+                    // one object at a time: a single mesh the raycaster cannot read (it threw
+                    // "reading '0'" on the whole scene) must not hide what the others show
+                    const hits = [], unread = [];
+                    sc.traverse((o) => {
+                      if (!o.isMesh || !shown(o)) return;
+                      try { hits.push(...rc.intersectObject(o, false)); } catch (error) { unread.push(o.name || o.type); }
+                    });
+                    hits.sort((p, q) => p.distance - q.distance);
+                    if (unread.length) hits.unshift({ distance: -1, object: { name: `unread: ${[...new Set(unread)].slice(0, 6).join(', ')}`, type: '', renderOrder: null } });
+                    return hits.slice(0, 7).map((h) => ({
+                      d: Math.round(h.distance * 1000) / 1000, name: h.object.name || h.object.type,
+                      parent: h.object.parent?.name || h.object.parent?.type || null,
+                      material: [].concat(h.object.material ?? []).map((m) => m?.name || m?.type).join(','),
+                      order: h.object.renderOrder }));
+                  } catch (error) { return `error: ${error.message}`; }
+                })(),
+                // which layer draws the floor at the visitor's feet, on a ground floor: the pixel low in
+                // the frame, drawn again with each layer of the scene left out in turn, then each material
+                // of a layer that changed it (a raycast cannot see a shader's discard nor read the
+                // batched ground, and the page sets each mesh's visibility again every frame, so a
+                // material is left out by its colour and depth writes)
+                floor_by: room && x.res?.plan?.rooms?.find((q) => q.id === room)?.level === 0 ? await (async () => {
+                  try {
+                    let sc = x.group ?? null;
+                    while (sc?.parent) sc = sc.parent;
+                    if (!sc) return null;
+                    const gl = a.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+                    const px = new Uint8Array(4);
+                    const look = () => { a.step(); gl.readPixels(Math.floor(w / 2), Math.floor(h * 0.08), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; };
+                    const off = (mats, fn) => {
+                      const was = mats.map((m) => [m, m.colorWrite, m.depthWrite]);
+                      for (const m of mats) { m.colorWrite = false; m.depthWrite = false; }
+                      try { return fn(); } finally { for (const [m, c, d] of was) { m.colorWrite = c; m.depthWrite = d; } }
+                    };
+                    const matsOf = (root) => {
+                      const set = new Set();
+                      root.traverse((o) => { if (o.isMesh || o.isLine || o.isPoints || o.isSprite) for (const m of [].concat(o.material ?? [])) if (m) set.add(m); });
+                      return [...set];
+                    };
+                    const moved = (c, base) => Math.abs(c[0] - base[0]) + Math.abs(c[1] - base[1]) + Math.abs(c[2] - base[2]) > 6;
+                    const base = look(), layers = [];
+                    for (const g of sc.children) {
+                      const mats = matsOf(g);
+                      if (!mats.length) continue;
+                      const c = off(mats, look);
+                      if (!moved(c, base)) continue;
+                      const each = [];
+                      if (mats.length <= 60) for (const m of mats) {
+                        const cm = off([m], look);
+                        if (moved(cm, base)) each.push({ material: m.name || m.type, to: cm });
+                      }
+                      layers.push({ layer: g.name || g.type, materials: mats.length, to: c, each });
+                    }
+                    a.step();
+                    return { pixel: base, layers: sc.children.length, by: layers };
+                  } catch (error) { return `error: ${error.message}`; }
+                })() : null };
             }, { pose, id: b.id, room: stand.room });
             const shot = await (await page.evaluateHandle(() => window.__chicago4d.renderer.domElement)).asElement().screenshot({ type: 'png' });
             const png = path.join(frameDir, `${stand.id}.png`);
@@ -340,6 +428,7 @@ async function run(o) {
             row.frames[stand.id] = { png: path.relative(o.out, png), sha256: createHash('sha256').update(shot).digest('hex') };
             row.memory[stand.id] = await heap(cdp);
           }
+          await page.evaluate(() => { for (const [el, v] of window.__shotHidden ?? []) v ? el.style.setProperty('visibility', v) : el.style.removeProperty('visibility'); window.__shotHidden = null; });
           const sheet = blankScoresheet({ plan, building: { ...b, base_m: at.frame.y }, anchorsDoc, references,
             readings: anchorsChecked.anchors, planDigest: runRec.plan_digest, viewport: vp.name, harness: 'tools/smoke_interiors_1871.mjs' });
           fs.writeFileSync(path.join(o.out, `scores.blank.${vp.name}.json`), `${JSON.stringify(withFrames(sheet, row.frames, vp.name), null, 2)}\n`);

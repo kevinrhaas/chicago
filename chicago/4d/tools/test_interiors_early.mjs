@@ -339,8 +339,12 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // T-4117: Archer Road drawn across its gap and State Street on south of Thirty-first take
     // the houses and works that stood in them, and the directory's trades are placed again on
     // the redrawn town; the shops are as they were.
-    '1871 shops': [9526, 'aa24dfae2e304bbffc369a20a2e67249e7e0763ba0fc4f6fb3640ba92fdae6e3'],
-    '1871 houses': [4942, 'f755e817e051d68cb02c8382958b04295e8f53d54dd05e52c11be93df19eeb16'],
-    '1871 works': [9945, '07fb9863bab5f682fd9c3b6dce8079df7e57b6bdbc9eda1d328751637fdb3649'],
+    // T-4075 (2026-12-11): a flight leaves a LANDING_M landing at its foot where the hall is
+    // long enough, and half of what is left where it is not (a garret flight first tries
+    // places with a landing at both ends), so the shops', houses' and works' stairs (and the
+    // wells and halls around them) moved; 1835 and 1812 are as they were.
+    '1871 shops': [9526, 'cc09a730890afa9fc75d3461780f007229f57fdf932b9d89834fb02d27ce0f92'],
+    '1871 houses': [4942, '92f9735b9803541e35094b82e99e4623b400c19fc8c64964b80551d3880e5762'],
+    '1871 works': [9945, '67161cdff6cd88c7f0b29000003fca2f08070a9e10d639e7300d81554f38f187'],
   });
 });

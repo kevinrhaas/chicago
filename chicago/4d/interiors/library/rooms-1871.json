@@ -15,7 +15,7 @@
       "ceiling": { "form": "flat", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
       "windows": { "blind": [0.05, 0.3] },
-      "furnishing": ["counter_run", "wall_shelving", "show_case", "stove"],
+      "furnishing": ["counter_run", "wall_shelving", "show_case", "stool", "crates_and_barrels", "stove"],
       "lamps": [{ "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }],
       "grade": "reconstructed",
       "sources": []

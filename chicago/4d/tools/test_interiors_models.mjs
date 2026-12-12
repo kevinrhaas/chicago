@@ -239,5 +239,20 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
   for (const m of a.meshes) m.geometry.addEventListener('dispose', () => disposed++);
   a.dispose();
   assert.equal(disposed, 0, 'a building let go leaves the kit\'s geometry');
-  b.dispose(); modelKit.dispose();
+  b.dispose();
+  // T-4075: a class the materials library surfaces (white, its albedo drawn by the patch) keeps the
+  // patch on its furniture, so the furniture is the class's texture and not white
+  const patch = () => {};
+  const surfaced = (id) => {
+    const m = materialFor(id);
+    if (!m.interiorSurface) { m.interiorSurface = { cls: id, key: `k-${id}`, patch }; m.onBeforeCompile = patch; m.customProgramCacheKey = () => `k-${id}`; }
+    return m;
+  };
+  const c = furnitureOf(THREE, modelKit, res.furniture, surfaced);
+  for (const m of c.meshes) {
+    assert.equal(m.material.interiorSurface?.cls, m.userData.furniture.cls, `${m.name} keeps its class's surface`);
+    assert.equal(m.material.onBeforeCompile, patch);
+    assert.equal(m.material.customProgramCacheKey(), `k-${m.userData.furniture.cls}`);
+  }
+  c.dispose(); modelKit.dispose();
 });

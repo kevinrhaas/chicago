@@ -47,7 +47,8 @@ const C = lin_({
   pile: [0.26, 0.21, 0.16],
   mast: [0.33, 0.26, 0.18], iron: [0.16, 0.15, 0.15], rope: [0.36, 0.31, 0.24], sill: [0.28, 0.22, 0.16],
   crate: [[0.62, 0.5, 0.34], [0.55, 0.43, 0.29], [0.68, 0.57, 0.4]], crateEdge: [0.38, 0.3, 0.21],
-  barrel: [[0.36, 0.26, 0.17], [0.3, 0.22, 0.15], [0.4, 0.3, 0.2]], hoop: [0.2, 0.18, 0.16],
+  // T-4145: oak casks a shade lighter, so a stack reads as casks and not as a dark lump at dusk
+  barrel: [[0.46, 0.35, 0.23], [0.4, 0.3, 0.2], [0.52, 0.4, 0.27]], hoop: [0.2, 0.18, 0.16],
   sack: [[0.72, 0.66, 0.52], [0.66, 0.6, 0.46], [0.78, 0.72, 0.58]],
   bale: [[0.74, 0.7, 0.6], [0.63, 0.58, 0.46]], baleBand: [0.25, 0.22, 0.2],
   basket: [[0.6, 0.48, 0.28], [0.54, 0.43, 0.25]],
@@ -140,6 +141,54 @@ class Buf {
       this.tri(P(0), P(k), P(k + 1), [0, 1, 0], top);
     }
   }
+  /**
+   * T-4145 (Kevin's walk, 2026-12-11: "barrels are octagons"): a cask, its staves bellied out to the
+   * bilge and drawn in to the heads, smooth-shaded so it reads round. o is its foot's centre (an
+   * upright cask) or its centre (one on its side, `axis` horizontal); `sides` round it and `segs`
+   * along it (2: head, bilge, head; 1: a plain drum for the light tier). The staves and hoops are the
+   * goods shader's (PAT.barrel), laid continuously round it; its heads are PAT.head. `heads` 1 draws
+   * the far end's (+axis) head only, 2 both.
+   */
+  cask(o, axis, r, len, sides, segs, col, heads = 1) {
+    const A = axis, ref = Math.abs(A[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    let U = [A[1] * ref[2] - A[2] * ref[1], A[2] * ref[0] - A[0] * ref[2], A[0] * ref[1] - A[1] * ref[0]];
+    const ul = Math.hypot(...U); U = U.map((x) => x / ul);
+    const V = [A[1] * U[2] - A[2] * U[1], A[2] * U[0] - A[0] * U[2], A[0] * U[1] - A[1] * U[0]];
+    const base = A[1] > 0.9 ? o : [o[0] - A[0] * len / 2, o[1] - A[1] * len / 2, o[2] - A[2] * len / 2];
+    const kH = segs > 1 ? 0.86 : 1;
+    const rad = (v) => r * (kH + (1 - kH) * Math.sin(Math.PI * v));
+    const slope = (v) => (r * (1 - kH) * Math.PI * Math.cos(Math.PI * v)) / len;
+    const H = Math.min(15.9, len), W = 2 * Math.PI * r, g = PAT.barrel * 16 + H;
+    const v0 = this.vertices;
+    for (let j = 0; j <= segs; j++) {
+      const v = j / segs, R = rad(v), sl = slope(v), nl = Math.hypot(1, sl);
+      for (let k = 0; k <= sides; k++) {
+        const a = (k / sides) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const rd = [U[0] * ca + V[0] * sa, U[1] * ca + V[1] * sa, U[2] * ca + V[2] * sa];
+        this.p.push(base[0] + A[0] * v * len + rd[0] * R, base[1] + A[1] * v * len + rd[1] * R, base[2] + A[2] * v * len + rd[2] * R);
+        this.n.push((rd[0] - A[0] * sl) / nl, (rd[1] - A[1] * sl) / nl, (rd[2] - A[2] * sl) / nl);
+        this.c.push(col[0], col[1], col[2]);
+        this.g.push((k / sides) * W, v * len, W, g);
+      }
+    }
+    const w = sides + 1;
+    for (let j = 0; j < segs; j++) for (let k = 0; k < sides; k++) {
+      const a = v0 + j * w + k, b = a + 1, c = a + w, d = c + 1;
+      // counter-clockwise seen from outside: around +A by (U, V), up the axis
+      this.i.push(a, b, d, a, d, c);
+    }
+    const was = this.kind;
+    this.kind = PAT.barrel;
+    for (const end of heads > 1 ? [0, 1] : [1]) {
+      const R = rad(end) * 0.97, nrm = end ? A : A.map((x) => -x);
+      const P = (k) => { const a = (k / sides) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        return [base[0] + A[0] * (end * len - (end ? 0.025 : -0.025)) + (U[0] * ca + V[0] * sa) * R,
+          base[1] + A[1] * (end * len - (end ? 0.025 : -0.025)) + (U[1] * ca + V[1] * sa) * R,
+          base[2] + A[2] * (end * len - (end ? 0.025 : -0.025)) + (U[2] * ca + V[2] * sa) * R]; };
+      for (let k = 1; k < sides - 1; k++) this.tri(P(0), P(k), P(k + 1), nrm, col);
+    }
+    this.kind = was;
+  }
   /** A wheel or a barrel on its side: centre c, axis unit (xz) ax, radius r, width w. */
   disc(c, ax, r, w, sides, col, rim = false) {
     const side = [-ax[1], ax[0]];
@@ -212,7 +261,7 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
           if (tier === 1 && r() < 0.25) continue;
           const a = -W / 2 + (i + 0.5 + tier * 0.5) * W / cols;
           const c = [x + u[0] * a, y + rr + tier * rr * 1.72, z + u[1] * a];
-          buf.disc(c, ax, rr, Math.min(D, 0.86), sides + 3, pick(C.barrel, r), true);   // its head faces the eye: rounder
+          buf.cask(c, [ax[0], 0, ax[1]], rr, Math.min(D, 0.86), buf.caskSides, 2, pick(C.barrel, r), 2);
         }
       }
     } else {
@@ -221,10 +270,10 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
         const a = -W / 2 + (i + 0.5) * W / cols, b = -D / 2 + (j + 0.5) * D / rows;
         const tiers = r() < 0.3 && i > 0 && i < cols - 1 ? 2 : 1;
         // the light tier keeps one drum a stack (its hoops drawn by the tier, PAT), as before
-        if (buf.light) { buf.drum([x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b], rr, 0.86 * tiers, sides, pick(C.barrel, r), C.hoop); continue; }
+        if (buf.light) { buf.cask([x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b], [0, 1, 0], rr, 0.86 * tiers, buf.caskSides, 1, pick(C.barrel, r)); continue; }
         for (let tier = 0; tier < tiers; tier++) {
           const o = [x + u[0] * a + s[0] * b + (r() - 0.5) * 0.05, y + tier * 0.86, z + u[1] * a + s[1] * b + (r() - 0.5) * 0.05];
-          buf.drum(o, rr, 0.86, sides, pick(C.barrel, r), C.hoop);
+          buf.cask(o, [0, 1, 0], rr, 0.86, buf.caskSides, 2, pick(C.barrel, r));
         }
       }
     }
@@ -415,6 +464,8 @@ export function buildRiverFront({ decks = [], props = null, detail = 'full', con
     if (!cells.has(key)) cells.set(key, { e: (Math.floor(e / CELL_M) + 0.5) * CELL_M, n: (Math.floor(n / CELL_M) + 0.5) * CELL_M, goods: new Buf(), docks: new Buf(), ranges: [], meshes: [] });
     const cell = cells.get(key);
     cell.goods.light = detail === 'light';
+    // T-4145: a cask's sides round it at each tier (the light tier keeps a plain drum, smooth-shaded)
+    cell.goods.caskSides = detail === 'full' ? 10 : detail === 'balanced' ? 8 : 6;
     return cell;
   };
   const census = { quays: 0, posts: 0, piles: 0, derricks: 0, goods: 0, yard: 0, triangles: 0 };
