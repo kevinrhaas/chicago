@@ -1292,6 +1292,7 @@ def terrain_1871():
 
 
 SHORE_Y = -0.10          # renderers/web/js/terrain.js: below this the ground is water
+LEVEL_Y = 3.15           # the 1871 city's level land (data/context/1871.json surface_heights_m.ground 3.2)
 
 
 def _resample(line, step):
@@ -1767,6 +1768,41 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
                 problems.append(f"ground {g['id']} ({year}): no placed landmark {dv['landmark']}")
             else:
                 polys += pens_ground_polys(hit[0], hit[1], dv["kinds"])
+        elif dv and dv["from"] == "works_yards":
+            # T-4140 (the owner's 1871 walk, 2026-12-11: "grass around a heavy works", "a grass
+            # field in the working yard"): the trodden yard round each works and lumber yard the
+            # landmarks place, its own footprint grown by the kind's margin and made ragged, so the
+            # ground a works stands in is cinders and the ground between a lumber yard's piles and
+            # its street is bark, sawdust and earth, not lawn. A landmark already standing in an
+            # authored ground (the lumber district) is left to it.
+            for lid, (row, form) in sorted((placed or {}).items()):
+                spec = dv["kinds"].get(row.get("kind"))
+                if not spec or any(in_poly(row["e"], row["n"], x) for x in explicit):
+                    continue
+                t = math.radians(row["bearing"])
+                u = (math.sin(t), math.cos(t)); v = (u[1], -u[0])
+                # each side grows only over level land: a yard by the river stops at the bank's
+                # top, where the river front's own ground (the docks) takes over (T-3951: a ground
+                # laid down a bank stood over the street that ends at it)
+                T = terrain_1871(); slack = spec.get("ragged_m", 5.0)
+                at = lambda x, z: (row["e"] + x * v[0] + z * u[0], row["n"] + x * v[1] + z * u[1])
+                def level(x0, z0, x1, z1):
+                    k = max(2, int(math.hypot(x1 - x0, z1 - z0) / 3))
+                    return all(T.h(*at(x0 + (x1 - x0) * i / k, z0 + (z1 - z0) * i / k)) >= LEVEL_Y
+                               for i in range(k + 1))
+                w2, d2, M = row["w"] / 2, row["d"] / 2, spec["margin_m"]
+                def grow(edge):
+                    m = M
+                    while m > 0 and not edge(m + slack):
+                        m -= 2
+                    return max(m, 0)
+                xl = w2 + grow(lambda m: level(-w2 - m, -d2 - M, -w2 - m, d2 + M))
+                xr = w2 + grow(lambda m: level(w2 + m, -d2 - M, w2 + m, d2 + M))
+                zb = d2 + grow(lambda m: level(-w2 - M, -d2 - m, w2 + M, -d2 - m))
+                zf = d2 + grow(lambda m: level(-w2 - M, d2 + m, w2 + M, d2 + m))
+                quad = [list(at(x, z)) for x, z in ((-xl, -zb), (xr, -zb), (xr, zf), (-xl, zf))]
+                polys.append({"kind": spec["ground"], "pts": ragged(quad, 6.0, spec.get("ragged_m", 5.0), lid + ":yard"),
+                              "feather": spec.get("feather_m", 10.0)})
         elif dv and dv["from"] == "ic_fill_1904":
             polys += ic_fill_1904_polys(rail04, dv["step_m"], g["kind"], dv.get("n_min", -1e9))
         elif dv:

@@ -2988,6 +2988,8 @@ async function boot() {
   let contextCity = await buildCityContext(detailLevel, layerProblems('context'));
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
+  // T-4140: the parks and squares the city kept watered stay greener through a drought.
+  terrain.setWatered?.(contextCity.landmarks?.watered?.() ?? []);
   // T-3654: bridge surfaces share the walker’s deck contract; nearby context
   // footprints are spatially indexed, never a full-city scan on each footstep.
   decks.push(...(contextCity.decks ?? []));
@@ -3354,6 +3356,9 @@ async function boot() {
     engine.onFire((iso) => { try { lots1871?.setFire(iso ? engine : null); } catch (err) { console.warn('[fire] lots', err); } });
     // T-3885: the downtown name boards outside the stops go with their fronts, by the trees' clock.
     engine.onFire((iso) => { try { contextCity?.setSignsBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] signs', err); } });
+    // Kevin 2026-12-11: the wooden poles, wires and goods on the walks burn with the district at the
+    // fire's own minute, in every roam and jaunt (street-furniture.js setFire; the ground, fire-ground.js).
+    engine.onFire((iso) => { try { api.streetFurniture?.setFire?.(iso ? { minute: engine.minute, catchMinute: engine.catchMinute } : null); } catch (err) { console.warn('[fire] street furniture', err); } });
     return fireState.engine;
   }).catch((err) => { fireState.loading = null; console.warn('[fire] not drawn:', err?.message ?? err); return null; });
   api.fire = {
@@ -7954,11 +7959,8 @@ async function boot() {
       afterRoam.ruins ??= createFireRuins({ parent: scene3d, engine, doc, rows: () => (typeof contextCity?.streetRows === 'function' ? contextCity.streetRows() : []),
         groundAt: (e, n) => terrain.surfaceHeight(e, n), tier: () => api.humans?.tier ?? 'full' });
       afterRoam.ruins.setOn(true);
-      // The telegraph poles of the burnt district burned with it, and its wires came down.
-      api.streetFurniture?.setBurnt?.((e, n) => {
-        const t = fireState.engine?.catchMinute(e, n), m = fireState.engine?.minute;
-        return t !== null && t !== undefined && Number.isFinite(t) && Number.isFinite(m) && t <= m;
-      });
+      // The telegraph poles of the burnt district burned with it, and its wires came down: the fire's
+      // own listener does it now (street-furniture.js setFire), as in the fire roam and the jaunts.
       api.humans?.holdCrowd?.([]);
       navigatorUi?.dock();
       afterRoam.bar = mountAfterFireBar(await timeNavHost(), {
@@ -7986,7 +7988,6 @@ async function boot() {
     afterRoam.scenes?.release();
     afterRoam.ruins?.setOn(false);
     fireState.engine?.setCellars?.(null);
-    api.streetFurniture?.setBurnt?.(null);
     if (!jauntRuntime?.state.jaunt) api.humans?.releaseCrowd?.();
     if (!fireRoam.opening && !afterRoam.opening) { void api.fire.set(null); giveBackSeason(); }
   }
