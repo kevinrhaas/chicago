@@ -961,6 +961,7 @@ ${SKY_COMPOSITE_GLSL}
   // to the reach, which is why holding the texel size is what lets them stand.
   const baseMap = lowSpec ? 2048 : 4096;
   light.shadow.mapSize.setScalar(baseMap);
+  leanShadowColour(light.shadow);
   // -0.0004 and 0.045 m at 4096 over ±240 m; a lowSpec device's 2048 gets twice
   // both, and `setShadowRig` re-derives them for each tier's map (T-3054).
   Object.assign(light.shadow, shadowBiasFor((2 * half) / baseMap));
@@ -1598,4 +1599,33 @@ ${SKY_COMPOSITE_GLSL}
       sky.material.dispose();
     },
   };
+}
+
+/**
+ * T-4163 (the 1871 desktop memory row, 2026-12-12). THE SUN'S SHADOW MAP KEEPS NO COLOUR WORTH
+ * HAVING. three (0.185) makes a directional light's PCF map as a render target with a depth
+ * texture, which is all the lit shaders sample (`shadow.map.depthTexture || shadow.map.texture`),
+ * and with the render target's default RGBA8 colour texture beside it, the same size, which the
+ * shadow pass writes and nothing ever reads: 64 MB of GPU memory at a desktop's 4096², 16 MB at
+ * a phone's 2048². Each map three makes (at boot, and again whenever `setShadowRig` resizes it)
+ * is caught as it is assigned and its colour made one byte a texel (R8, colour-renderable in
+ * WebGL2): a quarter of the bytes, the depth and so every shadow unchanged. A VSM map (RG half
+ * float, which IS read) and a point light's cube are left as three makes them. `?lean-shadow=0`
+ * keeps three's own (the before).
+ */
+function leanShadowColour(shadow) {
+  try { if (new URLSearchParams(globalThis.location?.search ?? '').get('lean-shadow') === '0') return; } catch { /* no page */ }
+  let map = shadow.map ?? null;
+  Object.defineProperty(shadow, 'map', {
+    configurable: true, enumerable: true,
+    get() { return map; },
+    set(value) {
+      const t = value?.isWebGLRenderTarget && !value.isWebGLCubeRenderTarget ? value.texture : null;
+      if (t && t.format === THREE.RGBAFormat && t.type === THREE.UnsignedByteType) {
+        t.format = THREE.RedFormat;
+        t.generateMipmaps = false;
+      }
+      map = value;
+    },
+  });
 }
