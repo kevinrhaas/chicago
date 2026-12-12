@@ -372,8 +372,11 @@ export function wireReadingAges(seg, choice = readingChoice()) {
 export function motionGroup(doc = globalThis.document) {
   const have = doc?.getElementById?.('s-motion');
   if (have) return have;
-  const look = doc?.getElementById?.('s-look');
-  if (!look) return null;
+  // In Display, beside Text size: a screen-reader aid belongs on the plain card, never only
+  // in Expert mode (where Look's other rows live).
+  const display = doc?.getElementById?.('s-display');
+  if (!display) return null;
+  const after = doc.getElementById?.('s-text-size')?.closest?.('label') ?? null;
   const row = doc.createElement('div');
   row.className = 'field row theme-row motion-row'; // the theme row's segmented look
   row.id = 'row-motion';
@@ -401,7 +404,7 @@ export function motionGroup(doc = globalThis.document) {
   note.textContent = 'Reduce: no head bob, no fly-ins, no pulsing or ticking. System follows your device.';
   seg.setAttribute('aria-describedby', note.id);
   row.append(label, seg);
-  look.append(row, note);
+  if (after && after.parentNode === display) after.after(row, note); else display.append(row, note);
   return seg;
 }
 
@@ -442,8 +445,11 @@ export function wireMotion(seg, { choose = setMotionChoice, current = motionChoi
 export function letterKeysGroup(doc = globalThis.document) {
   const have = doc?.getElementById?.('s-letter-keys');
   if (have) return have;
-  const look = doc?.getElementById?.('s-look');
-  if (!look) return null;
+  // In Display, beside Text size: a screen-reader aid belongs on the plain card, never only
+  // in Expert mode (where Look's other rows live).
+  const display = doc?.getElementById?.('s-display');
+  if (!display) return null;
+  const after = doc.getElementById?.('s-text-size')?.closest?.('label') ?? null;
   const row = doc.createElement('div');
   row.className = 'field row theme-row letter-keys-row';
   row.id = 'row-letter-keys';
@@ -471,20 +477,23 @@ export function letterKeysGroup(doc = globalThis.document) {
   note.textContent = 'Off: single letter and number keys do nothing. Walk with the arrows; every key still works in a control.';
   seg.setAttribute('aria-describedby', note.id);
   row.append(label, seg);
-  look.append(row, note);
+  if (after && after.parentNode === display) after.after(row, note); else display.append(row, note);
   return seg;
 }
 
 /**
- * T-4165 (A3): Settings › Look › Describe the town — On or Off (js/town-reader.js). On, a screen
+ * T-4165 (A3): Settings › Display › Describe the town — On or Off (js/town-reader.js). On, a screen
  * reader hears one line of where you are and what is round you when you stop somewhere new.
  * Drawn under Letter keys, the same way, and wired by wireLetterKeys with its own dataset key.
  */
 export function describeGroup(doc = globalThis.document) {
   const have = doc?.getElementById?.('s-describe');
   if (have) return have;
-  const look = doc?.getElementById?.('s-look');
-  if (!look) return null;
+  // In Display, beside Text size: a screen-reader aid belongs on the plain card, never only
+  // in Expert mode (where Look's other rows live).
+  const display = doc?.getElementById?.('s-display');
+  if (!display) return null;
+  const after = doc.getElementById?.('s-text-size')?.closest?.('label') ?? null;
   const row = doc.createElement('div');
   row.className = 'field row theme-row describe-row';
   row.id = 'row-describe';
@@ -512,7 +521,7 @@ export function describeGroup(doc = globalThis.document) {
   note.textContent = 'For screen readers: when you stop somewhere new, hear where you are, what is in front of you and who you can see.';
   seg.setAttribute('aria-describedby', note.id);
   row.append(label, seg);
-  look.append(row, note);
+  if (after && after.parentNode === display) after.after(row, note); else display.append(row, note);
   return seg;
 }
 

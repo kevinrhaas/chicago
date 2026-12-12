@@ -18,7 +18,7 @@ ahead or right ("Lake Street, facing north. In front of you: Sauganash Hotel, 12
 you can see: John Murphy to your left; Mark Beaubien ahead."). Focusing the town reads it. When
 the visitor comes to rest after walking 6 m or turning 40°, the same sentence is said once on the
 polite status line, so walking with the arrows is followed in words; a sighted visitor hears
-nothing. Settings › Look › Describe the town turns the spoken line off; the description stays.
+nothing. Settings › Display › Describe the town turns the spoken line off; the description stays.
 Home's "You are at" and "Right in front of you", Interact, Go to, the Map's lists, the People
 directory and every card remain the fuller text paths. Held by tools/test_town_reader.mjs.
 

@@ -12,7 +12,7 @@
  *   - says it once, politely, when the visitor comes to rest after walking DESCRIBE_MOVE_M or
  *     turning DESCRIBE_TURN_DEG, so walking with the arrows is followed in words. A sighted
  *     visitor hears nothing: the words go to a live region no screen shows.
- * Settings › Look › Describe the town turns the spoken line off (the description stays).
+ * Settings › Display › Describe the town turns the spoken line off (the description stays).
  * Kept at `chicago4d.describeTown` ('on', the default, or 'off').
  *
  * `describeTown` is pure, for tools/test_town_reader.mjs.
