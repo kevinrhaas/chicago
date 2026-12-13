@@ -541,7 +541,7 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
         const k = 0.74 + R() * 0.3, warm = (R() - 0.4) * 18, y0 = cuts[i] + shift, y1 = cuts[i + 1] + shift;
         const tilt = (R() - 0.5) * 30; // a stone set a little high or low: its relief, and the dirt in its low side
         const chips = [];
-        for (let q = 0, n = Math.floor(R() * 4); q < n; q++) chips.push([R(), R() < 0.5 ? 0 : 1, (0.03 + R() * 0.06) * s]);
+        for (let q = 0, n = Math.floor(R() * 4); q < n; q++) chips.push([R(), R() < 0.5 ? 0 : 1, (0.012 + R() * 0.025) * s]);
         for (const off of [0, -px]) {
           const Y0 = y0 + off + joint / 2, Y1 = y1 + off - joint / 2, X0 = x + joint / 2, X1 = x + l - joint / 2;
           c.fillStyle = rgb(176 + warm, 162 + warm * 0.6, 136, k); c.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
@@ -555,8 +555,8 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
           c.globalAlpha = 1;
           for (const [t, side, r] of chips) { // a chipped arris, filled with dirt
             const cx = X0 + (X1 - X0) * t, cy = side ? Y1 : Y0;
-            c.fillStyle = rgb(58, 50, 40); c.beginPath(); c.ellipse(cx, cy, r * 1.6, r, 0, 0, Math.PI * 2); c.fill();
-            h.fillStyle = grey(70); h.beginPath(); h.ellipse(cx, cy, r * 1.6, r, 0, 0, Math.PI * 2); h.fill();
+            c.fillStyle = rgb(92, 80, 64); c.globalAlpha = 0.7; c.beginPath(); c.ellipse(cx, cy, r * 1.6, r, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+            h.fillStyle = grey(125); h.beginPath(); h.ellipse(cx, cy, r * 1.6, r, 0, 0, Math.PI * 2); h.fill();
           }
           const g = h.createLinearGradient(X0, 0, X1, 0);
           g.addColorStop(0, grey(160 + tilt)); g.addColorStop(0.5, grey(178)); g.addColorStop(1, grey(160 - tilt));
@@ -575,7 +575,7 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     }
     blotsWrapped(c, Math.round(3000 * area), 0.01 * s, () => R() < 0.5 ? rgb(190, 182, 164) : rgb(118, 110, 96), 0.25); // the stone's grain
     blotsWrapped(c, 60, 0.22 * s, () => R() < 0.6 ? rgb(104, 88, 66) : rgb(86, 80, 70), 0.2, 1.5); // trodden mud and wet
-    blotsWrapped(c, 22, 0.06 * s, rgb(52, 44, 34), 0.45);                                         // spat tobacco and spills
+    blotsWrapped(c, 22, 0.05 * s, rgb(64, 54, 42), 0.3);                                         // spat tobacco and spills
     blotsWrapped(c, Math.round(900 * area), 0.008 * s, rgb(84, 72, 56), 0.4);                       // grit and straw dust
   } else if (kind === 'yard') {
     // Trodden yard ground behind the fronts: earth, cinders and ash, wood chips and
