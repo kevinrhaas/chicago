@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3764, ts: '2026-12-13T03:54:29.209Z', date: 'Dec 12, 2026, 9:54 PM CT', title: 'Boat rigging fades in; 1904 neighbours stay out of shrubs', kind: 'fix',
+    items: [
+      'Ropes and ratlines on boats fade in as you fly closer instead of popping on.',
+      'On Prairie Avenue nobody stands inside a yard shrub or a young tree\'s low branches any more.',
+      'The home and players pages open on Chicago\'s past in action, from Fort Dearborn to the Great Fire.',
+    ] },
   { v: 3763, ts: '2026-12-13T03:50:57.855Z', date: 'Dec 12, 2026, 9:50 PM CT', title: 'Stables, lofts, forges and boiler rooms in 1871 works', kind: 'improvement',
     items: [
       'Livery stables open on a carriage floor, and stables under a tall roof have a hay loft up a stair.',

@@ -1,0 +1,9 @@
+{
+  "title": "Long walks and first loads no longer freeze the town",
+  "kind": "fix",
+  "items": [
+    "Walks across town are planned while the town keeps moving; \"Finding the way\" shows meanwhile.",
+    "Long walks go on foot in stages instead of flying, on phones too.",
+    "On some Intel graphics the Great Fire and the days after no longer lose the picture."
+  ]
+}

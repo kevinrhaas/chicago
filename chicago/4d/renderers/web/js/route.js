@@ -95,6 +95,13 @@ function throughGates(points, spans, laneOf) {
 export const WHOLE_GRID_MAX_CELLS = 24e6;
 /** T-3691: the window's size in cells, 23 bytes each: 12 M is 3.5 km square at 1 m, ~280 MB. */
 export const WINDOW_CELLS = 12e6;
+/** T-4164: the time a planner job runs at a go between frames. */
+export const SLICE_MS = 20;
+/** T-4164: on a busy page (long frames between slices) a slice grows to half the time the page
+ *  took since the last one, up to this, so a job keeps about a third of the thread and still
+ *  never holds a frame longer than this; on a page whose frames take seconds (software GL), a
+ *  quarter of that frame, so the job still ends in a few frames there. */
+export const SLICE_MAX_MS = 90;
 /** T-3691: the bucket an extra layer's buildings are filed in for clearSegment's near test. */
 const EXTRA_BUCKET_M = 40;
 /** T-3691: a yard-to-yard walk this near the straight line is taken over the street round. */
@@ -400,6 +407,7 @@ export function createRouter({
   streetGrid = null, walks = [], occluders = null, standClear = null,
   cell = 2, radius = 0.34, stepUp = 0.35, inflate = 0.6, passageNeed = 0,
   maxCells = WHOLE_GRID_MAX_CELLS, windowCells = WINDOW_CELLS, focus = null, extra = null,
+  sliceMs = SLICE_MS,
 } = {}) {
   const stats = {
     cells: 0, blocked: 0, streetCells: 0, deckCells: 0, fineCells: 0,
@@ -493,18 +501,47 @@ export function createRouter({
   /** A walk the visitor asks for: the window is moved to hold both ends when it can (a
    *  leg under about 1.9 km on a phone, 2.9 km on a computer), so a jaunt's walk across
    *  downtown is walked; a longer one is flown. True when the grid holds both ends. */
-  function cover(a, b) {
+  function cover(a, b) { return drain(coverSteps([a, b])); }
+  /** cover() for any points (the visitor, where a hop starts, where it ends), as steps: the
+   *  window that holds them all, centred on their box, built a slice at a time in a job. */
+  function* coverSteps(pts) {
+    finishBuilding();
     measureWorld();
-    if (!windowed) return false;
-    const ok = (q) => Number.isFinite(q.e) && Number.isFinite(q.n) && inWorld(q.e, q.n);
-    if (!ok(a) || !ok(b)) return false;
-    if (grid && holds(grid, a, b)) return true;
-    const w = windowAt((a.e + b.e) / 2, (a.n + b.n) / 2);
-    if (!holds(w, a, b)) return false;
+    // A whole-world grid holds every point once it is built (T-4164: built here, as a job may).
+    if (!windowed) { if (!grid) yield* buildTracked(world); return true; }
+    const ok = (q) => q && Number.isFinite(q.e) && Number.isFinite(q.n) && inWorld(q.e, q.n);
+    if (!pts.every(ok)) return false;
+    if (grid && holds(grid, ...pts)) return true;
+    const w = windowFor(pts);
+    if (!w) return false;
+    moving();
+    yield* buildTracked(w, w);
+    return true;
+  }
+  /** The window centred on the points' box, when it holds them all; else null. */
+  function windowFor(pts) {
+    let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+    for (const p of pts) { e0 = Math.min(e0, p.e); e1 = Math.max(e1, p.e); n0 = Math.min(n0, p.n); n1 = Math.max(n1, p.n); }
+    const w = windowAt((e0 + e1) / 2, (n0 + n1) / 2);
+    return holds(w, ...pts) ? w : null;
+  }
+  /** HOPS (T-4164): how far along the goal's line a hop is tried (of the most a window holds),
+   *  and how far round that point an open cell is looked for. */
+  const HOP_TRIES = [1, 0.7, 0.45];
+  const HOP_SNAP_CELLS = 80;
+  /** The point `f` of the way from `a` toward `b` that is the furthest one window holding `a`
+   *  and `keep` can also hold; null when none holds even `a` and `keep`. */
+  function reachToward(a, b, keep, f = 1) {
+    const at = (t) => ({ e: a.e + (b.e - a.e) * t, n: a.n + (b.n - a.n) * t });
+    if (!windowFor([a, ...keep])) return null;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (windowFor([a, at(mid), ...keep])) lo = mid; else hi = mid; }
+    return lo > 0 ? at(lo * f) : null;
+  }
+  /** The window is about to move: what was found in the old one goes with it. */
+  function moving() {
     if (grid) { stats.recentres++; fronts.clear(); stands.clear(); gateLines.clear(); }
     grid = null;
-    build(w, w);
-    return true;
   }
 
   /** T-3691: the extra layer's features within `b`, its buildings bucketed for near lookups. */
@@ -549,8 +586,149 @@ export function createRouter({
     return out;
   }
 
-  function build(b = bounds(), dims = null) {
+  // ---------------------------------------------------------------- off the frame (T-4164)
+
+  // The owner, 2026-12-12 (T-4164, leftovers of PRs 2227, 2285, 2490, 2545 and 2585): a long
+  // trip froze the page while its way was found, 1-3.4 s for a Go to across 1871 (the window
+  // moved, then the search), 2.4-2.8 s for a 3 km walk in 1812, 1.5-2.8 s for a far Follow,
+  // and 1812's people setting off together planned their long ways in one frame. A plan can
+  // now be made as a JOB: its steps (moving the window, each search) run a slice of SLICE_MS
+  // at a time between frames, and the plan comes back by a promise. A job's search keeps its
+  // own scratch, a hash of only the cells it touches (searchSteps), so the plans made in the
+  // frame meanwhile (the town's people) leave it alone; a window a job is building is not there
+  // for anyone else until it is done (plan() answers as off the window: null), and whoever
+  // cannot wait (a stand, a blocked test) has it finished in the frame.
+  const clock = { until: Infinity };
+  /** True when the slice a job runs in is spent (never in the frame: `until` is Infinity). */
+  const over = () => clock.until !== Infinity && now() > clock.until;
+  /** A generator run to its end at once. */
+  function drain(it) { let r; do { r = it.next(); } while (!r.done); return r.value; }
+  /** The build a job left between slices, or null. */
+  let building = null;
+  function* buildTracked(b, dims = null) {
+    const it = buildSteps(b, dims);
+    building = it;
+    try { return yield* it; } finally { if (building === it) building = null; }
+  }
+  /** T-4164: a job is moving the window (no grid until it is built) and this is the frame asking. */
+  const movingInJob = () => !!building && !jobActive && windowed && grid === null;
+  /** Finish, in the frame, a build a job started (someone needs the grid now). */
+  function finishBuilding() {
+    if (!building) return;
+    const it = building;
+    const until = clock.until;
+    clock.until = Infinity;
+    try { drain(it); } finally { clock.until = until; if (building === it) building = null; }
+    stats.buildsFinishedInFrame = (stats.buildsFinishedInFrame ?? 0) + 1;
+  }
+  /** The grid changed under a job between its slices (a window moved in the frame): start again. */
+  const STALE = Symbol('stale');
+  let jobActive = false;
+  const jobs = [];
+  let slicing = false;
+  let tickPort = null;
+  let sliceEnd = 0;
+  function schedule() {
+    if (slicing || !jobs.length) return;
+    slicing = true;
+    if (typeof window !== 'undefined' && typeof MessageChannel === 'function') {
+      if (!tickPort) {
+        const ch = new MessageChannel();
+        ch.port1.onmessage = runSlice;
+        tickPort = ch.port2;
+      }
+      tickPort.postMessage(0);
+    } else if (typeof setTimeout === 'function') setTimeout(runSlice, 0);
+    else { slicing = false; flush(); }
+  }
+  function step(job) {
+    try {
+      job.it ??= job.make();
+      const r = job.it.next();
+      if (!r.done) return false;
+      job.value = r.value; job.ok = true;
+      job.resolve(r.value);
+    } catch (error) {
+      job.it = null;
+      if (error === STALE && job.restarts++ < 2) { stats.jobRestarts = (stats.jobRestarts ?? 0) + 1; return false; }
+      if (error === STALE) {
+        // Moved under it three times: made in the frame, as before jobs.
+        const until = clock.until; clock.until = Infinity;
+        try { job.value = drain(job.make()); } catch (e2) { job.value = null; } finally { clock.until = until; }
+        job.ok = true;
+        job.resolve(job.value);
+      } else job.reject(error);
+    }
+    return true;
+  }
+  function runSlice() {
+    slicing = false;
     const t0 = now();
+    // The page's own time since the last slice (a frame, other tasks) sets this one's length.
+    const gap = sliceEnd ? t0 - sliceEnd : 0;
+    clock.until = t0 + Math.max(sliceMs, Math.min(gap * 0.5, Math.max(SLICE_MAX_MS, gap * 0.25)));
+    jobActive = true;
+    try {
+      while (jobs.length && now() < clock.until) {
+        const job = jobs[0];
+        if (job.cancelled) { jobs.shift(); job.resolve(null); continue; }
+        if (step(job)) jobs.shift();
+      }
+    } finally { clock.until = Infinity; jobActive = false; }
+    sliceEnd = now();
+    stats.jobMs = (stats.jobMs ?? 0) + (sliceEnd - t0);
+    if (!jobs.length) sliceEnd = 0;
+    schedule();
+  }
+  /** Every job waiting, run to its end now (a harness; travel's simulate()). */
+  function flush() {
+    jobActive = true;
+    try {
+      while (jobs.length) {
+        const job = jobs.shift();
+        if (job.cancelled) { job.resolve(null); continue; }
+        while (!step(job)) { /* to its end */ }
+      }
+    } finally { jobActive = false; }
+  }
+  /**
+   * A job: `make()` gives its steps; the promise has their answer. `cancel()` drops it.
+   * `tryMs`: with nothing else waiting, the job is first run in the frame for that long, and a
+   * job that ends in it is answered there and then: the promise says `settled` and holds its
+   * `value`, so a caller can go on at once (a short walk starts in the frame, as before).
+   */
+  function later(make, tryMs = 0) {
+    let resolve, reject;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    const job = { make, it: null, resolve, reject, restarts: 0, cancelled: false, value: undefined };
+    promise.cancel = () => { job.cancelled = true; };
+    if (tryMs > 0 && !jobs.length && !jobActive && !building) {
+      const until = clock.until;
+      clock.until = now() + tryMs;
+      jobActive = true;
+      let ended = false;
+      try { ended = step(job); } finally { clock.until = until; jobActive = false; }
+      if (ended && job.ok) { promise.settled = true; promise.value = job.value; return promise; }
+      if (ended) return promise;   // rejected
+    }
+    jobs.push(job);
+    schedule();
+    return promise;
+  }
+
+  /** The grid built at once (the first plan, a harness's warm(), a window moved by a plan made in
+   *  the frame): buildSteps() run to its end. */
+  function build(b = bounds(), dims = null) { return drain(buildSteps(b, dims)); }
+
+  /**
+   * OFF THE FRAME (T-4164). The grid's build as steps: a generator that gives way (`yield`) where
+   * the slice it runs in is spent (`over()`), between rows, streets, footprints and passes. Run
+   * to its end in one go by build(), or a slice at a time between frames by a job (below). What
+   * it builds is the same either way; `buildMs` is the work's own time, not the wall's.
+   */
+  function* buildSteps(b = bounds(), dims = null) {
+    let t0 = now(), busy = 0;
+    const pause = function* () { busy += now() - t0; yield; t0 = now(); };
     const cols = dims?.cols ?? Math.max(2, Math.ceil((b.e1 - b.e0) / cell));
     const rows = dims?.rows ?? Math.max(2, Math.ceil((b.n1 - b.n0) / cell));
     const N = cols * rows;
@@ -605,6 +783,7 @@ export function createRouter({
     const rowOf = fast ? fieldRows(terrain.heightfield) : null;
     const rowH = rowOf ? new Float64Array(NC) : null;
     for (let j = 0; j <= rows; j++) {
+      if ((j & 7) === 0 && over()) yield* pause();
       const n = n0 + j * cell;
       const row = j * NC;
       if (rowOf) rowOf(n, e0, cell, 0, NC, rowH, 0);
@@ -614,6 +793,7 @@ export function createRouter({
       }
     }
     for (let j = 0; j < rows; j++) {
+      if ((j & 7) === 0 && over()) yield* pause();
       const n = cN(j);
       const row = j * cols;
       const nr0 = j * NC, nr1 = nr0 + NC;
@@ -654,6 +834,7 @@ export function createRouter({
     //    on the deck; the string-pull re-tests exact points on such cells.
     const deckBoxes = [];
     for (const d of decks) {
+      if (over()) yield* pause();
       if (!(d?.pts?.length >= 3) || typeof d.y !== 'number') continue;
       const bb = bboxOf(d.pts);
       deckBoxes.push({ ...d, ...bb });
@@ -715,8 +896,8 @@ export function createRouter({
         }
       }
     };
-    for (const r of records) paint(r.path, (r.corridor_width_m ?? 24.384) * 0.5, CLS_CORRIDOR, 2);
-    for (const r of records) paint(r.drawn ?? r.path, (r.track_width_m ?? 6) * 0.5, CLS_TRACK, 1);
+    for (const r of records) { paint(r.path, (r.corridor_width_m ?? 24.384) * 0.5, CLS_CORRIDOR, 2); if (over()) yield* pause(); }
+    for (const r of records) { paint(r.drawn ?? r.path, (r.track_width_m ?? 6) * 0.5, CLS_TRACK, 1); if (over()) yield* pause(); }
     const paintPolygon = (pts, c, mask) => {
       if (!pts?.length) return;
       const s = span(bboxOf(pts), 0);
@@ -737,6 +918,7 @@ export function createRouter({
       return [{ p: a, other: b, face: f.id }, { p: b, other: a, face: f.id }];
     }));
     for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) {
+      if (j === i + 1 && over()) yield* pause();
       const a = ends[i], b = ends[j], d = Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]);
       if (a.face === b.face || d < 0.1 || d > 26) continue;
       const len = Math.hypot(a.other[0] - a.p[0], a.other[1] - a.p[1]);
@@ -744,8 +926,10 @@ export function createRouter({
         + (b.p[1] - a.p[1]) * (a.other[1] - a.p[1])) / (d * len));
       if (along < 0.15 || along > 0.98) paint([a.p, b.p], 0.8, CLS_CORRIDOR, 2);
     }
-    for (const w of ex ? walks.concat(ex.walks) : walks) paint(w.centreline_local_enu_m, (w.width_m ?? 1.22) / 2,
-      w.kind === 'board_crossing' ? CLS_CROSSING : CLS_WALK, 2);
+    for (const w of ex ? walks.concat(ex.walks) : walks) {
+      paint(w.centreline_local_enu_m, (w.width_m ?? 1.22) / 2, w.kind === 'board_crossing' ? CLS_CROSSING : CLS_WALK, 2);
+      if (over()) yield* pause();
+    }
 
     // 4. Footprints, inflated by the capsule radius plus a margin so a planned
     //    point never sits where pushOut() would immediately move it. Per
@@ -753,7 +937,9 @@ export function createRouter({
     // Cover the whole cell, not only its centre: a thin wall or rotated corner
     // between centres must not disappear from the planner's blocked mask.
     const R = radius + inflate + cell * Math.SQRT1_2;
+    let fpCount = 0;
     for (const fp of allFootprints) {
+      if ((++fpCount & 15) === 0 && over()) yield* pause();
       if (!(fp?.pts?.length >= 3)) continue;
       // T-3405: what the walker meets is what the planner refuses (walker.js pushOut).
       // A parade is ground; an enclosure (a fort's stockade, fort-gates.js) is its walls,
@@ -791,6 +977,7 @@ export function createRouter({
     //    passage) is reopened through its footprint, cell centres held the capsule's
     //    width off the passage's side walls, so a route plans what the walker walks.
     for (const fp of allFootprints) {
+      if ((++fpCount & 63) === 0 && over()) yield* pause();
       for (const lane of lanesOf(fp)) {
         const s = span(bboxOf(lane.lane), 0);
         for (let j = s.j0; j <= s.j1; j++) {
@@ -810,6 +997,7 @@ export function createRouter({
     //    outside every other footprint; plan() then walks a route that uses it through
     //    the gateway's middle (throughGates), where the capsule clears both jambs.
     for (const fp of allFootprints) {
+      if ((++fpCount & 63) === 0 && over()) yield* pause();
       for (const w of Array.isArray(fp.walls) ? fp.walls : []) {
         if (!w.span) continue;
         const lane = gateLine(w);
@@ -841,6 +1029,7 @@ export function createRouter({
 
     let blocked = 0, streetCells = 0, deckCells = 0, fineCells = 0;
     for (let k = 0; k < N; k++) {
+      if ((k & 0xfffff) === 0 && over()) yield* pause();
       const c = cls[k];
       if (fine[k]) fineCells++;
       if (c === CLS_BLOCKED) blocked++;
@@ -862,7 +1051,7 @@ export function createRouter({
     };
     if (windowed) pool = grid;
     estimateFor(grid);
-    stats.buildMs = now() - t0;
+    stats.buildMs = busy + now() - t0;
     return grid;
   }
 
@@ -870,8 +1059,16 @@ export function createRouter({
    *  caller asks about: the first window is built round it when there is no visitor to follow,
    *  and with `pin` (a building's stand or front, asked for by Go to) the window goes to it. */
   function ensure(at = null, pin = false) {
+    // A window a job is building is finished here, in the frame, for whoever cannot wait; a job's
+    // own lookups keep the window the job is planning in.
+    finishBuilding();
+    if (jobActive && grid) return grid;
+    return drain(ensureSteps(at, pin));
+  }
+  function* ensureSteps(at = null, pin = false) {
+    finishBuilding();
     measureWorld();
-    if (!windowed) return grid ?? build(world);
+    if (!windowed) return grid ?? (yield* buildTracked(world));
     const ok = (q) => q && Number.isFinite(q.e) && Number.isFinite(q.n) && inWorld(q.e, q.n);
     let c = null;
     if (pin && ok(at)) {
@@ -886,9 +1083,8 @@ export function createRouter({
       c = centre ?? (ok(at) ? at : { e: (world.e0 + world.e1) / 2, n: (world.n0 + world.n1) / 2 });
     }
     const w = windowAt(c.e, c.n);
-    if (grid) { stats.recentres++; fronts.clear(); stands.clear(); gateLines.clear(); }
-    grid = null;
-    return build(w, w);
+    moving();
+    return yield* buildTracked(w, w);
   }
 
   // ---------------------------------------------------------------- lookups
@@ -1064,9 +1260,21 @@ export function createRouter({
    * came back: 'limit', or 'exhausted' (every cell it may reach was expanded, which a
    * plain search records as a reach set, below), or 'found'.
    */
-  function search(s, t, { allowed = null, cost = null, stopWhen = null, reverse = false, limit = Infinity } = {}) {
-    const { cols, rows, cls, hgt, fine, g, parent, seen, done, heap } = grid;
-    const gen = ++grid.gen;
+  function search(s, t, o) { return drain(searchDense(s, t, o)); }
+  /**
+   * search() as steps (T-4164): the same search, giving way where a job's slice is spent. A job
+   * searches with the grid's own scratch, and while it is part way (`denseBusy`) the frame's
+   * plans search with their own (searchSteps). `check` ({ after, run }): when `after` cells are
+   * expanded, `run()` (steps) may refuse the search ('refused').
+   */
+  let denseBusy = false;
+  function* searchDense(s, t, { allowed = null, cost = null, stopWhen = null, reverse = false, limit = Infinity, check = null } = {}) {
+    const gr = grid;
+    const { cols, rows, cls, hgt, fine, g, parent, seen, done, heap } = gr;
+    const gen = ++gr.gen;
+    const lease = !denseBusy;
+    if (lease) denseBusy = true;
+    try {
     const plain = !allowed && !stopWhen;
     const kept = plain && limit < Infinity ? [] : null;   // a probe's few cells, kept as it goes
     const gi = t % cols, gj = (t / cols) | 0;
@@ -1080,17 +1288,25 @@ export function createRouter({
     heap.clear();
     g[s] = 0; parent[s] = -1; seen[s] = gen;
     heap.push(heuristic(s % cols, (s / cols) | 0), s);
-    let expanded = 0, reached = false;
-    searched = 'exhausted';
+    let expanded = 0, reached = false, status = 'exhausted';
 
     while (heap.size) {
-      if (expanded >= limit) { searched = 'limit'; break; }
+      if ((expanded & 511) === 0 && over()) {
+        yield;
+        if (grid !== gr) throw STALE;
+      }
+      if (expanded >= limit) { status = 'limit'; break; }
+      if (check && expanded === check.after && !check.asked) {
+        check.asked = true;
+        if (yield* check.run()) { status = 'refused'; break; }
+        if (grid !== gr) throw STALE;
+      }
       const cur = heap.pop();
       if (done[cur] === gen) continue;
       done[cur] = gen;
       expanded++;
       kept?.push(cur);
-      if (stopWhen ? stopWhen(cur) : cur === t) { t = cur; reached = true; searched = 'found'; break; }
+      if (stopWhen ? stopWhen(cur) : cur === t) { t = cur; reached = true; status = 'found'; break; }
 
       const ci = cur % cols, cj = (cur / cols) | 0;
       const hc = hgt[cur];
@@ -1125,10 +1341,116 @@ export function createRouter({
       }
     }
     stats.lastExpanded = expanded;
-    if (!reached && searched === 'exhausted' && plain) remember(s, reverse, kept, gen, expanded);
+    searched = status;
+    if (!reached && status === 'exhausted' && plain) remember(s, reverse, kept, gen, expanded);
     if (done[t] !== gen || (stopWhen && !stopWhen(t))) return null;
     const out = [];
     for (let k = t; k !== -1; k = parent[k]) out.push(k);
+    out.reverse();
+    return out;
+    } finally { if (lease) denseBusy = false; }
+  }
+
+  /**
+   * A job's search (T-4164): search()'s rules, order and answer to the cell, made a slice at a
+   * time. Its scratch is its own, a hash of only the cells it touches (key, g, parent, state),
+   * so the frame's own plans can use the grid's scratch between its slices; it grows as the
+   * search spreads and goes when the search ends. A search the frame's window moved under
+   * throws STALE (the job starts again). test_route_jobs.mjs holds it to search()'s answers.
+   */
+  function* searchSteps(s, t, { allowed = null, cost = null, stopWhen = null, reverse = false, limit = Infinity } = {}) {
+    const gr = grid;
+    const { cols, rows, cls, hgt, fine } = gr;
+    let cap = 1 << 14, mask = cap - 1, size = 0;
+    let keys = new Int32Array(cap), gs = new Float32Array(cap), par = new Int32Array(cap), st = new Uint8Array(cap);
+    const SEEN = 1, DONE = 2;
+    const hash = (k) => Math.imul(k, 0x9E3779B1) >>> 0;
+    /** The slot of cell k, or of the empty slot where it would go. */
+    const slot = (k) => {
+      const key = k + 1;
+      let i = hash(k) & mask;
+      while (keys[i] !== 0 && keys[i] !== key) i = (i + 1) & mask;
+      return i;
+    };
+    const grow = () => {
+      const oldK = keys, oldG = gs, oldP = par, oldS = st;
+      cap *= 2; mask = cap - 1;
+      keys = new Int32Array(cap); gs = new Float32Array(cap); par = new Int32Array(cap); st = new Uint8Array(cap);
+      for (let i = 0; i < oldK.length; i++) {
+        if (!oldK[i]) continue;
+        let j = hash(oldK[i] - 1) & mask;
+        while (keys[j] !== 0) j = (j + 1) & mask;
+        keys[j] = oldK[i]; gs[j] = oldG[i]; par[j] = oldP[i]; st[j] = oldS[i];
+      }
+    };
+    /** The slot of cell k, made if new (state 0). */
+    const own = (k) => {
+      let i = slot(k);
+      if (keys[i] === 0) {
+        if (size + 1 > cap >> 1) { grow(); i = slot(k); }
+        keys[i] = k + 1; st[i] = 0; size++;
+      }
+      return i;
+    };
+    const heap = makeHeap();
+    const gi = t % cols, gj = (t / cols) | 0;
+    const per = cost ? MIN_COST : (gr.per ?? MIN_COST);
+    const slack = cost ? 0 : (gr.slack ?? 0);
+    const scale = per / MIN_COST;
+    const reopen = slack > 0;
+    if (!cost) cost = k => COST[gr.cls[k]];
+    const heuristic = (i, j) => stopWhen ? 0 : Math.max(0, octile(i, j, gi, gj) * scale - slack);
+    { const i = own(s); gs[i] = 0; par[i] = -1; st[i] = SEEN; }
+    heap.push(heuristic(s % cols, (s / cols) | 0), s);
+    let expanded = 0, reached = false, status = 'exhausted';
+    while (heap.size) {
+      if ((expanded & 511) === 0 && over()) {
+        yield;
+        if (grid !== gr) throw STALE;
+      }
+      if (expanded >= limit) { status = 'limit'; break; }
+      const cur = heap.pop();
+      const ci0 = slot(cur);
+      if (st[ci0] & DONE) continue;
+      st[ci0] |= DONE;
+      expanded++;
+      if (stopWhen ? stopWhen(cur) : cur === t) { t = cur; reached = true; status = 'found'; break; }
+      const ci = cur % cols, cj = (cur / cols) | 0;
+      const hc = hgt[cur];
+      const gc = gs[ci0];
+      const costC = cost(cur);
+      for (let d = 0; d < 8; d++) {
+        const di = DIRS[d][0], dj = DIRS[d][1];
+        const ni = ci + di, nj = cj + dj;
+        if (ni < 0 || nj < 0 || ni >= cols || nj >= rows) continue;
+        const nb = nj * cols + ni;
+        const c = cls[nb];
+        if (c === CLS_BLOCKED || (allowed && !allowed(nb))) continue;
+        let si = slot(nb);
+        const known = keys[si] !== 0;
+        const ng = gc + DIRS[d][2] * cell * 0.5 * (costC + cost(nb));
+        if (known && (st[si] & DONE) && (!reopen || ng >= gs[si] - REOPEN_GAIN)) continue;
+        if (d >= 4 && (cls[cj * cols + ni] === CLS_BLOCKED || cls[nj * cols + ci] === CLS_BLOCKED)) continue;
+        if (d >= 4 && allowed && (!allowed(cj * cols + ni) || !allowed(nj * cols + ci))) continue;
+        if ((reverse ? hc - hgt[nb] : hgt[nb] - hc) > stepUp) continue;
+        if ((fine[cur] | fine[nb])
+            && !(reverse ? lineOfSight(centreE(ni), centreN(nj), centreE(ci), centreN(cj))
+              : lineOfSight(centreE(ci), centreN(cj), centreE(ni), centreN(nj)))) continue;
+        if (known && (st[si] & SEEN) && ng >= gs[si]) continue;
+        if (!known) si = own(nb);
+        st[si] = SEEN;   // reopened (DONE cleared) when found again by a cheaper way
+        gs[si] = Math.fround(ng);
+        par[si] = cur;
+        heap.push(ng + heuristic(ni, nj), nb);
+      }
+    }
+    stats.lastExpanded = expanded;
+    searched = status;
+    stats.jobCells = size;
+    const ti = slot(t);
+    if (!keys[ti] || !(st[ti] & DONE) || (stopWhen && !stopWhen(t))) return null;
+    const out = [];
+    for (let k = t; k !== -1; k = par[slot(k)]) out.push(k);
     out.reverse();
     return out;
   }
@@ -1198,6 +1520,32 @@ export function createRouter({
       return;
     }
     const gr = grid;
+    surveying = { grid: gr, seed };
+    const began = now();
+    let busy = 0, sliceEnd = 0;
+    const it = floodSteps(gr, seed, () => now() > sliceEnd);
+    const finish = () => {
+      surveying = null;
+      while (surveyQueue.length) { const next = surveyQueue.shift(); if (grid === gr) { survey(next); if (surveying) break; } }
+    };
+    const step = () => {
+      if (grid !== gr) { surveyQueue.length = 0; surveying = null; return; }
+      const sliceAt = now();
+      sliceEnd = sliceAt + SURVEY_SLICE_MS;
+      const r = it.next();
+      busy += now() - sliceAt;
+      if (!r.done) { setTimeout(step, 0); return; }
+      stats.lastSurvey = { cells: r.value, busyMs: Math.round(busy), wallMs: Math.round(now() - began) };
+      finish();
+    };
+    setTimeout(step, 0);
+  }
+  /**
+   * SURVEYED REACH's flood as steps (T-4164: shared by survey()'s own slices and a planner job):
+   * every cell `seed` walks to, kept as a reach set when done. Gives way when `spent()`; a grid
+   * changed under it ends it, keeping nothing. Returns the cells reached, or null.
+   */
+  function* floodSteps(gr, seed, spent) {
     const { N, cols, rows, cls, hgt, fine } = gr;
     const bits = new Uint8Array((N + 7) >> 3);
     let queue = new Int32Array(65536), head = 0, tail = 0, count = 0, cells = 0;
@@ -1212,48 +1560,37 @@ export function createRouter({
     };
     const has = (k) => (bits[k >> 3] & (1 << (k & 7))) !== 0;
     put(seed);
-    surveying = { grid: gr, seed };
-    const began = now();
-    let busy = 0;
-    const finish = () => {
-      surveying = null;
-      while (surveyQueue.length) { const next = surveyQueue.shift(); if (grid === gr) { survey(next); if (surveying) break; } }
-    };
-    const step = () => {
-      if (grid !== gr) { surveyQueue.length = 0; surveying = null; return; }
-      const sliceAt = now();
-      const until = sliceAt + SURVEY_SLICE_MS;
-      let n = 0;
-      while (count) {
-        if ((++n & 255) === 0 && now() > until) { busy += now() - sliceAt; setTimeout(step, 0); return; }
-        const cur = queue[head]; head = (head + 1) % queue.length; count--;
-        cells++;
-        const ci = cur % cols, cj = (cur / cols) | 0;
-        const hc = hgt[cur];
-        for (let d = 0; d < 8; d++) {
-          const ni = ci + DIRS[d][0], nj = cj + DIRS[d][1];
-          if (ni < 0 || nj < 0 || ni >= cols || nj >= rows) continue;
-          const nb = nj * cols + ni;
-          if (cls[nb] === CLS_BLOCKED || has(nb)) continue;
-          if (d >= 4 && (cls[cj * cols + ni] === CLS_BLOCKED || cls[nj * cols + ci] === CLS_BLOCKED)) continue;
-          if (hgt[nb] - hc > stepUp) continue;
-          if ((fine[cur] | fine[nb]) && !lineOfSight(centreE(ci), centreN(cj), centreE(ni), centreN(nj))) continue;
-          put(nb);
-        }
+    let n = 0;
+    while (count) {
+      if ((++n & 255) === 0 && spent()) {
+        yield;
+        if (grid !== gr) return null;
       }
-      const sets = gr.reach;
-      const same = sets.filter((x) => x.large);
-      if (same.length >= REACH_LARGE) sets.splice(sets.indexOf(same[0]), 1);
-      sets.push({ reverse: false, has, large: true, cells, surveyed: true });
-      stats.reachSets = sets.length;
-      busy += now() - sliceAt;
-      stats.surveyed = (stats.surveyed ?? 0) + 1;
-      stats.lastSurvey = { cells, busyMs: Math.round(busy), wallMs: Math.round(now() - began) };
-      queue = null;
-      finish();
-    };
-    setTimeout(step, 0);
+      const cur = queue[head]; head = (head + 1) % queue.length; count--;
+      cells++;
+      const ci = cur % cols, cj = (cur / cols) | 0;
+      const hc = hgt[cur];
+      for (let d = 0; d < 8; d++) {
+        const ni = ci + DIRS[d][0], nj = cj + DIRS[d][1];
+        if (ni < 0 || nj < 0 || ni >= cols || nj >= rows) continue;
+        const nb = nj * cols + ni;
+        if (cls[nb] === CLS_BLOCKED || has(nb)) continue;
+        if (d >= 4 && (cls[cj * cols + ni] === CLS_BLOCKED || cls[nj * cols + ci] === CLS_BLOCKED)) continue;
+        if (hgt[nb] - hc > stepUp) continue;
+        if ((fine[cur] | fine[nb]) && !lineOfSight(centreE(ci), centreN(cj), centreE(ni), centreN(nj))) continue;
+        put(nb);
+      }
+    }
+    const sets = gr.reach;
+    const same = sets.filter((x) => x.large);
+    if (same.length >= REACH_LARGE) sets.splice(sets.indexOf(same[0]), 1);
+    sets.push({ reverse: false, has, large: true, cells, surveyed: true });
+    stats.reachSets = sets.length;
+    stats.surveyed = (stats.surveyed ?? 0) + 1;
+    return cells;
   }
+  /** T-4164: cells a job's plain search tries before it asks the start's reach. */
+  const FLOOD_AFTER = 1200000;
   /** Cells a goal-side probe expands before the full search is left to decide. */
   const PROBE_CELLS = 4096;
 
@@ -1367,12 +1704,67 @@ export function createRouter({
     return lane;
   }
 
-  function plan(from, to, { mode = null } = {}) {
+  function plan(from, to, { mode = null, inWindow = false } = {}) {
     if (![from?.e, from?.n, to?.e, to?.n].every(Number.isFinite)) return null;
+    // T-4164: while a job builds a window, anyone's but the visitor's plan answers as off it.
+    if (building) {
+      const who = typeof focus === 'function' ? focus() : null;
+      if (!(who && Math.hypot(from.e - who.e, from.n - who.n) < 5)) return null;
+    }
+    return drain(planSteps(from, to, { mode, inWindow }, false));
+  }
+
+  /** The frame's search as a step (it never gives way): the grid's scratch, or, while a job's
+   *  search holds that part way, a scratch of its own (searchSteps). */
+  function* searchNow(s, t, o) { return denseBusy ? drain(searchSteps(s, t, o)) : search(s, t, o); }
+
+  /**
+   * plan()'s steps: in the frame (`live` false: the window moved at once, search()), or in a job
+   * (`live`: the window built a slice at a time, searchSteps()). Both find the same route.
+   * `hop` (a job's, the visitor's own walk): a walk too long for one window goes as far as one
+   * window holding `hold` (where the visitor stands meanwhile) and the start can take it, toward
+   * the goal; the route then says `partial` and where it got to (`end`), and the rest is planned
+   * from there when the visitor nears it (travel.js).
+   */
+  function* planSteps(from, to, { mode = null, hop = false, hold = [], inWindow = false } = {}, live = false) {
+    const S0 = live ? searchDense : searchNow;
+    // T-4164: a job's long search that has not found its goal after FLOOD_AFTER cells asks the
+    // start's reach (SURVEYED REACH's flood, a plain sweep with no costs, kept for later plans)
+    // whether the goal can be reached at all; refused, it stops there. Lee's place to the fort
+    // in 1812 expanded the whole west bank first: 6-11 s in one go.
+    let check = null;
+    const S = (s0, t0, o = {}) => S0(s0, t0, check && !o.limit && !o.stopWhen ? { ...o, check } : o);
     // T-3691: the visitor's own walk (it starts where they stand) may move the window to hold
     // both its ends; anyone else's plan is made in the window the visitor keeps.
     const me = windowed && typeof focus === 'function' ? focus() : null;
-    if (!(me && Math.hypot(from.e - me.e, from.n - me.n) < 5 && cover(from, to))) ensure(from);
+    // T-4164: `inWindow` (townspeople's ways, human-days.js): never theirs, even beside the visitor
+    // (one setting off at the visitor's elbow moved the window in the frame: 0.7 s in 1871).
+    const own = !inWindow && !!me && Math.hypot(from.e - me.e, from.n - me.n) < 5;
+    if (live) {
+      if (hop || own) {
+        measureWorld();
+        const keep = hold.filter(q => q && Number.isFinite(q.e) && Number.isFinite(q.n));
+        if (!(yield* coverSteps([from, to, ...keep]))) {
+          // Too long for one window: as far toward the goal as a window holding the start (and
+          // the visitor) reaches, on the nearest open cell there; nearer, if that is not walkable.
+          if (hop && windowed && inWorld(to.e, to.n)) {
+            for (const f of HOP_TRIES) {
+              const p = reachToward(from, to, keep, f);
+              if (!p || !(yield* coverSteps([from, p, ...keep]))) continue;
+              const k = nearestCell(p.e, p.n, HOP_SNAP_CELLS);
+              if (k < 0) continue;
+              const q = { e: centreE(k % grid.cols), n: centreN((k / grid.cols) | 0) };
+              const r = yield* planSteps(from, q, { mode }, true);
+              if (r?.points?.length) { stats.hops = (stats.hops ?? 0) + 1; return { ...r, partial: true, end: q }; }
+            }
+            return null;
+          }
+          yield* ensureSteps(from);
+        }
+      } else yield* ensureSteps(from);
+    } else if (!(own && cover(from, to))) ensure(from);
+    const gr = grid;
+    const fresh = () => { if (live && grid !== gr) throw STALE; };
     const t0 = now();
     stats.plans++;
     const a = anchor(from);
@@ -1390,8 +1782,18 @@ export function createRouter({
     // route of any mode is a walk the plain search allows, so the refusal holds for them all.
     if (a.k !== b.k) {
       if (unreachable(a.k, b.k)) { stats.refused = (stats.refused ?? 0) + 1; return lost(); }
-      if (!search(b.k, a.k, { reverse: true, limit: PROBE_CELLS }) && searched === 'exhausted') {
+      const probe = yield* S(b.k, a.k, { reverse: true, limit: PROBE_CELLS }); fresh();
+      if (!probe && searched === 'exhausted') {
         stats.refused = (stats.refused ?? 0) + 1; return lost();
+      }
+      if (live && !forwardKnown(a.k)) {
+        const ak = a.k, bk = b.k;
+        check = { after: FLOOD_AFTER, asked: false, *run() {
+          if (!forwardKnown(ak)) yield* floodSteps(grid, ak, over);
+          const no = unreachable(ak, bk);
+          if (no) stats.refused = (stats.refused ?? 0) + 1;
+          return no;
+        } };
       }
     }
 
@@ -1404,8 +1806,8 @@ export function createRouter({
       // to the requested destination. The backwards search respects step-up
       // in the direction the final approach will actually be walked.
       const preferred = k => mode === 'walk' ? !!(grid.network[k] & 2) : onStreet(k);
-      const enter = search(a.k, a.k, { stopWhen: preferred, cost: () => 1 });
-      const leave = search(b.k, b.k, { stopWhen: preferred, cost: () => 1, reverse: true });
+      const enter = yield* S(a.k, a.k, { stopWhen: preferred, cost: () => 1 }); fresh();
+      const leave = yield* S(b.k, b.k, { stopWhen: preferred, cost: () => 1, reverse: true }); fresh();
       if (!enter || !leave) return null;
       // T-3264: two points off the network that are nearer each other than the street
       // is to them (two stands in one courtyard) are walked between directly: out to
@@ -1416,7 +1818,7 @@ export function createRouter({
       const straight = Math.hypot(b.e - a.e, b.n - a.n);
       const onFoot = mode === 'walk';
       if ((enter.length > 1 && leave.length > 1 && straight < access * cell) || (onFoot && straight < DIRECT_TRY_M)) {
-        const direct = search(a.k, b.k);
+        const direct = yield* S(a.k, b.k); fresh();
         // T-3691 (the owner, 2026-11-21: "the default walk should follow sidewalks etc ...
         // unless possible to walk straight"): a way across the yards near as short as the
         // straight line is walked, not out to the walk and round the block.
@@ -1424,18 +1826,20 @@ export function createRouter({
           || (onFoot && (direct.length - 1) * cell <= DIRECT_STRAIGHT_RATIO * straight + cell))) cells = direct;
       }
       if (!cells) {
-        let middle = search(enter.at(-1), leave.at(-1), {
+        let middle = yield* S(enter.at(-1), leave.at(-1), {
           allowed: onStreet,
           cost: k => mode === 'walk'
             ? (grid.cls[k] === CLS_WALK || grid.cls[k] === CLS_CROSSING ? 0.35 : grid.cls[k] === CLS_TRACK ? 8 : 1)
             : 0.35,
         });
+        fresh();
         // The teen playtest, 2026-12-05 ("I picked Horse and flew 169 ft up"): where the drawn
         // carriageways do not join (no cart bridge drawn across a branch), a ride keeps to the
         // ground the walker's way, at its own pace, rather than being sent up into the air.
-        if (!middle && mode !== 'walk') {
-          middle = search(enter.at(-1), leave.at(-1), { allowed: k => !!(grid.network[k] & 3),
+        if (!middle && mode !== 'walk' && searched !== 'refused') {
+          middle = yield* S(enter.at(-1), leave.at(-1), { allowed: k => !!(grid.network[k] & 3),
             cost: k => (grid.network[k] & 1 ? 0.35 : 1) });
+          fresh();
           if (middle) stats.rideOnFoot = (stats.rideOnFoot ?? 0) + 1;
         }
         if (!middle) return lost();
@@ -1444,7 +1848,7 @@ export function createRouter({
     }
     else if (a.k === b.k) cells = [a.k];
     else {
-      cells = search(a.k, b.k);
+      cells = yield* S(a.k, b.k); fresh();
       if (!cells) return lost();
     }
 
@@ -1489,6 +1893,8 @@ export function createRouter({
   /** Exact capsule check for the short connection from an arbitrary start to
    * the grid, and for the controller's next step. No snapping across a wall. */
   function clearSegment(ae, an, be, bn) {
+    // T-4164: while a job moves the window the frame is answered as off it (nothing blocked).
+    if (movingInJob()) return true;
     ensure({ e: ae, n: an });
     const near = footprintsIn(Math.min(ae, be), Math.max(ae, be), Math.min(an, bn), Math.max(an, bn), radius);
     const steps = Math.max(1, Math.ceil(Math.hypot(be - ae, bn - an) / 0.2));
@@ -1754,6 +2160,8 @@ export function createRouter({
 
   /** True where the planner will not put a route: footprint, water, off-grid. */
   function blockedAt(e, n) {
+    // T-4164: while a job moves the window, the frame is answered as off it (not finished here).
+    if (movingInJob()) return !(windowed && inWorld(e, n));
     ensure({ e, n });
     const k = indexAt(e, n);
     // T-3691: off a window, but in the world, the planner has not looked: as before it is built.
@@ -1763,6 +2171,7 @@ export function createRouter({
 
   /** The cost class under a point, by name — a debugging aid for harnesses. */
   function classAt(e, n) {
+    if (movingInJob()) return 'outside';
     ensure({ e, n });
     const k = indexAt(e, n);
     if (k < 0) return 'outside';
@@ -1772,6 +2181,7 @@ export function createRouter({
 
   /** The walk surface the grid sampled under a point (NaN off-grid). */
   function heightAt(e, n) {
+    if (movingInJob()) return NaN;
     ensure({ e, n });
     const k = indexAt(e, n);
     return k < 0 ? NaN : grid.hgt[k];
@@ -1798,9 +2208,36 @@ export function createRouter({
      * twice, to the destination for its stand (standOff pins it) and then to the middle for the
      * walk (cover), 1-1.3 s each on an i5-10400. travel.js asks for the walk's window first; the
      * stand then finds its building well inside it. True when the grid now holds both points
-     * (cover()'s answer); nothing changes on a whole-world grid.
+     * (cover()'s answer); a whole-world grid is built if it is not yet, and holds them.
      */
     prepare(a, b) { return cover(a, b); },
+    /**
+     * T-4164: plan() as a job, off the frame: the window moved and the route searched a slice of
+     * SLICE_MS at a time between frames. A promise of plan()'s answer (null: no way), with
+     * `cancel()`. `hop` and `hold`: see planSteps (a walk longer than a window, in hops).
+     */
+    planLater(from, to, { mode = null, hop = false, hold = [], tryMs = 0, inWindow = false } = {}) {
+      if (![from?.e, from?.n, to?.e, to?.n].every(Number.isFinite)) return Object.assign(Promise.resolve(null), { settled: true, value: null });
+      return later(() => planSteps(from, to, { mode, hop, hold, inWindow }, true), tryMs);
+    },
+    /** prepare() as a job: the window that holds both points, built between frames. */
+    prepareLater(a, b, tryMs = 0) { return later(() => coverSteps([a, b]), tryMs); },
+    /** The window that holds every point, built between frames (a walk's next hop). */
+    coverLater(pts) { return later(() => coverSteps(pts)); },
+    /** The grid (whole, or the window round `at`) built between frames; a harness's warm(). */
+    warmLater(at = null, pin = false) { return later(() => ensureSteps(at, pin)); },
+    /** True when a plan here would build a grid or move the window first: worth a job. */
+    wouldBuild(a, b = null) {
+      measureWorld();
+      if (building) return true;
+      if (!windowed) return !grid;
+      const pts = [a, b].filter(q => q && Number.isFinite(q.e) && Number.isFinite(q.n));
+      return !grid || !holds(grid, ...pts);
+    },
+    /** Every job waiting, finished now (travel's simulate(), harnesses). */
+    flush,
+    /** Jobs waiting or running. */
+    get pending() { return jobs.length + (building ? 1 : 0); },
     /** Build the grid now rather than on the first plan (harness convenience). */
     warm() { ensure(); return stats; },
     stats,
