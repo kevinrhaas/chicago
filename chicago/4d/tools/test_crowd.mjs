@@ -643,46 +643,4 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   camera.position.set(0, 1.6, 0);
 }
 
-// ── T-4178: a held frame (a harness's clock stopped) draws the street a visitor stopped there
-// sees, settled, and the same every time; without setHeld, held frames still change nothing ──
-{
-  const store = { acquire() { return new Promise(() => {}); }, release() {} };
-  const spots = [
-    { person: 'a', at: { e: 3, n: 40, heading_deg: 0 } }, { person: 'b', at: { e: -4, n: 60, heading_deg: 180 } },
-    { person: 'c', at: { e: 600, n: 640, heading_deg: 90 } }, { person: 'd', at: { e: 610, n: 700, heading_deg: 270 } },
-  ];
-  const days = {
-    outdoors: (v) => spots.map((o) => ({ ...o, asset_id: `dress_${o.person}`, d: Math.hypot(o.at.e - v.e, o.at.n - v.n), activity: 'stand', to: null })),
-    get when() { return { date: '1871-10-08', hour: 15.75 }; },
-  };
-  const make = (held) => {
-    const layer = crowd.createCrowd({ humans: { actors: [], assets: store, shown: true }, days, tier: 'full' });
-    if (held) ok(layer.setHeld(true) === true, 'setHeld reports the mode it set');
-    return layer;
-  };
-  const camera = { position: new THREE.Vector3(0, 1.6, 0), getWorldPosition(v) { return v.copy(this.position); } };
-  const at = (layer, eye) => {
-    camera.position.set(eye.e, 1.6, -eye.n);
-    for (let i = 0; i < 3; i++) layer.update(0, camera, { e: eye.e, n: eye.n });
-    return layer.sample(10).filter((p) => p.wm + p.wf > 0).map((p) => `${p.key}@${p.e},${p.n}:${(p.wm + p.wf).toFixed(2)}`).sort();
-  };
-  const first = { e: 0, n: 0 }, second = { e: 605, n: 660 };
-  const plain = make(false);
-  at(plain, first);
-  ok(at(plain, second).every((s) => !s.startsWith('c@') && !s.startsWith('d@')), 'unheld-mode held frames still change nothing once drawn: the second station is not read');
-  plain.dispose();
-  const held = make(true);
-  const one = at(held, first);
-  ok(one.some((s) => s.startsWith('a@') && s.endsWith(':1.00')) && one.some((s) => s.startsWith('b@') && s.endsWith(':1.00')),
-    `held, the first station's people are drawn whole at once, with no time passing (${one})`);
-  const two = at(held, second);
-  ok(two.some((s) => s.startsWith('c@') && s.endsWith(':1.00')) && two.some((s) => s.startsWith('d@') && s.endsWith(':1.00')),
-    `held, a station the eye is set down at is read and drawn whole on held frames (${two})`);
-  ok(held.census().waiting > 0, `while their bodies load, census().waiting says so (${held.census().waiting})`);
-  const again = make(true);
-  at(again, first);
-  ok(JSON.stringify(at(again, second)) === JSON.stringify(two), 'and the same street, the same way, every time');
-  held.dispose(); again.dispose();
-}
-
 console.log(`test_crowd: PASS (${checks} checks)`);

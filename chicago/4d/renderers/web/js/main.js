@@ -11517,10 +11517,6 @@ async function boot() {
    * instead of widening the tolerance around it.
    */
   let animationHold = false;
-  // T-4178, HARNESS ONLY (setHeldStreets): a held frame still fills the street with the people
-  // and the streamed teams a visitor standing there would see, each settled where the held
-  // clock has it, so a critic's frozen frame is not an empty street. Nothing moves.
-  let heldStreets = false;
 
   /**
    * Hold the near plane at a twenty-fifth of the eye's height above the ground,
@@ -11707,7 +11703,7 @@ async function boot() {
       reducedMotion: transportReducedMotion.matches });
     // T-3439: Settings › Show › Carriages and horses, hidden: nothing driven is fetched,
     // and a team already on its round is hidden the way the Confidence view hides it.
-    api.townTransport?.ensureNear(camera.position, shownLayers.vehicles && !gateOpen && (!animationHold || heldStreets) && !document.hidden && !confidence.hidden.reconstructed);
+    api.townTransport?.ensureNear(camera.position, shownLayers.vehicles && !gateOpen && !animationHold && !document.hidden && !confidence.hidden.reconstructed);
     // The journey bounds travelled metres, then checks every <= .05s sweep.
     // The shared visible clock has already rejected held/document lifecycle time.
     api.townTransport?.update(visualDt, camera.position, {
@@ -11716,7 +11712,6 @@ async function boot() {
       reducedMotion: transportReducedMotion.matches,
       hidden: confidence.hidden.reconstructed || !shownLayers.vehicles,
       visualDt,
-      held: animationHold && heldStreets && !gateOpen,
       // T-3497: a team keeps its teamster's hours, by the same sun clock as his duty's.
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })(),
     });
@@ -12232,20 +12227,6 @@ async function boot() {
       if (next !== animationHold) visualClockReset = true;
       animationHold = next;
       return animationHold;
-    },
-    /**
-     * T-4178, HARNESS ONLY: while the clock is held, still draw the street's people and its
-     * streamed teams as a visitor stopped there sees them (crowd.js setHeld; the teams chosen
-     * near the eye are built where they stand). Advances nothing. `heldStreetsPending()` is 0
-     * once everything such a frame will draw is on screen. Never set by the application.
-     */
-    setHeldStreets(on) {
-      heldStreets = !!on;
-      api.crowd?.setHeld?.(heldStreets);
-      return heldStreets;
-    },
-    heldStreetsPending() {
-      return (api.crowd?.census?.().waiting ?? 0) + (api.townTransport?.pending?.() ?? 0);
     },
     /** Same-camera on/off proof, like setFarMerge; no visitor setting. */
     setGlessnerOcclusion(on) { return glessnerOcclusion?.setEnabled(on) ?? false; },
