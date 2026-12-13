@@ -63,6 +63,8 @@ import * as THREE from 'three';
 import { grimeTexture } from './weathering.js';
 // T-4077: the rooms behind the glass (fake-rooms-1871.js)
 import { FR, FR_VERT_DECL, FR_VERT_BODY, FR_FRAG_DECL, FR_FRAG_NEAR, FAKE_ROOMS_PATCH, ROOM, PANE_KINDS, PANE_NONE } from './fake-rooms-1871.js';
+// T-4180: a shop window's goods by its trade (shop-windows-1871.js)
+import { SW_FRAG, SHOW_BINS } from './shop-windows-1871.js';
 /** T-4077: a far form's lit pane at night, as a share of the lamp's radiance (a room's mean over its window). */
 const FAR_GLOW = 0.09;
 
@@ -296,27 +298,15 @@ vec3 cwDarkRoom(vec2 l, float s2) {
 }
 /** T-4077: and over the room behind it (fake-rooms-1871.js), the pane's dressing as before; keep is
  *  how much of the room still shows through the dressing (its lamplight shows through as much). */
+${SW_FRAG}
 vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain, vec3 room, out float keep) {
   vec3 c = room;
   keep = 1.0;
-  if (shop > 0.5 && s1 < 0.4) {
-    // a shop window dressed with goods: shelves of bolts, boxes and jars, a show of them at the sill
-    float rows = 5.0 + floor(s2 * 3.0);
-    float ry = l.y * rows, row = floor(ry);
-    vec2 g = vec2(floor(l.x * (14.0 + 6.0 * fract(row * 0.37 + s2))), row);
-    float h = fract(sin(dot(g + s2 * 17.0, vec2(12.9898, 78.233))) * 43758.5453);
-    vec3 ware = h < 0.2 ? vec3(0.11, 0.04, 0.03) : h < 0.36 ? vec3(0.04, 0.05, 0.08) : h < 0.55 ? vec3(0.12, 0.1, 0.07)
-      : h < 0.66 ? vec3(0.05, 0.07, 0.04) : h < 0.78 ? vec3(0.16, 0.15, 0.13) : vec3(0.015);
-    // each piece stands on its shelf, some shorter than the shelf's height
-    float tall = 0.45 + 0.5 * fract(h * 7.3);
-    float piece = step(1.0 - tall, fract(ry)) * step(0.06, fract(l.x * (14.0 + 6.0 * fract(row * 0.37 + s2))));
-    float shelf = step(0.93, fract(ry));
-    // T-4077: with the room drawn behind, the show stands in the lower part of the window only
-    float from = uFrOn > 0.5 ? 0.58 : 0.22;
-    float fill = step(from, l.y) * step(0.25, h);
-    c = mix(room, ware * (0.6 + 0.5 * l.y) * (0.8 + 0.4 * grain), fill * piece * 0.9);
-    c = mix(c, vec3(0.05, 0.035, 0.022), shelf * step(from, l.y));
-    keep = (1.0 - fill * piece * 0.9) * (1.0 - shelf * step(from, l.y));
+  // T-4180: a shop window is dressed for its trade (shop-windows-1871.js): its show rides s1's bins
+  // (a detail front's green from its trade, a stand-in's from its seed); show 0, an office's, keeps a blind
+  float swKind = floor(clamp(s1, 0.0, 0.999) * ${SHOW_BINS}.0);
+  if (shop > 0.5 && swKind > 0.5) {
+    c = swShow(l, swKind > 9.5 ? 1.0 : swKind, s2, grain, room, keep);
   } else if (s1 < 0.72) {
     // a holland blind let part way down, its lath and pull at the foot
     float down = 0.18 + 0.62 * s2;

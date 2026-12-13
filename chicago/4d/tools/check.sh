@@ -7613,6 +7613,12 @@ selftest "the 1904 paving-order check fires with the roadways' depthWrite or dra
 step "1871's walls take coal soot by district and in the street's band, its streets mud and dung (T-4179)" \
   node tools/test_soot_mud_1871.mjs
 
+# T-4180. The critic's mobile frames, 2026-12-13: State and Lake Streets "repeated identical facades
+# with flat empty shop windows and almost no shop signage". Twins vary in paint and roofline on every
+# tier, the phones hang boards near the stops, and a shop window shows goods by its trade.
+step "1871 shop fronts vary beside their twins, and their windows show goods by trade (T-4180)" \
+  node --test tools/test_shopfronts_1871.mjs
+
 # T-4002. The owner, 2026-12-04, 1871 by the North Division's docks: "a big square flashing
 # ground when you walk it flickers". The business blocks' yard ground (a no-depth decal, pulled
 # hard toward the eye) lay 3 mm under the docks' working ground and was drawn after it, so it
