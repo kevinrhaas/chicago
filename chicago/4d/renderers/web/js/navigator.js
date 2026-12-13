@@ -479,7 +479,9 @@ export function createNavigator({
   keyTarget?.addEventListener?.('keydown', (e) => {
     // A real key only: a controller's Back (gamepad.js) sends a made-up Escape, and Back in the
     // town is not a pause; its Start opens the Navigator as before.
-    if (e?.key === 'Escape') quietAtEsc = e.isTrusted !== false && level === 0 && !isPhone() && keysActive() && escFree() && pauseOk();
+    // Focus on the town itself, too: a sheet or card that holds focus owns the press.
+    if (e?.key === 'Escape') quietAtEsc = e.isTrusted !== false && level === 0 && !isPhone() && keysActive() && escFree()
+      && onScene(root.ownerDocument?.activeElement) && !typing(e.target) && pauseOk();
   }, { capture: true });
 
   function onKey(e) {
