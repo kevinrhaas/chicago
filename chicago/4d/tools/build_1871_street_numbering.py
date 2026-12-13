@@ -94,13 +94,31 @@ def dumps(doc):
     return text.replace(',{"key"', ',\n{"key"') + "\n"
 
 
+def same(a, b):
+    """The committed file and a fresh build agree: equal, except that a number may differ by one in the
+    last place it is written to. Python 3.12 sums floats with compensation and 3.11 does not, so a
+    street's centre rounded to the centimetre can land a hundredth apart on the gate's 3.11 and a 3.13
+    desk; that is the same numbering."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, float) or isinstance(b, float):
+        if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            return False
+        r = repr(float(a))
+        places = len(r.split(".")[1]) if "." in r and "e" not in r else 6
+        return abs(a - b) <= 1.01 * 10 ** -places
+    return a == b
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     text = dumps(build())
     if a.check:
-        if not OUT.exists() or OUT.read_text() != text:
+        if not OUT.exists() or not same(json.loads(OUT.read_text()), json.loads(text)):
             print(f"FAIL {OUT.relative_to(ROOT)} is stale: run python3 tools/build_1871_street_numbering.py")
             return 1
         doc = json.loads(text)

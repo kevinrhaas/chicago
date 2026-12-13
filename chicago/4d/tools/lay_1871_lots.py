@@ -1234,7 +1234,7 @@ class Lots:
         no picture shows a hedge (T-4158 found the core's church fronts bare)."""
         rows = []
         for sid, fn, P in sorted(self.institutions()):
-            cx, cy = sum(q[0] for q in P) / len(P), sum(q[1] for q in P) / len(P)
+            cx, cy = math.fsum(q[0] for q in P) / len(P), math.fsum(q[1] for q in P) / len(P)  # fsum: the same on 3.11 and 3.12+
             near = [b for b in self.bgrid.near(cx, cy, 80)]
             district = min(near, key=lambda b: math.hypot(b["e"] - cx, b["n"] - cy))["district"] if near else None
             if district in INSTITUTION_NO_HEDGE:
