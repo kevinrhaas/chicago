@@ -126,7 +126,7 @@ import { setPickRenderer, setPickLog, pickResources } from './gpu-pick.js';
 import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
 import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources, releaseSourceRow,
-  closeUploadedImages, freeUploadedPictures, RELEASE_KEEP, setReadBackContext, pinReadBacks } from './upload-release.js';
+  closeUploadedImages, freeUploadedPictures, RELEASE_KEEP, setReadBackContext, pinReadBacks, readBackAfterUpload } from './upload-release.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
@@ -2410,6 +2410,9 @@ async function boot() {
   // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
   // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
   if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
+  // T-4163: a desktop reads the 1871 city back too (every array, none dropped: readBackAfterUpload).
+  const desktopReadBack = !lowMem && String(YEAR) === '1871' && params.get('readback') !== '0';
+  if (desktopReadBack) setReadBackContext(renderer.getContext());
   /**
    * T-2716. The renderer's own `render`, taken before anything can swap it: the
    * flora's near deal pass is PLACEMENT, not a frame, and harnesses that hold or
@@ -4595,6 +4598,8 @@ async function boot() {
       scene3d.remove(contextCity.group);
       contextCity.dispose?.();
       api.contextCity = contextCity = city;
+      // T-4163: the rebuilt city's arrays go to the GPU and are read back when asked, as at boot.
+      if (desktopReadBack) readBackAfterUpload(scene3d);
       structuresSeasoned = false;
       void applySeason(seasonState.season);
     },
@@ -11899,6 +11904,7 @@ async function boot() {
   // Read by tools/measure_boot_phases.mjs, beside the frontage measure above.
   performance.measure('distant-base', 'distant-base:start');
   if (lowMem) releaseAfterUpload(scene3d);
+  else if (desktopReadBack) readBackAfterUpload(scene3d);
   // T-4107: 1871's swing bridges cut the drawn bridges' (and the city's shared plank, timber
   // and iron) programs the first time the fleet asks for them, which was in the first frames
   // after this compile: three programs built here and thrown away, built again in a frame.
