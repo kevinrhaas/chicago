@@ -55,6 +55,7 @@ window.CHICAGO_FILMS = {
     "1904-prairie-glide": "1904-prairie-glide.bf654e42.mp4",
     "1904-prairie-walk": "1904-prairie-walk.1284cc8b.mp4",
     "1904-rain": "1904-rain.154f09a8.mp4",
+    "1904-ride": "1904-ride.cca80c59.mp4",
     "1904-snowfall": "1904-snowfall.6877392e.mp4",
     "1904-stoops": "1904-stoops.1e52cb1c.mp4",
     "1904-today-walk": "1904-today-walk.b6dec143.mp4",

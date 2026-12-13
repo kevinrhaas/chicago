@@ -8,13 +8,19 @@ short. It is a statement of work and its tests, **not a third-party audit**, and
 legal conformance claim. PR 2197 (T-3658) was the first slice: native Navigator zoom, keyboard
 picture viewers and the rail's Tab stop.
 
-## The one thing that cannot be read aloud
+## The town told in words (T-4165)
 
-The town itself is a WebGL canvas. A screen reader hears it as one picture named for its year
-("Chicago in 1835, a walkable 3-D view"). Its contents reach a non-visual reader through text:
-Home's "You are at" and "Right in front of you", the Interact key, Go to and the Map's lists,
-the People directory, and every building and person card. Floating name cards are drawn in
-WebGL too; the People directory and Interact are their text alternative.
+The town itself is a WebGL canvas, and its floating name cards are drawn in WebGL too. Since
+T-4165 (2026-12-12) the canvas carries a description (`aria-describedby="view-now"`,
+js/town-reader.js) kept to one sentence of where the visitor is: the place, the way they face,
+the building in front of them and how far, and the named people whose cards are on screen, left,
+ahead or right ("Lake Street, facing north. In front of you: Sauganash Hotel, 12 m away. People
+you can see: John Murphy to your left; Mark Beaubien ahead."). Focusing the town reads it. When
+the visitor comes to rest after walking 6 m or turning 40°, the same sentence is said once on the
+polite status line, so walking with the arrows is followed in words; a sighted visitor hears
+nothing. Settings › Display › Describe the town turns the spoken line off; the description stays.
+Home's "You are at" and "Right in front of you", Interact, Go to, the Map's lists, the People
+directory and every card remain the fuller text paths. Held by tools/test_town_reader.mjs.
 
 ## By success criterion
 
@@ -53,7 +59,8 @@ turns fly-ins and the Jump and Recall rings into cuts, and stands the idle horse
 
 ## Known gaps
 
-- The town canvas and its WebGL name cards are not themselves readable (above).
+- The town canvas and its WebGL name cards are read as a sentence (above), not object by object:
+  a reader cannot Tab from one building or person to the next inside the canvas.
 - With Letter keys Off, Interact's E and the flight keys Q/E have no keyboard stand-in other than
   the on-screen Interact and Move controls.
 - Under Full motion on a device that asks for less, the stylesheet's own reduced-motion rules
@@ -66,7 +73,9 @@ turns fly-ins and the Jump and Recall rings into cuts, and stands the idle horse
   key's name has no row context; evidence tiles are named by title only.
 - The visitor portrait canvas in Settings › You has no label.
 - Not yet tried with a physical screen reader (NVDA, JAWS, VoiceOver) or on a Chromebook. The
-  tests assert the accessibility tree and keyboard paths in Chromium only.
+  tests assert the accessibility tree and keyboard paths in Chromium only. T-4165 checked the
+  town's description in Chromium's accessibility tree (the canvas's computed description) in the
+  cloud, where no screen reader can run; a listen on a real device is still owed.
 
 ## Running the tests
 
