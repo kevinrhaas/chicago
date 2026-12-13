@@ -9847,6 +9847,11 @@ step "Every furniture and dressing piece has a dated, referenced model, drawn in
 # leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
 step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
   node --test tools/test_interiors_door.mjs
+# T-4094, T-4095: the people of a building, each on free floor of the room their hour puts them in
+# (the census over every kit: nobody in a wall, a piece, a flight or another), and a knock at the
+# slice's front door brings one of them to it on a working day, nobody on the Sunday.
+step "People indoors stand clear of walls and furniture; a knock brings one to the door (T-4094, T-4095)" \
+  node --test tools/test_interiors_people.mjs
 # T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \

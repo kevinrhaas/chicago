@@ -59,6 +59,8 @@
  * job and every mesh build to before the visitor is within reach of the door.
  */
 
+import { createInteriorPeople } from './interior-people.js';   // T-4094, T-4095: the people indoors, and the door answered
+
 /** The doorway mark's thickness (m), for the outline only: a box this deep in front of the mask. */
 export const DOOR_MARK_M = 0.02;
 
@@ -148,7 +150,9 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   // T-4096: what a visitor can inspect inside, and the records its cards cite (optional: without them nothing inside answers a pick)
   const inspecting = await Promise.all([import(at('lib/inspect.mjs')), json(at('furniture/sources.json'))]).catch(() => null);
   const inspect = inspecting ? { lib: inspecting[0], sources: inspecting[1]?.sources ?? {} } : null;
-  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, lampDraw, outlook, surfaces, furniture, kits, inspect };
+  // T-4094: who of the town is indoors where, and who answers a knock (optional: without it the rooms stand empty)
+  const occupants = await import(at('lib/occupants.mjs')).catch(() => null);
+  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, lampDraw, outlook, surfaces, furniture, kits, inspect, occupants };
 }
 
 /**
@@ -198,6 +202,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const FD = libs.furniture && libs.kits ? libs.furniture : null;
   let modelKit = null;
   const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models));
+  // T-4094: the people of the building the visitor is in or at (usePeople, once main.js has the town's days)
+  let people = null;
+  const eyeAt = THREE?.Vector3 ? new THREE.Vector3() : null;
   const up = new THREE.Vector3(0, 1, 0);
   const materials = new Map();
   const surfaces = libs.surfaces ?? null;   // T-4115: the materials library's layers (surfaces.mjs)
@@ -523,6 +530,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     for (const id of x.things) interactions?.remove(id);
     if (lampThing?.x === x) { interactions?.remove(lampThing.thing.id); lampThing = null; }   // T-4096
     x.light?.dispose();   // T-4072
+    people?.release(x);   // T-4094
     census.released++;
   }
 
@@ -561,6 +569,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       drawn += sun + doors;
       if (x.furniture) inView.push([x, px, pz]);
     }
+    // T-4094: the people in the rooms in view, before the furniture, within the same allowance
+    // (a figure is several draws; the furniture is given what the people leave)
+    if (people) for (const x of live()) if (x.view) drawn += people.show(x, eye, Math.max(0, (FD?.DRAWS_INSIDE ?? Infinity) - drawn));
     // T-4116: the furniture of the rooms in view, within what the rooms, lamps, sun and doors of
     // every building leave of the interior's draws (the ceiling is the frame's, not a building's)
     for (const [x, px, pz] of inView) {
@@ -900,6 +911,21 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     get pending() { return pending?.promise ?? null; },
     /** T-4069: draw the rooms in view now (update() does it every frame). */
     cull,
+    /**
+     * T-4094, T-4095: draw the people of the building the visitor is in or at, and let a knock at
+     * its street door bring one of them (interior-people.js). `o`: { humans, inside (the town's
+     * people and routines, data/humans/inside_1871.json), hour, date, tier }. Without
+     * libs.occupants or a people layer it does nothing. Answers the people.
+     */
+    usePeople(o) {
+      if (people || !libs.occupants || !o?.humans?.createActor) return people;
+      const O = libs.occupants;
+      people = createInteriorPeople({ ...o, lib: O, D, parent: scene, interactions, problems,
+        routines: o.routines ?? o.inside?.routines ?? {}, pool: o.pool ?? (o.inside ? O.dressPool(o.inside) : null),
+        entryOf: (id) => entries.get(id) ?? null });
+      return people;
+    },
+    get people() { return people; },
     /** Read the town round the visitor now (the tests; update() does it on its own clock). */
     scan,
     /** One frame: choose and prepare, let go, and ease the crossing. */
@@ -924,6 +950,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       if (!s.flying) for (const x of live()) if (D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) { inside = true; break; }
       const mix = crossing.update(dt, inside);
       if (mix !== lastMix) { lastMix = mix; world?.setIndoor?.(mix); }
+      if (people) {   // T-4094
+        const eye = eyeOf();
+        eyeAt?.set(eye.e, eye.y, -eye.n);
+        people.update(dt, live(), s, eyeAt ?? { distanceTo: () => 0 }, (x) => !s.flying && !!D.inRoom(x.res, x.frame, s.e, s.n, s.groundY));
+      }
       cull();
       leaves();
       outlookNow(dt);    // T-4070
@@ -971,6 +1002,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     dispose() {
       ST?.cull?.restore(); outside(); ST?.release?.dispose?.();   // T-4070
       for (const x of live()) release(x);
+      people?.dispose(); people = null;   // T-4094
       walker.setSubsurface(prior);
       walker.setContextFootprints((e, n) => near(e, n));
       world?.setIndoor?.(0);
