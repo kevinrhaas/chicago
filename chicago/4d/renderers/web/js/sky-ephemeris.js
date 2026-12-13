@@ -197,6 +197,134 @@ export function moonAt(jd, lat, lon) {
   };
 }
 
+/**
+ * T-4162 — THE MOON'S LIBRATION: the selenographic place of the point on the Moon
+ * nearest the Earth's centre (optical libration in longitude `l` and latitude `b`,
+ * degrees; Meeus, Astronomical Algorithms ch. 53, eq. 53.1, with I = 1.54242°), and the
+ * position angle `P` of the Moon's axis, degrees from celestial north through east.
+ * Nutation (under 20") and the physical libration (under 0.04°) are left out; the
+ * Moon's own ecliptic place is Schlyter's (moonEcliptic). Geocentric: the town's own
+ * place shifts it by up to a degree more (diurnal libration), well under a drawn maria's edge.
+ */
+const MOON_EQUATOR_I = 1.54242;
+export function moonLibration(jd) {
+  const m = moonEcliptic(jd);
+  const d = jd - 2451543.5;
+  const N = rev(125.1228 - 0.0529538083 * d);
+  const Lm = rev(115.3654 + 13.0649929509 * d + 318.0634 + 0.1643573223 * d + N);
+  const F = rev(Lm - N);
+  const W = m.lonDeg - N;
+  const beta = m.latDeg;
+  const I = MOON_EQUATOR_I;
+  const A = atan2d(sind(W) * cosd(beta) * cosd(I) - sind(beta) * sind(I), cosd(W) * cosd(beta));
+  const l = ((A - F + 540) % 360) - 180;
+  const b = asind(-sind(W) * cosd(beta) * sind(I) - sind(beta) * cosd(I));
+  // The axis's position angle (Meeus 53.2 without nutation and the physical terms).
+  const eps = obliquityDeg(jd);
+  const X = sind(I) * sind(N);
+  const Y = sind(I) * cosd(N) * cosd(eps) - cosd(I) * sind(eps);
+  const omega = atan2d(X, Y);
+  const eq = eclipticToEquatorial(m.lonDeg, m.latDeg, eps);
+  const P = asind(Math.hypot(X, Y) * cosd(eq.raDeg - omega) / cosd(b));
+  return { l, b, P };
+}
+
+/**
+ * T-4162 — THE NAKED-EYE PLANETS, by Schlyter's published elements (§ 4, mean elements
+ * for the equinox of date in days from 2000 Jan 0.0 UT), his perturbations of Jupiter and
+ * Saturn (§ 10), heliocentric to geocentric through the Sun's place (§ 11), and his
+ * magnitudes (§ 15, with Saturn's rings). He states a fraction of an arc minute for the
+ * inner planets and about one for the outer; tools/test_sky_ephemeris.mjs holds them to
+ * JPL Horizons on each scene's night. Uranus (about magnitude 5.7) is left to the stars'
+ * own limit and not drawn.
+ */
+export const PLANETS = Object.freeze([
+  // name, N, dN, i, di, w, dw, a, e, de, M, dM, magnitude constant
+  ['mercury', 48.3313, 3.24587e-5, 7.0047, 5.00e-8, 29.1241, 1.01444e-5, 0.387098, 0.205635, 5.59e-10, 168.6562, 4.0923344368],
+  ['venus', 76.6799, 2.46590e-5, 3.3946, 2.75e-8, 54.8910, 1.38374e-5, 0.723330, 0.006773, -1.302e-9, 48.0052, 1.6021302244],
+  ['mars', 49.5574, 2.11081e-5, 1.8497, -1.78e-8, 286.5016, 2.92961e-5, 1.523688, 0.093405, 2.516e-9, 18.6021, 0.5240207766],
+  ['jupiter', 100.4542, 2.76854e-5, 1.3030, -1.557e-7, 273.8777, 1.64505e-5, 5.20256, 0.048498, 4.469e-9, 19.8950, 0.0830853001],
+  ['saturn', 113.6634, 2.38980e-5, 2.4886, -1.081e-7, 339.3939, 2.97661e-5, 9.55475, 0.055546, -9.499e-9, 316.9670, 0.0334442282],
+].map(([name, N, dN, i, di, w, dw, a, e, de, M, dM]) => ({ name, N, dN, i, di, w, dw, a, e, de, M, dM })));
+
+function heliocentric(p, d) {
+  const N = p.N + p.dN * d;
+  const i = p.i + p.di * d;
+  const w = p.w + p.dw * d;
+  const e = p.e + p.de * d;
+  const M = rev(p.M + p.dM * d);
+  const E = kepler(M, e);
+  const xv = p.a * (cosd(E) - e);
+  const yv = p.a * Math.sqrt(1 - e * e) * sind(E);
+  const v = atan2d(yv, xv);
+  const r = Math.hypot(xv, yv);
+  const xh = r * (cosd(N) * cosd(v + w) - sind(N) * sind(v + w) * cosd(i));
+  const yh = r * (sind(N) * cosd(v + w) + cosd(N) * sind(v + w) * cosd(i));
+  const zh = r * sind(v + w) * sind(i);
+  return { lon: atan2d(yh, xh), lat: atan2d(zh, Math.hypot(xh, yh)), r, M };
+}
+
+/** One planet's geocentric place (equinox of date), distances in AU, and magnitude. */
+export function planetAt(name, jd) {
+  const d = jd - 2451543.5;
+  const p = PLANETS.find((q) => q.name === name);
+  if (!p) throw new Error(`planetAt: no planet ${name}`);
+  const h = heliocentric(p, d);
+  let { lon, lat } = h;
+  const r = h.r;
+  if (name === 'jupiter' || name === 'saturn') {
+    const Mj = rev(PLANETS[3].M + PLANETS[3].dM * d);
+    const Ms = rev(PLANETS[4].M + PLANETS[4].dM * d);
+    if (name === 'jupiter') {
+      lon += -0.332 * sind(2 * Mj - 5 * Ms - 67.6) - 0.056 * sind(2 * Mj - 2 * Ms + 21)
+        + 0.042 * sind(3 * Mj - 5 * Ms + 21) - 0.036 * sind(Mj - 2 * Ms) + 0.022 * cosd(Mj - Ms)
+        + 0.023 * sind(2 * Mj - 3 * Ms + 52) - 0.016 * sind(Mj - 5 * Ms - 69);
+    } else {
+      lon += 0.812 * sind(2 * Mj - 5 * Ms - 67.6) - 0.229 * cosd(2 * Mj - 4 * Ms - 2)
+        + 0.119 * sind(Mj - 2 * Ms - 3) + 0.046 * sind(2 * Mj - 6 * Ms - 69) + 0.014 * sind(Mj - 3 * Ms + 32);
+      lat += -0.020 * cosd(2 * Mj - 4 * Ms - 2) + 0.018 * sind(2 * Mj - 6 * Ms - 49);
+    }
+  }
+  const sun = sunEcliptic(jd);
+  const xs = sun.distAU * cosd(sun.lonDeg);
+  const ys = sun.distAU * sind(sun.lonDeg);
+  const xg = r * cosd(lon) * cosd(lat) + xs;
+  const yg = r * sind(lon) * cosd(lat) + ys;
+  const zg = r * sind(lat);
+  const R = Math.hypot(xg, yg, zg);
+  const gLon = rev(atan2d(yg, xg));
+  const gLat = atan2d(zg, Math.hypot(xg, yg));
+  const s = sun.distAU;
+  const FV = Math.acos(Math.max(-1, Math.min(1, (r * r + R * R - s * s) / (2 * r * R)))) / DEG;
+  const elong = Math.acos(Math.max(-1, Math.min(1, (s * s + R * R - r * r) / (2 * s * R)))) / DEG;
+  const k = 5 * Math.log10(r * R);
+  let magnitude;
+  switch (name) {
+    case 'mercury': magnitude = -0.36 + k + 0.027 * FV + 2.2e-13 * FV ** 6; break;
+    case 'venus': magnitude = -4.34 + k + 0.013 * FV + 4.2e-7 * FV ** 3; break;
+    case 'mars': magnitude = -1.51 + k + 0.016 * FV; break;
+    case 'jupiter': magnitude = -9.25 + k + 0.014 * FV; break;
+    default: {
+      const ir = 28.06;
+      const Nr = 169.51 + 3.82e-5 * d;
+      const B = asind(sind(gLat) * cosd(ir) - cosd(gLat) * sind(ir) * sind(gLon - Nr));
+      magnitude = -9.0 + k + 0.044 * FV - 2.6 * Math.abs(sind(B)) + 1.2 * sind(B) ** 2;
+    }
+  }
+  const eq = eclipticToEquatorial(gLon, gLat, obliquityDeg(jd));
+  return { name, lonDeg: gLon, latDeg: gLat, raDeg: eq.raDeg, decDeg: eq.decDeg, distAU: R, sunDistAU: r, phaseAngleDeg: FV, elongationDeg: elong, magnitude };
+}
+
+/** Every naked-eye planet over a place at a Julian day: azimuth, altitude, magnitude. */
+export function planetsAt(jd, lat, lon) {
+  const lst = rev(gmstDeg(jd) + lon);
+  return PLANETS.map((p) => {
+    const g = planetAt(p.name, jd);
+    const hz = horizontal(lst - g.raDeg, g.decDeg, lat);
+    return { ...g, azimuthDeg: hz.azimuthDeg, elevationDeg: hz.elevationDeg };
+  });
+}
+
 /** The usual name of a phase, for a card or a test. */
 export function phaseName(moon) {
   const k = moon.illuminated;

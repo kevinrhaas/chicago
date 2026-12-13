@@ -35,7 +35,12 @@ export const STAND_IN = 'textile';
  */
 export const DRAWS_INSIDE = 60;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
-const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };   // wear + 2 steps stays under textile
+const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };
+/** T-4075: the soft patch under a piece that stands on the floor: how far it reaches past the
+ *  piece's footprint, how high over the floor it lies (over a rug's textile, 0.007 + its steps),
+ *  and how dark it is at its middle (critic 4, 2026-12-12: "nothing casts a shadow ... the barrel,
+ *  crate and table float"). */
+export const CONTACT = { grow_m: 0.12, lift_m: 0.012, strength: 0.55 };   // wear + 2 steps stays under textile
 
 // --- the builder ---------------------------------------------------------------------------
 
@@ -741,6 +746,93 @@ export const FAMILIES = {
     });
   },
 
+  /**
+   * T-4079: the plant of a works, a smithy and a warehouse: an anvil on its block, a boiler set
+   * in brick, a horizontal mill engine, an engine lathe belted up to the shafting, line shafting
+   * on wall hangers (hung: its foot at the hangers' foot, the wall behind it at -z), a hand crab.
+   */
+  plant(B, [w, h, d], p) {
+    const style = p.style ?? 'anvil';
+    const across = (fn) => (t) => B.at(t, fn, 0, 0, Math.PI / 2);   // a turned part whose axis runs along x
+    if (style === 'anvil') {
+      const bh = h * 0.55, r = Math.min(w, d) * 0.45;
+      B.as('block', () => B.cyl(0, 0, 0, bh, r, r * 0.92, 8));
+      B.as('iron', () => {
+        B.box(-w * 0.16, bh, -d * 0.28, w * 0.16, h * 0.8, d * 0.28);       // the waist
+        B.box(-w * 0.3, h * 0.8, -d * 0.4, w * 0.3, h, d * 0.4);             // the face
+        B.at([w * 0.3, h * 0.88, 0], () => B.lathe(0, 0, [[Math.min(d * 0.3, h * 0.12), 0], [0, w * 0.2]], 6), 0, 0, -Math.PI / 2);   // the horn
+      });
+      return;
+    }
+    if (style === 'boiler') {
+      const sh = h * 0.78;
+      B.as('masonry', () => B.box(-w / 2, 0, -d / 2, w / 2, sh, d / 2, '-y'));   // the setting
+      B.as('iron', () => {
+        B.box(-w * 0.42, sh * 0.12, d / 2, w * 0.42, sh * 0.95, d / 2 + 0.03, '-y');   // the front
+        for (const sx of [-1, 1]) B.box(sx * w * 0.2 - 0.18, sh * 0.2, d / 2 + 0.03, sx * w * 0.2 + 0.18, sh * 0.45, d / 2 + 0.05, '-y');   // the fire doors
+        const cr = Math.min(d * 0.34, h - sh - 0.02);
+        across(() => B.lathe(0, 0, [[cr, -w * 0.45], [cr, w * 0.45]], 10))([0, sh, 0]);   // the shell's crown over the setting
+        B.cyl(0, -d / 2 + 0.25, sh, h, 0.16, 0.16, 8);   // the stack's foot
+      });
+      return;
+    }
+    if (style === 'engine') {
+      const bed = 0.35, r = Math.min((h - 0.04) / 2, w * 0.28), y = bed + 0.22;
+      B.as('iron', () => {
+        B.box(-w / 2, 0, -d * 0.2, w / 2 - r * 0.6, bed, d * 0.2, '-y');   // the bed
+        across(() => B.lathe(0, 0, [[0.22, -0.3], [0.22, 0.3]], 10))([-w / 2 + 0.35, y, 0]);   // the cylinder
+        B.bar([-w / 2 + 0.65, y, 0], [w / 2 - r - 0.1, y, 0], 0.06);   // the rod and its guides
+        // the flywheel, its axle out from the wall, and the shaft through it
+        B.at([w / 2 - r, r + 0.02, 0], () => {
+          B.lathe(0, 0, [[r, -0.06], [r, 0.06], [r * 0.85, 0.06], [r * 0.85, -0.06], [r, -0.06]], 14);
+          for (let k = 0; k < 6; k++) B.bar([0, 0, 0], [Math.sin(k * Math.PI / 3) * r * 0.85, 0, Math.cos(k * Math.PI / 3) * r * 0.85], 0.04);
+        }, 0, Math.PI / 2);
+        B.rod([w / 2 - r, r + 0.02, -d / 2], [w / 2 - r, r + 0.02, d / 2], 0.05, 6);
+      });
+      return;
+    }
+    if (style === 'lathe') {
+      const bed = 0.9;   // the bed's top, in metres from the floor
+      B.as('iron', () => {
+        for (const sx of [-1, 1]) B.box(sx * w * 0.38 - 0.06, 0, -d * 0.3, sx * w * 0.38 + 0.06, bed - 0.1, d * 0.3, '-y');   // the legs
+        B.box(-w / 2, bed - 0.1, -d * 0.18, w / 2, bed, d * 0.18);              // the bed
+        B.box(-w / 2 + 0.05, bed, -d * 0.2, -w / 2 + 0.4, bed + 0.3, d * 0.2);   // the headstock
+        B.box(w / 2 - 0.35, bed, -d * 0.15, w / 2 - 0.1, bed + 0.25, d * 0.15);  // the tailstock
+        B.box(-0.12, bed, -d * 0.22, 0.12, bed + 0.12, d * 0.22);                // the carriage
+        across(() => B.lathe(0, 0, [[0.16, -0.12], [0.16, -0.04], [0.12, -0.04], [0.12, 0.04], [0.08, 0.04], [0.08, 0.12], [0, 0.12]], 10))([-w / 2 + 0.22, bed + 0.42, 0]);   // the cone pulley
+      });
+      B.as('belt', () => B.box(-w / 2 + 0.2, bed + 0.5, -0.05, -w / 2 + 0.212, h, 0.05));   // the belt up to the shafting
+      return;
+    }
+    if (style === 'shafting') {
+      const y = h * 0.5, z = d / 2 - 0.2, n = Math.max(2, Math.round(w / 1.5));
+      B.as('iron', () => {
+        B.rod([-w / 2, y, z], [w / 2, y, z], 0.03, 6);   // the shaft
+        for (let k = 0; k <= n; k++) {
+          const x = -w / 2 + 0.1 + k * (w - 0.2) / n;
+          B.box(x - 0.03, 0, -d / 2, x + 0.03, h, -d / 2 + 0.05);   // a hanger's plate on the wall
+          B.bar([x, y, -d / 2 + 0.05], [x, y, z], 0.05);              // and its arm out to the bearing
+        }
+        for (let k = 0; k < n; k++) across(() => B.cyl(0, 0, -0.06, 0.06, 0.18, 0.18, 10, true))([-w / 2 + (k + 0.5) * w / n, y, z]);   // the pulleys
+      });
+      return;
+    }
+    // a hand crab: two timber cheeks, the drum's axle across them, the great wheel and the crank
+    const ya = h * 0.62;
+    B.as('frame', () => {
+      for (const sx of [-1, 1]) {
+        B.box(sx * w * 0.4 - 0.04, 0, -d * 0.45, sx * w * 0.4 + 0.04, 0.08, d * 0.45);
+        for (const sz of [-1, 1]) B.bar([sx * w * 0.4, 0.08, sz * d * 0.4], [sx * w * 0.4, ya, 0], 0.07);
+      }
+    });
+    B.as('iron', () => {
+      across(() => B.lathe(0, 0, [[0.03, -w * 0.45], [0.03, w * 0.45]], 6))([0, ya, 0]);
+      across(() => B.cyl(0, 0, -0.03, 0.03, h * 0.3, h * 0.3, 12, true))([w * 0.3, ya, 0]);
+      B.bar([w * 0.47, ya, 0], [w * 0.47, ya + 0.3, 0.05], 0.03);
+    });
+    B.as('rope', () => across(() => B.cyl(0, 0, -w * 0.25, w * 0.25, 0.12, 0.12, 8, true))([-w * 0.05, ya, 0]));
+  },
+
   /** Hung on a wall: a rail, pegs, a peg shelf, tools, a hay rack, a board or sign, a loophole, a chute, a tackle, a fork, a line. */
   hung(B, [w, h, d], p) {
     const style = p.style ?? 'pegs';
@@ -1132,7 +1224,7 @@ export function instancesOf(plan, kit) {
     const ok = tops.filter((y, k) => y <= thing.base_m + 0.05 && (k === n - 1 || y + h <= tops[k + 1] - 0.022 * sy));
     return ok.length ? ok[ok.length - 1] : null;
   };
-  const flats = new Map();
+  const flats = new Map(), contacts = [];
   const take = (thing, layer) => {
     const m = modelFor(kit, thing.piece, year);
     if (!m) { missing.add(thing.piece); return; }
@@ -1156,6 +1248,13 @@ export function instancesOf(plan, kit) {
     const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
     // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
     const M = [u[0] * sx, 0, u[1] * sx, 0, 0, sy, 0, 0, n[0] * sz, 0, n[1] * sz, 0, thing.at[0], y, thing.at[1], 1];
+    // T-4075: what stands on the floor leaves a soft dark patch under it (CONTACT), so it sits on
+    // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
+    if (!flat && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
+      const gw = w + 2 * CONTACT.grow_m, gd = d + 2 * CONTACT.grow_m;
+      contacts.push({ room: rooms.get(thing.room),
+        matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
+    }
     list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry,
       centre: [thing.at[0], y + Math.max(h, 0.02) / 2, thing.at[1]], radius: Math.hypot(w, Math.max(h, 0.02), d) / 2,
       small: layer === 'small' || layer === 'wall' ? 1 : 0 });
@@ -1172,6 +1271,8 @@ export function instancesOf(plan, kit) {
     kind: list.map((x) => x.kind),
   };
   list.forEach((x, i) => { instances.matrix.set(x.matrix, i * 16); instances.centre.set(x.centre, i * 3); });
+  const contact = { room: Uint16Array.from(contacts, (x) => x.room ?? 0xffff), matrix: new Float32Array(contacts.length * 16) };
+  contacts.forEach((x, i) => contact.matrix.set(x.matrix, i * 16));
   const draws = [];
   models.forEach((id, mi) => {
     for (const [cls, roles] of classesOf(kit, id)) {
@@ -1184,7 +1285,7 @@ export function instancesOf(plan, kit) {
       draws.push({ model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) });
     }
   });
-  return { year, models, draws, instances, missing: [...missing] };
+  return { year, models, draws, instances, contact, missing: [...missing] };
 }
 
 /**

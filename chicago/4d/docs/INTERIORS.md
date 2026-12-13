@@ -164,6 +164,26 @@ stable or a workshop, as its kit's name ("Frame stable or workshop") has it.
 Every kit is now planned by exactly one generator, and `tools/test_interiors_works.mjs`
 holds that.
 
+**The rooms of work (T-4079).** A frame stable is now drawn, the same one every time, as a
+stable (45 %), a livery (15 %), a smithy (12 %) or a workshop (28 %). A livery's cross wall
+stands on a side bay line with at least 4.0 m of carriage floor inside the street doors and
+3.5 m of stalls behind, an archway through it; one too short for both is a stable. Where a
+stable's roof stands high enough (roof.mjs `roofTooLow`), its roof is a hay loft: the floor
+under 1.0 m of headroom and more, climbed by a flight along the ridge under 2.0 m of
+clearance, kept off the street door and the harness room. The top storey of a warehouse is
+its hoist floor, a geared crab by the hoist doors; a works' floors run their lathes
+along the windows from line shafting under the joists, driven from a boiler room (two bays
+wide where a bay is under 3.6 m) against the flank with a boiler and engine. The kinds are
+`stable_floor`, `carriage_floor`, `tack_room`, `hay_loft`, `forge_floor`, `hoist_floor`,
+`factory_floor` and `boiler_room` in `rooms-1871.json`, each reconstructed and citing what
+the repo holds (the 1868-9 Sanborn key, Edwards' 1871 directory headings, Andreas' plate of
+Wright's livery and his water works boiler rooms); none shows such a room's inside. New
+pieces (anvil, boiler, steam engine, lathe, line shafting, hoist crab) are the `plant` family
+in `models.mjs`. `tools/test_interiors_work_rooms.mjs` builds each kind standalone, as the
+door does (`prepareEntry`, no page or browser), and holds it sourced, furnished with its own
+pieces and walked through; every hay loft (1,556 in 1871) stands at least 2.1 m under its
+ridge and has a flight up.
+
 **What the contract asks of an opening.** A window or hoist door is only seen through, so
 it answers whatever the outside draws, down to the 0.28 m glass of a small dormer (T-4071). A door
 a visitor walks through must be at least 0.58 m wide with a head of at least 1.9 m.

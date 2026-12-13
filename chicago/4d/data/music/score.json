@@ -3220,6 +3220,218 @@
           }
         ]
       }
+    },
+    {
+      "id": "trailer-4d-chicago-a",
+      "group": "trailer",
+      "kind": "statement",
+      "themes": [
+        "portage",
+        "mystery",
+        "fort"
+      ],
+      "use": "The 4D Chicago trailer, up to its title (the fixed Portage recording follows)",
+      "era": "all",
+      "plan": {
+        "positive_global_styles": [
+          "cinematic orchestral film score",
+          "grand Hollywood adventure style",
+          "French horns",
+          "lush strings",
+          "harp",
+          "timpani",
+          "consonant and tonal",
+          "instrumental",
+          "an epic action-adventure video game trailer score, cinematic and relentless, huge orchestral percussion and low brass hits",
+          "dark and driving, modern blockbuster trailer energy"
+        ],
+        "negative_global_styles": [
+          "vocals",
+          "choir",
+          "singing",
+          "humming",
+          "spoken word",
+          "electronic",
+          "synthesizer",
+          "drum kit",
+          "electric guitar",
+          "atonal",
+          "dissonant chromatic wandering",
+          "soft",
+          "ambient",
+          "sleepy",
+          "cheerful",
+          "victory fanfare",
+          "jazz",
+          "comedy",
+          "stereotyped tom-tom beat",
+          "war whoops"
+        ],
+        "sections": [
+          {
+            "section_name": "Cold open",
+            "duration_ms": 6000,
+            "positive_local_styles": [
+              "near silence at night by a great lake: one low sustained note, a high string harmonic, wind, a single distant bell"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Four cities",
+            "duration_ms": 12000,
+            "positive_local_styles": [
+              "wide and wondrous: shimmering strings and soft horns rise, a hint of the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, a frontier cedar flute, a fiddle and a saxhorn each heard for a moment"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Life",
+            "duration_ms": 16000,
+            "positive_local_styles": [
+              "a driving string ostinato at about 116 beats per minute builds bar by bar, flashes of fife, fiddle, cornet and ragtime piano over it, energy rising"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Tension",
+            "duration_ms": 10000,
+            "positive_local_styles": [
+              "it darkens: a celesta mystery motif bending through a tritone, low string tremolo, rolling timpani like distant thunder, a ticking pizzicato like a clock"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "The spark",
+            "duration_ms": 3000,
+            "positive_local_styles": [
+              "everything drops out to a single held high violin note and one deep heartbeat drum"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "The fire",
+            "duration_ms": 23000,
+            "positive_local_styles": [
+              "full force: thundering orchestral drums, massive low brass hits on the cuts, racing strings, horns state the Portage hook in D minor, two cities burning a lifetime apart, enormous and tragic"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Ashes",
+            "duration_ms": 6000,
+            "positive_local_styles": [
+              "it falls away to a solo cello over a held low note, then a fast rising swell that cuts off to silence"
+            ],
+            "negative_local_styles": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "trailer-4d-chicago-b",
+      "group": "trailer",
+      "kind": "statement",
+      "themes": [
+        "portage",
+        "mystery",
+        "fort"
+      ],
+      "use": "The 4D Chicago trailer, up to its title: second take, heavier percussion",
+      "era": "all",
+      "plan": {
+        "positive_global_styles": [
+          "cinematic orchestral film score",
+          "grand Hollywood adventure style",
+          "French horns",
+          "lush strings",
+          "harp",
+          "timpani",
+          "consonant and tonal",
+          "instrumental",
+          "an epic action-adventure video game trailer score, cinematic and relentless, huge orchestral percussion and low brass hits",
+          "darker and heavier, relentless percussion, epic and cinematic"
+        ],
+        "negative_global_styles": [
+          "vocals",
+          "choir",
+          "singing",
+          "humming",
+          "spoken word",
+          "electronic",
+          "synthesizer",
+          "drum kit",
+          "electric guitar",
+          "atonal",
+          "dissonant chromatic wandering",
+          "soft",
+          "ambient",
+          "sleepy",
+          "cheerful",
+          "victory fanfare",
+          "jazz",
+          "comedy",
+          "stereotyped tom-tom beat",
+          "war whoops"
+        ],
+        "sections": [
+          {
+            "section_name": "Cold open",
+            "duration_ms": 6000,
+            "positive_local_styles": [
+              "near silence at night by a great lake: one low sustained note, a high string harmonic, wind, a single distant bell"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Four cities",
+            "duration_ms": 12000,
+            "positive_local_styles": [
+              "wide and wondrous: shimmering strings and soft horns rise, a hint of the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, a frontier cedar flute, a fiddle and a saxhorn each heard for a moment"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Life",
+            "duration_ms": 16000,
+            "positive_local_styles": [
+              "a driving string ostinato at about 116 beats per minute builds bar by bar, flashes of fife, fiddle, cornet and ragtime piano over it, energy rising"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Tension",
+            "duration_ms": 10000,
+            "positive_local_styles": [
+              "it darkens: a celesta mystery motif bending through a tritone, low string tremolo, rolling timpani like distant thunder, a ticking pizzicato like a clock"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "The spark",
+            "duration_ms": 3000,
+            "positive_local_styles": [
+              "everything drops out to a single held high violin note and one deep heartbeat drum"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "The fire",
+            "duration_ms": 23000,
+            "positive_local_styles": [
+              "full force: thundering orchestral drums, massive low brass hits on the cuts, racing strings, horns state the Portage hook in D minor, two cities burning a lifetime apart, enormous and tragic"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Ashes",
+            "duration_ms": 6000,
+            "positive_local_styles": [
+              "it falls away to a solo cello over a held low note, then a fast rising swell that cuts off to silence"
+            ],
+            "negative_local_styles": []
+          }
+        ]
+      }
     }
   ]
 }

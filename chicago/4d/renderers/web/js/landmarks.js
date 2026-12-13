@@ -1748,6 +1748,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     openingTris += tris;
   }
   oArr.pos = oArr.nor = oArr.col = oArr.idx = oArr.lay = null;
+  // T-4163: and the masses' working arrays, plain JS numbers too (about 31 MB of an 1871 desktop's
+  // script heap): the closures below share this scope, so without this they outlived the build.
+  pos.length = 0; nor.length = 0; col.length = 0; idx.length = 0; lay.length = 0;
   out.census.openingCells = openingMeshes.length;
   out.census.openingTriangles = openingTris;
   out.pickAt = (ndc, camera) => {

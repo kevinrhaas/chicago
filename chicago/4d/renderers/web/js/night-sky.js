@@ -18,8 +18,8 @@
 import * as THREE from 'three';
 import { SKY_UNIFORMS_GLSL, cloudSkyUniforms } from './sky-clouds.js';
 import {
-  julianDay, moonAt, starOfDate, horizontal, gmstDeg, obliquityDeg, eclipticToEquatorial,
-  skyDirection, moonShare, limitingMagnitude, airmass, EXTINCTION_K,
+  julianDay, moonAt, starOfDate, horizontal, gmstDeg,
+  skyDirection, moonShare, limitingMagnitude, airmass, EXTINCTION_K, moonLibration, planetsAt,
 } from './sky-ephemeris.js';
 
 const DEG = Math.PI / 180;
@@ -38,6 +38,22 @@ const MOON_MIN_PX = 11;
 const HALO_R = 7;
 /** A star of magnitude 0 in the sky's linear units, and how sizes grow with brightness. */
 const STAR_ZERO = 1.8;
+/**
+ * T-4162: the planets' colours, as their usual B-V colour indices (Venus and Jupiter
+ * pale yellow-white, Saturn and Mercury a little warmer, Mars orange), drawn through
+ * the same tint as the stars.
+ */
+const PLANET_BV = { mercury: 0.93, venus: 0.82, mars: 1.36, jupiter: 0.83, saturn: 1.04 };
+/**
+ * T-4162: the Milky Way's brightest texel (the southern band's; the Sagittarius star
+ * clouds read about half of it) in the sky's linear units, before the eye's exposure.
+ * Chosen on screen against the moonless night sky the town draws (time-of-day.js
+ * NIGHT_SKY_ZENITH, about 0.0076 in luminance): at half this the band was barely there
+ * after the tone curve; here it reads as a photograph of a dark country sky shows it,
+ * brighter than the naked eye sees it (L-night-sky-4162).
+ */
+const MILKY_WAY_PEAK = 0.09;
+const MILKY_WAY_TINT = [1.0, 0.95, 0.86];
 
 /**
  * The maria, as soft discs at their IAU gazetteer centres and sizes (latitude, east
@@ -53,6 +69,23 @@ const MARIA = [
   [56, -25, 420], [57, 5, 420], [55, 30, 360],
 ];
 const BRIGHT = [[-43.3, -11.2, 220], [9.6, -20.1, 160]];
+
+const PLANET_SLOTS = Object.keys(PLANET_BV).length;
+
+/** T-4162: a feature's place turned by the libration: the sub-Earth point (b, l) is
+ *  brought to the disc's centre (about y by -l, then about x by b). */
+function librate(out, list, { l, b }) {
+  const cl = Math.cos(l * DEG); const sl = Math.sin(l * DEG);
+  const cb = Math.cos(b * DEG); const sb = Math.sin(b * DEG);
+  list.forEach(([lat, lon, d], k) => {
+    const x = Math.cos(lat * DEG) * Math.sin(lon * DEG);
+    const y = Math.sin(lat * DEG);
+    const z = Math.cos(lat * DEG) * Math.cos(lon * DEG);
+    const x1 = x * cl - z * sl;
+    const z1 = x * sl + z * cl;
+    out[k].set(x1, y * cb - z1 * sb, y * sb + z1 * cb, (d / 2) / 1737.4);
+  });
+}
 
 /** A selenographic place: x toward the lunar east limb (IAU), y north, z toward the
  *  Earth; w the feature's angular radius on the sphere. */
@@ -172,6 +205,46 @@ const MOON_FS = /* glsl */`
     #include <colorspace_fragment>
   }`;
 
+// T-4162: the Milky Way, one low sphere of the sky in J2000 (x to 0h, y to 6h, z the
+// pole), turned to the date's sky by one matrix, looking its light up in the picture
+// tools/build_milky_way.py makes (right ascension 0h at the centre, rising to the left).
+const MW_VS = /* glsl */`
+  uniform mat3 uEqToWorld;
+  uniform float uRadius;
+  varying vec3 vEq;
+  varying vec3 vWorldDir;
+  void main() {
+    vEq = position;
+    vec3 d = normalize(uEqToWorld * position);
+    vWorldDir = d;
+    gl_Position = projectionMatrix * viewMatrix * vec4(cameraPosition + d * uRadius, 1.0);
+  }`;
+
+const MW_FS = /* glsl */`
+  uniform sampler2D uMap;
+  uniform vec3 uColor;
+  uniform float uFade;
+  varying vec3 vEq;
+  varying vec3 vWorldDir;
+  ${CLOUD_CLEAR_GLSL}
+  void main() {
+    vec3 e = normalize(vEq);
+    vec3 d = normalize(vWorldDir);
+    if (d.y < -0.02) discard;
+    float ra = atan(e.y, e.x);
+    float dec = asin(clamp(e.z, -1.0, 1.0));
+    vec2 uv = vec2(fract(0.5 - ra / 6.28318530718), 0.5 + dec / 3.14159265359);
+    float s = texture2D(uMap, uv).r;
+    float v = s * s;
+    // Through the air, as the stars: the band fades toward the horizon.
+    float sh = max(d.y, -0.0175);
+    float X = 1.0 / (sh + 0.025 * exp(-11.0 * sh));
+    float ext = pow(10.0, -0.4 * ${EXTINCTION_K.toFixed(2)} * (X - 1.0));
+    gl_FragColor = vec4(uColor * (v * uFade * ext * chiCloudClear(d)), 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+
 /** B-V colour index -> a linear RGB tint (Ballesteros' temperature, a blackbody's hue). */
 function starTint(bv) {
   const b = Math.max(-0.4, Math.min(2.0, bv ?? 0.6));
@@ -252,11 +325,41 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
   moonMesh.frustumCulled = false;
   moonMesh.visible = false;
   moonMesh.renderOrder = -1;
-  scene.add(stars, moonMesh);
+
+  // ---- T-4162: the Milky Way ----
+  const mwGeo = new THREE.SphereGeometry(1, 48, 24);
+  // three's sphere has y as its pole; the picture's pole is z.
+  mwGeo.rotateX(Math.PI / 2);
+  const mwMat = new THREE.ShaderMaterial({
+    uniforms: {
+      ...clouds,
+      uRadius: shared.uRadius,
+      uEqToWorld: { value: new THREE.Matrix3() },
+      uMap: { value: null },
+      uColor: { value: new THREE.Color(...MILKY_WAY_TINT).multiplyScalar(MILKY_WAY_PEAK) },
+      uFade: { value: 0 },
+    },
+    vertexShader: MW_VS,
+    fragmentShader: MW_FS,
+    // Both faces: the J2000-to-sky matrix may mirror the winding; only the far half is in view.
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+  });
+  const milkyWay = new THREE.Mesh(mwGeo, mwMat);
+  milkyWay.name = 'night-milky-way';
+  milkyWay.frustumCulled = false;
+  milkyWay.visible = false;
+  milkyWay.renderOrder = -2;
+  scene.add(stars, moonMesh, milkyWay);
+  // The moon's picture in the water (sky-clouds.js chiMoonRefl): shared with the water.
+  const water = { dir: clouds.uMoonDir, col: clouds.uMoonCol, size: clouds.uMoonSize };
 
   const state = {
     date: null, time: null, moon: null, share: 0, up: 0, limitingMag: -2, starsShown: 0,
-    moonSemidiameterDeg: 0.26, stars: 0,
+    moonSemidiameterDeg: 0.26, stars: 0, planets: [], libration: null, milkyWay: 0,
   };
   let lastArgs = null;
   const _v = new THREE.Vector3();
@@ -274,8 +377,10 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
         pmra: new Float64Array(n), pmdec: new Float64Array(n),
         mag: new Float32Array(n),
       };
-      const pos = new Float32Array(n * 3);
-      const col = new Float32Array(n * 3);
+      // T-4162: five more points after the catalogue's, for the planets.
+      const all = n + PLANET_SLOTS;
+      const pos = new Float32Array(all * 3);
+      const col = new Float32Array(all * 3);
       doc.stars.forEach((s, i) => {
         catalogue.ra[i] = s[1] / 1000; catalogue.dec[i] = s[2] / 1000;
         catalogue.mag[i] = s[3] / 100;
@@ -285,8 +390,12 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
       });
       starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       starGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      starGeo.setAttribute('aLum', new THREE.BufferAttribute(new Float32Array(n), 1));
-      starGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(n), 1));
+      Object.values(PLANET_BV).forEach((bv, k) => {
+        const t = starTint(bv);
+        col[(n + k) * 3] = t.r; col[(n + k) * 3 + 1] = t.g; col[(n + k) * 3 + 2] = t.b;
+      });
+      starGeo.setAttribute('aLum', new THREE.BufferAttribute(new Float32Array(all), 1));
+      starGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(all), 1));
       state.stars = n;
       epochJd = null;
       if (lastArgs) setTime(lastArgs);
@@ -294,7 +403,23 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
       problems.push(`night-sky: the stars could not be read (${err?.message ?? err}); the night has no stars`);
     }
   }
-  const loaded = load();
+  async function loadMilkyWay() {
+    if (!dataBase) return;
+    try {
+      const tex = await new THREE.TextureLoader().loadAsync(`${dataBase}/sky/milky_way.png`);
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      mwMat.uniforms.uMap.value = tex;
+      if (lastArgs) setTime(lastArgs);
+    } catch (err) {
+      problems.push(`night-sky: the Milky Way could not be read (${err?.message ?? err}); the night has none`);
+    }
+  }
+  const loaded = Promise.all([load(), loadMilkyWay()]);
 
   /** The stars' places for the date: proper motion and precession, once per date. */
   function placeStars(jd) {
@@ -336,6 +461,21 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
       size.array[i] = 2.2 + 1.1 * Math.max(0, 2.5 - seen) ** 0.8;
       shown++;
     }
+    // T-4162: the planets, at their places for this hour (sky-ephemeris.js planetsAt).
+    state.planets = [];
+    planetsAt(jd, lat, lon).forEach((p, k) => {
+      const i = catalogue.n + k;
+      const seen = p.magnitude + EXTINCTION_K * (airmass(p.elevationDeg) - 1);
+      const fade = p.elevationDeg < -0.5 ? 0 : smoothstep(lim + 0.4, lim - 0.8, seen);
+      state.planets.push({ name: p.name, azimuthDeg: p.azimuthDeg, elevationDeg: p.elevationDeg, magnitude: p.magnitude, drawn: fade > 0 });
+      if (fade <= 0) { lum.array[i] = 0; return; }
+      skyDirection(p.azimuthDeg, p.elevationDeg, d);
+      pos.array[i * 3] = d[0]; pos.array[i * 3 + 1] = d[1]; pos.array[i * 3 + 2] = d[2];
+      lum.array[i] = STAR_ZERO * 10 ** (-0.4 * 0.75 * seen) * fade;
+      // A planet is a disc, not a point: it does not swell with glare the way a star does.
+      size.array[i] = 2.4 + 0.9 * Math.max(0, 2.5 - seen) ** 0.8;
+      shown++;
+    });
     pos.needsUpdate = true; lum.needsUpdate = true; size.needsUpdate = true;
     state.starsShown = shown;
     stars.visible = shown > 0;
@@ -344,18 +484,21 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
   function setMoon(moon, sunDir, sunEl, jd) {
     const fade = 1 - smoothstep(-4, 2, sunEl);
     moonMesh.visible = fade > 0 && moon.elevationDeg > -1.5;
-    if (!moonMesh.visible) return;
+    if (!moonMesh.visible) { water.col.value.set(0, 0, 0); return; }
     const u = moonMat.uniforms;
     const dir = new THREE.Vector3(...skyDirection(moon.azimuthDeg, moon.elevationDeg));
     u.uDir.value.copy(dir);
-    // Lunar north: the Moon's axis stands within 1.5° of the ecliptic's pole (Cassini),
-    // so the pole of the ecliptic, carried to this sky, sets the maria's turn.
-    const pole = eclipticToEquatorial(0, 90, obliquityDeg(jd));
-    const lst = gmstDeg(jd) + lon;
-    const ph = horizontal(lst - pole.raDeg, pole.decDeg, lat);
-    const poleDir = new THREE.Vector3(...skyDirection(ph.azimuthDeg, ph.elevationDeg));
-    const up = poleDir.addScaledVector(dir, -poleDir.dot(dir)).normalize();
+    // T-4162: lunar north at its position angle P from celestial north toward east, and the
+    // face turned by the optical libration (Meeus ch. 53; sky-ephemeris.js moonLibration).
+    const lib = moonLibration(jd);
+    state.libration = lib;
+    const north = new THREE.Vector3(...skyDirection(0, lat));
+    north.addScaledVector(dir, -north.dot(dir)).normalize();
+    const east = new THREE.Vector3().crossVectors(north, dir).normalize();
+    const up = north.multiplyScalar(Math.cos(lib.P * DEG)).addScaledVector(east, Math.sin(lib.P * DEG)).normalize();
     const right = new THREE.Vector3().crossVectors(dir, up).normalize();
+    librate(u.uMaria.value, MARIA, lib);
+    librate(u.uBright.value, BRIGHT, lib);
     u.uUp.value.copy(up); u.uRight.value.copy(right);
     // The sun in the disc's frame, at the computed phase angle exactly; its side from the
     // sun's own direction on the sky.
@@ -376,6 +519,34 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
     u.uHalo.value = 0.035 * 10 ** (-0.4 * (moon.magnitude + 12.73));
     u.uFade.value = fade;
     state.moonSemidiameterDeg = moon.semidiameterDeg;
+    // Its picture in the water: the disc's mean light (its lit share and the earthshine),
+    // its true radius, and a spread of a degree for the water's own unevenness.
+    water.dir.value.copy(dir);
+    const mean = (moon.illuminated + 0.004) * fade;
+    water.col.value.set(u.uColor.value.r * mean, u.uColor.value.g * mean, u.uColor.value.b * mean);
+    water.size.value.set(moon.semidiameterDeg * DEG, 0.9 * DEG);
+  }
+
+  // T-4162: the Milky Way turned to this date and hour: J2000 -> the date's equator
+  // (precession) -> this place's sky, as one matrix read off the three axes.
+  const _m = new THREE.Matrix3();
+  function setMilkyWay(jd, sunEl, share) {
+    // Seen only once the sky is truly dark, and washed out by a bright Moon.
+    const dark = smoothstep(-12, -18, sunEl);
+    const fade = dark * (1 - 0.85 * share);
+    state.milkyWay = fade;
+    milkyWay.visible = fade > 0.01 && !!mwMat.uniforms.uMap.value;
+    mwMat.uniforms.uFade.value = fade;
+    if (!milkyWay.visible) return;
+    const lst = gmstDeg(jd) + lon;
+    const axis = (ra, dec) => {
+      const s = starOfDate(ra, dec, 0, 0, jd);
+      const hz = horizontal(lst - s.raDeg, s.decDeg, lat);
+      return skyDirection(hz.azimuthDeg, hz.elevationDeg);
+    };
+    const x = axis(0, 0); const y = axis(90, 0); const z = axis(0, 90);
+    _m.set(x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]);
+    mwMat.uniforms.uEqToWorld.value.copy(_m);
   }
 
   /**
@@ -391,13 +562,14 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
     const sunDir = new THREE.Vector3(...skyDirection(sunAzimuthDeg, sunElevationDeg));
     setMoon(moon, sunDir, sunElevationDeg, jd);
     setStars(jd, sunElevationDeg, share);
+    setMilkyWay(jd, sunElevationDeg, share);
     starMat.uniforms.uFade.value = 1;
     return { moon, share, up };
   }
 
   /** Once a frame: the sphere they sit on, and the Moon's smallest drawn size. */
   function update(camera) {
-    if (!stars.visible && !moonMesh.visible) return;
+    if (!stars.visible && !moonMesh.visible && !milkyWay.visible) return;
     shared.uRadius.value = camera.far * 0.94;
     shared.uPx.value = renderer.getPixelRatio();
     if (moonMesh.visible) {
@@ -414,12 +586,15 @@ export function createNightSky({ renderer, scene, lat, lon, dataBase = null, pro
     update,
     stars,
     moon: moonMesh,
+    milkyWay,
     loaded,
     /** Harness: what is drawn, and why. */
-    get state() { return { ...state, moonVisible: moonMesh.visible, starsVisible: stars.visible }; },
+    get state() { return { ...state, moonVisible: moonMesh.visible, starsVisible: stars.visible, milkyWayVisible: milkyWay.visible }; },
     dispose() {
-      scene.remove(stars, moonMesh);
+      scene.remove(stars, moonMesh, milkyWay);
       starGeo.dispose(); starMat.dispose(); moonGeo.dispose(); moonMat.dispose();
+      mwGeo.dispose(); mwMat.dispose(); mwMat.uniforms.uMap.value?.dispose();
+      water.col.value.set(0, 0, 0);
     },
   };
 }
