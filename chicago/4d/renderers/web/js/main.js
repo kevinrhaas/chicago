@@ -12247,6 +12247,10 @@ async function boot() {
     heldStreetsPending() {
       return (api.crowd?.census?.().waiting ?? 0) + (api.townTransport?.pending?.() ?? 0);
     },
+    /** T-4178, HARNESS ONLY: what heldStreetsPending counts, by kind, for a harness to name. */
+    heldStreetsWhy() {
+      return { crowd: api.crowd?.census?.().waitingWhy ?? null, transport: api.townTransport?.pendingWhy?.() ?? null };
+    },
     /** Same-camera on/off proof, like setFarMerge; no visitor setting. */
     setGlessnerOcclusion(on) { return glessnerOcclusion?.setEnabled(on) ?? false; },
     glessnerOcclusionStats() { return glessnerOcclusion?.stats ?? {active:false}; },

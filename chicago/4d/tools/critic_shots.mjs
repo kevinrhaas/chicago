@@ -453,6 +453,7 @@ async function round(viewportName, viewport, dir) {
         drawCalls: stats.drawCalls,
         triangles: stats.triangles,
         streetsPending: pending,
+        streetsWhy: pending > 0 ? { ...(api.heldStreetsWhy?.() ?? {}), bodyStates: census?.bodyStates ?? null } : null,
         streetsWaitS: (performance.now() - t0) / 1000,
         peopleMid: census?.mid ?? null,
         peopleFar: census?.far ?? null,
@@ -462,7 +463,8 @@ async function round(viewportName, viewport, dir) {
     if (!arrived.ok) { problems.push(`${viewportName}/${st.id}: station did not resolve`); continue; }
     if (arrived.streetsPending > 0) {
       problems.push(`${viewportName}/${st.id}: ${arrived.streetsPending} people or team(s) still loading `
-        + `after ${arrived.streetsWaitS.toFixed(0)} s — the frame is not the street a visitor sees`);
+        + `after ${arrived.streetsWaitS.toFixed(0)} s — the frame is not the street a visitor sees `
+        + `(${JSON.stringify(arrived.streetsWhy)})`);
     }
 
     const canvas = (await page.$('#view')) ?? (await page.$('canvas'));
@@ -552,6 +554,7 @@ async function round(viewportName, viewport, dir) {
       people_far: arrived.peopleFar,
       teams: arrived.teams,
       streets_wait_s: Number(arrived.streetsWaitS.toFixed(1)),
+      ...(arrived.streetsWhy ? { streets_waiting: arrived.streetsWhy } : {}),
       sha256: sha,
       png: path.relative(OUT, path.join(dir, `${st.id}.png`)),
     });
