@@ -56,21 +56,27 @@ for (const [id, it] of Object.entries(P.ITEMS)) {
   for (const use of it.uses) assert.ok(t(`pack.use.${use}`), `${id}: the ${use} key's words`);
 }
 assert.deepEqual(P.itemsOf('1812'), [], '1812 holds nothing yet');
-assert.deepEqual(P.itemsOf('1871'), ['paper-1871', 'directory-1871', 'map-1871']);
+assert.deepEqual(P.itemsOf('1871'), ['paper-1871', 'directory-1871', 'map-1871', 'fare-1871']);
+// T-4170: the horse-car fare, five cents by the 1858 ordinance, spent on a horse car.
+assert.equal(P.ITEMS['fare-1871'].spent, 'horse-car');
+assert.match(fs.readFileSync(path.join(DATA, 'sources', 'blair_v_chicago_1906_horse_railway_fares.json'), 'utf8'), /shall not exceed five cents/, 'the fare\'s ordinance words are held');
+assert.equal(t('pack.use.stops'), 'Find a car stop');
 assert.match(P.itemWords('paper-1871').reading, /none of this issue/, 'the 1871 paper says it holds none of the issue\'s words');
 assert.ok(catalog.some((f) => /^news depots?$/i.test(f.trade ?? '')), 'a news depot is in the 1871 directory');
 
 // ---- 2. the store.
 const storage = mem();
 const pack = P.createPack({ storage, day: () => '2026-12-10' });
-assert.deepEqual(pack.arrive('1871'), ['map-1871'], 'arrival hands over the city map');
+assert.deepEqual(pack.arrive('1871'), ['map-1871', 'fare-1871'], 'arrival hands over the city map and a horse-car fare');
 assert.deepEqual(pack.arrive('1871'), [], 'once');
 assert.deepEqual(pack.arrive('1812'), []);
 assert.equal(pack.add('directory-1871', 'H. A. Porter, 87 Clark'), true);
 assert.equal(pack.add('directory-1871', 'again'), false, 'one of each');
 assert.equal(pack.add('no-such-thing'), false);
-assert.deepEqual(pack.held('1871').map((h) => [h.id, h.from]), [['directory-1871', 'H. A. Porter, 87 Clark'], ['map-1871', 'Handed to you on arrival']]);
-assert.deepEqual(P.createPack({ storage }).held('1871').map((h) => h.id), ['directory-1871', 'map-1871'], 'kept in this browser');
+assert.deepEqual(pack.held('1871').map((h) => [h.id, h.from]), [['directory-1871', 'H. A. Porter, 87 Clark'], ['map-1871', 'Handed to you on arrival'], ['fare-1871', 'Handed to you on arrival']]);
+assert.deepEqual(P.createPack({ storage }).held('1871').map((h) => h.id), ['directory-1871', 'map-1871', 'fare-1871'], 'kept in this browser');
+assert.equal(pack.drop('fare-1871'), true, 'the conductor takes the fare');
+assert.deepEqual(pack.arrive('1871'), ['fare-1871'], 'and the next arrival hands over another');
 assert.equal(pack.drop('directory-1871'), true);
 assert.equal(pack.has('directory-1871'), false, 'Leave it');
 const broken = mem();
@@ -108,7 +114,10 @@ const doc = fakeDoc();
 const chip = doc.createElement('button');
 chip.setAttribute('aria-pressed', 'false');
 chip.addEventListener('click', () => calls.push(['chip', 'business']));
-doc.querySelector = (sel) => (sel === '#welcome-kinds [data-kind="business"]' ? chip : null);
+const stopChip = doc.createElement('button');
+stopChip.setAttribute('aria-pressed', 'false');
+stopChip.addEventListener('click', () => calls.push(['chip', 'stop']));
+doc.querySelector = (sel) => (sel === '#welcome-kinds [data-kind="business"]' ? chip : sel === '#welcome-kinds [data-kind="stop"]' ? stopChip : null);
 const tribune = { id: 'tribune_1871_01_28_white_stockings', kind: 'newspaper', title: 'Grounds for the White Stockings' };
 const ctx = {
   scene: { id: '1871' },
@@ -123,13 +132,16 @@ const el = doc.createElement('section');
 el.ownerDocument = doc;
 const view = createPackView(el, ctx, { store });
 const cards = () => el.find((n) => n.className === 'pk-item');
-assert.deepEqual(cards().map((c) => c.dataset.item), ['paper-1871', 'directory-1871', 'map-1871'], 'each thing held, in the catalogue\'s order');
+assert.deepEqual(cards().map((c) => c.dataset.item), ['paper-1871', 'directory-1871', 'map-1871', 'fare-1871'], 'each thing held, in the catalogue\'s order');
 assert.ok(el.text().includes('Got 10 December 2026 · H. A. Porter, 87 Clark'), 'when and where it was got');
 const key = (item, words) => cards().find((c) => c.dataset.item === item).find((n) => n.tag === 'button' && n.textContent === words)[0];
 key('map-1871', 'Open the Map').click();
 key('directory-1871', 'Find a business').click();
 await new Promise((r) => setTimeout(r, 0));
 assert.deepEqual(calls.splice(0), [['select', 'map'], ['select', 'goto'], ['chip', 'business']], 'the map opens the Map; the directory, Go to on Businesses');
+key('fare-1871', 'Find a car stop').click();
+await new Promise((r) => setTimeout(r, 0));
+assert.deepEqual(calls.splice(0), [['select', 'goto'], ['chip', 'stop']], 'the fare: Go to on Stops');
 key('paper-1871', 'Read it').click();
 assert.ok(el.text().includes('The project holds none of this issue’s words'), 'the 1871 paper reads honestly');
 key('paper-1871', 'Read the Tribune item posted in town').click();

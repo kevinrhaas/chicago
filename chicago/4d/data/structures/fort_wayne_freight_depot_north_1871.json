@@ -79,6 +79,7 @@
     "composition": {
      "value": {
       "confidence": "attested",
+      "finish": "photo",
       "tint": {
        "marble_wall": [
         0.93,

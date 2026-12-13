@@ -60,6 +60,8 @@ T1835 = ROOT / "assets" / "textures" / "chicago_1835_pbr"     # the 1835 town's 
 K1835_PX = 256
 BRICK = ROOT / "assets" / "textures" / "prairie_1904_brick"   # K03
 SHEETS = ROOT / "assets" / "textures" / "landmark_1871_sheets"   # T-3888: painted lettering
+#: T-4168: the photographed CC0 finishes the 1871 context city already wears (T-3951)
+PHOTO = ROOT / "assets" / "textures" / "photo_1871_cc0"
 
 CONF = {"attested": 0.0, "inferred": 0.5, "reconstructed": 1.0}
 #: T-4009 (the owner's phone, 2026-12-10): build the phone's lighter twin of a landmark. The
@@ -136,6 +138,17 @@ MATERIALS = {
     "marble_old": ("k02", "limestone_lemont", (0.80, 0.81, 0.78), 0.88, "walls", {}),
     "incised": (None, None, (0.11, 0.11, 0.10), 0.95, "walls", {}),
     "grime": (None, None, (0.09, 0.085, 0.06), 0.97, "walls", {}),
+    # T-4168 (the Court House "reads flat grey close up", PR 2710; "photo maps for the landmark
+    # materials", PR 2615): photographed finishes, the same CC0 scans the context city's walls and
+    # roofs wear (assets/textures/photo_1871_cc0, T-3951). The K02 libraries' walling is a smooth
+    # tint whose joints are geometry (`course_m`), so a block without courses read as one flat
+    # sheet; these carry their stones' joints, faces and wear in the map. A record opts in by its
+    # composition's `"finish": "photo"` (PHOTO_FINISH), so every other landmark keeps its bytes.
+    # Appended last: MATERIALS' order is the GLB's material order.
+    "ashlar_wall": ("cc0", "limestone_ashlar_pale", (1.0, 1.0, 1.0), 0.86, "walls", {}),
+    "ashlar_stone": ("cc0", "limestone_ashlar_pale", (0.85, 0.83, 0.8), 0.88, "walls", {}),
+    "ashlar_sooted": ("cc0", "limestone_sooted", (1.0, 1.0, 1.0), 0.9, "walls", {}),
+    "slate_dark": ("cc0", "slate", (1.0, 1.0, 1.0), 0.6, "roof", {}),
 }
 ROLE_OF = {k: v[4] for k, v in MATERIALS.items()}
 WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limestone": "stone_wall",
@@ -143,6 +156,11 @@ WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limeston
             "brick_red": "brick_wall", "brick_cream": "brick_cream", "iron_stone": "iron_stone",
             "clapboard": "clapboard", "clapboard_bare": "clapboard_bare", "boards": "boards",
             "sod": "sod", "sand": "sand", "limestone_rubble": "rubble_stone", "wrought_iron": "wrought_iron"}
+#: T-4168: a composition's `"finish": "photo"` wears the photographed CC0 finishes in place of
+#: the K02/K04 walling and slate, the record's fabric names (and so its card's words) unchanged
+PHOTO_FINISH = {"marble_wall": "ashlar_wall", "stone_wall": "ashlar_stone",
+                "stone_weathered": "ashlar_sooted", "slate": "slate_dark"}
+_FINISH = {}
 
 
 def _sub(a, b):
@@ -181,6 +199,8 @@ def _tile(mat: str) -> tuple:
     if lib == "k1835":
         span = json.loads((T1835 / fab / "material.json").read_text())["span_m"]
         return (span, span)
+    if lib == "cc0":
+        return tuple(json.loads((PHOTO / fab / "material.json").read_text())["tile_m"])
     return (1.0, 1.0)
 
 
@@ -199,6 +219,9 @@ def _images(mat: str) -> dict:
     if lib == "k1835":
         stem = fab.split("/")[-1]
         return {"basecolor": T1835 / fab / f"{stem}_basecolor.png", "normal": T1835 / fab / f"{stem}_normal_gl.png"}
+    if lib == "cc0":
+        m = json.loads((PHOTO / fab / "material.json").read_text())["maps"]
+        return {"basecolor": PHOTO / fab / m["basecolor"]["file"], "normal": PHOTO / fab / m["normal_gl"]["file"]}
     return {}
 
 
@@ -239,6 +262,7 @@ class Mesh:
         self.flags = []
 
     def _prim(self, mat):
+        mat = _FINISH.get(mat, mat)
         if mat not in self.prims:
             self.prims[mat] = _Prim(_tile(mat))
         return self.prims[mat]
@@ -1999,12 +2023,14 @@ def face_line(blocks, p):
 
 def build(params: LandmarkParams, light: bool = False) -> Mesh:
     """The landmark's mesh; `light` builds the phone's lighter twin (T-4009, `_LIGHT`)."""
-    global _LIGHT
+    global _LIGHT, _FINISH
     _LIGHT = bool(light)
+    _FINISH = PHOTO_FINISH if params.composition.get("finish") == "photo" else {}
     try:
         return _build(params)
     finally:
         _LIGHT = False
+        _FINISH = {}
 
 
 def _build(params: LandmarkParams) -> Mesh:
@@ -2090,7 +2116,11 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
     """The structure's GLB, glTF y-up: the frame's (x, y, z) is written as (x, z, -y).
     `light` writes the phone's twin (T-4009): the same node, record and phase, lighter."""
     m = build(params, light=light)
-    tint = params.composition.get("tint") or {}
+    tint = dict(params.composition.get("tint") or {})
+    if params.composition.get("finish") == "photo":   # T-4168: a fabric's tint follows it to its photo finish
+        for k, v in PHOTO_FINISH.items():
+            if k in tint and v not in tint:
+                tint[v] = tint[k]
     bin_ = bytearray()
     views, accessors = [], []
 

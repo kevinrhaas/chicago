@@ -1,0 +1,25 @@
+{
+  "id": "nr_douglas_tomb_1976",
+  "type": "article",
+  "citation": "\"Douglas Tomb State Memorial\", National Register of Historic Places Inventory-Nomination Form (NRIS 76000689, 1976), sections 7 and 8.",
+  "author": "Illinois Department of Conservation",
+  "date": "1976",
+  "describes_date": "1866-1881",
+  "repository": "Internet Archive, National Register nominations for Chicago",
+  "url": "https://archive.org/download/NationalRegisterNominationsForChicago/StephenDouglasTombNrNom_text.pdf",
+  "locator": "Section 7: 'Originally the base and sepulchre were made of Joliet \"Athens Marble\" (a local, high-quality limestone). Now only the door sill is of that material. All of the exposed material was changed to granite in 1877.' Section 8: 'On June 3, 1868, Douglas' body was placed in the completed portion of the tomb'; 'In 1871 the Chicago fire destroyed Volk's plans for the uncompleted' monument; completed 'May 1881'.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-12 (T-4169) in the Internet Archive's OCR text of the nomination; the OCR is rough, the quoted sentences legible.",
+  "what_it_supplies": [
+    "that in 1871 only the base and the sepulchre stood, the column and statues not yet raised",
+    "that the base and sepulchre were then of pale Joliet limestone, refaced in granite in 1877",
+    "the finished monument's four pedestals at the corners of the base, the statues on them added later"
+  ],
+  "what_it_does_not_supply": [
+    "the base's or the sepulchre's dimensions",
+    "what capped the sepulchre before the column"
+  ]
+}

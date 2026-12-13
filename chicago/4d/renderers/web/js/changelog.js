@@ -1,4 +1,36 @@
 export const CHANGELOG = [ // newest first
+  { v: 3777, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 at work: ball crowds, busy docks, burning notices, room sounds', kind: 'feature',
+    items: [
+      'On the White Stockings\' home dates the ball grounds fill; 29 September draws the biggest crowd.',
+      'River hands carry sacks, barrels and cases; gangs work the elevators and the track.',
+      'Wall notices burn with the fire; the water crib\'s lamp shows from shore on fire night.',
+      'Indoors you hear a clock, a stove or the horses; 1904\'s people tell their own story.',
+      'The year ticker runs every event; walking up to the crib keeper no longer stops you.',
+    ] },
+  { v: 3776, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 trains and horse cars wait for open swing bridges', kind: 'fix',
+    items: [
+      'Trains and horse cars stop short of a swing bridge turned for a boat; omnibuses give way to horse cars.',
+      'Horse-car rails turn with a swung street bridge; the Pack holds a five-cent fare the conductor takes.',
+      'Coaches are lit inside, ride views keep out of walls, and walked routes skirt the Washington Street tunnel.',
+    ] },
+  { v: 3775, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 outskirts: new streets, parks and lumber docks', kind: 'feature',
+    items: [
+      'Five streets the 1870 map names on the North and West Sides are now drawn.',
+      'Groveland, Woodland and Ellis parks are laid near the Douglas tomb, which now stands as it did in 1871.',
+      'The lumber slips have timber docks, and no stray sheds stand among the lumber piles.',
+    ] },
+  { v: 3774, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 lumber, Court House stone and cemetery track', kind: 'improvement',
+    items: [
+      'Lumber piles weather pile by pile, and each lumber car\'s load and grime are its own.',
+      'The Court House wears photographed ashlar; the Fort Wayne depots\' slate roofs no longer look like grass.',
+      'North Clark\'s horse cars run beside the old cemetery, not over its graves; a corner block reads CHICAGO REAL ESTATE JOURNAL.',
+    ] },
+  { v: 3773, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871: the Adams House, Grace Church and more stand', kind: 'feature',
+    items: [
+      'The Adams House at Lake and Michigan, Grace Methodist Church on La Salle and the KAM synagogue on Wabash are built from engravings.',
+      'The Great Central Depot gains its lettered passenger house and corner tower; the North Side gas works stand by the canal.',
+      'Trinity Church\'s two neighbours on Jackson Street stand as Andreas pictured them.',
+    ] },
   { v: 3772, ts: '2026-12-13T15:42:48.464Z', date: 'Dec 13, 2026, 9:42 AM CT', title: 'Rooms behind every 1871 window, lamplit at night', kind: 'feature',
     items: [
       'Each window of the 1871 town shows a room behind its glass: a shop, a parlour, a loft.',

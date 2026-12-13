@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_003",
  "scene": "1871",
- "name": "The Grover household at 496 Clark",
+ "name": "The Weber household at 513 Clark",
  "head": "hh_1871_twelfth_street_003_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_018_s_r00",
+   "place_or_structure_id": "context1871_core_0052_017_n_r16",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Grover at 496 Clark (p. 379); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Weber at 513 Clark (p. 930); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 379",
-   "claim": "The head of the household as the alphabetical directory prints them: Grover Charles, clerk, r. 496 Clark. The rest of the household is reconstructed."
+   "locator": "p. 930",
+   "claim": "The head of the household as the alphabetical directory prints them: Weber Henry, machinist, r. 513 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_003_1",
-   "name": "Charles Grover",
+   "name": "Henry Weber",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "machinist",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 379."
+    "note": "As Edwards' 1871 directory prints the calling, p. 930."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 379: printed 'Grover Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 930: printed 'Weber Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 379)",
+     "value": "As Edwards' 1871 directory prints it (p. 930)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "496 Clark",
+     "value": "513 Clark",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Machinist",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A boot and shoe store at 684 State",
+     "value": "Works at 456 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 379",
-     "claim": "Grover Charles, clerk, r. 496 Clark"
+     "locator": "p. 930",
+     "claim": "Weber Henry, machinist, r. 513 Clark"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Grover, clerk, living at 496 Clark (p. 379). He was born about 1826 in Westphalia and came to Chicago about 1863. He works as a clerk, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a boot and shoe store at 684 State. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Henry Weber, machinist, living at 513 Clark (p. 930). He was born about 1826 in Westphalia and came to Chicago about 1863. He works as a machinist, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at works at 456 5th av.. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_003_2",
-   "name": "Maria Grover",
+   "name": "Maria Weber",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Westphalia and came to Chicago about 1863. She keeps house for her husband Charles and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
+     "She was born about 1832 in Westphalia and came to Chicago about 1863. She keeps house for her husband Henry and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
     ]
    }
   }

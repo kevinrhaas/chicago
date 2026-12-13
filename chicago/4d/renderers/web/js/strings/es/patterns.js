@@ -2,6 +2,22 @@
  * longest fixed text first, so a longer line is never taken by a shorter pattern inside it. */
 export default [
  [
+  "Aboard {v1}: it leaves directly",
+  "A bordo de {v1}: sale enseguida"
+ ],
+ [
+  "In the cab of {v1}",
+  "En la cabina de {v1}"
+ ],
+ [
+  "Aboard the {v1}",
+  "A bordo: {v1}"
+ ],
+ [
+  "Aboard {v1}",
+  "A bordo de {v1}"
+ ],
+ [
   "an unnamed street, near {v1}",
   "una calle sin nombre, cerca de {v1}"
  ],

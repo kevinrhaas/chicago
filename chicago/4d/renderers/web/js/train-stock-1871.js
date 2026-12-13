@@ -69,7 +69,9 @@ const P = Object.freeze({
   wood: F('#6b4527', 0.6, 0.02), woodVarnish: F('#7d4f2a', 0.38, 0.03), deck: F('#5a4630', 0.85, 0.02),
   roof: F('#3b3530', 0.85, 0.05), glass: F('#1b1f22', 0.08, 0.3), lamp: F('#f3e7bd', 0.15, 0.1), white: F('#e8e3d4', 0.3, 0.05),
   coal: F('#101012', 0.5, 0.04), cord: F('#6d5236', 0.92, 0.01), logEnd: F('#9c7a52', 0.9, 0.01), lumber: F('#b9935e', 0.85, 0.01),
-  lumberEdge: F('#7d6240', 0.85, 0.01), plush: F('#6e1f1c', 0.95, 0.0),
+  lumberEdge: F('#7d6240', 0.85, 0.01),
+  // T-4168: the load's packs, fresh from the mill and weathered in the yard
+  lumberPale: F('#c7a46e', 0.85, 0.01), lumberGrey: F('#9a8a72', 0.9, 0.01), lumberDark: F('#8f6f46', 0.87, 0.01), plush: F('#6e1f1c', 0.95, 0.0),
 });
 export const PALETTE = P;
 /** T-4157: the stack an engine burning `fuel` carries unless its road names another: No. 119's straight stack on coal, Jupiter's balloon on wood. */
@@ -857,8 +859,21 @@ export function flatGeometry(load = null) {
   for (const z of [-4.2, -2.8, -1.4, 0, 1.4, 2.8, 4.2]) B.pair(1.38, 1.0, z - 0.06, 1.42, 1.16, z + 0.06, P.iron);   // the stake pockets
   for (const s of [-1, 1]) drawhead(B, s, s * 4.8, 0.98, s < 0);
   if (load === 'lumber') {
-    B.box(-1.22, 1.18, -4.55, 1.22, 2.55, 4.55, P.lumber);
-    for (let k = 1; k < 5; k++) B.box(-1.24, 1.18 + k * 0.27, -4.57, 1.24, 1.2 + k * 0.27, 4.57, P.lumberEdge);
+    // T-4168: courses of board packs, two abreast, each its own length, ends ragged and its own shade,
+    // with the stickers' dark gaps between the courses (it was one box ruled every 0.27 m)
+    const tones = [P.lumber, P.lumberPale, P.lumberDark, P.lumberGrey, P.lumber, P.lumberPale];
+    const heights = [0.29, 0.25, 0.3, 0.26, 0.27];
+    let y = 1.18;
+    heights.forEach((h, k) => {
+      for (const side of [-1, 1]) {
+        const j = k * 2 + (side > 0 ? 1 : 0);
+        const z0 = -4.55 + ((j * 37) % 7) * 0.045, z1 = 4.55 - ((j * 53) % 5) * 0.06;
+        const inset = ((j * 29) % 3) * 0.02, x0 = side < 0 ? -1.22 + inset : 0.012, x1 = side < 0 ? -0.012 : 1.22 - inset;
+        B.box(x0, y, z0, x1, y + h - 0.03, z1, tones[(j * 5 + k) % tones.length]);
+      }
+      for (const z of [-3.7, -1.25, 1.25, 3.7]) B.box(-1.16, y + h - 0.03, z - 0.045, 1.16, y + h, z + 0.045, P.lumberEdge);   // the stickers
+      y += h;
+    });
     for (const z of [-4.2, -1.4, 1.4, 4.2]) B.pair(1.24, 1.0, z - 0.05, 1.4, 2.7, z + 0.05, P.cord);
     for (const z of [-2.8, 0, 2.8]) B.box(-1.25, 2.55, z - 0.04, 1.25, 2.6, z + 0.04, P.lumberEdge);   // the binders
   } else if (load === 'cordwood') {
