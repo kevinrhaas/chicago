@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3772, ts: '2026-12-13T15:42:48.464Z', date: 'Dec 13, 2026, 9:42 AM CT', title: 'Rooms behind every 1871 window, lamplit at night', kind: 'feature',
+    items: [
+      'Each window of the 1871 town shows a room behind its glass: a shop, a parlour, a loft.',
+      'The room is the kind plans of buildings like it put there; the slice looks the same from outside and in.',
+      'After dark, lamps light a share of the rooms, more in the evening than late at night.',
+    ] },
   { v: 3771, ts: '2026-12-13T15:21:13.922Z', date: 'Dec 13, 2026, 9:21 AM CT', title: '1871 houses get kitchen ells, servants\' rooms and water closets', kind: 'improvement',
     items: [
       'Many houses now have a back kitchen off the kitchen, with a servant\'s room or, in brick and stone houses, a water closet above.',
