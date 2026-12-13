@@ -32,6 +32,7 @@ import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity, weatherParts, setHoldCut } from './city-weather-1871.js';
+import { loadFakeRooms } from './fake-rooms-1871.js';
 import { createCheckpoint } from './boot-phases.js';
 import { patchFireGround, groundKind } from './fire-ground.js';
 
@@ -640,6 +641,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // had been 5 MB ones). Light detail (a phone's boot) draws them at 1024, as before that
   // round: the same picture, softer close up; Balanced and Full keep the 2048 sheets.
   if (detail === 'light') capKitTextures(kit.scene, 1024);
+  // T-4077: the rooms behind the windows (fake-rooms-1871.js), loaded while the town is laid out;
+  // without the published atlas every pane keeps its dark room.
+  const roomsLoading=loadFakeRooms({dataBase,year:'1871',problems}).catch(error=>{ problems.push(`1871 fake rooms: ${error.message}`); return null; });
   // T-4070: each kit picture marked with its GLB and image (and the cap it was drawn at), so
   // street-through.js can let it go inside a building and bring it back from the file.
   markGlbPictures(kit, new URL(doc.kit_glb ?? 'context/1871/kit.glb', dataBase).href, detail === 'light' ? 1024 : null);
@@ -1030,6 +1034,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // T-3947-fronts: a shop front the rings build in detail stands on the kit's `ring` form, whose
     // storefront and cornice keep inside the detail's (city_context_emit.py build_mesh ring=True).
     let setName=t.variant ? `${name}.${t.variant}` : name;
+    r.frKey=setName;   // T-4077: the form whose rooms stand behind its windows (fake-rooms-1871.js)
     if (t.nodes.ring && rings && definition.fronts && ringedShop(r,rings,detail,value)) {
       setName=`${name}#ring`;
       if (!templates.has(setName)) templates.set(setName,{...t,nodes:{...t.nodes,near:t.nodes.ring},triangles:{...t.triangles,near:t.triangles.ring ?? t.triangles.near}});
@@ -1224,6 +1229,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     return material;
   };
   await pause();
+  const rooms=await roomsLoading;
+  out.census.fakeRooms=rooms?.census ?? { on:false };
   for (const tile of tiles.values()) {
     await pause();
     tile.nearMeshes=[];
@@ -1247,16 +1254,22 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.near}`);
         const shifts=t.vegetation?null:rows.map(facadeRows);
         let geometry=source.geometry, material=source.material;
-        if (shifts?.some(Boolean)) {
+        // T-4077: each instance's form, one byte, so its windows show the rooms its form's plans put there
+        const roomForms=!t.vegetation && rooms?.on ? rows.map(r=>rooms.formIndex(r.frKey ?? name)) : null;
+        if (shifts?.some(Boolean) || roomForms?.some(Boolean)) {
           // Share the kit's buffers; only the per-instance rows are this tile's.
           geometry=new THREE.BufferGeometry();
           for (const [key,attribute] of Object.entries(source.geometry.attributes)) geometry.setAttribute(key,attribute);
           geometry.setIndex(source.geometry.index);
           geometry.boundingBox=source.geometry.boundingBox; geometry.boundingSphere=source.geometry.boundingSphere;
-          const facadeAttr=new Float32Array(rows.length*2);
-          shifts.forEach((shift,index)=>{ if (shift) facadeAttr.set(shift,index*2); });
-          geometry.setAttribute('aFacade',new THREE.InstancedBufferAttribute(facadeAttr,2));
-          geometries.add(geometry); material=facadeMaterial(source.material);
+          if (shifts?.some(Boolean)) {
+            const facadeAttr=new Float32Array(rows.length*2);
+            shifts.forEach((shift,index)=>{ if (shift) facadeAttr.set(shift,index*2); });
+            geometry.setAttribute('aFacade',new THREE.InstancedBufferAttribute(facadeAttr,2));
+            material=facadeMaterial(source.material);
+          }
+          if (roomForms?.some(Boolean)) geometry.setAttribute('aFrForm',new THREE.InstancedBufferAttribute(Uint8Array.from(roomForms),1));
+          geometries.add(geometry);
         }
         const mesh=new THREE.InstancedMesh(geometry,material,rows.length);
         mesh.name=`context:1871:${name}:near`;
@@ -1492,7 +1505,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       } catch (error) { problems.push(`1871 shop signs: ${error.message}`); }
     }
     await pause();
-    fronts=await buildFrontsAsync({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt},breathe);
+    fronts=await buildFrontsAsync({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt,rooms},breathe);
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     // T-4120: the boards nearest the eye lettered again at the screen's own density (sign-closeups-1871.js)
     if (signs && (typeof location==='undefined' || new URLSearchParams(location.search).get('signCloseups')!=='0')) {
@@ -1700,6 +1713,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.dispose=()=>{
     if (disposed) return; disposed=true;
     closeups?.dispose(); closeups=null;
+    roomsLoading.then(rooms=>rooms?.dispose());
     for (const mesh of meshes) mesh.dispose?.();
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();

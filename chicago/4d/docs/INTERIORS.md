@@ -1546,3 +1546,43 @@ inner doorways (no model has a drawer and only street doors are hung).
 `tools/test_interiors_inspect.mjs` holds the copy to `data/sources`, every inspectable thing of a
 building of each kit to its sources (a grade other than reconstructed names one; the card cites
 each by name), the pick's box geometry, and the page's pick and lamps.
+
+## Fake rooms behind the town's windows (T-4076, T-4077)
+
+The tickets: "Render each room kind once, lit by day and by lamp, into a compressed cubemap
+atlas" (acceptance: "built by command at publish and fits the I02 budget") and "A fake-room
+shader on every window of every context and named building samples the room kind its plan puts
+there; lamps at night" (acceptance: "No draw-call increase. The same room kind is seen outside and
+inside the slice").
+
+- **The atlas.** `interiors/lib/fake-rooms.mjs paintAtlas` draws every kind of the year's library
+  once, as a box 4.2 by 3.6 m and 4.8 m deep seen square through its window in a one-point view
+  (back wall the middle half of the cell), so a single tap answers any face a ray meets: the
+  kind's floor, walls and ceiling finishes (ALBEDO, FINISH_CLASS), its furnishings as blocks, a
+  door, the light falling in through the window by day in RGB, and its lamp's light over that in A
+  (lamps.json, by mount). Not a cubemap: six faces of 20 kinds would cost six times the cells for
+  the same picture through a window. 20 kinds, 64 px cells, 320 by 256 px: about 100 KB of PNG,
+  0.42 MB on the GPU with mips, under 1 % of the phone's 40 MB interiors kit.
+- **Which room.** `roomTable` plans up to 16 of the town's buildings of each kit form, as the town
+  places them (`townBuildings`: the street walls' restyles and fill), with `door.mjs planFor`, the
+  planner the page walks, and keeps for each side, storey and bay the kind most of those plans put
+  behind that window. Planning every building at load would cost seconds; the table is about
+  12 KB. 92 % of the town's planned windows show the kind their own plan has (the stables, whose
+  plans vary most, 62 to 69 %); the slice's every window does
+  (`tools/test_interiors_fake_rooms.mjs`).
+- **Built at publish.** `tools/bake_fake_rooms.mjs` writes `interiors/fake-rooms/1871.png` and
+  `.json` into the site (`tools/publish.sh`); `tools/check_published.mjs` bakes again and compares.
+  Nothing is kept in the repository, so the table is always the planners' of the day. Without the
+  files the page keeps its dark panes.
+- **The shader, no new draw.** `renderers/web/js/fake-rooms-1871.js` adds to the glass the town
+  already shades (`city-weather-1871.js weatherCity`): the near forms' windows and shop fronts read
+  their form from a one-byte instance attribute on their own meshes and the kind from the table at
+  the face's side, storey and bay; a detail front's pane carries its kind in its colour's blue
+  (`city-fronts.js`); the eye's ray is carried into the box behind the glass and the atlas read
+  where it meets a face. The T-4144 blinds, lace and shop shows hang in front of it. At night a
+  share of the rooms (`LIT_BY_HOUR`, ours) glows with its lamp, window by window; the far forms'
+  panes only glow.
+- **What is ours** (L-interiors-generated-4055): the rooms are the library's generated kinds, and
+  the share lit at each hour is ours, not a record. The street walls' named buildings stand on kit
+  forms and are covered; the tall landmarks `landmarks.js` draws from primitives (churches, towers)
+  keep their dark glass.
