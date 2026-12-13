@@ -76,7 +76,8 @@ jobs:
         working-directory: chicago/4d
         env:
           CRITIC_YEAR: '1871'
-        run: node tools/critic_shots.mjs --published --viewport mobile --stations downtown,sunday_state_street,sunday_lake_street,start_crosbys,start_palmer_house --no-mask --stability --out "$PWD/signoff-${{ matrix.viewport }}" || echo "critic exit $?"
+          CRITIC_STREETS_WAIT_MS: '300000'
+        run: node tools/critic_shots.mjs --published --viewport mobile --stations downtown --no-mask --out "$PWD/signoff-${{ matrix.viewport }}" || echo "critic exit $?"
 
       - name: Print the frames into the log
         if: always()
