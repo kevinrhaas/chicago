@@ -353,8 +353,10 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // horse-car barns re-lay the generic buildings round them (13 shops, 3 houses more, 17 works fewer).
     '1871 shops': [9533, '285dc0e36270ec307d455306a45386889864805dc1c396d50f4cff444aff0687'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
-    // a servant's room or a water closet; a house without an ell is planned byte for byte as before
-    '1871 houses': [4939, '82c46976b523ec4bf76d4af0b4714ec54a06e29f98a95c3583a3127b94842ed6'],
+    // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
+    // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
+    // in about 2,800 of these houses (counted before T-4169), from their own seed
+    '1871 houses': [4939, '185802eb8365a25e5088465ec97f5d7b3192e1ba4693d6dd29deb923aabdb926'],
     '1871 works': [9892, 'df7b4f793f4c2660a686f34257953d3809395543b16e363acabe75f30ca2906b'],
   });
 });

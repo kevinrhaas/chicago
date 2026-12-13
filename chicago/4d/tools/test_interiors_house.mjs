@@ -192,6 +192,8 @@ test('a house has a parlor and a kitchen on the ground, its stair in a hall, and
       const t = formOf(kitT, b);   // T-4102: the size variant the town draws it with
       const r = generateHousePlan(b, t, library);
       if (!r.ok) continue;
+      // T-4080: a closet off a chamber is the chamber's (tools/test_interiors_shapes.mjs checks it)
+      r.plan = { ...r.plan, rooms: r.plan.rooms.filter((x) => x.kind !== 'clothes_closet') };
       const g = r.plan.rooms.filter((x) => x.level === 0);
       assert.ok(g.some((x) => x.kind === 'parlor') && g.some((x) => x.kind === 'kitchen'), `${b.id}: ground rooms`);
       const roof = r.plan.levels.at(-1).roof ? r.plan.levels.length - 1 : null;
