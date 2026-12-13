@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_082",
  "scene": "1871",
- "name": "The Turner household at 97 S. Clinton",
+ "name": "The Katz household at 96 W. Jackson",
  "head": "hh_1871_west_madison_082_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0177_001_s_01",
+   "place_or_structure_id": "context1871_core_0226_005_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph A. Turner at 97 S. Clinton (p. 900); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Katz at 96 W. Jackson (p. 489); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 900",
-   "claim": "The head of the household as the alphabetical directory prints them: Turner Joseph A., painter, r. 97 S. Clinton. The rest of the household is reconstructed."
+   "locator": "p. 489",
+   "claim": "The head of the household as the alphabetical directory prints them: Katz Joseph, (Katz Sons), r. 96 W. Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_082_1",
-   "name": "Joseph A. Turner",
+   "name": "Joseph Katz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 36,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "painter",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 900."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 900: printed 'Turner Joseph A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 489: printed 'Katz Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 900)",
+     "value": "As Edwards' 1871 directory prints it (p. 489)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "97 S. Clinton",
+     "value": "96 W. Jackson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Painter",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 55 Franklin",
+     "value": "A bank at 107 W. Randolph",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 900",
-     "claim": "Turner Joseph A., painter, r. 97 S. Clinton"
+     "locator": "p. 489",
+     "claim": "Katz Joseph, (Katz Sons), r. 96 W. Jackson"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph A. Turner, painter, living at 97 S. Clinton (p. 900). He was born about 1835 in Holstein and came to Chicago about 1860. He works as a painter, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 55 Franklin. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Joseph Katz living at 96 W. Jackson (p. 489). He was born about 1835 in Holstein and came to Chicago about 1860. On a working day he leaves home in the morning for work at a bank at 107 W. Randolph. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_082_2",
-   "name": "Magdalena Turner",
+   "name": "Magdalena Katz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [

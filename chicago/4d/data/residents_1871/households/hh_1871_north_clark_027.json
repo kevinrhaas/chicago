@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_027",
  "scene": "1871",
- "name": "Patrick Burke's lodging at 95 Hinsdale",
+ "name": "Patrick C. Conway's lodging at 142 N. Wells",
  "head": "hh_1871_north_clark_027_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0092_002_n_13",
+   "place_or_structure_id": "context1871_core_0149_009_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Burke at 95 Hinsdale (p. 166); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick C. Conway at 142 N. Wells (p. 221); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 166",
-   "claim": "The head of the household as the alphabetical directory prints them: Burke Patrick, laborer, r. 95 Hinsdale. The rest of the household is reconstructed."
+   "locator": "p. 221",
+   "claim": "The head of the household as the alphabetical directory prints them: Conway Patrick C., printer, r. 142 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_027_1",
-   "name": "Patrick Burke",
+   "name": "Patrick C. Conway",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "printer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 166."
+    "note": "As Edwards' 1871 directory prints the calling, p. 221."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 166: printed 'Burke Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 221: printed 'Conway Patrick C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 166)",
+     "value": "As Edwards' 1871 directory prints it (p. 221)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "95 Hinsdale",
+     "value": "142 N. Wells",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Printer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on North Water Street, where its dray stands",
+     "value": "Works at 38 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 166",
-     "claim": "Burke Patrick, laborer, r. 95 Hinsdale"
+     "locator": "p. 221",
+     "claim": "Conway Patrick C., printer, r. 142 N. Wells"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Burke, laborer, living at 95 Hinsdale (p. 166). He was born about 1850 in County Limerick, Ireland and came to Chicago about 1866. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a commission house's door on North Water Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick C. Conway, printer, living at 142 N. Wells (p. 221). He was born about 1850 in County Limerick, Ireland and came to Chicago about 1866. He works as a printer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at works at 38 5th av.. The family's church is Holy Family."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_009",
  "scene": "1871",
- "name": "The Hall household at 96 W. Washington",
+ "name": "The Myers household at 294 W. Monroe",
  "head": "hh_1871_west_madison_009_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0246_005_n_07",
+   "place_or_structure_id": "context1871_core_0663_005_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John J. Hall at 96 W. Washington (p. 389); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Philip Myers at 294 W. Monroe (p. 658); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 389",
-   "claim": "The head of the household as the alphabetical directory prints them: Hall John J., (Hall & Wood), r. 96 W. Washington. The rest of the household is reconstructed."
+   "locator": "p. 658",
+   "claim": "The head of the household as the alphabetical directory prints them: Myers Philip, realestate. 11 Major blk, r. 294 W. Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_009_1",
-   "name": "John J. Hall",
+   "name": "Philip Myers",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 29,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "realestate",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 658."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 389: printed 'Hall John J.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 658: printed 'Myers Philip', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 389)",
+     "value": "As Edwards' 1871 directory prints it (p. 658)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "96 W. Washington",
+     "value": "294 W. Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Realestate",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -117,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 389",
-     "claim": "Hall John J., (Hall & Wood), r. 96 W. Washington"
+     "locator": "p. 658",
+     "claim": "Myers Philip, realestate. 11 Major blk, r. 294 W. Monroe"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John J. Hall living at 96 W. Washington (p. 389). He was born about 1842 in the North of Ireland and came to Chicago about 1850. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. James's."
+     "Edwards' 1871 directory prints Philip Myers, realestate, living at 294 W. Monroe (p. 658). He was born about 1842 in the North of Ireland and came to Chicago about 1850. He works as a realestate, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_009_2",
-   "name": "Isabella Hall",
+   "name": "Isabella Myers",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in the North of Ireland and came to Chicago about 1850. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is St. James's."
+     "She was born about 1842 in the North of Ireland and came to Chicago about 1850. She keeps house for her husband Philip and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_009_3",
-   "name": "Elizabeth Hall",
+   "name": "Elizabeth Myers",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +292,7 @@
   },
   {
    "id": "hh_1871_west_madison_009_4",
-   "name": "Mary Hall",
+   "name": "Mary Myers",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +366,7 @@
   },
   {
    "id": "hh_1871_west_madison_009_5",
-   "name": "Ann Hall",
+   "name": "Ann Myers",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -502,7 +513,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in County Mayo, Ireland. She is the hired girl of the Hall household, living in, and has Sunday afternoons to herself."
+     "She was born about 1847 in County Mayo, Ireland. She is the hired girl of the Myers household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

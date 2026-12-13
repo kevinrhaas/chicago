@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_071",
  "scene": "1871",
- "name": "The Goodrich household at 111 Fulton",
+ "name": "The Bodenschatz household at 177 W. Randolph",
  "head": "hh_1871_west_madison_071_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0081_004_s_08",
+   "place_or_structure_id": "context1871_core_0235_000_s_r00",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Goodrich at 111 Fulton (p. 364); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Bodenschatz at 177 W. Randolph (p. 133); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 364",
-   "claim": "The head of the household as the alphabetical directory prints them: Goodrich John, fireman, r. 111 Fulton. The rest of the household is reconstructed."
+   "locator": "p. 133",
+   "claim": "The head of the household as the alphabetical directory prints them: Bodenschatz Thomas, no calling printed, r. 177 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_071_1",
-   "name": "John Goodrich",
+   "name": "Thomas Bodenschatz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 44,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "fireman",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 364."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 364: printed 'Goodrich John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 133: printed 'Bodenschatz Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 364)",
+     "value": "As Edwards' 1871 directory prints it (p. 133)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "111 Fulton",
+     "value": "177 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Fireman",
-     "grade": "attested"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 364",
-     "claim": "Goodrich John, fireman, r. 111 Fulton"
+     "locator": "p. 133",
+     "claim": "Bodenschatz Thomas, no calling printed, r. 177 W. Randolph"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Goodrich, fireman, living at 111 Fulton (p. 364). He was born about 1827 in Hesse and came to Chicago about 1856. He works as a fireman, and the household lives on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Thomas Bodenschatz living at 177 W. Randolph (p. 133). He was born about 1827 in Hesse and came to Chicago about 1856. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_071_2",
-   "name": "Anna Goodrich",
+   "name": "Anna Bodenschatz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Hesse and came to Chicago about 1856. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on Clark Street and along the street. The family's church is St. Michael's."
+     "She was born about 1835 in Hesse and came to Chicago about 1856. She keeps house for her husband Thomas and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on Clark Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_071_3",
-   "name": "Carl Goodrich",
+   "name": "Carl Bodenschatz",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +281,7 @@
   },
   {
    "id": "hh_1871_west_madison_071_4",
-   "name": "Sophia Goodrich",
+   "name": "Sophia Bodenschatz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

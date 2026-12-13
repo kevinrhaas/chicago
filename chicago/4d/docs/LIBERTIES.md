@@ -50204,7 +50204,7 @@ What is the book's, and what is ours:
 **Decision:** the owner, 2026-12-12, filing the leftovers list; the item: "1871 street numbers only on 71 block faces round jaunt stops (PR 2655)". The THEN line now reads an old (pre-1909) number anywhere along a numbered street (data/context/1871/street_numbering.json, tools/build_1871_street_numbering.py), on the same numbering the occupancy and residents builds place the directory's firms and people by (L-1871-occupancy-4007). The directory's faces round the stops still win where they reach.
 **What is attested:** the numbering rule (Edwards 1871, p. 55, 'Numbering of the Houses') and the anchors the directory prints at corners and in its Street Guide.
 **What is inferred:** the numbers along the 14 anchored streets (State, Clark, Dearborn, LaSalle, Lake, Randolph, Madison, Washington, Wabash, Michigan, Kinzie, South Water, West Madison and West Randolph), spread evenly between their anchors.
-**What is reconstructed:** the numbers on the other 327 streets, counted from each street's origin at its division's pooled rate of numbers per metre; the THEN line says "about" before them.
+**What is reconstructed:** the numbers on the other 332 streets, counted from each street's origin at its division's pooled rate of numbers per metre; the THEN line says "about" before them.
 **How to resolve:** more anchors read from the directory (a corner a firm or resident prints with a number) move a street from "about" to inferred.
 **Ticket:** T-4167.
 **Review:** `node tools/test_1871_street_numbering.mjs`; walk State Street south of Twentieth with the THEN line open.

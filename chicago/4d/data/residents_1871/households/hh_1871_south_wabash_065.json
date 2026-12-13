@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_065",
  "scene": "1871",
- "name": "The Little household at 370 State",
+ "name": "The Taylor household at 113 Harrison",
  "head": "hh_1871_south_wabash_065_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_021_s_06",
+   "place_or_structure_id": "context1871_core_0087_001_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Caroline Little at 370 State (p. 556); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Josephene Taylor at 113 Harrison (p. 878); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 556",
-   "claim": "The head of the household as the alphabetical directory prints them: Little Caroline Mrs, no calling printed, r. 370 State. The rest of the household is reconstructed."
+   "locator": "p. 878",
+   "claim": "The head of the household as the alphabetical directory prints them: Taylor Josephene Mrs, no calling printed, r. 113 Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_065_1",
-   "name": "Mrs. Caroline Little",
+   "name": "Mrs. Josephene Taylor",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 556: printed 'Little Caroline Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 878: printed 'Taylor Josephene Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 556)",
+     "value": "As Edwards' 1871 directory prints it (p. 878)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "370 State",
+     "value": "113 Harrison",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 556",
-     "claim": "Little Caroline Mrs, no calling printed, r. 370 State"
+     "locator": "p. 878",
+     "claim": "Taylor Josephene Mrs, no calling printed, r. 113 Harrison"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Caroline Little living at 370 State (p. 556). She was born about 1811 in Ohio and came to Chicago about 1846. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Josephene Taylor living at 113 Harrison (p. 878). She was born about 1811 in Ohio and came to Chicago about 1846. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_065_3",
-   "name": "Anna Little",
+   "name": "Anna Taylor",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_south_wabash_065_4",
-   "name": "Thomas Little",
+   "name": "Thomas Taylor",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_south_wabash_065_5",
-   "name": "Helen Little",
+   "name": "Helen Taylor",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

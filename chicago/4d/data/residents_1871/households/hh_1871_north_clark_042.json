@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_042",
  "scene": "1871",
- "name": "The Nielsen household at Ontario, nr. Wells",
+ "name": "The Anderson household at 181 Chicago av.",
  "head": "hh_1871_north_clark_042_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0157_011_n_11",
+   "place_or_structure_id": "context1871_curve_0089_r_152",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Hans P. Nielsen at Ontario, nr. Wells (p. 667); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Hans Anderson at 181 Chicago av. (p. 79); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 667",
-   "claim": "The head of the household as the alphabetical directory prints them: Nielsen Hans P., porter, K. H. Sargent & Co, r. Ontario, nr. Wells. The rest of the household is reconstructed."
+   "locator": "p. 79",
+   "claim": "The head of the household as the alphabetical directory prints them: Anderson Hans, (Sandberz & Audersiin), r. 181 Chicago av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_042_1",
-   "name": "Hans P. Nielsen",
+   "name": "Hans Anderson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 32,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "porter",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 667."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 667: printed 'Nielsen Hans P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 79: printed 'Anderson Hans', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 667)",
+     "value": "As Edwards' 1871 directory prints it (p. 79)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Ontario, nr. Wells",
+     "value": "181 Chicago av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Porter",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on North Water Street, where its dray stands",
+     "value": "A bank at 107 W. Randolph",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 667",
-     "claim": "Nielsen Hans P., porter, K. H. Sargent & Co, r. Ontario, nr. Wells"
+     "locator": "p. 79",
+     "claim": "Anderson Hans, (Sandberz & Audersiin), r. 181 Chicago av."
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Hans P. Nielsen, porter, living at Ontario, nr. Wells (p. 667). He was born about 1839 in Sweden and came to Chicago about 1854. He works as a porter, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a commission house's door on North Water Street, where its dray stands. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Hans Anderson living at 181 Chicago av. (p. 79). He was born about 1839 in Sweden and came to Chicago about 1854. On a working day he leaves home in the morning for work at a bank at 107 W. Randolph. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_042_2",
-   "name": "Gunhild Nielsen",
+   "name": "Gunhild Anderson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,30 +201,30 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Sweden and came to Chicago about 1854. She keeps house for her husband Hans and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
+     "She was born about 1841 in Sweden and came to Chicago about 1854. She keeps house for her husband Hans and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a drug store on Madison Street and along the street. The family's church is Our Saviour's."
     ]
    }
   },
   {
-   "id": "hh_1871_north_clark_042_10",
-   "name": "Hans Larson",
-   "relationship": "boarder",
+   "id": "hh_1871_north_clark_042_9",
+   "name": "Catherine Sullivan",
+   "relationship": "servant",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
     "mitchell_1870_chicago_map"
    ],
-   "sex": "male",
+   "sex": "female",
    "age_band": {
-    "value": "33-33",
-    "low": 33,
-    "high": 33,
+    "value": "21-21",
+    "low": 21,
+    "high": 21,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "teamster",
+    "value": "servant",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -255,7 +244,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -265,27 +254,22 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 33",
+     "value": "About 21",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Norway",
+     "value": "County Limerick, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Scandinavian",
+     "value": "Irish",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Teamster",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A commission house's door on North Water Street, where its dray stands",
+     "value": "Servant",
      "grade": "reconstructed"
     }
    ],
@@ -296,7 +280,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in Norway. He boards with the Nielsen household and works as a teamster. On a working day he leaves home in the morning for work at a commission house's door on North Water Street, where its dray stands."
+     "She was born about 1850 in County Limerick, Ireland. She is the hired girl of the Anderson household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

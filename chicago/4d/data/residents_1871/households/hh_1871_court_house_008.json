@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_008",
  "scene": "1871",
- "name": "The Dresser household at 205 Madison",
+ "name": "The Frank household at 210 Randolph",
  "head": "hh_1871_court_house_008_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_010_n_r02",
+   "place_or_structure_id": "context1871_core_0165_013_s_r04",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Dresser at 205 Madison (p. 276); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Hermann Frank at 210 Randolph (p. 332); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 276",
-   "claim": "The head of the household as the alphabetical directory prints them: Dresser George, assistant kpr. Bridewell, r. 205 Madison. The rest of the household is reconstructed."
+   "locator": "p. 332",
+   "claim": "The head of the household as the alphabetical directory prints them: Frank Hermann, winedealer, r. 210 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_008_1",
-   "name": "George Dresser",
+   "name": "Hermann Frank",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 276: printed 'Dresser George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 332: printed 'Frank Hermann', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 276)",
+     "value": "As Edwards' 1871 directory prints it (p. 332)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "205 Madison",
+     "value": "210 Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 276",
-     "claim": "Dresser George, assistant kpr. Bridewell, r. 205 Madison"
+     "locator": "p. 332",
+     "claim": "Frank Hermann, winedealer, r. 210 Randolph"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Dresser living at 205 Madison (p. 276). He was born about 1830 in Scotland and came to Chicago about 1862. The family's church is St. James's."
+     "Edwards' 1871 directory prints Hermann Frank living at 210 Randolph (p. 332). He was born about 1830 in Scotland and came to Chicago about 1862. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_008_2",
-   "name": "Ann Dresser",
+   "name": "Ann Frank",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in Scotland and came to Chicago about 1862. She keeps house for her husband George and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a hardware store on Madison Street and along the street. The family's church is St. James's."
+     "She was born about 1833 in Scotland and came to Chicago about 1862. She keeps house for her husband Hermann and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a hardware store on Madison Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_008_3",
-   "name": "Henry Dresser",
+   "name": "Henry Frank",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_court_house_008_4",
-   "name": "Alexander Dresser",
+   "name": "Alexander Frank",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -370,7 +370,7 @@
   },
   {
    "id": "hh_1871_court_house_008_5",
-   "name": "Jane Dresser",
+   "name": "Jane Frank",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
