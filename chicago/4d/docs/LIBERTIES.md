@@ -29224,6 +29224,7 @@ clouds.
 **Ticket:** T-4032.
 **Review:** `renderers/web/js/night-sky.js`, `renderers/web/js/sky-ephemeris.js`.
 **Recorded:** 2026-12-06 (T-4032).
+**Revised:** 2026-12-12 (T-4162): the planets are now drawn, and the Moon's maria are placed by its libration and its face tilted by its position angle; see L-night-sky-4162. The rest stands.
 
 ### L-night-lights-3334 — 1904 by night: the street lamps lit, gas and electric light in the houses' windows
 
@@ -50164,3 +50165,35 @@ What is the book's, and what is ours:
 **How to resolve:** a period photograph of a wet street in each year's paving (dirt, planks, Nicholson blocks, cedar blocks, asphalt) sets how dark and how glossy each goes; a weather register for a scene's own day (see `L-weather-auto-4035`) dates its rain and storms.
 **Ticket:** T-4161.
 **Recorded:** 2026-12-12 (T-4161).
+
+### L-night-sky-4162 — The planets, the Milky Way, the Moon's light on the clouds and in the water, and Expert cloud controls
+
+**Decision:** the owner's leftovers from T-3959 and T-4032, filed as T-4162 (2026-12-12). By night the
+sky now draws Mercury, Venus, Mars, Jupiter and Saturn where they stood at the scene's date and hour,
+each as bright as its computed magnitude; the Moon's face turned by its libration and its axis tilted by
+its position angle; the Milky Way after astronomical twilight; the clouds lit by the Moon when it
+outshines the set sun; and the Moon's light on the river, lake and lagoon along the same waved surface
+that mirrors the sky. Settings › Show › Weather (Expert) gains Cloud cover, Wispy clouds and Clouds in
+the water, each Auto until set by hand.
+**What it stands on:** the planets' places from Schlyter's published elements and perturbations, and
+the libration and position angle from Meeus ch. 53; both agree with JPL Horizons within 3 arc minutes,
+a quarter magnitude and 0.05° on six scene nights (`jpl_horizons`, `data/sky/ephemeris_checks.json`,
+`tools/test_sky_ephemeris.mjs`). Where the Milky Way's band, star clouds and rifts lie, and their
+brightness against each other, from NASA Goddard's Tycho Catalog Skymap (`nasa_svs_tycho_skymap_v2`,
+`tools/build_milky_way.py`, `data/sky/milky_way.png`). So on 1 July 1835 at nine in the evening a
+crescent Moon a third lit stands in the west-south-west with Mars below it and Saturn to its left.
+**What is invented:** how they are drawn. Each planet is a point the size of a star of its magnitude,
+coloured by a chosen B-V tint; no disc or phase is drawn. The Milky Way's overall brightness (its
+brightest part about 9% of the night sky's full scale, as a photograph shows it, brighter than the naked eye sees it), its warm tint, and its fade with twilight
+and moonlight are chosen to look like a photograph of a dark country sky, not measured; the bright
+stars are taken out of the map and the rest blurred, so it is a glow, not a star field. The moonlit
+cloud is as bright as the moonlit wall beneath it (the night key's share of the noon sun's), with no
+clear hole round the Moon; the Moon in the water is a soft lobe sized by the ripple, hidden where the
+mirrored cloud hides it. The Expert controls are the owner's own knobs: a hand-set cover or wisp
+replaces the season's or the weather's for every hour until set back to Auto.
+**How to resolve:** a calibrated photograph of the Milky Way from a dark site at Chicago's latitude would
+set its brightness; a photograph of moonlit cloud or a moon path on Lake Michigan would set those two
+strengths.
+**Ticket:** T-4162.
+**Review:** `renderers/web/js/night-sky.js`, `renderers/web/js/sky-ephemeris.js`, `renderers/web/js/sky-clouds.js`, `renderers/web/js/cloud-settings.js`; `node tools/qa_sky_t4162.mjs` (1835, 21:00 looking west; 23:40 looking south, high).
+**Recorded:** 2026-12-12 (T-4162).

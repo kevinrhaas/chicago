@@ -27,6 +27,7 @@ import './strings/hud.js';
 import './strings/bugs.js';
 import { languageRow } from './language.js';
 import { weatherGroup } from './weather-settings.js';
+import { cloudExpertRows } from './cloud-settings.js';
 import { WEATHER_DEFAULTS } from './weather.js';
 import { ringList, ringValue, ringSettings } from './instrument-ring.js';
 import { expertOn } from './researcher.js';
@@ -838,6 +839,10 @@ export function createHud({
     save: () => store(SET_KEY, JSON.stringify(settings)) });
   cloudsRow();
   wireToggle('s-clouds', 'clouds');
+  // T-4162: Expert cloud cover, wisps and their share in the water, under Clouds in the sky.
+  let cloudView = null;
+  const cloudRows = cloudExpertRows({ doc, after: $('row-clouds')?.nextElementSibling ?? $('row-clouds'),
+    settings, onSetting, save: () => store(SET_KEY, JSON.stringify(settings)) });
   // The owner, 2026-11-17: which name cards, by grade, any mix of the three. Built here, not in
   // index.html: the page is copied to every year's door, and at 64 KiB a copy is a merge refusal
   // (validate.py SITE_DUPE_FLOOR, T-0722), which index.html had 40 bytes left before.
@@ -1115,7 +1120,13 @@ export function createHud({
     announceStructureVersion,
     settings,
     /** T-4035: bind Settings › Weather's status line to the live weather (weather-view.js). */
-    weatherStatus(view) { weatherRows?.paint(view); },
+    weatherStatus(view) {
+      weatherRows?.paint(view);
+      // T-4162: Auto's cover follows the weather's own.
+      if (view && view !== cloudView) { cloudView = view; view.onChange?.(() => cloudRows?.paint()); }
+    },
+    /** T-4162: bind Settings › Weather's Expert cloud rows to the live clouds (sky-clouds.js). */
+    cloudStatus(clouds) { cloudRows?.bind(clouds); },
     /** T-2656: the Settings app's rows (light or dark, Auto) for a test to read. */
     settingsApp,
     /** T-3563: the Settings card's tabs — `select('sound')`, `pane`, `paint()`. */
