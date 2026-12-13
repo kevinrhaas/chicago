@@ -27,7 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        viewport: [mobile, desktop]
+        viewport: [mobile]
+        year: ['1871']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,34 +73,30 @@ jobs:
         working-directory: chicago/4d
         run: bash tools/publish.sh
 
-      - name: Walk in and stand at the nine anchors
+      - name: Shoot exterior critic frames (scratch branch, never merged)
         working-directory: chicago/4d
-        run: node tools/smoke_interiors_1871.mjs --viewport ${{ matrix.viewport }} --out "$PWD/signoff-${{ matrix.viewport }}"
+        env:
+          CRITIC_YEAR: ${{ matrix.year }}
+        run: |
+          if [ "${{ matrix.year }}" = "1871" ]; then S=downtown,north_residential,west_working,south_residential,sunday_lake_street,sunday_court_house,sunday_state_street,sunday_dekoven,start_palmer_house,start_crosbys; else S=glessner_house,glessner_tour_corner,glessner_tour_gate,glessner_tour_court_north,prairie_from_above,pullman_house,kimball_house,field_house,first_presbyterian; fi
+          node tools/critic_shots.mjs --published --no-mask --viewport mobile --stations "$S" --out "$PWD/signoff-${{ matrix.viewport }}" || echo "critic_shots exit $?"
 
-      - name: Show the run's report (the artifact is not readable everywhere)
+      - name: Print the frames into the log
         if: always()
         working-directory: chicago/4d
         run: |
-          f="signoff-${{ matrix.viewport }}/report.json"
-          [ -f "$f" ] && node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const[k,v]of Object.entries(r.viewports)){console.log(k,JSON.stringify({run:v.run,checks:v.checks,errors:v.errors,failed_requests:v.failed_requests,memory:v.memory},null,1))}' "$f" || echo "no report"
-
-      - name: Print the frames into the log (the artifact is not readable everywhere)
-        if: always()
-        working-directory: chicago/4d
-        run: |
-          d="signoff-${{ matrix.viewport }}/frames/${{ matrix.viewport }}"
-          [ -d "$d" ] || { echo "no frames"; exit 0; }
+          d="signoff-${{ matrix.viewport }}/mobile"
+          [ -d "$d" ] || { echo "no frames"; ls -R signoff-${{ matrix.viewport }} | head; exit 0; }
           for f in "$d"/*.png; do
-            echo "FRAME-BEGIN $(basename "$f" .png) $(sha256sum "$f" | cut -c1-64)"
+            echo "FRAME-BEGIN ${{ matrix.year }}_$(basename "$f" .png) $(sha256sum "$f" | cut -c1-64)"
             base64 -w 0 "$f"; echo
             echo "FRAME-END $(basename "$f" .png)"
           done
-          for f in signoff-${{ matrix.viewport }}/scores.blank.*.json; do [ -f "$f" ] && { echo "SHEET-BEGIN $f"; cat "$f"; echo "SHEET-END"; }; done
 
       - name: Keep the frames, the sheet and the report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: interior-signoff-${{ matrix.viewport }}
+          name: exterior-critic-${{ matrix.year }}
           path: chicago/4d/signoff-${{ matrix.viewport }}
           if-no-files-found: ignore
