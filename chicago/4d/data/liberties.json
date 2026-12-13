@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1478,
+  "count": 1482,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -176,6 +176,10 @@
     {
       "id": "chicago_american_office",
       "name": "The Chicago American Office"
+    },
+    {
+      "id": "chicago_city_railway_barn_1871",
+      "name": "Chicago City Railway car barn, State and Twentieth Streets"
     },
     {
       "id": "chicago_democrat_office",
@@ -4564,6 +4568,10 @@
     {
       "id": "west_approach_wagon_camp",
       "name": "The emigrants' wagon camp at the west approach"
+    },
+    {
+      "id": "west_division_railway_barn_1871",
+      "name": "West Division Railway car barn, West Madison Street at the city limits"
     },
     {
       "id": "western_hotel",
@@ -95480,6 +95488,211 @@
       ],
       "work_refs": [
         "T-4160"
+      ]
+    },
+    {
+      "id": "L-1871-structures-off-walks-4167",
+      "title": "Named 1871 buildings set back onto the building lines of the streets the 1871 plan draws",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, filing the leftovers list (\"file all these pieces of work... start working them\"); the item: about 77 named 1871 structures stood on a plank walk or out in a roadway by their recorded footprints (PR 2809), most of them placed before the West and South Division streets were drawn from the 1870 map. the 1871 structures off streets generator --write moved 75 of them, each unturned, the shortest way off the walk or roadway onto the building line of the street it fronts (at most 24 m; Holy Family Church, St. Ignatius College, the First Congregational and Second Baptist churches moved furthest), and moved a touching neighbour with it where the move would have put one inside the other. Generated bird's-eye landmarks that stood inside a building the scene draws in full now step clear of it (the landmarks generator)."
+        },
+        {
+          "label": "What is attested or inferred, unchanged",
+          "text": "each building's address and the street it fronts, as its record already cites them."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "each building's new place along and back from its street (the first clear ground on the building line, not a surveyed lot); the record's position note says how far and which way it moved."
+        },
+        {
+          "label": "Not moved, in writing",
+          "text": "the Michigan Southern and Rock Island depot (its train house spans Van Buren to Jackson and laps the Van Buren walk by 0.7 m); the Moseley School and the Protestant Orphan Asylum (their lots lie between the two Michigan Avenues the plan draws south of Twenty-second Street, a doubling of the mapped and the platted line). Four generated works massings with no clear ground within 24 m stay noted on the walk."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot survey or Sanborn-type plan of 1869-71 for each would set its exact frontage."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the 1871 structures off streets generator --check; stand on West Twelfth Street before Holy Family Church."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4167)."
+        }
+      ],
+      "work_refs": [
+        "T-4167"
+      ]
+    },
+    {
+      "id": "L-1871-institution-hedges-4167",
+      "title": "Hedges before the 1871 churches, schools, hospitals and asylums",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-09: \"Lots of things would have had greenery hedges along in front of buildings\"; PR 2809 laid them on house lots only, and the leftovers list (2026-12-12) asked for them at the churches and institutions too. the lay 1871 lots tool lays a clipped hedge along each street face of a church, school, college, hospital or asylum where at least 1.3 m of ground lies between its wall and the plank walk, half a metre in from the walk, with a gate opening on the middle of a long face; none in the business district or the river works."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every hedge: which places had one, its line, height, gaps and gates. No picture or account of a particular church's hedge was read; the period's photographs of residential churches show low fences and planting before many, and none downtown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of a church or school front of 1865-71 showing its railing or hedge would set it for that place."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay 1871 lots tool --check; stand on Huron Street before St. James's Church, or Superior Street before Holy Name."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4167)."
+        }
+      ],
+      "work_refs": [
+        "T-4117",
+        "T-4167"
+      ]
+    },
+    {
+      "id": "L-1871-horse-car-barns-4167",
+      "title": "The Chicago City Railway's car barn at State and Twentieth and the West Division Railway's at the city limits on Madison Street",
+      "section": "per_subject",
+      "subjects": [
+        "chicago_city_railway_barn_1871",
+        "west_division_railway_barn_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "chicago_city_railway_barn_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_city_railway_barn_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_city_railway_barn_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "west_division_railway_barn_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "west_division_railway_barn_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "west_division_railway_barn_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        }
+      ],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, filing the leftovers list; the item: \"horse-railway car barns and stables unplaced (PR 2696; no source read places one); search again, else write why\". Two were found and are built (the research notes on civic schools 1871)."
+        },
+        {
+          "label": "What is attested",
+          "text": "that the barns stood: Andreas (vol. 2, p. 695) has Field, Leiter & Co. resume business after the fire \"in the old horse-railway barn, at the corner of State and Twentieth streets\"; Edwards' 1871 alarm list has box 264, \"West Division Railway barn, city limits\", between the Lake and Leavitt and the Madison and Leavitt boxes, and the directory a superintendent of the West Division's barn."
+        },
+        {
+          "label": "What is inferred or reconstructed",
+          "text": "the State Street barn's corner (set on the north-east, fronting State Street); the West Division barn's place on Madison Street's north side in the last block before Western Avenue (the 1863 limits, where the line ends); both barns' forms (a long brick shed with a tall doorway for each track, stalls and a hay loft; 22 by 64 m), dates and sizes, under “The 1871 city's public and parish schools, asylums and homes, North Market Hall and its named livery stables, at their directory addresses, in the period's forms”'s types."
+        },
+        {
+          "label": "Not found",
+          "text": "the North Chicago Railway's barn and the South Side companies' car shop (the directory lists only their hands, with no place)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Sanborn-type plan or a view of either barn, or a company report giving the lots."
+        },
+        {
+          "label": "Covers",
+          "text": "`chicago_city_railway_barn_1871.built`, `chicago_city_railway_barn_1871.stable_1871.footprint`, `chicago_city_railway_barn_1871.stable_1871.form.composition`, `west_division_railway_barn_1871.built`, `west_division_railway_barn_1871.stable_1871.footprint`, `west_division_railway_barn_1871.stable_1871.form.composition`."
+        },
+        {
+          "label": "Review",
+          "text": "stand on State Street at Twentieth, and on West Madison Street near Western Avenue."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4167)."
+        }
+      ],
+      "work_refs": [
+        "T-4167"
+      ]
+    },
+    {
+      "id": "L-1871-street-numbering-4167",
+      "title": "Old house numbers on every numbered 1871 street in the THEN line",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-12",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-12, filing the leftovers list; the item: \"1871 street numbers only on 71 block faces round jaunt stops (PR 2655)\". The THEN line now reads an old (pre-1909) number anywhere along a numbered street (the street numbering data, the 1871 street numbering generator), on the same numbering the occupancy and residents builds place the directory's firms and people by (“Every 1871 shop, business block and works given a use: the directory's businesses at their numbers, the rest an estimated trade, each with an estimated head count”). The directory's faces round the stops still win where they reach."
+        },
+        {
+          "label": "What is attested",
+          "text": "the numbering rule (Edwards 1871, p. 55, 'Numbering of the Houses') and the anchors the directory prints at corners and in its Street Guide."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the numbers along the 14 anchored streets (State, Clark, Dearborn, LaSalle, Lake, Randolph, Madison, Washington, Wabash, Michigan, Kinzie, South Water, West Madison and West Randolph), spread evenly between their anchors."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the numbers on the other 332 streets, counted from each street's origin at its division's pooled rate of numbers per metre; the THEN line says \"about\" before them."
+        },
+        {
+          "label": "How to resolve",
+          "text": "more anchors read from the directory (a corner a firm or resident prints with a number) move a street from \"about\" to inferred."
+        },
+        {
+          "label": "Review",
+          "text": "node the 1871 street numbering test; walk State Street south of Twentieth with the THEN line open."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-12 (T-4167)."
+        }
+      ],
+      "work_refs": [
+        "T-4167"
       ]
     },
     {
