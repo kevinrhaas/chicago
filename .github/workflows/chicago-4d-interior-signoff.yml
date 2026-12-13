@@ -112,6 +112,8 @@ jobs:
           fi
 
 
+      - run: pip install --quiet numpy Pillow
+
       - name: Web derivatives for Booksellers' Row (scratch branch, never merged)
         working-directory: chicago/4d
         run: |
