@@ -7621,6 +7621,10 @@ step "the 1904 roadways are ground decals drawn in their stacking order, fades o
 selftest "the 1904 paving-order check fires with the roadways' depthWrite or draw order taken out (T-3389)" \
   node tools/test_street_paving_order.mjs --self-test
 
+# T-4179. The critic, 2026-12-12: 1871's fronts "freshly painted with no soot", its paving "too clean".
+step "1871's walls take coal soot by district and in the street's band, its streets mud and dung (T-4179)" \
+  node tools/test_soot_mud_1871.mjs
+
 # T-4002. The owner, 2026-12-04, 1871 by the North Division's docks: "a big square flashing
 # ground when you walk it flickers". The business blocks' yard ground (a no-depth decal, pulled
 # hard toward the eye) lay 3 mm under the docks' working ground and was drawn after it, so it
