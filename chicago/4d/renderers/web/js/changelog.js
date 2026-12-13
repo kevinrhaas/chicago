@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3766, ts: '2026-12-13T07:01:31.658Z', date: 'Dec 13, 2026, 1:01 AM CT', title: 'Great Fire: steamers heard, one sheet of fire from above', kind: 'improvement',
+    items: [
+      'Steam fire engines pump and whistle, a big fire roars under the houses, and a town bell rings the alarm.',
+      'Idle engines wait at Harrison Street; bearers grip the mattress; the express wagon is piled above its sides.',
+      'From the air the burning blocks join into one sheet; ruins cast broken shadows, their windows stand empty, and men shovel them clear.',
+    ] },
   { v: 3765, ts: '2026-12-13T05:21:25.749Z', date: 'Dec 12, 2026, 11:21 PM CT', title: 'Long walks and first loads no longer freeze the town', kind: 'fix',
     items: [
       'Walks across town are planned while the town keeps moving; "Finding the way" shows meanwhile.',
