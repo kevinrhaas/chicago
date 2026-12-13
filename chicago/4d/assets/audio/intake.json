@@ -2599,7 +2599,7 @@
       "excerpt_duration_s": 2.25,
       "fade_out_s": 0.8,
       "source_format": "Freesound HQ MP3 preview; not a lossless master",
-      "status": "reconstructed-bell-proxy",
+      "status": "trek-chime",
       "runtime_enabled": true,
       "candidate_eras": [
         "1871"
@@ -2614,43 +2614,12 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower.",
+      "placement_note": "One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower. T-4171 (2026-12-12): the Court House bell's stroke is now town-bell-1871, a cast-iron town alarm bell heard near; this strike stays as the treks' goal bell (trek-chime.js), pitched up, and is no longer placed in the city.",
       "fauna_references": [],
       "scene_placement": {
-        "mode": "struck-bell",
+        "mode": "trek-chime",
         "scene": "1871",
-        "gain": 0.3,
-        "half_m": 140,
-        "max_distance_m": 2400,
-        "lowpass_hz": [
-          9000,
-          1400
-        ],
-        "lowpass_far_m": 1500,
-        "at": {
-          "e": 516.7,
-          "n": -328.2,
-          "up_m": 30,
-          "structure": "cook_county_court_house_1871"
-        },
-        "windows": [
-          {
-            "from": "1871-10-08T21:28",
-            "to": "1871-10-08T22:00",
-            "pattern": "box",
-            "box": "342",
-            "stroke_s": 1.3,
-            "group_gap_s": 2.6,
-            "round_gap_s": 12
-          },
-          {
-            "from": "1871-10-08T22:00",
-            "to": "1871-10-09T01:30",
-            "pattern": "rung",
-            "stroke_s": 2.3
-          }
-        ],
-        "note": "Andreas vol. 2 pp. 711-712: at 9:28 the watchman Mathias Schaffer signalled Box 342 from the Court House tower; pp. 724-725: \"Schaffer and Denene caused the Court-house bell to be rung constantly until they were driven from the tower\", which was at half past one. Struck in the box's groups (3, 4, 2) until ten, then steadily; the groups, the hour the steady ringing began, its pace and the bell's height are reconstructed (L-city-audio-1871-3865)."
+        "note": "T-4171: played only by trek-chime.js, on the Effects level; the city's struck-bell is town-bell-1871."
       }
     },
     {
@@ -3365,6 +3334,271 @@
         ],
         "gain": 0.14,
         "note": "Heard while the visitor stands on a stable floor or in its tack room, never through its walls; reconstructed (L-1871-room-tone-4172)."
+      }
+    },
+    {
+      "id": "fire-timber-1871",
+      "kind": "candidate",
+      "category": "environment",
+      "title": "Large roaring fire",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/483323/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/483323_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/fire-timber-1871.json",
+      "source_duration_s": 73.368,
+      "excerpt_start_s": 45,
+      "excerpt_duration_s": 14,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-fire-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A large roaring fire with its crackle, and the crackle of a metal bucket in it (a sound-effects library recording; what burned is not given). T-4171, after T-3865's re-opening (\"a licensed recording nearer the sounds (a large timber fire)\"): the deep roar of the big buildings, blocks and yards alight, under the houses' roar.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fire-timber",
+        "scene": "1871",
+        "gain": 0.26,
+        "falloff_m": 60,
+        "size_m2": 1500,
+        "max_distance_m": 1500,
+        "saturate": 1.2,
+        "far_share": 0.2,
+        "lowpass_hz": [
+          6000,
+          350
+        ],
+        "lowpass_far_m": 600,
+        "note": "Each building alight larger than a quarter of 1500 m2 adds heat x (area / 1500 m2 - 0.25, up to 3) over 1 + (d / 60 m)^2, and the district beyond the nearest six a fifth of its share of the roar; the sum less 0.15 (a few houses and a district far off are the houses' roar alone) saturates (1 - e^(-x/1.2)) to the placement gain, heard from the weighted middle of the big fires, its top falling from 6 kHz to 350 Hz past 600 m. Silent before the fire and where only houses burn. Levels are reconstructed listening choices (L-city-audio-1871-3865).",
+        "floor": 0.15
+      }
+    },
+    {
+      "id": "steamer-pump-1871",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Steam fire engine pumping, water through the hose",
+      "creator": "robindouglasjohnson",
+      "source_url": "https://freesound.org/people/robindouglasjohnson/sounds/692937/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/692937_4452941-hq.mp3",
+      "evidence": "assets/audio/evidence/steamer-pump-1871.json",
+      "source_duration_s": 46.550204,
+      "excerpt_start_s": 28.6,
+      "excerpt_duration_s": 11,
+      "loop_seam_s": 1.5,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-engine-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "The creator's sound of a horse-drawn, steam-pumped Victorian fire engine, made for an audio drama out of other CC0 recordings: only its last part is used, the pump at work and the water spraying (its approach and mechanical siren, which no 1871 engine had, are left out). A composite, not a recording of a steam fire engine. T-4171: the pumps of the fire department's steamers at work (fire-engines.js, T-3830).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "steamer-pump",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 18,
+        "max_distance_m": 220,
+        "lowpass_hz": [
+          12000,
+          1200
+        ],
+        "lowpass_far_m": 150,
+        "note": "Andreas vol. 2 p. 702: the department had \"seventeen steam engines\"; p. 711, the Little Giant's stream so strong \"one man could not hold the pipe\". The nearest steamer whose pumps are at work (a stage's `working` spells) is heard where it stands, falling off past 18 m and its top dulled with distance; an idle engine is silent. Levels and reach are reconstructed (L-city-audio-1871-3865)."
+      }
+    },
+    {
+      "id": "steamer-whistle-1871",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Steam whistle, two short blasts",
+      "creator": "mike_stranks",
+      "source_url": "https://freesound.org/people/mike_stranks/sounds/407394/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/407394_5385809-hq.mp3",
+      "evidence": "assets/audio/evidence/steamer-whistle-1871.json",
+      "source_duration_s": 9.864,
+      "excerpt_start_s": 4.55,
+      "excerpt_duration_s": 1.2,
+      "fade_out_s": 0.4,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-engine-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "Two short blasts of the steam whistle on a vintage traction engine (the same recording as steam-whistle-proxy, its loudest moment cut out). A traction engine's whistle stands for a fire engine's, whose own sound is not recorded. T-4171: a steamer at work whistling now and then.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "steamer-whistle",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 60,
+        "max_distance_m": 1200,
+        "lowpass_hz": [
+          12000,
+          1500
+        ],
+        "lowpass_far_m": 800,
+        "every_s": [
+          50,
+          130
+        ],
+        "note": "Each steamer at work whistles once, then again every 50 to 130 seconds (seeded by the engine), heard where it stands. That they whistled, and how often, is reconstructed (L-city-audio-1871-3865)."
+      }
+    },
+    {
+      "id": "town-bell-1871",
+      "kind": "candidate",
+      "category": "buildings",
+      "title": "Large cast-iron town bell, one strike",
+      "creator": "vquesada",
+      "source_url": "https://freesound.org/people/vquesada/sounds/489515/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/489515_9265419-hq.mp3",
+      "evidence": "assets/audio/evidence/town-bell-1871.json",
+      "source_duration_s": 12.24,
+      "excerpt_start_s": 1.5,
+      "excerpt_duration_s": 2.6,
+      "fade_out_s": 0.9,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-bell-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "One strike of a large cast-iron town bell, recorded where it hangs; the recordist describes it as a bell \"that would ring to announce to a group of citizens important events\" (its date and maker are not given). T-4171, after T-3865's re-opening (\"a licensed recording nearer the sounds (... a period alarm bell)\"): it stands for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded, in place of the church bell heard from a distance (bell-strike-1871).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "struck-bell",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 140,
+        "max_distance_m": 2400,
+        "lowpass_hz": [
+          9000,
+          1400
+        ],
+        "lowpass_far_m": 1500,
+        "at": {
+          "e": 516.7,
+          "n": -328.2,
+          "up_m": 30,
+          "structure": "cook_county_court_house_1871"
+        },
+        "windows": [
+          {
+            "from": "1871-10-08T21:28",
+            "to": "1871-10-08T22:00",
+            "pattern": "box",
+            "box": "342",
+            "stroke_s": 1.3,
+            "group_gap_s": 2.6,
+            "round_gap_s": 12
+          },
+          {
+            "from": "1871-10-08T22:00",
+            "to": "1871-10-09T01:30",
+            "pattern": "rung",
+            "stroke_s": 2.3
+          }
+        ],
+        "note": "Andreas vol. 2 pp. 711-712: at 9:28 the watchman Mathias Schaffer signalled Box 342 from the Court House tower; pp. 724-725: \"Schaffer and Denene caused the Court-house bell to be rung constantly until they were driven from the tower\", which was at half past one. Struck in the box's groups (3, 4, 2) until ten, then steadily; the groups, the hour the steady ringing began, its pace and the bell's height are reconstructed (L-city-audio-1871-3865)."
+      }
+    },
+    {
+      "id": "salvage-shovel-1871",
+      "kind": "candidate",
+      "category": "work",
+      "title": "Shovelling gravel and dirt",
+      "creator": "guyburns",
+      "source_url": "https://freesound.org/people/guyburns/sounds/558413/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/558413_5454234-hq.mp3",
+      "evidence": "assets/audio/evidence/salvage-shovel-1871.json",
+      "source_duration_s": 18.181224,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 10.2,
+      "loop_seam_s": 1,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-visible-work-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "Shovelling gravel and dirt at a road cutting in Tasmania, at night (a field recording). T-4171: the shovel of a man at work with one, heard where he works: the men clearing the ruins after the fire (after-fire.js), and any 1871 figure shovelling.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "salvage-shovel",
+        "scene": "1871",
+        "gain": 0.22,
+        "max_distance_m": 30,
+        "note": "The nearest figure drawn at work with a shovel (human-tasks.js shovel, shovel_sand, shovel_grain, shovel_rubble), within 30 m, falling off as (1 - d / 30)^1.5. A level and reach chosen by ear (L-city-audio-1871-3865)."
       }
     }
   ]

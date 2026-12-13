@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/vquesada/sounds/489515/",
+  "creator": "vquesada",
+  "description": "This is a field recording of a large cast iron Town Bell that would ring to announce to a group of citizens important events.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "de235c99467ddf274911e167448d38ff67ad936730841450a00132ff673a39eb",
+  "download_url": "https://cdn.freesound.org/previews/489/489515_9265419-hq.mp3",
+  "file_sha256": "a74742189cc3c105bf084d76eb991d7e23bf0736d44179cd7af4ef0b7c4aa47e",
+  "file_bytes": 275904,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

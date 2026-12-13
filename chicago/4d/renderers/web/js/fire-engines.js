@@ -382,13 +382,17 @@ function dressTeam(actor, kind, { parent, light = false } = {}) {
     if (parent) parent.worldToLocal(v);
     return { x: v.x, y: v.y, z: v.z };
   };
+  let workingNow = false;
   return {
     kind, body,
     get shown() { return !gone && root.visible !== false; },
+    /** T-4171: whether its pumps were at work at its last frame (what city-audio.js hears). */
+    get working() { return !gone && workingNow; },
+    get gone() { return gone; },
     at,
     frame(dt, { working = false, shown = true } = {}) {
       if (gone) return;
-      t += dt;
+      t += dt; workingNow = !!working;
       if (walker && !walker.indoors) { walker.indoors = true; walker.root.visible = false; }
       const vis = shown && root.visible !== false;
       if (glow) glow.material.color.setRGB(1, 0.42 + 0.12 * Math.sin(t * 7.3) * Math.sin(t * 3.1), 0.12);
@@ -630,9 +634,30 @@ function branchPipe() {
  */
 export function createFireEngines({ parent = null, groundAt = () => 0, tier = () => 'full' } = {}) {
   const light = () => tier() === 'light';
+  const dressed = new Set();
   return {
     kinds: ENGINE_KINDS, PIPE_M,
-    dress: (actor, kind) => dressTeam(actor, kind, { parent, light: light() }),
+    dress: (actor, kind) => {
+      const h = dressTeam(actor, kind, { parent, light: light() });
+      if (h) dressed.add(h);
+      return h;
+    },
+    /**
+     * T-4171: the steamers drawn, for what is heard of them (city-audio.js steamer modes): each
+     * { x, y, z, working, d } at its pumps (stage-group metres, which are the world's), the
+     * nearest first; `eye` { x, y, z } or null.
+     */
+    heard(eye = null) {
+      const out = [];
+      for (const h of dressed) {
+        if (h.gone) { dressed.delete(h); continue; }
+        if (h.kind !== 'steamer' || !h.shown) continue;
+        const p = h.at(h.body.outlet.l);
+        if (!p) continue;
+        out.push({ ...p, working: h.working, d: eye ? Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z) : 0 });
+      }
+      return out.sort((a, b) => a.d - b.d);
+    },
     hose: (spec) => (parent ? createHose(parent, { groundAt, ...spec, light: light() }) : null),
     stream: () => (parent ? createStream(parent, { light: light() }) : null),
     /** A branch pipe, added to the stage's group (its butt at the origin, its tip PIPE_M along +z). */

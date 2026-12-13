@@ -294,7 +294,8 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     // T-3891: the Great Fire's falling roofs, walls and chimneys. 2026-11-30: the 18+ 1812 tellings' shots.
     // T-4121: the 1871 engines' beats, cock jets, whistle and safety valves.
     // T-4172 (L16): 1871 room tone by the room's kind (a clock, a kitchen stove, a stable's horses).
-    ['bell-strike-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon','musket-outdoors','engine-chuff-1871','engine-cock-1871','engine-whistle-1871','engine-valve-1871','room-clock-1871','room-stove-1871','room-stable-1871',
+    // T-4171: the big fire, the steamers' pumps and whistles, the shovels, and the town bell for the church bell (which stays as the treks' goal bell).
+    ['bell-strike-1871','fire-timber-1871','steamer-pump-1871','steamer-whistle-1871','salvage-shovel-1871','town-bell-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon','musket-outdoors','engine-chuff-1871','engine-cock-1871','engine-whistle-1871','engine-valve-1871','room-clock-1871','room-stove-1871','room-stable-1871',
     // T-4161: the rain and the thunder, in every year, played only by the weather in force.
     'rain-weather','thunder-strike','thunder-clap'].sort());
   for (const asset of candidates) {
@@ -305,13 +306,16 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     if (['moving-transport','hoof-contact'].includes(p?.mode)) {
       assert(p.bindings.length > 0 && p.bindings.every(b => asset.approved_eras.includes(b.scene)
         && b.scene_date.startsWith(b.scene+'-') && b.actor_ids.length > 0));
-    } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh','engine-chuff','engine-cock','engine-whistle','engine-valve'].includes(p?.mode)) {
+    } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh','engine-chuff','engine-cock','engine-whistle','engine-valve','fire-timber','steamer-pump','steamer-whistle','salvage-shovel'].includes(p?.mode)) {
       // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs).
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
     } else if (p?.mode === 'room-tone') {
       // T-4172 (L16): 1871 room tone, played in a room of its kinds (room-tone.js; tools/test_room_tone.mjs).
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
       assert(p.rooms.length > 0 && p.gain > 0 && p.gain <= 0.3, `${asset.id}: rooms and a quiet gain`);
+    } else if (p?.mode === 'trek-chime') {
+      // T-4171: the church bell's strike, now heard only as the treks' goal bell (trek-chime.js).
+      assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
     } else if (p?.mode === 'battle-shot') {
       // The owner, 2026-11-30: the 18+ tellings' gunshots, played only by their staged fighting (battle-audio.js).
       assert.deepEqual(asset.approved_eras, ['1812']); assert.equal(p.scene, '1812');

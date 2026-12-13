@@ -229,13 +229,22 @@ const STILL = Object.freeze({
     gp(g, 'ball', 'dark', [0.7, 0.22, 0.55], [0, 0.06, 0]);
     gp(g, 'ball', 'dark', [0.4, 0.16, 0.36], [0.3, 0.08, 0.15]);
   },
-  /** A load of a store's dry goods on a wagon bed (bolts and cases), its origin on the bed's top. */
+  /** A load of a store's dry goods on a wagon bed (bolts and cases), its origin on the bed's top.
+   *  T-4171 (PR 2419's leftover: "most of the express wagon's load sits below its bed sides"): the
+   *  box's sides stand 0.55 m over the planks (farm-box-master body_m), so the bed is packed to
+   *  their top with cases and baled goods, and the bolts and cases go on above them. The packing is
+   *  reconstructed (L-1871-fire-night-3814). */
   load_dry_goods: (g) => {
-    gp(g, 'box', 'wood', [0.8, 0.45, 0.6], [0, 0.225, 0.75]);
-    gp(g, 'box', 'wood', [0.7, 0.4, 0.55], [0.05, 0.65, 0.7]);
+    for (const [z, k] of [[0.55, 'wood'], [-0.2, 'linen'], [-0.95, 'wood']]) {
+      gp(g, 'box', k, [0.9, 0.52, 0.72], [0, 0.26, z]);
+      if (k === 'wood') for (const x of [-0.46, 0.46]) gp(g, 'box', 'oak', [0.02, 0.5, 0.05], [x, 0.26, z]);   // the case's battens
+    }
+    gp(g, 'box', 'wood', [0.8, 0.45, 0.6], [0, 0.75, 0.62]);
+    gp(g, 'box', 'wood', [0.62, 0.36, 0.5], [0.08, 1.15, 0.6]);
     const rolls = ['cloth1', 'cloth2', 'cloth3', 'linen', 'cloth2', 'cloth1'];
-    rolls.forEach((k, i) => gp(g, 'box', k, [0.32, 0.15, 1.0], [(i % 3 - 1) * 0.3, 0.08 + Math.floor(i / 3) * 0.16, -0.45]));
-    gp(g, 'box', 'cloth3', [0.32, 0.15, 1.0], [0.15, 0.4, -0.4]);
+    rolls.forEach((k, i) => gp(g, 'box', k, [0.3, 0.15, 1.0], [(i % 3 - 1) * 0.3, 0.6 + Math.floor(i / 3) * 0.16, -0.5]));
+    gp(g, 'box', 'cloth3', [0.3, 0.15, 1.0], [0.15, 0.92, -0.45]);
+    gp(g, 'box', 'cloth1', [0.3, 0.15, 1.0], [-0.16, 0.92, -0.55], [0, 0.08, 0]);
   },
   /** T-3917: a powder wagon's load: kegs of gunpowder on the bed, two tiers (Andreas II p. 739:
    *  "several hundred pounds of powder" in "a square box-wagon"). */
@@ -243,14 +252,20 @@ const STILL = Object.freeze({
     for (let i = 0; i < 6; i++) keg(g, [((i % 3) - 1) * 0.34, 0.2, i < 3 ? 0.45 : -0.05], [Math.PI / 2, 0, 0]);
     for (let i = 0; i < 2; i++) keg(g, [(i - 0.5) * 0.34, 0.52, 0.2], [Math.PI / 2, 0, 0]);
   },
-  /** A family's goods on a wagon bed: trunks, a bureau, a mattress, bundles, a chair on top. */
+  /** A family's goods on a wagon bed: trunks, a bureau, a mattress, bundles, a chair on top.
+   *  T-4171: packed up to the box's sides first (boxes, a rolled carpet, bedding), the trunks and
+   *  the mattress on them, so the load stands over the sides as a fleeing family's did. */
   load_household: (g) => {
-    gp(g, 'box', 'trunkPaint', [0.5, 0.42, 0.78], [-0.2, 0.21, 0.6]);
-    gp(g, 'box', 'leather', [0.48, 0.38, 0.7], [0.22, 0.19, 0.5]);
-    gp(g, 'box', 'walnut', [0.85, 0.7, 0.45], [0, 0.35, -0.35]);
-    gp(g, 'box', 'ticking', [0.9, 0.12, 1.8], [0, 0.78, 0.05], [0.04, 0, 0]);
-    gp(g, 'ball', 'calico', [0.45, 0.3, 0.4], [-0.2, 0.98, 0.5]);
-    gp(g, 'ball', 'shawl', [0.42, 0.28, 0.36], [0.22, 0.97, -0.2]);
+    gp(g, 'box', 'wood', [0.92, 0.34, 0.8], [0, 0.17, 0.55]);
+    gp(g, 'cyl', 'calico', [0.3, 0.92, 0.3], [0, 0.15, -1.0], [0, 0, Math.PI / 2]);
+    gp(g, 'ball', 'shawl', [0.9, 0.36, 0.5], [0, 0.18, -0.7]);
+    gp(g, 'box', 'trunkPaint', [0.5, 0.42, 0.78], [-0.2, 0.55, 0.6]);
+    gp(g, 'box', 'leather', [0.42, 0.38, 0.7], [0.24, 0.53, 0.5]);
+    gp(g, 'box', 'walnut', [0.85, 0.75, 0.45], [0, 0.375, -0.3]);
+    gp(g, 'box', 'ticking', [0.9, 0.12, 1.8], [0, 0.86, 0.05], [0.03, 0, 0]);
+    gp(g, 'ball', 'calico', [0.45, 0.3, 0.4], [-0.2, 1.06, 0.5]);
+    gp(g, 'ball', 'shawl', [0.42, 0.28, 0.36], [0.22, 1.05, -0.2]);
+    gp(g, 'ball', 'calico', [0.5, 0.3, 0.42], [-0.05, 0.42, -1.05]);
   },
 });
 

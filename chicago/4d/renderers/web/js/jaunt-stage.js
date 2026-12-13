@@ -146,6 +146,11 @@ export const LOAD_SEAT = Object.freeze([0, 0.955, 0]);
 const HANDS = Object.freeze({
   pipe: Object.freeze({ r: [-0.1, 0.98, 0.24], l: [0.0, 1.08, 0.56], axis: [0.1, 0.1, 0.32] }),
   line: Object.freeze({ r: [-0.08, 0.92, 0.26], l: [0.04, 0.97, 0.52], axis: [0.12, 0.05, 0.26] }),
+  // T-4171 (PR 2419's leftover: "the mattress bearers' hands do not grip the mattress"): the two who
+  // bear a doubled mattress take its side edges, the one in front with his hands back at his sides
+  // and the one behind with his hands before him, at its top edge (BIER_Y, less the drop it is laid at).
+  bier_front: Object.freeze({ r: [-0.29, 0.76, -0.22], l: [0.29, 0.76, -0.22], axis: [0, 0, 1] }),
+  bier_rear: Object.freeze({ r: [-0.29, 0.76, 0.22], l: [0.29, 0.76, 0.22], axis: [0, 0, 1] }),
 });
 /** T-3830: a suction hose's radius (m): the hard hose an engine draws its water through. */
 const SUCTION_R = 0.065;
@@ -361,6 +366,9 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     actor.setPosture?.(c.ride && !c.pose && !(c.beats ?? []).some((b) => b.t <= 0 && b.pose) ? 'sit' : s.pose, { seconds: 0 });
     actor.actions?.setTalk?.(s.talk);
     actor.setIndoors?.(s.hidden);
+    // T-4171: a castmate at work (a human-tasks.js kind, its tool in the hand and its heap before
+    // them) works where they stand, as a townsman at his work does.
+    if (c.task && actor.setTask) { actor.setTask(c.task); actor.setState?.('working'); }
     actor.place?.();
   }
 
@@ -671,9 +679,21 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
 
   /** The dead carried on a bier by the castmates `by` (two in front, two behind), or set down. */
   function bear(m, by) {
-    if (by === false) { if (m.borne) { m.borne.lifted = false; m.borne.since = clock; } return; }
+    if (by === false) {
+      if (m.borne) {
+        m.borne.lifted = false; m.borne.since = clock;
+        // T-4171: set down, the bearers let go of the mattress.
+        for (const x of m.borne.by) if (x.hands === 'bier_front' || x.hands === 'bier_rear') handsOn(x, null);
+      }
+      return;
+    }
     const list = by.map((id) => cast.find((x) => x.c.person === id || x.c.extra === id)).filter(Boolean);
     if (list.length < 2) return;
+    // T-4171: the mattress is borne in its bearers' hands (the dead's bier keeps its own carry).
+    if (m.c.bier === 'mattress') {
+      const half = Math.ceil(list.length / 2);
+      list.forEach((x, i) => handsOn(x, i < half ? 'bier_front' : 'bier_rear'));
+    }
     let prop = m.borne?.prop ?? null;
     // T-3814: a sick man or woman "half concealed in a mattress doubled up and borne by two men".
     const make = m.c.bier === 'mattress' && goods?.mattress ? goods.mattress : bier;
@@ -1021,7 +1041,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       const m = cast.find((x) => x.actor === hit?.actor);
       if (!m) return false;
       const a = m.actor;
-      const free = (a.posture?.kind ?? 'stand') === 'stand' && !a.path && !m.ride && !m.mount?.handle?.seated && (!m.arm || m.arm === 'none') && !a.actions?.talking;
+      const free = (a.posture?.kind ?? 'stand') === 'stand' && !a.path && !m.ride && !m.mount?.handle?.seated && (!m.arm || m.arm === 'none') && !a.actions?.talking && !m.c?.task;
       if (!free) return false;
       if (visitor && Number.isFinite(visitor.e)) a.turnTo?.(bearing(visitor.e - a.e, visitor.n - a.n));
       a.actions?.greet?.();

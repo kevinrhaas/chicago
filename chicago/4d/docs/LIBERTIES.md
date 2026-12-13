@@ -50205,6 +50205,70 @@ What is the book's, and what is ours:
 **Review:** `python3 tools/build_1871_block_names.py --check`; at noon on 1871-10-08 stand on Dearborn Street at Madison and look north.
 **Recorded:** 2026-12-12 (T-4168).
 
+
+### L-1871-firemen-3830 (2026-12-12 supplement) — the two idle engines at Harrison Street
+
+**Decision:** T-4171 (the owner's word of 2026-12-12 on the list of leftovers, "file all these tickets ... and start working them"), PR 2681's leftover: the Great Fire jaunt's Harrison Street stop says "only two engines" stood there "powerless from want of water", and none was drawn. Two town teams are dressed as steamers and stand on Harrison Street east of State, one in the roadway by the corner heading north and one further east heading west, each with its driver on the box, its engineer behind and two firemen at the kerb looking at the burning house; their pumps are not at work, and their stacks smoke as an engine's does with its fire banked (fire-engines.js `idle`).
+**Not invented:** "only two engines" at the explosion on Harrison Street, "powerless from want of water" (Andreas, `andreas_1885_v2`, vol. 2, p. 739; the stop's claim `harrison-powder`).
+**What is reconstructed:** which companies they were, where on the street they stood and which way they faced, their crews of four and where each man stands; the engines' make, as at the barn.
+**How to resolve:** an account naming the two companies at Harrison Street, or where they stood.
+**Ticket:** T-4171.
+**Review:** the Great Fire jaunt's Harrison Street stop (stop 12, 10:00 on 9 October), stand at e 885, n -1384.5; `python3 docs/RESEARCH/jaunt-great-fire-3691/build.py --check`; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=harrison).
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-1871-fire-night-3814 (2026-12-12 supplement) — the mattress held at its edges, the express wagon piled above its sides
+
+**Decision:** T-4171, PR 2419's leftovers: "the mattress bearers' hands do not grip the mattress" and "most of the express wagon's load sits below its bed sides". The two men who bear the sick woman's doubled mattress at St. Paul's walk 2.45 m apart, the length of a doubled bed, and each takes its side edges in both hands at his end, about hip height, palms in (jaunt-stage.js `HANDS.bier_front`, `bier_rear`); they let go when they set it down. The express wagon's dry goods at Field, Leiter & Co.'s door and the families' goods on the burning and fleeing wagons are packed first up to the box's sides (0.55 m over the planks: cases, bales, a rolled carpet and bedding), with the bolts, cases, trunks, bureau and mattress on top, so the load stands well over the sides (stage-props.js `load_dry_goods`, `load_household`).
+**Not invented:** the sick carried out "on mattresses" (Andreas vol. 2 p. 734), the drays and express wagons loaded with goods (pp. 729, 732), as before.
+**What is reconstructed:** the bearers' spacing and grip; what each load holds, how it is packed and how high.
+**How to resolve:** an engraving or photograph of an express wagon loaded in the fire, or of a sick person borne out on a mattress.
+**Ticket:** T-4171.
+**Review:** the Great Fire jaunt's St. Paul's stop at 22:30 and State Street stop at 08:00; `node tools/test_jaunt_stage.mjs`; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=mattress,wagon).
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-city-audio-1871-3865 (2026-12-12 supplement) — the steamers' pumps and whistles, a large fire, a town alarm bell, and shovels in the ruins
+
+**Decision:** T-4171, T-3865's leftovers: "the steam fire engines' pumps and whistles (no engine is drawn yet, T-3830)", "the salvage crews' picks and shovels in the ruins (no figure works with one yet)", and its re-opening on "a licensed recording nearer the sounds (a large timber fire, a period alarm bell)". Five recordings join the 1871 city's sounds (assets/audio/intake.json, all CC0 from Freesound, listed in assets/LICENSES.md), each heard only where the scene draws its source (`renderers/web/js/city-audio.js`):
+- **The steamers' pumps**: a steam fire engine pumping with water through its hose, from the nearest steamer whose pumps are at work (fire-engines.js `heard`), falling off past 18 m and out of hearing past 220 m; an idle engine (Harrison Street) is silent.
+- **Their whistles**: two short blasts of a steam whistle from each steamer at work, every 50 to 130 seconds, seeded by the engine so two do not whistle together, heard to 1.2 km.
+- **A large fire**: a large roaring fire under the houses' roar, from the big buildings, blocks and yards alight (area over a quarter of 1,500 m², up to three times), and from the district beyond once it is large; a few houses alight are the houses' roar alone.
+- **The alarm bell**: one strike of a large cast-iron town bell, recorded near, replaces the church bell heard from a distance as the Court House bell's stroke; its windows and pattern are unchanged. The church bell's strike is still the treks' goal bell (trek-chime.js), and is no longer heard in the city.
+- **Shovels**: shovelling gravel and dirt, from the nearest figure at work with a shovel within 30 m: the men clearing the ruins after the fire (L-1871-after-fire-3863), and any 1871 figure shovelling.
+**Not invented:** the department's seventeen steam engines (Andreas vol. 2 p. 702) and the Little Giant's stream (p. 711); the Court House bell rung from Box 342 until half past one (pp. 711-712, 724-725), as before.
+**What is reconstructed:** every level and reach; that the steamers whistled at work, and how often; that the shovels heard are the salvage crews'. The recordings are proxies: the creator's composite of a Victorian fire engine pumping, made from other CC0 sounds for an audio drama (its siren left out); a traction engine's whistle; a sound library's large fire with a metal bucket crackling in it; a cast-iron town bell (its date and maker not given; the Court House bell weighed 10,849 pounds); a night field recording of shovelling at a Tasmanian road cutting. None is a recording of Chicago or of 1871.
+**Left out:** picks (no figure works with one); the hand engines and hose carts' bells; the Court House bell's fall at 2:05.
+**Re-opens on:** a recording of a working steam fire engine of the 1860s kind (preserved Amoskeag or Silsby steamers are run at musters); a description of the Court House bell's tone.
+**Ticket:** T-4171.
+**Review:** `node tools/test_city_audio_1871.mjs`, `node tools/test_sound.mjs`; in the fire roam, stand by the Little Giant at the barn (the jaunt's stop 1, 21:45) and at Harrison Street (stop 12); in the burnt district, Wednesday 10:00 at the Court House.
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-1871-after-fire-3863 (2026-12-12 supplement) — men clearing the ruins
+
+**Decision:** T-4171, T-3865's leftover "the salvage crews' picks and shovels in the ruins (no figure works with one yet)". From the Wednesday at seven, by day until half past five, most burnt streets have two men (one on the Light tier) at work in a ruin behind the walk, shovelling its brick and ashes into a heap (after-fire.js `salvageAt`, human-tasks.js `shovel_rubble`, task-props.js `rubble_heap`); they work where they stand and do not turn to greet a visitor. Their shovels are heard (L-city-audio-1871-3865).
+**Not invented:** the burnt district "strewn with valuable safes — two or three score to every block" (Colbert and Chamberlin 1871, p. 394); Kerfoot's shanty put up in the street on the Tuesday because the ruins were too hot to build against (Andreas vol. 3 p. 61).
+**What is reconstructed:** that men were at work in the ruins from the Wednesday, what they did there, their number, dress and places; the accounts read tell of the safes, the sightseers and the relic hunters, not of who cleared the ruins or when.
+**How to resolve:** a photograph or account of men at work in the ruins in the first week, with its date.
+**Ticket:** T-4171.
+**Review:** `node tools/test_after_fire.mjs`; the after-the-fire roam on the Wednesday at ten at the Court House.
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-1871-fire-look-4148 (2026-12-12 supplement) — one sheet of fire from 120 m
+
+**Decision:** T-4171, PR 2846's leftover: "from the air the fire front still reads as clumps of flame at 120 m, not one unbroken sheet". The bed of fire on the burning lots faded in only past 150 m from the eye, so from 120 m over the Court House the burning blocks right below showed their flames with black between. The fade now follows the eye's height: in the street it is as before (150 to 420 m); from 90 m up it fades in from 15 to 70 m (fire-front.js `bedFade`), and from over the roofs each burning lot's bed reaches up to 10 m past its edge, across the street to the next block's (city-fire.js lots `pad`), so the burning blocks below join into one sheet, the roofs between dark against it.
+**What is reconstructed:** the heights the fade follows, its distances and the bed's reach; nothing in the sources measures them.
+**How to resolve:** as before.
+**Ticket:** T-4171.
+**Review:** the fire roam at 02:30, 120 m over the Court House (e 516, n -330), looking south and south-west; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=front).
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-1871-after-fire-ruins-4150 (2026-12-12 supplement) — the shells' shadows, and the bird's-eye landmarks' broken walls and empty windows
+
+**Decision:** T-4171, T-4150's leftovers: "a landmark dressed from its own sheets (Smith & Nixon's Hall among them) is cut to its broken height but keeps its brick tone and its windows' glass" and "the shells still cast a whole building's shadow". A named structure's shell now casts the shadow of its broken walls: the sun's depth pass cuts it as its colour pass does (city-fire.js `teachNamedDepth`), so a roofless shell throws no shadow of the storeys and roof it lost. In the after-fire roam a bird's-eye landmark (Smith & Nixon's Hall is one, drawn from its plain parts and the period's openings; none has its own sheets now) has its windows and doors break off where its walls do, at the walls' height; and its openings are empty holes, black, their sashes, glass and doors gone. Its walls already took the fire's black past their weathering (L-1871-fire-streets).
+**What is reconstructed:** as before (the heights the walls break off at); that every opening of a burnt-out shell is empty, its stone sills and lintels sooted black with it.
+**How to resolve:** as before.
+**Ticket:** T-4171.
+**Review:** the after-the-fire roam on the Wednesday at ten: stand at Clark and Washington (e 582, n -396) and look south-west at Smith & Nixon's Hall; fly to 55 m over Madison Street (e 612, n -500) and look north at the shells' shadows; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=snixon).
+**Recorded:** 2026-12-12 (T-4171).
 ### L-weather-rain-4161 — The rain on the town: wet ground and puddles, splashes, lightning, a thicker haze, and the rain and thunder heard
 
 **Decision:** the owner, 2026-12-12 (T-4161, item S1 of the leftovers list: PR 2711 left "wet ground, puddles, splashes, lightning, thicker haze in rain or snow, rain sound" undone). Where the weather in force (`L-weather-auto-4035`, `renderers/web/js/weather.js`) has rain falling, the town gets wet: every lit surface outdoors darkens and turns glossier, faces turned up most (`renderers/web/js/rain-wet.js`, one patch in three's standard materials); the streets, the roads' paving and the yards' earth hold standing water on level ground, near-mirrors with the rain's rings on them; drops land in small splashes round the visitor (`precipitation.js`); the haze thickens and greys in falling rain or snow (`world.js setWeatherHaze`); in a thunderstorm lightning lights the town from the sky and its thunder follows at the speed of sound (`lightning.js`); and the rain is heard falling, louder as it falls harder and muffled through walls (`recorded-audio.js`). Water and the rooms indoors stay as they are, and the rain is not drawn inside a room.
