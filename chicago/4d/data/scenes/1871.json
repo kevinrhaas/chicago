@@ -368,9 +368,10 @@
       "id": "sunday_court_house",
       "label": "Clark Street, facing the Court House square",
       "short": "The Court House square",
-      "local_e": 592,
-      "local_n": -330,
-      "yaw_deg": 270
+      "local_e": 587.5,
+      "local_n": -306,
+      "yaw_deg": 240,
+      "pitch_deg": 8
     },
     {
       "id": "sunday_chamber",

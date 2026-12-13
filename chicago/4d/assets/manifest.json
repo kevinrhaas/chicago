@@ -382,9 +382,9 @@
     "booksellers_row_1871__row_1869_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1723680,
+      "bytes": 1723676,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "d768141436cde87e812c3f739046f2379e76f4b57127524dec96a4edb4a84ef5",
+      "inputs_sha256": "b85fccef08081364546e973e2404179f07c68ab50baa77ff37ebf825d7ab2166",
       "kind": "generated",
       "phase_id": "row_1869_1871",
       "structure_id": "booksellers_row_1871"
@@ -395,7 +395,7 @@
       "bytes": 1473108,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "d768141436cde87e812c3f739046f2379e76f4b57127524dec96a4edb4a84ef5",
+      "inputs_sha256": "b85fccef08081364546e973e2404179f07c68ab50baa77ff37ebf825d7ab2166",
       "kind": "generated",
       "phase_id": "row_1869_1871",
       "structure_id": "booksellers_row_1871"
