@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3763, ts: '2026-12-13T03:50:57.855Z', date: 'Dec 12, 2026, 9:50 PM CT', title: 'Stables, lofts, forges and boiler rooms in 1871 works', kind: 'improvement',
+    items: [
+      'Livery stables open on a carriage floor, and stables under a tall roof have a hay loft up a stair.',
+      'Smithies have a forge and anvil; warehouses work their goods up with a hoist on the top floor.',
+      'Factories run their lathes from line shafting, driven by a boiler and engine in a room of their own.',
+    ] },
+  { v: 3762, ts: '2026-12-13T03:50:57.855Z', date: 'Dec 12, 2026, 9:50 PM CT', title: 'Furniture in 1871 rooms sits on the floor', kind: 'improvement',
+    items: [
+      'Counters, barrels, crates and chairs in 1871 interiors cast a soft shadow onto the boards beneath them.',
+    ] },
   { v: 3761, ts: '2026-12-13T03:21:40.306Z', date: 'Dec 12, 2026, 9:21 PM CT', title: 'Downloaded years stay put, and the town is described aloud', kind: 'improvement',
     items: [
       'After an update, a year you loaded before comes mostly from your device.',

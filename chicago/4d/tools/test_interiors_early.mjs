@@ -347,8 +347,10 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // slips' docks and their yards take the generic buildings that stood on them (6 shops, 6 houses,
     // 36 works fewer);
     // the rest are planned as they were.
+    // T-4079: the works' rooms of work (liveries, smithies, hay lofts, hoist floors, factory
+    // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
     '1871 shops': [9520, '64e798417b559951c0575809b783983550fd41563c7df9690ce06be44da1a302'],
     '1871 houses': [4936, 'e1d2c976efe50c845925047511a5855a1bc33528d17d829abb6aecfd2db737ec'],
-    '1871 works': [9909, 'c2ea33d78746be18f41887366f426ec404d5c3df5c8d34f2cfef4209a7b6bdcd'],
+    '1871 works': [9909, '595d50c8ac48a4bd0c546e39fe4ddada521f3c8811f49e7d8ea4dfc14253337d'],
   });
 });
