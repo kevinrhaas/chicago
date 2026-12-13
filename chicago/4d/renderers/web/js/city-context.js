@@ -31,7 +31,7 @@ import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, p
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
-import { weatherCity, weatherParts, setHoldCut } from './city-weather-1871.js';
+import { weatherCity, weatherParts, setHoldCut, setSootField } from './city-weather-1871.js';
 import { createCheckpoint } from './boot-phases.js';
 import { patchFireGround, groundKind } from './fire-ground.js';
 
@@ -1050,6 +1050,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   await pause();
   out.census.retoned=retoneNeighbours(lotFootprints,value,columns);
   await pause();
+  // T-4179: the walls' coal soot by district (city-weather-1871.js), from the placements' own districts
+  const sootField=setSootField(lotFootprints,doc.extent);
+  if (sootField) textures.add(sootField);
   // T-3870: the yard ground round the stops, cut lot by lot round the buildings (and the landmarks) standing on it.
   if (surfacing.layYardLots) {
     const lotMap=surfacing.layYardLots([...lotFootprints,...placed]);
